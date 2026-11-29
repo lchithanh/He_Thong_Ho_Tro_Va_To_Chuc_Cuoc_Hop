@@ -310,6 +310,7 @@ public class LichHopService {
         }
         xacNhanLichHopService.xacNhan(cuocHop, lich, timNguoiDung(nguoiXacNhanId), null);
         if (lich.isLaLichDoi()) {
+            dongBoLoiMoiSauKhiDoiLich(cuocHop.getCuocHopId(), lichHopId);
             var nguoiNhan = new java.util.ArrayList<>(nguoiDaDuocMoi(cuocHop));
             nguoiNhan.add(lich.getNguoiDeXuat());
             thongBao.gui(cuocHop, nguoiXacNhanId, "DOI_LICH", "Đã xác nhận giờ họp mới",
@@ -317,6 +318,23 @@ public class LichHopService {
         }
         capNhatRealtime.baoCuocHop(cuocHop, nguoiXacNhanId);
         return chuyenDoiResponse(lich);
+    }
+
+    private void dongBoLoiMoiSauKhiDoiLich(Integer cuocHopId, Integer lichHopId) {
+        jdbc.sql("""
+                UPDATE thanh_vien_cuoc_hop tv
+                JOIN phan_hoi_doi_lich p ON p.nguoi_dung_id = tv.nguoi_dung_id
+                SET tv.trang_thai_moi = 'DA_XAC_NHAN'
+                WHERE tv.cuoc_hop_id = :hop AND p.lich_hop_id = :lich AND p.dong_y = 1
+                  AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU' AND tv.trang_thai_moi = 'CHO_PHAN_HOI'
+                """).param("hop", cuocHopId).param("lich", lichHopId).update();
+        jdbc.sql("""
+                UPDATE khach_moi_cuoc_hop km
+                JOIN phan_hoi_doi_lich_khach p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
+                SET km.trang_thai_moi = 'DONG_Y'
+                WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich AND p.dong_y = 1
+                  AND km.trang_thai_moi = 'CHO_PHAN_HOI'
+                """).param("hop", cuocHopId).param("lich", lichHopId).update();
     }
 
     // =====================================================
