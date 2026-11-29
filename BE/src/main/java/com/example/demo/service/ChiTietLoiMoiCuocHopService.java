@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChiTietLoiMoiCuocHopService {
     private final ThanhVienCuocHopRepository thanhVienRepository;
+    private final JdbcClient jdbc;
     private final NguoiDungHienTaiService nguoiDungHienTai;
     private final TaiLieuCuocHopService taiLieuDeXuat;
     private final TaiLieuKeHoachService taiLieuKeHoach;
@@ -30,7 +32,7 @@ public class ChiTietLoiMoiCuocHopService {
 
     public record TomTat(Integer cuocHopId, String maCuocHop, String tieuDe, String trangThaiMoi,
             LocalDateTime ngayMoi, LocalDateTime thoiGianBatDau, LocalDateTime thoiGianKetThuc,
-            String tenPhongHop, String loaiHinh, String tenNguoiChuTri, boolean coTheXemChiTiet) {}
+            String tenPhongHop, String loaiHinh, String tenNguoiChuTri, boolean coTheXemChiTiet, String tenNhom) {}
 
     public record Tep(Integer taiLieuId, String ten, String dinhDang, String duongDan) {}
 
@@ -92,7 +94,11 @@ public class ChiTietLoiMoiCuocHopService {
                 thanhVien.getTrangThaiMoi(), thanhVien.getNgayMoi(), lich == null ? null : lich.getThoiGianBatDau(),
                 lich == null ? null : lich.getThoiGianKetThuc(),
                 lich == null || lich.getPhongHop() == null ? null : lich.getPhongHop().getTenPhongHop(),
-                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem);
+                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, jdbc.sql("""
+                    SELECT n.ten_nhom FROM nhom_lien_phong n WHERE n.nhom_id = COALESCE(
+                        (SELECT d.nhom_id FROM nhom_lien_phong_de_xuat d WHERE d.cuoc_hop_id = ?),
+                        (SELECT t.nhom_id FROM cuoc_hop_nhom_tham_du t WHERE t.cuoc_hop_id = ?))
+                    """).params(cuocHop.getCuocHopId(), cuocHop.getCuocHopId()).query(String.class).optional().orElse(null));
     }
 
     private List<Tep> danhSachTep(Integer cuocHopId, String nhom, List<TaiLieuCuocHop> taiLieu) {

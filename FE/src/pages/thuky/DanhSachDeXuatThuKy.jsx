@@ -1,3 +1,4 @@
+import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -160,7 +161,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
         <h1 className="text-2xl font-bold">{tuViecChoXuLy ? 'Cuộc họp cần chuẩn bị' : 'Cuộc họp được giao'}</h1>
         {loi ? <p role="alert">{loi}</p> : !daGiao ? <p role="status">Đang tải hồ sơ…</p>
           : !daGiao.length && <p>{tuViecChoXuLy ? 'Chưa có cuộc họp cần chuẩn bị.' : 'Chưa có hồ sơ được bàn giao.'}</p>}
-        {daGiao?.map((muc) => (
+        <PhanTrangCuocHop danhSach={daGiao}>{(ds) => ds.map((muc) => (
           <article key={muc.cuocHopId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div><h2 className="font-semibold">{muc.tieuDe}</h2>
               <p className="mt-1 text-sm text-emerald-800">{muc.daHoanTatHoSo ? 'Đã hoàn tất hồ sơ' : muc.trangThai === 'DANG_CHUAN_BI' ? 'Đang cập nhật kế hoạch đã bàn giao' : 'Đã bàn giao hồ sơ'}</p>
@@ -168,7 +169,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
             <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold text-emerald-800"
               onClick={() => setCuocHopDangXem(muc.cuocHopId)}>Mở hồ sơ</button>
           </article>
-        ))}
+        ))}</PhanTrangCuocHop>
       </section>
     )
   }
@@ -281,6 +282,8 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
       ) : danhSachHienThi.length === 0 ? (
         <p className="mt-4 text-sm text-slate-600">Không tìm thấy đề xuất phù hợp.</p>
       ) : (
+        <PhanTrangCuocHop key={JSON.stringify([timKiem, phamVi, trangThai])} danhSach={danhSachHienThi}>
+          {(ds) => (
         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-700" tabIndex={0} role="region" aria-label="Danh sách đề xuất cuộc họp">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-slate-50 text-slate-500">
@@ -294,7 +297,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {danhSachHienThi.map((deXuat) => (
+              {ds.map((deXuat) => (
               
                 <tr key={deXuat.cuocHopId} className="transition hover:bg-slate-50/80">
                   <td className="px-3 py-3">
@@ -325,6 +328,8 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
             </tbody>
           </table>
         </div>
+          )}
+        </PhanTrangCuocHop>
       )}
       </section>
     </div>

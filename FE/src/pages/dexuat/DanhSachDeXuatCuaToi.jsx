@@ -1,3 +1,4 @@
+import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
@@ -79,8 +80,10 @@ export default function DanhSachDeXuatCuaToi({
           </p>
         )}
         {cacMuc?.length > 0 && (
+          <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc])} danhSach={cacMuc}>
+            {(ds) => (
           <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
-            {cacMuc.map(({ muc, trangThai }) => (
+            {ds.map(({ muc, trangThai }) => (
               <li key={muc.cuocHopId} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4">
                 <div className="min-w-0 flex-1 basis-64 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -109,6 +112,8 @@ export default function DanhSachDeXuatCuaToi({
               </li>
             ))}
           </ul>
+            )}
+          </PhanTrangCuocHop>
         )}
       </div>
     </section>

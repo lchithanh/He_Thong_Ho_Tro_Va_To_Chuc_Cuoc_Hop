@@ -1,3 +1,4 @@
+import HopThongBao from '../../components/HopThongBao.jsx'
 import { useEffect, useState } from 'react'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
 import BauLaiChucDanhNhom from './BauLaiChucDanhNhom.jsx'
@@ -431,7 +432,7 @@ function ChiTietDoiNhanSu({ muc, ten, tenPhong, duocXuLy, dangGui, gui }) {
   </div>
 }
 
-function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDungId, onMoHoSo }) {
+function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDungId, onMoHoSo, yeuCauBanDau, moBauBanDau }) {
   const { nhom, phongBan, thanhVien, nguonNhanSu, doiNguoi, deXuat } = chiTiet
   const conCuNguoi = ['CHO_CU_NHAN_SU', 'CHO_KICH_HOAT'].includes(nhom.trangThai)
   const phongCuaToi = phongBan.find((p) => p.phongBanId === quyen.phongTruongPhong)
@@ -476,7 +477,7 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
     </Phieu>}
 
     {['HOAT_DONG', 'DA_DONG'].includes(nhom.trangThai) && (
-      <BauLaiChucDanhNhom cuocHopTrongNhom={deXuat} nhomId={nhom.nhomId} nguoiDungId={nguoiDungId} token={token} />
+      <BauLaiChucDanhNhom yeuCauBanDau={yeuCauBanDau} moBanDau={moBauBanDau} cuocHopTrongNhom={deXuat} nhomId={nhom.nhomId} nguoiDungId={nguoiDungId} token={token} />
     )}
 
     {doiNguoi.length > 0 && <DanhSachNhomDialog tieuDe="Yêu cầu đổi nhân sự" Icon={Users}
@@ -519,12 +520,12 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
   </div>
 }
 
-export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, onMoPhongHop }) {
+export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, onMoPhongHop, dichThongBao, onMoThongBao, cheDoBau = false }) {
   const phienDongBo = useDongBoDuLieu()
   const laLanhDao = nguoiDung.maVaiTro === 'LANH_DAO'
   const [trang, setTrang] = useState(null)
   const [chiTiet, setChiTiet] = useState(null)
-  const [nhomId, setNhomId] = useState(null)
+  const [nhomId, setNhomId] = useState(dichThongBao?.nhomId ?? null)
   const [hoSoDangXem, setHoSoDangXem] = useState(null)
   const [muc, setMuc] = useState('nhom')
   const [lanTai, setLanTai] = useState(0)
@@ -589,8 +590,9 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
 
   return <div className="space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-bold">Nhóm liên phòng</h1>
+      <h1 className="text-xl font-bold">{cheDoBau ? 'Bầu chọn chức danh nhóm' : 'Nhóm liên phòng'}</h1>
       <div className="flex flex-wrap gap-2">
+        {nhomId != null && <HopThongBao key={nhomId} token={token} nhomId={nhomId} onMoLienQuan={onMoThongBao} />}
         {muc !== 'nhom' && <button className={NUT} onClick={() => chonNhom(null)}>Danh sách nhóm</button>}
         {trang?.quyen && (trang.quyen.lanhDao || trang.quyen.phongTruongPhong != null) &&
           <button className={NUT} onClick={() => { chonNhom(null); setMuc('tao') }}>Lập nhóm</button>}
@@ -618,7 +620,8 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
       </section>
       {nhomId && !chiTiet && !loi && <p role="status">Đang tải chi tiết nhóm…</p>}
       {chiTiet && <ChiTietNhom key={nhomId} chiTiet={chiTiet} quyen={trang.quyen} dangGui={dangGui}
-        gui={gui} laLanhDao={laLanhDao} token={token} nguoiDungId={nguoiDung.nguoiDungId} onMoHoSo={setHoSoDangXem} />}
+        gui={gui} laLanhDao={laLanhDao} token={token} nguoiDungId={nguoiDung.nguoiDungId} onMoHoSo={setHoSoDangXem}
+        yeuCauBanDau={nhomId === dichThongBao?.nhomId ? dichThongBao?.bauLaiYeuCauId : undefined} moBauBanDau={cheDoBau} />}
     </div>}
   </div>
 }

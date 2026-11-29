@@ -87,7 +87,7 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId, cuTriCoMat = [] 
   const dangXuLy = trang.dangHoatDong && hs.trangThai === 'DA_DUYET'
   const daKiemPhieu = vong.ungVien.some((nguoi) => nguoi.soPhieu != null)
   const nguoiTrungCu = vong.ungVien.find((nguoi) => nguoi.nguoiDungId === vong.nguoiTrungCuId)
-  const xuLyVong = (thaoTac, duLieu = {}) => goi(thaoTac, { ...duLieu, vongId: vong.vongId, cuocHopId })
+  const xuLyVong = (thaoTac, duLieu = {}) => goi(thaoTac, { ...duLieu, vongId: vong.vongId, cuocHopId: cuocHopId ?? hs.cuocHopId })
 
   const soPhieuCan = Math.floor(vong.soCuTri / 2) + 1
   const nhieuPhieuNhat = Math.max(0, ...vong.ungVien.map((nguoi) => nguoi.soPhieu ?? 0))
@@ -119,21 +119,21 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId, cuTriCoMat = [] 
       {vong.tenNguoiXacNhan && ` · ${vong.tenNguoiXacNhan} đã xác nhận vào ${dinhDangNgayGio(vong.ngayXacNhan)}`}
     </p>}
 
-    {dangXuLy && trang.thuKy && trongHop && dangHop && trangThai === 'NHAP' && (
+    {dangXuLy && (trang.thuKy || trang.toTruong) && (luotCu || (trongHop && dangHop)) && trangThai === 'NHAP' && (
       <div className="space-y-3">
         <p className={LOP_CHU_PHU}>
-          {cuTriCoMat.length > 0
+          {luotCu ? 'Cử tri là thành viên đang hoạt động của nhóm, được chốt khi mở lượt.' : cuTriCoMat.length > 0
             ? 'Danh sách cử tri lấy từ thành viên nhóm đang có mặt và được chốt khi mở lượt.'
             : 'Chưa có thành viên nhóm điểm danh để mở lượt.'}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={LOP_NUT_CHINH} disabled={dangGui || cuTriCoMat.length === 0}
+          <button type="button" className={LOP_NUT_CHINH} disabled={dangGui || (luotCu ? !trang.thanhVienHoatDong.length : cuTriCoMat.length === 0)}
             onClick={() => xuLyVong('mo-vong')}>Mở lượt bầu</button>
-          <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => xuLyVong('bo-vong-nhap')}>Bỏ lượt nháp</button>
+          {trang.thuKy && <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => xuLyVong('bo-vong-nhap')}>Bỏ lượt nháp</button>}
         </div>
       </div>
     )}
-    {dangXuLy && (trongHop || luotCu) && trang.thanhVien && vong.duocBoPhieu && !vong.daBoPhieu && (
+    {dangXuLy && (trongHop || luotCu || dangHop) && trang.thanhVien && vong.duocBoPhieu && !vong.daBoPhieu && (
       <form className="space-y-2" onSubmit={(event) => {
         event.preventDefault()
         xuLyVong('bo-phieu', { ungVienId: Number(new FormData(event.currentTarget).get(`ungVien-${vong.vongId}`)) })
@@ -149,7 +149,7 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId, cuTriCoMat = [] 
           {daKetThucHop ? 'Cuộc họp đã kết thúc. Thư ký nhóm cần đóng lượt ngay tại hồ sơ này để kiểm phiếu.'
             : 'Kết quả hiển thị sau khi thư ký nhóm đóng lượt và kiểm phiếu.'}
         </p>
-        {trang.thuKy && (trongHop || luotCu || daKetThucHop) && (
+        {trang.thuKy && (trongHop || luotCu || dangHop || daKetThucHop) && (
           <button type="button" className={LOP_NUT_CHINH} disabled={dangGui}
             onClick={() => xuLyVong('dong-vong')}>Đóng lượt và kiểm phiếu</button>
         )}
@@ -182,9 +182,9 @@ function CuocHopBauLai({ hs, thaoTac, coTheGan, thanhVien, cuocHopTrongNhom, dan
         <CalendarDays aria-hidden="true" size={18} />
       </span>
       <div className="min-w-0">
-        <h4 className="font-semibold">Cuộc họp để bầu</h4>
+        <h4 className="font-semibold">Hình thức tổ chức</h4>
         <p className={LOP_CHU_PHU + ' break-words'}>
-          {daGan ? cuocHop?.tieuDe ?? 'Đã liên kết cuộc họp của nhóm' : 'Chờ thư ký chọn cuộc họp của nhóm.'}
+          {daGan ? cuocHop?.tieuDe ?? 'Đã liên kết cuộc họp của nhóm' : 'Bầu ngoài cuộc họp · Thành viên nhóm bỏ phiếu trực tiếp tại hồ sơ.'}
         </p>
       </div>
     </div>
@@ -214,9 +214,8 @@ function CuocHopBauLai({ hs, thaoTac, coTheGan, thanhVien, cuocHopTrongNhom, dan
         <button className={LOP_NUT_PHU} disabled={dangGui}>Lưu cuộc họp</button>
       </form>
     )}
-    {coTheGan && conBuocBau && danhSach.length === 0 && <p className={LOP_CHU_PHU}>
-      Trong mục Đề xuất họp đã gửi, nhóm cần có một cuộc họp được duyệt để tổ chức bầu.
-    </p>}
+    {daGan && coTheGan && conBuocBau && <button type="button" className={LOP_NUT_PHU}
+      disabled={dangGui} onClick={() => thaoTac('bau-ngoai-hop')}>Chuyển sang bầu ngoài cuộc họp</button>}
   </section>
 }
 
@@ -233,7 +232,7 @@ function HoSoBauLai({ hs, trang, nguoiDungId, goi, dangGui, cuocHopTrongNhom }) 
 
   return <article className="space-y-4">
     {conXuLy && <ol aria-label="Tiến độ hồ sơ bầu lại" className="grid grid-cols-3 gap-2">
-      {['Duyệt kế hoạch', 'Bầu trong cuộc họp', 'Xác nhận kết quả'].map((tenBuoc, i) => (
+      {['Duyệt kế hoạch', 'Tổ chức bầu', 'Xác nhận kết quả'].map((tenBuoc, i) => (
         <li key={tenBuoc} aria-current={i === buoc ? 'step' : undefined}
           className={'rounded-lg border p-2.5 text-xs font-semibold sm:text-sm ' + (i === buoc
             ? 'border-blue-200 bg-blue-50 text-blue-900 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh'
@@ -304,8 +303,19 @@ function HoSoBauLai({ hs, trang, nguoiDungId, goi, dangGui, cuocHopTrongNhom }) 
       </div>
     )}
     {(trangThai === 'DA_DUYET' || hs.cuocHopId != null) && <CuocHopBauLai hs={hs} thaoTac={thaoTac} thanhVien={trang.thanhVien}
-      coTheGan={conXuLy && trang.thuKy && !hs.cacVong.some((v) => v.trangThai === 'DANG_MO')}
+      coTheGan={conXuLy && trang.thuKy && hs.cacVong.every((v) => v.trangThai === 'BAU_LAI')}
       cuocHopTrongNhom={cuocHopTrongNhom} dangGui={dangGui} />}
+    {conXuLy && trang.thuKy && trangThai === 'DA_DUYET'
+      && (hs.cuocHopId == null || hs.trangThaiCuocHop === 'DANG_DIEN_RA') && (
+      <div className="flex flex-wrap gap-2">
+        {[hs.bauToTruong && 'TO_TRUONG', hs.bauThuKy && 'THU_KY'].filter(Boolean)
+          .filter((cd) => !hs.cacVong.some((v) => v.chucDanh === cd && v.trangThai !== 'BAU_LAI'))
+          .map((cd) => <button type="button" key={cd} className={LOP_NUT_CHINH} disabled={dangGui}
+            onClick={() => thaoTac('tao-vong', { chucDanh: cd, cuocHopId: hs.cuocHopId })}>
+            Tạo lượt bầu {CHUC_DANH[cd]}
+          </button>)}
+      </div>
+    )}
     {vongMoi.map((vong) => <VongBauLai key={vong.vongId} vong={vong} hs={hs} trang={trang}
       goi={thaoTac} dangGui={dangGui} />)}
     {vongCu.length > 0 && <details className="space-y-3">
@@ -371,9 +381,9 @@ function DanhSachHoSo({ hoSo, chonHoSo }) {
   </ul>
 }
 
-export default function BauLaiChucDanhNhom({ nhomId, nguoiDungId, token, cuocHopTrongNhom = [] }) {
+export default function BauLaiChucDanhNhom({ nhomId, nguoiDungId, token, cuocHopTrongNhom = [], moBanDau = false, yeuCauBanDau }) {
   const phienDongBo = useDongBoDuLieu()
-  const [muc, setMuc] = useState(null)
+  const [muc, setMuc] = useState(yeuCauBanDau ?? (moBanDau ? 'danh-sach' : null))
   const [trang, setTrang] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
@@ -479,6 +489,9 @@ export default function BauLaiChucDanhNhom({ nhomId, nguoiDungId, token, cuocHop
           </details>}
           {hoSo.length === 0 && <p className={LOP_CHU_PHU}>Nhóm chưa có yêu cầu bầu lại.</p>}
         </>}
+        {coQuyenXem && typeof muc === 'number' && !daChon && (
+          <p className={LOP_CHU_PHU}>Hồ sơ này không còn trong danh sách bạn có thể xem.</p>
+        )}
         {coQuyenXem && daChon && <HoSoBauLai key={daChon.yeuCauId} hs={daChon} trang={trang}
           nguoiDungId={nguoiDungId} cuocHopTrongNhom={cuocHopTrongNhom} goi={gui} dangGui={dangGui} />}
         {muc === 'tao' && coQuyenTao && (

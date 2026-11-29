@@ -32,6 +32,7 @@ public class CuocHopService {
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
     private final NhomThamDuCuocHopService nhomThamDu;
+    private final ThongBaoService thongBao;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -64,12 +65,11 @@ public class CuocHopService {
         var thuKyNhom = phanCongXuLyKeHoachService.layThuKyCoDinhCuaNhom(ch);
         if (thuKyNhom != null) {
             var tuyen = nhomThamDu.layTuyenDuyet(cuocHopId);
-            boolean canLanhDao = nhomThamDu.canLanhDao(tuyen,
+            boolean canLanhDao = NhomThamDuCuocHopService.canLanhDao(tuyen.mucDichHop(),
                     Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())
                             || khachMoiCuocHopRepository.existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(cuocHopId, "DA_HUY"));
             List<NguoiCoTheMoiResponse> duyetCuoi = canLanhDao
-                    ? nhomThamDu.layLanhDaoCoThamQuyen(tuyen.nhomId(),
-                            !NhomThamDuCuocHopService.HOP_THUONG.equals(tuyen.mucDichHop())).stream()
+                    ? nhomThamDu.layChuTichLapNhom(tuyen.nhomId()).stream()
                             .filter(nd -> !NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(tuyen.mucDichHop())
                                     || ThaoTacCuocHop.laNguoiChuTri(ch, nd.nguoiDungId()))
                             .map(nd -> new NguoiCoTheMoiResponse(nd.nguoiDungId(), nd.hoTen(), null, nd.chucVu()))
@@ -234,6 +234,9 @@ public class CuocHopService {
                     ex.getMessage(),
                     ex);
         }
+        thongBao.gui(cuocHop, nguoiDangNhapId, "CUOC_HOP_KET_THUC", "Cuộc họp đã kết thúc",
+                cuocHop.getTieuDe() + " · Có thể soạn biên bản và kết luận.",
+                cuocHop.getNguoiChuTri(), cuocHop.getThuKyCuocHop());
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
     }
 
@@ -277,6 +280,9 @@ public class CuocHopService {
     }
 
 }
+
+
+
 
 
 

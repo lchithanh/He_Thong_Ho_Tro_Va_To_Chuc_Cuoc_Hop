@@ -349,6 +349,15 @@ final class ThaoTacCuocHop {
         cuocHop.setBuocXuLyHienTai("KET_THUC");
     }
 
+    static void moLaiKeHoachBiTuChoi(CuocHop cuocHop) {
+        if (!"TU_CHOI".equals(cuocHop.getTrangThai()) || daBatDau(cuocHop)) {
+            throw new IllegalStateException("Chỉ mở lại kế hoạch bị từ chối và chưa bắt đầu");
+        }
+        cuocHop.setTrangThai("DANG_CHUAN_BI");
+        cuocHop.setBuocXuLyHienTai("LAP_KE_HOACH");
+        if (cuocHop.getDeXuat() != null) cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
+    }
+
     static void moLaiDeBoSungKhachNgoai(CuocHop cuocHop) {
         if (!coTheLapLich(cuocHop)) {
             throw new IllegalStateException("Chỉ mở lại kế hoạch đã duyệt và chưa bắt đầu");

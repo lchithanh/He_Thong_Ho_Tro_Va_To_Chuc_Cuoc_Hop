@@ -1,3 +1,4 @@
+import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -47,6 +48,7 @@ export default function ThanhVienCuocHopThuKy({
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [lanTai, setLanTai] = useState(0)
+  const [phanHoiDoiLich, setPhanHoiDoiLich] = useState(null)
   const [nguoiChonIds, setNguoiChonIds] = useState([])
   const [tuKhoa, setTuKhoa] = useState('')
   const [xacNhanMoi, setXacNhanMoi] = useState(false)
@@ -112,6 +114,23 @@ export default function ThanhVienCuocHopThuKy({
     return () => controller.abort()
   }, [cuocHopId, token, lanTai, choPhepMoi, lichHopIdKeHoachDaDuyet, thongTinCuocHop, phienDongBo])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    layLichTheoCuocHop(cuocHopId, token, controller.signal)
+      .then((ds) => {
+        const lich = ds.find((muc) => muc.laLichDoi && muc.trangThai === 'DE_XUAT')
+        return lich ? xemTienDoDoiLich(lich.lichHopId, token, controller.signal) : null
+      })
+      .then((tienDo) => {
+        if (!controller.signal.aborted) setPhanHoiDoiLich({
+          cuocHopId, theoNguoi: new Map((tienDo?.phanHoiNoiBo ?? []).map(({ nguoiDungId, dongY }) => [nguoiDungId, dongY])),
+        })
+      })
+      .catch(() => { if (!controller.signal.aborted) setPhanHoiDoiLich(null) })
+    return () => controller.abort()
+  }, [cuocHopId, token, lanTai, phienDongBo])
+
+  const phanHoiTheoNguoi = phanHoiDoiLich?.cuocHopId === cuocHopId ? phanHoiDoiLich.theoNguoi : null
   const nguoiTrongNhom = nguoiCoTheMoi?.filter((nguoi) => nguoi.thuocNhomThamDu) ?? []
   const nguoiChon = (nguoiCoTheMoi ?? []).filter((nguoi) => nguoiChonIds.includes(nguoi.nguoiDungId))
   const ketQuaTim = nguoiCoTheMoi?.filter((nguoi) =>
@@ -370,12 +389,19 @@ export default function ThanhVienCuocHopThuKy({
                     <span><strong>Vai trò:</strong> {TEN_VAI_TRO[thanhVien.vaiTroTaiCuocHop] || thanhVien.vaiTroTaiCuocHop || 'Chưa xác định'}</span>
                   </span>
                 </span>
-                {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && (
+                {(thanhVien.vaiTroTaiCuocHop === 'THAM_DU' || phanHoiTheoNguoi?.has(thanhVien.nguoiDungId)) && (
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${mauTrangThaiMoi(thanhVien.trangThaiMoi)}`}>
-                      {TEN_TRANG_THAI_MOI[thanhVien.trangThaiMoi] || thanhVien.trangThaiMoi || 'Chưa có trạng thái'}
-                    </span>
-                    {choPhepMoi && coLichDaXacNhan && thanhVien.trangThaiMoi === 'CHO_PHAN_HOI' && (
+                    {phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) ? (
+                      <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-900">
+                        {phanHoiTheoNguoi.get(thanhVien.nguoiDungId) === true ? 'Đã đồng ý lịch mới'
+                          : phanHoiTheoNguoi.get(thanhVien.nguoiDungId) === false ? 'Không đồng ý lịch mới' : 'Chờ phản hồi lịch mới'}
+                      </span>
+                    ) : (
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${mauTrangThaiMoi(thanhVien.trangThaiMoi)}`}>
+                        {TEN_TRANG_THAI_MOI[thanhVien.trangThaiMoi] || thanhVien.trangThaiMoi || 'Chưa có trạng thái'}
+                      </span>
+                    )}
+                    {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && choPhepMoi && coLichDaXacNhan && thanhVien.trangThaiMoi === 'CHO_PHAN_HOI' && (
                       <button type="button" disabled={dangGuiLai !== null} aria-label={`Gửi lại email cho ${thanhVien.hoTen}`}
                         className="text-xs font-semibold text-blue-800 underline disabled:opacity-50"
                         onClick={() => setNguoiGuiLai(thanhVien)}>

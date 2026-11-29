@@ -52,11 +52,15 @@ public class DeXuatLichHopService {
         LichHop lich = lichHopService.timLichHop(lichHopId);
         CuocHop ch = khoaCuocHop(lich.getCuocHop().getCuocHopId());
         lich = lichHopService.timLichHopVaKhoa(lichHopId);
-        lichHopService.kiemTraQuyenDeXuatLich(ch, nguoiDungId);
-        kiemTraDuocLapLich(ch);
-        if (lich.isLaLichDoi()) throw loi(HttpStatus.CONFLICT, "Lịch dời đã gửi thông báo");
-        if (!ThaoTacLichHop.coTheCapNhat(lich)) throw loi(HttpStatus.CONFLICT, "Chỉ sửa lịch đang đề xuất");
-        lichHopService.kiemTraNguoiTaoLich(lich, nguoiDungId);
+        boolean lamLai = lichHopService.duocLamLaiLichBiTuChoi(lich, nguoiDungId);
+        if (!lamLai) {
+            lichHopService.kiemTraQuyenDeXuatLich(ch, nguoiDungId);
+            kiemTraDuocLapLich(ch);
+            if (lich.isLaLichDoi() || !ThaoTacLichHop.coTheCapNhat(lich)) {
+                throw loi(HttpStatus.CONFLICT, "Chỉ sửa lịch đang đề xuất");
+            }
+            lichHopService.kiemTraNguoiTaoLich(lich, nguoiDungId);
+        }
         lichHopService.kiemTraLichKhongChoDuyetKeHoach(lichHopId);
         lichHopService.kiemTraThoiGian(request.thoiGianBatDau(), request.thoiGianKetThuc());
         PhongHop phong = null;
@@ -64,6 +68,21 @@ public class DeXuatLichHopService {
             phong = lichHopService.timPhongHop(request.phongHopId());
             lichHopService.kiemTraTrungLichDeXuat(ch.getCuocHopId(), request.phongHopId(), lichHopId,
                     request.thoiGianBatDau(), request.thoiGianKetThuc());
+        }
+        if (lamLai) {
+            if (!request.thoiGianBatDau().isAfter(java.time.LocalDateTime.now())
+                    || ("TRUC_TIEP".equals(ch.getLoaiHinh()) && phong == null)
+                    || ("TRUC_TUYEN".equals(ch.getLoaiHinh()) && phong != null)
+                    || (phong != null && !"SAN_SANG".equals(phong.getTrangThai()))) {
+                throw loi(HttpStatus.BAD_REQUEST, "Chọn khung giờ còn hiệu lực và phòng phù hợp");
+            }
+            ThaoTacLichHop.dongLichThuocKeHoachBiTuChoi(lich);
+            ThaoTacCuocHop.moLaiKeHoachBiTuChoi(ch);
+            var lichMoi = ThaoTacLichHop.taoDeXuat(ch, phong, lichHopService.timNguoiDung(nguoiDungId),
+                    request.thoiGianBatDau(), request.thoiGianKetThuc(), request.lyDoThayDoi());
+            LichHop daLuu = lichHopRepository.save(lichMoi);
+            capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDungId);
+            return lichHopService.chuyenDoiResponse(daLuu);
         }
         LichHop lichDaKhoa = lich;
         PhongHop phongDaChon = phong;

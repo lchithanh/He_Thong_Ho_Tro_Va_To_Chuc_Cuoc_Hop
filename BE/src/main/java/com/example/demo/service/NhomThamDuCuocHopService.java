@@ -35,20 +35,17 @@ public class NhomThamDuCuocHopService {
 
     public record LanhDaoPhuTrach(Integer nguoiDungId, String hoTen, String chucVu, boolean chuTich) {}
 
-    List<LanhDaoPhuTrach> layLanhDaoCoThamQuyen(Integer nhomId, boolean chiChuTich) {
+    List<LanhDaoPhuTrach> layChuTichLapNhom(Integer nhomId) {
         return jdbc.sql("""
-                SELECT nd.nguoi_dung_id, nd.ho_ten, nd.chuc_vu,
-                    (TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch') AS chu_tich
+                SELECT nd.nguoi_dung_id, nd.ho_ten, cv.ten_chuc_vu AS chuc_vu,
+                    TRUE AS chu_tich
                 FROM nhom_lien_phong n
-                JOIN nguoi_dung nd ON nd.trang_thai = 'HOAT_DONG' AND nd.chuc_vu IS NOT NULL
+                JOIN nguoi_dung nd ON nd.nguoi_dung_id = n.nguoi_lap_id AND nd.trang_thai = 'HOAT_DONG'
+                JOIN chuc_vu cv ON cv.id = nd.chuc_vu_id AND cv.trang_thai = 'HOAT_DONG'
                 JOIN nguoi_dung_vai_tro nvt ON nvt.nguoi_dung_id = nd.nguoi_dung_id
                 JOIN vai_tro vt ON vt.vai_tro_id = nvt.vai_tro_id AND vt.ma_vai_tro = 'LANH_DAO'
-                WHERE n.nhom_id = :nhom AND (
-                    TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch'
-                    OR (NOT :chiChuTich AND TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Phó Chủ tịch'
-                        AND nd.nguoi_dung_id IN (n.nguoi_lap_id, n.nguoi_kich_hoat_id)))
-                ORDER BY nd.ho_ten, nd.nguoi_dung_id
-                """).param("nhom", nhomId).param("chiChuTich", chiChuTich).query(LanhDaoPhuTrach.class).list();
+                WHERE n.nhom_id = :nhom AND cv.ma_chuc_vu = 'CHU_TICH'
+                """).param("nhom", nhomId).query(LanhDaoPhuTrach.class).list();
     }
 
     TuyenDuyet layTuyenDuyet(Integer cuocHopId) {
@@ -58,12 +55,8 @@ public class NhomThamDuCuocHopService {
                 """).param("id", cuocHopId).query(TuyenDuyet.class).optional().orElse(null);
     }
 
-    boolean canLanhDao(TuyenDuyet tuyen, boolean coKhachNgoai) {
-        return !HOP_THUONG.equals(tuyen.mucDichHop()) || coKhachNgoai || coNguoiMoiThem(tuyen);
-    }
-
-    boolean coNguoiMoiThem(TuyenDuyet tuyen) {
-        return tuyen.thanhVienMoiThem() != null && !objectMapper.readTree(tuyen.thanhVienMoiThem()).isEmpty();
+    static boolean canLanhDao(String mucDichHop, boolean coKhachNgoai) {
+        return !HOP_THUONG.equals(mucDichHop) || coKhachNgoai;
     }
 
     boolean laEmailNoiBo(String email) {
@@ -188,6 +181,9 @@ public class NhomThamDuCuocHopService {
         return ids;
     }
 }
+
+
+
 
 
 

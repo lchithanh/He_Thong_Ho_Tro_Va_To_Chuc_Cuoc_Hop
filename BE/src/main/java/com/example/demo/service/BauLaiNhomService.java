@@ -58,10 +58,12 @@ public class BauLaiNhomService {
     public record ChiTietVong(int vongId, String chucDanh, String trangThai, List<UngVien> ungVien,
             int soCuTri, int soDaBoPhieu, boolean duocBoPhieu, boolean daBoPhieu, Integer nguoiTrungCuId,
             String tenNguoiXacNhan, LocalDateTime ngayXacNhan) {}
+    public record BanGiao(int vongId, String chucDanh, String nguoiBanGiao, String nguoiNhan,
+            String noiDung, LocalDateTime ngayGui, LocalDateTime ngayNhan, boolean duocGui, boolean duocNhan) {}
     public record ChiTiet(int yeuCauId, int nguoiDeXuatId, String tenNguoiDeXuat, String lyDo, boolean bauToTruong,
             boolean bauThuKy, String trangThai, LocalDateTime gioDuKien, List<Integer> ungVienToTruong,
             List<Integer> ungVienThuKy, String phanHoi, LocalDateTime ngayTao, String tenNguoiDuyet,
-            LocalDateTime ngayDuyet, Integer cuocHopId, String trangThaiCuocHop, List<ChiTietVong> cacVong) {}
+            LocalDateTime ngayDuyet, Integer cuocHopId, String trangThaiCuocHop, List<ChiTietVong> cacVong, List<BanGiao> banGiao) {}
     public record TrangBauLai(boolean thanhVien, boolean thuKy, boolean toTruong, boolean lanhDaoPhuTrach,
             boolean dangHoatDong, List<ThanhVien> thanhVienHoatDong, List<ChiTiet> hoSo) {}
     public record TrangTrongHop(Integer nhomId, TrangBauLai trang, List<ThanhVien> cuTriCoMat) {}
@@ -110,18 +112,25 @@ public class BauLaiNhomService {
         hopLe(request.bauToTruong() || request.bauThuKy(), "Chọn chức danh cần bầu lại");
         xungDot(layHoSo(nhomId).stream().noneMatch(hs -> !List.of("HOAN_TAT", "DA_HUY").contains(hs.trangThai())),
                 "Nhóm đang có hồ sơ bầu lại chưa xử lý xong");
+        var khoa = new GeneratedKeyHolder();
         jdbc.sql("""
                 INSERT INTO nhom_bau_lai (nhom_id, nguoi_de_xuat_id, ly_do, bau_to_truong, bau_thu_ky)
                 VALUES (?, ?, ?, ?, ?)
-                """).params(nhomId, id, lyDo(request.lyDo()), request.bauToTruong(), request.bauThuKy()).update();
+                """).params(nhomId, id, lyDo(request.lyDo()), request.bauToTruong(), request.bauThuKy()).update(khoa, "yeu_cau_id");
+        baoNhom(nhomId, Objects.requireNonNull(khoa.getKey()).intValue(), id, "NHOM_BAU_LAI",
+                "Có đề xuất bầu lại chức danh", "Thư ký nhóm mở hồ sơ để tiếp nhận.", nhom.thuKyNhomId());
         realtime.baoDanhMucNhomThayDoi();
     }
 
     public void xuLy(int nhomId, int yeuCauId, String thaoTac, int id, XuLy request) {
-        Nhom nhom = chuanBiThaoTac(nhomId, id);
+        boolean banGiao = List.of("gui-ban-giao", "nhan-ban-giao").contains(thaoTac);
+        hienTai.layTaiKhoanHoatDong(id);
+        Nhom nhom = timNhom(nhomId, true);
+        if (!banGiao) xungDot(dangHoatDong(nhom), "Chỉ xử lý bầu lại trong nhóm đang hoạt động");
         HoSo hs = layHoSo(nhomId).stream().filter(h -> h.yeuCauId() == yeuCauId).findFirst()
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ bầu lại của nhóm"));
         switch (thaoTac) {
+            case "gui-ban-giao", "nhan-ban-giao" -> xuLyBanGiao(nhomId, hs, id, request, "gui-ban-giao".equals(thaoTac));
             case "tiep-nhan" -> {
                 laThuKy(nhom, id);
                 oTrangThai(hs.trangThai(), "CHO_TIEP_NHAN");
@@ -154,6 +163,13 @@ public class BauLaiNhomService {
                         .params(lyDo(request.lyDo()), yeuCauId).update();
             }
             case "gan-cuoc-hop" -> ganCuocHop(nhom, hs, id, request.cuocHopId());
+            case "bau-ngoai-hop" -> {
+                laThuKy(nhom, id);
+                oTrangThai(hs.trangThai(), "DA_DUYET");
+                xungDot(cacVong(yeuCauId).stream().noneMatch(v -> !"BAU_LAI".equals(v.trangThai())),
+                        "Hãy xử lý các lượt hiện có trước khi đổi hình thức bầu");
+                jdbc.sql("UPDATE nhom_bau_lai SET cuoc_hop_id=NULL WHERE yeu_cau_id=?").param(yeuCauId).update();
+            }
             case "tao-vong" -> {
                 laThuKy(nhom, id);
                 kiemTraTrongHop(hs, request.cuocHopId(), false);
@@ -165,9 +181,14 @@ public class BauLaiNhomService {
                         .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lượt bầu của hồ sơ"));
                 switch (thaoTac) {
                     case "mo-vong" -> {
-                        laThuKy(nhom, id);
+                        choPhep(Objects.equals(nhom.thuKyNhomId(), id) || Objects.equals(nhom.truongNhomId(), id),
+                                "Chỉ Tổ trưởng hoặc Thư ký nhóm được mở lượt");
                         kiemTraTrongHop(hs, request.cuocHopId(), false);
                         moVong(nhom, hs, vong);
+                        var cuTri = jdbc.sql("SELECT nguoi_dung_id FROM cu_tri_vong_bau WHERE vong_bau_id=?")
+                                .param(vong.vongId()).query(Integer.class).list();
+                        baoNhom(nhomId, yeuCauId, id, "NHOM_BAU_LAI_MO", "Đã mở lượt bầu lại",
+                                "Mở hồ sơ bầu lại để xem ứng viên và gửi phiếu.", cuTri.toArray(Integer[]::new));
                     }
                     case "bo-phieu" -> {
                         if (hs.cuocHopId() != null) kiemTraTrongHop(hs, request.cuocHopId(), false);
@@ -195,6 +216,19 @@ public class BauLaiNhomService {
             }
             default -> throw loi(HttpStatus.BAD_REQUEST, "Thao tác bầu lại không hợp lệ");
         }
+        switch (thaoTac) {
+            case "tiep-nhan" -> baoNhom(nhomId, yeuCauId, id, "NHOM_BAU_LAI",
+                    "Yêu cầu bầu lại đã được tiếp nhận", hs.lyDo(), hs.nguoiDeXuatId());
+            case "trinh" -> baoNhom(nhomId, yeuCauId, id, "NHOM_BAU_LAI", "Kế hoạch bầu lại chờ duyệt",
+                    "Mở hồ sơ để xem kế hoạch.", nhom.truongNhomId());
+            case "duyet", "tra-lai" -> baoNhom(nhomId, yeuCauId, id, "NHOM_BAU_LAI",
+                    "duyet".equals(thaoTac) ? "Đã duyệt kế hoạch bầu lại" : "Kế hoạch bầu lại cần chỉnh sửa",
+                    "Mở hồ sơ để xem và tiếp tục xử lý.", nhom.thuKyNhomId(), hs.nguoiDeXuatId());
+            case "dong-vong" -> baoNhom(nhomId, yeuCauId, id, "NHOM_BAU_LAI",
+                    "Đã kiểm phiếu lượt bầu lại", "Mở hồ sơ để xem kết quả kiểm phiếu.",
+                    nhom.truongNhomId(), nhom.nguoiLapId(), nhom.nguoiKichHoatId());
+            default -> { }
+        }
         realtime.baoDanhMucNhomThayDoi();
     }
 
@@ -202,8 +236,8 @@ public class BauLaiNhomService {
         laThuKy(nhom, id);
         oTrangThai(hs.trangThai(), "DA_DUYET");
         hopLe(cuocHopId != null, "Chọn cuộc họp để tổ chức bầu");
-        xungDot(cacVong(hs.yeuCauId()).stream().noneMatch(v -> "DANG_MO".equals(v.trangThai())),
-                "Đóng lượt đang nhận phiếu trước khi đổi cuộc họp");
+        xungDot(cacVong(hs.yeuCauId()).stream().noneMatch(v -> !"BAU_LAI".equals(v.trangThai())),
+                "Hãy xử lý các lượt hiện có trước khi đổi hình thức bầu");
         Integer nhomCuaHop = jdbc.sql("SELECT nhom_id FROM nhom_lien_phong_de_xuat WHERE cuoc_hop_id=?")
                 .param(cuocHopId).query(Integer.class).optional().orElse(null);
         hopLe(Objects.equals(nhomCuaHop, nhom.nhomId()), "Chọn cuộc họp được đề xuất từ chính nhóm này");
@@ -217,7 +251,10 @@ public class BauLaiNhomService {
 
     private void kiemTraTrongHop(HoSo hs, Integer cuocHopIdTuYeuCau, boolean coTheDongSauHop) {
         Integer cuocHopId = hs.cuocHopId();
-        xungDot(cuocHopId != null, "Gắn hồ sơ bầu lại với một cuộc họp của nhóm trước");
+        if (cuocHopId == null) {
+            xungDot(cuocHopIdTuYeuCau == null, "Lượt này tổ chức ngoài cuộc họp");
+            return;
+        }
         CuocHop hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp đã gắn"));
         if (coTheDongSauHop && ThaoTacCuocHop.daKetThuc(hop)) return;
@@ -286,8 +323,9 @@ public class BauLaiNhomService {
         oTrangThai(vong.trangThai(), "NHAP");
         var thanhVien = thanhVien(nhom);
         kiemTraDanhSach(ungVienCuaVong(vong.vongId()).stream().map(UngVien::nguoiDungId).toList(), coTheUngCu(thanhVien, vong.chucDanh()), "ứng viên còn đủ điều kiện");
-        var cuTri = cuTriCoMat(hs.cuocHopId(), thanhVien).stream().map(ThanhVien::nguoiDungId).toList();
-        xungDot(!cuTri.isEmpty(), "Cần ít nhất một thành viên nhóm được điểm danh có mặt");
+        var cuTri = (hs.cuocHopId() == null ? thanhVien : cuTriCoMat(hs.cuocHopId(), thanhVien))
+                .stream().map(ThanhVien::nguoiDungId).toList();
+        xungDot(!cuTri.isEmpty(), "Cần ít nhất một cử tri đủ điều kiện");
         bauChon.ganCuTri(vong.vongId(), cuTri);
         jdbc.sql("UPDATE vong_bau SET trang_thai='DANG_MO', ngay_mo_nhom=CURRENT_TIMESTAMP WHERE vong_bau_id=?")
                 .param(vong.vongId()).update();
@@ -298,7 +336,7 @@ public class BauLaiNhomService {
         var thanhVien = thanhVien(nhom);
         boolean duocBoPhieu = coThanhVien(thanhVien, id) && laCuTri(vong.vongId(), id)
                 && (hs.cuocHopId() == null || coThanhVien(cuTriCoMat(hs.cuocHopId(), thanhVien), id));
-        choPhep(duocBoPhieu, "Bạn cần thuộc danh sách cử tri và đang có mặt trong cuộc họp");
+        choPhep(duocBoPhieu, "Bạn chưa đủ điều kiện bỏ phiếu cho lượt này");
         hopLe(ungVienId != null && ungVienCuaVong(vong.vongId()).stream().anyMatch(u -> ungVienId.equals(u.nguoiDungId())),
                 "Chọn một ứng viên hợp lệ");
         xungDot(!daBoPhieu(vong.vongId(), id), "Bạn đã bỏ phiếu");
@@ -338,10 +376,69 @@ public class BauLaiNhomService {
                 && (!hs.bauThuKy() || daXacNhan.stream().anyMatch(v -> THU_KY.equals(v.chucDanh())))) {
             jdbc.sql("UPDATE nhom_bau_lai SET trang_thai='HOAN_TAT' WHERE yeu_cau_id=?").param(hs.yeuCauId()).update();
         }
-        thongBaoKetQuaChoNhom(nhom.nhomId(), id, ungVien, bauTruong);
+        Integer nguoiCu = bauTruong ? nhom.truongNhomId() : nhom.thuKyNhomId();
+        if (nguoiCu != null && !nguoiCu.equals(ungVien)) {
+            jdbc.sql("""
+                    INSERT INTO nhom_ban_giao_chuc_danh
+                        (vong_bau_id, yeu_cau_id, nguoi_ban_giao_id, nguoi_nhan_id)
+                    VALUES (?, ?, ?, ?)
+                    """).params(vong.vongId(), hs.yeuCauId(), nguoiCu, ungVien).update();
+            baoNhom(nhom.nhomId(), hs.yeuCauId(), id, "NHOM_BAN_GIAO", "Cần bàn giao chức danh",
+                    "Mở hồ sơ bầu lại của nhóm để ghi nội dung bàn giao cho " + hoTen(ungVien) + ".", nguoiCu);
+        }
+        thongBaoKetQuaChoNhom(nhom.nhomId(), hs.yeuCauId(), id, ungVien, bauTruong);
     }
 
-    private void thongBaoKetQuaChoNhom(int nhomId, int nguoiXacNhan, int nguoiTrungCu, boolean bauTruong) {
+    private List<BanGiao> layBanGiao(int yeuCauId, int id) {
+        return jdbc.sql("""
+                SELECT bg.vong_bau_id AS vong_id, cb.chuc_danh_nhom AS chuc_danh,
+                    cu.ho_ten AS nguoi_ban_giao, moi.ho_ten AS nguoi_nhan,
+                    CASE WHEN :id IN (bg.nguoi_ban_giao_id, bg.nguoi_nhan_id) THEN bg.noi_dung END AS noi_dung,
+                    bg.ngay_gui, bg.ngay_nhan,
+                    (bg.nguoi_ban_giao_id = :id AND bg.ngay_gui IS NULL) AS duoc_gui,
+                    (bg.nguoi_nhan_id = :id AND bg.ngay_gui IS NOT NULL AND bg.ngay_nhan IS NULL) AS duoc_nhan
+                FROM nhom_ban_giao_chuc_danh bg
+                JOIN vong_bau v ON v.vong_bau_id = bg.vong_bau_id
+                JOIN cuoc_bau cb ON cb.cuoc_bau_id = v.cuoc_bau_id
+                JOIN nguoi_dung cu ON cu.nguoi_dung_id = bg.nguoi_ban_giao_id
+                JOIN nguoi_dung moi ON moi.nguoi_dung_id = bg.nguoi_nhan_id
+                WHERE bg.yeu_cau_id = :yeuCau
+                ORDER BY bg.vong_bau_id
+                """).param("id", id).param("yeuCau", yeuCauId).query(BanGiao.class).list();
+    }
+
+    private void xuLyBanGiao(int nhomId, HoSo hs, int id, XuLy request, boolean gui) {
+        hopLe(request.vongId() != null, "Thiếu lượt bầu cần bàn giao");
+        record HaiBen(int nguoiBanGiaoId, int nguoiNhanId) {}
+        var ben = jdbc.sql("""
+                SELECT nguoi_ban_giao_id, nguoi_nhan_id FROM nhom_ban_giao_chuc_danh
+                WHERE yeu_cau_id = ? AND vong_bau_id = ? FOR UPDATE
+                """).params(hs.yeuCauId(), request.vongId()).query(HaiBen.class).optional()
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy phiếu bàn giao"));
+        choPhep(id == (gui ? ben.nguoiBanGiaoId() : ben.nguoiNhanId()),
+                "Bạn không được giao thực hiện bước bàn giao này");
+        int soDong;
+        if (gui) {
+            String noiDung = request.lyDo() == null ? "" : request.lyDo().strip();
+            hopLe(!noiDung.isEmpty() && noiDung.length() <= 2000, "Nhập nội dung bàn giao tối đa 2.000 ký tự");
+            soDong = jdbc.sql("""
+                    UPDATE nhom_ban_giao_chuc_danh SET noi_dung = ?, ngay_gui = CURRENT_TIMESTAMP
+                    WHERE vong_bau_id = ? AND ngay_gui IS NULL
+                    """).params(noiDung, request.vongId()).update();
+        } else {
+            soDong = jdbc.sql("""
+                    UPDATE nhom_ban_giao_chuc_danh SET ngay_nhan = CURRENT_TIMESTAMP
+                    WHERE vong_bau_id = ? AND ngay_gui IS NOT NULL AND ngay_nhan IS NULL
+                    """).param(request.vongId()).update();
+        }
+        xungDot(soDong == 1, "Phiếu bàn giao không còn ở bước này");
+        baoNhom(nhomId, hs.yeuCauId(), id, "NHOM_BAN_GIAO",
+                gui ? "Có hồ sơ bàn giao cần tiếp nhận" : "Đã xác nhận tiếp nhận bàn giao",
+                "Xem nội dung và thời gian xác nhận trong hồ sơ bầu lại của nhóm.",
+                gui ? ben.nguoiNhanId() : ben.nguoiBanGiaoId());
+    }
+
+    private void thongBaoKetQuaChoNhom(int nhomId, int yeuCauId, int nguoiXacNhan, int nguoiTrungCu, boolean bauTruong) {
         var ids = jdbc.sql("SELECT nguoi_dung_id FROM nhom_lien_phong_thanh_vien WHERE nhom_id=?")
                 .param(nhomId).query(Integer.class).list();
         NguoiDung[] nguoiNhan = nguoiDungRepository.findAllById(ids).stream()
@@ -350,11 +447,19 @@ public class BauLaiNhomService {
                 .param(nhomId).query(String.class).single();
         String nguoiDuyet = bauTruong ? "Lãnh đạo" : "Tổ trưởng";
         String chucDanh = bauTruong ? "Tổ trưởng" : "Thư ký nhóm";
-        thongBao.gui(null, nguoiXacNhan, "NHOM_XAC_NHAN_KET_QUA_BAU",
+        thongBao.guiNhom(nhomId, yeuCauId, nguoiXacNhan, "NHOM_XAC_NHAN_KET_QUA_BAU",
                 "Đã xác nhận kết quả bầu " + chucDanh,
                 nguoiDuyet + " " + hoTen(nguoiXacNhan) + " đã xác nhận kết quả bầu cử. "
                         + hoTen(nguoiTrungCu) + " chính thức giữ chức danh " + chucDanh + " tại nhóm " + tenNhom + ".",
                 nguoiNhan);
+    }
+
+    private void baoNhom(int nhomId, int yeuCauId, int nguoiThaoTac, String loai, String tieuDe,
+            String noiDung, Integer... ids) {
+        var nguoiNhan = java.util.Arrays.stream(ids).filter(Objects::nonNull).distinct().toList();
+        thongBao.guiNhom(nhomId, yeuCauId, nguoiThaoTac, loai, tieuDe, noiDung,
+                nguoiDungRepository.findAllById(nguoiNhan).stream().filter(NguoiDungHienTaiService::dangHoatDong)
+                        .toArray(NguoiDung[]::new));
     }
 
     private void kiemTraNguoiXacNhan(Nhom nhom, HoSo hs, Vong vong, int id) {
@@ -419,7 +524,8 @@ public class BauLaiNhomService {
                 hs.phanHoi(), hs.ngayTao(), hoTen(hs.nguoiDuyetId()), hs.ngayDuyet(), hs.cuocHopId(),
                 hs.cuocHopId() == null ? null : jdbc.sql("SELECT trang_thai FROM cuoc_hop WHERE cuoc_hop_id=?")
                         .param(hs.cuocHopId()).query(String.class).optional().orElse(null),
-                cacVong(hs.yeuCauId()).stream().map(v -> chiTietVong(hs, v, id)).toList());
+                cacVong(hs.yeuCauId()).stream().map(v -> chiTietVong(hs, v, id)).toList(),
+                layBanGiao(hs.yeuCauId(), id));
     }
 
     private ChiTietVong chiTietVong(HoSo hs, Vong v, int id) {

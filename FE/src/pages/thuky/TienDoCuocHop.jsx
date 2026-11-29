@@ -91,7 +91,7 @@ function layViecTiepTheo(chiTiet, trangThai) {
   return null
 }
 
-export default function TienDoCuocHop({ chiTiet, viecTiepTheo }) {
+export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemDen }) {
   if (!chiTiet) return null
 
   const trangThai = layTrangThaiHienThiCuocHop(chiTiet)
@@ -139,17 +139,24 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo }) {
                 : 'border-[#334e68] bg-[#243b53] text-white'
               : 'border-slate-200 bg-white text-slate-500'
 
-          return (
-            <li
-              key={buoc.id}
-              aria-current={dangThucHien ? 'step' : undefined}
-              className={`flex min-h-12 items-center gap-2 rounded-lg border px-2 py-2 text-xs font-semibold ${mauSac}`}
-            >
+          const noiDung = (
+            <>
               <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-current/10">
                 {daHoanTat ? '✓' : index + 1}
               </span>
               <span>{buoc.ten}</span>
               {daHoanTat && <span className="sr-only"> (hoàn thành)</span>}
+            </>
+          )
+          const lop = `flex min-h-12 w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs font-semibold ${mauSac}`
+          return (
+            <li key={buoc.id} aria-current={dangThucHien ? 'step' : undefined}>
+              {onChonBuoc && diemDen?.[buoc.id] ? (
+                <button type="button" onClick={() => onChonBuoc(buoc.id)}
+                  className={lop + ' hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'}>
+                  {noiDung}
+                </button>
+              ) : <span className={lop}>{noiDung}</span>}
             </li>
           )
         })}

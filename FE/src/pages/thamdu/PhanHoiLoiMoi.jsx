@@ -1,3 +1,4 @@
+import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import PhanHoiDoiLich from './PhanHoiDoiLich.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
 import { useEffect, useState } from 'react'
@@ -125,7 +126,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
       </button>
       <section className={LOP_THE + ' space-y-4'}>
-        <TieuDeHoSo Icon={Mail} cap="h2" phu={loiMoi.maCuocHop} thaoTac={<NhanLoiMoi trangThai={loiMoi.trangThaiMoi} />}>
+        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tenNhom ? 'Họp nhóm · ' + loiMoi.tenNhom : loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={loiMoi.trangThaiMoi} />}>
           {loiMoi.tieuDe}
         </TieuDeHoSo>
         {loiMoi.ngayMoi && <p className={LOP_CHU_PHU}>Được mời lúc {dinhDangNgayGio(loiMoi.ngayMoi)}</p>}
@@ -202,15 +203,17 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   )
 }
 
-export default function PhanHoiLoiMoi({ token }) {
+export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [nghiQuyet, setNghiQuyet] = useState([])
   const [loiNghiQuyet, setLoiNghiQuyet] = useState('')
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
-  const [boLoc, setBoLoc] = useState('CHO_PHAN_HOI')
-  const [dangXem, setDangXem] = useState(null)
+  const [boLoc, setBoLoc] = useState(dichThongBao?.cuocHopId != null ? 'tat-ca' : 'CHO_PHAN_HOI')
+  const [dangXem, setDangXem] = useState(() => dichThongBao?.cuocHopId != null
+    ? { loai: 'loi-moi', muc: { cuocHopId: dichThongBao.cuocHopId } } : null)
+  const [loaiHop, setLoaiHop] = useState('')
   const [thongBao, setThongBao] = useState('')
 
   useEffect(() => {
@@ -266,7 +269,8 @@ export default function PhanHoiLoiMoi({ token }) {
     </div>
   }
 
-  const daLoc = danhSach?.filter((muc) => boLoc === 'tat-ca' || muc.trangThaiMoi === boLoc)
+  const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.trangThaiMoi === boLoc)
+    && (!loaiHop || (loaiHop === 'nhom') === Boolean(muc.tenNhom)))
   return (
     <div className="space-y-4">
       {thongBaoPhanHoi}
@@ -286,15 +290,25 @@ export default function PhanHoiLoiMoi({ token }) {
             </button>
           ))}
         </div>
+        <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          Loại cuộc họp
+          <select className={LOP_NUT_PHU} value={loaiHop} onChange={(event) => setLoaiHop(event.target.value)}>
+            <option value="">Tất cả</option>
+            <option value="nhom">Họp nhóm</option>
+            <option value="moi">Họp theo lời mời</option>
+          </select>
+        </label>
         {loi && <p role="alert" className={LOP_LOI}>{loi}</p>}
         {!loi && !danhSach && <p role="status" className={LOP_CHU_PHU}>Đang tải lời mời…</p>}
         {!loi && daLoc?.length === 0 && <p className={LOP_CHU_PHU}>
           {boLoc === 'CHO_PHAN_HOI' ? 'Bạn chưa có lời mời chờ phản hồi.' : 'Chưa có lời mời trong mục này.'}
         </p>}
+        <PhanTrangCuocHop key={`${boLoc}/${loaiHop}`} danhSach={daLoc}>
+          {(ds) => (
         <ul className="space-y-3">
-          {daLoc?.map((muc) => (
+          {ds.map((muc) => (
             <li key={muc.cuocHopId} className={LOP_THE + ' space-y-3'}>
-              <TieuDeHoSo Icon={CalendarDays} phu={muc.maCuocHop}
+              <TieuDeHoSo Icon={CalendarDays} phu={muc.tenNhom ? 'Họp nhóm · ' + muc.tenNhom : 'Họp theo lời mời'}
                 thaoTac={<NhanLoiMoi trangThai={muc.trangThaiMoi} />}>{muc.tieuDe}</TieuDeHoSo>
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
                 <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" />{moTaLich(muc)}</li>
@@ -309,6 +323,8 @@ export default function PhanHoiLoiMoi({ token }) {
             </li>
           ))}
         </ul>
+          )}
+        </PhanTrangCuocHop>
       </section>
       {loiNghiQuyet && <p role="alert" className={LOP_LOI}>{loiNghiQuyet}</p>}
       {nghiQuyet.length > 0 && <section className={LOP_THE + ' space-y-3'}>
