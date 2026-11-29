@@ -80,16 +80,20 @@ public class LienKetLoiMoiKhachService {
     void baoCapNhat(CuocHop hop, Integer lichHopId, String tieuDe, String noiDung) {
         for (KhachMoiCuocHop loiMoi : loiMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hop.getCuocHopId())) {
-            if (loiMoi.getHanTruyCap() == null || "DA_HUY".equals(loiMoi.getTrangThaiMoi())
-                    || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai())) continue;
-            var ma = taoMa();
-            ghiNhan(loiMoi, ma, tieuDe);
-            String email = loiMoi.getKhachMoi().getEmail();
-            if (batGuiEmail && TRANG_THAI_NHAN_CAP_NHAT.contains(loiMoi.getTrangThaiMoi()) && email != null
-                    && !email.toLowerCase(Locale.ROOT).endsWith(".invalid")) {
-                suKien.publishEvent(new ThongBaoEmailCuocHop.EmailCanGui(lichHopId, List.of(email),
-                        "[Họp hành chính] " + tieuDe, noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), null));
-            }
+            baoCapNhatChoKhach(loiMoi, lichHopId, tieuDe, noiDung);
+        }
+    }
+
+    void baoCapNhatChoKhach(KhachMoiCuocHop loiMoi, Integer lichHopId, String tieuDe, String noiDung) {
+        if (loiMoi.getHanTruyCap() == null || "DA_HUY".equals(loiMoi.getTrangThaiMoi())
+                || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai())) return;
+        var ma = taoMa();
+        ghiNhan(loiMoi, ma, tieuDe);
+        String email = loiMoi.getKhachMoi().getEmail();
+        if (batGuiEmail && TRANG_THAI_NHAN_CAP_NHAT.contains(loiMoi.getTrangThaiMoi()) && email != null
+                && !email.toLowerCase(Locale.ROOT).endsWith(".invalid")) {
+            suKien.publishEvent(new ThongBaoEmailCuocHop.EmailCanGui(lichHopId, List.of(email),
+                    "[Họp hành chính] " + tieuDe, noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), null));
         }
     }
 

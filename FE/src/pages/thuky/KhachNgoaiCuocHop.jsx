@@ -3,7 +3,7 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import TepThuMoiFields from './TepThuMoiFields.jsx'
 import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from './taoGiayMoi.js'
-import { chiaSeTaiLieuKhach, chiaSeTepCoSan, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail } from '../../api/khachNgoaiCuocHopApi.js'
+import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail } from '../../api/khachNgoaiCuocHopApi.js'
 
 const TRANG_THAI = {
   CHO_PHAN_HOI: 'Chờ phản hồi',
@@ -21,7 +21,11 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   const [loiGui, setLoiGui] = useState('')
   const [thongBao, setThongBao] = useState('')
   const [dangGui, setDangGui] = useState(false)
+  const [nguoiNhanId, setNguoiNhanId] = useState('')
   const [tepCoSan, setTepCoSan] = useState(null)
+  const khachNhanTaiLieu = (danhSach ?? []).filter((khach) => ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi))
+  const nguoiNhan = khachNhanTaiLieu.find((khach) => String(khach.khachMoiCuocHopId) === nguoiNhanId)
+  const tepHienThi = tepCoSan?.nguoiNhanId === nguoiNhanId ? tepCoSan.danhSach : null
 
   useEffect(() => {
     const controller = new AbortController()
@@ -69,14 +73,18 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
 
   async function chiaSe(event) {
     event.preventDefault()
+    if (!nguoiNhan || dangGui) return
     const form = event.currentTarget
+    const duLieu = new FormData(form)
+    duLieu.set('khachId', nguoiNhanId)
     setDangGui(true)
     setLoiGui('')
     setThongBao('')
     try {
-      await chiaSeTaiLieuKhach(cuocHopId, token, new FormData(form))
+      await chiaSeTaiLieuKhach(cuocHopId, token, duLieu)
       form.reset()
-      setThongBao('Đã chia sẻ tài liệu trong hồ sơ dành cho khách.')
+      setThongBao('Đã chia sẻ tài liệu cho ' + nguoiNhan.hoTen + '.')
+      if (tepHienThi) await capNhatDanhSachTep()
     } catch (error) {
       setLoiGui(error.message)
     } finally {
@@ -84,22 +92,34 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
     }
   }
 
-  async function layTepCoSan() {
-    setLoiGui('')
-    try {
-      setTepCoSan(await taiLieuCoTheChiaSe(cuocHopId, token))
-    } catch (error) {
-      setLoiGui(error.message)
-    }
+  async function capNhatDanhSachTep() {
+    setTepCoSan(null)
+    const danhSach = await taiLieuCoTheChiaSe(cuocHopId, token, nguoiNhanId)
+    setTepCoSan({ nguoiNhanId, danhSach })
   }
 
-  async function chiaSeCoSan(taiLieuId) {
+  async function layTepCoSan() {
+    if (!nguoiNhan || dangGui) return
     setDangGui(true)
     setLoiGui('')
     try {
-      await chiaSeTepCoSan(cuocHopId, token, taiLieuId)
-      setThongBao('Đã chia sẻ tài liệu trong hồ sơ dành cho khách.')
-      await layTepCoSan()
+      await capNhatDanhSachTep()
+    } catch (error) {
+      setLoiGui(error.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
+  async function doiQuyenTep(tep) {
+    if (!nguoiNhan || dangGui) return
+    setDangGui(true)
+    setLoiGui('')
+    setThongBao('')
+    try {
+      await capNhatChiaSeTep(cuocHopId, token, nguoiNhanId, tep.taiLieuId, tep.daChiaSe)
+      setThongBao((tep.daChiaSe ? 'Đã thu hồi tài liệu của ' : 'Đã chia sẻ tài liệu cho ') + nguoiNhan.hoTen + '.')
+      await capNhatDanhSachTep()
     } catch (error) {
       setLoiGui(error.message)
     } finally {
@@ -164,24 +184,50 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
           </fieldset>
         </form>
       )}
-      {laThuKy && <form className="space-y-2 border-t pt-3" onSubmit={chiaSe}>
-        <label className="block text-sm font-semibold">Thêm tài liệu bổ sung cho tất cả khách của cuộc họp
-          <input type="file" name="tep" className={O_NHAP} accept=".pdf,.doc,.docx,.xls,.xlsx" required disabled={dangGui} />
-        </label>
-        <button type="submit" className="rounded-lg border px-3 py-2 text-sm font-semibold" disabled={dangGui}>Chia sẻ tài liệu</button>
-      </form>}
-      {laThuKy && <div className="space-y-2">
-        <button className="text-sm font-semibold underline" type="button" disabled={dangGui} onClick={layTepCoSan}>
-          Chọn tệp từ đề xuất hoặc kế hoạch
-        </button>
-        {tepCoSan?.length === 0 && <p className="text-sm">Chưa có tệp đề xuất hoặc kế hoạch.</p>}
-        {tepCoSan?.map((tep) => <div key={tep.taiLieuId} className="flex items-center justify-between gap-2 border-b py-2 text-sm">
-          <span className="break-words">{tep.tenTaiLieu}</span>
-          {tep.daChiaSe ? <span>Đã chia sẻ</span> :
-            <button type="button" disabled={dangGui} className="font-semibold underline"
-              onClick={() => chiaSeCoSan(tep.taiLieuId)}>Chia sẻ cho khách</button>}
-        </div>)}
-      </div>}
+      {laThuKy && khachNhanTaiLieu.length > 0 && (
+        <div className="space-y-3 border-t pt-3">
+          <label className="block text-sm font-semibold">
+            Khách nhận tài liệu
+            <select className={O_NHAP} value={nguoiNhanId} disabled={dangGui}
+              onChange={(event) => {
+                setNguoiNhanId(event.target.value)
+                setTepCoSan(null)
+                setThongBao('')
+                setLoiGui('')
+              }}>
+              <option value="">Chọn một khách mời</option>
+              {khachNhanTaiLieu.map((khach) => (
+                <option key={khach.khachMoiCuocHopId} value={khach.khachMoiCuocHopId}>
+                  {khach.hoTen} · {khach.email}
+                </option>
+              ))}
+            </select>
+          </label>
+          {nguoiNhan && <>
+            <form className="space-y-2" onSubmit={chiaSe}>
+              <label className="block text-sm font-semibold">
+                Tải tệp bổ sung
+                <input type="file" name="tep" className={O_NHAP} accept=".pdf,.doc,.docx,.xls,.xlsx" required disabled={dangGui} />
+              </label>
+              <button type="submit" className="rounded-lg border px-3 py-2 text-sm font-semibold" disabled={dangGui}>
+                Chia sẻ tệp tải lên
+              </button>
+            </form>
+            <button className="text-sm font-semibold underline" type="button" disabled={dangGui} onClick={layTepCoSan}>
+              Quản lý quyền với tệp có sẵn
+            </button>
+            {tepHienThi?.length === 0 && <p className="text-sm">Chưa có tệp có thể chia sẻ.</p>}
+            {tepHienThi?.map((tep) => (
+              <div key={tep.taiLieuId} className="flex items-center justify-between gap-2 border-b py-2 text-sm">
+                <span className="break-words">{tep.tenTaiLieu}</span>
+                <button type="button" disabled={dangGui} className="font-semibold underline" onClick={() => doiQuyenTep(tep)}>
+                  {tep.daChiaSe ? 'Thu hồi quyền' : 'Chia sẻ'}
+                </button>
+              </div>
+            ))}
+          </>}
+        </div>
+      )}
       {loiGui && <p role="alert" className="text-sm text-red-700">{loiGui}</p>}
       {thongBao && <p role="status" className="break-words text-sm text-emerald-800">{thongBao}</p>}
     </section>

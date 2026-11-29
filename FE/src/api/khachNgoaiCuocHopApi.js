@@ -24,14 +24,15 @@ export async function chiaSeTaiLieuKhach(cuocHopId, token, form) {
   return docPhanHoiJson(response, 'Không chia sẻ được tài liệu.')
 }
 
-export async function taiLieuCoTheChiaSe(cuocHopId, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach-ngoai/tai-lieu`, { token })
+export async function taiLieuCoTheChiaSe(cuocHopId, token, khachId) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach-ngoai/tai-lieu?khachId=${khachId}`, { token })
   return docPhanHoiJson(response, 'Không tải được danh sách tài liệu.')
 }
 
-export async function chiaSeTepCoSan(cuocHopId, token, taiLieuId) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach-ngoai/tai-lieu/${taiLieuId}/chia-se`, {
-    token, method: 'POST',
-  })
-  return docPhanHoiJson(response, 'Không chia sẻ được tài liệu.')
+export async function capNhatChiaSeTep(cuocHopId, token, khachId, taiLieuId, daChiaSe) {
+  const response = await goiApi(
+    `/api/cuoc-hop/${cuocHopId}/khach-ngoai/tai-lieu/${taiLieuId}/chia-se?khachId=${khachId}`,
+    { token, method: daChiaSe ? 'DELETE' : 'POST' },
+  )
+  return docPhanHoiJson(response, daChiaSe ? 'Không thu hồi được tài liệu.' : 'Không chia sẻ được tài liệu.')
 }
