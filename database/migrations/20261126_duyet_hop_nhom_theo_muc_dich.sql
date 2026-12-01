@@ -38,7 +38,7 @@ WHERE yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP'
        'CHO_LANH_DAO', 'CHO_THU_KY_LANH_DAO', 'THU_KY_LANH_DAO_XU_LY');
 
 UPDATE de_xuat_cuoc_hop dt
-JOIN cuoc_hop ch ON ch.cuoc_hop_id = dt.cuoc_hop_nguon_id
+JOIN cuoc_hop ch ON ch.de_xuat_id = dt.de_xuat_id
 JOIN nhom_lien_phong_de_xuat dx ON dx.cuoc_hop_id = ch.cuoc_hop_id
 SET dt.buoc_xu_ly_hien_tai = 'LAP_KE_HOACH'
 WHERE ch.trang_thai = 'DANG_CHUAN_BI'

@@ -112,6 +112,18 @@ final class ThaoTacLichHop {
         lichHop.setLyDoThayDoi(lyDoHuy);
     }
 
+    static void dongLichThuocKeHoachBiTuChoi(LichHop lich) {
+        if (dangDeXuat(lich)) lich.setTrangThai("TU_CHOI");
+    }
+
+    static void boLichBiTuChoi(LichHop lich, String lyDo) {
+        if (!daTuChoi(lich) && !dangDeXuat(lich)) {
+            throw new IllegalStateException("Chỉ bỏ lịch đề xuất đã bị từ chối");
+        }
+        lich.setTrangThai("DA_HUY");
+        lich.setLyDoThayDoi(lyDo);
+    }
+
     static LichHop taoDeXuat(
             CuocHop cuocHop, PhongHop phongHop, NguoiDung nguoiDeXuat,
             LocalDateTime batDau, LocalDateTime ketThuc, String lyDo) {

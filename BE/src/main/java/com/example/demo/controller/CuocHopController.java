@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.dto.request.CapNhatKeHoachCuocHopRequest;
 import com.example.demo.dto.request.PheDuyetKeHoachRequest;
@@ -26,6 +29,7 @@ import com.example.demo.dto.response.LichSuKeHoachResponse;
 import com.example.demo.dto.response.NguoiCoTheMoiResponse;
 import com.example.demo.dto.response.TrinhKeHoachResponse;
 import com.example.demo.service.CuocHopService;
+import com.example.demo.service.DanhMucDeXuatService;
 import com.example.demo.service.HuyCuocHopService;
 import com.example.demo.service.DeXuatCuocHopService;
 import com.example.demo.service.PheDuyetKeHoachService;
@@ -41,9 +45,21 @@ public class CuocHopController {
     private final CuocHopService cuocHopService;
     private final HuyCuocHopService huyCuocHopService;
     private final DeXuatCuocHopService deXuatCuocHopService;
+    private final DanhMucDeXuatService danhMucDeXuatService;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final PheDuyetKeHoachService pheDuyetKeHoachService;
     private final com.example.demo.service.QuyTrinhKeHoachService quyTrinhKeHoachService;
+
+    @GetMapping("/{cuocHopId}/de-xuat/noi-dung-goc")
+    public DanhMucDeXuatService.NoiDungDeXuatGoc layNoiDungDeXuatGoc(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return danhMucDeXuatService.layNoiDungGoc(cuocHopId, layNguoiDungId(authentication));
+    }
+
+    @GetMapping("/de-xuat/danh-muc")
+    public DanhMucDeXuatService.DanhMucDeXuat layDanhMucDeXuat(Authentication authentication) {
+        return danhMucDeXuatService.layDanhMucDeXuat(layNguoiDungId(authentication));
+    }
 
     @GetMapping("/de-xuat/thu-ky-co-the-chon")
     public List<NguoiCoTheMoiResponse> layThuKyCoTheDeXuat(Authentication authentication) {
@@ -56,14 +72,24 @@ public class CuocHopController {
         return deXuatCuocHopService.layPhongBanChuTriCoTheChon(layNguoiDungId(authentication));
     }
 
-    @PostMapping("/de-xuat")
+    @PostMapping(value = "/de-xuat", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DeXuatThaoTacResponse> taoDeXuat(
             @RequestBody TaoDeXuatCuocHopRequest request,
             Authentication authentication) {
 
-        Integer cuocHopId = deXuatCuocHopService.taoDeXuatCuocHop(
-                request, layNguoiDungId(authentication));
+        return phanHoiTaoDeXuat(deXuatCuocHopService.taoDeXuatCuocHop(request, layNguoiDungId(authentication)));
+    }
 
+    @PostMapping(value = "/de-xuat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DeXuatThaoTacResponse> taoDeXuatKemTep(
+            @RequestPart("duLieu") TaoDeXuatCuocHopRequest request,
+            @RequestPart(value = "tep", required = false) List<MultipartFile> tep,
+            Authentication authentication) {
+        return phanHoiTaoDeXuat(deXuatCuocHopService.taoDeXuatCuocHop(
+                request, layNguoiDungId(authentication), tep == null ? List.of() : tep));
+    }
+
+    private ResponseEntity<DeXuatThaoTacResponse> phanHoiTaoDeXuat(Integer cuocHopId) {
         String trangThai = deXuatCuocHopService.layTrangThai(cuocHopId);
         String message = "CHO_TIEP_NHAN".equals(trangThai)
                 ? "Gửi đề xuất cho thư ký thành công"

@@ -10,12 +10,14 @@ import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
+import ComboboxDeXuat from './ComboboxDeXuat.jsx'
 import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 import { LOP_KHOI, LOP_TRUONG } from '../../components/lopBieuMau.js'
 import {
   guiDeXuatCuocHop,
   layDanhSachDeXuat,
+  layDanhMucDeXuat,
   layPhongBanChuTriCoTheChon,
   layThuKyCoTheDeXuat,
   taoDeXuatCuocHop,
@@ -23,8 +25,31 @@ import {
 
 const DINH_DANG_TAI_LIEU = /\.(pdf|docx?|xlsx?)$/i
 const DUNG_LUONG_TOI_DA_TEP = 10 * 1024 * 1024
+const DUNG_LUONG_TOI_DA_GOI_GUI = 12 * 1024 * 1024
 
-const LOP_NHOM = 'space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5'
+const LOP_NHOM = 'space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 phong-toi:border-phong-vien phong-toi:bg-phong-mat'
+const LOP_TOM_TAT = 'rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi'
+const LOP_PHU = 'text-xs text-slate-600 phong-toi:text-phong-chu-phu'
+const CAP_NHAN_SU = { LANH_DAO: 'Lãnh đạo', TRUONG_PHONG: 'Trưởng phòng', CAN_BO: 'Cán bộ, thư ký', PHONG_BAN: 'Phòng ban' }
+const DS_RONG = []
+
+function mucNhanSu(nguoi) {
+  return {
+    id: 'nguoi-' + nguoi.nguoiDungId,
+    nguoiDungId: nguoi.nguoiDungId,
+    ten: nguoi.hoTen,
+    phongBanId: nguoi.phongBanId,
+    tenPhongBan: nguoi.tenPhongBan,
+    cap: nguoi.capNhanSu,
+    moTa: [nguoi.chucVu, CAP_NHAN_SU[nguoi.capNhanSu], nguoi.tenPhongBan].filter(Boolean).join(' · '),
+    giaTri: [nguoi.hoTen, nguoi.tenPhongBan, nguoi.chucVu].filter(Boolean).join(' · '),
+  }
+}
+
+function tenDiaDiem(phong) {
+  const tenVaViTri = [phong.tenPhongHop, phong.viTri].filter(Boolean).join(' · ')
+  return tenVaViTri.length <= 255 ? tenVaViTri : phong.tenPhongHop
+}
 
 export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const phienDongBo = useDongBoDuLieu()
@@ -45,6 +70,16 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const [phamVi, setPhamVi] = useState('NOI_BO')
   const [luaChonThuKy, setLuaChonThuKy] = useState(null)
   const [loiTaiThuKy, setLoiTaiThuKy] = useState('')
+  const [danhMuc, setDanhMuc] = useState(null)
+  const [loiDanhMuc, setLoiDanhMuc] = useState('')
+  const [lanTaiDanhMuc, setLanTaiDanhMuc] = useState(0)
+  const [locPhong, setLocPhong] = useState('')
+  const [locVaiTro, setLocVaiTro] = useState('')
+  const [batBuoc, setBatBuoc] = useState([])
+  const [namThongTin, setNamThongTin] = useState([])
+  const [locPhongThuKy, setLocPhongThuKy] = useState('')
+  const [thuKyChon, setThuKyChon] = useState(null)
+  const [phongHopChon, setPhongHopChon] = useState('')
   const [danhSachPhongBan, setDanhSachPhongBan] = useState(null)
   const [loiTaiPhongBan, setLoiTaiPhongBan] = useState('')
   const [lanTaiPhongBan, setLanTaiPhongBan] = useState(0)
@@ -69,6 +104,34 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const noiBo = phamVi === 'NOI_BO'
   const chuaCoPhongBan = noiBo && (lanhDao ? !danhSachPhongBan?.length : !nguoiDung.phongBanId)
   const phongBanMacDinh = danhSachPhongBan?.find((phong) => Number(phong.phongBanId) === Number(nguoiDung.phongBanId))
+  const phongBan = danhMuc?.phongBan ?? DS_RONG
+  const nhanSu = (danhMuc?.nhanSu ?? DS_RONG).map(mucNhanSu)
+  const thanhPhan = [
+    ...nhanSu,
+    ...phongBan.map((phong) => ({
+      id: 'phong-' + phong.phongBanId, ten: phong.tenPhongBan, phongBanId: phong.phongBanId,
+      cap: 'PHONG_BAN', moTa: 'Phòng ban', giaTri: phong.tenPhongBan,
+    })),
+  ].filter((muc) => (!locPhong || String(muc.phongBanId) === locPhong) && (!locVaiTro || muc.cap === locVaiTro))
+  const dsThuKy = (luaChonThuKy ?? DS_RONG).map(mucNhanSu)
+  const phongBanThuKy = [...new Set(dsThuKy.map((muc) => muc.tenPhongBan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'))
+  const phongHop = danhMuc?.phongHop ?? DS_RONG
+
+  useEffect(() => {
+    if (!moForm) return
+    const controller = new AbortController()
+    layDanhMucDeXuat(token, controller.signal)
+      .then((duLieu) => {
+        if (controller.signal.aborted) return
+        setDanhMuc(duLieu)
+        setLoiDanhMuc('')
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoiDanhMuc(error.message)
+      })
+    return () => controller.abort()
+  }, [token, moForm, lanTaiDanhMuc])
+
 
   useEffect(() => {
     const controller = new AbortController()
@@ -83,6 +146,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   }, [token, nguoiDung.nguoiDungId, lanTai, phienDongBo])
 
   useEffect(() => {
+    if (!moForm) return
     const controller = new AbortController()
     layThuKyCoTheDeXuat(token, controller.signal)
       .then((duLieu) => {
@@ -93,7 +157,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
       })
       .catch((error) => { if (!controller.signal.aborted) setLoiTaiThuKy(error.message) })
     return () => controller.abort()
-  }, [token, phienDongBo])
+  }, [token, moForm, phienDongBo])
 
   useEffect(() => {
     if (!lanhDao || !noiBo) return
@@ -154,8 +218,17 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
       setLoi('Chọn tệp PDF, Word hoặc Excel có nội dung, tối đa 10 MB mỗi tệp.')
       return
     }
-    setTepDeXuat((hienTai) => hienTai.concat(tepMoi.filter((tep) => !hienTai.some((muc) =>
-      muc.name === tep.name && muc.size === tep.size && muc.lastModified === tep.lastModified))))
+    const ds = [...tepDeXuat]
+    for (const tep of tepMoi) {
+      if (!ds.some((muc) => muc.name === tep.name && muc.size === tep.size && muc.lastModified === tep.lastModified)) {
+        ds.push(tep)
+      }
+    }
+    if (ds.reduce((tong, tep) => tong + tep.size, 0) >= DUNG_LUONG_TOI_DA_GOI_GUI) {
+      setLoi('Tổng dung lượng các tệp phải dưới 12 MB vì yêu cầu gửi kèm thông tin đề xuất.')
+      return
+    }
+    setTepDeXuat(ds)
   }
 
   function taoDeXuat(event) {
@@ -165,31 +238,39 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     const guiNgay = event.nativeEvent.submitter?.value === 'gui'
     if (chuaCoPhongBan || (guiNgay && !coThuKy)) return
     const doc = (ten) => duLieu.get(ten)?.trim() || null
+    const thanhPhanBatBuoc = batBuoc.map((muc) => muc.giaTri).join('\n')
+    const thanhPhanTuyChon = namThongTin.map((muc) => muc.giaTri).join('\n')
+    if (thanhPhanBatBuoc.length > 4000 || thanhPhanTuyChon.length > 4000) {
+      setLoi('Danh sách thành phần quá dài. Bỏ bớt người hoặc chọn phòng ban đại diện.')
+      return
+    }
+    const phongDangChon = phongHop.find((muc) => String(muc.phongHopId) === phongHopChon)
+    const diaDiemDeXuat = loaiHinh !== 'TRUC_TIEP' ? null
+      : phongDangChon ? tenDiaDiem(phongDangChon)
+        : phongHopChon === 'KHAC' ? doc('diaDiemKhac') : null
     xuLyDeXuat(async () => {
       const ketQua = await taoDeXuatCuocHop({
         tieuDe: duLieu.get('tieuDe').trim(),
         mucTieu: duLieu.get('mucTieu').trim(),
-        noiDungDuKien: duLieu.get('noiDungDuKien').trim(),
         thoiLuongDuKienPhut: Number(duLieu.get('thoiLuongDuKienPhut')) || null,
         loaiHinh,
         thongTinDeXuat: {
           ketQuaKyVong: doc('ketQuaKyVong'),
           khungGioDeXuat: [...new Set(duLieu.getAll('khungGioDeXuat').filter(Boolean))],
-          diaDiemDeXuat: doc('diaDiemDeXuat'),
+          diaDiemDeXuat,
           nenTangTrucTuyen: doc('nenTangTrucTuyen'),
           lienKetTrucTuyen: doc('lienKetTrucTuyen'),
           huongDanTrucTuyen: doc('huongDanTrucTuyen'),
-          thanhPhanBatBuoc: doc('thanhPhanBatBuoc'),
-          thanhPhanTuyChon: doc('thanhPhanTuyChon'),
+          thanhPhanBatBuoc: thanhPhanBatBuoc || null,
+          thanhPhanTuyChon: thanhPhanTuyChon || null,
           yeuCauChuanBi: doc('yeuCauChuanBi'),
-          lienKetTaiLieu: doc('lienKetTaiLieu'),
         },
         phamViCuocHop: phamVi,
         phongBanChuTriId: noiBo
           ? Number(lanhDao ? duLieu.get('phongBanChuTriId') : nguoiDung.phongBanId) || null
           : null,
         coKhachMoiBenNgoai: phamVi === 'BEN_NGOAI' || duLieu.has('coKhachMoiBenNgoai'),
-        thuKyCuocHopId: Number(duLieu.get('thuKyCuocHopId')) || null,
+        thuKyCuocHopId: thuKyChon?.nguoiDungId ?? null,
         nhomThamDuId: lanhDao ? Number(duLieu.get('nhomThamDuId')) || null : null,
         guiNgay,
       }, token, tepDeXuat)
@@ -198,6 +279,13 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
       setSoKhungGio(1)
       setLoaiHinh('TRUC_TIEP')
       setPhamVi('NOI_BO')
+      setBatBuoc([])
+      setNamThongTin([])
+      setLocPhong('')
+      setLocVaiTro('')
+      setThuKyChon(null)
+      setLocPhongThuKy('')
+      setPhongHopChon('')
       setLanTao((lan) => lan + 1)
       chuyenManHinh(false)
       return ketQua
@@ -224,30 +312,21 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         </div>
         <section className={LOP_NHOM} aria-label="Thông tin đề xuất">
           <TieuDeHoSo Icon={FileText} cap="h2">Thông tin đề xuất</TieuDeHoSo>
-          <dl className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-slate-600">Người đề xuất</dt>
-              <dd className="mt-1 wrap-anywhere font-semibold">{nguoiDung.hoTen || 'Chưa có họ tên'}</dd>
-              {nguoiDung.tenPhongBan && <dd className="text-xs text-slate-600">{nguoiDung.tenPhongBan}</dd>}
-            </div>
-            <div>
-              <dt className="text-xs text-slate-600">Thư ký nhận đề xuất</dt>
-              <dd className="mt-1 wrap-anywhere font-semibold">{nguoiDung.tenThuKyMacDinh || 'Chưa được phân công'}</dd>
-            </div>
+          <dl className={LOP_TOM_TAT + ' grid gap-3 text-sm sm:grid-cols-3'}>
+            {[
+              ['Người đề xuất', nguoiDung.hoTen || 'Chưa có họ tên'],
+              ['Đơn vị công tác', nguoiDung.tenPhongBan || 'Chưa có thông tin'],
+              ['Thư ký tiếp nhận hồ sơ', nguoiDung.tenThuKyMacDinh || 'Chưa được phân công'],
+            ].map(([nhan, giaTri]) => (
+              <div key={nhan}>
+                <dt className={LOP_PHU}>{nhan}</dt>
+                <dd className="mt-1 wrap-anywhere font-semibold">{giaTri}</dd>
+              </div>
+            ))}
           </dl>
-          {lanhDao && <div className="space-y-1">
-            <label className="block text-sm font-semibold">Nhóm tham gia
-              <select name="nhomThamDuId" defaultValue="" className={LOP_TRUONG} disabled={!nhomThamDu || Boolean(loiNhomThamDu)}>
-                <option value="">Không chỉ định nhóm</option>
-                {nhomThamDu?.map((nhom) => <option key={nhom.nhomId} value={nhom.nhomId}>{nhom.tenNhom}</option>)}
-              </select>
-            </label>
-            {loiNhomThamDu
-              ? <p role="alert" className="text-sm text-rose-800">Chưa tải được nhóm tham gia. {loiNhomThamDu}</p>
-              : <p className="text-sm text-slate-600">Thư ký nhận đề xuất sẽ dùng danh sách nhóm để gửi lời mời sau khi lịch được duyệt.</p>}
-          </div>}
-          <label className="block text-sm font-semibold">Tiêu đề
-            <input className={LOP_TRUONG} name="tieuDe" required maxLength={255} />
+          <label className="block text-sm font-semibold">Tên cuộc họp
+            <input className={LOP_TRUONG} name="tieuDe" required maxLength={255}
+              placeholder="Ví dụ: Họp rà soát tiến độ thực hiện kế hoạch công tác" />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-semibold">Phạm vi
@@ -266,7 +345,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             <div className="space-y-2">
               <label className="block text-sm font-semibold">Phòng ban chủ trì
                 {danhSachPhongBan?.length ? (
-                  <select name="phongBanChuTriId" className={LOP_TRUONG} required
+                  <select key="ds-phong-ban" name="phongBanChuTriId" className={LOP_TRUONG} required
                     defaultValue={phongBanMacDinh?.phongBanId ?? ''}>
                     <option value="" disabled>Chọn phòng ban theo tên</option>
                     {danhSachPhongBan.map((phong) => (
@@ -274,7 +353,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                     ))}
                   </select>
                 ) : (
-                  <select className={LOP_TRUONG} disabled>
+                  <select key="dang-tai-phong-ban" className={LOP_TRUONG} disabled>
                     <option>{loiTaiPhongBan ? 'Không tải được danh sách' : danhSachPhongBan
                       ? 'Chưa có phòng ban đang hoạt động' : 'Đang tải phòng ban…'}</option>
                   </select>
@@ -295,11 +374,22 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               <p className="font-semibold">{nguoiDung.tenPhongBan || 'Chưa có thông tin phòng ban'}</p>
             </div>
           ))}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium">Mục đích
-              <textarea className={LOP_TRUONG} name="mucTieu" rows={2} placeholder="Vì sao cần tổ chức cuộc họp?" />
+          {lanhDao && <div className="space-y-1">
+            <label className="block text-sm font-semibold">Nhóm tham gia
+              <select name="nhomThamDuId" defaultValue="" className={LOP_TRUONG} disabled={!nhomThamDu || Boolean(loiNhomThamDu)}>
+                <option value="">Không chỉ định nhóm</option>
+                {nhomThamDu?.map((nhom) => <option key={nhom.nhomId} value={nhom.nhomId}>{nhom.tenNhom}</option>)}
+              </select>
             </label>
-            <label className="block text-sm font-medium">Kết quả kỳ vọng
+            {loiNhomThamDu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">
+              Chưa tải được nhóm tham gia. {loiNhomThamDu}
+            </p>}
+          </div>}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-medium">Mục đích tổ chức
+              <textarea className={LOP_TRUONG} name="mucTieu" rows={2} placeholder="Nêu mục đích hoặc yêu cầu cần giải quyết" />
+            </label>
+            <label className="block text-sm font-medium">Kết quả cần đạt
               <textarea className={LOP_TRUONG} name="ketQuaKyVong" rows={2} maxLength={4000}
                 placeholder="Nội dung cần thống nhất hoặc quyết định" />
             </label>
@@ -328,9 +418,23 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               onClick={() => setSoKhungGio((so) => so - 1)}>Bỏ khung giờ cuối</button>}
           </div>
           {loaiHinh === 'TRUC_TIEP' ? (
-            <label className="block text-sm font-medium">Địa điểm đề xuất
-              <input className={LOP_TRUONG} name="diaDiemDeXuat" maxLength={255} placeholder="Tên phòng, tầng, địa chỉ" />
-            </label>
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold">Địa điểm đề xuất
+                <select className={LOP_TRUONG} value={phongHopChon} onChange={(event) => setPhongHopChon(event.target.value)}>
+                  <option value="">Chưa đề xuất địa điểm</option>
+                  {phongHop.map((phong) => <option key={phong.phongHopId} value={phong.phongHopId}>
+                    {tenDiaDiem(phong)}
+                  </option>)}
+                  <option value="KHAC">Địa điểm khác</option>
+                </select>
+              </label>
+              {phongHopChon === 'KHAC' && <label className="block text-sm font-medium">Tên địa điểm khác
+                <input className={LOP_TRUONG} name="diaDiemKhac" required maxLength={255} placeholder="Tên phòng, tầng hoặc địa chỉ" />
+              </label>}
+              <p className={LOP_PHU}>{!danhMuc && !loiDanhMuc
+                ? 'Đang tải danh sách phòng họp…'
+                : 'Phòng được kiểm tra khi thư ký lập lịch.'}</p>
+            </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium">Nền tảng trực tuyến
@@ -347,54 +451,71 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         </section>
         <section className={LOP_NHOM} aria-label="Thành phần dự kiến">
           <TieuDeHoSo Icon={Users} cap="h2">Thành phần dự kiến</TieuDeHoSo>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium">Bắt buộc tham dự
-              <textarea className={LOP_TRUONG} name="thanhPhanBatBuoc" rows={2} maxLength={4000} placeholder="Tên người hoặc bộ phận, mỗi mục một dòng" />
+          <div className={LOP_TOM_TAT + ' grid gap-3 sm:grid-cols-2'}>
+            <label className="text-sm font-medium">Phòng ban
+              <select className={LOP_TRUONG} value={locPhong} onChange={(event) => setLocPhong(event.target.value)} disabled={!danhMuc || dangGui}>
+                <option value="">Tất cả phòng ban</option>
+                {phongBan.map((muc) => <option key={muc.phongBanId} value={muc.phongBanId}>{muc.tenPhongBan}</option>)}
+              </select>
             </label>
-            <label className="block text-sm font-medium">Tham dự để nắm thông tin
-              <textarea className={LOP_TRUONG} name="thanhPhanTuyChon" rows={2} maxLength={4000} placeholder="Tên người hoặc bộ phận, mỗi mục một dòng" />
+            <label className="text-sm font-medium">Nhóm đối tượng
+              <select className={LOP_TRUONG} value={locVaiTro} onChange={(event) => setLocVaiTro(event.target.value)} disabled={!danhMuc || dangGui}>
+                <option value="">Tất cả đối tượng</option>
+                {Object.entries(CAP_NHAN_SU).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
+              </select>
             </label>
+          </div>
+          {loiDanhMuc ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiDanhMuc}</p>
+              <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTaiDanhMuc((lan) => lan + 1)}>Tải lại danh mục</button>
+            </div>
+          ) : !danhMuc && <p role="status" className={LOP_PHU}>Đang tải nhân sự và phòng ban…</p>}
+          <div className="grid gap-4 lg:grid-cols-2" key={lanTao}>
+            <ComboboxDeXuat nhan="Bắt buộc tham dự" disabled={!danhMuc || dangGui}
+              danhSach={thanhPhan.filter((muc) => !namThongTin.some((chon) => chon.id === muc.id))}
+              daChon={batBuoc} onChon={(muc) => setBatBuoc((ds) => [...ds, muc])}
+              onBo={(id) => setBatBuoc((ds) => ds.filter((muc) => muc.id !== id))} />
+            <ComboboxDeXuat nhan="Tham dự để nắm thông tin" disabled={!danhMuc || dangGui}
+              danhSach={thanhPhan.filter((muc) => !batBuoc.some((chon) => chon.id === muc.id))}
+              daChon={namThongTin} onChon={(muc) => setNamThongTin((ds) => [...ds, muc])}
+              onBo={(id) => setNamThongTin((ds) => ds.filter((muc) => muc.id !== id))} />
           </div>
           <label className="flex items-center gap-2 text-sm">
             {phamVi === 'BEN_NGOAI'
               ? <input type="checkbox" checked disabled readOnly />
-              : <input name="coKhachMoiBenNgoai" type="checkbox" />}
+              : <input name="coKhachMoiBenNgoai" type="checkbox" disabled={dangGui} />}
             Có khách mời bên ngoài
           </label>
-          <label className="block text-sm font-semibold">Thư ký cuộc họp đề nghị
-            <select className={LOP_TRUONG} name="thuKyCuocHopId">
-              <option value="">Dùng thư ký mặc định</option>
-              {luaChonThuKy?.map((nguoi) => (
-                <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>
-                  {[nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan].filter(Boolean).join(' · ')}
-                </option>
-              ))}
-            </select>
-          </label>
-          {loiTaiThuKy ? <p role="alert" className="text-sm text-red-800">{loiTaiThuKy}</p>
-            : luaChonThuKy === null && <p role="status" className="text-sm text-slate-600">Đang tải danh sách thư ký…</p>}
+          <div className="grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] phong-toi:border-phong-vien">
+            <ComboboxDeXuat key={lanTao} nhan="Thư ký cuộc họp đề nghị" disabled={!luaChonThuKy || dangGui}
+              danhSach={dsThuKy.filter((muc) => !locPhongThuKy || muc.tenPhongBan === locPhongThuKy)}
+              daChon={thuKyChon ? [thuKyChon] : DS_RONG} onChon={setThuKyChon} onBo={() => setThuKyChon(null)}
+              macDinh="Dùng thư ký mặc định nếu để trống." />
+            <label className="space-y-2 text-sm font-semibold">Phòng ban của thư ký
+              <select className={LOP_TRUONG} value={locPhongThuKy} onChange={(event) => setLocPhongThuKy(event.target.value)}
+                disabled={!luaChonThuKy || dangGui}>
+                <option value="">Tất cả phòng ban</option>
+                {phongBanThuKy.map((ten) => <option key={ten} value={ten}>{ten}</option>)}
+              </select>
+            </label>
+          </div>
+          {loiTaiThuKy ? <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiTaiThuKy}</p>
+            : luaChonThuKy === null && <p role="status" className={LOP_PHU}>Đang tải danh sách thư ký…</p>}
         </section>
-        <section className={LOP_NHOM} aria-label="Chương trình và tài liệu">
-          <TieuDeHoSo Icon={ListChecks} cap="h2">Chương trình và tài liệu</TieuDeHoSo>
-          <label className="block text-sm font-semibold">Chương trình dự kiến
-            <textarea className={LOP_TRUONG} name="noiDungDuKien" rows={4}
-              placeholder="Mỗi mục một dòng, có thể ghi kèm thời lượng và người trình bày" />
-          </label>
-          <fieldset disabled={dangGui} className="space-y-2 rounded-xl border border-slate-200 p-3">
-            <legend className="px-1 text-sm font-semibold">
-              <span className="inline-flex items-center gap-2"><Paperclip size={16} aria-hidden="true" /> Tài liệu và chuẩn bị trước</span>
-            </legend>
-            <p className="text-xs text-slate-600">Đính kèm tờ trình, báo cáo hoặc tài liệu làm căn cứ. PDF, Word, Excel · tối đa 10 MB mỗi tệp.</p>
+        <section className={LOP_NHOM} aria-label="Tài liệu chuẩn bị">
+          <TieuDeHoSo Icon={ListChecks} cap="h2">Tài liệu chuẩn bị</TieuDeHoSo>
+          <fieldset disabled={dangGui} className="space-y-3">
             <label className="block text-sm font-medium">Yêu cầu chuẩn bị trước
-              <textarea className={LOP_TRUONG} name="yeuCauChuanBi" rows={2} maxLength={4000} placeholder="Ai cần đọc hoặc chuẩn bị nội dung gì?" />
+              <textarea className={LOP_TRUONG} name="yeuCauChuanBi" rows={2} maxLength={4000}
+                placeholder="Ghi rõ đơn vị hoặc cá nhân chuẩn bị và tài liệu cần gửi" />
             </label>
-            <label className="block text-sm font-medium">Liên kết tài liệu
-              <textarea className={LOP_TRUONG} name="lienKetTaiLieu" rows={2} maxLength={4000} placeholder="Mỗi liên kết một dòng" />
-            </label>
-            <label className="block text-sm font-semibold">Chọn tệp
+            <label className="block text-sm font-semibold">
+              <span className="inline-flex items-center gap-2"><Paperclip size={16} aria-hidden="true" /> Tệp liên quan</span>
               <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={chonTepDeXuat}
                 className={LOP_TRUONG + ' file:mr-3 file:rounded file:border-0 file:bg-blue-50 file:px-2 file:py-1 file:text-blue-900'} />
             </label>
+            <p className={LOP_PHU}>PDF, Word, Excel · tối đa 10 MB mỗi tệp, tổng dưới 12 MB.</p>
             {tepDeXuat.length > 0 && <ul className="space-y-2">
               {tepDeXuat.map((tep, i) => (
                 <li key={`${tep.name}-${tep.lastModified}-${i}`}

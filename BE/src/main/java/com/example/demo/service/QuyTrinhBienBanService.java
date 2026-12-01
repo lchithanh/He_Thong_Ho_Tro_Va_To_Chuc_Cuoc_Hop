@@ -279,7 +279,7 @@ public class QuyTrinhBienBanService {
                 yeuCau);
         thongBaoService.gui(cuocHop, nguoiDuyetId,
                 "BIEN_BAN_DA_DUYET",
-                "Biên bản đã được duyệt và chờ chủ trì phát hành",
+                "Biên bản đã được duyệt và chờ thư ký phát hành",
                 bienBan.getTieuDe(), bienBan.getNguoiSoan());
     }
     @Transactional

@@ -181,7 +181,7 @@ public class BienBanController {
                 request.getYKien());
 
         return ResponseEntity.ok(Map.of(
-                "message", "Biên bản đã được chủ trì duyệt và chờ chủ trì phát hành",
+                "message", "Biên bản đã được chủ trì duyệt và chờ thư ký phát hành",
                 "bienBanId", bienBanId,
                 "trangThai", "DA_PHE_DUYET"));
     }

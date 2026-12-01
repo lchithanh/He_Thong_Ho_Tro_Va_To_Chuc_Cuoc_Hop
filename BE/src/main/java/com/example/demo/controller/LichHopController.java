@@ -116,7 +116,7 @@ public class LichHopController {
     }
 
     @GetMapping("/{lichHopId}/doi-lich/phan-hoi")
-    public LichHopService.TienDoDoiLich tienDoDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopService.TienDoDoiLichResponse tienDoDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
         return lichHopService.xemTienDoDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
