@@ -7,7 +7,7 @@ WHERE dx.to_truong_khi_gui_id IS NULL;
 
 UPDATE cuoc_hop ch
 JOIN nhom_lien_phong_de_xuat dx ON dx.cuoc_hop_id = ch.cuoc_hop_id
-LEFT JOIN de_xuat_cuoc_hop dt ON dt.cuoc_hop_nguon_id = ch.cuoc_hop_id
+LEFT JOIN de_xuat_cuoc_hop dt ON dt.de_xuat_id = ch.de_xuat_id
 LEFT JOIN yeu_cau_phe_duyet yc ON yc.cuoc_hop_id = ch.cuoc_hop_id
     AND yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP' AND yc.trang_thai = 'CHO_DUYET'
 SET ch.buoc_xu_ly_hien_tai = 'LAP_KE_HOACH',
