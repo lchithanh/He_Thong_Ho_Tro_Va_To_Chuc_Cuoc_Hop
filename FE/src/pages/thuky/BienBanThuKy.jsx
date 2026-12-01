@@ -7,6 +7,7 @@ import {
   capNhatBienBan,
   layBienBanTheoCuocHop,
   layLichSuPhienBan,
+  phatHanhBienBan,
   taoBienBanCuocHop,
   trinhDuyetBienBan,
 } from '../../api/bienBanApi.js'
@@ -22,13 +23,15 @@ const TEN_TRANG_THAI = {
   BI_TRA_LAI: 'Bị trả lại',
 }
 
-export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri }) {
+export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
   const phienDongBo = useDongBoDuLieu()
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
+  const [dangPhatHanh, setDangPhatHanh] = useState(false)
+  const [loiPhatHanh, setLoiPhatHanh] = useState('')
   const [dangNhapGhiChu, setDangNhapGhiChu] = useState(false)
   const [thongBaoGhiChu, setThongBaoGhiChu] = useState('')
   const [dangSua, setDangSua] = useState(false)
@@ -177,6 +180,20 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
   }
 }
 
+
+  async function xuLyPhatHanh() {
+    if (dangPhatHanh || bienBan?.trangThai !== 'DA_PHE_DUYET') return
+    setDangPhatHanh(true)
+    setLoiPhatHanh('')
+    try {
+      setBienBan(await phatHanhBienBan(cuocHopId, token))
+      onPhatHanh?.()
+    } catch (error) {
+      setLoiPhatHanh(error.message)
+    } finally {
+      setDangPhatHanh(false)
+    }
+  }
 
   return (
     <section className="khong-gian-toi mat-phong-toi space-y-4 rounded-2xl border border-slate-200 phong-toi:border-phong-vien p-4 sm:p-5">
@@ -343,7 +360,13 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       )}
 
       {bienBan?.trangThai === 'DA_PHE_DUYET' && (
-        <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Biên bản đang chờ chủ trì phát hành.</p>
+        <div className="space-y-2">
+          <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh}
+            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            {dangPhatHanh ? 'Đang phát hành…' : 'Phát hành biên bản'}
+          </button>
+          {loiPhatHanh && <p role="alert" className="text-sm text-red-800">{loiPhatHanh}</p>}
+        </div>
       )}
 
       {bienBanId && (

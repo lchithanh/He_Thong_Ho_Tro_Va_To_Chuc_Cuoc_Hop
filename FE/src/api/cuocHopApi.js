@@ -301,6 +301,11 @@ export async function ketThucCuocHop(cuocHopId, token) {
   )
 }
 
+export async function layDanhMucDeXuat(token, signal) {
+  const response = await goiApi('/api/cuoc-hop/de-xuat/danh-muc', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được danh mục lập đề xuất.')
+}
+
 export async function layPhongBanChuTriCoTheChon(token, signal) {
   const response = await goiApi('/api/cuoc-hop/de-xuat/phong-ban-chu-tri', { token, signal })
   return docPhanHoiJson(response, 'Không tải được danh sách phòng ban chủ trì.')
@@ -311,13 +316,17 @@ export async function layThuKyCoTheDeXuat(token, signal) {
   return docPhanHoiJson(response, 'Không tải được danh sách thư ký cuộc họp.')
 }
 
-export async function taoDeXuatCuocHop(duLieu, token) {
-  const response = await goiApi('/api/cuoc-hop/de-xuat', {
-    method: 'POST',
-    token,
-    duLieu,
-  })
+export async function taoDeXuatCuocHop(duLieu, token, tep = []) {
+  let tuyChon = { token, method: 'POST', duLieu }
 
+  if (tep.length) {
+    const body = new FormData()
+    body.append('duLieu', new Blob([JSON.stringify(duLieu)], { type: 'application/json' }))
+    tep.forEach((file) => body.append('tep', file))
+    tuyChon = { token, method: 'POST', body }
+  }
+
+  const response = await goiApi('/api/cuoc-hop/de-xuat', tuyChon)
   return docPhanHoiJson(response, 'Không tạo được đề xuất.')
 }
 

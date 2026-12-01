@@ -1,9 +1,12 @@
+import { FormDoiLich } from './LichCuaHoSo.jsx'
+import DeXuatGoc from './DeXuatGoc.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useEffect, useRef, useState } from 'react'
 import {
   layChiTietLichCalendar,
   huyCuocHop,
+  huyLichHop,
   layDanhSachDeXuat,
   layDanhSachLichHop,
   layTaiLieuLanTrinh,
@@ -224,7 +227,7 @@ export function FormDeXuatLich({
   )
 }
 
-export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo }) {
+export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo, onMoHoSo }) {
   const phien = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -294,11 +297,9 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo 
         ngayChon={ngayChon}
         onChonNgay={setNgayChon}
         onMoDeXuat={laThuKy ? moDeXuat : undefined}
-        renderChiTiet={(lich) => <ChiTietLich key={lich.lichHopId} lich={lich} token={token} onDaXuLy={(lichMoi) => {
+        renderChiTiet={(lich) => <ChiTietLich key={lich.lichHopId} lich={lich} token={token} onMoHoSo={onMoHoSo} onDaXuLy={(lichMoi) => {
           capNhatLich(lichMoi)
-          if (lichMoi.trangThai === 'DA_XAC_NHAN' && lichMoi.lichThayTheId != null) {
-            layDanhSachLichHop(token).then(setDanhSach).catch((loi) => setLoiTai(loi.message))
-          }
+          layDanhSachLichHop(token).then(setDanhSach).catch((loi) => setLoiTai(loi.message))
         }} />}
       />
       {laThuKy && moForm && (
@@ -326,7 +327,7 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo 
   )
 }
 
-export function ChiTietLich({ lich, token, onDaXuLy }) {
+export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
   const lichHopId = lich.lichHopId
   const phien = useDongBoDuLieu()
   const [tienDo, setTienDo] = useState(null)
@@ -341,6 +342,7 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
     })
     return () => controller.abort()
   }, [lich.laLichDoi, lich.trangThai, lich.lichHopId, token, phien])
+  const [formSua, setFormSua] = useState(null)
   const [daHuyCuocHop, setDaHuyCuocHop] = useState(false)
   const [chiTiet, setChiTiet] = useState(null)
   const [tep, setTep] = useState(null)
@@ -357,7 +359,7 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
       .then((duLieu) => { if (!controller.signal.aborted) setChiTiet(duLieu) })
       .catch((loi) => { if (!controller.signal.aborted) setLoi(loi.message) })
     return () => controller.abort()
-  }, [lichHopId, token])
+  }, [lichHopId, token, phien])
 
   useEffect(() => {
     if (yeuCauId == null) return
@@ -385,6 +387,13 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
         setThongBao('Đã hủy cuộc họp.')
         return
       }
+      if (thaoTac === 'bo-lich') {
+        if (!window.confirm('Bỏ lịch này khỏi hồ sơ?')) return
+        const ketQua = await huyLichHop(lichHopId, lyDo.trim(), token)
+        onDaXuLy(ketQua)
+        setThongBao('Đã bỏ lịch đề xuất.')
+        return
+      }
       const ketQua = thaoTac === 'xac-nhan'
         ? await xacNhanLichHop(lichHopId, token)
         : await xuLyLichKhongDuyet(lichHopId, thaoTac, lyDo.trim(), token)
@@ -399,7 +408,14 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
 
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 p-4 text-sm">
-      <h4 className="font-bold">Chi tiết cuộc họp</h4>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-bold">Chi tiết cuộc họp</h4>
+        {chiTiet && onMoHoSo && (
+          <button type="button" className={LOP_NUT_PHU} onClick={() => onMoHoSo(lich.cuocHopId)}>
+            Mở lịch và kế hoạch
+          </button>
+        )}
+      </div>
       {loi && <p role="alert" className="text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-emerald-800">{thongBao}</p>}
       {!chiTiet && !loi && <p role="status">Đang tải chi tiết…</p>}
@@ -434,9 +450,48 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
               ))}</ul>
             </div>
           )}
+          {(chiTiet.duocSuaLich || chiTiet.duocDoiLich || (chiTiet.duocHuyLich && lich.trangThai === 'TU_CHOI')) && (
+            <div className="space-y-2 border-t border-slate-200 pt-3">
+              <div className="flex flex-wrap gap-2">
+                {chiTiet.duocSuaLich && (
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>Cập nhật lịch</button>
+                )}
+                {chiTiet.duocDoiLich && (
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Dời lịch</button>
+                )}
+                {chiTiet.duocHuyLich && (chiTiet.duocSuaLich || lich.trangThai === 'TU_CHOI') && (
+                  <button type="button" className={LOP_NUT_PHU}
+                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>Bỏ lịch</button>
+                )}
+              </div>
+              {formSua === 'bo' && (
+                <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); xuLy('bo-lich') }}>
+                  <label className="block font-medium">Lý do bỏ lịch
+                    <textarea className={LOP_TRUONG} value={lyDo} onChange={(event) => setLyDo(event.target.value)}
+                      rows={2} maxLength={500} required />
+                  </label>
+                  <button type="submit" className={LOP_NUT_PHU} disabled={dangLuu}>Xác nhận bỏ lịch</button>
+                </form>
+              )}
+              {(formSua === 'sua' || formSua === 'doi') && (
+                <FormDoiLich lich={lich} token={token} loaiHinh={chiTiet.loaiHinh ?? (lich.phongHopId ? 'TRUC_TIEP' : 'TRUC_TUYEN')}
+                  laSuaLich={formSua === 'sua'} onDong={() => setFormSua(null)} onDaGui={(ketQua) => {
+                    setFormSua(null)
+                    setThongBao(formSua === 'sua' ? 'Đã lưu lịch. Mở Lịch và kế hoạch để trình lại.'
+                      : 'Đã gửi đề xuất dời lịch.')
+                    onDaXuLy(ketQua)
+                  }} />
+              )}
+            </div>
+          )}
+          <details className="border-t border-slate-100 pt-3">
+            <summary className="cursor-pointer font-semibold">Đối chiếu đề xuất gốc</summary>
+            <DeXuatGoc key={lich.cuocHopId} cuocHopId={lich.cuocHopId} token={token} />
+          </details>
           {loiTienDo && <p role="alert" className="text-rose-800">{loiTienDo}</p>}
           {tienDo && lich.trangThai === 'DE_XUAT' && !daHuyCuocHop && (
-            <p className="rounded-lg bg-blue-50 p-3">Đồng ý {tienDo.dongY}/{tienDo.tong} · Không đồng ý {tienDo.tuChoi} · Chưa trả lời {tienDo.tong - tienDo.dongY - tienDo.tuChoi}</p>
+            <p className="rounded-lg bg-blue-50 p-3">Đồng ý {tienDo.dongY}/{tienDo.tong} · Không đồng ý {tienDo.tuChoi} · Chưa trả lời {tienDo.tong - tienDo.dongY - tienDo.tuChoi}
+              {lich.laLichDoi && tienDo.tong > 0 && !tienDo.duocChot && ' · Cần ít nhất 60% phản hồi và số đồng ý nhiều hơn số không đồng ý.'}</p>
           )}
           {!daHuyCuocHop && (chiTiet.duocXacNhan || (lich.laLichDoi && (chiTiet.duocHuyCuocHop || chiTiet.duocGiuLichCu))) && lich.trangThai === 'DE_XUAT' && (
             <div className="space-y-3 border-t border-slate-100 pt-3">
@@ -450,7 +505,7 @@ export function ChiTietLich({ lich, token, onDaXuLy }) {
                     ...(chiTiet.duocHuyCuocHop ? [['huy-cuoc-hop', 'Hủy cuộc họp']] : [])]
                   : [['xac-nhan', 'Xác nhận lịch'], ['tu-choi', 'Từ chối lịch'], ['tra-lai', 'Trả lại để chỉnh lịch']]
                 ).map(([ma, ten]) => (
-                  <button key={ma} type="button" disabled={dangLuu || (lich.laLichDoi && ma === 'xac-nhan' && (!tienDo || tienDo.dongY !== tienDo.tong))} onClick={() => xuLy(ma)}
+                  <button key={ma} type="button" disabled={dangLuu || (lich.laLichDoi && ma === 'xac-nhan' && tienDo?.duocChot !== true)} onClick={() => xuLy(ma)}
                     className={`rounded-lg border px-3 py-2 font-semibold disabled:opacity-60 ${ma === 'xac-nhan' ? 'bg-emerald-800 text-white' : 'border-slate-200'}`}>{ten}</button>
                 ))}
               </div>

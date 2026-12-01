@@ -55,9 +55,9 @@ public class GhiChuCuocHopService {
         String nguoiPhatBieu = chuanHoa(request.nguoiPhatBieu(), 190, "Người phát biểu");
         String yKienChinh = chuanHoa(request.yKienChinh(), 4000, "Ý kiến chính");
         String noiDungChot = chuanHoa(request.noiDungChot(), 4000, "Nội dung chủ trì chốt");
-        if (chuDe.isEmpty() || (yKienChinh.isEmpty() && noiDungChot.isEmpty())) {
+        if (yKienChinh.isEmpty() && noiDungChot.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Nhập chủ đề và ít nhất một nội dung ghi chú");
+                    "Nhập nội dung ghi chú hoặc nội dung chủ trì chốt");
         }
 
         String sql = ghiChuId == null ? """
@@ -112,7 +112,8 @@ public class GhiChuCuocHopService {
         }
         StringBuilder ghiChu = new StringBuilder("GHI CHÚ CUỘC HỌP");
         for (GhiChu muc : cacGhiChu) {
-            ghiChu.append("\n\n").append(muc.chuDe());
+            ghiChu.append("\n\n");
+            if (muc.chuDe() != null && !muc.chuDe().isBlank()) ghiChu.append(muc.chuDe());
             themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());

@@ -305,8 +305,12 @@ final class ThaoTacCuocHop {
     }
 
     static void guiKeHoachCapTren(CuocHop cuocHop) {
+        guiKeHoachCapTren(cuocHop, false);
+    }
+
+    static void guiKeHoachCapTren(CuocHop cuocHop, boolean guiThangChoLanhDao) {
         kiemTraBuocKeHoach(cuocHop, "CHO_GUI_CAP_TREN");
-        cuocHop.setBuocXuLyHienTai("CHO_THU_KY_LANH_DAO");
+        cuocHop.setBuocXuLyHienTai(guiThangChoLanhDao ? "CHO_LANH_DAO" : "CHO_THU_KY_LANH_DAO");
     }
 
     static void tiepNhanHoSoLanhDao(CuocHop cuocHop) {
@@ -343,6 +347,15 @@ final class ThaoTacCuocHop {
         kiemTraDangChoNguoiDuyet(cuocHop);
         cuocHop.setTrangThai("TU_CHOI");
         cuocHop.setBuocXuLyHienTai("KET_THUC");
+    }
+
+    static void moLaiKeHoachBiTuChoi(CuocHop cuocHop) {
+        if (!"TU_CHOI".equals(cuocHop.getTrangThai()) || daBatDau(cuocHop)) {
+            throw new IllegalStateException("Chỉ mở lại kế hoạch bị từ chối và chưa bắt đầu");
+        }
+        cuocHop.setTrangThai("DANG_CHUAN_BI");
+        cuocHop.setBuocXuLyHienTai("LAP_KE_HOACH");
+        if (cuocHop.getDeXuat() != null) cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
     }
 
     static void moLaiDeBoSungKhachNgoai(CuocHop cuocHop) {
