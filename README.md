@@ -26,7 +26,7 @@ Kiểm thử trên DB thử nghiệm bằng tài khoản riêng cho từng vai t
 
 | Ca kiểm thử | Kết quả mong đợi |
 |---|---|
-| Họp nhóm thường, có phòng chung | Văn phòng xếp phòng khi lịch còn dự kiến. Tổ trưởng duyệt kế hoạch. |
+| Họp nhóm thường, có phòng chung | Thư ký nhóm chọn phòng còn trống khi lập kế hoạch. Tổ trưởng duyệt kế hoạch. Văn phòng xem lịch phòng để phối hợp. |
 | Nhóm do Trưởng phòng lập có khách ngoài hoặc mời cán bộ ngoài nhóm | Tổ trưởng đồng ý chuyển cấp. Lãnh đạo phụ trách nhận hồ sơ. |
 | Dời lịch có người từ chối hoặc chưa trả lời | Lịch mới chưa thể chốt. Khi hết hạn, người có thẩm quyền xử lý giữ lịch cũ còn hiệu lực hoặc hủy cuộc họp. |
 | Bầu lại trong cuộc họp | Cử tri là thành viên nhóm đang hoạt động. Trạng thái đã bàn giao chỉ xuất hiện sau khi người nhận xác nhận. |

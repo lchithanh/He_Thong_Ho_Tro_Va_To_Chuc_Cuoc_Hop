@@ -23,7 +23,6 @@ public class DeXuatLichHopService {
     private final LichHopRepository lichHopRepository;
     private final LichHopService lichHopService;
     private final CuocHopRepository cuocHopRepository;
-    private final NhomThamDuCuocHopService nhomThamDu;
 
     public LichHopResponse taoLichHop(TaoLichHopRequest request, Integer nguoiDeXuatId) {
         if (request == null) throw loi(HttpStatus.BAD_REQUEST, "Thiếu thông tin lịch");
@@ -54,16 +53,7 @@ public class DeXuatLichHopService {
         CuocHop ch = khoaCuocHop(lich.getCuocHop().getCuocHopId());
         lich = lichHopService.timLichHopVaKhoa(lichHopId);
         boolean lamLai = lichHopService.duocLamLaiLichBiTuChoi(lich, nguoiDungId);
-        boolean vanPhongXepPhong = nhomThamDu.duocXepPhongNhom(ch, nguoiDungId);
-        if (vanPhongXepPhong) {
-            if (lich.isLaLichDoi() || !ThaoTacLichHop.coTheCapNhat(lich)
-                    || !lich.getThoiGianBatDau().isAfter(java.time.LocalDateTime.now())
-                    || request.phongHopId() == null
-                    || !lich.getThoiGianBatDau().equals(request.thoiGianBatDau())
-                    || !lich.getThoiGianKetThuc().equals(request.thoiGianKetThuc())) {
-                throw loi(HttpStatus.CONFLICT, "Văn phòng chỉ được xếp phòng cho lịch nhóm dự kiến và giữ nguyên giờ họp");
-            }
-        } else if (!lamLai) {
+        if (!lamLai) {
             lichHopService.kiemTraQuyenDeXuatLich(ch, nguoiDungId);
             kiemTraDuocLapLich(ch);
             if (lich.isLaLichDoi() || !ThaoTacLichHop.coTheCapNhat(lich)) {
@@ -76,9 +66,6 @@ public class DeXuatLichHopService {
         PhongHop phong = null;
         if (request.phongHopId() != null) {
             phong = lichHopService.timPhongHop(request.phongHopId());
-            if (vanPhongXepPhong && !"SAN_SANG".equals(phong.getTrangThai())) {
-                throw loi(HttpStatus.BAD_REQUEST, "Chọn phòng họp đang sẵn sàng");
-            }
             lichHopService.kiemTraTrungLichDeXuat(ch.getCuocHopId(), request.phongHopId(), lichHopId,
                     request.thoiGianBatDau(), request.thoiGianKetThuc());
         }
