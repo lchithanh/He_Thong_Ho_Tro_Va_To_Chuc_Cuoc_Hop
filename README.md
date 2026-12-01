@@ -10,11 +10,12 @@ Tạo cơ sở dữ liệu thử nghiệm bằng MySQL 8 rồi nhập `database/
 2. `20261125_nhom_tham_du_cuoc_hop.sql`
 3. `20261125_duyet_hai_buoc_nhom.sql`
 4. `20261125_ghi_chu_cuoc_hop.sql`
-5. `20261126_cap_nhat_rang_buoc_duyet_hop_nhom.sql`
-6. `20261126_duyet_hop_nhom_theo_muc_dich.sql`
-7. Các file từ ngày `20261129` trở đi theo thứ tự tên file.
+5. `20261125_de_xuat_cuoc_hop.sql`
+6. `20261126_cap_nhat_rang_buoc_duyet_hop_nhom.sql`
+7. `20261126_duyet_hop_nhom_theo_muc_dich.sql`
+8. Các file từ ngày `20261129` trở đi theo thứ tự tên file.
 
-Với cơ sở dữ liệu đang dùng, sao lưu trước rồi xác định các migration nền đã áp dụng. Nếu đã chạy đến 20261126, chạy các file từ 20261129 trở đi theo thứ tự tên file. Các hồ sơ họp nhóm đang ở bước Văn phòng xét theo tuyến cũ được đưa về lập kế hoạch để thư ký trình lại. Yêu cầu duyệt cũ và lịch sử vẫn nằm trong hồ sơ.
+Với cơ sở dữ liệu đang dùng, sao lưu trước rồi xác định các migration nền đã áp dụng. Với bản sao lưu (24), chỉ cần chạy các file từ 20261129 trở đi theo thứ tự tên file. Nếu đã chạy đến 20261126, chạy `20261125_de_xuat_cuoc_hop.sql` để kiểm tra và bổ sung bảng đề xuất, sau đó chạy các file từ 20261129 trở đi theo thứ tự tên file. Các hồ sơ họp nhóm đang ở bước Văn phòng xét theo tuyến cũ được đưa về lập kế hoạch để thư ký trình lại. Yêu cầu duyệt cũ và lịch sử vẫn nằm trong hồ sơ.
 
 ## Chạy và kiểm thử
 

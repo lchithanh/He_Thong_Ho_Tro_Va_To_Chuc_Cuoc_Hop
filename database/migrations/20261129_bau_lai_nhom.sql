@@ -25,32 +25,61 @@ CREATE TABLE IF NOT EXISTS nhom_bau_lai (
     FOREIGN KEY (cuoc_hop_id) REFERENCES cuoc_hop(cuoc_hop_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-DELIMITER //
-DROP PROCEDURE IF EXISTS bo_sung_cot_bau_lai_nhom //
-CREATE PROCEDURE bo_sung_cot_bau_lai_nhom(IN ten_bang VARCHAR(64), IN ten_cot VARCHAR(64), IN dinh_nghia VARCHAR(255))
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ten_bang AND COLUMN_NAME = ten_cot
-    ) THEN
-        SET @ddl_bau_lai = CONCAT('ALTER TABLE `', ten_bang, '` ADD COLUMN `', ten_cot, '` ', dinh_nghia);
-        PREPARE lenh FROM @ddl_bau_lai;
-        EXECUTE lenh;
-        DEALLOCATE PREPARE lenh;
-    END IF;
-END //
-DELIMITER ;
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cuoc_bau' AND COLUMN_NAME = 'bau_lai_yeu_cau_id'),
+    'DO 0', 'ALTER TABLE cuoc_bau ADD COLUMN bau_lai_yeu_cau_id INT NULL, ADD CONSTRAINT fk_cuoc_bau_nhom FOREIGN KEY (bau_lai_yeu_cau_id) REFERENCES nhom_bau_lai(yeu_cau_id)');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
 
-CALL bo_sung_cot_bau_lai_nhom('cuoc_bau', 'bau_lai_yeu_cau_id',
-    'INT NULL, ADD CONSTRAINT fk_cuoc_bau_nhom FOREIGN KEY (bau_lai_yeu_cau_id) REFERENCES nhom_bau_lai(yeu_cau_id)');
-CALL bo_sung_cot_bau_lai_nhom('cuoc_bau', 'chuc_danh_nhom', 'VARCHAR(25) NULL');
-CALL bo_sung_cot_bau_lai_nhom('vong_bau', 'nguoi_trung_cu_nhom_id', 'INT NULL');
-CALL bo_sung_cot_bau_lai_nhom('vong_bau', 'nguoi_xac_nhan_nhom_id', 'INT NULL');
-CALL bo_sung_cot_bau_lai_nhom('vong_bau', 'ngay_mo_nhom', 'DATETIME NULL');
-CALL bo_sung_cot_bau_lai_nhom('vong_bau', 'ngay_dong_nhom', 'DATETIME NULL');
-CALL bo_sung_cot_bau_lai_nhom('vong_bau', 'ngay_xac_nhan_nhom', 'DATETIME NULL');
-CALL bo_sung_cot_bau_lai_nhom('nhom_lien_phong_de_xuat', 'to_truong_khi_gui_id', 'INT NULL');
-DROP PROCEDURE bo_sung_cot_bau_lai_nhom;
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cuoc_bau' AND COLUMN_NAME = 'chuc_danh_nhom'),
+    'DO 0', 'ALTER TABLE cuoc_bau ADD COLUMN chuc_danh_nhom VARCHAR(25) NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vong_bau' AND COLUMN_NAME = 'nguoi_trung_cu_nhom_id'),
+    'DO 0', 'ALTER TABLE vong_bau ADD COLUMN nguoi_trung_cu_nhom_id INT NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vong_bau' AND COLUMN_NAME = 'nguoi_xac_nhan_nhom_id'),
+    'DO 0', 'ALTER TABLE vong_bau ADD COLUMN nguoi_xac_nhan_nhom_id INT NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vong_bau' AND COLUMN_NAME = 'ngay_mo_nhom'),
+    'DO 0', 'ALTER TABLE vong_bau ADD COLUMN ngay_mo_nhom DATETIME NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vong_bau' AND COLUMN_NAME = 'ngay_dong_nhom'),
+    'DO 0', 'ALTER TABLE vong_bau ADD COLUMN ngay_dong_nhom DATETIME NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'vong_bau' AND COLUMN_NAME = 'ngay_xac_nhan_nhom'),
+    'DO 0', 'ALTER TABLE vong_bau ADD COLUMN ngay_xac_nhan_nhom DATETIME NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
+
+SET @ddl = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'nhom_lien_phong_de_xuat' AND COLUMN_NAME = 'to_truong_khi_gui_id'),
+    'DO 0', 'ALTER TABLE nhom_lien_phong_de_xuat ADD COLUMN to_truong_khi_gui_id INT NULL');
+PREPARE lenh FROM @ddl;
+EXECUTE lenh;
+DEALLOCATE PREPARE lenh;
 
 ALTER TABLE cuoc_bau MODIFY cuoc_hop_id INT NULL;
 

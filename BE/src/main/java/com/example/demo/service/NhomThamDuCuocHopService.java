@@ -37,16 +37,17 @@ public class NhomThamDuCuocHopService {
 
     List<LanhDaoPhuTrach> layLanhDaoDuyetNhom(Integer nhomId, boolean canChuTich) {
         var danhSach = jdbc.sql("""
-                SELECT nd.nguoi_dung_id, nd.ho_ten, nd.chuc_vu,
-                    COALESCE(TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch', FALSE) AS chu_tich
+                SELECT nd.nguoi_dung_id, nd.ho_ten, COALESCE(cv.ten_chuc_vu, nd.chuc_vu) AS chuc_vu,
+                    COALESCE(cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG', FALSE) AS chu_tich
                 FROM nhom_lien_phong n
                 JOIN nguoi_dung nd ON nd.trang_thai = 'HOAT_DONG'
+                LEFT JOIN chuc_vu cv ON cv.id = nd.chuc_vu_id
                 JOIN nguoi_dung_vai_tro nvt ON nvt.nguoi_dung_id = nd.nguoi_dung_id
                 JOIN vai_tro vt ON vt.vai_tro_id = nvt.vai_tro_id AND vt.ma_vai_tro = 'LANH_DAO'
                 WHERE n.nhom_id = :nhom
                   AND (nd.nguoi_dung_id IN (n.nguoi_lap_id, n.nguoi_kich_hoat_id)
-                       OR TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch')
-                  AND (NOT :canChuTich OR TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch')
+                       OR (cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG'))
+                  AND (NOT :canChuTich OR (cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG'))
                 ORDER BY CASE WHEN nd.nguoi_dung_id = n.nguoi_lap_id THEN 0
                               WHEN nd.nguoi_dung_id = n.nguoi_kich_hoat_id THEN 1 ELSE 2 END,
                          nd.nguoi_dung_id
