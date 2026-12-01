@@ -6,16 +6,19 @@ import { layLoiMoiDoiLich, phanHoiDoiLich } from '../../api/nghiepVuCuocHopApi.j
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
-export default function PhanHoiDoiLich({ token }) {
+export default function PhanHoiDoiLich({ token, hienTrangTrong = false }) {
   const phien = useDongBoDuLieu()
-  const [danhSach, setDanhSach] = useState([])
+  const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
     layLoiMoiDoiLich(token, controller.signal).then((muc) => {
-      if (!controller.signal.aborted) setDanhSach(muc)
+      if (!controller.signal.aborted) {
+        setDanhSach(muc)
+        setLoi('')
+      }
     }).catch((error) => {
       if (!controller.signal.aborted) setLoi(error.message)
     })
@@ -35,17 +38,19 @@ export default function PhanHoiDoiLich({ token }) {
     }
   }
 
-  if (!danhSach.length && !loi) return null
+  if (!hienTrangTrong && !danhSach?.length && !loi) return null
   return (
     <section className={LOP_THE + ' space-y-3'}>
       <TieuDeHoSo Icon={CalendarDays} cap="h2">Phản hồi lịch họp mới</TieuDeHoSo>
       {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
-      {danhSach.map((muc) => (
+      {hienTrangTrong && danhSach === null && !loi && <p role="status" className="text-sm">Đang tải yêu cầu dời lịch…</p>}
+      {hienTrangTrong && danhSach?.length === 0 && <p className="text-sm">Hiện chưa có lịch mới cần phản hồi.</p>}
+      {danhSach?.map((muc) => (
         <article key={muc.lichHopId} className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-4">
           <h3 className="font-semibold">{muc.tieuDe}</h3>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div><dt className="font-semibold">Lịch cũ</dt><dd>{dinhDangNgayGio(muc.batDauCu)} – {dinhDangNgayGio(muc.ketThucCu)}</dd></div>
-            <div><dt className="font-semibold">Lịch mới</dt><dd>{dinhDangNgayGio(muc.batDauMoi)} – {dinhDangNgayGio(muc.ketThucMoi)}</dd></div>
+            <div><dt className="font-semibold">Lịch cũ</dt><dd>{dinhDangNgayGio(muc.batDauCu)} – {dinhDangNgayGio(muc.ketThucCu)}{muc.tenPhongCu && <span className="block">{muc.tenPhongCu}</span>}</dd></div>
+            <div><dt className="font-semibold">Lịch mới</dt><dd>{dinhDangNgayGio(muc.batDauMoi)} – {dinhDangNgayGio(muc.ketThucMoi)}{muc.tenPhongMoi && <span className="block">{muc.tenPhongMoi}</span>}</dd></div>
             <div className="sm:col-span-2"><dt className="font-semibold">Lý do dời lịch</dt><dd className="whitespace-pre-wrap wrap-anywhere">{muc.lyDo}</dd></div>
           </dl>
           <p role="status" className="text-sm text-slate-700">

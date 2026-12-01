@@ -27,7 +27,7 @@ export default function LichCongTacNhom({ token }) {
   const tuan = ketQua?.ngay === ngay ? ketQua : null
   return <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="font-semibold">Lịch công tác tuần của các nhóm</h2>
+      <h2 className="font-semibold">Lịch phòng họp nhóm theo tuần</h2>
       <label className="flex items-center gap-2 text-sm">Ngày trong tuần
         <input type="date" className="rounded-lg border border-slate-300 p-2" value={ngay}
           onChange={(event) => setChonNgay(event.target.value)} />
@@ -39,7 +39,7 @@ export default function LichCongTacNhom({ token }) {
     {tuan?.danhSach?.length > 0 && <ul className="divide-y divide-slate-200">
       {tuan.danhSach.map((lich) => <li key={lich.lichHopId} className="py-2 text-sm">
         <strong>{lich.tieuDe}</strong> · {lich.tenNhom}
-        <p>{dinhDangNgayGio(lich.batDau)} đến {dinhDangNgayGio(lich.ketThuc)} · {lich.tenPhong || 'Trực tuyến'}</p>
+        <p>{dinhDangNgayGio(lich.batDau)} đến {dinhDangNgayGio(lich.ketThuc)} · {lich.tenPhong || 'Chưa xếp phòng'}</p>
         <p className="text-slate-600">{lich.trangThai === 'DA_XAC_NHAN' ? 'Đã xác nhận' : 'Dự kiến'}</p>
       </li>)}
     </ul>}

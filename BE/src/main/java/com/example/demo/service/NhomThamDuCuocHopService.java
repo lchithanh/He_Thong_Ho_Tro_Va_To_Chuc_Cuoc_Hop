@@ -31,39 +31,54 @@ public class NhomThamDuCuocHopService {
     static final String CHU_TICH_CHU_TRI = "CHU_TICH_CHU_TRI";
     static final String XIN_CHU_TICH_KET_LUAN = "XIN_CHU_TICH_KET_LUAN";
 
-    record TuyenDuyet(Integer nhomId, String mucDichHop, Integer nguoiDuyetId, String thanhVienMoiThem, String emailKhachNgoai) {}
+    record TuyenDuyet(Integer nhomId, String mucDichHop, Integer nguoiDuyetId, String thanhVienMoiThem, String emailKhachNgoai, Integer toTruongKhiGuiId) {}
 
     public record LanhDaoPhuTrach(Integer nguoiDungId, String hoTen, String chucVu, boolean chuTich) {}
 
-    List<LanhDaoPhuTrach> layLanhDaoCoThamQuyen(Integer nhomId, boolean chiChuTich) {
-        return jdbc.sql("""
-                SELECT nd.nguoi_dung_id, nd.ho_ten, nd.chuc_vu,
-                    (TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch') AS chu_tich
+    List<LanhDaoPhuTrach> layLanhDaoDuyetNhom(Integer nhomId, boolean canChuTich) {
+        var danhSach = jdbc.sql("""
+                SELECT nd.nguoi_dung_id, nd.ho_ten, COALESCE(cv.ten_chuc_vu, nd.chuc_vu) AS chuc_vu,
+                    COALESCE(cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG', FALSE) AS chu_tich
                 FROM nhom_lien_phong n
-                JOIN nguoi_dung nd ON nd.trang_thai = 'HOAT_DONG' AND nd.chuc_vu IS NOT NULL
+                JOIN nguoi_dung nd ON nd.trang_thai = 'HOAT_DONG'
+                LEFT JOIN chuc_vu cv ON cv.id = nd.chuc_vu_id
                 JOIN nguoi_dung_vai_tro nvt ON nvt.nguoi_dung_id = nd.nguoi_dung_id
                 JOIN vai_tro vt ON vt.vai_tro_id = nvt.vai_tro_id AND vt.ma_vai_tro = 'LANH_DAO'
-                WHERE n.nhom_id = :nhom AND (
-                    TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Chủ tịch'
-                    OR (NOT :chiChuTich AND TRIM(nd.chuc_vu) COLLATE utf8mb4_unicode_ci = 'Phó Chủ tịch'
-                        AND nd.nguoi_dung_id IN (n.nguoi_lap_id, n.nguoi_kich_hoat_id)))
-                ORDER BY nd.ho_ten, nd.nguoi_dung_id
-                """).param("nhom", nhomId).param("chiChuTich", chiChuTich).query(LanhDaoPhuTrach.class).list();
+                WHERE n.nhom_id = :nhom
+                  AND (nd.nguoi_dung_id IN (n.nguoi_lap_id, n.nguoi_kich_hoat_id)
+                       OR (cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG'))
+                  AND (NOT :canChuTich OR (cv.ma_chuc_vu = 'CHU_TICH' AND cv.trang_thai = 'HOAT_DONG'))
+                ORDER BY CASE WHEN nd.nguoi_dung_id = n.nguoi_lap_id THEN 0
+                              WHEN nd.nguoi_dung_id = n.nguoi_kich_hoat_id THEN 1 ELSE 2 END,
+                         nd.nguoi_dung_id
+                """).param("nhom", nhomId).param("canChuTich", canChuTich)
+                .query(LanhDaoPhuTrach.class).list();
+        return danhSach.stream().limit(1).toList();
+    }
+
+    List<LanhDaoPhuTrach> layLuaChonDuyetNhom(Integer nhomId) {
+        return java.util.stream.Stream.concat(layLanhDaoDuyetNhom(nhomId, false).stream(),
+                layLanhDaoDuyetNhom(nhomId, true).stream()).distinct().toList();
     }
 
     TuyenDuyet layTuyenDuyet(Integer cuocHopId) {
         return jdbc.sql("""
-                SELECT nhom_id, muc_dich_hop, nguoi_duyet_id, thanh_vien_moi_them, email_khach_ngoai
+                SELECT nhom_id, muc_dich_hop, nguoi_duyet_id, thanh_vien_moi_them, email_khach_ngoai, to_truong_khi_gui_id
                 FROM nhom_lien_phong_de_xuat WHERE cuoc_hop_id = :id
                 """).param("id", cuocHopId).query(TuyenDuyet.class).optional().orElse(null);
     }
 
-    boolean canLanhDao(TuyenDuyet tuyen, boolean coKhachNgoai) {
-        return !HOP_THUONG.equals(tuyen.mucDichHop()) || coKhachNgoai || coNguoiMoiThem(tuyen);
+    static boolean canLanhDao(String mucDichHop, boolean coKhachNgoai, boolean coNguoiNgoaiNhom) {
+        return !HOP_THUONG.equals(mucDichHop) || coKhachNgoai || coNguoiNgoaiNhom;
     }
 
-    boolean coNguoiMoiThem(TuyenDuyet tuyen) {
-        return tuyen.thanhVienMoiThem() != null && !objectMapper.readTree(tuyen.thanhVienMoiThem()).isEmpty();
+    boolean canLanhDao(TuyenDuyet tuyen, boolean coKhachNgoai) {
+        return canLanhDao(tuyen.mucDichHop(), coKhachNgoai,
+                tuyen.thanhVienMoiThem() != null && !objectMapper.readTree(tuyen.thanhVienMoiThem()).isEmpty());
+    }
+
+    static boolean canChuTich(String mucDichHop) {
+        return CHU_TICH_CHU_TRI.equals(mucDichHop) || XIN_CHU_TICH_KET_LUAN.equals(mucDichHop);
     }
 
     boolean laEmailNoiBo(String email) {

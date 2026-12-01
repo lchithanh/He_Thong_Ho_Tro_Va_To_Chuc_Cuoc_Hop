@@ -11,6 +11,7 @@ import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongHop;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.CuocHopRepository;
@@ -50,8 +51,9 @@ public class LichHopService {
     @Transactional(readOnly = true)
     public List<LuaChonPhongHop> layPhongHopDeXuat(Integer cuocHopId, Integer nguoiDungId,
             LocalDateTime batDau, LocalDateTime ketThuc) {
-        var cuocHop = cuocHopRepository.findById(cuocHopId).orElse(null);
-        if (cuocHop == null || quyTrinhKeHoachService.timYeuCauXepLichNhom(cuocHop, nguoiDungId) == null) {
+        kiemTraTaiKhoanHoatDong(nguoiDungId);
+        var yc = phanCong.layLanTrinhMoiNhat(cuocHopId);
+        if (yc == null || yc.getLichHop() == null || !duocLamLaiLichBiTuChoi(yc.getLichHop(), yc, nguoiDungId)) {
             phanQuyenCuocHopService.kiemTraLaThuKy(cuocHopId, nguoiDungId);
         }
         if (batDau != null || ketThuc != null) {
@@ -122,7 +124,8 @@ public class LichHopService {
     public record ChiTietLichCalendar(LichHopResponse lich, LuaChonPhongHop phong,
             String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId,
             String ghiChuTrinh, boolean duocXacNhan, boolean duocXemThanhVien,
-            boolean duocHuyLich, boolean duocHuyCuocHop, boolean duocGiuLichCu) {}
+            boolean duocHuyLich, boolean duocHuyCuocHop, boolean duocGiuLichCu,
+            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {}
 
     @Transactional(readOnly = true)
     public ChiTietLichCalendar layChiTietCalendar(Integer lichHopId, Integer nguoiDungId) {
@@ -153,13 +156,33 @@ public class LichHopService {
         boolean xemKeHoach = xemTep || ThaoTacCuocHop.laNguoiChuTri(ch, nguoiDungId)
                 || phanQuyenCuocHopService.coQuyenXemChiTietDeXuat(ch, nguoiDungId);
         PhongHop phong = lich.getPhongHop();
+        boolean lamLai = duocLamLaiLichBiTuChoi(lich, yc, nguoiDungId);
+        boolean duocHuy = lamLai || duocHuyLich(lich, nguoiDungId);
+        boolean duocSua = lamLai || (duocHuy && ThaoTacLichHop.dangDeXuat(lich) && !lich.isLaLichDoi()
+                && (ThaoTacCuocHop.dangLapKeHoach(ch) || ThaoTacCuocHop.coTheLapLich(ch)));
+        boolean duocDoi = ThaoTacLichHop.daXacNhan(lich) && ThaoTacCuocHop.coTheLapLich(ch)
+                && !ThaoTacCuocHop.choXacNhanDoiLich(ch) && phanCong.laThuKyToChuc(ch, nguoiDungId);
         return new ChiTietLichCalendar(chuyenDoiResponse(lich), phong == null ? null : new LuaChonPhongHop(
                 phong.getPhongHopId(), phong.getTenPhongHop(), phong.getViTri(), phong.getSucChua(),
                 phong.getMoTa(), phong.getTrangThai(), null),
                 xemKeHoach ? ch.getMucTieu() : null, xemKeHoach ? ch.getNoiDungDuKien() : null,
                 xemTep ? yc.getYeuCauPheDuyetId() : null,
                 xemTep ? yc.getGhiChuTrinh() : null, duocXacNhan, xemThanhVien,
-                duocHuyLich(lich, nguoiDungId), huyCuocHopService.duocHuy(ch, nguoiDungId), duocGiuLichCu);
+                duocHuy, huyCuocHopService.duocHuy(ch, nguoiDungId), duocGiuLichCu, duocSua, duocDoi, ch.getLoaiHinh());
+    }
+
+    boolean duocLamLaiLichBiTuChoi(LichHop lich, YeuCauPheDuyet yc, Integer nguoiDungId) {
+        CuocHop ch = lich.getCuocHop();
+        return "TU_CHOI".equals(ch.getTrangThai()) && !ThaoTacCuocHop.daBatDau(ch)
+                && !lich.isLaLichDoi() && (ThaoTacLichHop.daTuChoi(lich) || ThaoTacLichHop.dangDeXuat(lich))
+                && yc != null && yc.getTrangThai() == TrangThai.TU_CHOI && yc.getLichHop() != null
+                && yc.getLichHop().getLichHopId().equals(lich.getLichHopId())
+                && phanCong.laThuKyBanDau(ch.getCuocHopId(), nguoiDungId);
+    }
+
+    boolean duocLamLaiLichBiTuChoi(LichHop lich, Integer nguoiDungId) {
+        kiemTraTaiKhoanHoatDong(nguoiDungId);
+        return duocLamLaiLichBiTuChoi(lich, phanCong.layLanTrinhMoiNhat(lich.getCuocHop().getCuocHopId()), nguoiDungId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -180,16 +203,19 @@ public class LichHopService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập lý do dời lịch tối đa 500 ký tự");
         }
         kiemTraThoiGian(request.thoiGianBatDau(), request.thoiGianKetThuc());
-        if (request.thoiGianBatDau().equals(lichCu.getThoiGianBatDau())
+        PhongHop phongMoi = request.phongHopId() == null ? lichCu.getPhongHop() : timPhongHop(request.phongHopId());
+        if (java.util.Objects.equals(phongMoi == null ? null : phongMoi.getPhongHopId(),
+                lichCu.getPhongHop() == null ? null : lichCu.getPhongHop().getPhongHopId())
+                && request.thoiGianBatDau().equals(lichCu.getThoiGianBatDau())
                 && request.thoiGianKetThuc().equals(lichCu.getThoiGianKetThuc())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khung giờ mới phải khác lịch hiện tại");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn khung giờ hoặc phòng khác lịch hiện tại");
         }
         var keHoach = yeuCauPheDuyetRepository
                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
                         hop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP)
                 .filter(yc -> yc.getTrangThai() == TrangThai.DA_DUYET)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Cần kế hoạch đã duyệt"));
-        var lichMoi = ThaoTacLichHop.taoDeXuat(hop, lichCu.getPhongHop(), timNguoiDung(nguoiDungId),
+        var lichMoi = ThaoTacLichHop.taoDeXuat(hop, phongMoi, timNguoiDung(nguoiDungId),
                 request.thoiGianBatDau(), request.thoiGianKetThuc(), request.lyDoThayDoi().strip());
         lichMoi.setLaLichDoi(true);
         ThaoTacLichHop.ganVoiLichBiThayThe(lichMoi, lichCu);
@@ -197,14 +223,19 @@ public class LichHopService {
         xacNhanLichHopService.kiemTraLichTruocKhiTrinh(hop, lichMoi, HttpStatus.CONFLICT);
         lichSuPheDuyetService.ghiNhan(hop.getCuocHopId(), lichMoi.getLichHopId(), null,
                 nguoiDungId, "LICH_HOP", "DOI_LICH", lichMoi.getLyDoThayDoi());
-        var nguoiNhan = new java.util.ArrayList<>(nguoiDaDuocMoi(hop));
         jdbc.sql("""
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, nguoi_dung_id)
-                SELECT :lich, tv.nguoi_dung_id
-                FROM thanh_vien_cuoc_hop tv JOIN nguoi_dung nd ON nd.nguoi_dung_id = tv.nguoi_dung_id
-                WHERE tv.cuoc_hop_id = :hop AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
-                  AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN') AND nd.trang_thai = 'HOAT_DONG'
-                """).param("lich", lichMoi.getLichHopId()).param("hop", hop.getCuocHopId()).update();
+                SELECT :lich, nd.nguoi_dung_id
+                FROM cuoc_hop ch JOIN nguoi_dung nd ON nd.trang_thai = 'HOAT_DONG'
+                LEFT JOIN thanh_vien_cuoc_hop tv ON tv.cuoc_hop_id = ch.cuoc_hop_id
+                  AND tv.nguoi_dung_id = nd.nguoi_dung_id
+                WHERE ch.cuoc_hop_id = :hop AND (
+                    nd.nguoi_dung_id IN (:nguoiTaoLich, ch.nguoi_chu_tri_id, ch.thu_ky_cuoc_hop_id)
+                    OR tv.vai_tro_tai_cuoc_hop IN ('CHU_TRI', 'THU_KY', 'THU_KY_CUOC_HOP')
+                    OR (tv.vai_tro_tai_cuoc_hop = 'THAM_DU' AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN'))
+                )
+                """).param("lich", lichMoi.getLichHopId()).param("hop", hop.getCuocHopId())
+                .param("nguoiTaoLich", nguoiDungId).update();
         jdbc.sql("""
                 INSERT INTO phan_hoi_doi_lich_khach (lich_hop_id, khach_moi_cuoc_hop_id)
                 SELECT :lich, tv.khach_moi_cuoc_hop_id
@@ -212,6 +243,9 @@ public class LichHopService {
                 WHERE tv.cuoc_hop_id = :hop AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
                   AND km.trang_thai = 'HOAT_DONG'
                 """).param("lich", lichMoi.getLichHopId()).param("hop", hop.getCuocHopId()).update();
+        var dsId = jdbc.sql("SELECT nguoi_dung_id FROM phan_hoi_doi_lich WHERE lich_hop_id = ?")
+                .param(lichMoi.getLichHopId()).query(Integer.class).list();
+        var nguoiNhan = new java.util.ArrayList<>(nguoiDungRepository.findAllById(dsId));
         nguoiNhan.add(keHoach.getNguoiDuyet());
         thongBao.gui(hop, nguoiDungId, "DOI_LICH", "Chờ xác nhận dời lịch",
                 "Giờ đề xuất: " + lichMoi.getThoiGianBatDau() + ". " + lichMoi.getLyDoThayDoi(),
@@ -222,9 +256,18 @@ public class LichHopService {
     }
 
     public record LoiMoiDoiLich(Integer lichHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
-            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan) {}
+            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan,
+            String tenPhongCu, String tenPhongMoi) {}
 
-    public record TienDoDoiLich(int tong, int dongY, int tuChoi) {}
+    public record TienDoDoiLich(int tong, int dongY, int tuChoi) {
+        public boolean isDuocChot() {
+            return dongY == tong && tuChoi == 0;
+        }
+    }
+
+    public record PhanHoiDoiLichNoiBo(Integer nguoiDungId, Boolean dongY) {}
+    public record TienDoDoiLichResponse(int tong, int dongY, int tuChoi, boolean duocChot,
+            LocalDateTime hanPhanHoi, boolean conHan, List<PhanHoiDoiLichNoiBo> phanHoiNoiBo) {}
 
     @Transactional(readOnly = true)
     public List<LoiMoiDoiLich> loiMoiDoiLich(Integer nguoiDungId) {
@@ -233,10 +276,13 @@ public class LichHopService {
                 SELECT l.lich_hop_id, ch.tieu_de, c.thoi_gian_bat_dau AS bat_dau_cu,
                        c.thoi_gian_ket_thuc AS ket_thuc_cu, l.thoi_gian_bat_dau AS bat_dau_moi,
                        l.thoi_gian_ket_thuc AS ket_thuc_moi, l.ly_do_thay_doi AS ly_do, p.dong_y,
-                       (l.thoi_gian_bat_dau > CURRENT_TIMESTAMP) AS con_han
+                       (l.thoi_gian_bat_dau > CURRENT_TIMESTAMP) AS con_han,
+                       pc.ten_phong_hop AS ten_phong_cu, pm.ten_phong_hop AS ten_phong_moi
                 FROM phan_hoi_doi_lich p JOIN lich_hop l ON l.lich_hop_id = p.lich_hop_id
                 JOIN lich_hop c ON c.lich_hop_id = l.lich_thay_the_id
                 JOIN cuoc_hop ch ON ch.cuoc_hop_id = l.cuoc_hop_id
+                LEFT JOIN phong_hop pc ON pc.phong_hop_id = c.phong_hop_id
+                LEFT JOIN phong_hop pm ON pm.phong_hop_id = l.phong_hop_id
                 WHERE p.nguoi_dung_id = :nguoi AND l.trang_thai = 'DE_XUAT' AND l.la_lich_doi = 1
                 ORDER BY l.thoi_gian_bat_dau
                 """).param("nguoi", nguoiDungId).query(LoiMoiDoiLich.class).list();
@@ -259,14 +305,25 @@ public class LichHopService {
     }
 
     @Transactional(readOnly = true)
-    public TienDoDoiLich xemTienDoDoiLich(Integer lichHopId, Integer nguoiDungId) {
+    public TienDoDoiLichResponse xemTienDoDoiLich(Integer lichHopId, Integer nguoiDungId) {
         var lich = timLichHop(lichHopId);
         kiemTraTaiKhoanHoatDong(nguoiDungId);
         if (!phanCong.laThuKyToChuc(lich.getCuocHop(), nguoiDungId)
                 && !quyTrinhKeHoachService.coQuyenXacNhanLich(lich.getCuocHop(), nguoiDungId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem phản hồi dời lịch");
         }
-        return demPhanHoiDoiLich(lichHopId);
+        var phanHoi = jdbc.sql("""
+                SELECT p.nguoi_dung_id, p.dong_y FROM phan_hoi_doi_lich p WHERE p.lich_hop_id = :lich
+                UNION ALL
+                SELECT NULL AS nguoi_dung_id, k.dong_y FROM phan_hoi_doi_lich_khach k WHERE k.lich_hop_id = :lich
+                """).param("lich", lichHopId).query(PhanHoiDoiLichNoiBo.class).list();
+        int dongY = (int) phanHoi.stream().filter(muc -> Boolean.TRUE.equals(muc.dongY())).count();
+        int tuChoi = (int) phanHoi.stream().filter(muc -> Boolean.FALSE.equals(muc.dongY())).count();
+        var tongHop = new TienDoDoiLich(phanHoi.size(), dongY, tuChoi);
+        LocalDateTime hanPhanHoi = lich.getThoiGianBatDau();
+        boolean conHan = ThaoTacLichHop.dangDeXuat(lich) && hanPhanHoi.isAfter(LocalDateTime.now());
+        return new TienDoDoiLichResponse(tongHop.tong(), dongY, tuChoi, conHan && tongHop.isDuocChot(),
+                hanPhanHoi, conHan, phanHoi.stream().filter(muc -> muc.nguoiDungId() != null).toList());
     }
 
     private TienDoDoiLich demPhanHoiDoiLich(Integer lichHopId) {
@@ -302,8 +359,12 @@ public class LichHopService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Hãy trình lịch đề xuất cùng kế hoạch để duyệt.");
         }
         if (lich.isLaLichDoi()) {
+            if (!lich.getThoiGianBatDau().isAfter(LocalDateTime.now())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Đã hết hạn chốt lịch mới. Hãy giữ lịch cũ nếu còn hiệu lực hoặc hủy cuộc họp");
+            }
             var phanHoi = demPhanHoiDoiLich(lichHopId);
-            if (phanHoi.dongY() != phanHoi.tong()) {
+            if (!phanHoi.isDuocChot()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Chỉ chốt lịch mới khi tất cả người được hỏi đã đồng ý");
             }
@@ -324,16 +385,19 @@ public class LichHopService {
         jdbc.sql("""
                 UPDATE thanh_vien_cuoc_hop tv
                 JOIN phan_hoi_doi_lich p ON p.nguoi_dung_id = tv.nguoi_dung_id
-                SET tv.trang_thai_moi = 'DA_XAC_NHAN'
-                WHERE tv.cuoc_hop_id = :hop AND p.lich_hop_id = :lich AND p.dong_y = 1
-                  AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU' AND tv.trang_thai_moi = 'CHO_PHAN_HOI'
+                SET tv.trang_thai_moi = CASE p.dong_y
+                    WHEN 1 THEN 'DA_XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
+                WHERE tv.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
+                  AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
+                  AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN')
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
         jdbc.sql("""
                 UPDATE khach_moi_cuoc_hop km
                 JOIN phan_hoi_doi_lich_khach p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
-                SET km.trang_thai_moi = 'DONG_Y'
-                WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich AND p.dong_y = 1
-                  AND km.trang_thai_moi = 'CHO_PHAN_HOI'
+                SET km.trang_thai_moi = CASE p.dong_y
+                    WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
+                WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
+                  AND km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
     }
 
@@ -432,6 +496,18 @@ public LichHopResponse huyLichHop(
  // 1. Tìm và khóa cuộc họp, lịch họp.
  LichHop lichHop = timLichHopVaKhoa(lichHopId);
  CuocHop cuocHop = lichHop.getCuocHop();
+ if (duocLamLaiLichBiTuChoi(lichHop, phanCong.layLanTrinhMoiNhat(cuocHop.getCuocHopId()), nguoiDungId)) {
+     if (lyDoHuy == null || lyDoHuy.isBlank() || lyDoHuy.strip().length() > 500) {
+         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập lý do bỏ lịch tối đa 500 ký tự");
+     }
+     kiemTraLichKhongChoDuyetKeHoach(lichHopId);
+     ThaoTacLichHop.boLichBiTuChoi(lichHop, lyDoHuy.strip());
+     ThaoTacCuocHop.moLaiKeHoachBiTuChoi(cuocHop);
+     lichSuPheDuyetService.ghiNhan(cuocHop.getCuocHopId(), lichHopId, null, nguoiDungId,
+             "LICH_HOP", "HUY", lyDoHuy.strip());
+     capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
+     return chuyenDoiResponse(lichHop);
+ }
  if (ThaoTacCuocHop.daBatDau(cuocHop) || ThaoTacCuocHop.daKetThuc(cuocHop)
          || !ThaoTacCuocHop.coTheTiepTucXuLy(cuocHop)) {
      throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -701,7 +777,8 @@ LichHop saved = lichHopRepository.save(lichHop);
                 lichHop.getThoiGianBatDau(),
                 lichHop.getThoiGianKetThuc(),
                 lichHop.getDiemPhuHop(),
-                lichHop.getTrangThai(),
+                ThaoTacLichHop.dangDeXuat(lichHop) && "TU_CHOI".equals(lichHop.getCuocHop().getTrangThai())
+                        ? "TU_CHOI" : lichHop.getTrangThai(),
                 lichHop.getLyDoThayDoi(),
                 lichHop.getThoiGianXacNhan(),
                 lichThayThe != null

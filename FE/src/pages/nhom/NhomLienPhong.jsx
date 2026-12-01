@@ -1,3 +1,4 @@
+import HopThongBao from '../../components/HopThongBao.jsx'
 import { useEffect, useState } from 'react'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
 import BauLaiChucDanhNhom from './BauLaiChucDanhNhom.jsx'
@@ -10,6 +11,8 @@ import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { HopThoaiHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import NhanTrangThai from '../thuky/NhanTrangThaiDeXuat.jsx'
+import ChiTietDeXuat from '../thuky/ChiTietDeXuat.jsx'
+import { dangPheDuyetKeHoach, layNhanTrangThaiHoSo } from '../thuky/hienThiDeXuat.js'
 
 const TRANG_THAI = {
   CHO_CU_NHAN_SU: 'Chờ các phòng cử người',
@@ -107,10 +110,12 @@ function DeXuatNhom({ chiTiet, dangGui, gui }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const canChuTich = mucDichHop !== 'HOP_THUONG'
   const canLanhDao = canChuTich || coKhachNgoai || moiThem.length > 0
-  const lanhDao = chiTiet.lanhDaoDuyet.filter((nguoi) => !canChuTich || nguoi.chuTich)
+  const lanhDaoDuyet = canChuTich
+    ? chiTiet.lanhDaoDuyet.find((nguoi) => nguoi.chuTich)
+    : chiTiet.lanhDaoDuyet[0]
   const tenToTruong = chiTiet.thanhVien.find((nguoi) => nguoi.nguoiDungId === chiTiet.nhom.truongNhomId)?.hoTen
   const tenThuKy = chiTiet.thanhVien.find((nguoi) => nguoi.nguoiDungId === chiTiet.nhom.thuKyNhomId)?.hoTen
-  const thieuLanhDao = canLanhDao && !lanhDao.length
+  const thieuLanhDao = canLanhDao && !lanhDaoDuyet
   const nhanSuHienThi = chiTiet.nguoiMoiThem.filter((nguoi) => moiThem.includes(nguoi.nguoiDungId)
     || nguoi.hoTen.toLocaleLowerCase('vi').includes(tuKhoa.trim().toLocaleLowerCase('vi')))
   return <Phieu tieuDe="Gửi đề xuất họp từ nhóm" nut={thieuLanhDao ? null : 'Gửi đề xuất'} dangGui={dangGui}
@@ -118,7 +123,7 @@ function DeXuatNhom({ chiTiet, dangGui, gui }) {
       tieuDe: f.get('tieuDe'), mucTieu: f.get('mucTieu'), noiDung: f.get('noiDung'), loaiHinh: f.get('loaiHinh'),
       mucDichHop, coKhachNgoai, nguoiMoiThemIds: moiThem,
       emailKhachNgoai: (f.get('emailKhachNgoai') || '').split(/[,\s]+/).filter(Boolean),
-      lanhDaoDuyetId: Number(f.get('lanhDaoDuyetId')) || null,
+      lanhDaoDuyetId: canLanhDao ? lanhDaoDuyet.nguoiDungId : null,
     })}>
     <Truong ten="Tiêu đề"><input name="tieuDe" required maxLength={255} className={TRUONG} /></Truong>
     <Truong ten="Mục tiêu"><input name="mucTieu" required maxLength={3000} className={TRUONG} /></Truong>
@@ -151,18 +156,14 @@ function DeXuatNhom({ chiTiet, dangGui, gui }) {
       onChange={(e) => setCoKhachNgoai(e.target.checked)} /> Có khách mời ngoài cơ quan</label>
     {coKhachNgoai && <Truong ten="Email khách ngoài"><textarea name="emailKhachNgoai" required rows={2}
       className={TRUONG} placeholder="Mỗi dòng một email" /></Truong>}
-    {canLanhDao && <Truong ten={canChuTich ? 'Chủ tịch duyệt' : 'Chủ tịch hoặc Phó Chủ tịch phụ trách duyệt'}>
-      <select key={String(canChuTich)} name="lanhDaoDuyetId" className={TRUONG} required
-        defaultValue={lanhDao.length === 1 ? lanhDao[0].nguoiDungId : ''}>
-        <option value="">Chọn người duyệt</option>
-        {lanhDao.map((nguoi) => <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>{nguoi.hoTen} · {nguoi.chucVu}</option>)}
-      </select>
+    {canLanhDao && lanhDaoDuyet && <Truong ten="Lãnh đạo duyệt cuối">
+      <span className="text-sm text-slate-700">{lanhDaoDuyet.hoTen} · {lanhDaoDuyet.chucVu}</span>
     </Truong>}
     <p className="text-sm text-slate-700">Thư ký lập kế hoạch và tổ chức · {tenThuKy || 'Thư ký nhóm'}</p>
     <p className="text-sm text-slate-700">{canLanhDao
-      ? 'Thư ký nhóm trình Tổ trưởng trước, sau đó chuyển hồ sơ đến lãnh đạo đã chọn.'
+      ? 'Thư ký nhóm trình Tổ trưởng trước, sau đó chuyển hồ sơ đến lãnh đạo có thẩm quyền.'
       : `Tổ trưởng ${tenToTruong || ''} duyệt kế hoạch và lịch.`}</p>
-    {thieuLanhDao && <p role="alert" className="text-sm text-amber-800">Chưa có tài khoản lãnh đạo đúng chức vụ để nhận hồ sơ này.</p>}
+    {thieuLanhDao && <p role="alert" className="text-sm text-amber-800">Nhóm chưa có lãnh đạo đang hoạt động đủ thẩm quyền nhận hồ sơ này.</p>}
   </Phieu>
 }
 
@@ -404,7 +405,7 @@ function ChiTietDoiNhanSu({ muc, ten, tenPhong, duocXuLy, dangGui, gui }) {
     }
     try {
       await gui(`/doi-nguoi/${muc.doiNguoiId}`, 'PUT', { dongY, yKien })
-      setThongBao(dongY ? 'Đã xử lý yêu cầu.' : 'Đã từ chối yêu cầu.')
+      setThongBao(dongY ? 'Đã ghi nhận xác nhận của bạn.' : 'Đã từ chối yêu cầu.')
     } catch (error) {
       setLoi(error.message)
     }
@@ -434,7 +435,7 @@ function ChiTietDoiNhanSu({ muc, ten, tenPhong, duocXuLy, dangGui, gui }) {
   </div>
 }
 
-function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDungId }) {
+function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDungId, onMoHoSo, yeuCauBanDau, moBauBanDau }) {
   const { nhom, phongBan, thanhVien, nguonNhanSu, doiNguoi, deXuat } = chiTiet
   const conCuNguoi = ['CHO_CU_NHAN_SU', 'CHO_KICH_HOAT'].includes(nhom.trangThai)
   const phongCuaToi = phongBan.find((p) => p.phongBanId === quyen.phongTruongPhong)
@@ -479,7 +480,7 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
     </Phieu>}
 
     {['HOAT_DONG', 'DA_DONG'].includes(nhom.trangThai) && (
-      <BauLaiChucDanhNhom cuocHopTrongNhom={deXuat} nhomId={nhom.nhomId} nguoiDungId={nguoiDungId} token={token} />
+      <BauLaiChucDanhNhom yeuCauBanDau={yeuCauBanDau} moBanDau={moBauBanDau} cuocHopTrongNhom={deXuat} nhomId={nhom.nhomId} nguoiDungId={nguoiDungId} token={token} />
     )}
 
     {doiNguoi.length > 0 && <DanhSachNhomDialog tieuDe="Yêu cầu đổi nhân sự" Icon={Users}
@@ -501,13 +502,18 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
     {!laLanhDao && chiTiet.duocGui && <DeXuatNhom chiTiet={chiTiet} dangGui={dangGui} gui={gui} />}
     {deXuat.length > 0 && <DanhSachNhomDialog tieuDe="Đề xuất họp đã gửi" Icon={FileText}
       danhSach={deXuat} khoa={(muc) => muc.cuocHopId} tenMuc={(muc) => muc.tieuDe}
-      nhanTrangThai={(muc) => <NhanTrangThai trangThai={muc.trangThai} />}
+      nhanTrangThai={(muc) => <NhanTrangThai trangThai={layNhanTrangThaiHoSo(muc)} />}
       moTa={(muc) => muc.tenNguoiDuyet || TEN_CAP_DUYET[muc.capDuyet]}>
-      {(muc) => <dl className={LOP_THE + ' grid gap-3 sm:grid-cols-2'}>
-        <div><dt className={LOP_CHU_PHU}>Người gửi đề xuất</dt><dd>{ten(muc.nguoiGuiId)}</dd></div>
-        <div><dt className={LOP_CHU_PHU}>Cấp duyệt</dt><dd>{TEN_CAP_DUYET[muc.capDuyet] || 'Chưa xác định'}</dd></div>
-        <div><dt className={LOP_CHU_PHU}>Người được chỉ định duyệt</dt><dd>{muc.tenNguoiDuyet || 'Chưa phân công'}</dd></div>
-      </dl>}
+      {(muc) => <div className="space-y-3">
+        <dl className={LOP_THE + ' grid gap-3 sm:grid-cols-2'}>
+          <div><dt className={LOP_CHU_PHU}>Người gửi đề xuất</dt><dd>{ten(muc.nguoiGuiId)}</dd></div>
+          <div><dt className={LOP_CHU_PHU}>Cấp duyệt</dt><dd>{TEN_CAP_DUYET[muc.capDuyet] || 'Chưa xác định'}</dd></div>
+          <div><dt className={LOP_CHU_PHU}>Người được chỉ định duyệt</dt><dd>{muc.tenNguoiDuyet || 'Chưa phân công'}</dd></div>
+        </dl>
+        {chiTiet.hoSoCoQuyenXem?.includes(muc.cuocHopId) && (
+          <button type="button" className={LOP_NUT_CHINH} onClick={() => onMoHoSo(muc)}>Mở hồ sơ cuộc họp</button>
+        )}
+      </div>}
     </DanhSachNhomDialog>}
 
     {chiTiet.duocDong && <Phieu tieuDe="Đóng nhóm" nut="Đóng nhóm" dangGui={dangGui}
@@ -517,12 +523,13 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
   </div>
 }
 
-export default function NhomLienPhong({ token, nguoiDung, onMoMuc }) {
+export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, onMoPhongHop, dichThongBao, onMoThongBao, cheDoBau = false }) {
   const phienDongBo = useDongBoDuLieu()
   const laLanhDao = nguoiDung.maVaiTro === 'LANH_DAO'
   const [trang, setTrang] = useState(null)
   const [chiTiet, setChiTiet] = useState(null)
-  const [nhomId, setNhomId] = useState(null)
+  const [nhomId, setNhomId] = useState(dichThongBao?.nhomId ?? null)
+  const [hoSoDangXem, setHoSoDangXem] = useState(null)
   const [muc, setMuc] = useState('nhom')
   const [lanTai, setLanTai] = useState(0)
   const [loi, setLoi] = useState('')
@@ -567,7 +574,7 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc }) {
       if (ketQua?.nhomId) chonNhom(ketQua.nhomId)
       setThongBao(ketQua?.cuocHopId ? 'Đã gửi đề xuất tới thư ký nhóm.'
         : method === 'POST' && duongDan === '/doi-nguoi' && duLieu.nguoiMoiId != null
-          ? 'Đã gửi đề xuất đổi nhân sự.' : 'Đã cập nhật nhóm.')
+          ? 'Đã gửi yêu cầu thay đổi nhân sự.' : 'Đã cập nhật nhóm.')
       setLanTai((lan) => lan + 1)
       return true
     } finally {
@@ -575,10 +582,20 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc }) {
     }
   }
 
+  if (hoSoDangXem) {
+    return <ChiTietDeXuat cuocHopId={hoSoDangXem.cuocHopId} token={token} nguoiDung={nguoiDung}
+      tabBanDau={dangPheDuyetKeHoach(hoSoDangXem) ? 'ke-hoach' : 'thong-tin'}
+      onMoPhongHop={onMoPhongHop} onLapLich={onLapLich} onQuayLai={() => {
+        setHoSoDangXem(null)
+        setLanTai((lan) => lan + 1)
+      }} />
+  }
+
   return <div className="space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-bold">Nhóm liên phòng</h1>
+      <h1 className="text-xl font-bold">{cheDoBau ? 'Bầu chọn chức danh nhóm' : 'Nhóm liên phòng'}</h1>
       <div className="flex flex-wrap gap-2">
+        {nhomId != null && <HopThongBao key={nhomId} token={token} nhomId={nhomId} onMoLienQuan={onMoThongBao} />}
         {muc !== 'nhom' && <button className={NUT} onClick={() => chonNhom(null)}>Danh sách nhóm</button>}
         {trang?.quyen && (trang.quyen.lanhDao || trang.quyen.phongTruongPhong != null) &&
           <button className={NUT} onClick={() => { chonNhom(null); setMuc('tao') }}>Lập nhóm</button>}
@@ -606,7 +623,8 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc }) {
       </section>
       {nhomId && !chiTiet && !loi && <p role="status">Đang tải chi tiết nhóm…</p>}
       {chiTiet && <ChiTietNhom key={nhomId} chiTiet={chiTiet} quyen={trang.quyen} dangGui={dangGui}
-        gui={gui} laLanhDao={laLanhDao} token={token} nguoiDungId={nguoiDung.nguoiDungId} />}
+        gui={gui} laLanhDao={laLanhDao} token={token} nguoiDungId={nguoiDung.nguoiDungId} onMoHoSo={setHoSoDangXem}
+        yeuCauBanDau={nhomId === dichThongBao?.nhomId ? dichThongBao?.bauLaiYeuCauId : undefined} moBauBanDau={cheDoBau} />}
     </div>}
   </div>
 }

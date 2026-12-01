@@ -39,6 +39,12 @@ public class ThongBao {
     @JoinColumn(name = "cuoc_hop_id")
     private CuocHop cuocHop;
 
+    @Column(name = "nhom_id")
+    private Integer nhomId;
+
+    @Column(name = "bau_lai_yeu_cau_id")
+    private Integer bauLaiYeuCauId;
+
     @Column(name = "tieu_de", nullable = false, length = 255)
     private String tieuDe;
 

@@ -24,6 +24,8 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
     // Lấy biểu quyết theo trạng thái
     List<BieuQuyet> findByTrangThai(String trangThai);
 
+    boolean existsByCuocHop_CuocHopIdAndTrangThai(Integer cuocHopId, String trangThai);
+
     // Lấy biểu quyết do một người tạo
     List<BieuQuyet> findByNguoiTao_NguoiDungId(Integer nguoiDungId);
     

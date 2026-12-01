@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.PhongBanRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -37,10 +41,13 @@ public class NhomLienPhongService {
     private final NguoiDungHienTaiService hienTai;
     private final PhanQuyenCuocHopService phanQuyen;
     private final PhongBanRepository phongBanRepository;
+    private final CuocHopRepository cuocHopRepository;
     private final DeXuatCuocHopService deXuatService;
     private final PhanCongXuLyKeHoachService phanCong;
     private final ObjectMapper objectMapper;
     private final CapNhatHoSoRealtime realtime;
+    private final ThongBaoService thongBao;
+    private final com.example.demo.repository.NguoiDungRepository nguoiDungRepository;
     private final NhomThamDuCuocHopService nhomThamDu;
 
     public record Nhom(Integer nhomId, String tenNhom, String mucDich, Integer phongBanChuTriId,
@@ -48,15 +55,17 @@ public class NhomLienPhongService {
     public record Phong(Integer phongBanId, String tenPhongBan, Integer nguoiCuId, LocalDateTime ngayCu) {}
     public record NhanSu(Integer nguoiDungId, String hoTen, Integer phongBanId) {}
     public record DoiNguoi(Integer doiNguoiId, Integer phongBanId, Integer nguoiCuId, Integer nguoiMoiId,
-            Integer nguoiYeuCauId, String lyDo, String trangThai, Integer truongPhongXacNhanId, boolean duocXuLy) {}
+            Integer nguoiYeuCauId, String lyDo, String trangThai, Integer truongPhongXacNhanId, boolean duocXuLy,
+            String tenNguoiCu, String tenNguoiMoi, String tenNguoiYeuCau) {}
     public record DeXuat(Integer cuocHopId, String tieuDe, String trangThai, String capDuyet, String tenNguoiDuyet,
-            Integer nguoiGuiId) {}
+            Integer nguoiGuiId, String buocXuLyHienTai) {}
     public record Quyen(boolean lanhDao, Integer phongTruongPhong) {
         public boolean duocTao() { return lanhDao || phongTruongPhong != null; }
     }
     public record TrangNhom(Quyen quyen, List<Nhom> danhSach, List<Phong> phongBanTao) {}
     public record ChiTiet(Nhom nhom, List<Phong> phongBan, List<NhanSu> thanhVien, List<NhanSu> nguonNhanSu,
-            List<DoiNguoi> doiNguoi, List<DeXuat> deXuat, List<NhomThamDuCuocHopService.LanhDaoPhuTrach> lanhDaoDuyet,
+            List<DoiNguoi> doiNguoi, List<DeXuat> deXuat, Set<Integer> hoSoCoQuyenXem,
+            List<NhomThamDuCuocHopService.LanhDaoPhuTrach> lanhDaoDuyet,
             List<NhanSu> nguoiMoiThem,
             boolean duocKichHoat, boolean duocDong, boolean duocGui) {}
 
@@ -84,17 +93,14 @@ public class NhomLienPhongService {
                 JOIN nhom_lien_phong_de_xuat dx ON dx.cuoc_hop_id = ch.cuoc_hop_id
                 JOIN nhom_lien_phong n ON n.nhom_id = dx.nhom_id
                 LEFT JOIN phong_hop p ON p.phong_hop_id = l.phong_hop_id
-                WHERE l.thoi_gian_bat_dau < :ketThuc AND l.thoi_gian_ket_thuc > :batDau AND (
+                WHERE l.thoi_gian_bat_dau < :ketThuc AND l.thoi_gian_ket_thuc > :batDau
+                  AND ch.loai_hinh = 'TRUC_TIEP' AND l.la_lich_doi = 0 AND (
                     l.trang_thai = 'DA_XAC_NHAN' OR
-                    (l.trang_thai = 'DE_XUAT' AND ch.buoc_xu_ly_hien_tai IN
-                        ('THU_KY_LANH_DAO_XU_LY', 'CHO_TRUONG_NHOM', 'CHO_LANH_DAO')
-                        AND EXISTS (SELECT 1 FROM yeu_cau_phe_duyet yc
-                            WHERE yc.lich_hop_id = l.lich_hop_id AND yc.cuoc_hop_id = ch.cuoc_hop_id
-                              AND yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP' AND yc.trang_thai = 'CHO_DUYET'
-                              AND yc.thu_ky_tiep_nhan_id = :id)))
+                    (l.trang_thai = 'DE_XUAT' AND ch.buoc_xu_ly_hien_tai = 'LAP_KE_HOACH'
+                     AND ch.trang_thai = 'DANG_CHUAN_BI'))
                 ORDER BY l.thoi_gian_bat_dau, l.lich_hop_id
                 """).param("batDau", dauTuan.atStartOfDay()).param("ketThuc", dauTuan.plusWeeks(1).atStartOfDay())
-                .param("id", id).query(LichCongTac.class).list();
+                .query(LichCongTac.class).list();
     }
 
     @Transactional(readOnly = true)
@@ -126,9 +132,10 @@ public class NhomLienPhongService {
         choPhep(quyen.lanhDao() || Objects.equals(chuTri, quyen.phongTruongPhong()),
                 "Trưởng phòng chỉ được lập nhóm do phòng mình chủ trì");
         hopLe("THUONG".equals(request.capNhom()) || "CAP_CAO".equals(request.capNhom()), "Cấp nhóm không hợp lệ");
-        long soPhong = phongBanRepository.findAllById(phongIds).stream()
-                .filter(p -> HOAT_DONG.equals(p.getTrangThai()) && p.getTruongPhongId() != null).count();
-        hopLe(soPhong == phongIds.size(), "Mỗi phòng tham gia cần đang hoạt động và có trưởng phòng");
+        var truongPhong = phongBanRepository.findAllById(phongIds).stream()
+                .filter(p -> HOAT_DONG.equals(p.getTrangThai()) && p.getTruongPhongId() != null)
+                .map(phong -> phong.getTruongPhongId()).toList();
+        hopLe(truongPhong.size() == phongIds.size(), "Mỗi phòng tham gia cần đang hoạt động và có trưởng phòng");
         var key = new GeneratedKeyHolder();
         jdbc.sql("""
                 INSERT INTO nhom_lien_phong (ten_nhom, muc_dich, phong_ban_chu_tri_id, nguoi_lap_id, cap_nhom)
@@ -140,6 +147,8 @@ public class NhomLienPhongService {
             jdbc.sql("INSERT INTO nhom_lien_phong_phong_ban (nhom_id, phong_ban_id) VALUES (:nhom, :phong)")
                     .param("nhom", nhomId).param("phong", phong).update();
         }
+        baoNhanSu(nhomId, id, "Có nhóm liên phòng cần cử nhân sự",
+                request.tenNhom().strip(), truongPhong);
         realtime.baoDanhMucNhomThayDoi();
         return nhomId;
     }
@@ -154,38 +163,49 @@ public class NhomLienPhongService {
                 || tv.stream().anyMatch(v -> v.nguoiDungId().equals(id))
                 || pb.stream().anyMatch(p -> p.phongBanId().equals(q.phongTruongPhong())),
                 "Bạn không có quyền xem nhóm này");
-        List<NhanSu> nguon = q.phongTruongPhong() != null ? jdbc.sql("""
+        boolean gui = duocGui(n, q, id);
+        List<NhanSu> nguon = gui || q.phongTruongPhong() != null ? jdbc.sql("""
                 SELECT nd.nguoi_dung_id, nd.ho_ten, nd.phong_ban_id
                 FROM nguoi_dung nd JOIN nhom_lien_phong_phong_ban pb ON pb.phong_ban_id = nd.phong_ban_id
                 WHERE pb.nhom_id = :id AND nd.trang_thai = 'HOAT_DONG'
-                  AND pb.phong_ban_id = :phong
+                  AND (:tatCaPhong OR pb.phong_ban_id = :phong)
                 ORDER BY nd.ho_ten
-                """).param("id", nhomId)
+                """).param("id", nhomId).param("tatCaPhong", gui)
                 .param("phong", q.phongTruongPhong(), java.sql.Types.INTEGER).query(NhanSu.class).list() : List.of();
-        boolean gui = duocGui(n, q, id);
         List<DoiNguoi> doiNguoi = jdbc.sql("""
                 SELECT d.doi_nguoi_id, d.phong_ban_id, d.nguoi_cu_id, d.nguoi_moi_id, d.nguoi_yeu_cau_id,
                     d.ly_do, d.trang_thai, IF(d.truong_phong_xac_nhan_id = pb.truong_phong_id,
                         d.truong_phong_xac_nhan_id, NULL) AS truong_phong_xac_nhan_id,
                     (d.trang_thai = 'CHO_XU_LY' AND CASE
+                        WHEN d.nguoi_moi_id IS NULL THEN :nguoi = :toTruong
                         WHEN d.truong_phong_xac_nhan_id = pb.truong_phong_id THEN :nguoi = :toTruong
                         ELSE COALESCE(d.phong_ban_id = :phong, FALSE)
-                    END) AS duoc_xu_ly
+                    END) AS duoc_xu_ly, cu.ho_ten AS ten_nguoi_cu,
+                    moi.ho_ten AS ten_nguoi_moi, yc.ho_ten AS ten_nguoi_yeu_cau
                 FROM nhom_lien_phong_doi_nguoi d JOIN phong_ban pb ON pb.phong_ban_id = d.phong_ban_id
+                LEFT JOIN nguoi_dung cu ON cu.nguoi_dung_id = d.nguoi_cu_id
+                LEFT JOIN nguoi_dung moi ON moi.nguoi_dung_id = d.nguoi_moi_id
+                LEFT JOIN nguoi_dung yc ON yc.nguoi_dung_id = d.nguoi_yeu_cau_id
                 WHERE d.nhom_id = :id ORDER BY d.doi_nguoi_id DESC
                 """).param("id", nhomId).param("nguoi", id).param("toTruong", n.truongNhomId(), java.sql.Types.INTEGER)
                 .param("phong", q.phongTruongPhong(), java.sql.Types.INTEGER).query(DoiNguoi.class).list();
         List<DeXuat> deXuat = jdbc.sql("""
                 SELECT ch.cuoc_hop_id, ch.tieu_de, ch.trang_thai, dx.cap_duyet,
-                    nd.ho_ten AS ten_nguoi_duyet, dx.nguoi_gui_id
+                    nd.ho_ten AS ten_nguoi_duyet, dx.nguoi_gui_id, ch.buoc_xu_ly_hien_tai
                 FROM nhom_lien_phong_de_xuat dx JOIN cuoc_hop ch ON ch.cuoc_hop_id = dx.cuoc_hop_id
                 LEFT JOIN nguoi_dung nd ON nd.nguoi_dung_id = dx.nguoi_duyet_id
                 WHERE dx.nhom_id = :id ORDER BY ch.cuoc_hop_id DESC
                 """).param("id", nhomId).query(DeXuat.class).list();
-        return new ChiTiet(n, pb, tv, nguon, doiNguoi, deXuat, nhomThamDu.layLanhDaoCoThamQuyen(nhomId, false),
+        Set<Integer> hoSoCoQuyenXem = cuocHopRepository.findAllById(deXuat.stream().map(DeXuat::cuocHopId).toList())
+                .stream()
+                .filter(cuocHop -> phanQuyen.coQuyenXemChiTietDeXuat(cuocHop, id))
+                .map(CuocHop::getCuocHopId)
+                .collect(Collectors.toSet());
+        return new ChiTiet(n, pb, tv, nguon, doiNguoi, deXuat, hoSoCoQuyenXem,
+                nhomThamDu.layLuaChonDuyetNhom(nhomId),
                 gui ? layNguoiNgoaiNhom(nhomId) : List.of(),
                 CHO_KICH_HOAT.equals(n.trangThai()) && q.lanhDao(),
-                !DA_DONG.equals(n.trangThai()) && duocDong(n, q, id), gui);
+                !DA_DONG.equals(n.trangThai()) && duocDong(n, q, id), gui && id.equals(n.truongNhomId()));
     }
 
     public void cuNguoi(Integer nhomId, Integer phongId, CuNguoi request, Integer id) {
@@ -226,6 +246,8 @@ public class NhomLienPhongService {
                 UPDATE nhom_lien_phong SET trang_thai = 'HOAT_DONG',
                     nguoi_kich_hoat_id = :id, ngay_kich_hoat = CURRENT_TIMESTAMP WHERE nhom_id = :nhom
                 """).param("id", id).param("nhom", nhomId).update();
+        baoNhanSu(nhomId, id, "Nhóm liên phòng đã được kích hoạt",
+                n.tenNhom(), thanhVien(nhomId).stream().map(NhanSu::nguoiDungId).toList());
         realtime.baoDanhMucNhomThayDoi();
     }
 
@@ -234,20 +256,40 @@ public class NhomLienPhongService {
         phaiOTrangThai(n, HOAT_DONG);
         var q = quyen(id);
         hopLe(request.phongBanId() != null, "Chọn phòng ban cần đổi người");
+        boolean rutThanhVien = request.nguoiCuId() != null && request.nguoiMoiId() == null;
         boolean laTruongPhongLienQuan = request.phongBanId().equals(q.phongTruongPhong());
-        choPhep(laTruongPhongLienQuan || duocGui(n, q, id),
-                "Chỉ tổ trưởng, thư ký nhóm hoặc trưởng phòng liên quan được đề xuất đổi người");
+        if (rutThanhVien) {
+            kiemTraQuyenRutThanhVien(n, id);
+        } else {
+            choPhep(laTruongPhongLienQuan || duocGui(n, q, id),
+                    "Chỉ tổ trưởng, thư ký nhóm hoặc trưởng phòng liên quan được đề xuất đổi người");
+        }
         String lyDo = vanBan(request.lyDo(), 500);
         kiemTraThayNguoi(n, request.phongBanId(), request.nguoiCuId(), request.nguoiMoiId());
         jdbc.sql("""
                 INSERT INTO nhom_lien_phong_doi_nguoi
-                    (nhom_id, phong_ban_id, nguoi_cu_id, nguoi_moi_id, nguoi_yeu_cau_id, ly_do, truong_phong_xac_nhan_id)
-                VALUES (:nhom, :phong, :cu, :moi, :id, :lyDo, :xacNhan)
+                    (nhom_id, phong_ban_id, nguoi_cu_id, nguoi_moi_id, nguoi_yeu_cau_id, ly_do,
+                     truong_phong_xac_nhan_id, trang_thai, nguoi_xu_ly_id, ngay_xu_ly)
+                VALUES (:nhom, :phong, :cu, :moi, :id, :lyDo, :xacNhan, :tt, :xuLy,
+                        CASE WHEN :rut THEN CURRENT_TIMESTAMP END)
                 """).param("nhom", nhomId).param("phong", request.phongBanId())
                 .param("cu", request.nguoiCuId(), java.sql.Types.INTEGER)
                 .param("moi", request.nguoiMoiId(), java.sql.Types.INTEGER)
                 .param("id", id).param("lyDo", lyDo)
-                .param("xacNhan", laTruongPhongLienQuan ? id : null, java.sql.Types.INTEGER).update();
+                .param("xacNhan", !rutThanhVien && laTruongPhongLienQuan ? id : null, java.sql.Types.INTEGER)
+                .param("tt", rutThanhVien ? "DA_CAP_NHAT" : "CHO_XU_LY")
+                .param("xuLy", rutThanhVien ? id : null, java.sql.Types.INTEGER).param("rut", rutThanhVien).update();
+        if (rutThanhVien) {
+            capNhatThanhVien(n, request.phongBanId(), request.nguoiCuId(), null);
+            huyYeuCauCuaThanhVienDaRut(nhomId, request.nguoiCuId(), id);
+            baoNhanSu(nhomId, id, "Bạn đã được rút khỏi nhóm",
+                    n.tenNhom() + " · " + lyDo, List.of(request.nguoiCuId()));
+        } else {
+            Integer nguoiXuLy = laTruongPhongLienQuan ? n.truongNhomId()
+                    : phongBanRepository.findById(request.phongBanId()).orElseThrow().getTruongPhongId();
+            baoNhanSu(nhomId, id, "Có yêu cầu thay đổi nhân sự nhóm",
+                    n.tenNhom() + " · " + lyDo, java.util.Collections.singletonList(nguoiXuLy));
+        }
         realtime.baoDanhMucNhomThayDoi();
     }
 
@@ -257,7 +299,8 @@ public class NhomLienPhongService {
         phaiOTrangThai(n, HOAT_DONG);
         var doi = jdbc.sql("""
                 SELECT doi_nguoi_id, phong_ban_id, nguoi_cu_id, nguoi_moi_id, nguoi_yeu_cau_id, ly_do, trang_thai,
-                    truong_phong_xac_nhan_id, FALSE AS duoc_xu_ly
+                    truong_phong_xac_nhan_id, FALSE AS duoc_xu_ly,
+                    NULL AS ten_nguoi_cu, NULL AS ten_nguoi_moi, NULL AS ten_nguoi_yeu_cau
                 FROM nhom_lien_phong_doi_nguoi WHERE nhom_id = :nhom AND doi_nguoi_id = :doi
                 """).param("nhom", nhomId).param("doi", doiId).query(DoiNguoi.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu đổi người"));
@@ -266,15 +309,22 @@ public class NhomLienPhongService {
         boolean daXacNhan = truongPhongId != null && truongPhongId.equals(doi.truongPhongXacNhanId());
         boolean laTruongPhong = doi.phongBanId().equals(q.phongTruongPhong());
         boolean laToTruong = id.equals(n.truongNhomId());
-        choPhep(daXacNhan ? laToTruong : laTruongPhong,
-                daXacNhan ? "Chỉ tổ trưởng được xử lý yêu cầu đã xác nhận"
-                        : "Trưởng phòng có nhân sự thay đổi cần xác nhận trước");
-        if (!daXacNhan && request.dongY()) {
+        boolean rutThanhVien = doi.nguoiMoiId() == null;
+        if (rutThanhVien) {
+            kiemTraQuyenRutThanhVien(n, id);
+        } else {
+            choPhep(daXacNhan ? laToTruong : laTruongPhong,
+                    daXacNhan ? "Chỉ tổ trưởng được xử lý yêu cầu đã xác nhận"
+                            : "Trưởng phòng có nhân sự thay đổi cần xác nhận trước");
+        }
+        if (!rutThanhVien && !daXacNhan && request.dongY()) {
             kiemTraThayNguoi(n, doi.phongBanId(), doi.nguoiCuId(), doi.nguoiMoiId());
             jdbc.sql("""
                     UPDATE nhom_lien_phong_doi_nguoi SET truong_phong_xac_nhan_id = :id WHERE doi_nguoi_id = :doi
                     """).param("id", id).param("doi", doiId).update();
             if (!laToTruong) {
+                baoNhanSu(nhomId, id, "Trưởng phòng đã xác nhận thay đổi nhân sự",
+                        n.tenNhom(), List.of(n.truongNhomId()));
                 realtime.baoDanhMucNhomThayDoi();
                 return;
             }
@@ -290,13 +340,35 @@ public class NhomLienPhongService {
                     ngay_xu_ly = CURRENT_TIMESTAMP, y_kien_xu_ly = :yKien WHERE doi_nguoi_id = :doi
                 """).param("tt", request.dongY() ? "DA_CAP_NHAT" : "TU_CHOI")
                 .param("id", id).param("yKien", yKien, java.sql.Types.VARCHAR).param("doi", doiId).update();
+        if (rutThanhVien && request.dongY()) huyYeuCauCuaThanhVienDaRut(nhomId, doi.nguoiCuId(), id);
+        baoNhanSu(nhomId, id,
+                request.dongY() ? "Đã cập nhật nhân sự nhóm" : "Yêu cầu đổi nhân sự đã bị từ chối",
+                n.tenNhom(), request.dongY() ? java.util.Arrays.asList(doi.nguoiYeuCauId(), doi.nguoiCuId(), doi.nguoiMoiId())
+                        : List.of(doi.nguoiYeuCauId()));
         realtime.baoDanhMucNhomThayDoi();
+    }
+
+    private void baoNhanSu(Integer nhomId, Integer id, String tieuDe, String noiDung, java.util.Collection<Integer> ids) {
+        var danhSachId = ids.stream().filter(Objects::nonNull).distinct().toList();
+        thongBao.guiNhom(nhomId, null, id, "NHOM_THANH_VIEN", tieuDe, noiDung,
+                nguoiDungRepository.findAllById(danhSachId).stream()
+                        .filter(NguoiDungHienTaiService::dangHoatDong)
+                        .toArray(com.example.demo.entity.NguoiDung[]::new));
     }
 
     public void dong(Integer nhomId, String lyDo, Integer id) {
         var n = tim(nhomId, true);
         choPhep(duocDong(n, quyen(id), id), "Bạn không có quyền đóng nhóm này");
         xungDot(!DA_DONG.equals(n.trangThai()), "Nhóm đã đóng");
+        boolean conLuotBauDangMo = jdbc.sql("""
+                SELECT EXISTS (
+                    SELECT 1 FROM nhom_bau_lai hs
+                    JOIN cuoc_bau b ON b.bau_lai_yeu_cau_id = hs.yeu_cau_id
+                    JOIN vong_bau v ON v.cuoc_bau_id = b.cuoc_bau_id
+                    WHERE hs.nhom_id = :nhom AND v.trang_thai = 'DANG_MO'
+                )
+                """).param("nhom", nhomId).query(Boolean.class).single();
+        xungDot(!conLuotBauDangMo, "Thư ký nhóm cần đóng lượt bầu đang nhận phiếu trước khi đóng nhóm");
         jdbc.sql("""
                 UPDATE nhom_lien_phong SET trang_thai = 'DA_DONG', ly_do_dong = :lyDo,
                     nguoi_dong_id = :id, ngay_dong = CURRENT_TIMESTAMP WHERE nhom_id = :nhom
@@ -306,6 +378,8 @@ public class NhomLienPhongService {
                     ngay_xu_ly = CURRENT_TIMESTAMP, y_kien_xu_ly = 'Nhóm đã đóng'
                 WHERE nhom_id = :nhom AND trang_thai = 'CHO_XU_LY'
                 """).param("id", id).param("nhom", nhomId).update();
+        baoNhanSu(nhomId, id, "Nhóm liên phòng đã đóng",
+                n.tenNhom(), thanhVien(nhomId).stream().map(NhanSu::nguoiDungId).toList());
         realtime.baoDanhMucNhomThayDoi();
     }
 
@@ -314,7 +388,7 @@ public class NhomLienPhongService {
         var q = quyen(id);
         phaiOTrangThai(n, HOAT_DONG);
         choPhep(!q.lanhDao(), "Lãnh đạo gửi họp từ Đề xuất của tôi và chọn nhóm tham gia tại đó");
-        choPhep(duocGui(n, q, id), "Bạn không có quyền gửi đề xuất họp của nhóm này");
+        choPhep(id.equals(n.truongNhomId()), "Chỉ Tổ trưởng được gửi đề xuất họp của nhóm");
         var thanhVien = doiChieuNhanSu(nhomId);
         String mucDich = request.mucDichHop();
         hopLe(mucDich != null && List.of(NhomThamDuCuocHopService.HOP_THUONG,
@@ -340,12 +414,18 @@ public class NhomLienPhongService {
                 "Nhập email hợp lệ, mỗi khách ngoài một email");
         hopLe(emailKhach.stream().noneMatch(nhomThamDu::laEmailNoiBo),
                 "Email của cán bộ trong cơ quan phải được chọn ở danh sách mời thêm");
-        boolean canChuTich = !NhomThamDuCuocHopService.HOP_THUONG.equals(mucDich);
-        boolean canLanhDao = canChuTich || coKhachNgoai || !moiThem.isEmpty();
-        Integer duyetId = canLanhDao ? request.lanhDaoDuyetId() : chuTri;
+        boolean canLanhDao = NhomThamDuCuocHopService.canLanhDao(mucDich, coKhachNgoai, !moiThem.isEmpty());
+        Integer duyetId = chuTri;
         if (canLanhDao) {
-            hopLe(nhomThamDu.layLanhDaoCoThamQuyen(nhomId, canChuTich).stream()
-                    .anyMatch(nd -> nd.nguoiDungId().equals(duyetId)), "Chọn Chủ tịch hoặc Phó Chủ tịch có thẩm quyền");
+            Integer duyetYeuCau = request.lanhDaoDuyetId();
+            duyetId = nhomThamDu.layLanhDaoDuyetNhom(nhomId, NhomThamDuCuocHopService.canChuTich(mucDich)).stream()
+                    .map(NhomThamDuCuocHopService.LanhDaoPhuTrach::nguoiDungId)
+                    .filter(idDuyet -> duyetYeuCau == null || idDuyet.equals(duyetYeuCau))
+                    .findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Nhóm chưa có lãnh đạo đủ thẩm quyền duyệt hồ sơ này"));
+            hopLe(!duyetId.equals(chuTri) && !duyetId.equals(thuKy.getNguoiDungId()),
+                    "Lãnh đạo duyệt cuối phải khác Tổ trưởng và thư ký nhóm");
         }
         if (NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(mucDich)) {
             taiKhoanChuTri = timTaiKhoan(duyetId);
@@ -361,13 +441,13 @@ public class NhomLienPhongService {
         Integer hopId = deXuatService.guiDeXuatTuNhom(duLieu, timTaiKhoan(id), phong, taiKhoanChuTri, thuKy);
         jdbc.sql("""
                 INSERT INTO nhom_lien_phong_de_xuat (cuoc_hop_id, nhom_id, nguoi_gui_id,
-                    thanh_vien_khi_gui, nguoi_duyet_id, cap_duyet, muc_dich_hop, thanh_vien_moi_them, email_khach_ngoai)
-                VALUES (:hop, :nhom, :id, :tv, :duyet, :cap, :mucDich, :moi, :emailKhach)
+                    thanh_vien_khi_gui, nguoi_duyet_id, cap_duyet, muc_dich_hop, thanh_vien_moi_them, email_khach_ngoai, to_truong_khi_gui_id)
+                VALUES (:hop, :nhom, :id, :tv, :duyet, :cap, :mucDich, :moi, :emailKhach, :toTruong)
                 """).param("hop", hopId).param("nhom", nhomId).param("id", id)
                 .param("tv", objectMapper.writeValueAsString(thanhVien)).param("duyet", duyetId, java.sql.Types.INTEGER)
                 .param("cap", canLanhDao ? "LANH_DAO" : "TRUONG_NHOM").param("mucDich", mucDich)
                 .param("moi", objectMapper.writeValueAsString(moiThem))
-                .param("emailKhach", objectMapper.writeValueAsString(emailKhach)).update();
+                .param("emailKhach", objectMapper.writeValueAsString(emailKhach)).param("toTruong", chuTri).update();
         realtime.baoDanhMucNhomThayDoi();
         return hopId;
     }
@@ -454,7 +534,7 @@ public class NhomLienPhongService {
                 """).param("nhom", nhom).param("phong", phong).param("id", nguoi).update();
     }
 
-    private void ganVaiTro(Integer nhomId, Integer truong, Integer thuKy) {
+    void ganVaiTro(Integer nhomId, Integer truong, Integer thuKy) {
         var tv = thanhVien(nhomId);
         hopLe(truong != null && thuKy != null && !truong.equals(thuKy)
                 && tv.stream().anyMatch(v -> v.nguoiDungId().equals(truong))
@@ -467,9 +547,34 @@ public class NhomLienPhongService {
                 """).param("truong", truong).param("thuKy", thuKy).param("nhom", nhomId).update();
     }
 
+    private void kiemTraQuyenRutThanhVien(Nhom nhom, Integer id) {
+        choPhep(id.equals(nhom.truongNhomId()), "Chỉ tổ trưởng được rút thành viên khỏi nhóm");
+    }
+
+    private void huyYeuCauCuaThanhVienDaRut(Integer nhomId, Integer nguoiCuId, Integer id) {
+        jdbc.sql("""
+                UPDATE nhom_lien_phong_doi_nguoi SET trang_thai = 'DA_HUY', nguoi_xu_ly_id = :id,
+                    ngay_xu_ly = CURRENT_TIMESTAMP, y_kien_xu_ly = 'Thành viên đã rời nhóm'
+                WHERE nhom_id = :nhom AND nguoi_cu_id = :cu AND trang_thai = 'CHO_XU_LY'
+                """).param("nhom", nhomId).param("cu", nguoiCuId).param("id", id).update();
+    }
+
     private void kiemTraThayNguoi(Nhom n, Integer phong, Integer cu, Integer moi) {
         kiemTraPhong(n.nhomId(), phong);
         hopLe(!Objects.equals(cu, moi), "Chọn người cần thêm, bớt hoặc thay thế");
+        hopLe(cu == null || (!Objects.equals(cu, n.truongNhomId()) && !Objects.equals(cu, n.thuKyNhomId())),
+                "Cần xác nhận kết quả bầu lại chức danh trước khi thay hoặc rút người đang giữ chức danh");
+        if (cu != null) {
+            boolean choBanGiao = jdbc.sql("""
+                    SELECT EXISTS (
+                        SELECT 1 FROM nhom_ban_giao_chuc_danh bg
+                        JOIN nhom_bau_lai hs ON hs.yeu_cau_id = bg.yeu_cau_id
+                        WHERE hs.nhom_id = ? AND bg.ngay_nhan IS NULL
+                            AND ? IN (bg.nguoi_ban_giao_id, bg.nguoi_nhan_id)
+                    )
+                    """).params(n.nhomId(), cu).query(Boolean.class).single();
+            xungDot(!choBanGiao, "Hoàn tất bàn giao chức danh trước khi thay hoặc rút người này");
+        }
         var tv = thanhVien(n.nhomId());
         hopLe(cu == null || tv.stream().anyMatch(v -> v.nguoiDungId().equals(cu) && v.phongBanId().equals(phong)),
                 "Người cần thay không còn thuộc phòng này trong nhóm");
@@ -477,8 +582,6 @@ public class NhomLienPhongService {
             kiemTraNguoiCuaPhong(moi, phong);
             hopLe(tv.stream().noneMatch(v -> v.nguoiDungId().equals(moi)), "Người mới đã có trong nhóm");
         } else {
-            hopLe(!Objects.equals(cu, n.truongNhomId()) && !Objects.equals(cu, n.thuKyNhomId()),
-                    "Cần chọn người thay thế trưởng nhóm hoặc thư ký nhóm");
             hopLe(tv.stream().filter(v -> v.phongBanId().equals(phong)).count() > 1, "Phòng phải còn ít nhất một thành viên");
         }
     }
@@ -486,8 +589,6 @@ public class NhomLienPhongService {
     private void capNhatThanhVien(Nhom n, Integer phong, Integer cu, Integer moi) {
         if (moi != null) themThanhVien(n.nhomId(), phong, moi);
         if (cu == null) return;
-        if (Objects.equals(cu, n.truongNhomId())) ganVaiTro(n.nhomId(), moi, n.thuKyNhomId());
-        if (Objects.equals(cu, n.thuKyNhomId())) ganVaiTro(n.nhomId(), n.truongNhomId(), moi);
         jdbc.sql("DELETE FROM nhom_lien_phong_thanh_vien WHERE nhom_id = :nhom AND nguoi_dung_id = :cu")
                 .param("nhom", n.nhomId()).param("cu", cu).update();
     }
