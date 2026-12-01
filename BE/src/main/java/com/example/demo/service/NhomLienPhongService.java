@@ -77,8 +77,8 @@ public class NhomLienPhongService {
     public record GuiDeXuat(String tieuDe, String mucTieu, String noiDung, String loaiHinh,
             boolean coKhachNgoai, String mucDichHop, List<Integer> nguoiMoiThemIds, List<String> emailKhachNgoai, Integer lanhDaoDuyetId) {}
 
-    public record LichCongTac(Integer lichHopId, Integer cuocHopId, Integer phongHopId, String tieuDe,
-            String tenNhom, String tenPhong, LocalDateTime batDau, LocalDateTime ketThuc, String trangThai, boolean duocXepPhong) {}
+    public record LichCongTac(Integer lichHopId, String tieuDe, String tenNhom, String tenPhong,
+            LocalDateTime batDau, LocalDateTime ketThuc, String trangThai) {}
 
     @Transactional(readOnly = true)
     public List<LichCongTac> layLichCongTac(LocalDate ngay, Integer id) {
@@ -86,11 +86,8 @@ public class NhomLienPhongService {
         choPhep(id.equals(nhomThamDu.layTruongVanPhong()), "Chỉ Trưởng phòng Văn phòng được xem lịch công tác nhóm");
         LocalDate dauTuan = ngay.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         return jdbc.sql("""
-                SELECT l.lich_hop_id, l.cuoc_hop_id, l.phong_hop_id, ch.tieu_de, n.ten_nhom,
-                    p.ten_phong_hop AS ten_phong, l.thoi_gian_bat_dau AS bat_dau,
-                    l.thoi_gian_ket_thuc AS ket_thuc, l.trang_thai,
-                    (l.trang_thai = 'DE_XUAT' AND ch.buoc_xu_ly_hien_tai = 'LAP_KE_HOACH'
-                        AND l.thoi_gian_bat_dau > CURRENT_TIMESTAMP) AS duoc_xep_phong
+                SELECT l.lich_hop_id, ch.tieu_de, n.ten_nhom, p.ten_phong_hop AS ten_phong,
+                    l.thoi_gian_bat_dau AS bat_dau, l.thoi_gian_ket_thuc AS ket_thuc, l.trang_thai
                 FROM lich_hop l
                 JOIN cuoc_hop ch ON ch.cuoc_hop_id = l.cuoc_hop_id
                 JOIN nhom_lien_phong_de_xuat dx ON dx.cuoc_hop_id = ch.cuoc_hop_id

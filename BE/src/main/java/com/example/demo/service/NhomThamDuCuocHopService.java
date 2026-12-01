@@ -126,12 +126,6 @@ public class NhomThamDuCuocHopService {
         return false;
     }
 
-    boolean duocXepPhongNhom(CuocHop hop, Integer nguoiDungId) {
-        return ThaoTacCuocHop.dangLapKeHoach(hop) && "TRUC_TIEP".equals(hop.getLoaiHinh())
-                && laDeXuatTuNhom(hop.getCuocHopId())
-                && nguoiDungId.equals(layTruongVanPhong());
-    }
-
     Integer layTruongVanPhong() {
         var danhSach = jdbc.sql("""
                 SELECT pb.truong_phong_id

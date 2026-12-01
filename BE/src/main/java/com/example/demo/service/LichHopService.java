@@ -45,7 +45,6 @@ public class LichHopService {
     private final ThanhVienCuocHopRepository thanhVienCuocHopRepository;
 
     private final YeuCauPheDuyetRepository yeuCauPheDuyetRepository;
-    private final NhomThamDuCuocHopService nhomThamDu;
     public record LuaChonPhongHop(Integer phongHopId, String tenPhongHop, String viTri,
             Integer sucChua, String moTa, String trangThai, Boolean trungLich) {}
 
@@ -55,10 +54,7 @@ public class LichHopService {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
         var yc = phanCong.layLanTrinhMoiNhat(cuocHopId);
         if (yc == null || yc.getLichHop() == null || !duocLamLaiLichBiTuChoi(yc.getLichHop(), yc, nguoiDungId)) {
-            var hop = cuocHopRepository.findById(cuocHopId).orElse(null);
-            if (hop == null || !nhomThamDu.duocXepPhongNhom(hop, nguoiDungId)) {
-                phanQuyenCuocHopService.kiemTraLaThuKy(cuocHopId, nguoiDungId);
-            }
+            phanQuyenCuocHopService.kiemTraLaThuKy(cuocHopId, nguoiDungId);
         }
         if (batDau != null || ketThuc != null) {
             if (batDau == null || ketThuc == null || !ketThuc.isAfter(batDau)) {

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import XepLichPhongNhom from './XepLichPhongNhom.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 
 export default function LichCongTacNhom({ token }) {
@@ -12,7 +11,6 @@ export default function LichCongTacNhom({ token }) {
   }).format(new Date()))
   const ngay = chonNgay || homNay
   const [ketQua, setKetQua] = useState(null)
-  const [lanTai, setLanTai] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -24,7 +22,7 @@ export default function LichCongTacNhom({ token }) {
         if (!controller.signal.aborted) setKetQua({ ngay, loi: error.message })
       })
     return () => controller.abort()
-  }, [ngay, token, phienDongBo, lanTai])
+  }, [ngay, token, phienDongBo])
 
   const tuan = ketQua?.ngay === ngay ? ketQua : null
   return <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
@@ -43,9 +41,6 @@ export default function LichCongTacNhom({ token }) {
         <strong>{lich.tieuDe}</strong> · {lich.tenNhom}
         <p>{dinhDangNgayGio(lich.batDau)} đến {dinhDangNgayGio(lich.ketThuc)} · {lich.tenPhong || 'Chưa xếp phòng'}</p>
         <p className="text-slate-600">{lich.trangThai === 'DA_XAC_NHAN' ? 'Đã xác nhận' : 'Dự kiến'}</p>
-        {lich.duocXepPhong && (
-          <XepLichPhongNhom hoSo={lich} token={token} onDaLuu={() => setLanTai((lan) => lan + 1)} />
-        )}
       </li>)}
     </ul>}
   </section>
