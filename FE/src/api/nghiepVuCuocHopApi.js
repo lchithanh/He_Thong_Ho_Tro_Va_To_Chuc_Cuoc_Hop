@@ -39,6 +39,16 @@ export function phanHoiDoiLich(lichHopId, dongY, token) {
   return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, method: 'PUT', duLieu: { dongY } })
 }
 
-export function xemTienDoDoiLich(lichHopId, token, signal) {
-  return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, signal })
+export async function xemTienDoDoiLich(lichHopId, token, signal) {
+  const tienDo = await goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, signal })
+  const { tong, dongY, tuChoi } = tienDo
+  const duocChot = tienDo.duocChot ?? (
+    [tong, dongY, tuChoi].every(Number.isInteger)
+    && (tong === 0 || (5 * (dongY + tuChoi) >= 3 * tong && dongY > tuChoi))
+  )
+  return { ...tienDo, duocChot }
+}
+
+export function layNoiDungDeXuatGoc(cuocHopId, token, signal) {
+  return goi(`/api/cuoc-hop/${cuocHopId}/de-xuat/noi-dung-goc`, { token, signal })
 }

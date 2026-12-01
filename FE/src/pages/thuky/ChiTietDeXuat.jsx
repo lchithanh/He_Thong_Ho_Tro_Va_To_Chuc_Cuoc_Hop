@@ -7,10 +7,10 @@ import {
   layKeHoachChoToiDuyet,
   layHoSoThuKyLanhDao,
   layLuaChonKeHoach,
-  layTrangThaiHienThiCuocHop,
   tiepNhanDeXuat,
 } from '../../api/cuocHopApi.js'
 import TaiLieuKeHoachThuKy from './TaiLieuKeHoachThuKy.jsx'
+import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'
 import DiemDanhThuKy from './DiemDanhThuKy.jsx'
 import BienBanThuKy from './BienBanThuKy.jsx'
@@ -20,6 +20,7 @@ import KhachNgoaiCuocHop from './KhachNgoaiCuocHop.jsx'
 import DanhSachBieuQuyetChuTri from '../pheduyet/DanhSachBieuQuyetChuTri.jsx'
 import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
+import { layNhanTrangThaiHoSo } from './hienThiDeXuat.js'
 import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
 import ThongTinCuocHop from './ThongTinCuocHop.jsx'
 import TaiLieuTongQuanCuocHop from './TaiLieuTongQuanCuocHop.jsx'
@@ -186,7 +187,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   async function xuLyBatDau() {
-    if (dangBatDau) return
+    if (!duocBatDau || dangBatDau) return
     setDangBatDau(true)
     setLoiBatDau('')
     try {
@@ -252,7 +253,9 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const dangDienRa = chiTiet?.trangThai === 'DANG_DIEN_RA'
   const daKetThuc = chiTiet?.trangThai === 'DA_KET_THUC'
   const coBanGiao = chiTiet?.yeuCauBanGiaoId != null
-  const laChuTri = Number(nguoiDung?.nguoiDungId) === Number(chiTiet?.nguoiChuTriId)
+  const laChuTri = chiTiet?.nguoiChuTriId != null && Number(nguoiDung?.nguoiDungId) === Number(chiTiet.nguoiChuTriId)
+  const coQuyenBatDau = dangToChuc && (laChuTri || (!chiXem && laThuKy))
+  const duocBatDau = coQuyenBatDau && coLichXacNhan
   const hienThanhVien = Boolean(
     chiTiet && (chiXem ? laChuTri || nguoiDung?.nguoiDungId === chiTiet.nguoiDeXuatId : laThuKy || coBanGiao)
     && (dangToChuc || dangDienRa || daKetThuc),
@@ -286,6 +289,26 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const tabHienThi = cacTab.some((tab) => tab.id === tabHienTai)
     ? tabHienTai
     : 'thong-tin'
+
+  const diemDenBuoc = {
+    'de-xuat': 'thong-tin',
+    'ke-hoach': 'ke-hoach',
+    'phe-duyet': yeuCauDuyet || buocThuKyLanhDao || chiTiet?.yeuCauChoGuiCapTrenId != null
+      ? 'ke-hoach' : cacTab.some(({ id }) => id === 'lich-su') ? 'lich-su' : 'ke-hoach',
+    'to-chuc': dangDienRa && onMoPhongHop ? 'phong-hop'
+      : hienThanhVien ? 'loi-moi' : 'ke-hoach',
+    'van-ban': cacTab.some(({ id }) => id === 'bien-ban') ? 'bien-ban' : null,
+  }
+
+  function moBuoc(id) {
+    const tab = diemDenBuoc[id]
+    if (tab === 'phong-hop') {
+      onMoPhongHop(cuocHopId)
+    } else if (tab) {
+      setTabHienTai(tab)
+      requestAnimationFrame(() => document.getElementById(`tab-${tab}`)?.focus())
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -329,12 +352,27 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                       </dl>
                     )}
                   </div>
-                  <NhanTrangThai trangThai={buocThuKyLanhDao ? buocXuLy : layTrangThaiHienThiCuocHop(chiTiet)} />
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <NhanTrangThai trangThai={layNhanTrangThaiHoSo(chiTiet)} />
+                    {duocBatDau && (
+                      <button type="button" disabled={dangBatDau} onClick={xuLyBatDau}
+                        className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60">
+                        {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
+                      </button>
+                    )}
+                    {coQuyenBatDau && !coLichXacNhan && (
+                      <button type="button" onClick={() => moBuoc('ke-hoach')}
+                        className="rounded-lg border border-[#bcccdc] px-3 py-2 text-sm font-semibold">
+                        Kiểm tra lịch để bắt đầu
+                      </button>
+                    )}
+                    {loiBatDau && <p role="alert" className="max-w-xs text-sm text-rose-200">{loiBatDau}</p>}
+                  </div>
                 </div>
               </div>
 
               <div className="px-5 pt-4 sm:px-7">
-                <TienDoCuocHop chiTiet={chiTiet} />
+                <TienDoCuocHop chiTiet={chiTiet} onChonBuoc={moBuoc} diemDen={diemDenBuoc} />
               </div>
 
               {yeuCauDuyet?.cuocHopId === chiTiet.cuocHopId
@@ -453,26 +491,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                       choPhepTaiLen={chiTiet.trangThai === 'NHAP' && nguoiDung.nguoiDungId === chiTiet.nguoiDeXuatId} />
                     {chiTiet.daHoanTatHoSo && <p className="text-sm font-semibold text-emerald-800">Đã hoàn tất hồ sơ.</p>}
 
-                    {dangToChuc && ((!chiXem && laThuKy) || laChuTri) && (
-                      <section className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                        <h2 className="font-bold text-emerald-950">Bắt đầu và mở phòng họp</h2>
-                        <p className="text-sm text-emerald-900">
-                          {coLichXacNhan
-                            ? 'Chủ trì và thành viên có lời mời hợp lệ sẽ thấy thông báo và nút Tham gia.'
-                            : 'Cần xác nhận lịch trước khi mở phòng họp.'}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-3">
-                          {!chiXem && laThuKy && onLapLich && <button type="button" onClick={() => onLapLich(cuocHopId)}
-                            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold">Mở Calendar</button>}
-                          {coLichXacNhan && <button type="button" disabled={dangBatDau} onClick={xuLyBatDau}
-                            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-                            {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
-                          </button>}
-                          {loiBatDau && <p role="alert" className="text-sm text-red-800">{loiBatDau}</p>}
-                        </div>
-                      </section>
-                    )}
-
                     {!onMoPhongHop && !chiXem && laThuKy && dangDienRa && (
                       <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
                         <p className="text-sm font-semibold text-rose-950">Cuộc họp đang diễn ra</p>
@@ -588,30 +606,33 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     {hienFormKeHoach ? (
                       <>
                         {loiLuaChon && <p role="alert" className="text-sm text-red-800">{loiLuaChon}</p>}
-                        <FormKeHoachThuKy
-                          luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
-                          luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
-                          thuKyNhomCoDinh={luaChonKeHoach?.thuKyNhomCoDinh}
-                          chiTiet={chiTiet}
-                          token={token}
-                          laBanCapNhat={moFormCapNhatKeHoach}
-                          lyDoKhoa={choDoiLich === true ? 'Hãy xử lý lịch đang dời ở mục Lịch họp phía trên trước khi lưu kế hoạch.'
-                            : choDoiLich === null ? 'Cần tải thông tin lịch trước khi lưu kế hoạch.' : ''}
-                          onDaLuu={(duLieu, ketQua) => {
-                            if (duLieu.coKhachMoiBenNgoai !== chiTiet.coKhachMoiBenNgoai) {
-                              setLuaChonKeHoach(null)
-                            }
-                            const thayDoi = {
-                              ...duLieu,
-                              trangThai: ketQua.trangThai,
-                              buocXuLyHienTai: ketQua.buocXuLyHienTai,
-                              duocLapKeHoach: true,
-                              duocToChuc: false,
-                            }
-                            setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
-                            onDaTiepNhan?.(cuocHopId, thayDoi)
-                          }}
-                        />
+                        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+                          <FormKeHoachThuKy
+                            luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
+                            luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
+                            thuKyNhomCoDinh={luaChonKeHoach?.thuKyNhomCoDinh}
+                            chiTiet={chiTiet}
+                            token={token}
+                            laBanCapNhat={moFormCapNhatKeHoach}
+                            lyDoKhoa={choDoiLich === true ? 'Hãy xử lý lịch đang dời ở mục Lịch họp phía trên trước khi lưu kế hoạch.'
+                              : choDoiLich === null ? 'Cần tải thông tin lịch trước khi lưu kế hoạch.' : ''}
+                            onDaLuu={(duLieu, ketQua) => {
+                              if (duLieu.coKhachMoiBenNgoai !== chiTiet.coKhachMoiBenNgoai) {
+                                setLuaChonKeHoach(null)
+                              }
+                              const thayDoi = {
+                                ...duLieu,
+                                trangThai: ketQua.trangThai,
+                                buocXuLyHienTai: ketQua.buocXuLyHienTai,
+                                duocLapKeHoach: true,
+                                duocToChuc: false,
+                              }
+                              setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
+                              onDaTiepNhan?.(cuocHopId, thayDoi)
+                            }}
+                          />
+                          <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+                        </div>
                         <TaiLieuKeHoachThuKy
                           luaChonKeHoach={luaChonKeHoach}
                           lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
@@ -740,11 +761,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi) && (
                   <VanBanCuaHoSo key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
-                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepXuLy={laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
+                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
                 )}
 
                 {!chiXem && laThuKy && tabHienThi === 'bien-ban' && daKetThuc && (
                   <BienBanThuKy
+                    onPhatHanh={taiLaiSauPhatHanh}
                     key={`bien-ban-${cuocHopId}`}
                     cuocHopId={cuocHopId}
                     tieuDeCuocHop={chiTiet.tieuDe}

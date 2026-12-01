@@ -148,7 +148,7 @@ public class BienBanService {
     public List<BienBanResponse> layBienBanChoPhatHanh(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         return bienBanRepository.findByTrangThaiOrderByBienBanIdDesc("DA_PHE_DUYET").stream()
-                .filter(bienBan -> ThaoTacCuocHop.laNguoiChuTri(bienBan.getCuocHop(), nguoiDungId))
+                .filter(bienBan -> quyenBienBanService.coQuyenPhatHanh(bienBan.getCuocHop(), nguoiDungId))
                 .map(this::chuyenResponse)
                 .toList();
     }
@@ -214,9 +214,9 @@ public class BienBanService {
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)) {
+        if (!quyenBienBanService.coQuyenPhatHanh(cuocHop, nguoiDungId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Chỉ chủ trì cuộc họp được phát hành biên bản");
+                    "Chỉ thư ký tổ chức cuộc họp được phát hành biên bản");
         }
         BienBanCuocHop bienBan = bienBanRepository
                 .findByCuocHop_CuocHopId(cuocHopId)

@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.request.CapNhatKeHoachCuocHopRequest;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.repository.BieuQuyetRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.NguoiDungRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class CuocHopService {
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final BauChonService bauChonService;
+    private final BieuQuyetRepository bieuQuyetRepository;
     private final ThanhVienCuocHopService thanhVienCuocHopService;
     private final NguoiDungRepository nguoiDungRepository;
     private final PhanQuyenCuocHopService phanQuyenCuocHopService;
@@ -32,6 +34,7 @@ public class CuocHopService {
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
     private final NhomThamDuCuocHopService nhomThamDu;
+    private final ThongBaoService thongBao;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -68,8 +71,7 @@ public class CuocHopService {
                     Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())
                             || khachMoiCuocHopRepository.existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(cuocHopId, "DA_HUY"));
             List<NguoiCoTheMoiResponse> duyetCuoi = canLanhDao
-                    ? nhomThamDu.layLanhDaoCoThamQuyen(tuyen.nhomId(),
-                            !NhomThamDuCuocHopService.HOP_THUONG.equals(tuyen.mucDichHop())).stream()
+                    ? nhomThamDu.layLanhDaoDuyetNhom(tuyen.nhomId(), NhomThamDuCuocHopService.canChuTich(tuyen.mucDichHop())).stream()
                             .filter(nd -> !NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(tuyen.mucDichHop())
                                     || ThaoTacCuocHop.laNguoiChuTri(ch, nd.nguoiDungId()))
                             .map(nd -> new NguoiCoTheMoiResponse(nd.nguoiDungId(), nd.hoTen(), null, nd.chucVu()))
@@ -223,6 +225,9 @@ public class CuocHopService {
                     "Chỉ được kết thúc cuộc họp đang diễn ra");
         }
 
+        if (bieuQuyetRepository.existsByCuocHop_CuocHopIdAndTrangThai(cuocHopId, "DANG_MO")) {
+            throw loi(HttpStatus.CONFLICT, "Chủ trì cần đóng biểu quyết đang mở trước khi kết thúc cuộc họp");
+        }
         if (bauChonService.coVongDangMo(cuocHopId)) {
             throw loi(HttpStatus.CONFLICT, "Chủ trì cần đóng vòng bầu đang mở trước khi kết thúc cuộc họp");
         }
@@ -234,6 +239,9 @@ public class CuocHopService {
                     ex.getMessage(),
                     ex);
         }
+        thongBao.gui(cuocHop, nguoiDangNhapId, "CUOC_HOP_KET_THUC", "Cuộc họp đã kết thúc",
+                cuocHop.getTieuDe() + " · Có thể soạn biên bản và kết luận.",
+                cuocHop.getNguoiChuTri(), cuocHop.getThuKyCuocHop());
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
     }
 
@@ -277,6 +285,3 @@ public class CuocHopService {
     }
 
 }
-
-
-

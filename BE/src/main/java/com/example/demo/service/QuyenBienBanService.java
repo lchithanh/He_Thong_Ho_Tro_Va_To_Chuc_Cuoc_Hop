@@ -18,6 +18,10 @@ public class QuyenBienBanService {
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
 
+    boolean coQuyenPhatHanh(CuocHop cuocHop, Integer nguoiDungId) {
+        return phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId);
+    }
+
     public void kiemTraQuyenSoan(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId)) {

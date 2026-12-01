@@ -33,12 +33,12 @@ export default function XepLichPhongNhom({ hoSo, token, onDaLuu }) {
     try {
       await capNhatLichHop(hoSo.lichHopId, {
         phongHopId: Number(form.get('phongHopId')),
-        thoiGianBatDau: form.get('batDau'),
-        thoiGianKetThuc: form.get('ketThuc'),
+        thoiGianBatDau: hoSo.batDau,
+        thoiGianKetThuc: hoSo.ketThuc,
         lyDoThayDoi: form.get('lyDo').trim(),
       }, token)
       setMo(false)
-      setThongBao('Đã cập nhật lịch phòng trong hồ sơ đang rà soát.')
+      setThongBao('Đã xếp phòng cho lịch dự kiến.')
       onDaLuu()
     } catch (error) {
       setLoi(error.message)
@@ -56,21 +56,13 @@ export default function XepLichPhongNhom({ hoSo, token, onDaLuu }) {
     {mo && phong && <form onSubmit={luu} className="grid gap-3 text-sm sm:grid-cols-2">
       <label>Phòng họp
         <select name="phongHopId" className={LOP_TRUONG} required
-          defaultValue={phong.find((p) => p.tenPhongHop === hoSo.tenPhongHop && p.viTri === hoSo.viTriPhongHop)?.phongHopId ?? ''}>
+          defaultValue={hoSo.phongHopId ?? ''}>
           <option value="">Chọn phòng</option>
           {phong.map((p) => <option key={p.phongHopId} value={p.phongHopId}>{p.tenPhongHop} · {p.sucChua} chỗ</option>)}
         </select>
       </label>
-      <label>Lý do xếp lại phòng hoặc giờ họp
+      <label>Lý do xếp phòng
         <input name="lyDo" className={LOP_TRUONG} maxLength={500} required />
-      </label>
-      <label>Bắt đầu
-        <input name="batDau" type="datetime-local" className={LOP_TRUONG}
-          defaultValue={hoSo.thoiGianBatDau?.slice(0, 16)} required />
-      </label>
-      <label>Kết thúc
-        <input name="ketThuc" type="datetime-local" className={LOP_TRUONG}
-          defaultValue={hoSo.thoiGianKetThuc?.slice(0, 16)} required />
       </label>
       <button type="submit" disabled={dangLuu || !phong.length}
         className="w-fit rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-60">
