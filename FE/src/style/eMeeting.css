@@ -19,8 +19,11 @@
   --em-header-height: 72px;
   --em-sidebar-width: 260px;
   --em-shadow: 0 1px 6px rgb(0 32 62 / 6%);
-  --chieu-cao-khong-gian: 100dvh;
+  --em-scale: 0.7;
+  --chieu-cao-khong-gian: calc(100dvh / var(--em-scale));
 }
+
+#root { zoom: var(--em-scale); }
 
 @layer base {
   :where(.em-shell, .em-live) :where(button, a, input, select, textarea, summary):focus-visible {
@@ -39,7 +42,7 @@
   }
 }
 
-.em-shell { min-height: 100dvh; background: var(--em-bg); }
+.em-shell { min-height: var(--chieu-cao-khong-gian); background: var(--em-bg); }
 .em-header {
   position: sticky;
   top: 0;
@@ -151,7 +154,7 @@
     position: sticky;
     top: var(--em-header-height);
     align-self: start;
-    height: calc(100dvh - var(--em-header-height));
+    height: calc(var(--chieu-cao-khong-gian) - var(--em-header-height));
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -173,7 +176,7 @@
 }
 
 .em-presentation {
-  min-height: 100dvh;
+  min-height: var(--chieu-cao-khong-gian);
   padding: clamp(24px, 5vw, 160px);
   background: var(--em-ink);
   color: #fff;
@@ -200,16 +203,21 @@
   overflow-wrap: anywhere;
 }
 
-/* Keep the app chrome full-width and center the working area. */
-@media (min-width: 1280px) {
-  .em-main, .em-live > div > main {
-    width: 70%;
-    margin-inline: auto;
+@media (min-width: 1024px) {
+  .em-shell, .em-live {
+    --spacing: 0.21875rem;
+    --text-xs: 0.6875rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.75rem;
+    font-size: 0.875rem;
   }
-  .em-guest { width: 70%; }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .em-main { width: 92%; }
+  .em-nav-link { min-height: 40px; font-size: 0.8125rem; }
+  .em-filter-option { min-height: 40px; font-size: 0.8125rem; }
+  .em-page-title h1 { font-size: 1.75rem; }
 }
 
 .em-sidebar { scrollbar-color: #799ab7 transparent; }

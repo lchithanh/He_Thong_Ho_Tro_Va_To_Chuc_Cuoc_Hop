@@ -104,7 +104,7 @@
 .adm-profile div > strong { max-width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .8rem; }
 .adm-profile div > span { margin-top: 1px; font-size: .68rem; color: var(--adm-muted); }
 .adm-profile button { margin-left: 6px; }
-.adm-main { display: grid; gap: 14px; padding: clamp(19px, 3.2vw, 42px); width: min(100%, 1440px); margin: 0 auto; }
+.adm-main { display: grid; gap: 14px; padding: clamp(19px, 3.2vw, 42px); width: 100%; min-width: 0; }
 .adm-page { min-width: 0; display: grid; gap: 20px; }
 .adm-page-title { display: flex; justify-content: space-between; gap: 13px; flex-wrap: wrap; align-items: center; }
 .adm-page-title h1 { font-size: clamp(1.55rem, 3.5vw, 2.05rem); line-height: 1.2; font-weight: 750; letter-spacing: -.04em; }
