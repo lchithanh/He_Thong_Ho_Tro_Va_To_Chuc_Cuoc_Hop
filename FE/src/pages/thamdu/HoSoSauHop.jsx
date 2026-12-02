@@ -62,7 +62,7 @@ export default function HoSoSauHop({ token, nguoiDung }) {
       {ketQua?.danhSach.length > 0 && (
         <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
           {ketQua.danhSach.map((hop) => (
-            <li key={hop.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={hop.id} className="em-record-row flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <h2 className="font-semibold">{hop.tieuDe || `Cuộc họp #${hop.id}`}</h2>
                 <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">

@@ -110,7 +110,7 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
   }
 
   return (
-    <section className="space-y-4 text-sm">
+    <section className="em-flow-card space-y-4 text-sm">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={FileSignature} cap={hienTieuDe ? 'h2' : 'h3'}
           thaoTac={duocQuanLy && <NutTaoHoSo disabled={dangGui} onClick={() => moForm({})}>Tạo nghị quyết</NutTaoHoSo>}>

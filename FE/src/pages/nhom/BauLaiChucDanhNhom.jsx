@@ -229,17 +229,17 @@ function HoSoBauLai({ hs, trang, nguoiDungId, goi, dangGui, cuocHopTrongNhom }) 
   const buoc = vongMoi.some((v) => v.trangThai === 'CHO_XAC_NHAN') ? 2 : trangThai === 'DA_DUYET' ? 1 : 0
 
   return <article className="space-y-4">
-    {conXuLy && <ol aria-label="Tiến độ hồ sơ bầu lại" className="grid grid-cols-3 gap-2">
+    {conXuLy && <ol aria-label="Tiến độ hồ sơ bầu lại" className="em-step-list grid gap-2 sm:grid-cols-3">
       {['Duyệt kế hoạch', 'Tổ chức bầu', 'Xác nhận kết quả'].map((tenBuoc, i) => (
         <li key={tenBuoc} aria-current={i === buoc ? 'step' : undefined}
           className={'rounded-lg border p-2.5 text-xs font-semibold sm:text-sm ' + (i === buoc
             ? 'border-blue-200 bg-blue-50 text-blue-900 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh'
             : 'border-slate-200 text-slate-600 phong-toi:border-phong-vien phong-toi:text-phong-chu-phu')}>
-          <span className="block sm:inline">{i + 1}. </span>{tenBuoc}
+          <span aria-hidden="true" className="em-step-number">{i + 1}</span>{tenBuoc}
         </li>
       ))}
     </ol>}
-    <div className={LOP_THE + ' space-y-3 bg-slate-50 phong-toi:bg-phong-mat-noi'}>
+    <div className="em-flow-card em-ballot space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{tenHoSo(hs)}</h3>
         <NhanTrangThai trangThai={trangThaiHienThi(hs)} />
@@ -323,7 +323,7 @@ function HoSoBauLai({ hs, trang, nguoiDungId, goi, dangGui, cuocHopTrongNhom }) 
     </details>}
     {hs.banGiao?.length > 0 && <section className="space-y-3">
       <h3 className="font-semibold">Bàn giao chức danh</h3>
-      {hs.banGiao.map((muc) => <section key={muc.vongId} className={LOP_THE + ' space-y-2'}>
+      {hs.banGiao.map((muc) => <section key={muc.vongId} className="em-flow-card em-handover space-y-2">
         <h4 className="font-semibold">{CHUC_DANH[muc.chucDanh]}</h4>
         <p>{muc.nguoiBanGiao} → {muc.nguoiNhan}</p>
         <p className={LOP_CHU_PHU}>{muc.ngayNhan

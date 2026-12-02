@@ -88,8 +88,8 @@ export default function LoiMoiKhachNgoai() {
 
   return (
     <main translate="no" lang="vi" className="min-h-screen bg-slate-100 px-4 py-6 text-slate-950 sm:py-10">
-      <article className="mx-auto max-w-5xl space-y-4">
-        <header className="space-y-3 rounded-2xl bg-[#0f2744] p-6 text-white sm:p-8">
+      <article className="em-guest mx-auto max-w-5xl space-y-4">
+        <header className="space-y-3 rounded-xl bg-[#002f58] p-6 text-white sm:p-8">
           <p className="text-sm font-medium text-slate-200">Hồ sơ dành cho khách mời{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
           <h1 className="break-words text-2xl font-bold sm:text-3xl">{loiMoi?.tieuDe || 'Lời mời họp'}</h1>
           {loiMoi && <p>Khách mời · <strong>{loiMoi.hoTen}</strong></p>}

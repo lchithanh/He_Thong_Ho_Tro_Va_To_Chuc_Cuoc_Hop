@@ -279,10 +279,10 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
         <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>}>
           Lời mời họp của tôi
         </TieuDeHoSo>
-        <div role="group" aria-label="Lọc lời mời theo trạng thái" className={LOP_THAO_TAC}>
+        <div role="group" aria-label="Lọc lời mời theo trạng thái" className="em-filter-bar">
           {CAC_LOC.map((ma) => (
             <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => setBoLoc(ma)}
-              className={boLoc === ma ? LOP_NUT_CHINH : LOP_NUT_PHU}>
+              className="em-filter-option">
               {TRANG_THAI[ma]?.ten ?? 'Tất cả'}
               {danhSach && <span aria-hidden="true" className="tabular-nums">
                 {ma === 'tat-ca' ? danhSach.length : danhSach.filter((muc) => muc.trangThaiMoi === ma).length}
@@ -307,10 +307,10 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           {(ds) => (
         <ul className="space-y-3">
           {ds.map((muc) => (
-            <li key={muc.cuocHopId} className={LOP_THE + ' space-y-3'}>
+            <li key={muc.cuocHopId} className="em-flow-card em-invitation space-y-3">
               <TieuDeHoSo Icon={CalendarDays} phu={muc.tenNhom ? 'Họp nhóm · ' + muc.tenNhom : 'Họp theo lời mời'}
                 thaoTac={<NhanLoiMoi trangThai={muc.trangThaiMoi} />}>{muc.tieuDe}</TieuDeHoSo>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+              <ul className="em-flow-facts flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
                 <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" />{moTaLich(muc)}</li>
                 {(muc.tenPhongHop || HINH_THUC[muc.loaiHinh]) && <li className="flex items-center gap-2">
                   <MapPin size={16} aria-hidden="true" />{muc.tenPhongHop || HINH_THUC[muc.loaiHinh]}
@@ -318,7 +318,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
                 {muc.tenNguoiChuTri && <li className="flex items-center gap-2"><Users size={16} aria-hidden="true" />{muc.tenNguoiChuTri}</li>}
               </ul>
               {muc.coTheXemChiTiet && <button type="button" className={LOP_NUT_CHINH} onClick={() => moTrang({ loai: 'loi-moi', muc })}>
-                Xem chi tiết
+                {muc.trangThaiMoi === 'CHO_PHAN_HOI' ? 'Mở và phản hồi' : 'Xem lời mời'}
               </button>}
             </li>
           ))}

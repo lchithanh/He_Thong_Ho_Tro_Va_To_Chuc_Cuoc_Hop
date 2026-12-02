@@ -1,6 +1,6 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import KhungGioBieuQuyet from '../../components/KhungGioBieuQuyet.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -100,7 +100,7 @@ export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQu
           <section key={cuocHopId} className="space-y-3">
             {!cuocHopIdLoc && <h3 className="font-semibold">{cacPhien[0].tieuDeCuocHop || `Cuộc họp #${cuocHopId}`}</h3>}
             {cacPhien.map((muc) => (
-              <article key={muc.bieuQuyetId} className={LOP_NOI + ' space-y-3'}>
+              <article key={muc.bieuQuyetId} className="em-flow-card em-ballot space-y-3">
                 <TieuDeHoSo Icon={Vote} cap="h4" thaoTac={<NhanHoSo mau="luc">Đang mở</NhanHoSo>}>
                   {muc.tieuDeBieuQuyet ?? muc.tieuDe}
                 </TieuDeHoSo>
