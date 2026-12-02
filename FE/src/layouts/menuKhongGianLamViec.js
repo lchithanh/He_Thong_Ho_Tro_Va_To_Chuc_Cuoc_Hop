@@ -16,6 +16,7 @@ import PhanHoiLoiMoi from '../pages/thamdu/PhanHoiLoiMoi.jsx'
 import BieuQuyetThamDu from '../pages/thamdu/BieuQuyetThamDu.jsx'
 import VanBanDaPhatHanh from '../pages/thamdu/VanBanDaPhatHanh.jsx'
 import DeXuatCuaToi from '../pages/dexuat/DeXuatCuaToi.jsx'
+import HoSoSauHop from '../pages/thamdu/HoSoSauHop.jsx'
 
 import NhomLienPhong from '../pages/nhom/NhomLienPhong.jsx'
 import BauChonCuaToi from '../pages/nhom/BauChonCuaToi.jsx'
@@ -52,6 +53,12 @@ const MUC_THAM_DU = [
   { id: 'loi-moi', ten: 'Lời mời họp', Trang: PhanHoiLoiMoi, BieuTuong: Mail },
   { id: 'phan-hoi-doi-lich', ten: 'Phản hồi dời lịch', Trang: PhanHoiDoiLich, BieuTuong: CalendarDays },
   { id: 'tham-gia-bieu-quyet', ten: 'Biểu quyết và kết quả', Trang: BieuQuyetThamDu, BieuTuong: Vote },
+  {
+  id: 'ho-so-sau-hop',
+  ten: 'Hồ sơ sau họp',
+  Trang: HoSoSauHop,
+  BieuTuong: FileClock,
+},
   { id: 'van-ban-da-phat-hanh', ten: 'Văn bản đã phát hành', Trang: VanBanDaPhatHanh, BieuTuong: FileCheck2 },
 ]
 

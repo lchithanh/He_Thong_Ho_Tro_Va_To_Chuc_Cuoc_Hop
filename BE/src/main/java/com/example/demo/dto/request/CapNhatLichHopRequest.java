@@ -6,6 +6,11 @@ public record CapNhatLichHopRequest(
         Integer phongHopId,
         LocalDateTime thoiGianBatDau,
         LocalDateTime thoiGianKetThuc,
-        String lyDoThayDoi
+        String lyDoThayDoi,
+        Boolean chiThongBaoThanhVien
 ) {
+    public CapNhatLichHopRequest(Integer phongHopId, LocalDateTime thoiGianBatDau,
+            LocalDateTime thoiGianKetThuc, String lyDoThayDoi) {
+        this(phongHopId, thoiGianBatDau, thoiGianKetThuc, lyDoThayDoi, null);
+    }
 }

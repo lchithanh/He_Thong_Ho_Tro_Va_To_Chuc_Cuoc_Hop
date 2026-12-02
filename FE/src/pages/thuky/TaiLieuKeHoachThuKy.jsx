@@ -217,7 +217,7 @@ export default function TaiLieuKeHoachThuKy({
     <p className="text-sm text-slate-600">
       {luaChonKeHoach?.thuKyNhomCoDinh
         ? luaChonKeHoach.capDuyetCuoiNhom === 'LANH_DAO'
-          ? 'Tổ trưởng xem xét trước. Sau khi Tổ trưởng đồng ý, thư ký nhóm chuyển hồ sơ lên lãnh đạo.'
+          ? 'Tổ trưởng xem xét trước. Sau khi Tổ trưởng đồng ý, thư ký nhóm gửi hồ sơ cho thư ký lãnh đạo rà soát và trình duyệt cuối.'
           : 'Thư ký nhóm trình trực tiếp Tổ trưởng duyệt kế hoạch và lịch.'
         : vaiTroNguoiDeXuat === 'LANH_DAO'
         ? 'Hồ sơ gửi thẳng tới lãnh đạo đề xuất để duyệt kế hoạch và lịch.'

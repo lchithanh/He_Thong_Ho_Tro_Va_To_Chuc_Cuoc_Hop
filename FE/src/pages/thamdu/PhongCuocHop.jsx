@@ -3,6 +3,7 @@ import { BauLaiTrongCuocHop } from '../nhom/BauLaiChucDanhNhom.jsx'
 import { useEffect, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
+import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list.mjs'
 import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
@@ -41,6 +42,7 @@ const CAC_MUC = [
   { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
   { id: 'bau-chon', ten: 'Bầu chọn', tacVuChuTri: 'Quản lý bầu chọn', Icon: Award },
   { id: 'nghi-quyet', ten: 'Nghị quyết', tacVuChuTri: 'Quản lý nghị quyết', Icon: FileSignature },
+  { id: 'ke-hoach-tai-lieu', ten: 'Kế hoạch & tài liệu họp', Icon: ClipboardList },
   { id: 'tai-lieu', ten: 'Hồ sơ và tài liệu', Icon: FileSignature },
 ]
 
@@ -90,7 +92,7 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
   )
 }
 
-function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, thongKe, moDanhSach }) {
+function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, tenQuayLai, thongKe, moDanhSach }) {
   const tyLe = thongKe?.tong ? Math.round(thongKe.coMat / thongKe.tong * 100) : 0
   return (
     <aside className="flex min-w-0 flex-col [background-color:var(--color-phong-menu,#193875)] text-white md:sticky md:top-0 md:h-[var(--chieu-cao-khong-gian,100dvh)] md:self-start">
@@ -106,7 +108,7 @@ function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, thongKe, moDa
       <div className="px-3 pt-3">
         <button type="button" onClick={onQuayLai}
           className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-blue-100 hover:bg-white/10 ${LOP_FOCUS}`}>
-          <ArrowLeft size={17} aria-hidden="true" /> Về Tổng quan
+          <ArrowLeft size={17} aria-hidden="true" /> {tenQuayLai}
         </button>
       </div>
       <nav aria-label="Công cụ cuộc họp" className="flex flex-wrap items-start gap-2 p-3 md:flex-1 md:flex-col md:items-stretch md:overflow-y-auto">
@@ -212,7 +214,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }, [cuocHopId, token, laNguoiDieuHanh, phienDongBo, lanTai, chiXemHoSo])
 
   const cacMuc = hop ? CAC_MUC.filter(({ id }) => {
-    if (chiXemHoSo) return id === 'tai-lieu'
+    if (chiXemHoSo) return ['ke-hoach-tai-lieu', 'tai-lieu'].includes(id)
     if (id === 'ghi-chu') return laThuKy && dangHop
     if (id === 'diem-danh') return laNguoiDieuHanh
     if (id === 'bieu-quyet' || id === 'bau-chon') return laChuTri || coMat
@@ -220,7 +222,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     return true
   }) : []
   const mucHienTai = cacMuc.find(({ id }) => id === muc)
-    ?? CAC_MUC.find(({ id }) => id === (chiXemHoSo ? 'tai-lieu' : laThuKy && dangHop ? 'diem-danh' : 'noi-dung'))
+    ?? CAC_MUC.find(({ id }) => id === (chiXemHoSo ? 'ke-hoach-tai-lieu' : laThuKy && dangHop ? 'diem-danh' : 'noi-dung'))
   const IconMuc = mucHienTai.Icon
   const hienThanhVien = thongKe && ['noi-dung', 'bieu-quyet', 'bau-chon'].includes(mucHienTai.id)
 
@@ -232,7 +234,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   return (
     <div className="khong-gian-toi mat-phong-toi phong-hop grid lg:mat-do-cuoc-hop min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
       <ThanhBenPhongHop cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
-        onQuayLai={onQuayLai} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />
+        onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />
 
       <div className="min-w-0">
         <header className="border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat md:sticky md:top-0 md:z-20">
@@ -365,8 +367,10 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {mucHienTai.id === 'noi-dung' && coMat && dangHop && (
                     <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} chiPhienDangMo />
                   )}
-                  {mucHienTai.id === 'tai-lieu' && (
-                    <HoSoTaiLieuPhongHop cuocHopId={cuocHopId} token={token}
+                  {['ke-hoach-tai-lieu', 'tai-lieu'].includes(mucHienTai.id) && (
+                    <HoSoTaiLieuPhongHop key={mucHienTai.id} cuocHopId={cuocHopId} token={token}
+                      chiKeHoach={mucHienTai.id === 'ke-hoach-tai-lieu'}
+                      hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
                       onQuanLyHoSo={laNguoiDieuHanh && onMoHoSo ? () => onMoHoSo(cuocHopId, laThuKy) : undefined} />
                   )}
                   {laThuKy && dangHop && !chiXemHoSo && (

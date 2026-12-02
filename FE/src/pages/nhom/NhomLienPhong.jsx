@@ -161,7 +161,7 @@ function DeXuatNhom({ chiTiet, dangGui, gui }) {
     </Truong>}
     <p className="text-sm text-slate-700">Thư ký lập kế hoạch và tổ chức · {tenThuKy || 'Thư ký nhóm'}</p>
     <p className="text-sm text-slate-700">{canLanhDao
-      ? 'Thư ký nhóm trình Tổ trưởng trước, sau đó chuyển hồ sơ đến lãnh đạo có thẩm quyền.'
+      ? 'Thư ký nhóm trình Tổ trưởng trước, sau đó gửi hồ sơ cho thư ký của lãnh đạo phụ trách rà soát và trình duyệt cuối.'
       : `Tổ trưởng ${tenToTruong || ''} duyệt kế hoạch và lịch.`}</p>
     {thieuLanhDao && <p role="alert" className="text-sm text-amber-800">Nhóm chưa có lãnh đạo đang hoạt động đủ thẩm quyền nhận hồ sơ này.</p>}
   </Phieu>
