@@ -46,11 +46,11 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false }) {
       {hienTrangTrong && danhSach === null && !loi && <p role="status" className="text-sm">Đang tải yêu cầu dời lịch…</p>}
       {hienTrangTrong && danhSach?.length === 0 && <p className="text-sm">Hiện chưa có lịch mới cần phản hồi.</p>}
       {danhSach?.map((muc) => (
-        <article key={muc.lichHopId} className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-4">
+        <article key={muc.lichHopId} className="em-flow-card em-invitation space-y-4">
           <h3 className="font-semibold">{muc.tieuDe}</h3>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div><dt className="font-semibold">Lịch cũ</dt><dd>{dinhDangNgayGio(muc.batDauCu)} – {dinhDangNgayGio(muc.ketThucCu)}{muc.tenPhongCu && <span className="block">{muc.tenPhongCu}</span>}</dd></div>
-            <div><dt className="font-semibold">Lịch mới</dt><dd>{dinhDangNgayGio(muc.batDauMoi)} – {dinhDangNgayGio(muc.ketThucMoi)}{muc.tenPhongMoi && <span className="block">{muc.tenPhongMoi}</span>}</dd></div>
+            <div className="rounded-lg bg-slate-100 p-3"><dt className="font-semibold text-slate-700">Lịch cũ</dt><dd>{dinhDangNgayGio(muc.batDauCu)} – {dinhDangNgayGio(muc.ketThucCu)}{muc.tenPhongCu && <span className="block">{muc.tenPhongCu}</span>}</dd></div>
+            <div className="rounded-lg border border-blue-100 bg-blue-50 p-3"><dt className="font-semibold text-blue-900">Lịch mới</dt><dd>{dinhDangNgayGio(muc.batDauMoi)} – {dinhDangNgayGio(muc.ketThucMoi)}{muc.tenPhongMoi && <span className="block">{muc.tenPhongMoi}</span>}</dd></div>
             <div className="sm:col-span-2"><dt className="font-semibold">Lý do dời lịch</dt><dd className="whitespace-pre-wrap wrap-anywhere">{muc.lyDo}</dd></div>
           </dl>
           <p role="status" className="text-sm text-slate-700">

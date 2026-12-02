@@ -87,9 +87,9 @@ export default function LoiMoiKhachNgoai() {
   }[loiMoi?.trangThaiLich]
 
   return (
-    <main translate="no" lang="vi" className="min-h-screen bg-slate-100 px-4 py-6 text-slate-950 sm:py-10">
-      <article className="mx-auto max-w-5xl space-y-4">
-        <header className="space-y-3 rounded-2xl bg-[#0f2744] p-6 text-white sm:p-8">
+    <main translate="no" lang="vi" className="min-h-[var(--chieu-cao-khong-gian)] bg-slate-100 px-4 py-6 text-slate-950 sm:py-10">
+      <article className="w-full space-y-4">
+        <header className="space-y-3 rounded-xl bg-[#002f58] p-6 text-white sm:p-8">
           <p className="text-sm font-medium text-slate-200">Hồ sơ dành cho khách mời{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
           <h1 className="break-words text-2xl font-bold sm:text-3xl">{loiMoi?.tieuDe || 'Lời mời họp'}</h1>
           {loiMoi && <p>Khách mời · <strong>{loiMoi.hoTen}</strong></p>}
@@ -155,13 +155,13 @@ export default function LoiMoiKhachNgoai() {
                   <h3 className="font-semibold">{loiMoi.thuMoi.tieuDe}</h3>
                   <p className="whitespace-pre-wrap break-words">{loiMoi.thuMoi.noiDung}</p>
                   {loiMoi.thuMoi.tenTep && <TepHoSo key={`giay-moi-${moiNhat?.capNhatId}`} maMoi={ma} ten={loiMoi.thuMoi.tenTep}
-                    xemPdf={loiMoi.thuMoi.kieuTep === 'application/pdf'} duongDan="/api/loi-moi-khach/giay-moi" />}
+                    dinhDang={loiMoi.thuMoi.kieuTep === 'application/pdf' ? 'pdf' : undefined} duongDan="/api/loi-moi-khach/giay-moi" />}
                 </div>}
                 {(loiMoi.taiLieu ?? []).map((tep) => (
                   <div key={tep.taiLieuId} className="space-y-2 border-t border-slate-100 pt-3">
                     <p className="text-xs text-slate-600">{tep.nhom}</p>
                     <p className="break-words font-semibold">{tep.tenTaiLieu}</p>
-                    <TepHoSo maMoi={ma} ten={tep.tenTaiLieu} xemPdf={tep.dinhDang === 'pdf'}
+                    <TepHoSo maMoi={ma} ten={tep.tenFileGoc || tep.tenTaiLieu} dinhDang={tep.dinhDang}
                       duongDan={`/api/loi-moi-khach/tai-lieu/${tep.taiLieuId}`} />
                   </div>
                 ))}

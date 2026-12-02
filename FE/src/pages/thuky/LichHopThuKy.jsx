@@ -1,3 +1,4 @@
+import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -10,7 +11,7 @@ import {
   layDanhSachDeXuat,
   layDanhSachLichHop,
   layTaiLieuLanTrinh,
-  taiXuongTaiLieuLanTrinh,
+  duongDanTepKeHoach,
   layPhongHopDeXuat,
   taoLichHop,
   xacNhanLichHop,
@@ -269,11 +270,12 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
 
   const cuocHop = deXuat?.find((muc) => String(muc.cuocHopId) === String(cuocHopId))
 
-  function moDeXuat(ngay, gio) {
-    const batDau = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), gio)
-    const ketThuc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), gio + 1)
-    const dinhDang = (moc) => maNgay(moc) + 'T' + String(moc.getHours()).padStart(2, '0') + ':00'
-    setKhungGio({ batDau: dinhDang(batDau), ketThuc: dinhDang(ketThuc) })
+  function moDeXuat(ngay, gio, gioKetThuc = gio + 1) {
+    const mocGio = (gioMoc) => {
+      const moc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), 0, Math.round(gioMoc * 60))
+      return maNgay(moc) + 'T' + String(moc.getHours()).padStart(2, '0') + ':' + String(moc.getMinutes()).padStart(2, '0')
+    }
+    setKhungGio({ batDau: mocGio(gio), ketThuc: mocGio(gioKetThuc) })
     setMoForm(true)
   }
 
@@ -319,7 +321,7 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
               </select>
             </label>
           )}
-          {cuocHop && <FormDeXuatLich key={cuocHop.cuocHopId + '/' + (khungGio?.batDau ?? '')} {...cuocHop} token={token} ngayChon={ngayChon} khungGio={khungGio}
+          {cuocHop && <FormDeXuatLich key={cuocHop.cuocHopId + '/' + (khungGio?.batDau ?? '') + '/' + (khungGio?.ketThuc ?? '')} {...cuocHop} token={token} ngayChon={ngayChon} khungGio={khungGio}
             onDaTao={(lich) => { capNhatLich(lich); setNgayChon(new Date(lich.thoiGianBatDau)) }} />}
         </section>
       )}
@@ -442,10 +444,9 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
               {loiTep ? <p role="alert" className="text-red-800">{loiTep}</p> : tep === null ? <p role="status">Đang tải tài liệu…</p> : !tep.length && <p>Không có tệp gửi kèm.</p>}
               <ul className="space-y-2">{tep?.map((muc) => (
                 <li key={muc.taiLieuId}>
-                  <button type="button" className="break-all text-left font-semibold text-emerald-800 underline"
-                    onClick={() => taiXuongTaiLieuLanTrinh(yeuCauId, muc, token).catch((loi) => setLoiTep(loi.message))}>
-                    Tải {muc.tenFileGoc || muc.tenTaiLieu}
-                  </button>
+                  <TepHoSo token={token} ten={muc.tenFileGoc || muc.tenTaiLieu} dinhDang={muc.dinhDangFile}
+                    tomTat={<span className="break-words font-semibold">{muc.tenFileGoc || muc.tenTaiLieu}</span>}
+                    duongDan={duongDanTepKeHoach({ yeuCauId }, muc.taiLieuId, 'tai-xuong')} />
                 </li>
               ))}</ul>
             </div>

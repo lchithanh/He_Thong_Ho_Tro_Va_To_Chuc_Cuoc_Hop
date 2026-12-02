@@ -405,7 +405,7 @@ export async function layTaiLieuLanTrinh(yeuCauId, token, signal) {
   return docPhanHoiTaiLieu(response)
 }
 
-function duongDanTepKeHoach({ cuocHopId, yeuCauId }, taiLieuId, thaoTac) {
+export function duongDanTepKeHoach({ cuocHopId, yeuCauId }, taiLieuId, thaoTac) {
   const hoSo = yeuCauId == null ? `cuoc-hop/${cuocHopId}` : `yeu-cau/${yeuCauId}`
   return `/api/tai-lieu-ke-hoach/${hoSo}/tai-lieu/${taiLieuId}/${thaoTac}`
 }
