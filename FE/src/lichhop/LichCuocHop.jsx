@@ -179,6 +179,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
 
   return (
     <section aria-label="Lịch họp" className="min-w-0">
+      <div className="em-page-title mb-4"><h1>Lịch họp</h1></div>
       <div className="bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
         <aside aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3 xl:border-r xl:border-b-0">
           <div className="mb-3 flex items-center justify-between gap-2">

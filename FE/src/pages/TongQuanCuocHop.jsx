@@ -86,6 +86,7 @@ export default function TongQuanCuocHop({
 
   return (
     <div className="space-y-6">
+      <div className="em-page-title"><h1>Tổng quan cuộc họp</h1></div>
       {danhSach?.some((hop) => hop.trangThai === 'DA_KET_THUC' && hop.duocToChuc && !hop.daHoanTatHoSo) && (
         <section className="rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-5">
           <h2 className="font-bold">Văn bản sau cuộc họp</h2>
@@ -129,7 +130,7 @@ export default function TongQuanCuocHop({
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
           {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
             <button key={ma} type="button" aria-pressed={locTrangThai === ma}
-              className="rounded-2xl phong-toi:hover:border-[#86adf4] phong-toi:aria-pressed:border-[#86adf4] phong-toi:aria-pressed:bg-[#1e3355] border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-4 text-left"
+              className="em-kpi rounded-xl phong-toi:hover:border-[#86adf4] phong-toi:aria-pressed:border-[#86adf4] phong-toi:aria-pressed:bg-[#1e3355] border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-4 text-left"
               onClick={() => chonTrangThai(ma)}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <span className={`grid size-10 place-items-center rounded-xl ${mau}`}>
