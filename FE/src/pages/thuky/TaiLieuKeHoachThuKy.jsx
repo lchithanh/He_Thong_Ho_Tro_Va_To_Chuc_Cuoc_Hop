@@ -1,3 +1,4 @@
+import TepHoSo from '../../components/TepHoSo.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
@@ -31,6 +32,7 @@ export default function TaiLieuKeHoachThuKy({
   const [danhSach, setDanhSach] = useState(null)
   const [lanTai, setLanTai] = useState(0)
   const [dangTaiLen, setDangTaiLen] = useState(false)
+  const [tepDaChon, setTepDaChon] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
   const [loiTaiLen, setLoiTaiLen] = useState('')
 
@@ -124,6 +126,7 @@ export default function TaiLieuKeHoachThuKy({
     try {
       await taiLenTaiLieuKeHoach(cuocHopId, file, token)
       form.reset()
+      setTepDaChon(null)
       setLanTai((lanHienTai) => lanHienTai + 1)
     } catch (loi) {
       setLoiTaiLen(loi.message)
@@ -188,12 +191,18 @@ export default function TaiLieuKeHoachThuKy({
             Chọn tài liệu
             <input
               name="file"
+              onChange={(event) => setTepDaChon(event.target.files[0] ?? null)}
               type="file"
               accept=".pdf,.doc,.docx,.xls,.xlsx"
               required
               className="max-w-full rounded-lg border border-slate-300 p-2"
             />
           </label>
+
+          {tepDaChon && <div className="w-full">
+            <TepHoSo key={tepDaChon.name + tepDaChon.lastModified} file={tepDaChon} ten={tepDaChon.name}
+              tomTat={<span className="wrap-anywhere text-sm">{tepDaChon.name}</span>} />
+          </div>}
 
           <button
             type="submit"

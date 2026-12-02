@@ -145,7 +145,7 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
       )}
       {hienThi?.length > 0 && <CayNghiQuyet danhSach={hienThi}>{(muc) => (
         <>
-          {muc.taiLieuId && <TepHoSo key={muc.taiLieuId} xemRong token={token} ten={muc.tieuDe + '.pdf'}
+          {muc.taiLieuId && <TepHoSo key={muc.taiLieuId} token={token} ten={muc.tieuDe + '.pdf'}
             duongDan={`/api/cuoc-hop/${cuocHopId}/nghi-quyet/${muc.nghiQuyetId}/tep`} />}
           {duocQuanLy && <div className="flex flex-wrap gap-2">
             {muc.trangThai === 'NHAP' && muc.taiLieuId && !muc.ngayCongBo

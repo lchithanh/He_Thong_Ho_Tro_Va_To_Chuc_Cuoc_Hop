@@ -155,13 +155,13 @@ export default function LoiMoiKhachNgoai() {
                   <h3 className="font-semibold">{loiMoi.thuMoi.tieuDe}</h3>
                   <p className="whitespace-pre-wrap break-words">{loiMoi.thuMoi.noiDung}</p>
                   {loiMoi.thuMoi.tenTep && <TepHoSo key={`giay-moi-${moiNhat?.capNhatId}`} maMoi={ma} ten={loiMoi.thuMoi.tenTep}
-                    xemPdf={loiMoi.thuMoi.kieuTep === 'application/pdf'} duongDan="/api/loi-moi-khach/giay-moi" />}
+                    dinhDang={loiMoi.thuMoi.kieuTep === 'application/pdf' ? 'pdf' : undefined} duongDan="/api/loi-moi-khach/giay-moi" />}
                 </div>}
                 {(loiMoi.taiLieu ?? []).map((tep) => (
                   <div key={tep.taiLieuId} className="space-y-2 border-t border-slate-100 pt-3">
                     <p className="text-xs text-slate-600">{tep.nhom}</p>
                     <p className="break-words font-semibold">{tep.tenTaiLieu}</p>
-                    <TepHoSo maMoi={ma} ten={tep.tenTaiLieu} xemPdf={tep.dinhDang === 'pdf'}
+                    <TepHoSo maMoi={ma} ten={tep.tenFileGoc || tep.tenTaiLieu} dinhDang={tep.dinhDang}
                       duongDan={`/api/loi-moi-khach/tai-lieu/${tep.taiLieuId}`} />
                   </div>
                 ))}
