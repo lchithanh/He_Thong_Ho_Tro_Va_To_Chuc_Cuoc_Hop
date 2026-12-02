@@ -103,7 +103,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
 
   return (
-    <section className="space-y-4 border-t border-slate-200 pt-5">
+    <section className="em-flow-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Kết luận cuộc họp</h3>
         {!coTheSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"

@@ -46,7 +46,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false }) {
       {hienTrangTrong && danhSach === null && !loi && <p role="status" className="text-sm">Đang tải yêu cầu dời lịch…</p>}
       {hienTrangTrong && danhSach?.length === 0 && <p className="text-sm">Hiện chưa có lịch mới cần phản hồi.</p>}
       {danhSach?.map((muc) => (
-        <article key={muc.lichHopId} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+        <article key={muc.lichHopId} className="em-flow-card em-invitation space-y-4">
           <h3 className="font-semibold">{muc.tieuDe}</h3>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div className="rounded-lg bg-slate-100 p-3"><dt className="font-semibold text-slate-700">Lịch cũ</dt><dd>{dinhDangNgayGio(muc.batDauCu)} – {dinhDangNgayGio(muc.ketThucCu)}{muc.tenPhongCu && <span className="block">{muc.tenPhongCu}</span>}</dd></div>

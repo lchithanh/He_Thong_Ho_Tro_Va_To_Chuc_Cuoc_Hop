@@ -99,6 +99,5 @@ button:enabled {
 
 
 @media (min-width: 1280px) {
-  .bo-cuc-lich-hop { grid-template-columns: 312px minmax(0, 1fr); }
   .luoi-gio-lich-hop { height: max(340px, calc(var(--chieu-cao-khong-gian) - 270px)); }
 }

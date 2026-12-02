@@ -77,7 +77,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
       {Boolean(daLoc?.length) && (
         <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200">
           {daLoc.map((keHoach) => (
-            <li key={keHoach.yeuCauPheDuyetId} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li key={keHoach.yeuCauPheDuyetId} className="em-record-row flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 basis-64 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="wrap-anywhere font-semibold">{keHoach.tieuDe}</h3>
