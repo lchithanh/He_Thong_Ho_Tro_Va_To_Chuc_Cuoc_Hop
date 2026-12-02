@@ -270,11 +270,12 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
 
   const cuocHop = deXuat?.find((muc) => String(muc.cuocHopId) === String(cuocHopId))
 
-  function moDeXuat(ngay, gio) {
-    const batDau = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), gio)
-    const ketThuc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), gio + 1)
-    const dinhDang = (moc) => maNgay(moc) + 'T' + String(moc.getHours()).padStart(2, '0') + ':00'
-    setKhungGio({ batDau: dinhDang(batDau), ketThuc: dinhDang(ketThuc) })
+  function moDeXuat(ngay, gio, gioKetThuc = gio + 1) {
+    const mocGio = (gioMoc) => {
+      const moc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), 0, Math.round(gioMoc * 60))
+      return maNgay(moc) + 'T' + String(moc.getHours()).padStart(2, '0') + ':' + String(moc.getMinutes()).padStart(2, '0')
+    }
+    setKhungGio({ batDau: mocGio(gio), ketThuc: mocGio(gioKetThuc) })
     setMoForm(true)
   }
 
@@ -320,7 +321,7 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
               </select>
             </label>
           )}
-          {cuocHop && <FormDeXuatLich key={cuocHop.cuocHopId + '/' + (khungGio?.batDau ?? '')} {...cuocHop} token={token} ngayChon={ngayChon} khungGio={khungGio}
+          {cuocHop && <FormDeXuatLich key={cuocHop.cuocHopId + '/' + (khungGio?.batDau ?? '') + '/' + (khungGio?.ketThuc ?? '')} {...cuocHop} token={token} ngayChon={ngayChon} khungGio={khungGio}
             onDaTao={(lich) => { capNhatLich(lich); setNgayChon(new Date(lich.thoiGianBatDau)) }} />}
         </section>
       )}
