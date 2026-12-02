@@ -8,7 +8,6 @@ import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { LOP_THE, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import { chiaSeTepPhongHop, layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { NoiDungXemTruoc } from '../thuky/XemTruocTepKeHoach.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
@@ -90,15 +89,6 @@ export function TheTepHoSo({ tep, token, trangThai }) {
   const thongTin = [
     tep.nguoiTaiLen, tep.ngayTaiLen && dinhDangNgayGio(tep.ngayTaiLen), hienThiDungLuong(tep.dungLuongByte),
   ].filter(Boolean)
-  const xemNoiDung = dinhDang === 'pdf' ? undefined : (layTep) => (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-900">
-      <NoiDungXemTruoc
-        tep={{ taiLieuId: tep.taiLieuId, tenFileGoc: tep.tenTaiVe ?? tep.ten, dinhDangFile: dinhDang }}
-        token={token}
-        layTep={layTep}
-      />
-    </div>
-  )
   const tomTat = (
     <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
       <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${mau}`}><Icon size={18} aria-hidden="true" /></span>
@@ -119,7 +109,7 @@ export function TheTepHoSo({ tep, token, trangThai }) {
 
   if (!tep.duongDan) return tomTat
   return <TepHoSo token={token} ten={tep.tenTaiVe ?? tep.ten} duongDan={tep.duongDan} tomTat={tomTat}
-    xemPdf={dinhDang === 'pdf'} xemNoiDung={xemNoiDung} xemRong taiTrucTiep />
+    dinhDang={dinhDang} />
 }
 
 function ThanhLocHoSo({ ten, soMuc, tuKhoa, setTuKhoa, goiY, nhanTimKiem, cacLuaChon, boLoc, setBoLoc, nhanBoLoc }) {
@@ -465,7 +455,8 @@ export default function HoSoTaiLieuPhongHop({
                   <p className={LOP_PHU}>hoặc kéo thả một tệp vào khung này</p>
                   {tepDaChon && (
                     <div className="flex w-full flex-wrap items-center justify-center gap-2">
-                      <p className="min-w-0 wrap-anywhere text-sm font-semibold">{tepDaChon.name}</p>
+                      <div className="min-w-0 flex-1"><TepHoSo key={tepDaChon.name + tepDaChon.lastModified} file={tepDaChon} ten={tepDaChon.name}
+                        tomTat={<p className="min-w-0 wrap-anywhere text-sm font-semibold">{tepDaChon.name}</p>} /></div>
                       <button type="button" disabled={dangTaiLen} className="text-sm underline disabled:opacity-60"
                         onClick={() => setTepDaChon(null)}>Bỏ tệp đã chọn</button>
                     </div>

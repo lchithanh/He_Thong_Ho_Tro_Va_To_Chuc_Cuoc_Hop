@@ -1,3 +1,4 @@
+import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -10,7 +11,7 @@ import {
   layDanhSachDeXuat,
   layDanhSachLichHop,
   layTaiLieuLanTrinh,
-  taiXuongTaiLieuLanTrinh,
+  duongDanTepKeHoach,
   layPhongHopDeXuat,
   taoLichHop,
   xacNhanLichHop,
@@ -442,10 +443,9 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
               {loiTep ? <p role="alert" className="text-red-800">{loiTep}</p> : tep === null ? <p role="status">Đang tải tài liệu…</p> : !tep.length && <p>Không có tệp gửi kèm.</p>}
               <ul className="space-y-2">{tep?.map((muc) => (
                 <li key={muc.taiLieuId}>
-                  <button type="button" className="break-all text-left font-semibold text-emerald-800 underline"
-                    onClick={() => taiXuongTaiLieuLanTrinh(yeuCauId, muc, token).catch((loi) => setLoiTep(loi.message))}>
-                    Tải {muc.tenFileGoc || muc.tenTaiLieu}
-                  </button>
+                  <TepHoSo token={token} ten={muc.tenFileGoc || muc.tenTaiLieu} dinhDang={muc.dinhDangFile}
+                    tomTat={<span className="break-words font-semibold">{muc.tenFileGoc || muc.tenTaiLieu}</span>}
+                    duongDan={duongDanTepKeHoach({ yeuCauId }, muc.taiLieuId, 'tai-xuong')} />
                 </li>
               ))}</ul>
             </div>

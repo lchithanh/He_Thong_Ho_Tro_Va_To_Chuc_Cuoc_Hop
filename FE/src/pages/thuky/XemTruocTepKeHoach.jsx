@@ -94,10 +94,10 @@ export function NoiDungXemTruoc({ tep, cuocHopId, yeuCauId, token, layTep = layT
   return (
     <p className="p-4 text-sm text-slate-600 phong-toi:text-phong-chu-phu">
       {dinhDang === 'doc'
-        ? 'Hãy tải tệp gốc để mở. Để xem trong hồ sơ, lưu tệp Word dạng .docx hoặc PDF rồi tải lên.'
+        ? 'Định dạng Word .doc cần được lưu thành .docx hoặc PDF để xem trực tiếp.'
         : dinhDang === 'xls'
-          ? 'Hãy tải tệp gốc để mở. Để xem trong hồ sơ, lưu tệp Excel dạng .xlsx rồi tải lên.'
-          : 'Hãy tải tệp gốc để mở định dạng này.'}
+          ? 'Định dạng Excel .xls cần được lưu thành .xlsx để xem trực tiếp.'
+          : 'Trình xem hỗ trợ PDF, DOCX và XLSX.'}
     </p>
   )
 }

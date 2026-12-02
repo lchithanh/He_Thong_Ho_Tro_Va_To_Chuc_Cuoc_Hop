@@ -1,3 +1,4 @@
+import TepHoSo from '../../components/TepHoSo.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
@@ -23,6 +24,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   const [dangGui, setDangGui] = useState(false)
   const [nguoiNhanId, setNguoiNhanId] = useState('')
   const [tepCoSan, setTepCoSan] = useState(null)
+  const [tepDaChon, setTepDaChon] = useState(null)
   const khachNhanTaiLieu = (danhSach ?? []).filter((khach) => ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi))
   const nguoiNhan = khachNhanTaiLieu.find((khach) => String(khach.khachMoiCuocHopId) === nguoiNhanId)
   const tepHienThi = tepCoSan?.nguoiNhanId === nguoiNhanId ? tepCoSan.danhSach : null
@@ -83,6 +85,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
     try {
       await chiaSeTaiLieuKhach(cuocHopId, token, duLieu)
       form.reset()
+      setTepDaChon(null)
       setThongBao('Đã chia sẻ tài liệu cho ' + nguoiNhan.hoTen + '.')
       if (tepHienThi) await capNhatDanhSachTep()
     } catch (error) {
@@ -192,6 +195,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
               onChange={(event) => {
                 setNguoiNhanId(event.target.value)
                 setTepCoSan(null)
+                setTepDaChon(null)
                 setThongBao('')
                 setLoiGui('')
               }}>
@@ -207,8 +211,10 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
             <form className="space-y-2" onSubmit={chiaSe}>
               <label className="block text-sm font-semibold">
                 Tải tệp bổ sung
-                <input type="file" name="tep" className={O_NHAP} accept=".pdf,.doc,.docx,.xls,.xlsx" required disabled={dangGui} />
+                <input type="file" name="tep" onChange={(event) => setTepDaChon(event.target.files[0] ?? null)} className={O_NHAP} accept=".pdf,.doc,.docx,.xls,.xlsx" required disabled={dangGui} />
               </label>
+              {tepDaChon && <TepHoSo key={tepDaChon.name + tepDaChon.lastModified} file={tepDaChon} ten={tepDaChon.name}
+                tomTat={<span className="wrap-anywhere text-sm">{tepDaChon.name}</span>} />}
               <button type="submit" className="rounded-lg border px-3 py-2 text-sm font-semibold" disabled={dangGui}>
                 Chia sẻ tệp tải lên
               </button>
