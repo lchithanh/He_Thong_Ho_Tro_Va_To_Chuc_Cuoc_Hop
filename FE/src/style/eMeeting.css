@@ -19,7 +19,7 @@
   --em-header-height: 72px;
   --em-sidebar-width: 260px;
   --em-shadow: 0 1px 6px rgb(0 32 62 / 6%);
-  --em-scale: 1.25;
+  --em-scale: 0.9375;
   --chieu-cao-khong-gian: calc(100dvh / var(--em-scale));
 }
 
@@ -291,3 +291,43 @@ h2.em-flow-title { font-size: 1.125rem; }
 }
 .em-record-row:hover, .em-record-row:focus-within { background: #f8fafc; }
 .khong-gian-toi .em-record-row:hover, .khong-gian-toi .em-record-row:focus-within { background: #262a30; }
+<<<<<<< HEAD
+=======
+
+/* A compact administrative surface for dossiers and workflow screens. */
+.em-header {
+  background: linear-gradient(105deg, #001f3a, #002f58 58%, #004c90);
+}
+.em-mark img { width: 100%; height: 100%; object-fit: contain; }
+.em-sidebar { background: var(--em-navy); }
+.em-nav-link[aria-current] { background: #eaf4ff; }
+.em-breadcrumb { background: var(--em-surface); }
+.em-dossier { container: dossier / inline-size; }
+.em-dossier-tabs { background: #fff; border-bottom: 1px solid var(--em-border); }
+.em-dossier-progress { padding: 14px 18px 6px; }
+.em-dossier-grid, .em-plan-board { display: grid; align-items: start; gap: 12px; }
+.em-dossier-grid { background: #f3f7fb; padding: 12px; }
+.em-dossier-rail { min-width: 0; display: grid; gap: 12px; }
+.em-dossier-panel { padding: 12px; border: 1px solid var(--em-border); border-radius: 10px; background: #fff; }
+.em-dossier-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.em-dossier .em-timeline { background: #f8fafc; }
+.em-meta { display: grid; gap: 8px; font-size: 13px; }
+.em-meta div { display: grid; gap: 4px; border-bottom: 1px solid var(--em-border); padding-bottom: 8px; }
+.em-meta dt { color: #475569; }
+.em-meta dd { color: var(--em-ink); font-weight: 650; overflow-wrap: anywhere; }
+.em-flow-title::before {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-inline-end: 7px;
+  background: #005bac;
+  content: "";
+}
+@container dossier (min-width: 760px) {
+  .em-dossier-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .em-dossier-grid { grid-template-columns: minmax(0, 1fr) minmax(200px, 24%); }
+}
+@container dossier (min-width: 1040px) {
+  .em-plan-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+>>>>>>> 4f83fda (Khớp tỷ lệ và thanh tiến độ với ảnh giao diện)
