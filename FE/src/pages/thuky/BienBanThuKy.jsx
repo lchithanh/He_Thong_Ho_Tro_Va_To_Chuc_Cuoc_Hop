@@ -196,7 +196,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
   }
 
   return (
-    <section className="khong-gian-toi mat-phong-toi space-y-4 rounded-2xl border border-slate-200 phong-toi:border-phong-vien p-4 sm:p-5">
+    <section className="em-panel space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-bold">Biên bản cuộc họp</h3>
         {!dangSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"

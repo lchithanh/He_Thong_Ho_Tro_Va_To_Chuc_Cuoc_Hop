@@ -111,7 +111,6 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     <BoCucChung
       nguoiDung={nguoiDung}
       onDangXuat={onDangXuat}
-      giaoDienToi={oTongQuan}
       dieuHuong={cacMuc}
       mucDangChon={mucDangChon}
       onChonMuc={chonMuc}

@@ -109,7 +109,7 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
   return (
     <section
       aria-label="Tiến độ và người xử lý hồ sơ"
-      className="space-y-4 rounded-xl border border-[#d9e2ec] bg-[#f0f4f8] p-4 sm:p-5"
+      className="em-timeline space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -136,7 +136,7 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
             : dangThucHien
               ? dungQuyTrinh
                 ? 'border-amber-300 bg-amber-50 text-amber-950'
-                : 'border-[#334e68] bg-[#243b53] text-white'
+                : 'border-blue-700 bg-blue-800 text-white'
               : 'border-slate-200 bg-white text-slate-500'
 
           const noiDung = (

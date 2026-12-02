@@ -29,10 +29,10 @@ const LOP_KHUNG = 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 p
 const LOP_FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 phong-toi:focus-visible:outline-phong-focus'
 const LOP_NHAN = 'inline-flex w-fit items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold'
 const MAU_DIEM_DANH = {
-  tot: 'bg-phong-nhan-luc text-phong-luc',
-  loi: 'bg-phong-nhan-do text-phong-do',
-  'chu-y': 'bg-phong-nhan-vang text-phong-vang',
-  thuong: 'bg-phong-mat-noi text-phong-chu-phu',
+  tot: 'bg-green-100 text-green-800',
+  loi: 'bg-rose-100 text-rose-800',
+  'chu-y': 'bg-amber-100 text-amber-900',
+  thuong: 'bg-slate-100 text-slate-700',
 }
 const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 const CAC_MUC = [
@@ -137,6 +137,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const { token } = nguoiDung
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
+  const [trinhChieu, setTrinhChieu] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
   const [thaoTac, setThaoTac] = useState(null)
@@ -231,16 +232,29 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  if (trinhChieu && dangHop) {
+    return (
+      <main className="em-presentation">
+        <button type="button" autoFocus className={LOP_NUT} onClick={() => setTrinhChieu(false)}>Thoát trình chiếu</button>
+        <h1>{hop.tieuDe}</h1>
+        <section aria-labelledby="trinh-chieu-noi-dung">
+          <h2 id="trinh-chieu-noi-dung">Nội dung dự kiến</h2>
+          <p>{hop.noiDungDuKien || 'Chưa có nội dung dự kiến.'}</p>
+        </section>
+      </main>
+    )
+  }
+
   return (
-    <div className="khong-gian-toi mat-phong-toi phong-hop grid lg:mat-do-cuoc-hop min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="em-live phong-hop grid min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
       <ThanhBenPhongHop cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
         onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />
 
       <div className="min-w-0">
-        <header className="border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat md:sticky md:top-0 md:z-20">
+        <header className="em-live-header border-b border-slate-200 bg-white md:sticky md:top-0 md:z-20">
           <div className="mx-auto flex max-w-[124rem] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
             <div className="min-w-0 grow sm:basis-64">
-              {hop && <p className={`${LOP_NHAN} ${dangHop ? MAU_DIEM_DANH.loi : MAU_DIEM_DANH.thuong}`}>
+              {hop && <p className={`${LOP_NHAN} ${dangHop ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700'}`}>
                 <span aria-hidden="true" className="size-2 rounded-full bg-current" />
                 {dangHop ? 'Đang diễn ra' : 'Đã kết thúc'}
               </p>}
@@ -307,6 +321,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                       <FileSignature size={16} aria-hidden="true" /> Hồ sơ và tài liệu
                     </button>
                   )}
+                  {dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
                   {dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
                     <button type="button" onClick={() => setXacNhanKetThuc(true)}
                       className="inline-flex items-center gap-2 rounded-lg border border-rose-200 phong-toi:border-phong-vien-do px-4 py-2.5 text-sm font-semibold text-rose-800 phong-toi:text-phong-do hover:bg-rose-50 phong-toi:hover:bg-phong-nhan-do">
