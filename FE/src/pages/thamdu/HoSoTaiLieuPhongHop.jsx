@@ -12,6 +12,9 @@ import { NoiDungXemTruoc } from '../thuky/XemTruocTepKeHoach.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
+import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
+import { goiApi } from '../../api/apiClient.js'
+
 const CAC_NHOM = [
   { id: 'keHoach', ten: 'Kế hoạch & tài liệu họp' },
   { id: 'nghiQuyet', ten: 'Nghị quyết' },
@@ -249,9 +252,77 @@ function NhomVanBan({ vanBan, token, ten }) {
   )
 }
 
-export default function HoSoTaiLieuPhongHop({ cuocHopId, token, onQuanLyHoSo }) {
+function TongHopSauHop({ cuocHopId, token }) {
   const phienDongBo = useDongBoDuLieu()
-  const [nhom, setNhom] = useState('keHoach')
+  const [lich, setLich] = useState(null)
+  const [thamDu, setThamDu] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    layLichTheoCuocHop(cuocHopId, token, signal)
+      .then((ds) => {
+        if (signal.aborted) return
+        const daXacNhan = ds.filter((muc) => muc.trangThai === 'DA_XAC_NHAN')
+        daXacNhan.sort((a, b) => b.lichHopId - a.lichHopId)
+        setLich({ duLieu: daXacNhan[0] })
+      })
+      .catch((error) => { if (!signal.aborted) setLich({ loi: error.message }) })
+
+    goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien`, { token, signal })
+      .then(async (response) => {
+        if (response.status === 403 || signal.aborted) return
+        if (!response.ok) throw new Error('Không tải được danh sách điểm danh.')
+        const duLieu = await response.json()
+        if (!signal.aborted) setThamDu({ duLieu })
+      })
+      .catch((error) => { if (!signal.aborted) setThamDu({ loi: error.message }) })
+    return () => controller.abort()
+  }, [cuocHopId, token, phienDongBo])
+
+  const gio = lich?.duLieu
+  const danhSach = thamDu?.duLieu
+  return (
+    <section className={LOP_KHUNG + ' space-y-3'}>
+      <h3 className="font-bold">Lịch đã xác nhận</h3>
+      {!lich && <p role="status">Đang tải lịch…</p>}
+      {lich?.loi && <p role="alert">{lich.loi}</p>}
+      {lich && !lich.loi && (gio ? (
+        <p>
+          {dinhDangNgayGio(gio.thoiGianBatDau)}{' – '}{dinhDangNgayGio(gio.thoiGianKetThuc)}
+          {gio.tenPhongHop ? ` · ${gio.tenPhongHop}` : ''}
+        </p>
+      ) : <p>Chưa có lịch đã xác nhận.</p>)}
+      {thamDu?.loi && <p role="alert">{thamDu.loi}</p>}
+      {danhSach && (
+        <div className="space-y-2">
+          <h3 className="font-bold">Danh sách điểm danh nội bộ</h3>
+          {danhSach.length === 0 && <p>Chưa có thành viên.</p>}
+          {danhSach.length > 0 && (
+            <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
+              {danhSach.map((muc) => (
+                <li key={muc.nguoiDungId} className="flex flex-wrap justify-between gap-x-3 py-2 text-sm">
+                  <span>{muc.hoTen}</span>
+                  <span className={LOP_PHU}>
+                    {muc.trangThaiThamDu === 'CO_MAT' ? 'Có mặt'
+                      : muc.trangThaiThamDu === 'VANG_MAT' ? 'Vắng mặt' : 'Chưa điểm danh'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export default function HoSoTaiLieuPhongHop({
+  cuocHopId, token, onQuanLyHoSo, hienTongHopSauHop = false, chiKeHoach = false,
+}) {
+  const phienDongBo = useDongBoDuLieu()
+  const [nhomTaiLieu, setNhom] = useState('bienBan')
+  const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
   const [hoSo, setHoSo] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [thongBaoChiaSe, setThongBaoChiaSe] = useState(null)
@@ -323,8 +394,8 @@ export default function HoSoTaiLieuPhongHop({ cuocHopId, token, onQuanLyHoSo }) 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
-          {CAC_NHOM.map(({ id, ten }) => {
+        {!chiKeHoach && <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
+          {CAC_NHOM.filter(({ id }) => id !== 'keHoach').map(({ id, ten }) => {
             const soTep = demSoTaiLieu(hoSo, id)
             return (
               <button key={id} type="button" aria-label={ten} aria-pressed={nhom === id} onClick={() => setNhom(id)}
@@ -336,7 +407,7 @@ export default function HoSoTaiLieuPhongHop({ cuocHopId, token, onQuanLyHoSo }) 
               </button>
             )
           })}
-        </nav>
+        </nav>}
         {onQuanLyHoSo && <button type="button" onClick={onQuanLyHoSo}
           className={LOP_NUT_PHU}>
           Quản lý hồ sơ
@@ -345,6 +416,9 @@ export default function HoSoTaiLieuPhongHop({ cuocHopId, token, onQuanLyHoSo }) 
 
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {!hoSo && !loiTai && <p role="status" className={LOP_PHU}>Đang tải hồ sơ cuộc họp…</p>}
+      {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
+        <TongHopSauHop key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+      )}
       {hoSo && nhom === 'keHoach' && (
         <div className="space-y-4">
           {hoSo.noiDungDuKien && <section className={LOP_KHUNG}>

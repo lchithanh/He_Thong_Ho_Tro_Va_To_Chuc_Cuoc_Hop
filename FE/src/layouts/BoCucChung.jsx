@@ -11,7 +11,7 @@ const NHOM_DIEU_HUONG = [
   { ten: 'Tổng quan và lịch', ids: ['tong-quan', 'lich-hop', 'nhom-lien-phong', 'xep-phong-nhom'] },
   { ten: 'Đề xuất và phê duyệt', ids: ['de-xuat-cua-toi', 'de-xuat', 'ho-so-ra-soat', 'ho-so-chuyen-cap', 'ho-so-cho-duyet', 'phan-hoi-ke-hoach'] },
   { ten: 'Tổ chức và tham dự', ids: ['cuoc-hop-duoc-giao', 'loi-moi', 'phan-hoi-doi-lich'] },
-  { ten: 'Biểu quyết và văn bản', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'van-ban-da-phat-hanh'] },
+  { ten: 'Biểu quyết và văn bản', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'ho-so-sau-hop', 'van-ban-da-phat-hanh'] },
   { ten: 'Quản trị', ids: ['phong-ban', 'thiet-bi', 'phan-cong-thu-ky'] },
 ]
 

@@ -256,17 +256,15 @@ public class QuyTrinhKeHoachService {
         if (!phanQuyenCuocHopService.coVaiTro(lanhDaoId, "LANH_DAO")) {
             throw loi(HttpStatus.BAD_REQUEST, "Người được chọn phải có vai trò LANH_DAO");
         }
-        NguoiDung thuKyLanhDao = null;
+        var phanCong = phanCongThuKyRepository.findById(lanhDaoId)
+                .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Lãnh đạo được chọn chưa có thư ký mặc định"));
+        NguoiDung thuKyLanhDao = nguoiDungHienTaiService.layTaiKhoanHoatDong(phanCong.getThuKy().getNguoiDungId());
+        if (!phanQuyenCuocHopService.coVaiTro(thuKyLanhDao.getNguoiDungId(), "THU_KY")) {
+            throw loi(HttpStatus.CONFLICT, "Thư ký mặc định của lãnh đạo không còn vai trò THU_KY");
+        }
+        ganThuKyLanhDao(ch, thuKyLanhDao);
         if (laHopNhom) {
             nhomThamDu.ganNguoiDuyetCuoi(cuocHopId, lanhDaoId, "LANH_DAO");
-        } else {
-            var phanCong = phanCongThuKyRepository.findById(lanhDaoId)
-                    .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Lãnh đạo được chọn chưa có thư ký mặc định"));
-            thuKyLanhDao = nguoiDungHienTaiService.layTaiKhoanHoatDong(phanCong.getThuKy().getNguoiDungId());
-            if (!phanQuyenCuocHopService.coVaiTro(thuKyLanhDao.getNguoiDungId(), "THU_KY")) {
-                throw loi(HttpStatus.CONFLICT, "Thư ký mặc định của lãnh đạo không còn vai trò THU_KY");
-            }
-            ganThuKyLanhDao(ch, thuKyLanhDao);
         }
         taiLieuKeHoachService.kiemTraTepCuaLanTrinh(yeuCauTruoc);
 
@@ -280,16 +278,14 @@ public class QuyTrinhKeHoachService {
         daLuu.setKeHoachDaTrinh(objectMapper.writeValueAsString(
                 PheDuyetKeHoachService.taoBanChup(daLuu)));
         taiLieuKeHoachService.saoChepTepLanTrinh(yeuCauTruoc, daLuu);
-        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiKeHoachCapTren(ch, laHopNhom));
+        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiKeHoachCapTren(ch));
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, thuKyId,
                 "KE_HOACH", "TRINH_CAP_TREN", ghiChu, daLuu);
         thongBaoService.gui(ch, thuKyId, "KE_HOACH_CHUYEN_CAP_TREN",
-                laHopNhom ? "Hồ sơ cuộc họp nhóm đang chờ lãnh đạo phê duyệt"
-                        : "Hồ sơ cuộc họp đang chờ thư ký lãnh đạo tiếp nhận",
-                ch.getTieuDe(), thuKyLanhDao, lanhDao, ch.getNguoiDeXuat());
+                "Hồ sơ cuộc họp đang chờ thư ký lãnh đạo tiếp nhận",
+                ch.getTieuDe(), thuKyLanhDao, ch.getNguoiDeXuat());
         return new TrinhKeHoachResponse(
-                laHopNhom ? "Đã trình lãnh đạo duyệt cuối"
-                        : "Đã chuyển hồ sơ lên thư ký lãnh đạo; kế hoạch chưa được duyệt cuối",
+                "Đã chuyển hồ sơ lên thư ký lãnh đạo; kế hoạch chưa được duyệt cuối",
                 daLuu.getYeuCauPheDuyetId(), ch.getTrangThai(), ch.getBuocXuLyHienTai());
     }
 
@@ -678,8 +674,7 @@ public class QuyTrinhKeHoachService {
     }
 
     private void kiemTraThuKyNhan(YeuCauPheDuyet yc, Integer nguoiId) {
-        boolean hopNhom = nhomThamDu.laDeXuatTuNhom(yc.getCuocHop().getCuocHopId());
-        if (hopNhom || yc.getThuKyTiepNhan() == null
+        if (yc.getThuKyTiepNhan() == null
                 || !Objects.equals(nguoiId, yc.getThuKyTiepNhan().getNguoiDungId())
                 || !phanQuyenCuocHopService.coVaiTro(nguoiId, "THU_KY")) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ người được phân công rà soát mới được xử lý hồ sơ");

@@ -48,9 +48,16 @@ class ThongBaoEmailCuocHop {
                         + "\nMở mục Lời mời họp trong hệ thống để phản hồi.", tep);
     }
 
-    void deXuatDoiLich(LichHop lich) {
-        bao(lich, nguoiDuocMoi(lich), "Cuộc họp đang chờ dời lịch",
-                "Mở mục Lời mời họp để phản hồi khung giờ mới. Lý do: " + lich.getLyDoThayDoi());
+    void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao) {
+        bao(lich, batBuoc, "Cuộc họp đang chờ dời lịch",
+                "Mở mục Phản hồi dời lịch để xác nhận. Khách ngoài dùng liên kết lời mời. Lý do: "
+                        + lich.getLyDoThayDoi());
+        if (!chiThongBao.isEmpty()) {
+            gui(lich.getLichHopId(), chiThongBao, "[Họp hành chính] Có đề xuất dời lịch",
+                    "Cuộc họp: " + lich.getCuocHop().getTieuDe()
+                            + "\nGiờ đề xuất: " + gio(lich.getThoiGianBatDau())
+                            + "\nBạn sẽ nhận thông báo khi lịch được chốt.", null);
+        }
     }
 
     void giuLichCu(LichHop lich, String lyDo) {

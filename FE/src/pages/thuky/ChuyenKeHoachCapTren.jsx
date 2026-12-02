@@ -137,7 +137,7 @@ export default function ChuyenKeHoachCapTren({
           disabled={dangGui || daGui || luaChon === null || !luaChon.lanhDaoDuyet.length}
           className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
-          {dangGui ? 'Đang chuyển hồ sơ…' : 'Gửi hồ sơ lên cấp trên'}
+          {dangGui ? 'Đang chuyển hồ sơ…' : 'Gửi cho thư ký lãnh đạo'}
         </button>
       </form>
       <div className="space-y-2 border-t border-blue-200 pt-3">

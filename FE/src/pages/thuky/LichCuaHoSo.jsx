@@ -256,7 +256,8 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
   async function gui(event) {
     event.preventDefault()
     if (dangGui) return
-    const lyDo = String(new FormData(event.currentTarget).get('lyDoThayDoi') ?? '').trim()
+    const form = new FormData(event.currentTarget)
+    const lyDo = String(form.get('lyDoThayDoi') ?? '').trim()
     if (!(Date.parse(batDau) > Date.now())) return setLoi('Giờ bắt đầu phải ở sau thời điểm hiện tại.')
     if (!(Date.parse(ketThuc) > Date.parse(batDau))) return setLoi('Giờ kết thúc phải sau giờ bắt đầu.')
     if (coPhong && !phongHopLe) return setLoi('Chọn phòng sẵn sàng và còn trống.')
@@ -270,6 +271,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
       const duLieu = {
         thoiGianBatDau: batDau, thoiGianKetThuc: ketThuc, lyDoThayDoi: lyDo || null,
         phongHopId: coPhong ? Number(phongId) : null,
+        ...(!laSuaLich && { chiThongBaoThanhVien: form.has('chiThongBaoThanhVien') }),
       }
       const lichMoi = laSuaLich
         ? await capNhatLichHop(lich.lichHopId, duLieu, token)
@@ -326,6 +328,12 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
                     : phongChon?.trungLich ? <p role="status" className={LOP_CHU_PHU}>Phòng đã có lịch xác nhận trong khoảng giờ này.</p>
                       : null}
             </div>
+          )}
+          {!laSuaLich && (
+            <label className="flex items-start gap-2 sm:col-span-2">
+              <input type="checkbox" name="chiThongBaoThanhVien" />
+              <span>Chỉ thông báo cho thành viên thường. Chủ trì, thư ký phụ trách và khách ngoài vẫn cần phản hồi.</span>
+            </label>
           )}
           <label className="space-y-1 font-medium sm:col-span-2">
             <span>{laSuaLich ? 'Ghi chú cập nhật' : 'Lý do dời lịch'}</span>
@@ -415,7 +423,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy }
     <section aria-label="Tiến độ dời lịch" className={LOP_THE + ' space-y-3'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Đề xuất dời lịch</h3>
-        <NhanHoSo mau={daXuLy ? 'luc' : 'vang'}>{daXuLy ? 'Đã xử lý' : 'Chờ chốt'}</NhanHoSo>
+        <NhanHoSo mau={daXuLy ? 'luc' : 'vang'}>{daXuLy ? 'Đã xử lý' : tienDo?.conHan === false ? 'Hết hạn phản hồi · Chờ xử lý' : 'Chờ chốt'}</NhanHoSo>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <KhungGio nhan="Lịch hiện tại" lich={lichCu} loaiHinh={loaiHinh} />
@@ -438,7 +446,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy }
             <p className={LOP_CHU_PHU}>Đã hết hạn. Người có thẩm quyền có thể giữ lịch cũ nếu còn hiệu lực hoặc hủy cuộc họp.</p>
           )}
           {tienDo.conHan && !tienDo.duocChot && (
-            <p className={LOP_CHU_PHU}>Chỉ chốt lịch mới khi tất cả người được hỏi đồng ý.</p>
+            <p className={LOP_CHU_PHU}>Chỉ chốt lịch mới khi tất cả người bắt buộc phản hồi đồng ý.</p>
           )}
         </div>
       )}

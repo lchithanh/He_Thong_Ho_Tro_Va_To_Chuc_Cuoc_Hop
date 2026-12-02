@@ -293,7 +293,6 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
                 .timTheoThuKyTiepNhan(LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.CHO_DUYET,
                         nguoiDungId, List.of("CHO_THU_KY_LANH_DAO", "THU_KY_LANH_DAO_XU_LY"))
                 .stream()
-                .filter(yc -> !nhomThamDu.laDeXuatTuNhom(yc.getCuocHop().getCuocHopId()))
                 .map(this::chuyenDanhSachResponse)
                 .toList();
     }
