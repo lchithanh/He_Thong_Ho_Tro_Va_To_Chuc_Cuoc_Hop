@@ -448,10 +448,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 </div>
               )}
 
-              <div className="em-dossier-progress">
-                <TienDoCuocHop chiTiet={chiTiet} onChonBuoc={moBuoc} diemDen={diemDenBuoc} />
-              </div>
-
               <nav
                 role="tablist"
                 aria-label="Chi tiết cuộc họp"
@@ -789,34 +785,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                   />
                 )}
               </div>
-<<<<<<< HEAD
-=======
-              <aside className="em-dossier-rail" aria-label="Thông tin xử lý hồ sơ">
-                <section className="em-flow-card space-y-3">
-                  <TieuDeHoSo Icon={CalendarDays}>Thông tin hồ sơ</TieuDeHoSo>
-                  <dl className="em-meta">
-                    {[
-                      ['Ngày tạo', chiTiet.ngayTao && dinhDangNgayGio(chiTiet.ngayTao)],
-                      ['Người đề xuất', chiTiet.tenNguoiDeXuat],
-                      ['Đơn vị chủ trì', chiTiet.tenPhongBanChuTri],
-                    ].filter(([, giaTri]) => giaTri).map(([nhan, giaTri]) => (
-                      <div key={nhan}><dt>{nhan}</dt><dd>{giaTri}</dd></div>
-                    ))}
-                  </dl>
-                  {tabHienThi !== 'lich-su' && cacTab.some(({ id }) => id === 'lich-su') && (
-                    <button type="button" className={LOP_NUT_PHU} onClick={() => setTabHienTai('lich-su')}>
-                      Xem lịch sử xử lý
-                    </button>
-                  )}
-                </section>
-                {tabHienThi === 'ke-hoach' && cacTab.some(({ id }) => id === 'lich-su') && (
-                  <div className="em-flow-card">
-                    <LichSuKeHoach cuocHopId={cuocHopId} token={token} tomTat />
-                  </div>
-                )}
-              </aside>
-              </div>
->>>>>>> 4f83fda (Khớp tỷ lệ và thanh tiến độ với ảnh giao diện)
             </section>
 
         </>
