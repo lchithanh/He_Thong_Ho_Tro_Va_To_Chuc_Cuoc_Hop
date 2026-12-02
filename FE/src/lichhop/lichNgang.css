@@ -1,0 +1,9 @@
+.em-calendar {
+  container-type: inline-size;
+}
+
+@container (min-width: 900px) {
+  .bo-cuc-lich-hop.bo-cuc-lich-ngang {
+    grid-template-columns: minmax(168px, 17%) minmax(0, 1fr);
+  }
+}

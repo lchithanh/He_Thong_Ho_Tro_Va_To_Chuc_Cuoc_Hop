@@ -55,14 +55,14 @@ export default function HoSoSauHop({ token, nguoiDung }) {
 
   return (
     <section className={LOP_THE + ' space-y-4'}>
-      <h1 className="text-xl font-bold">Hồ sơ sau họp</h1>
+      <div className="em-page-title"><h1>Hồ sơ sau họp</h1></div>
       {!ketQua && <p role="status">Đang tải hồ sơ sau họp…</p>}
       {ketQua?.loi > 0 && <p role="alert" className="text-sm">Một phần danh sách chưa tải được.</p>}
       {ketQua?.danhSach.length === 0 && ketQua.loi === 0 && <p>Chưa có hồ sơ sau họp.</p>}
       {ketQua?.danhSach.length > 0 && (
         <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
           {ketQua.danhSach.map((hop) => (
-            <li key={hop.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={hop.id} className="em-record-row flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <h2 className="font-semibold">{hop.tieuDe || `Cuộc họp #${hop.id}`}</h2>
                 <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">
@@ -71,7 +71,7 @@ export default function HoSoSauHop({ token, nguoiDung }) {
                 </p>
               </div>
               <a href={`#cuoc-hop/${hop.id}/tai-lieu`}
-                className="text-sm font-semibold text-blue-800 underline phong-toi:text-phong-xanh">
+                className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh">
                 Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
               </a>
             </li>

@@ -593,7 +593,7 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
 
   return <div className="space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-bold">{cheDoBau ? 'Bầu chọn chức danh nhóm' : 'Nhóm liên phòng'}</h1>
+      <div className="em-page-title"><h1>{cheDoBau ? 'Bầu chọn chức danh nhóm' : 'Nhóm liên phòng'}</h1></div>
       <div className="flex flex-wrap gap-2">
         {nhomId != null && <HopThongBao key={nhomId} token={token} nhomId={nhomId} onMoLienQuan={onMoThongBao} />}
         {muc !== 'nhom' && <button className={NUT} onClick={() => chonNhom(null)}>Danh sách nhóm</button>}

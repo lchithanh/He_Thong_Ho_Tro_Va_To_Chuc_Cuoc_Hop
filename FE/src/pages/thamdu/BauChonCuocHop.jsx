@@ -40,12 +40,15 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
   const coTheBoPhieu = !chiXem && trangThai === 'DANG_MO' && duocBoPhieu && !daBoPhieu
   const hienKetQua = ['DA_CHOT', 'CHO_PHAN_DINH'].includes(trangThai)
   return (
-    <section className={LOP_NOI + ' space-y-3'}>
+    <section className="em-flow-card em-ballot space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold">{lanBauPhu ? `Bầu phụ vòng ${soVong} · Lượt ${lanBauPhu}` : `Vòng ${soVong}`}</h4>
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
       </div>
-      <p className={LOP_CHU_PHU}>{soNguoiDuocChon} suất · {soLuaChonMoiPhieu} lựa chọn mỗi phiếu</p>
+      <dl className="em-flow-facts grid grid-cols-2 gap-3">
+        <div><dt>Số suất</dt><dd>{soNguoiDuocChon}</dd></div>
+        <div><dt>Lựa chọn mỗi phiếu</dt><dd>{soLuaChonMoiPhieu}</dd></div>
+      </dl>
       {hienKetQua && (
         <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
           {ungVien.map((u) => <li className="flex flex-wrap justify-between gap-2 py-1.5" key={u.nguoiDungId}>
@@ -63,7 +66,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
           gui(`/vong/${vongBauId}/phieu`, { ungVienIds: daChon })
         }}>
           <fieldset disabled={dangGui} className="space-y-2">
-            <legend>Chọn đúng {soLuaChonMoiPhieu} ứng viên ({daChon.length}/{soLuaChonMoiPhieu})</legend>
+            <legend className="em-ballot-legend">Chọn đúng {soLuaChonMoiPhieu} ứng viên ({daChon.length}/{soLuaChonMoiPhieu})</legend>
             <DanhSachChon danhSach={ungVien} gioiHan={soLuaChonMoiPhieu} daChon={daChon} setDaChon={setDaChon} />
             <button className={NUT} disabled={daChon.length !== soLuaChonMoiPhieu}>Gửi phiếu</button>
           </fieldset>

@@ -1,3 +1,5 @@
+import './lichNgang.css'
+import LichNgang from './LichNgang.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.mjs'
@@ -133,6 +135,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
 }
 
 export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, onMoDeXuat, renderChiTiet }) {
+  const [boCuc, setBoCuc] = useState('ngang')
   const [cheDo, setCheDo] = useState('tuan-lam-viec')
   const [tuKhoa, setTuKhoa] = useState('')
   const [moLichNho, setMoLichNho] = useState(false)
@@ -142,7 +145,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   const thu = (ngayChon.getDay() + 6) % 7
   const dauTuan = congNgay(ngayChon, -thu)
   const ngayHienThi = cheDo === 'ngay' ? [ngayChon]
-    : Array.from({ length: cheDo === 'ca-tuan' ? 7 : 5 }, (_, i) => congNgay(dauTuan, i))
+    : Array.from({ length: cheDo === 'ca-tuan' ? 7 : 6 }, (_, i) => congNgay(dauTuan, i))
   const tuKhoaChuan = tuKhoa.trim().toLocaleLowerCase('vi-VN')
   const danhSachLoc = (danhSach ?? []).filter((lich) =>
     [lich.tieuDeCuocHop, lich.tenPhongHop].join(' ').toLocaleLowerCase('vi-VN').includes(tuKhoaChuan),
@@ -177,10 +180,13 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
     chonNgay(congNgay(ngayChon, huong * (cheDo === 'ngay' ? 1 : 7)))
   }
 
+  const LichTheoGio = boCuc === 'ngang' ? LichNgang : LuoiLich
+
   return (
-    <section aria-label="Lịch họp" className="min-w-0">
-      <div className="bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <aside aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3 xl:border-r xl:border-b-0">
+    <section aria-label="Lịch họp" className="em-calendar min-w-0">
+      <div className="em-page-title mb-4"><h1>Lịch họp</h1></div>
+      <div className={`bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white ${boCuc === 'ngang' ? 'bo-cuc-lich-ngang' : ''}`}>
+        <aside aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3">
           <div className="mb-3 flex items-center justify-between gap-2">
             <button type="button" aria-expanded={moLichNho} onClick={() => setMoLichNho(!moLichNho)} className={LOP_NUT + ' gap-2 px-2'}>
               <CalendarDays size={16} aria-hidden="true" /> Chọn ngày
@@ -195,7 +201,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
           {moLichNho && (
             <ChonNgay ngayChon={ngayChon} onChonNgay={(ngay) => {
               chonNgay(ngay)
-              if (cheDo === 'tuan-lam-viec' && (ngay.getDay() === 0 || ngay.getDay() === 6)) setCheDo('ngay')
+              if (cheDo === 'tuan-lam-viec' && ngay.getDay() === 0) setCheDo('ngay')
               setMoLichNho(false)
             }} />
           )}
@@ -243,18 +249,26 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
                   onChange={(event) => { setTuKhoa(event.target.value); setLichDangXemId(null) }}
                   className="min-w-0 flex-1 text-sm text-slate-900 outline-none" />
               </label>
+              <select aria-label="Bố cục lịch" value={boCuc} onChange={(event) => setBoCuc(event.target.value)}
+                className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700">
+                <option value="ngang">Trục giờ ngang</option>
+                <option value="cot-ngay">Cột ngày</option>
+              </select>
               <select aria-label="Chế độ lịch" value={cheDo} onChange={(event) => setCheDo(event.target.value)}
                 className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus-visible:outline-blue-600">
-                <option value="tuan-lam-viec">Tuần làm việc</option>
+                <option value="tuan-lam-viec">Thứ Hai – Thứ Bảy</option>
                 <option value="ca-tuan">Cả tuần</option>
                 <option value="ngay">Ngày</option>
               </select>
             </div>
           </div>
-          <LuoiLich ngayHienThi={ngayHienThi} lichTungNgay={lichTungNgay} ngayChon={ngayChon} bayGio={bayGio} cheDo={cheDo}
-            onChonNgay={chonNgay} onXemLich={moLich} onMoDeXuat={onMoDeXuat && ((ngay, gio) => {
+          {boCuc === 'ngang' && onMoDeXuat && <p className="border-b border-slate-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+            Kéo trên một hàng ngày để chọn giờ bắt đầu và kết thúc. Dùng nút Đề xuất lịch họp để nhập giờ bằng bàn phím.
+          </p>}
+          <LichTheoGio ngayHienThi={ngayHienThi} lichTungNgay={lichTungNgay} ngayChon={ngayChon} bayGio={bayGio} cheDo={cheDo}
+            onChonNgay={chonNgay} onXemLich={moLich} onMoDeXuat={onMoDeXuat && ((ngay, gio, gioKetThuc) => {
               chonNgay(ngay)
-              onMoDeXuat(ngay, gio)
+              onMoDeXuat(ngay, gio, gioKetThuc)
             })} />
         </div>
       </div>

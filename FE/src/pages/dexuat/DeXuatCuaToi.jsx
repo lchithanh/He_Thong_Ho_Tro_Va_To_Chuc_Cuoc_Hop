@@ -1,3 +1,4 @@
+import TepHoSo from '../../components/TepHoSo.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
@@ -520,7 +521,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               {tepDeXuat.map((tep, i) => (
                 <li key={`${tep.name}-${tep.lastModified}-${i}`}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
-                  <span className="min-w-0 wrap-anywhere text-sm">{tep.name}</span>
+                  <div className="min-w-0 flex-1">
+                    <TepHoSo file={tep} ten={tep.name} tomTat={<span className="wrap-anywhere text-sm">{tep.name}</span>} />
+                  </div>
                   <button type="button" aria-label={`Bỏ tệp ${tep.name}`} className="text-sm font-semibold text-rose-800 hover:underline"
                     onClick={() => setTepDeXuat((ds) => ds.filter((_, viTri) => viTri !== i))}>Bỏ tệp</button>
                 </li>
