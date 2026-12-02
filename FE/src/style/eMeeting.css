@@ -19,7 +19,7 @@
   --em-header-height: 72px;
   --em-sidebar-width: 260px;
   --em-shadow: 0 1px 6px rgb(0 32 62 / 6%);
-  --em-scale: 0.7;
+  --em-scale: 1.25;
   --chieu-cao-khong-gian: calc(100dvh / var(--em-scale));
 }
 
