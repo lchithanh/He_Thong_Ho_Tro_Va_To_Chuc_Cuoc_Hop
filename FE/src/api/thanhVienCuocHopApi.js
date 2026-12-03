@@ -166,3 +166,8 @@ export async function thamGiaCuocHop(cuocHopId, token) {
   })
   return docPhanHoiJson(response, 'Không ghi nhận được lượt tham gia.')
 }
+
+export async function thuHoiLoiMoiNoiBo(cuocHopId, nguoiDungId, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/loi-moi`, { token, method: 'DELETE' })
+  return docPhanHoiJson(response, 'Không thu hồi được lời mời.')
+}

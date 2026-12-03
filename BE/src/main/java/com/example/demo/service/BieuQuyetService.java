@@ -749,8 +749,8 @@ public class BieuQuyetService {
         );
 
         if (!laChuTri && !thanhVienCuocHopRepository
-                .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungId(
-                        cuocHopId, nguoiDangNhapId
+                .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
+                        cuocHopId, nguoiDangNhapId, "DA_HUY"
                 )) {
             throw loi(
                     HttpStatus.FORBIDDEN,

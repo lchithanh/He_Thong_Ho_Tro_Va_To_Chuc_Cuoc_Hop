@@ -275,7 +275,9 @@ private boolean coVaiTroTaiCuocHop(
     }
 
     public boolean laThanhVien(Integer cuocHopId, Integer nguoiDungId) {
-        return coVaiTroTaiCuocHop(cuocHopId, nguoiDungId, "THAM_DU")
+        return (coVaiTroTaiCuocHop(cuocHopId, nguoiDungId, "THAM_DU")
+                && thanhVienCuocHopRepository.existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
+                        cuocHopId, nguoiDungId, "DA_HUY"))
                 || phanCongXuLyKeHoachService.laThuKyThamGia(cuocHopId, nguoiDungId)
                 || laLanhDao(cuocHopId, nguoiDungId);
     }

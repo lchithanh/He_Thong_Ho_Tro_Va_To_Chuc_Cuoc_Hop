@@ -2,13 +2,20 @@ import { useEffect, useState } from 'react'
 import { layDanhSachDeXuat } from '../../api/cuocHopApi.js'
 import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
 import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
-import { LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
 export default function HoSoSauHop({ token, nguoiDung }) {
   const phienDongBo = useDongBoDuLieu()
   const [ketQua, setKetQua] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [boLoc, setBoLoc] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const daLoc = ketQua?.danhSach.filter((hop) => khopTuKhoa([hop.tieuDe, hop.ma].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(hop.ketThuc, khoangNgay)
+    && (!boLoc || (boLoc === 'du' ? hop.coBienBan && hop.coKetLuan : !(hop.coBienBan && hop.coKetLuan))))
   const nguoiDungId = nguoiDung?.nguoiDungId
 
   useEffect(() => {
@@ -59,9 +66,13 @@ export default function HoSoSauHop({ token, nguoiDung }) {
       {!ketQua && <p role="status">Đang tải hồ sơ sau họp…</p>}
       {ketQua?.loi > 0 && <p role="alert" className="text-sm">Một phần danh sách chưa tải được.</p>}
       {ketQua?.danhSach.length === 0 && ketQua.loi === 0 && <p>Chưa có hồ sơ sau họp.</p>}
-      {ketQua?.danhSach.length > 0 && (
+      {ketQua?.danhSach.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên hoặc mã cuộc họp"
+        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={[['', 'Tất cả'], ['du', 'Đủ văn bản'], ['thieu', 'Chưa đủ văn bản']]}
+        khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày kết thúc cuộc họp" />}
+      {ketQua?.danhSach.length > 0 && !daLoc.length && <p>Không tìm thấy hồ sơ phù hợp.</p>}
+      {daLoc?.length > 0 && (
         <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
-          {ketQua.danhSach.map((hop) => (
+          {daLoc.map((hop) => (
             <li key={hop.id} className="em-record-row flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <h2 className="font-semibold">{hop.tieuDe || `Cuộc họp #${hop.id}`}</h2>

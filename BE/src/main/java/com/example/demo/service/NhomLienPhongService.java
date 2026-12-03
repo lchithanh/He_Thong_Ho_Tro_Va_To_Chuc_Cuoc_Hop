@@ -51,7 +51,7 @@ public class NhomLienPhongService {
     private final NhomThamDuCuocHopService nhomThamDu;
 
     public record Nhom(Integer nhomId, String tenNhom, String mucDich, Integer phongBanChuTriId,
-            Integer nguoiLapId, String capNhom, String trangThai, Integer truongNhomId, Integer thuKyNhomId) {}
+            Integer nguoiLapId, String capNhom, String trangThai, Integer truongNhomId, Integer thuKyNhomId, LocalDateTime ngayTao) {}
     public record Phong(Integer phongBanId, String tenPhongBan, Integer nguoiCuId, LocalDateTime ngayCu) {}
     public record NhanSu(Integer nguoiDungId, String hoTen, Integer phongBanId) {}
     public record DoiNguoi(Integer doiNguoiId, Integer phongBanId, Integer nguoiCuId, Integer nguoiMoiId,

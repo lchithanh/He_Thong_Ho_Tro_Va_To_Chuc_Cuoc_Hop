@@ -119,6 +119,43 @@ class ThanhVienCuocHopServiceTest {
     }
 
     @Test
+    void thuHoiLoiMoiChanThamGiaVaGiuLaiTrangThaiDeTraCuu() {
+        cuocHop.setTrangThai("DA_DUYET");
+        cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");
+        cuocHop.setThoiGianBatDauThucTe(null);
+        thanhVien.setVaiTroTaiCuocHop("THAM_DU");
+        thanhVien.setNguoiDung(nguoiDung(THANH_VIEN_ID));
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+
+        service.thuHoiLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID);
+
+        assertEquals("DA_HUY", thanhVien.getTrangThaiMoi());
+        cuocHop.setTrangThai("DANG_DIEN_RA");
+        cuocHop.setBuocXuLyHienTai("DANG_HOP");
+        cuocHop.setThoiGianBatDauThucTe(LocalDateTime.now());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
+    }
+
+    @Test
+    void thuHoiLoiMoiKhongDoiDuLieuKhiDangLayYKienDoiLich() {
+        cuocHop.setTrangThai("DA_DUYET");
+        cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");
+        cuocHop.setThoiGianBatDauThucTe(null);
+        thanhVien.setVaiTroTaiCuocHop("THAM_DU");
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+        var lichDoi = new LichHop();
+        lichDoi.setLaLichDoi(true);
+        lichDoi.setTrangThai("DE_XUAT");
+        cuocHop.getDanhSachLichHop().add(lichDoi);
+
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.thuHoiLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID)).getStatusCode());
+        assertEquals("DA_XAC_NHAN", thanhVien.getTrangThaiMoi());
+        verifyNoInteractions(thongBao);
+    }
+
+    @Test
     void chuTriThayPhongHopDangDienRaDuChuaCoDongThanhVien() {
         int chuTriId = 1;
         cuocHop.setNguoiChuTri(nguoiDung(chuTriId));

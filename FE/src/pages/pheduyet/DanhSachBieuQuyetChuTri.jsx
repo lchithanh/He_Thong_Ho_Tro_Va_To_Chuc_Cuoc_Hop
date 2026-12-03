@@ -1,8 +1,9 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_THE, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA } from '../../components/giaoDienPhongHop.js'
 import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
-import KhungGioBieuQuyet from '../../components/KhungGioBieuQuyet.jsx'
+import ThePhienBieuQuyet, { TRANG_THAI_BIEU_QUYET } from '../../components/ThePhienBieuQuyet.jsx'
+import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -12,19 +13,7 @@ import {
   moBieuQuyet,
   xoaBieuQuyet,
 } from '../../api/bieuQuyetApi.js'
-const TEN_PHUONG_THUC = {
-  TAN_THANH: 'Đồng ý / Không đồng ý / Phiếu trắng',
-  CHON_MOT: 'Chọn một phương án',
-  CHON_NHIEU: 'Chọn nhiều (phiên cũ)',
-}
-const TEN_TRANG_THAI = {
-  NHAP: 'Bản nháp',
-  DANG_MO: 'Đang mở',
-  DA_DONG: 'Đã đóng',
-}
-
-const MAU_TRANG_THAI = { DANG_MO: 'luc', DA_DONG: 'xanh' }
-const BO_LOC = [['', 'Tất cả'], ...Object.entries(TEN_TRANG_THAI)]
+const BO_LOC = [['', 'Tất cả'], ...Object.entries(TRANG_THAI_BIEU_QUYET)]
 
 export default function DanhSachBieuQuyetChuTri({
   cuocHopId, token, dangDienRa, lanTao, nghiQuyetId, onSua,
@@ -39,9 +28,11 @@ export default function DanhSachBieuQuyetChuTri({
   const dangXuLy = idDangMo !== null || idDangXuLyKetQua !== null || dangXoa
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const danhSachLoc = nghiQuyetId == null ? danhSach : danhSach?.filter((muc) => muc.nghiQuyetId === nghiQuyetId)
 
-  const hienThi = danhSachLoc?.filter((muc) => (!boLoc || muc.trangThai === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa))
+  const hienThi = danhSachLoc?.filter((muc) => (!boLoc || muc.trangThai === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa)
+    && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
 
   async function xuLyXoa(muc) {
     if (dangXuLy || !window.confirm(`Xóa bản nháp “${muc.tieuDe}”?`)) return
@@ -125,7 +116,8 @@ export default function DanhSachBieuQuyetChuTri({
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Vote}>Biểu quyết của cuộc họp</TieuDeHoSo>
         {danhSachLoc?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biểu quyết"
-          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={BO_LOC} />}
+          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={BO_LOC}
+          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />}
         {loi && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loi}</p>}
         {!loi && danhSach === null && <p role="status" className={LOP_CHU_PHU}>Đang tải biểu quyết…</p>}
         {hienThi?.length === 0 && <p role="status" className={LOP_CHU_PHU}>
@@ -134,13 +126,7 @@ export default function DanhSachBieuQuyetChuTri({
       </div>
 
       {hienThi?.map((muc) => (
-        <article key={muc.bieuQuyetId} className={LOP_THE + ' space-y-3'}>
-          <TieuDeHoSo Icon={Vote} cap="h4" phu={TEN_PHUONG_THUC[muc.phuongThuc] ?? TEN_PHUONG_THUC.TAN_THANH}
-            thaoTac={<NhanHoSo mau={MAU_TRANG_THAI[muc.trangThai]}>{TEN_TRANG_THAI[muc.trangThai] ?? muc.trangThai}</NhanHoSo>}>
-            {muc.tieuDe}
-          </TieuDeHoSo>
-          <KhungGioBieuQuyet muc={muc} />
-
+        <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc}>
           <div className="flex flex-wrap gap-2">
             {dangDienRa && muc.trangThai === 'NHAP' && (
               <button type="button" disabled={dangXuLy} onClick={() => xuLyMo(muc.bieuQuyetId)} className={LOP_NUT_CHINH}>
@@ -167,7 +153,7 @@ export default function DanhSachBieuQuyetChuTri({
               <BangKetQuaBieuQuyet ketQua={ketQuaDangXem.duLieu} hienLyDo />
             </div>
           )}
-        </article>
+        </ThePhienBieuQuyet>
       ))}
     </div>
   )

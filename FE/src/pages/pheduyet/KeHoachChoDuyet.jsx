@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layKeHoachChoToiDuyet } from '../../api/cuocHopApi.js'
 import ChiTietKeHoachChoDuyet from './ChiTietKeHoachChoDuyet.jsx'
@@ -17,12 +17,14 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
   const [lanTai, setLanTai] = useState(0)
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('tat-ca')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const [yeuCauDaChon, setYeuCauDaChon] = useState(undefined)
   const [thongBao, setThongBao] = useState('')
   const yeuCauMoTuHoSo = cuocHopCanDuyet == null ? null
     : danhSach?.find((muc) => String(muc.cuocHopId) === String(cuocHopCanDuyet))
   const yeuCauDangXem = yeuCauDaChon === undefined ? yeuCauMoTuHoSo : yeuCauDaChon
-  const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.capPheDuyet === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa))
+  const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.capPheDuyet === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa)
+    && khopKhoangNgay(muc.thoiGianTrinh, khoangNgay))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -70,7 +72,8 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
       </div>}
       {!loi && danhSach == null && <p role="status" className="text-sm text-slate-600">Đang tải kế hoạch…</p>}
       {Boolean(danhSach?.length) && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm theo tên cuộc họp"
-        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_CAP} />}
+        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_CAP}
+        khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày trình duyệt" />}
       {!loi && daLoc?.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600">
         {danhSach.length ? 'Không tìm thấy hồ sơ phù hợp.' : 'Hiện chưa có kế hoạch được giao cho bạn duyệt.'}
       </p>}

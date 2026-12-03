@@ -459,3 +459,12 @@ export async function layHoSoBanGiao(yeuCauId, token, signal) {
 
   return docPhanHoiJson(response, 'Không tải được hồ sơ bàn giao.')
 }
+export async function capNhatBanNhapDeXuat(cuocHopId, duLieu, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, method: 'PUT', duLieu })
+  return docPhanHoiJson(response, 'Không lưu được bản nháp đề xuất.')
+}
+
+export async function xoaBanNhapDeXuat(cuocHopId, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, method: 'DELETE' })
+  return docPhanHoiJson(response, 'Không xóa được bản nháp đề xuất.')
+}

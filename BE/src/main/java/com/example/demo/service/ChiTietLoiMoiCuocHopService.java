@@ -43,10 +43,10 @@ public class ChiTietLoiMoiCuocHopService {
     public List<TomTat> danhSach(Integer nguoiDungId) {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiDungId);
         return thanhVienRepository.findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoiIn(
-                nguoiDungId, "THAM_DU", List.of("CHO_PHAN_HOI", "DA_XAC_NHAN", "TU_CHOI")).stream()
+                nguoiDungId, "THAM_DU", List.of("CHO_PHAN_HOI", "DA_XAC_NHAN", "TU_CHOI", "DA_HUY")).stream()
                 .filter(tv -> !"CHO_PHAN_HOI".equals(tv.getTrangThaiMoi()) || thanhVienService.coLichKeHoachDaDuyet(tv.getCuocHop()))
                 .sorted(Comparator.comparing(ThanhVienCuocHop::getNgayMoi, Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(tv -> tomTat(tv, !"TU_CHOI".equals(tv.getTrangThaiMoi())))
+                .map(tv -> tomTat(tv, List.of("CHO_PHAN_HOI", "DA_XAC_NHAN").contains(tv.getTrangThaiMoi())))
                 .toList();
     }
 

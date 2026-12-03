@@ -4,13 +4,13 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import TepThuMoiFields from './TepThuMoiFields.jsx'
 import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from './taoGiayMoi.js'
-import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail } from '../../api/khachNgoaiCuocHopApi.js'
+import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail, thuHoiLoiMoiKhach } from '../../api/khachNgoaiCuocHopApi.js'
 
 const TRANG_THAI = {
   CHO_PHAN_HOI: 'Chờ phản hồi',
   DONG_Y: 'Đã đồng ý',
   TU_CHOI: 'Đã từ chối',
-  DA_HUY: 'Đã hủy',
+  DA_HUY: 'Đã thu hồi',
 }
 
 const O_NHAP = 'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
@@ -130,6 +130,23 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
     }
   }
 
+  async function thuHoi(khach) {
+    if (dangGui || !window.confirm(`Thu hồi lời mời của ${khach.hoTen}? Liên kết và tài liệu chia sẻ sẽ hết hiệu lực.`)) return
+    setDangGui(true)
+    setLoiGui('')
+    setThongBao('')
+    try {
+      await thuHoiLoiMoiKhach(cuocHopId, khach.khachMoiCuocHopId, token)
+      setDanhSach((ds) => ds?.map((muc) => muc.khachMoiCuocHopId === khach.khachMoiCuocHopId
+        ? { ...muc, trangThaiMoi: 'DA_HUY' } : muc))
+      setThongBao('Đã thu hồi lời mời khách ngoài.')
+    } catch (error) {
+      setLoiGui(error.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
   return (
     <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold text-slate-900">Khách mời bên ngoài</h2>
@@ -144,6 +161,10 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
               <p className="text-xs text-slate-600">Đã mời · {dinhDangNgayGio(khach.ngayMoi)}</p>
               <p className="break-all text-slate-600">{khach.email}</p>
               <p className="text-xs font-medium text-slate-600">{TRANG_THAI[khach.trangThaiMoi] ?? khach.trangThaiMoi}</p>
+              {choPhepMoi && ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi) && (
+                <button type="button" disabled={dangGui} className="text-xs font-semibold text-rose-800 underline"
+                  onClick={() => thuHoi(khach)}>Thu hồi lời mời</button>
+              )}
             </li>
           ))}
         </ul>

@@ -10,12 +10,12 @@ import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import MapPin from 'lucide-react/dist/esm/icons/map-pin.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
-import { NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LocKhoangNgay, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layChiTietLoiMoi, layDanhSachLoiMoi, phanHoiLoiMoiCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { layCuocHopCoNghiQuyet } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { TheTepHoSo } from './HoSoTaiLieuPhongHop.jsx'
 import NghiQuyetCuocHop from './NghiQuyetCuocHop.jsx'
 
@@ -23,12 +23,13 @@ const TRANG_THAI = {
   CHO_PHAN_HOI: { ten: 'Chờ phản hồi', mau: 'vang' },
   DA_XAC_NHAN: { ten: 'Đã xác nhận', mau: 'luc' },
   TU_CHOI: { ten: 'Đã từ chối', mau: 'do' },
+  DA_HUY: { ten: 'Đã thu hồi', mau: 'do' },
 }
 const HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến', KET_HOP: 'Kết hợp' }
 const PHAM_VI = { NOI_BO: 'Nội bộ', LIEN_PHONG_BAN: 'Liên phòng ban', TOAN_CO_QUAN: 'Toàn cơ quan', BEN_NGOAI: 'Có khách bên ngoài' }
 const LOP_LOI = 'rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900'
 const LOP_THAO_TAC = 'flex flex-wrap items-center gap-2'
-const CAC_LOC = ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI', 'tat-ca']
+const CAC_LOC = ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_HUY', 'tat-ca']
 const DINH_DANG_GIO = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
 function NhanLoiMoi({ trangThai }) {
@@ -214,6 +215,8 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const [dangXem, setDangXem] = useState(() => dichThongBao?.cuocHopId != null
     ? { loai: 'loi-moi', muc: { cuocHopId: dichThongBao.cuocHopId } } : null)
   const [loaiHop, setLoaiHop] = useState('')
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const [thongBao, setThongBao] = useState('')
 
   useEffect(() => {
@@ -270,7 +273,9 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   }
 
   const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.trangThaiMoi === boLoc)
-    && (!loaiHop || (loaiHop === 'nhom') === Boolean(muc.tenNhom)))
+    && (!loaiHop || (loaiHop === 'nhom') === Boolean(muc.tenNhom))
+    && khopTuKhoa([muc.tieuDe, muc.tenNhom].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   return (
     <div className="space-y-4">
       {thongBaoPhanHoi}
@@ -290,6 +295,13 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-end gap-3">
+        <label className="grid gap-1 text-xs font-medium">
+          Tìm theo tên cuộc họp
+          <input type="search" className={LOP_NUT_PHU} value={tuKhoa} placeholder="Tên cuộc họp hoặc nhóm"
+            onChange={(event) => setTuKhoa(event.target.value)} />
+        </label>
+        <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} ten="Ngày họp" />
         <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
           Loại cuộc họp
           <select className={LOP_NUT_PHU} value={loaiHop} onChange={(event) => setLoaiHop(event.target.value)}>
@@ -298,12 +310,13 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
             <option value="moi">Họp theo lời mời</option>
           </select>
         </label>
+        </div>
         {loi && <p role="alert" className={LOP_LOI}>{loi}</p>}
         {!loi && !danhSach && <p role="status" className={LOP_CHU_PHU}>Đang tải lời mời…</p>}
         {!loi && daLoc?.length === 0 && <p className={LOP_CHU_PHU}>
           {boLoc === 'CHO_PHAN_HOI' ? 'Bạn chưa có lời mời chờ phản hồi.' : 'Chưa có lời mời trong mục này.'}
         </p>}
-        <PhanTrangCuocHop key={`${boLoc}/${loaiHop}`} danhSach={daLoc}>
+        <PhanTrangCuocHop key={JSON.stringify([boLoc, loaiHop, tuKhoa, khoangNgay])} danhSach={daLoc}>
           {(ds) => (
         <ul className="space-y-3">
           {ds.map((muc) => (

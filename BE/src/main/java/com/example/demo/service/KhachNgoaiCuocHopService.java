@@ -167,6 +167,26 @@ public class KhachNgoaiCuocHopService {
         return chuyenResponse(loiMoi);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void thuHoiLoiMoi(Integer cuocHopId, Integer thuKyId, Integer khachId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
+        CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
+                .orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
+        if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, thuKyId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ thư ký tổ chức được thu hồi lời mời khách ngoài");
+        }
+        var loiMoi = khachMoiCuocHopRepository.findById(khachId)
+                .filter(muc -> cuocHopId.equals(muc.getCuocHop().getCuocHopId()))
+                .orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
+        if ("DA_HUY".equals(loiMoi.getTrangThaiMoi())) return;
+        if (!ThaoTacCuocHop.coTheThuHoiLoiMoi(cuocHop) || !conQuyenNhanTaiLieu(loiMoi)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Chỉ thu hồi lời mời còn hiệu lực trước khi cuộc họp bắt đầu và khi không chờ chốt dời lịch");
+        }
+        loiMoi.setTrangThaiMoi("DA_HUY");
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop);
+    }
+
     @Transactional(readOnly = true)
     public LoiMoiKhach xemLoiMoi(String ma) {
         return taoLoiMoiKhach(timLoiMoi(ma));

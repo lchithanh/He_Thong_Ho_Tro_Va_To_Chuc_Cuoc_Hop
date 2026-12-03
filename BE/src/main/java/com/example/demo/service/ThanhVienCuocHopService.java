@@ -88,6 +88,27 @@ public class ThanhVienCuocHopService {
         }
     }
 
+    @Transactional
+    public void thuHoiLoiMoi(Integer cuocHopId, Integer nguoiDuocMoiId, Integer thuKyId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
+        CuocHop cuocHop = khoaCuocHop(cuocHopId);
+        kiemTraThuKy(cuocHopId, thuKyId);
+        ThanhVienCuocHop thanhVien = thanhVienCuocHopRepository.findByIdForUpdate(taoId(cuocHopId, nguoiDuocMoiId))
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời"));
+        if (!"THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())) {
+            throw loi(HttpStatus.CONFLICT, "Chỉ thu hồi lời mời của người tham dự");
+        }
+        if ("DA_HUY".equals(thanhVien.getTrangThaiMoi())) return;
+        if (!ThaoTacCuocHop.coTheThuHoiLoiMoi(cuocHop) || !coLoiMoiHopLe(thanhVien)) {
+            throw loi(HttpStatus.CONFLICT, "Chỉ thu hồi lời mời còn hiệu lực trước khi cuộc họp bắt đầu và khi không chờ chốt dời lịch");
+        }
+        thanhVien.setTrangThaiMoi("DA_HUY");
+        thongBaoService.gui(cuocHop, thuKyId, "LOI_MOI_THU_HOI", "Lời mời họp đã được thu hồi",
+                cuocHop.getTieuDe(), thanhVien.getNguoiDung());
+        capNhatRealtime.baoCuocHop(cuocHop, thuKyId);
+        capNhatRealtime.baoCho(nguoiDuocMoiId);
+    }
+
     private YeuCauPheDuyet layKeHoachCoTheMoi(CuocHop cuocHop) {
         YeuCauPheDuyet keHoach = layKeHoachMoiNhat(cuocHop.getCuocHopId());
         if (!ThaoTacCuocHop.coTheLapLich(cuocHop) || !ThaoTacCuocHop.coLichMoiThamDu(cuocHop, keHoach)) {

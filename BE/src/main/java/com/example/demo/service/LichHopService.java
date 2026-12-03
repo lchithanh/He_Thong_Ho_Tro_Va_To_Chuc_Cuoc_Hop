@@ -618,9 +618,8 @@ LichHop saved = lichHopRepository.save(lichHop);
                     cuocHop.getNguoiChuTri().getNguoiDungId()
             );
     boolean laThanhVien = thanhVienCuocHopRepository
-            .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungId(
-                    cuocHopId,
-                    nguoiDungId
+            .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
+                    cuocHopId, nguoiDungId, "DA_HUY"
             );
     if (!laNguoiDeXuat
             && !laNguoiChuTri

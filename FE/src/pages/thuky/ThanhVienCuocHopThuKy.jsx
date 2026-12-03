@@ -10,6 +10,7 @@ import {
   layNguoiCoTheMoi,
   layThanhVienCuocHop,
   moiDanhSachThanhVienCuocHop,
+  thuHoiLoiMoiNoiBo,
 } from '../../api/thanhVienCuocHopApi.js'
 
 import TepThuMoiFields from './TepThuMoiFields.jsx'
@@ -20,7 +21,7 @@ const TEN_TRANG_THAI_MOI = {
   CHO_PHAN_HOI: 'Chờ phản hồi',
   DA_XAC_NHAN: 'Đã xác nhận',
   TU_CHOI: 'Từ chối',
-  DA_HUY: 'Đã hủy',
+  DA_HUY: 'Đã thu hồi',
 }
 
 const TEN_VAI_TRO = {
@@ -55,6 +56,7 @@ export default function ThanhVienCuocHopThuKy({
   const [dangMoi, setDangMoi] = useState(false)
   const [nguoiGuiLai, setNguoiGuiLai] = useState(null)
   const [dangGuiLai, setDangGuiLai] = useState(null)
+  const [dangThuHoi, setDangThuHoi] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [loiMoi, setLoiMoi] = useState('')
   const [thongBao, setThongBao] = useState('')
@@ -137,6 +139,25 @@ export default function ThanhVienCuocHopThuKy({
     [nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan].filter(Boolean).join(' ')
       .toLocaleLowerCase('vi').includes(tuKhoa.trim().toLocaleLowerCase('vi')),
   )
+
+  async function thuHoi(thanhVien) {
+    if (dangThuHoi != null || !window.confirm(`Thu hồi lời mời của ${thanhVien.hoTen}?`)) return
+    setDangThuHoi(thanhVien.nguoiDungId)
+    setLoiMoi('')
+    setThongBao('')
+    try {
+      await thuHoiLoiMoiNoiBo(cuocHopId, thanhVien.nguoiDungId, token)
+      setDanhSach((ds) => ds?.map((muc) => muc.nguoiDungId === thanhVien.nguoiDungId
+        ? { ...muc, trangThaiMoi: 'DA_HUY' } : muc))
+      setNguoiGuiLai((muc) => muc?.nguoiDungId === thanhVien.nguoiDungId ? null : muc)
+      setThongBao('Đã thu hồi lời mời họp.')
+      setLanTai((lan) => lan + 1)
+    } catch (error) {
+      setLoiMoi(error.message)
+    } finally {
+      setDangThuHoi(null)
+    }
+  }
 
   function chonNguoi(id, daChon) {
     setXacNhanMoi(false)
@@ -400,6 +421,16 @@ export default function ThanhVienCuocHopThuKy({
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${mauTrangThaiMoi(thanhVien.trangThaiMoi)}`}>
                         {TEN_TRANG_THAI_MOI[thanhVien.trangThaiMoi] || thanhVien.trangThaiMoi || 'Chưa có trạng thái'}
                       </span>
+                    )}
+                    {choPhepMoi && coLichDaXacNhan && thanhVien.vaiTroTaiCuocHop === 'THAM_DU'
+                      && ['CHO_PHAN_HOI', 'DA_XAC_NHAN'].includes(thanhVien.trangThaiMoi)
+                      && !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && (
+                      <button type="button" disabled={dangThuHoi != null || dangGuiLai != null || dangMoi}
+                        aria-label={`Thu hồi lời mời của ${thanhVien.hoTen}`}
+                        className="text-xs font-semibold text-rose-800 underline disabled:opacity-50"
+                        onClick={() => thuHoi(thanhVien)}>
+                        {dangThuHoi === thanhVien.nguoiDungId ? 'Đang thu hồi…' : 'Thu hồi lời mời'}
+                      </button>
                     )}
                     {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && choPhepMoi && coLichDaXacNhan && thanhVien.trangThaiMoi === 'CHO_PHAN_HOI' && (
                       <button type="button" disabled={dangGuiLai !== null} aria-label={`Gửi lại email cho ${thanhVien.hoTen}`}
