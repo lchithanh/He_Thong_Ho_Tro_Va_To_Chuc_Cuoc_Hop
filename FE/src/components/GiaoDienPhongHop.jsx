@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
-import { LOP_HOP_THOAI, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_NUT_CHINH, LOP_TRUONG } from './giaoDienPhongHop.js'
+import { LOP_HOP_THOAI, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 export function NhanHoSo({ mau = 'thuong', children }) {
   return <span className={LOP_NHAN_THE + ' ' + LOP_MAU_NHAN[mau]}>{children}</span>
 }
@@ -27,10 +27,30 @@ export function NutTaoHoSo({ children, ...props }) {
   return <button {...props} type="button" className={LOP_NUT_CHINH}><Plus size={16} aria-hidden="true" />{children}</button>
 }
 
-export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc }) {
+export function LocKhoangNgay({ khoangNgay, onKhoangNgay, ten = 'Khoảng ngày' }) {
+  const { tuNgay = '', denNgay = '' } = khoangNgay
+  return (
+    <fieldset aria-label={ten} className="flex flex-wrap items-end gap-2">
+      <label className="grid gap-1 text-xs font-medium">
+        Từ ngày
+        <input className={LOP_TRUONG} type="date" value={tuNgay} max={denNgay || undefined}
+          onInput={(event) => onKhoangNgay({ ...khoangNgay, tuNgay: event.target.value })} />
+      </label>
+      <label className="grid gap-1 text-xs font-medium">
+        Đến ngày
+        <input className={LOP_TRUONG} type="date" value={denNgay} min={tuNgay || undefined}
+          onInput={(event) => onKhoangNgay({ ...khoangNgay, denNgay: event.target.value })} />
+      </label>
+      {(tuNgay || denNgay) && <button type="button" className={LOP_NUT_PHU}
+        onClick={() => onKhoangNgay({})}>Xóa lọc ngày</button>}
+    </fieldset>
+  )
+}
+
+export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, khoangNgay, onKhoangNgay, tenKhoangNgay }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
+      {cacMuc.length > 0 && <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
         {cacMuc.map(([ma, ten]) => (
           <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => onBoLoc(ma)}
             className={'rounded-full px-3 py-1.5 text-xs font-semibold ' + (boLoc === ma
@@ -39,7 +59,8 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc }) {
             {ten}
           </button>
         ))}
-      </div>
+      </div>}
+      {khoangNgay && <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={onKhoangNgay} ten={tenKhoangNgay} />}
       <div className="relative w-full sm:max-w-64">
         <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500 phong-toi:text-phong-chu-phu" />
         <input type="search" aria-label={nhanTim} placeholder={nhanTim} className={LOP_TRUONG + ' pl-9'}

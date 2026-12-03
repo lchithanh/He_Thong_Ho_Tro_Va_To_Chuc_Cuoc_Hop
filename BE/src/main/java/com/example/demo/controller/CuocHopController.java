@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -128,6 +129,13 @@ public class CuocHopController {
                 "Gửi đề xuất cho thư ký thành công",
                 cuocHopId,
                 "CHO_TIEP_NHAN"));
+    }
+
+    @DeleteMapping("/{cuocHopId}/de-xuat")
+    public ResponseEntity<DeXuatThaoTacResponse> xoaBanNhap(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        deXuatCuocHopService.xoaBanNhap(cuocHopId, layNguoiDungId(authentication));
+        return ResponseEntity.ok(new DeXuatThaoTacResponse("Đã xóa bản nháp", cuocHopId, "DA_HUY"));
     }
 
     @PutMapping("/{cuocHopId}/de-xuat")

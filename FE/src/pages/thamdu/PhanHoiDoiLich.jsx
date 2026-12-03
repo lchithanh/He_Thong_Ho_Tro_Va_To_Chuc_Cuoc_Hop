@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
-import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layLoiMoiDoiLich, phanHoiDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
 export default function PhanHoiDoiLich({ token, hienTrangTrong = false }) {
   const phien = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [boLoc, setBoLoc] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const daLoc = danhSach?.filter((muc) => khopTuKhoa(muc.tieuDe, tuKhoa) && khopKhoangNgay(muc.batDauMoi, khoangNgay)
+    && (!boLoc || (boLoc === 'het-han' ? !muc.conHan : boLoc === 'cho' ? muc.dongY == null : muc.dongY === (boLoc === 'dong-y'))))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,7 +50,11 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false }) {
       {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
       {hienTrangTrong && danhSach === null && !loi && <p role="status" className="text-sm">Đang tải yêu cầu dời lịch…</p>}
       {hienTrangTrong && danhSach?.length === 0 && <p className="text-sm">Hiện chưa có lịch mới cần phản hồi.</p>}
-      {danhSach?.map((muc) => (
+      {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên cuộc họp"
+        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={[['', 'Tất cả'], ['cho', 'Chưa phản hồi'], ['dong-y', 'Đã đồng ý'], ['tu-choi', 'Không đồng ý'], ['het-han', 'Hết hạn']]}
+        khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày họp mới" />}
+      {danhSach?.length > 0 && !daLoc.length && <p className="text-sm">Không tìm thấy yêu cầu phù hợp.</p>}
+      {daLoc?.map((muc) => (
         <article key={muc.lichHopId} className="em-flow-card em-invitation space-y-4">
           <h3 className="font-semibold">{muc.tieuDe}</h3>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">

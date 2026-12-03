@@ -1,10 +1,12 @@
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { LocHoSo, LocKhoangNgay } from '../../components/GiaoDienPhongHop.jsx'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import CircleDot from 'lucide-react/dist/esm/icons/circle-dot.mjs'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import Clock3 from 'lucide-react/dist/esm/icons/clock-3.mjs'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import Inbox from 'lucide-react/dist/esm/icons/inbox.mjs'
@@ -28,6 +30,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
   const [tuKhoa, setTuKhoa] = useState('')
   const [phamVi, setPhamVi] = useState('')
   const [trangThai, setTrangThai] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
 
 
   useEffect(() => {
@@ -81,13 +84,29 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
     )
   }
 
+  function locHoSo(muc, ngay, maTrangThai) {
+    return khopTuKhoa([muc.tieuDe, muc.maCuocHop].filter(Boolean).join(' '), tuKhoa)
+      && khopKhoangNgay(ngay, khoangNgay) && (!trangThai || maTrangThai === trangThai)
+  }
+
+  function boLocHoSo(tenNgay, cacMuc = []) {
+    return <div className="rounded-xl border border-slate-200 bg-white p-3">
+      <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm theo tên cuộc họp"
+        boLoc={trangThai} onBoLoc={setTrangThai} cacMuc={cacMuc}
+        khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay={tenNgay} />
+    </div>
+  }
+
   if (chiXemRaSoat) {
+    const daLoc = danhSach?.filter((muc) => locHoSo(muc, muc.thoiGianTrinh))
     return (
       <section className="space-y-4">
         <h1 className="text-2xl font-bold">Hồ sơ chờ rà soát</h1>
         {loi ? <p role="alert">{loi}</p> : !danhSach ? <p role="status">Đang tải hồ sơ…</p>
           : !danhSach.length && <p>Chưa có hồ sơ chờ rà soát.</p>}
-        {danhSach?.map((muc) => (
+        {!!danhSach?.length && boLocHoSo('Ngày trình rà soát')}
+        {!!danhSach?.length && !daLoc.length && <p>Không tìm thấy hồ sơ phù hợp.</p>}
+        {daLoc?.map((muc) => (
           <article key={muc.yeuCauPheDuyetId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div><h2 className="font-semibold">{muc.tieuDe}</h2>
               <p className="text-sm text-slate-600">Đã trình {dinhDangNgayGio(muc.thoiGianTrinh)}</p></div>
@@ -112,7 +131,9 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
         {loi ? <p role="alert" className="text-sm text-red-800">{loi}</p>
           : phanHoi == null ? <p role="status">Đang tải phản hồi…</p>
             : !phanHoi.length && <p className="text-sm text-slate-600">{tuViecChoXuLy ? 'Chưa có kế hoạch cần chỉnh sửa.' : 'Chưa có kế hoạch bị trả lại hoặc từ chối.'}</p>}
-        {phanHoi?.map((muc) => (
+        {!!phanHoi?.length && boLocHoSo('Ngày phản hồi',
+          [['', 'Tất cả'], ['TRA_LAI', 'Trả lại'], ['TU_CHOI', 'Từ chối']])}
+        {phanHoi?.filter((muc) => locHoSo(muc, muc.phanHoiKeHoach.thoiGian, muc.phanHoiKeHoach.trangThai)).map((muc) => (
           <article key={muc.cuocHopId} className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold">{muc.tieuDe}</h2>
@@ -136,7 +157,8 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
         <h1 className="text-2xl font-bold">Hồ sơ chờ chuyển cấp</h1>
         {loi ? <p role="alert">{loi}</p> : !choChuyenCap ? <p role="status">Đang tải hồ sơ…</p>
           : !choChuyenCap.length && <p>Chưa có hồ sơ được giao cho bạn chuyển cấp.</p>}
-        {choChuyenCap?.map((muc) => (
+        {!!choChuyenCap?.length && boLocHoSo('Ngày đồng ý chuyển cấp')}
+        {choChuyenCap?.filter((muc) => locHoSo(muc, muc.thoiGianDongYChuyenCap)).map((muc) => (
           <article key={muc.yeuCauChoGuiCapTrenId}
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div>
@@ -159,7 +181,12 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
         <h1 className="text-2xl font-bold">{tuViecChoXuLy ? 'Cuộc họp cần chuẩn bị' : 'Cuộc họp được giao'}</h1>
         {loi ? <p role="alert">{loi}</p> : !daGiao ? <p role="status">Đang tải hồ sơ…</p>
           : !daGiao.length && <p>{tuViecChoXuLy ? 'Chưa có cuộc họp cần chuẩn bị.' : 'Chưa có hồ sơ được bàn giao.'}</p>}
-        <PhanTrangCuocHop danhSach={daGiao}>{(ds) => ds.map((muc) => (
+        {!!daGiao?.length && boLocHoSo('Ngày tạo hồ sơ', [['', 'Tất cả'], ...Array.from(
+          new Set(daGiao.map((muc) => layNhanTrangThaiHoSo(muc))),
+          (ma) => [ma, TEN_TRANG_THAI[ma] ?? ma],
+        )])}
+        <PhanTrangCuocHop key={JSON.stringify([tuKhoa, trangThai, khoangNgay])}
+          danhSach={daGiao?.filter((muc) => locHoSo(muc, muc.ngayTao, layNhanTrangThaiHoSo(muc)))}>{(ds) => ds.map((muc) => (
           <article key={muc.cuocHopId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <div><h2 className="font-semibold">{muc.tieuDe}</h2>
               <p className="mt-1 text-sm text-emerald-800">{muc.daHoanTatHoSo ? 'Đã hoàn tất hồ sơ' : muc.trangThai === 'DANG_CHUAN_BI' ? 'Đang cập nhật kế hoạch đã bàn giao' : 'Đã bàn giao hồ sơ'}</p>
@@ -174,6 +201,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
 
   const timKiem = tuKhoa.trim().toLocaleLowerCase('vi')
   const danhSachHienThi = danhSach?.filter((deXuat) => {
+    if (!khopKhoangNgay(deXuat.ngayTao, khoangNgay)) return false
     const thongTin = `${deXuat.tieuDe ?? ''} ${deXuat.maCuocHop || deXuat.cuocHopId}`
     return (!phamVi || deXuat.phamViCuocHop === phamVi)
       && khopTrangThaiHoSo(deXuat, trangThai)
@@ -264,6 +292,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
               ))}
             </select>
           </label>
+          <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} ten="Ngày tạo đề xuất" />
         </div>
       )}
 
@@ -280,7 +309,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
       ) : danhSachHienThi.length === 0 ? (
         <p className="mt-4 text-sm text-slate-600">Không tìm thấy đề xuất phù hợp.</p>
       ) : (
-        <PhanTrangCuocHop key={JSON.stringify([timKiem, phamVi, trangThai])} danhSach={danhSachHienThi}>
+        <PhanTrangCuocHop key={JSON.stringify([timKiem, phamVi, trangThai, khoangNgay])} danhSach={danhSachHienThi}>
           {(ds) => (
         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-700" tabIndex={0} role="region" aria-label="Danh sách đề xuất cuộc họp">
           <table className="w-full min-w-[680px] text-left text-sm">

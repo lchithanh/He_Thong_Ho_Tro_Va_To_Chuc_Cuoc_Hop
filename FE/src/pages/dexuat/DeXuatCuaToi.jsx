@@ -8,7 +8,7 @@ import ListChecks from 'lucide-react/dist/esm/icons/list-checks.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
-import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { HopThoaiHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
 import ComboboxDeXuat from './ComboboxDeXuat.jsx'
@@ -16,7 +16,10 @@ import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 import { LOP_KHOI, LOP_TRUONG } from '../../components/lopBieuMau.js'
 import {
+  capNhatBanNhapDeXuat,
   guiDeXuatCuocHop,
+  layChiTietDeXuat,
+  xoaBanNhapDeXuat,
   layDanhSachDeXuat,
   layDanhMucDeXuat,
   layPhongBanChuTriCoTheChon,
@@ -57,6 +60,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const [danhSach, setDanhSach] = useState(null)
   const [lanTai, setLanTai] = useState(0)
   const [moForm, setMoForm] = useState(false)
+  const [banNhapSua, setBanNhapSua] = useState(null)
   const [lanTao, setLanTao] = useState(0)
   const tieuDeForm = useRef(null)
   const nutTao = useRef(null)
@@ -209,6 +213,49 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     }
   }
 
+  async function moBanNhapSua(muc) {
+    if (dangGui) return
+    setDangGui(true)
+    setLoi('')
+    setThongBao('')
+    try {
+      const chiTiet = await layChiTietDeXuat(muc.cuocHopId, token)
+      if (chiTiet.trangThai !== 'NHAP') throw new Error('Đề xuất không còn ở trạng thái bản nháp.')
+      setBanNhapSua(chiTiet)
+    } catch (error) {
+      setLoi(error.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
+  function luuBanNhap(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const doc = (name) => form.get(name).trim() || null
+    if (!doc('tieuDe') || !doc('mucTieu')) {
+      setLoi('Nhập tên và mục tiêu cuộc họp.')
+      return
+    }
+    const {
+      cuocHopId, loaiHinh, phamViCuocHop, phongBanChuTriId,
+      nguoiChuTriId, coKhachMoiBenNgoai, thongTinDeXuat,
+    } = banNhapSua
+    xuLyDeXuat(async () => {
+      const ketQua = await capNhatBanNhapDeXuat(cuocHopId, {
+        loaiHinh, phamViCuocHop, phongBanChuTriId, nguoiChuTriId,
+        coKhachMoiBenNgoai: Boolean(coKhachMoiBenNgoai),
+        tieuDe: doc('tieuDe'), mucTieu: doc('mucTieu'), noiDungDuKien: doc('noiDungDuKien'),
+        thoiLuongDuKienPhut: Number(form.get('thoiLuongDuKienPhut')) || null,
+        thongTinDeXuat: {
+          ...thongTinDeXuat, ketQuaKyVong: doc('ketQuaKyVong'), yeuCauChuanBi: doc('yeuCauChuanBi'),
+        },
+      }, token)
+      setBanNhapSua(null)
+      return ketQua
+    })
+  }
+
   function chonTepDeXuat(event) {
     const input = event.currentTarget
     const tepMoi = Array.from(input.files)
@@ -299,9 +346,48 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}
           onTao={() => chuyenManHinh(true)} onTaiLai={() => setLanTai((lan) => lan + 1)}
-          onXemCuocHop={onXemCuocHop}
+          onXemCuocHop={onXemCuocHop} onSua={moBanNhapSua}
+          onXoa={(muc) => {
+            if (window.confirm(`Xóa bản nháp “${muc.tieuDe}”?`)) {
+              xuLyDeXuat(() => xoaBanNhapDeXuat(muc.cuocHopId, token))
+            }
+          }}
           onGui={(id) => xuLyDeXuat(() => guiDeXuatCuocHop(id, token))} />
       </div>
+      {banNhapSua && <HopThoaiHoSo tieuDe="Sửa bản nháp đề xuất" Icon={FileText}
+        dangLuu={dangGui} onDong={() => { setBanNhapSua(null); setLoi('') }}>
+        <form onSubmit={luuBanNhap} className="space-y-3">
+          <label className="block text-sm font-semibold">Tên cuộc họp
+            <input className={LOP_TRUONG} name="tieuDe" defaultValue={banNhapSua.tieuDe} required maxLength={255} />
+          </label>
+          <label className="block text-sm font-semibold">Mục tiêu
+            <textarea className={LOP_TRUONG} name="mucTieu" defaultValue={banNhapSua.mucTieu ?? ''} required rows={2} />
+          </label>
+          <label className="block text-sm font-semibold">Nội dung dự kiến
+            <textarea className={LOP_TRUONG} name="noiDungDuKien" defaultValue={banNhapSua.noiDungDuKien ?? ''} rows={3} />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">Kết quả kỳ vọng
+              <textarea className={LOP_TRUONG} name="ketQuaKyVong" defaultValue={banNhapSua.thongTinDeXuat?.ketQuaKyVong ?? ''}
+                rows={2} maxLength={4000} />
+            </label>
+            <label className="block text-sm font-semibold">Yêu cầu chuẩn bị
+              <textarea className={LOP_TRUONG} name="yeuCauChuanBi" defaultValue={banNhapSua.thongTinDeXuat?.yeuCauChuanBi ?? ''}
+                rows={2} maxLength={4000} />
+            </label>
+          </div>
+          <label className="block text-sm font-semibold">Thời lượng dự kiến (phút)
+            <input className={LOP_TRUONG} name="thoiLuongDuKienPhut" type="number" min="1" step="1"
+              defaultValue={banNhapSua.thoiLuongDuKienPhut ?? ''} />
+          </label>
+          {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
+              onClick={() => { setBanNhapSua(null); setLoi('') }}>Đóng</button>
+            <button className={LOP_NUT_CHINH} type="submit" disabled={dangGui}>{dangGui ? 'Đang lưu…' : 'Lưu bản nháp'}</button>
+          </div>
+        </form>
+      </HopThoaiHoSo>}
       <form className="space-y-4" hidden={!moForm} onSubmit={taoDeXuat}>
         <div className={LOP_KHOI}>
           <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => chuyenManHinh(false)}>

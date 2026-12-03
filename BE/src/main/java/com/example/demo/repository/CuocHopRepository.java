@@ -28,6 +28,7 @@ public interface CuocHopRepository extends JpaRepository<CuocHop, Integer> {
                    or exists (
                        select 1 from ThanhVienCuocHop tv
                        where tv.cuocHop = hop and tv.id.nguoiDungId = :nguoiDungId
+                      and tv.trangThaiMoi <> 'DA_HUY'
                    )
                    or exists (
                        select 1 from YeuCauPheDuyet yc
@@ -49,6 +50,7 @@ public interface CuocHopRepository extends JpaRepository<CuocHop, Integer> {
                 or exists (
                     select 1 from ThanhVienCuocHop tv
                     where tv.cuocHop = hop and tv.id.nguoiDungId = :nguoiDungId
+                      and tv.trangThaiMoi <> 'DA_HUY'
                 )
                 or exists (
                     select 1 from YeuCauPheDuyet yc

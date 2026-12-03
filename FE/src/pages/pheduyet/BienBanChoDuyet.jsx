@@ -1,4 +1,6 @@
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
@@ -13,6 +15,10 @@ import {
 export default function BienBanChoDuyet({ token }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.thoiGianTrinh, khoangNgay))
   const [dangMo, setDangMo] = useState({})
   const [dangXuLy, setDangXuLy] = useState(false)
   const [loi, setLoi] = useState('')
@@ -77,7 +83,10 @@ export default function BienBanChoDuyet({ token }) {
       {!loi && danhSach === null && <p role="status">Đang tải biên bản…</p>}
       {danhSach?.length === 0 && <p>Hiện chưa có biên bản chờ bạn duyệt.</p>}
 
-      {danhSach?.map((bienBan) => (
+      {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biên bản hoặc tên cuộc họp"
+        cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày trình biên bản" />}
+      {danhSach?.length > 0 && !daLoc.length && <p>Không tìm thấy biên bản phù hợp.</p>}
+      {daLoc?.map((bienBan) => (
         <details
           key={bienBan.yeuCauPheDuyetId}
           onToggle={(event) => {

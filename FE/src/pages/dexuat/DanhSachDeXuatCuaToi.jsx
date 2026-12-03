@@ -4,9 +4,9 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import { LocHoSo, NhanHoSo, NutTaoHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
 
 const CAC_LOC = [
@@ -15,6 +15,8 @@ const CAC_LOC = [
   ['dang-xu-ly', 'Đang xử lý'],
   ['da-duyet', 'Đã duyệt'],
   ['TRA_LAI', 'Bị trả lại'],
+  ['TU_CHOI', 'Đã từ chối'],
+  ['DA_HUY', 'Đã hủy'],
 ]
 
 const DANG_XU_LY = new Set(['CHO_TIEP_NHAN', 'DANG_CHUAN_BI', 'CHO_DUYET', 'CHO_GUI_CAP_TREN'])
@@ -41,12 +43,14 @@ function khopTrangThai(boLoc, trangThai) {
 }
 
 export default function DanhSachDeXuatCuaToi({
-  danhSach, loiTai, loi, thongBao, dangGui, coThuKy, onTao, onTaiLai, onXemCuocHop, onGui, nutTao,
+  danhSach, loiTai, loi, thongBao, dangGui, coThuKy, onTao, onTaiLai, onXemCuocHop, onGui, onSua, onXoa, nutTao,
 }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('tat-ca')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const cacMucHienCo = danhSach?.map((muc) => ({ muc, trangThai: layTrangThaiHienThiCuocHop(muc) }))
   const cacMuc = cacMucHienCo?.filter(({ muc, trangThai }) => khopTrangThai(boLoc, trangThai)
+    && khopKhoangNgay(muc.ngayTao, khoangNgay)
     && khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa))
 
   return (
@@ -72,7 +76,8 @@ export default function DanhSachDeXuatCuaToi({
         {loiTai && <button type="button" onClick={onTaiLai} className={LOP_NUT_PHU}>Tải lại danh sách</button>}
         {!loiTai && danhSach == null && <p role="status" className={LOP_CHU_PHU}>Đang tải đề xuất…</p>}
         {cacMucHienCo?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên cuộc họp hoặc phòng ban"
-          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_LOC} />}
+          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_LOC}
+          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày tạo đề xuất" />}
 
         {cacMuc?.length === 0 && !loiTai && (
           <p className="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-700">
@@ -80,7 +85,7 @@ export default function DanhSachDeXuatCuaToi({
           </p>
         )}
         {cacMuc?.length > 0 && (
-          <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc])} danhSach={cacMuc}>
+          <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc, khoangNgay])} danhSach={cacMuc}>
             {(ds) => (
           <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
             {ds.map(({ muc, trangThai }) => (
@@ -104,10 +109,12 @@ export default function DanhSachDeXuatCuaToi({
                 <div className="flex max-w-full flex-wrap items-center gap-2">
                   {onXemCuocHop && <button type="button" className={LOP_NUT_PHU}
                     onClick={() => onXemCuocHop(muc.cuocHopId)}>Xem chi tiết</button>}
-                  {muc.trangThai === 'NHAP' && (
+                  {muc.trangThai === 'NHAP' && <>
+                    <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => onSua(muc)}>Sửa nháp</button>
+                    <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => onXoa(muc)}>Xóa nháp</button>
                     <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !coThuKy}
                       onClick={() => onGui(muc.cuocHopId)}><Send size={15} aria-hidden="true" /> Gửi thư ký</button>
-                  )}
+                  </>}
                 </div>
               </li>
             ))}

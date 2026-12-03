@@ -95,6 +95,7 @@ public interface LichHopRepository
                    FROM ThanhVienCuocHop tv
                    WHERE tv.cuocHop = ch
                      AND tv.nguoiDung.nguoiDungId = :nguoiDungId
+                     AND tv.trangThaiMoi <> 'DA_HUY'
                )
             ORDER BY l.thoiGianBatDau ASC
             """)
@@ -116,6 +117,7 @@ public interface LichHopRepository
                    FROM ThanhVienCuocHop tv
                    WHERE tv.cuocHop = ch
                      AND tv.nguoiDung.nguoiDungId = :nguoiDungId
+                     AND tv.trangThaiMoi <> 'DA_HUY'
                )
                OR EXISTS (
                    SELECT yc.yeuCauPheDuyetId

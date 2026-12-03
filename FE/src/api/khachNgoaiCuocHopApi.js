@@ -36,3 +36,8 @@ export async function capNhatChiaSeTep(cuocHopId, token, khachId, taiLieuId, daC
   )
   return docPhanHoiJson(response, daChiaSe ? 'Không thu hồi được tài liệu.' : 'Không chia sẻ được tài liệu.')
 }
+
+export async function thuHoiLoiMoiKhach(cuocHopId, khachId, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach-ngoai/${khachId}/loi-moi`, { token, method: 'DELETE' })
+  return docPhanHoiJson(response, 'Không thu hồi được lời mời khách ngoài.')
+}

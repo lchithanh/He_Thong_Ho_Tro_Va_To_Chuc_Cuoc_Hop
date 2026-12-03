@@ -1,3 +1,4 @@
+import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useRef, useState } from 'react'
 import { layGhiChuCuocHop, luuGhiChuCuocHop, xoaGhiChuCuocHop } from '../../api/ghiChuCuocHopApi.js'
@@ -102,8 +103,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
           <article key={muc.ghiChuId} className="space-y-2 rounded-xl border border-slate-200 phong-toi:border-phong-vien p-4">
             {muc.chuDe && <h4 className="wrap-anywhere font-semibold">{muc.chuDe}</h4>}
             {muc.nguoiPhatBieu && <p className="wrap-anywhere text-sm">Người phát biểu · {muc.nguoiPhatBieu}</p>}
-            {muc.yKienChinh && <p className="whitespace-pre-wrap wrap-anywhere text-sm">{muc.yKienChinh}</p>}
-            {muc.noiDungChot && <p className="whitespace-pre-wrap wrap-anywhere text-sm"><strong>Chủ trì chốt</strong> · {muc.noiDungChot}</p>}
+            {muc.yKienChinh && <NoiDungSoanThao className="text-sm" noiDung={muc.yKienChinh} />}
+            {muc.noiDungChot && <div className="text-sm"><strong>Chủ trì chốt</strong><NoiDungSoanThao noiDung={muc.noiDungChot} /></div>}
             <div className="flex gap-2">
               <button type="button" className={LOP_NUT} disabled={dangXuLy} onClick={() => chonGhiChu(muc)}>Sửa</button>
               <button type="button" className={LOP_NUT + ' text-rose-800 phong-toi:text-phong-do'} disabled={dangXuLy}
@@ -129,25 +130,22 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
               ))}
             </select>
           </label>
-          <label className="block text-sm font-medium">
-            Nội dung ghi chú
-            <textarea ref={oGhiChu} name="yKienChinh" defaultValue={dangSua?.yKienChinh ?? ''} maxLength={4000} rows={5}
-              className={LOP_TRUONG} placeholder="Ghi ý chính, quyết định hoặc việc cần làm"
+          <SoanThaoVanBan oNhap={oGhiChu} nhan="Nội dung ghi chú" name="yKienChinh"
+              defaultValue={dangSua?.yKienChinh ?? ''} maxLength={4000} rows={5}
+              placeholder="Ghi ý chính, quyết định hoặc việc cần làm"
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
                   event.preventDefault()
                   event.currentTarget.form?.requestSubmit()
                 }
               }} />
-          </label>
           <details open={Boolean(dangSua?.chuDe || dangSua?.noiDungChot)} className="space-y-2">
             <summary className="cursor-pointer text-sm font-semibold">Thêm chủ đề hoặc nội dung chủ trì chốt</summary>
             <label className="block text-sm font-medium">Chủ đề
               <input name="chuDe" defaultValue={dangSua?.chuDe ?? ''} maxLength={255} className={LOP_TRUONG} />
             </label>
-            <label className="block text-sm font-medium">Nội dung chủ trì chốt
-              <textarea name="noiDungChot" defaultValue={dangSua?.noiDungChot ?? ''} maxLength={4000} rows={3} className={LOP_TRUONG} />
-            </label>
+            <SoanThaoVanBan nhan="Nội dung chủ trì chốt" name="noiDungChot"
+              defaultValue={dangSua?.noiDungChot ?? ''} maxLength={4000} rows={3} />
           </details>
           <div className="flex gap-2">
             <button type="submit" className="rounded-lg bg-blue-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
