@@ -46,13 +46,13 @@ export default function ViecChoXuLy({ token, danhSach, loiDanhSach, cacMucXuLy =
   if (!mucXuLy.length) return null
 
   return (
-    <section aria-label="Việc chờ bạn xử lý" className="space-y-3 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-5">
-      <h2 className="font-bold text-slate-900 phong-toi:text-phong-chu">Việc chờ bạn xử lý</h2>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
+      <div className="em-dashboard-card-head"><h2>Việc chờ bạn xử lý</h2></div>
+      <ul className="divide-y divide-slate-100 px-4">
         {mucXuLy.map(({ id, ten, ketQua }) => (
           <li key={id} className="min-w-0">
             <button type="button" onClick={() => onMoMuc(id, true)}
-              className="flex h-full w-full items-center justify-between gap-3 rounded-lg border border-slate-200 phong-toi:border-phong-vien p-3 text-left text-sm hover:border-emerald-400 hover:bg-emerald-50 phong-toi:hover:bg-phong-mat-noi">
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm hover:bg-blue-50">
               <span className="font-semibold text-slate-800 phong-toi:text-phong-chu">{ten}</span>
               <span className={ketQua?.loi ? 'text-xs text-amber-800 phong-toi:text-phong-vang' : 'font-semibold text-emerald-800 phong-toi:text-phong-xanh'}>
                 {ketQua?.loi ? 'Chưa tải được' : ketQua?.hoSo?.length ?? '…'}

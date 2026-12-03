@@ -10,10 +10,10 @@ import Menu from 'lucide-react/dist/esm/icons/menu.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
 
 const NHOM_DIEU_HUONG = [
-  { ten: 'Tổng quan và lịch', ids: ['tong-quan', 'lich-hop', 'nhom-lien-phong', 'xep-phong-nhom'] },
-  { ten: 'Đề xuất và phê duyệt', ids: ['de-xuat-cua-toi', 'de-xuat', 'ho-so-ra-soat', 'ho-so-chuyen-cap', 'ho-so-cho-duyet', 'phan-hoi-ke-hoach'] },
+  { ten: 'Điều hành', ids: ['tong-quan', 'lich-hop', 'nhom-lien-phong', 'xep-phong-nhom'] },
+  { ten: 'Xử lý hồ sơ', ids: ['de-xuat-cua-toi', 'de-xuat', 'ho-so-ra-soat', 'ho-so-chuyen-cap', 'ho-so-cho-duyet', 'phan-hoi-ke-hoach'] },
   { ten: 'Tổ chức và tham dự', ids: ['cuoc-hop-duoc-giao', 'loi-moi', 'phan-hoi-doi-lich'] },
-  { ten: 'Biểu quyết và văn bản', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'ho-so-sau-hop', 'van-ban-da-phat-hanh'] },
+  { ten: 'Trong và sau họp', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'ho-so-sau-hop', 'van-ban-da-phat-hanh'] },
   { ten: 'Quản trị', ids: ['phong-ban', 'thiet-bi', 'phan-cong-thu-ky'] },
 ]
 
@@ -24,6 +24,7 @@ export default function BoCucChung({
   onDangXuat,
   dieuHuong = [],
   mucDangChon,
+  tenTrang,
   onChonMuc,
   onMoThongBao,
   children,
@@ -35,7 +36,7 @@ export default function BoCucChung({
   const cacMuc = [MUC_TONG_QUAN, ...dieuHuong]
   const tenMucDangChon = cacMuc.find(({ id }) => id === mucDangChon)?.ten || 'Tổng quan'
   const [moDieuHuong, setMoDieuHuong] = useState(false)
-  const [thuGon, setThuGon] = useState(() => matchMedia('(max-width: 1439px)').matches)
+  const [thuGon, setThuGon] = useState(false)
   const [tuKhoa, setTuKhoa] = useState('')
   function denMuc(id) {
     setMoDieuHuong(false)
@@ -59,16 +60,24 @@ export default function BoCucChung({
   return (
     <div className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
       <header className="em-header">
-        <div className="em-brand">
-          <button type="button" className="em-header-action" aria-label={moDieuHuong ? 'Đóng điều hướng' : 'Mở điều hướng'}
-            aria-controls="dieu-huong-chinh" aria-expanded={moDieuHuong} onClick={() => setMoDieuHuong(!moDieuHuong)}>
+        <div className="em-header-location">
+          <button type="button" className="em-header-action em-mobile-menu"
+            aria-label={moDieuHuong ? 'Đóng điều hướng' : 'Mở điều hướng'}
+            aria-controls="dieu-huong-chinh" aria-expanded={moDieuHuong}
+            onClick={() => setMoDieuHuong((hienTai) => !hienTai)}>
             {moDieuHuong ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <span className="em-mark"><CalendarDays size={22} aria-hidden="true" /></span>
-          <span className="min-w-0">
-            <span className="block text-xs font-semibold text-blue-200">eMeeting</span>
-            <span className="block truncate font-bold">Điều hành cuộc họp</span>
-          </span>
+          <button type="button" className="em-header-action em-nav-toggle"
+            aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            aria-controls="dieu-huong-chinh" aria-pressed={thuGon}
+            onClick={() => setThuGon((hienTai) => !hienTai)}>
+            <Menu size={18} aria-hidden="true" />
+          </button>
+          <div className="em-header-path">
+            <span>Không gian làm việc</span>
+            <ChevronRight size={14} aria-hidden="true" />
+            <strong>{tenTrang || tenMucDangChon}</strong>
+          </div>
         </div>
         <div className="em-search">
           <form onSubmit={(event) => {
@@ -88,21 +97,26 @@ export default function BoCucChung({
             {!cacMuc.some(({ ten }) => khopTuKhoa(ten, tuKhoa)) && <p>Không tìm thấy chức năng.</p>}
           </div>}
         </div>
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="em-header-user">
           <HopThongBao token={nguoiDung.token} onMoLienQuan={onMoThongBao} />
           <span className="em-avatar" aria-hidden="true">{chuCaiDau.toLocaleUpperCase('vi')}</span>
           <div className="hidden min-w-0 sm:block">
             <p className="max-w-40 truncate text-sm font-semibold">{nguoiDung.hoTen}</p>
-            <p className="text-xs text-blue-200">{vaiTro}</p>
+            <p className="text-xs text-slate-600">{vaiTro}</p>
           </div>
           <button type="button" className="em-header-action" aria-label="Đăng xuất" title="Đăng xuất"
             onClick={onDangXuat}><LogOut size={17} aria-hidden="true" /></button>
         </div>
       </header>
       <aside className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
+        <div className="em-brand">
+          <span className="em-mark"><CalendarDays size={22} aria-hidden="true" /></span>
+          <span className="em-brand-copy">
+            <strong>Điều hành cuộc họp</strong>
+            <small>eMeeting</small>
+          </span>
+        </div>
         <nav id="dieu-huong-chinh" aria-label="Điều hướng chính">
-          <button type="button" className="em-nav-toggle" aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            aria-pressed={thuGon} onClick={() => setThuGon(!thuGon)}><Menu size={18} aria-hidden="true" /></button>
           {nhomMenu.map(({ ten, muc }) => (
             <div key={ten}>
               <p className="em-nav-group">{ten}</p>
@@ -131,16 +145,10 @@ export default function BoCucChung({
         </nav>
       </aside>
 
-      <div className="em-content min-w-0">
-        <div className="em-breadcrumb">
-          <span>Không gian làm việc <ChevronRight size={14} aria-hidden="true" /> {tenMucDangChon}</span>
-          <time className="capitalize">{ngayHienTai}</time>
-        </div>
-        <main className="em-main space-y-5">
-          {children}
-        </main>
-        <footer className="em-footer"><span>Điều hành cuộc họp điện tử</span><span>Giao diện v1.0</span></footer>
-      </div>
+      <main className="em-main min-w-0 space-y-5">
+        <time className="em-work-date capitalize">{ngayHienTai}</time>
+        {children}
+      </main>
     </div>
   )
 }

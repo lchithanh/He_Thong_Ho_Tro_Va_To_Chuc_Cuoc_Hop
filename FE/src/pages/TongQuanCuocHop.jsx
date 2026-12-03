@@ -1,19 +1,19 @@
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { useEffect, useMemo, useState } from 'react'
-import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right.mjs'
+import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import CircleDot from 'lucide-react/dist/esm/icons/circle-dot.mjs'
 import ViecChoXuLy from './ViecChoXuLy.jsx'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
-import { layDanhSachDeXuat, layTrangThaiHienThiCuocHop } from '../api/cuocHopApi.js'
+import { layDanhSachDeXuat, layDanhSachLichHop, layTrangThaiHienThiCuocHop } from '../api/cuocHopApi.js'
 import { khopTrangThaiHoSo, layNhanTrangThaiHoSo, TEN_TRANG_THAI } from './thuky/hienThiDeXuat.js'
 
 const THE_THONG_KE = [
   { ten: 'Tổng số hồ sơ', ma: '', BieuTuong: CalendarDays, mau: 'bg-sky-50 phong-toi:bg-phong-nhan-xanh text-sky-700 phong-toi:text-phong-xanh' },
-  { ten: 'Đang diễn ra', ma: 'DANG_DIEN_RA', BieuTuong: CircleDot, mau: 'bg-rose-50 phong-toi:bg-phong-nhan-do text-rose-700 phong-toi:text-phong-do' },
+  { ten: 'Chờ duyệt', ma: 'CHO_DUYET', BieuTuong: FileText, mau: 'bg-amber-50 text-amber-800' },
   { ten: 'Đã duyệt', ma: 'DA_DUYET', BieuTuong: CheckCircle2, mau: 'bg-green-50 phong-toi:bg-phong-nhan-luc text-green-700 phong-toi:text-phong-luc' },
-  { ten: 'Đã kết thúc', ma: 'DA_KET_THUC', BieuTuong: CalendarDays, mau: 'bg-slate-100 phong-toi:bg-phong-mat-noi text-slate-600 phong-toi:text-phong-chu-phu' },
+  { ten: 'Đang diễn ra', ma: 'DANG_DIEN_RA', BieuTuong: CircleDot, mau: 'bg-violet-50 text-violet-700' },
 ]
 
 const THE_NHAN_TRANG_THAI = {
@@ -29,13 +29,63 @@ const THE_NHAN_TRANG_THAI = {
   DA_HUY: 'bg-red-50 phong-toi:bg-phong-nhan-do text-red-800 phong-toi:text-phong-do',
 }
 
+function LichSapToi({ token, phienDongBo, onXemLich }) {
+  const [lich, setLich] = useState(null)
+  const [loi, setLoi] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    layDanhSachLichHop(token, controller.signal)
+      .then((duLieu) => {
+        if (controller.signal.aborted) return
+        const hienTai = Date.now()
+        setLich(duLieu
+          .filter((muc) => muc.trangThai === 'DA_XAC_NHAN' && new Date(muc.thoiGianBatDau).getTime() >= hienTai)
+          .sort((a, b) => new Date(a.thoiGianBatDau) - new Date(b.thoiGianBatDau))
+          .slice(0, 3))
+        setLoi('')
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoi(error.message)
+      })
+    return () => controller.abort()
+  }, [token, phienDongBo])
+
+  return (
+    <section className="em-dashboard-card">
+      <div className="em-dashboard-card-head">
+        <h2>Lịch họp sắp tới</h2>
+        <button type="button" className="em-dashboard-link" onClick={onXemLich}>Mở lịch họp</button>
+      </div>
+      {loi ? <p role="alert" className="em-dashboard-empty">{loi}</p>
+        : !lich ? <p role="status" className="em-dashboard-empty">Đang tải lịch họp…</p>
+        : lich.length === 0 ? <p className="em-dashboard-empty">Chưa có lịch họp sắp tới.</p>
+        : <ul className="divide-y divide-slate-100 px-4">
+          {lich.map((muc) => (
+            <li key={muc.lichHopId} className="flex items-start gap-3 py-3">
+              <span className="em-dashboard-icon bg-violet-50 text-violet-700">
+                <CalendarDays size={17} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="wrap-anywhere font-semibold">{muc.tieuDeCuocHop}</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {dinhDangNgayGio(muc.thoiGianBatDau)}{muc.tenPhongHop && ` · ${muc.tenPhongHop}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>}
+    </section>
+  )
+}
+
 export default function TongQuanCuocHop({
   token,
   coTheMoDanhSach,
   onSoanVanBan,
   onMoDanhSach,
   onXemCuocHop,
-  cacMucXuLy,
+  cacMucXuLy = [],
   onMoMuc,
 }) {
   const phienDongBo = useDongBoDuLieu()
@@ -84,9 +134,88 @@ export default function TongQuanCuocHop({
     setXemTatCa(false)
   }
 
+  const coLichHop = cacMucXuLy.includes('lich-hop')
   return (
-    <div className="space-y-6">
-      <div className="em-page-title"><h1>Tổng quan cuộc họp</h1></div>
+    <div className="space-y-4">
+      {loi && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
+      )}
+
+      <section className="em-dashboard-stats" aria-label="Thống kê trạng thái cuộc họp">
+        {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
+          <button key={ma} type="button" aria-pressed={locTrangThai === ma}
+            className="em-dashboard-stat" onClick={() => chonTrangThai(ma)}>
+            <span className={`em-dashboard-icon ${mau}`}><BieuTuong size={19} aria-hidden="true" /></span>
+            <span>
+              <strong>{danhSach === null ? '—' : soLuong}</strong>
+              <small>{ten}</small>
+            </span>
+          </button>
+        ))}
+      </section>
+
+      <div className={cacMucXuLy.length ? 'em-dashboard-grid' : undefined}>
+        <section className="em-dashboard-card">
+          <div className="em-dashboard-card-head">
+            <h2>{xemTatCa ? 'Danh sách cuộc họp' : 'Hồ sơ gần đây'}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-sm text-slate-600">
+                <span className="sr-only">Trạng thái hồ sơ</span>
+                <select value={locTrangThai} onChange={(event) => chonTrangThai(event.target.value)}
+                  className="max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                  <option value="">Tất cả trạng thái</option>
+                  {Object.entries(TEN_TRANG_THAI).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
+                </select>
+              </label>
+              {danhSachDaLoc.length > 5 && (
+                <button type="button" onClick={() => setXemTatCa((hienTai) => !hienTai)} className="em-dashboard-link">
+                  {xemTatCa ? 'Chỉ xem gần đây' : 'Xem tất cả'}
+                </button>
+              )}
+              {coTheMoDanhSach && (
+                <button type="button" onClick={onMoDanhSach} className="em-dashboard-link">Đề xuất được giao</button>
+              )}
+            </div>
+          </div>
+          {danhSach === null ? (
+            !loi && <p role="status" className="em-dashboard-empty">Đang tải dữ liệu cuộc họp…</p>
+          ) : ganDay.length === 0 ? (
+            <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
+          ) : (
+            <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">Hồ sơ cuộc họp</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
+                <tbody>
+                  {ganDay.map((cuocHop) => {
+                    const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
+                    return (
+                      <tr key={cuocHop.cuocHopId}>
+                        <td>
+                          {onXemCuocHop
+                            ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId)}>{cuocHop.tieuDe}</button>
+                            : <strong>{cuocHop.tieuDe}</strong>}
+                          <small>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}{cuocHop.ngayTao && ` · ${dinhDangNgayGio(cuocHop.ngayTao)}`}</small>
+                        </td>
+                        <td><span className={`em-dashboard-status ${THE_NHAN_TRANG_THAI[trangThai] || 'bg-slate-100 text-slate-700'}`}>
+                          {TEN_TRANG_THAI[layNhanTrangThaiHoSo(cuocHop)] || trangThai}
+                        </span></td>
+                        <td>{cuocHop.tenNguoiDangXuLy || '—'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        {cacMucXuLy.length > 0 && (
+          <div className="space-y-4">
+            {coLichHop && <LichSapToi token={token} phienDongBo={phienDongBo} onXemLich={() => onMoMuc('lich-hop')} />}
+            <ViecChoXuLy token={token} danhSach={danhSach} loiDanhSach={loi} cacMucXuLy={cacMucXuLy} onMoMuc={onMoMuc} />
+          </div>
+        )}
+      </div>
+
       {danhSach?.some((hop) => hop.trangThai === 'DA_KET_THUC' && hop.duocToChuc && !hop.daHoanTatHoSo) && (
         <section className="rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-5">
           <h2 className="font-bold">Văn bản sau cuộc họp</h2>
@@ -111,112 +240,6 @@ export default function TongQuanCuocHop({
         </section>
       )}
 
-      <section aria-label="Thống kê trạng thái cuộc họp">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 phong-toi:text-phong-chu">Tình hình cuộc họp</h2>
-            <p className="mt-1 text-sm text-slate-500 phong-toi:text-phong-chu-phu">
-              {danhSach ? `${danhSach.length} hồ sơ trong danh sách của bạn` : 'Đang đồng bộ dữ liệu'}
-            </p>
-          </div>
-        </div>
-
-        {loi && (
-          <p role="alert" className="mb-4 rounded-xl border border-red-200 phong-toi:border-phong-vien-do bg-red-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-red-800 phong-toi:text-phong-do">
-            {loi}
-          </p>
-        )}
-
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
-          {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
-            <button key={ma} type="button" aria-pressed={locTrangThai === ma}
-              className="em-kpi rounded-xl phong-toi:hover:border-[#86adf4] phong-toi:aria-pressed:border-[#86adf4] phong-toi:aria-pressed:bg-[#1e3355] border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-4 text-left"
-              onClick={() => chonTrangThai(ma)}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <span className={`grid size-10 place-items-center rounded-xl ${mau}`}>
-                  <BieuTuong size={19} aria-hidden="true" />
-                </span>
-                <span className="text-2xl font-bold tabular-nums">{danhSach === null ? '—' : soLuong}</span>
-              </div>
-              <span className="mt-3 block text-sm font-semibold text-slate-700 phong-toi:text-phong-chu-phu">{ten}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat shadow-sm shadow-slate-900/[0.02]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 phong-toi:border-phong-vien px-5 py-4 sm:px-6">
-          <div>
-            <h2 className="font-bold text-slate-900 phong-toi:text-phong-chu">{xemTatCa ? 'Danh sách cuộc họp' : 'Cuộc họp gần đây'}</h2>
-
-          </div>
-          <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600 phong-toi:text-phong-chu-phu">
-            Trạng thái
-            <select value={locTrangThai} onChange={(event) => chonTrangThai(event.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop">
-              <option value="">Tất cả</option>
-              {Object.entries(TEN_TRANG_THAI).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
-            </select>
-          </label>
-          {danhSachDaLoc.length > 5 && (
-            <button type="button" onClick={() => setXemTatCa((hienTai) => !hienTai)}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-800 phong-toi:text-phong-xanh hover:bg-emerald-50 phong-toi:hover:bg-phong-mat-noi">
-              {xemTatCa ? 'Chỉ xem gần đây' : 'Xem tất cả'}
-            </button>
-          )}
-          {coTheMoDanhSach && (
-            <button
-              type="button"
-              onClick={onMoDanhSach}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-800 phong-toi:text-phong-xanh transition hover:bg-emerald-50 phong-toi:hover:bg-phong-mat-noi focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700 phong-toi:focus-visible:outline-phong-focus"
-            >
-              Mở danh sách
-              <ArrowUpRight size={16} />
-            </button>
-          )}
-        </div>
-
-        {danhSach === null && !loi ? (
-          <p role="status" className="px-6 py-10 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Đang tải dữ liệu cuộc họp…</p>
-        ) : ganDay.length === 0 ? (
-          <div className="px-6 py-10 text-center">
-            <CalendarDays className="mx-auto size-9 text-slate-300 phong-toi:text-phong-chu-phu" />
-            <p className="mt-3 text-sm font-semibold text-slate-700 phong-toi:text-phong-chu-phu">{locTrangThai ? 'Không có cuộc họp ở trạng thái này' : 'Chưa có cuộc họp nào'}</p>
-
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 phong-toi:divide-phong-vien">
-            {ganDay.map((cuocHop) => {
-              const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
-              return (
-                <article key={cuocHop.cuocHopId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50/70 phong-toi:hover:bg-phong-mat-noi sm:px-6">
-                  <div className="min-w-0 flex-1 basis-48">
-                    <p className="wrap-anywhere font-semibold text-slate-900 phong-toi:text-phong-chu">{cuocHop.tieuDe}</p>
-                    <p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">
-                      {cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}{cuocHop.ngayTao && ` · Tạo ngày ${dinhDangNgayGio(cuocHop.ngayTao)}`}
-                    </p>
-                  </div>
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${THE_NHAN_TRANG_THAI[trangThai] || 'bg-slate-100 phong-toi:bg-phong-mat-noi text-slate-700 phong-toi:text-phong-chu-phu'}`}>
-                    {TEN_TRANG_THAI[layNhanTrangThaiHoSo(cuocHop)] || trangThai}
-                  </span>
-                  {onXemCuocHop && (
-                    <button type="button" className="rounded-lg border border-slate-200 phong-toi:border-phong-vien px-3 py-2 text-sm font-semibold text-emerald-800 phong-toi:text-phong-xanh hover:bg-emerald-50 phong-toi:hover:bg-phong-mat-noi"
-                      aria-label={`Xem chi tiết ${cuocHop.tieuDe}`} onClick={() => onXemCuocHop(cuocHop.cuocHopId)}>
-                      Xem chi tiết
-                    </button>
-                  )}
-                </article>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      <ViecChoXuLy token={token} danhSach={danhSach} loiDanhSach={loi}
-        cacMucXuLy={cacMucXuLy} onMoMuc={onMoMuc} />
     </div>
   )
 }
-
-
-
