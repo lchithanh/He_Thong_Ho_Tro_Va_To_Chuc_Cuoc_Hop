@@ -206,6 +206,10 @@ final class ThaoTacCuocHop {
                 .anyMatch(lich -> lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich));
     }
 
+    static boolean coTheThuHoiLoiMoi(CuocHop cuocHop) {
+        return coTheLapLich(cuocHop) && !choXacNhanDoiLich(cuocHop);
+    }
+
     static boolean coLichDaXacNhan(CuocHop cuocHop) {
         return !choXacNhanDoiLich(cuocHop) && lichHienHanh(cuocHop) != null;
     }

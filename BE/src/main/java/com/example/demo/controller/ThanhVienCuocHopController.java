@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,6 +71,14 @@ public class ThanhVienCuocHopController {
         thanhVienCuocHopService.guiLaiEmailLoiMoi(cuocHopId, nguoiDungId,
                 nguoiDungHienTaiService.layNguoiDungId(authentication), thuMoi);
         return ResponseEntity.accepted().build();
+    }
+
+    @DeleteMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/loi-moi")
+    public ResponseEntity<Void> thuHoiLoiMoi(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("nguoiDungId") Integer nguoiDungId, Authentication authentication) {
+        thanhVienCuocHopService.thuHoiLoiMoi(cuocHopId, nguoiDungId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{cuocHopId}/thanh-vien")

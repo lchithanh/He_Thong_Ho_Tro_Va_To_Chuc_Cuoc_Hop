@@ -51,6 +51,13 @@ public class KhachNgoaiCuocHopController {
         return ResponseEntity.status(HttpStatus.CREATED).body(loiMoi);
     }
 
+    @DeleteMapping("/{khachId}/loi-moi")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void thuHoiLoiMoi(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("khachId") Integer khachId, Authentication auth) {
+        khachNgoaiService.thuHoiLoiMoi(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId);
+    }
+
     @GetMapping("/tai-lieu")
     public List<KhachNgoaiCuocHopService.TepCoTheChiaSe> taiLieu(@PathVariable Integer cuocHopId,
             @RequestParam Integer khachId, Authentication auth) {

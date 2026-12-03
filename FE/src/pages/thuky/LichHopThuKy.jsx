@@ -19,10 +19,11 @@ import {
 } from '../../api/cuocHopApi.js'
 
 import LichCuocHop from '../../lichhop/LichCuocHop.jsx'
-import { maNgay } from '../../lichhop/lichHopHienThi.js'
+import { maNgay, trangThaiLich } from '../../lichhop/lichHopHienThi.js'
 import ThanhVienCuocHopThuKy from './ThanhVienCuocHopThuKy.jsx'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
+import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
@@ -233,6 +234,12 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
   const [danhSach, setDanhSach] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [ngayChon, setNgayChon] = useState(() => new Date())
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [boLoc, setBoLoc] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const lichDaLoc = danhSach?.filter((lich) => (!boLoc || lich.trangThai === boLoc)
+    && khopTuKhoa(lich.tieuDeCuocHop ?? '', tuKhoa) && khopKhoangNgay(lich.thoiGianBatDau, khoangNgay)) ?? null
+  const trangThaiCoSan = [...new Set((danhSach ?? []).map((lich) => lich.trangThai))]
 
   useEffect(() => {
     const controller = new AbortController()
@@ -293,8 +300,18 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
           Quay lại Lịch và kế hoạch
         </button>
       )}
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm lịch theo tên cuộc họp"
+          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={[['', 'Tất cả'], ...trangThaiCoSan.map((trangThai) => [trangThai, trangThaiLich({ trangThai }).ten])]}
+          khoangNgay={khoangNgay} onKhoangNgay={(moc) => {
+            setKhoangNgay(moc)
+            const ngay = moc.tuNgay || moc.denNgay
+            if (ngay) setNgayChon(new Date(ngay + 'T00:00:00'))
+          }} tenKhoangNgay="Ngày bắt đầu lịch họp" />
+        {danhSach?.length > 0 && !lichDaLoc?.length && <p className="mt-3 text-sm text-slate-600">Không tìm thấy lịch phù hợp.</p>}
+      </section>
       <LichCuocHop
-        danhSach={danhSach}
+        danhSach={lichDaLoc}
         loiTai={loiTai}
         ngayChon={ngayChon}
         onChonNgay={setNgayChon}
@@ -455,14 +472,14 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
             <div className="space-y-2 border-t border-slate-200 pt-3">
               <div className="flex flex-wrap gap-2">
                 {chiTiet.duocSuaLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>Cập nhật lịch</button>
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>Sửa lịch đề xuất</button>
                 )}
                 {chiTiet.duocDoiLich && (
                   <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Dời lịch</button>
                 )}
                 {chiTiet.duocHuyLich && (chiTiet.duocSuaLich || lich.trangThai === 'TU_CHOI') && (
                   <button type="button" className={LOP_NUT_PHU}
-                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>Bỏ lịch</button>
+                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>Hủy lịch đề xuất</button>
                 )}
               </div>
               {formSua === 'bo' && (
@@ -492,7 +509,7 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
           {loiTienDo && <p role="alert" className="text-rose-800">{loiTienDo}</p>}
           {tienDo && lich.trangThai === 'DE_XUAT' && !daHuyCuocHop && (
             <p className="rounded-lg bg-blue-50 p-3">Đồng ý {tienDo.dongY}/{tienDo.tong} · Không đồng ý {tienDo.tuChoi} · Chưa trả lời {tienDo.tong - tienDo.dongY - tienDo.tuChoi}
-              {lich.laLichDoi && tienDo.tong > 0 && !tienDo.duocChot && ' · Cần ít nhất 60% phản hồi và số đồng ý nhiều hơn số không đồng ý.'}</p>
+              {tienDo.tong > 0 && !tienDo.duocChot && ' · Chưa đủ điều kiện chốt lịch mới.'}</p>
           )}
           {!daHuyCuocHop && (chiTiet.duocXacNhan || (lich.laLichDoi && (chiTiet.duocHuyCuocHop || chiTiet.duocGiuLichCu))) && lich.trangThai === 'DE_XUAT' && (
             <div className="space-y-3 border-t border-slate-100 pt-3">

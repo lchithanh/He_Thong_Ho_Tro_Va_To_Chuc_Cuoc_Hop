@@ -109,7 +109,7 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
   return (
     <section
       aria-label="Tiến độ và người xử lý hồ sơ"
-      className="em-timeline space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+      className="em-timeline space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -127,28 +127,26 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
         )}
       </div>
 
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Các giai đoạn">
+      <ol className="em-timeline-steps" aria-label="Các giai đoạn">
         {CAC_BUOC.map((buoc, index) => {
           const daHoanTat = daHoanTatHoSo || index < buocHienTai
           const dangThucHien = index === buocHienTai && !daHoanTat
           const mauSac = daHoanTat
-            ? 'border-green-200 bg-green-50 text-green-900'
+            ? 'bg-emerald-50 text-emerald-900'
             : dangThucHien
               ? dungQuyTrinh
-                ? 'border-amber-300 bg-amber-50 text-amber-950'
-                : 'border-blue-700 bg-blue-800 text-white'
-              : 'border-slate-200 bg-white text-slate-500'
+                ? 'bg-amber-50 text-amber-950'
+                : 'bg-blue-100 text-blue-900'
+              : 'text-slate-600'
 
           const noiDung = (
             <>
-              <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-current/10">
-                {daHoanTat ? '✓' : index + 1}
-              </span>
+              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-current opacity-70" />
               <span>{buoc.ten}</span>
               {daHoanTat && <span className="sr-only"> (hoàn thành)</span>}
             </>
           )
-          const lop = `flex min-h-12 w-full items-center gap-2 rounded-lg border px-2 py-2 text-left text-xs font-semibold ${mauSac}`
+          const lop = `flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-left text-sm font-semibold ${mauSac}`
           return (
             <li key={buoc.id} aria-current={dangThucHien ? 'step' : undefined}>
               {onChonBuoc && diemDen?.[buoc.id] ? (

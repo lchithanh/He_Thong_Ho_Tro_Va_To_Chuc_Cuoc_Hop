@@ -1,3 +1,4 @@
+import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useState } from 'react'
 
 export default function BanXemTruocVanBan({
@@ -61,7 +62,7 @@ export default function BanXemTruocVanBan({
                 ))}
               </dl>
             )}
-            <p className="whitespace-pre-wrap break-words">{noiDung || 'Chưa có nội dung văn bản.'}</p>
+            <NoiDungSoanThao noiDung={noiDung || 'Chưa có nội dung văn bản.'} />
             <footer className="ml-auto mt-8 w-full max-w-52 text-center">
               <p className="font-bold">Chủ trì cuộc họp</p>
               <div className="relative mx-auto mt-2 flex h-12 w-28 items-end justify-center border-b border-slate-300 text-[0.72em] italic text-slate-600">

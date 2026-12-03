@@ -256,6 +256,19 @@ public class DeXuatCuocHopService {
         capNhatRealtime.baoCho(nguoiDangNhapId);
     }
 
+    public void xoaBanNhap(Integer cuocHopId, Integer nguoiDangNhapId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
+        CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        if (!ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDangNhapId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ người đề xuất được xóa bản nháp");
+        }
+        if (!ThaoTacCuocHop.laDeXuatNhap(cuocHop)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ được xóa đề xuất chưa gửi");
+        }
+        huyCuocHopService.huy(cuocHopId, nguoiDangNhapId, "Người đề xuất đã xóa bản nháp");
+    }
+
     public void guiDeXuat(
             Integer cuocHopId,
             Integer thuKyId,

@@ -1,7 +1,8 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
-import KhungGioBieuQuyet from '../../components/KhungGioBieuQuyet.jsx'
+import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
+import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -11,10 +12,15 @@ import {
 import FormBoPhieu from '../../components/FormBoPhieu.jsx'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
+const LOC_PHIEN = [['', 'Tất cả'], ['mo', 'Đang mở'], ['dong', 'Đã đóng']]
+
 export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQuyetId, chiPhienDangMo = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [boLoc, setBoLoc] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const [lanTai, setLanTai] = useState(0)
   const [phienDangXem, setPhienDangXem] = useState(null)
   const [chiTiet, setChiTiet] = useState(null)
@@ -74,7 +80,9 @@ export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQu
 
   const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
 
-  const danhSachLoc = nghiQuyetId == null ? danhSach : danhSach?.filter((muc) => muc.nghiQuyetId === nghiQuyetId)
+  const danhSachLoc = danhSach?.filter((muc) => (nghiQuyetId == null || muc.nghiQuyetId === nghiQuyetId)
+    && khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   const nhomTheoCuocHop = new Map()
   for (const phien of danhSachLoc ?? []) {
     const nhom = nhomTheoCuocHop.get(phien.cuocHopId) ?? []
@@ -85,26 +93,28 @@ export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQu
   if (chiPhienDangMo && !loiDanhSach && !danhSachLoc?.length) return null
 
   return (
-    <>
-      <section className={LOP_THE + ' space-y-3' + (chiPhienDangMo ? ' mt-4' : '')}>
+    <div className="space-y-3">
+      {!chiPhienDangMo && <section className={LOP_THE + ' space-y-3'}>
+        <TieuDeHoSo Icon={Vote} cap="h2">Biểu quyết và kết quả</TieuDeHoSo>
+        <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên phiên hoặc cuộc họp"
+          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={LOC_PHIEN}
+          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />
+      </section>}
+      {boLoc !== 'dong' && <section className={LOP_THE + ' space-y-3' + (chiPhienDangMo ? ' mt-4' : '')}>
         <TieuDeHoSo Icon={Vote} cap={cuocHopIdLoc ? 'h3' : 'h2'}
           thaoTac={<button type="button" onClick={taiLaiDanhSach} className={LOP_NUT_PHU}>Tải lại</button>}>
-          {cuocHopIdLoc ? 'Phiên đang mở' : 'Tham gia biểu quyết'}
+          Phiên đang mở
         </TieuDeHoSo>
 
         {loiDanhSach && <p role="alert">{loiDanhSach}</p>}
         {!loiDanhSach && danhSach === null && <p role="status">Đang tải biểu quyết…</p>}
-        {danhSachLoc?.length === 0 && <p className={LOP_CHU_PHU}>Hiện chưa có biểu quyết đang mở dành cho bạn.</p>}
+        {danhSachLoc?.length === 0 && <p className={LOP_CHU_PHU}>Không có phiên đang mở phù hợp.</p>}
 
         {[...nhomTheoCuocHop.entries()].map(([cuocHopId, cacPhien]) => (
           <section key={cuocHopId} className="space-y-3">
             {!cuocHopIdLoc && <h3 className="font-semibold">{cacPhien[0].tieuDeCuocHop || `Cuộc họp #${cuocHopId}`}</h3>}
             {cacPhien.map((muc) => (
-              <article key={muc.bieuQuyetId} className="em-flow-card em-ballot space-y-3">
-                <TieuDeHoSo Icon={Vote} cap="h4" thaoTac={<NhanHoSo mau="luc">Đang mở</NhanHoSo>}>
-                  {muc.tieuDeBieuQuyet ?? muc.tieuDe}
-                </TieuDeHoSo>
-                <KhungGioBieuQuyet muc={muc} />
+              <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} trangThai="DANG_MO">
                 <button
                   type="button"
                   onClick={() => xemPhien(muc)}
@@ -134,13 +144,14 @@ export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQu
                     )}
                   </div>
                 )}
-              </article>
+              </ThePhienBieuQuyet>
             ))}
           </section>
         ))}
-      </section>
-      {!chiPhienDangMo && <div className="mt-4"><KetQuaBieuQuyetThamDu token={token} cuocHopId={cuocHopIdLoc} nghiQuyetId={nghiQuyetId} /></div>}
-    </>
+      </section>}
+      {!chiPhienDangMo && boLoc !== 'mo' && <KetQuaBieuQuyetThamDu token={token} cuocHopId={cuocHopIdLoc}
+        nghiQuyetId={nghiQuyetId} tuKhoa={tuKhoa} khoangNgay={khoangNgay} />}
+    </div>
   )
   
 }

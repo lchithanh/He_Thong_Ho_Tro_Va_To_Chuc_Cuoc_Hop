@@ -1,3 +1,4 @@
+import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
@@ -101,6 +102,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
         const hienTai = truong.value.trimEnd()
         if (!hienTai.includes(duLieu[tenTruong])) {
           truong.value = [hienTai, duLieu[tenTruong]].filter(Boolean).join('\n\n')
+          truong.dispatchEvent(new Event('input', { bubbles: true }))
         }
       }
       capNhatBanXemTruoc(form)
@@ -242,26 +244,10 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
 
-          <label className="block text-sm font-medium">
-            Ghi chú gốc
-            <textarea
-              name="noiDungGoc"
-              defaultValue={bienBan?.noiDungGoc ?? ''}
-              rows={3}
-              className={LOP_TRUONG}
-            />
-          </label>
-
-          <label className="block text-sm font-medium">
-            Nội dung chính thức
-            <textarea
-              name="noiDungChinhThuc"
-              defaultValue={bienBan?.noiDungChinhThuc ?? ''}
-              rows={6}
-              required
-              className={LOP_TRUONG}
-            />
-          </label>
+          <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
+            defaultValue={bienBan?.noiDungGoc ?? ''} rows={3} />
+          <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
+            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={6} required onDinhDang={capNhatBanXemTruoc} />
 
           {dangSua && (
             <label className="block text-sm font-medium">
@@ -386,7 +372,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
                 Phiên bản {muc.soPhienBan}
                 {muc.ghiChuThayDoi ? ` · ${muc.ghiChuThayDoi}` : ''}
               </summary>
-              <p className="mt-2 whitespace-pre-wrap">{muc.noiDung}</p>
+              <NoiDungSoanThao className="mt-2" noiDung={muc.noiDung} />
             </details>
           ))}
         </div>

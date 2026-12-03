@@ -4,7 +4,7 @@ import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import PhongCuocHop from '../pages/thamdu/PhongCuocHop.jsx'
 import BoCucChung from './BoCucChung.jsx'
 import TongQuanCuocHop from '../pages/TongQuanCuocHop.jsx'
-import { LOP_NUT_CHINH } from '../components/lopBieuMau.js'
+import TieuDeTongQuanCuocHop from '../pages/TieuDeTongQuanCuocHop.jsx'
 import ChiTietDeXuat from '../pages/thuky/ChiTietDeXuat.jsx'
 import { useKetNoiHoSo } from '../services/useKetNoiHoSo.js'
 import { layMenuKhongGianLamViec } from './menuKhongGianLamViec.js'
@@ -117,9 +117,18 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       giaoDienToi={oTongQuan}
       dieuHuong={cacMuc}
       mucDangChon={mucDangChon}
+      tenTrang={hoSoDangXem ? 'Hồ sơ cuộc họp' : undefined}
       onChonMuc={chonMuc}
       onMoThongBao={moThongBao}
     >
+      {oTongQuan && (
+        <TieuDeTongQuanCuocHop
+          coDeXuat={cacMuc.some(({ id }) => id === 'de-xuat-cua-toi')}
+          coLichHop={cacMuc.some(({ id }) => id === 'lich-hop')}
+          thuKyMacDinh={laQuanLy ? nguoiDung.tenThuKyMacDinh ?? '' : undefined}
+          onMoMuc={chonMuc}
+        />
+      )}
       {mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan={oTongQuan} />}
       {oTongQuan && hopVuaKetThuc && (
         <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
@@ -147,18 +156,6 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         <p role="alert" className="rounded-xl border border-red-200 phong-toi:border-phong-vien-do bg-red-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-red-800 phong-toi:text-phong-do">
           {loi}
         </p>
-      )}
-
-      {!hoSoDangXem && !TrangHienTai && laQuanLy && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-4">
-          <div>
-            <h2 className="font-semibold">{maVaiTro === 'LANH_DAO' ? 'Không gian lãnh đạo' : 'Không gian trưởng phòng'}</h2>
-            <p className="mt-1 text-sm text-slate-600 phong-toi:text-phong-chu-phu">
-              Thư ký mặc định · {nguoiDung.tenThuKyMacDinh || 'Chưa được phân công'}
-            </p>
-          </div>
-          <button type="button" className={LOP_NUT_CHINH} onClick={() => setMucDangChon('de-xuat-cua-toi')}>Đề xuất cuộc họp</button>
-        </section>
       )}
 
       {hoSoDangXem ? (

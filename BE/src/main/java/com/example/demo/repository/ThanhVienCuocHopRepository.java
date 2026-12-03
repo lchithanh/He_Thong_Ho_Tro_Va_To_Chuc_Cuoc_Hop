@@ -27,9 +27,10 @@ public interface ThanhVienCuocHopRepository
             String vaiTroTaiCuocHop
     );
 
-    boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungId(
+    boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
             Integer cuocHopId,
-            Integer nguoiDungId
+            Integer nguoiDungId,
+            String trangThaiMoi
     );
 
     List<ThanhVienCuocHop> findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(

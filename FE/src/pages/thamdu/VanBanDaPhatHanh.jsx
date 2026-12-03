@@ -1,4 +1,7 @@
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
+import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
@@ -64,6 +67,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
   const [idDangXem, setIdDangXem] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.ngayPhatHanh, khoangNgay))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -94,7 +101,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
         <p className="text-sm text-slate-600">Bạn chưa có {tenVietThuong} đã phát hành.</p>
       )}
 
-      {danhSach?.map((vanBan) => {
+      {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên văn bản hoặc cuộc họp"
+        cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày phát hành" />}
+      {danhSach?.length > 0 && !daLoc.length && <p>Không tìm thấy văn bản phù hợp.</p>}
+      {daLoc?.map((vanBan) => {
         const id = vanBan[truongId]
         const dangXem = idDangXem === id
 
@@ -124,9 +134,8 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
                 ) : (
                   <>
                     <h4 className="text-lg font-bold">{vanBan.tieuDe}</h4>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-7">
-                      {vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'}
-                    </p>
+                    <NoiDungSoanThao className="text-sm leading-7"
+                      noiDung={vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
                     <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
                   </>
                 )}

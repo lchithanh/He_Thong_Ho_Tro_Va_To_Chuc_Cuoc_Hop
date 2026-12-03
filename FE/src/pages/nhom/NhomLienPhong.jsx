@@ -1,3 +1,5 @@
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
+import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import HopThongBao from '../../components/HopThongBao.jsx'
 import { useEffect, useState } from 'react'
 import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
@@ -8,8 +10,8 @@ import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
-import { HopThoaiHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { HopThoaiHoSo, LocHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import NhanTrangThai from '../thuky/NhanTrangThaiDeXuat.jsx'
 import ChiTietDeXuat from '../thuky/ChiTietDeXuat.jsx'
 import { dangPheDuyetKeHoach, layNhanTrangThaiHoSo } from '../thuky/hienThiDeXuat.js'
@@ -20,6 +22,8 @@ const TRANG_THAI = {
   HOAT_DONG: 'Đang hoạt động',
   DA_DONG: 'Đã đóng',
 }
+const MAU_NHOM = { CHO_CU_NHAN_SU: 'vang', CHO_KICH_HOAT: 'xanh', HOAT_DONG: 'luc' }
+const LOC_NHOM = [['', 'Tất cả'], ...Object.entries(TRANG_THAI)]
 const TEN_CAP_DUYET = { TRUONG_NHOM: 'Tổ trưởng', LANH_DAO: 'Chủ tịch hoặc Phó Chủ tịch phụ trách' }
 const TEN_DOI_NGUOI = { CHO_XU_LY: 'Chờ xử lý', DA_CAP_NHAT: 'Đã cập nhật', TU_CHOI: 'Từ chối', DA_HUY: 'Đã hủy' }
 const KHUNG = 'space-y-3 rounded-xl border border-slate-200 bg-white p-4'
@@ -443,10 +447,20 @@ function ChiTietNhom({ chiTiet, quyen, dangGui, gui, laLanhDao, token, nguoiDung
   const ten = (nguoiId) => [...thanhVien, ...nguonNhanSu].find((muc) => muc.nguoiDungId === nguoiId)?.hoTen
     ?? (nguoiId == null ? '' : `Nhân sự #${nguoiId}`)
   return <div className="space-y-4">
-    <section className={KHUNG}>
-      <h2 className="text-lg font-bold">{nhom.tenNhom}</h2>
-      <p className="text-sm">{nhom.mucDich}</p>
-      <p className="text-sm font-semibold">{TRANG_THAI[nhom.trangThai]}</p>
+    <section className={LOP_THE + ' space-y-4'}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="wrap-anywhere text-xl font-bold">{nhom.tenNhom}</h2>
+          {nhom.mucDich && <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-slate-600">{nhom.mucDich}</p>}
+        </div>
+        <NhanHoSo mau={MAU_NHOM[nhom.trangThai]}>{TRANG_THAI[nhom.trangThai]}</NhanHoSo>
+      </div>
+      <dl className="grid gap-2 rounded-xl bg-slate-50 p-3 text-sm sm:grid-cols-3">
+        <div><dt className={LOP_CHU_PHU}>Phòng ban</dt><dd className="font-semibold">{phongBan.length}</dd></div>
+        <div><dt className={LOP_CHU_PHU}>Thành viên</dt><dd className="font-semibold">{thanhVien.length}</dd></div>
+        <div><dt className={LOP_CHU_PHU}>Ngày thành lập</dt><dd className="font-semibold">{dinhDangNgayGio(nhom.ngayTao)}</dd></div>
+      </dl>
+      <h3 className="font-semibold">Đơn vị tham gia</h3>
       <ul className="grid gap-2 sm:grid-cols-2">
         {phongBan.map((p) => <li key={p.phongBanId} className="rounded-lg bg-slate-50 p-3 text-sm">
           <strong>{p.tenPhongBan}</strong>{p.phongBanId === nhom.phongBanChuTriId && ' · Chủ trì'}
@@ -531,6 +545,11 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
   const [nhomId, setNhomId] = useState(dichThongBao?.nhomId ?? null)
   const [hoSoDangXem, setHoSoDangXem] = useState(null)
   const [muc, setMuc] = useState('nhom')
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [trangThai, setTrangThai] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
+  const danhSachLoc = trang?.danhSach.filter((nhom) => khopTuKhoa(nhom.tenNhom, tuKhoa)
+    && (!trangThai || nhom.trangThai === trangThai) && khopKhoangNgay(nhom.ngayTao, khoangNgay))
   const [lanTai, setLanTai] = useState(0)
   const [loi, setLoi] = useState('')
   const [thongBao, setThongBao] = useState('')
@@ -596,7 +615,8 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
       <div className="em-page-title"><h1>{cheDoBau ? 'Bầu chọn chức danh nhóm' : 'Nhóm liên phòng'}</h1></div>
       <div className="flex flex-wrap gap-2">
         {nhomId != null && <HopThongBao key={nhomId} token={token} nhomId={nhomId} onMoLienQuan={onMoThongBao} />}
-        {muc !== 'nhom' && <button className={NUT} onClick={() => chonNhom(null)}>Danh sách nhóm</button>}
+        {(muc !== 'nhom' || nhomId != null) && <button type="button" className={NUT} onClick={() => chonNhom(null)}>
+          <ArrowLeft size={16} className="mr-1 inline" aria-hidden="true" />Danh sách nhóm</button>}
         {trang?.quyen && (trang.quyen.lanhDao || trang.quyen.phongTruongPhong != null) &&
           <button className={NUT} onClick={() => { chonNhom(null); setMuc('tao') }}>Lập nhóm</button>}
         {laLanhDao && <button className={NUT} onClick={() => onMoMuc('de-xuat-cua-toi')}>
@@ -609,18 +629,35 @@ export default function NhomLienPhong({ token, nguoiDung, onMoMuc, onLapLich, on
     {thongBao && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{thongBao}</p>}
     {!trang && !loi && <p role="status">Đang tải nhóm…</p>}
     {muc === 'tao' && trang && <TaoNhom duLieu={trang} gui={gui} dangGui={dangGui} onDong={() => setMuc('nhom')} />}
-    {muc === 'nhom' && trang && <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(0,3fr)]">
-      <section className={KHUNG}>
-        <h2 className="font-semibold">Danh sách nhóm</h2>
-        {!trang.danhSach.length && <p className="text-sm text-slate-600">Bạn chưa có nhóm liên phòng.</p>}
-        <ul className="space-y-2">{trang.danhSach.map((nhom) => <li key={nhom.nhomId}>
-          <button type="button" className={NUT + ' w-full text-left'} aria-pressed={nhomId === nhom.nhomId}
-            onClick={() => chonNhom(nhom.nhomId)}>
-            {nhom.tenNhom}
-            <span className="mt-1 block text-xs font-normal">{TRANG_THAI[nhom.trangThai]}</span>
-          </button>
-        </li>)}</ul>
+    {muc === 'nhom' && trang && nhomId == null && (
+      <section className={LOP_THE + ' space-y-4'} aria-label="Danh sách nhóm liên phòng">
+        <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm theo tên nhóm"
+          boLoc={trangThai} onBoLoc={setTrangThai} cacMuc={LOC_NHOM}
+          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày thành lập nhóm" />
+        {!danhSachLoc.length && <p className={LOP_CHU_PHU}>
+          {trang.danhSach.length ? 'Không tìm thấy nhóm phù hợp.' : 'Bạn chưa có nhóm liên phòng.'}
+        </p>}
+        <PhanTrangCuocHop key={JSON.stringify([tuKhoa, trangThai, khoangNgay])} danhSach={danhSachLoc}>{(ds) => (
+          <ul className="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {ds.map((nhom) => <li key={nhom.nhomId}
+              className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 shadow-sm">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                <span className="grid size-9 place-items-center rounded-lg bg-blue-100 text-blue-900">
+                  <Users size={18} aria-hidden="true" />
+                </span>
+                <NhanHoSo mau={MAU_NHOM[nhom.trangThai]}>{TRANG_THAI[nhom.trangThai]}</NhanHoSo>
+              </div>
+              <h2 className="wrap-anywhere font-bold">{nhom.tenNhom}</h2>
+              {nhom.mucDich && <p className="line-clamp-2 wrap-anywhere text-sm text-slate-600">{nhom.mucDich}</p>}
+              {nhom.ngayTao && <p className={LOP_CHU_PHU}>{dinhDangNgayGio(nhom.ngayTao)}</p>}
+              <button type="button" className={LOP_NUT_PHU + ' mt-auto'}
+                aria-label={`Mở nhóm ${nhom.tenNhom}`} onClick={() => chonNhom(nhom.nhomId)}>Mở nhóm</button>
+            </li>)}
+          </ul>
+        )}</PhanTrangCuocHop>
       </section>
+    )}
+    {muc === 'nhom' && trang && nhomId != null && <div className="space-y-4">
       {nhomId && !chiTiet && !loi && <p role="status">Đang tải chi tiết nhóm…</p>}
       {chiTiet && <ChiTietNhom key={nhomId} chiTiet={chiTiet} quyen={trang.quyen} dangGui={dangGui}
         gui={gui} laLanhDao={laLanhDao} token={token} nguoiDungId={nguoiDung.nguoiDungId} onMoHoSo={setHoSoDangXem}

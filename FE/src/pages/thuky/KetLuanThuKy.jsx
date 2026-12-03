@@ -1,3 +1,4 @@
+import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -48,8 +49,8 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     return () => controller.abort()
   }, [cuocHopId, token, lanTai, phienDongBo])
 
-  function capNhatBanXemTruoc(event) {
-    const duLieu = new FormData(event.currentTarget)
+  function capNhatBanXemTruoc(form) {
+    const duLieu = new FormData(form)
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDung') })
   }
 
@@ -135,7 +136,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       {ketLuan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600">Đang tải kết luận…</p>
       ) : coTheSua ? (
-        <form onSubmit={xuLyLuu} onChange={capNhatBanXemTruoc} className="space-y-4">
+        <form onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
           {ketLuan?.trangThai === 'BI_TRA_LAI' && ketLuan.ghiChuPhanHoi && (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
               Lý do trả lại: {ketLuan.ghiChuPhanHoi}
@@ -154,16 +155,8 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             />
           </label>
 
-          <label className="block text-sm font-medium">
-            Nội dung kết luận
-            <textarea
-              key={`noi-dung-${ketLuan?.ketLuanId || 'moi'}`}
-              name="noiDung"
-              defaultValue={ketLuan?.noiDung ?? ''}
-              rows={5}
-              className={LOP_TRUONG}
-            />
-          </label>
+          <SoanThaoVanBan key={ketLuan?.ketLuanId ?? 'moi'} nhan="Nội dung kết luận"
+            name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={5} onDinhDang={capNhatBanXemTruoc} />
 
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
           {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

@@ -1,8 +1,9 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
-import KhungGioBieuQuyet from '../../components/KhungGioBieuQuyet.jsx'
+import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
+import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -10,7 +11,7 @@ import {
   layKetQuaBieuQuyet,
 } from '../../api/bieuQuyetApi.js'
 
-export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQuyetId }) {
+export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQuyetId, tuKhoa = '', khoangNgay }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
@@ -73,7 +74,9 @@ export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, 
     })
   }
 
-  const danhSachLoc = nghiQuyetId == null ? danhSach : danhSach?.filter((muc) => muc.nghiQuyetId === nghiQuyetId)
+  const danhSachLoc = danhSach?.filter((muc) => (nghiQuyetId == null || muc.nghiQuyetId === nghiQuyetId)
+    && khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   const nhomTheoCuocHop = new Map()
   for (const phien of danhSachLoc ?? []) {
     const nhom = nhomTheoCuocHop.get(phien.cuocHopId) ?? []
@@ -92,7 +95,7 @@ export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, 
       {danhSach === null && !loiDanhSach && (
         <p role="status">Đang tải danh sách kết quả…</p>
       )}
-      {danhSachLoc?.length === 0 && <p className={LOP_CHU_PHU}>Chưa có biểu quyết đã đóng.</p>}
+      {danhSachLoc?.length === 0 && <p className={LOP_CHU_PHU}>Không có phiên đã đóng phù hợp.</p>}
 
       {[...nhomTheoCuocHop.entries()].map(([cuocHopId, cacPhien]) => (
         <section key={cuocHopId} className="space-y-3">
@@ -101,15 +104,7 @@ export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, 
             const dangXem = phienDangXem?.bieuQuyetId === muc.bieuQuyetId
 
             return (
-              <article
-                key={muc.bieuQuyetId}
-                className={LOP_NOI + ' space-y-3'}
-              >
-                <TieuDeHoSo Icon={Vote} cap="h4" thaoTac={<NhanHoSo mau="xanh">Đã đóng</NhanHoSo>}>
-                  {muc.tieuDeBieuQuyet ?? muc.tieuDe}
-                </TieuDeHoSo>
-                <KhungGioBieuQuyet muc={muc} />
-
+              <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} trangThai="DA_DONG">
                 <button
                   type="button"
                   onClick={() => xemKetQua(muc)}
@@ -127,7 +122,7 @@ export default function KetQuaBieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, 
                     {ketQua && <BangKetQuaBieuQuyet ketQua={ketQua} />}
                   </div>
                 )}
-              </article>
+              </ThePhienBieuQuyet>
             )
           })}
         </section>

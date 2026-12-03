@@ -1,4 +1,6 @@
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
+import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
+import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { LichCuaHoSo } from '../thuky/DanhSachDeXuatThuKy.jsx'
@@ -14,6 +16,8 @@ import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
 export default function KetLuanChoPhatHanh({ token, cheDo }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [khoangNgay, setKhoangNgay] = useState({})
   const [dangMo, setDangMo] = useState({})
   const [loi, setLoi] = useState('')
   const [thongBao, setThongBao] = useState('')
@@ -104,7 +108,11 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
         <p className="text-sm text-slate-600">{cheDo === 'duyet' ? 'Chưa có kết luận chờ bạn duyệt.' : 'Chưa có kết luận chờ bạn phát hành.'}</p>
       )}
 
-      {danhSachHienThi?.map((ketLuan) => (
+      {danhSachHienThi?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm kết luận hoặc tên cuộc họp"
+        cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay}
+        tenKhoangNgay={cheDo === 'duyet' ? 'Ngày trình kết luận' : 'Ngày duyệt kết luận'} />}
+      {danhSachHienThi?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+        && khopKhoangNgay(cheDo === 'duyet' ? muc.ngayTrinhDuyet : muc.ngayDuyet, khoangNgay)).map((ketLuan) => (
         <details key={ketLuan.ketLuanId}
           onToggle={(event) => {
             const mo = event.currentTarget.open
