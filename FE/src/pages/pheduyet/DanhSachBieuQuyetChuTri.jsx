@@ -126,7 +126,7 @@ export default function DanhSachBieuQuyetChuTri({
       </div>
 
       {hienThi?.map((muc) => (
-        <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc}>
+        <ThePhienBieuQuyet key={muc.bieuQuyetId} id={`bieu-quyet-${muc.bieuQuyetId}`} muc={muc}>
           <div className="flex flex-wrap gap-2">
             {dangDienRa && muc.trangThai === 'NHAP' && (
               <button type="button" disabled={dangXuLy} onClick={() => xuLyMo(muc.bieuQuyetId)} className={LOP_NUT_CHINH}>

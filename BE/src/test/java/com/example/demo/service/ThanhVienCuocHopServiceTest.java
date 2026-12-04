@@ -53,9 +53,16 @@ class ThanhVienCuocHopServiceTest {
     private final ThanhVienCuocHopService service = new ThanhVienCuocHopService(
             cuocHopRepository, nguoiDungRepository, thanhVienRepository,
             nguoiDungHienTai, phanQuyen, phanCong, yeuCauRepository,
-            mock(CapNhatHoSoRealtime.class), thongBao, new ThongBaoEmailCuocHop(true, suKien, thanhVienRepository,
-                    new ThongTinThuMoiDaDuyet(tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build()),
-                    mock(LienKetLoiMoiKhachService.class)), mock(NhomThamDuCuocHopService.class));
+            mock(CapNhatHoSoRealtime.class), thongBao,
+            new ThongBaoEmailCuocHop(
+                    true, suKien, thanhVienRepository,
+                    new ThongTinThuMoiDaDuyet(
+                            tools.jackson.databind.json.JsonMapper.builder()
+                                    .findAndAddModules()
+                                    .build()),
+                    mock(LienKetLoiMoiKhachService.class),
+                    mock(TrangThaiEmailDoiLich.class)),
+            mock(NhomThamDuCuocHopService.class));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 

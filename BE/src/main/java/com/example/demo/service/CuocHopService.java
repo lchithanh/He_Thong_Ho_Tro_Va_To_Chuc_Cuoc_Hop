@@ -225,11 +225,8 @@ public class CuocHopService {
                     "Chỉ được kết thúc cuộc họp đang diễn ra");
         }
 
-        if (bieuQuyetRepository.existsByCuocHop_CuocHopIdAndTrangThai(cuocHopId, "DANG_MO")) {
-            throw loi(HttpStatus.CONFLICT, "Chủ trì cần đóng biểu quyết đang mở trước khi kết thúc cuộc họp");
-        }
-        if (bauChonService.coVongDangMo(cuocHopId)) {
-            throw loi(HttpStatus.CONFLICT, "Chủ trì cần đóng vòng bầu đang mở trước khi kết thúc cuộc họp");
+        if (!layPhienDangMo(cuocHopId).isEmpty()) {
+            throw loi(HttpStatus.CONFLICT, "Cần đóng các phiên biểu quyết và lượt bầu đang mở trước khi kết thúc.");
         }
         try {
             ThaoTacCuocHop.ketThucCuocHop(cuocHop);
@@ -243,6 +240,29 @@ public class CuocHopService {
                 cuocHop.getTieuDe() + " · Có thể soạn biên bản và kết luận.",
                 cuocHop.getNguoiChuTri(), cuocHop.getThuKyCuocHop());
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
+    }
+
+    public record PhienCanDong(Integer id, String loai, String ten, String quyenDong) {}
+
+    @Transactional(readOnly = true)
+    public List<PhienCanDong> layPhienCanDong(Integer cuocHopId, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
+        return ThaoTacCuocHop.dangDienRa(hop) ? layPhienDangMo(cuocHopId) : List.of();
+    }
+
+    private List<PhienCanDong> layPhienDangMo(Integer cuocHopId) {
+        var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(
+                cuocHopId, "DANG_MO").stream()
+                .map(phien -> new PhienCanDong(phien.getBieuQuyetId(), "bieu-quyet", phien.getTieuDe(), "Chủ trì"));
+        var bauChon = bauChonService.layVongDangMo(cuocHopId).stream().map(vong -> {
+            boolean bauLaiNhom = vong.chucDanhNhom() != null;
+            return new PhienCanDong(vong.vongBauId(), bauLaiNhom ? "bau-lai" : "bau-chon",
+                    vong.tieuDe() + " · Vòng " + vong.soVong(), bauLaiNhom ? "Thư ký nhóm" : "Chủ trì");
+        });
+        return java.util.stream.Stream.concat(bieuQuyet, bauChon).toList();
     }
 
     private CuocHop timCuocHopVaKhoa(Integer cuocHopId) {

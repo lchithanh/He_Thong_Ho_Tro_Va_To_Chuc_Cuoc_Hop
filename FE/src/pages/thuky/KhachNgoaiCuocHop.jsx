@@ -1,3 +1,6 @@
+import Contact from 'lucide-react/dist/esm/icons/contact.mjs'
+import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -13,6 +16,9 @@ const TRANG_THAI = {
   DA_HUY: 'Đã thu hồi',
 }
 
+const MAU_TRANG_THAI = { DONG_Y: 'luc', TU_CHOI: 'do', DA_HUY: 'do', CHO_PHAN_HOI: 'vang' }
+const TRUONG_LOC = [['donViCongTac', 'Đơn vị công tác'], ['chucVu', 'Chức vụ'], ['trangThaiMoi', 'Trạng thái lời mời', TRANG_THAI]]
+
 const O_NHAP = 'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
 
 export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMoi, trucTuyen, thongTinCuocHop }) {
@@ -25,6 +31,9 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   const [nguoiNhanId, setNguoiNhanId] = useState('')
   const [tepCoSan, setTepCoSan] = useState(null)
   const [tepDaChon, setTepDaChon] = useState(null)
+  const [locKhach, setLocKhach] = useState({})
+  const khachHienThi = danhSach?.filter((khach) =>
+    Object.entries(locKhach).every(([khoa, giaTri]) => !giaTri || khach[khoa] === giaTri))
   const khachNhanTaiLieu = (danhSach ?? []).filter((khach) => ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi))
   const nguoiNhan = khachNhanTaiLieu.find((khach) => String(khach.khachMoiCuocHopId) === nguoiNhanId)
   const tepHienThi = tepCoSan?.nguoiNhanId === nguoiNhanId ? tepCoSan.danhSach : null
@@ -153,22 +162,38 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
       {loiDanhSach && <p role="alert" className="text-sm text-red-700">{loiDanhSach}</p>}
       {!danhSach && !loiDanhSach && <p role="status" className="text-sm text-slate-600">Đang tải khách mời…</p>}
       {danhSach?.length === 0 && <p className="text-sm text-slate-600">Chưa có khách mời bên ngoài.</p>}
-      {danhSach?.length > 0 && (
-        <ul className="divide-y divide-slate-100">
-          {danhSach.map((khach) => (
-            <li key={khach.khachMoiCuocHopId} className="space-y-1 py-2 text-sm">
-              <p className="font-semibold text-slate-900">{khach.hoTen}</p>
-              <p className="text-xs text-slate-600">Đã mời · {dinhDangNgayGio(khach.ngayMoi)}</p>
-              <p className="break-all text-slate-600">{khach.email}</p>
-              <p className="text-xs font-medium text-slate-600">{TRANG_THAI[khach.trangThaiMoi] ?? khach.trangThaiMoi}</p>
-              {choPhepMoi && ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi) && (
-                <button type="button" disabled={dangGui} className="text-xs font-semibold text-rose-800 underline"
-                  onClick={() => thuHoi(khach)}>Thu hồi lời mời</button>
-              )}
+      {danhSach?.length > 0 && <>
+        <BoLocThanhPhan danhSach={danhSach} cacTruong={TRUONG_LOC}
+          giaTri={locKhach} onDoi={setLocKhach} soKetQua={khachHienThi.length} />
+        {!khachHienThi.length && <p className="text-sm">Không có khách mời phù hợp.</p>}
+        <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
+          {khachHienThi.map((khach) => (
+            <li key={khach.khachMoiCuocHopId} className="flex flex-wrap items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-purple-50 text-purple-800">
+                <Contact size={15} aria-hidden="true" />
+              </span>
+              <div className="min-w-36 flex-1">
+                <p className="wrap-anywhere text-sm font-semibold text-slate-900">{khach.hoTen}</p>
+                <p className="text-xs text-slate-600">Đã mời · {dinhDangNgayGio(khach.ngayMoi)}</p>
+                <dl className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
+                  <div className="wrap-anywhere"><dt className="inline font-semibold">Đơn vị công tác: </dt><dd className="inline">{khach.donViCongTac || 'Chưa cập nhật'}</dd></div>
+                  <div className="wrap-anywhere"><dt className="inline font-semibold">Chức vụ: </dt><dd className="inline">{khach.chucVu || 'Chưa cập nhật'}</dd></div>
+                  <div className="wrap-anywhere"><dt className="inline font-semibold">Email: </dt><dd className="inline">{khach.email || 'Chưa cập nhật'}</dd></div>
+                </dl>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <NhanHoSo mau={MAU_TRANG_THAI[khach.trangThaiMoi]}>
+                  {TRANG_THAI[khach.trangThaiMoi] ?? khach.trangThaiMoi ?? 'Chưa có trạng thái'}
+                </NhanHoSo>
+                {choPhepMoi && ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi) && (
+                  <button type="button" disabled={dangGui} className="text-xs font-semibold text-rose-800 underline"
+                    aria-label={`Thu hồi lời mời của ${khach.hoTen}`} onClick={() => thuHoi(khach)}>Thu hồi lời mời</button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
-      )}
+      </>}
       {laThuKy && !choPhepMoi && (
         <p className="text-sm text-slate-600">Có thể gửi thư sau khi lịch được xác nhận và trước khi cuộc họp bắt đầu.</p>
       )}

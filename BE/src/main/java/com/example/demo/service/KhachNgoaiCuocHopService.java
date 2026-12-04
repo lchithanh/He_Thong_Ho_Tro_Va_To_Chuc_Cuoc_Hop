@@ -64,7 +64,7 @@ public class KhachNgoaiCuocHopService {
             String diaDiem, String duongDanHop, LocalDateTime batDau, LocalDateTime ketThuc,
             String trangThaiLich, String trangThaiMoi, boolean duocPhanHoi, String maCuocHop, String mucTieu,
             LocalDateTime batDauDeXuat, LocalDateTime ketThucDeXuat, Integer lichDoiId,
-            String lyDoDoiLich, Boolean dongYLichMoi, boolean duocPhanHoiLichMoi, ThuMoiCongBo thuMoi, List<TaiLieuCongBo> taiLieu, List<LienKetLoiMoiKhachService.CapNhat> lichSu) {}
+            String lyDoDoiLich, LocalDateTime hanPhanHoiDoiLich, Boolean dongYLichMoi, boolean duocPhanHoiLichMoi, ThuMoiCongBo thuMoi, List<TaiLieuCongBo> taiLieu, List<LienKetLoiMoiKhachService.CapNhat> lichSu) {}
     public record ThuMoiCongBo(String tieuDe, String noiDung, String tenTep, String kieuTep) {}
     public record TaiLieuCongBo(Integer taiLieuId, String tenTaiLieu, String dinhDang, String nhom) {}
     public record TepCongBo(String kieuTep, byte[] noiDung) {}
@@ -274,8 +274,9 @@ public class KhachNgoaiCuocHopService {
                 lichDeXuat == null ? null : lichDeXuat.getThoiGianKetThuc(),
                 lichDeXuat == null ? null : lichDeXuat.getLichHopId(),
                 lichDeXuat == null ? null : lichDeXuat.getLyDoThayDoi(),
+                lichDeXuat == null ? null : ThaoTacLichHop.hanPhanHoiDoiLich(lichDeXuat),
                 phanHoiLich == null ? null : phanHoiLich.dongY(),
-                phanHoiLich != null && lichDeXuat.getThoiGianBatDau().isAfter(LocalDateTime.now())
+                phanHoiLich != null && ThaoTacLichHop.hanPhanHoiDoiLich(lichDeXuat).isAfter(LocalDateTime.now())
                         && !"TU_CHOI".equals(loiMoi.getTrangThaiMoi()) && !"DA_HUY".equals(loiMoi.getTrangThaiMoi())
                         && !"DA_HUY".equals(hop.getTrangThai()),
                 thuMoi(loiMoi), taiLieuCongBo(loiMoi).stream().map(tl -> new TaiLieuCongBo(

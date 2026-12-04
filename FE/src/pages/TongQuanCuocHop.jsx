@@ -1,5 +1,6 @@
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { useEffect, useMemo, useState } from 'react'
+import PhanTrangCuocHop from '../components/PhanTrangCuocHop.jsx'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
@@ -85,6 +86,9 @@ export default function TongQuanCuocHop({
   onSoanVanBan,
   onMoDanhSach,
   onXemCuocHop,
+  coTheXemMoiHoSo,
+  onMoDoiLich,
+  duLieuViec,
   cacMucXuLy = [],
   onMoMuc,
 }) {
@@ -127,7 +131,7 @@ export default function TongQuanCuocHop({
       .sort((a, b) => new Date(b.ngayTao || 0) - new Date(a.ngayTao || 0)),
     [danhSach, locTrangThai],
   )
-  const ganDay = xemTatCa ? danhSachDaLoc : danhSachDaLoc.slice(0, 5)
+  const ganDay = danhSachDaLoc.slice(0, 5)
 
   function chonTrangThai(trangThai) {
     setLocTrangThai(trangThai)
@@ -140,6 +144,9 @@ export default function TongQuanCuocHop({
       {loi && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
       )}
+
+      <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
+        onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
 
       <section className="em-dashboard-stats" aria-label="Thống kê trạng thái cuộc họp">
         {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
@@ -182,17 +189,19 @@ export default function TongQuanCuocHop({
           ) : ganDay.length === 0 ? (
             <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
           ) : (
-            <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
+            <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
+              {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
               <table>
                 <thead><tr><th scope="col">Hồ sơ cuộc họp</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
                 <tbody>
-                  {ganDay.map((cuocHop) => {
+                  {trang.map((cuocHop) => {
                     const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
+                    const duocXuLy = cuocHop.duocLapKeHoach || cuocHop.duocToChuc || cuocHop.yeuCauChoGuiCapTrenId != null
                     return (
                       <tr key={cuocHop.cuocHopId}>
                         <td>
-                          {onXemCuocHop
-                            ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId)}>{cuocHop.tieuDe}</button>
+                          {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
+                            ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
                             : <strong>{cuocHop.tieuDe}</strong>}
                           <small>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}{cuocHop.ngayTao && ` · ${dinhDangNgayGio(cuocHop.ngayTao)}`}</small>
                         </td>
@@ -205,13 +214,13 @@ export default function TongQuanCuocHop({
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>}
+            </PhanTrangCuocHop>
           )}
         </section>
         {cacMucXuLy.length > 0 && (
           <div className="space-y-4">
             {coLichHop && <LichSapToi token={token} phienDongBo={phienDongBo} onXemLich={() => onMoMuc('lich-hop')} />}
-            <ViecChoXuLy token={token} danhSach={danhSach} loiDanhSach={loi} cacMucXuLy={cacMucXuLy} onMoMuc={onMoMuc} />
           </div>
         )}
       </div>

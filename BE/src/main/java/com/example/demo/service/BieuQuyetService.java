@@ -373,7 +373,7 @@ public class BieuQuyetService {
         }
 
         phieuBieuQuyetRepository.save(phieu);
-        capNhatRealtime.baoCho(nguoiDangNhapId);
+        capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
     }
     
     
@@ -477,7 +477,8 @@ public class BieuQuyetService {
                         bq.getCuocHop().getCuocHopId(),
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
-                        bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId()
+                        bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
+                        daBoPhieuCuaToi(bq, nguoiDangNhapId), null, null
                 ))
                 .toList();
     }
@@ -586,9 +587,19 @@ public class BieuQuyetService {
                         bq.getCuocHop().getCuocHopId(),
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
-                        bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId()
+                        bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
+                        daBoPhieuCuaToi(bq, nguoiDangNhapId),
+                        phieuBieuQuyetRepository.countByBieuQuyet_BieuQuyetId(bq.getBieuQuyetId()),
+                        Math.toIntExact(thanhVienBieuQuyetRepository.demDanhSachBieuQuyet(bq.getBieuQuyetId()))
                 ))
                 .toList();
+    }
+
+    private boolean daBoPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {
+        Integer id = bieuQuyet.getBieuQuyetId();
+        return "AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet())
+                ? phieuBieuQuyetRepository.existsByBieuQuyet_BieuQuyetIdAndMaPhieu(id, taoMaPhieuAnDanh(id, nguoiDungId))
+                : phieuBieuQuyetRepository.existsByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(id, nguoiDungId);
     }
 
     private boolean duocThamGiaLuotBieuQuyet(

@@ -63,6 +63,13 @@ public class LichHopController {
         return lichHopService.layPhongHopDeXuat(cuocHopId, layNguoiDungId(authentication), batDau, ketThuc);
     }
 
+    @GetMapping("/cuoc-hop/{cuocHopId}/lich-ban-phong")
+    public List<LichHopService.LichBanPhong> lichBanPhong(@PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
+            Authentication auth) {
+        return lichHopService.layLichBanPhong(cuocHopId, layNguoiDungId(auth), ngay);
+    }
+
     @GetMapping("/{lichHopId}")
     public ResponseEntity<LichHopResponse> layChiTiet(
             @PathVariable("lichHopId") Integer lichHopId, Authentication authentication) {
@@ -113,6 +120,26 @@ public class LichHopController {
     @GetMapping("/doi-lich/cua-toi")
     public java.util.List<LichHopService.LoiMoiDoiLich> loiMoiDoiLich(Authentication auth) {
         return lichHopService.loiMoiDoiLich(layNguoiDungId(auth));
+    }
+
+    @GetMapping("/doi-lich/nhat-ky")
+    public List<LichHopService.NhatKyDoiLich> nhatKyDoiLich(Authentication auth) {
+        return lichHopService.nhatKyDoiLich(layNguoiDungId(auth));
+    }
+
+    @GetMapping("/doi-lich/can-xu-ly")
+    public List<LichHopService.DoiLichCanXuLy> doiLichCanXuLy(Authentication auth) {
+        return lichHopService.layDoiLichCanXuLy(layNguoiDungId(auth));
+    }
+
+    @GetMapping("/{lichHopId}/doi-lich/email")
+    public LichHopService.TrangThaiGuiEmailDoiLich xemEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+        return lichHopService.xemTrangThaiGuiEmailDoiLich(lichHopId, layNguoiDungId(auth));
+    }
+
+    @PostMapping("/{lichHopId}/doi-lich/email/gui-lai")
+    public LichHopService.TrangThaiGuiEmailDoiLich guiLaiEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+        return lichHopService.guiLaiEmailDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @GetMapping("/{lichHopId}/doi-lich/phan-hoi")

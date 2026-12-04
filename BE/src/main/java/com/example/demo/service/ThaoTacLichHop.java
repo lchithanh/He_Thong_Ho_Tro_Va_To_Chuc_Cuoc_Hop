@@ -16,6 +16,28 @@ final class ThaoTacLichHop {
         return "DE_XUAT".equals(lichHop.getTrangThai());
     }
 
+    static LocalDateTime hanPhanHoiDoiLich(LichHop lich) {
+        if (lich.getHanPhanHoiDoiLich() != null) return lich.getHanPhanHoiDoiLich();
+        LocalDateTime batDau = lich.getThoiGianBatDau();
+        LichHop lichCu = lich.getLichThayThe();
+        return lichCu != null && lichCu.getThoiGianBatDau().isBefore(batDau)
+                ? lichCu.getThoiGianBatDau() : batDau;
+    }
+
+    static LocalDateTime chonHanPhanHoiDoiLich(LocalDateTime hienTai, LocalDateTime batDauCu,
+            LocalDateTime batDauMoi, LocalDateTime hanYeuCau) {
+        LocalDateTime gioSomNhat = batDauCu.isBefore(batDauMoi) ? batDauCu : batDauMoi;
+        LocalDateTime han = hanYeuCau == null ? gioSomNhat.minusMinutes(15) : hanYeuCau;
+        if (hanYeuCau == null && !han.isAfter(hienTai)) {
+            han = hienTai.plus(java.time.Duration.between(hienTai, gioSomNhat).dividedBy(2))
+                    .withNano(0);
+        }
+        if (!han.isAfter(hienTai) || !han.isBefore(gioSomNhat)) {
+            throw new IllegalArgumentException("Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của cả hai lịch.");
+        }
+        return han;
+    }
+
     static boolean daXacNhan(LichHop lichHop) {
         return "DA_XAC_NHAN".equals(lichHop.getTrangThai());
     }

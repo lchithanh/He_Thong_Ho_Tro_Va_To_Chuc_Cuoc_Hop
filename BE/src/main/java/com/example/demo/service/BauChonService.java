@@ -35,7 +35,8 @@ public class BauChonService {
     public record CuocBau(Integer cuocBauId, String tieuDe) {}
     public record Vong(Integer vongBauId, Integer cuocBauId, Integer vongTruocId,
             int soVong, int soLuaChonMoiPhieu, int soNguoiDuocChon, String trangThai) {}
-    public record ChiTietVong(Vong vong, List<UngVien> ungVien, boolean duocBoPhieu, boolean daBoPhieu) {}
+    public record ThongKeVong(int soCuTri, int soDaBoPhieu) {}
+    public record ChiTietVong(Vong vong, List<UngVien> ungVien, boolean duocBoPhieu, boolean daBoPhieu, ThongKeVong thongKe) {}
     public record ChiTietCuocBau(CuocBau cuocBau, List<ChiTietVong> cacVong) {}
     public record DuLieu(boolean laChuTri, List<Nguoi> thanhVien, List<ChiTietCuocBau> cuocBau) {}
 
@@ -57,8 +58,46 @@ public class BauChonService {
                 cuocBau.stream().map(cb -> new ChiTietCuocBau(cb, cacVong(cb.cuocBauId()).stream()
                         .map(vong -> new ChiTietVong(vong, ungVien(vong.vongBauId()),
                                 coQuyenBoPhieu(vong.vongBauId(), nguoiDungId),
-                                daBoPhieu(vong.vongBauId(), nguoiDungId)))
+                                daBoPhieu(vong.vongBauId(), nguoiDungId), thongKeVong(vong.vongBauId())))
                         .toList())).toList());
+    }
+
+    private ThongKeVong thongKeVong(Integer vongId) {
+        return jdbc.sql("""
+                SELECT (SELECT COUNT(*) FROM cu_tri_vong_bau WHERE vong_bau_id = :vong) AS so_cu_tri,
+                    (SELECT COUNT(*) FROM phieu_bau WHERE vong_bau_id = :vong) AS so_da_bo_phieu
+                """).param("vong", vongId).query(ThongKeVong.class).single();
+    }
+
+    public record LuotCanBau(Integer vongId, String tieuDe, Integer cuocHopId, Integer nhomId, Integer yeuCauId) {}
+
+    @Transactional(readOnly = true)
+    public List<LuotCanBau> layLuotCanBau(Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        return jdbc.sql("""
+                SELECT v.vong_bau_id AS vong_id, b.tieu_de,
+                    COALESCE(b.cuoc_hop_id, yeu.cuoc_hop_id) AS cuoc_hop_id, yeu.nhom_id, yeu.yeu_cau_id
+                FROM cu_tri_vong_bau c JOIN vong_bau v ON v.vong_bau_id = c.vong_bau_id
+                JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
+                LEFT JOIN nhom_bau_lai yeu ON yeu.yeu_cau_id = b.bau_lai_yeu_cau_id
+                LEFT JOIN nhom_lien_phong n ON n.nhom_id = yeu.nhom_id
+                LEFT JOIN cuoc_hop ch ON ch.cuoc_hop_id = COALESCE(b.cuoc_hop_id, yeu.cuoc_hop_id)
+                WHERE c.nguoi_dung_id = :nguoi AND v.trang_thai = 'DANG_MO'
+                    AND NOT EXISTS (SELECT 1 FROM phieu_bau p WHERE p.vong_bau_id = v.vong_bau_id
+                        AND p.nguoi_bo_phieu_id = :nguoi)
+                    AND (
+                        (b.bau_lai_yeu_cau_id IS NULL AND ch.trang_thai = 'DANG_DIEN_RA'
+                            AND EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = ch.cuoc_hop_id
+                                AND tv.nguoi_dung_id = :nguoi AND tv.trang_thai_tham_du = 'CO_MAT'
+                                AND tv.thoi_gian_roi_cuoc_hop IS NULL))
+                        OR (yeu.trang_thai = 'DA_DUYET' AND n.trang_thai = 'HOAT_DONG'
+                            AND (yeu.cuoc_hop_id IS NULL OR ch.trang_thai = 'DANG_DIEN_RA')
+                            AND EXISTS (SELECT 1 FROM nhom_lien_phong_thanh_vien tv JOIN nguoi_dung nd
+                                    ON nd.nguoi_dung_id = tv.nguoi_dung_id AND nd.phong_ban_id = tv.phong_ban_id
+                                WHERE tv.nhom_id = n.nhom_id AND tv.nguoi_dung_id = :nguoi))
+                    )
+                ORDER BY v.vong_bau_id DESC
+                """).param("nguoi", nguoiDungId).query(LuotCanBau.class).list();
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -120,6 +159,7 @@ public class BauChonService {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn đúng " + canChon + " ứng viên khác nhau trong vòng này");
         }
         luuPhieu(vongId, nguoiDungId, luaChon);
+        realtime.baoCuocHop(cuocHopRepository.getReferenceById(cuocHopId), nguoiDungId);
     }
 
     void ganCuTri(int vongId, List<Integer> cuTriIds) {
@@ -185,13 +225,16 @@ public class BauChonService {
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
-    boolean coVongDangMo(Integer cuocHopId) {
+    record VongDangMo(Integer vongBauId, String tieuDe, Integer soVong, String chucDanhNhom) {}
+
+    List<VongDangMo> layVongDangMo(Integer cuocHopId) {
         return jdbc.sql("""
-                SELECT EXISTS(
-                    SELECT 1 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                    LEFT JOIN nhom_bau_lai hs ON hs.yeu_cau_id = b.bau_lai_yeu_cau_id
-                    WHERE v.trang_thai = 'DANG_MO' AND (b.cuoc_hop_id = :hop OR hs.cuoc_hop_id = :hop))
-                """).param("hop", cuocHopId).query(Boolean.class).single();
+                SELECT v.vong_bau_id, b.tieu_de, v.so_vong, b.chuc_danh_nhom
+                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
+                LEFT JOIN nhom_bau_lai hs ON hs.yeu_cau_id = b.bau_lai_yeu_cau_id
+                WHERE v.trang_thai = 'DANG_MO' AND (b.cuoc_hop_id = :hop OR hs.cuoc_hop_id = :hop)
+                ORDER BY v.vong_bau_id
+                """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }
 
     private void chotVongGoc(Integer cuocHopId, Vong vongDaChot) {

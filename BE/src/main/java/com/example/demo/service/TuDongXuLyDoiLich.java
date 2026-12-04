@@ -1,0 +1,36 @@
+package com.example.demo.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+class TuDongXuLyDoiLich {
+    private static final Logger LOGGER = LoggerFactory.getLogger(TuDongXuLyDoiLich.class);
+    private final LichHopService lichHopService;
+
+    @Scheduled(fixedDelayString = "${app.doi-lich.tu-dong-xu-ly-delay-ms:5000}")
+    public void xuLyCacLichHetHan() {
+        for (Integer lichHopId : lichHopService.layDoiLichHetHan()) {
+            try {
+                boolean daXuLy;
+                try {
+                    daXuLy = lichHopService.tuChotDoiLichHetHan(lichHopId);
+                } catch (ResponseStatusException ex) {
+                    if (ex.getStatusCode() != HttpStatus.CONFLICT) throw ex;
+                    // Giao dịch chốt đã rollback. Quyết định giữ lịch cũ trong giao dịch mới.
+                    daXuLy = false;
+                }
+                if (!daXuLy) lichHopService.xuLyKhiKhongChotDuocDoiLich(lichHopId);
+            } catch (RuntimeException ex) {
+                LOGGER.warn("Không thể xử lý tự động yêu cầu dời lịch {}", lichHopId, ex);
+            }
+        }
+    }
+}

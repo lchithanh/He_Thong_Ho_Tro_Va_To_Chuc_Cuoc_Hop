@@ -110,14 +110,23 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const chuaCoPhongBan = noiBo && (lanhDao ? !danhSachPhongBan?.length : !nguoiDung.phongBanId)
   const phongBanMacDinh = danhSachPhongBan?.find((phong) => Number(phong.phongBanId) === Number(nguoiDung.phongBanId))
   const phongBan = danhMuc?.phongBan ?? DS_RONG
-  const nhanSu = (danhMuc?.nhanSu ?? DS_RONG).map(mucNhanSu)
-  const thanhPhan = [
-    ...nhanSu,
+  const cungPhongBan = (phongBanId) => nguoiDung.phongBanId != null && String(phongBanId) === String(nguoiDung.phongBanId)
+  const nhanPhongBan = (ten, phongBanId) => cungPhongBan(phongBanId) ? `${ten} — Phòng ban của bạn` : ten
+  const nhanSuTheoId = new Map()
+  for (const nguoi of danhMuc?.nhanSu ?? DS_RONG) {
+    if (!nhanSuTheoId.has(nguoi.nguoiDungId)) nhanSuTheoId.set(nguoi.nguoiDungId, mucNhanSu(nguoi))
+  }
+  const capCuaToi = nhanSuTheoId.get(nguoiDung.nguoiDungId)?.cap
+  const thanhPhanTheoPhong = [
+    ...[...nhanSuTheoId.values()].map((muc) => cungPhongBan(muc.phongBanId)
+      ? { ...muc, moTa: [muc.moTa, 'Phòng ban của bạn'].filter(Boolean).join(' · ') }
+      : muc),
     ...phongBan.map((phong) => ({
       id: 'phong-' + phong.phongBanId, ten: phong.tenPhongBan, phongBanId: phong.phongBanId,
-      cap: 'PHONG_BAN', moTa: 'Phòng ban', giaTri: phong.tenPhongBan,
+      cap: 'PHONG_BAN', moTa: cungPhongBan(phong.phongBanId) ? 'Phòng ban của bạn' : 'Phòng ban', giaTri: phong.tenPhongBan,
     })),
-  ].filter((muc) => (!locPhong || String(muc.phongBanId) === locPhong) && (!locVaiTro || muc.cap === locVaiTro))
+  ].filter((muc) => !locPhong || String(muc.phongBanId) === locPhong)
+  const thanhPhan = thanhPhanTheoPhong.filter((muc) => !locVaiTro || muc.cap === locVaiTro)
   const dsThuKy = (luaChonThuKy ?? DS_RONG).map(mucNhanSu)
   const phongBanThuKy = [...new Set(dsThuKy.map((muc) => muc.tenPhongBan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'))
   const phongHop = danhMuc?.phongHop ?? DS_RONG
@@ -542,13 +551,18 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             <label className="text-sm font-medium">Phòng ban
               <select className={LOP_TRUONG} value={locPhong} onChange={(event) => setLocPhong(event.target.value)} disabled={!danhMuc || dangGui}>
                 <option value="">Tất cả phòng ban</option>
-                {phongBan.map((muc) => <option key={muc.phongBanId} value={muc.phongBanId}>{muc.tenPhongBan}</option>)}
+                {phongBan.map((muc) => <option key={muc.phongBanId} value={muc.phongBanId}>{nhanPhongBan(muc.tenPhongBan, muc.phongBanId)}</option>)}
               </select>
             </label>
             <label className="text-sm font-medium">Nhóm đối tượng
               <select className={LOP_TRUONG} value={locVaiTro} onChange={(event) => setLocVaiTro(event.target.value)} disabled={!danhMuc || dangGui}>
                 <option value="">Tất cả đối tượng</option>
-                {Object.entries(CAP_NHAN_SU).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
+                {Object.entries(CAP_NHAN_SU).map(([ma, ten]) => (
+                  <option key={ma} value={ma}>
+                    {ten}{ma === capCuaToi ? ' — Nhóm của bạn' : ''}
+                    {' ('}{thanhPhanTheoPhong.filter((muc) => muc.cap === ma).length}{')'}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
@@ -559,11 +573,11 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             </div>
           ) : !danhMuc && <p role="status" className={LOP_PHU}>Đang tải nhân sự và phòng ban…</p>}
           <div className="grid gap-4 lg:grid-cols-2" key={lanTao}>
-            <ComboboxDeXuat nhan="Bắt buộc tham dự" disabled={!danhMuc || dangGui}
+            <ComboboxDeXuat nhan="Bắt buộc tham dự" mau="vang" disabled={!danhMuc || dangGui}
               danhSach={thanhPhan.filter((muc) => !namThongTin.some((chon) => chon.id === muc.id))}
               daChon={batBuoc} onChon={(muc) => setBatBuoc((ds) => [...ds, muc])}
               onBo={(id) => setBatBuoc((ds) => ds.filter((muc) => muc.id !== id))} />
-            <ComboboxDeXuat nhan="Tham dự để nắm thông tin" disabled={!danhMuc || dangGui}
+            <ComboboxDeXuat nhan="Tham dự để nắm thông tin" mau="xanh" disabled={!danhMuc || dangGui}
               danhSach={thanhPhan.filter((muc) => !batBuoc.some((chon) => chon.id === muc.id))}
               daChon={namThongTin} onChon={(muc) => setNamThongTin((ds) => [...ds, muc])}
               onBo={(id) => setNamThongTin((ds) => ds.filter((muc) => muc.id !== id))} />

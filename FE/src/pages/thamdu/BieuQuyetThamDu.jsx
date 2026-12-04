@@ -1,157 +1,211 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
-import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
-import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  layChiTietBieuQuyet,
-  layDanhSachBieuQuyetThamDu,
-} from '../../api/bieuQuyetApi.js'
+import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
+import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import FormBoPhieu from '../../components/FormBoPhieu.jsx'
+import { khopKhoangNgay, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
+import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { layChiTietBieuQuyet, layDanhSachBieuQuyetDaDongCuaToi, layDanhSachBieuQuyetThamDu } from '../../api/bieuQuyetApi.js'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
-const LOC_PHIEN = [['', 'Tất cả'], ['mo', 'Đang mở'], ['dong', 'Đã đóng']]
+const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]
+const MAU_THE = {
+  xanh: 'border-blue-200 bg-blue-50 text-blue-950 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh',
+  vang: 'border-amber-200 bg-amber-50 text-amber-950 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang',
+  luc: 'border-emerald-200 bg-emerald-50 text-emerald-950 phong-toi:border-phong-vien phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc',
+}
 
-export default function BieuQuyetThamDu({ token, cuocHopId: cuocHopIdLoc, nghiQuyetId, chiPhienDangMo = false }) {
-  const phienDongBo = useDongBoDuLieu()
-  const [danhSach, setDanhSach] = useState(null)
-  const [loiDanhSach, setLoiDanhSach] = useState('')
+function DongHo({ ketThuc, onHetHan }) {
+  const [moc, setMoc] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setMoc(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const conLai = Math.max(0, Math.ceil((Date.parse(ketThuc) - moc) / 1000))
+  useEffect(() => {
+    if (conLai === 0) onHetHan()
+  }, [conLai, onHetHan])
+  if (!Number.isFinite(conLai)) return null
+  const phut = String(Math.floor(conLai / 60)).padStart(2, '0')
+  const giay = String(conLai % 60).padStart(2, '0')
+  return <p className="my-2 text-3xl font-bold tabular-nums text-blue-950 phong-toi:text-phong-xanh">
+    {phut}:{giay}
+  </p>
+}
+
+function PhieuDangMo({ token, muc, onDaGui }) {
+  const [chiTiet, setChiTiet] = useState(null)
+  const [loi, setLoi] = useState('')
+  const [lanTai, setLanTai] = useState(0)
+  const [hetHan, setHetHan] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    layChiTietBieuQuyet(muc.cuocHopId, muc.bieuQuyetId, token, controller.signal)
+      .then((duLieu) => {
+        if (!controller.signal.aborted) { setChiTiet(duLieu); setLoi('') }
+      })
+      .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
+    return () => controller.abort()
+  }, [muc.cuocHopId, muc.bieuQuyetId, token, lanTai])
+
+  const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
+  const daBoPhieu = muc.daBoPhieu
+  const tongCuTri = muc.soCuTri > 0 ? muc.soCuTri : null
+  return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
+    <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
+      <h5 className="font-bold">Phiếu biểu quyết</h5>
+      {daBoPhieu ? <p role="status"><NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo></p>
+        : hetHan ? <p role="status">Đã hết thời gian nhận phiếu.</p>
+          : loi ? <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
+            <p>{loi}</p><button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại phương án</button>
+          </div>
+            : chiTiet ? (luaChon?.length > 0
+                ? <FormBoPhieu cuocHopId={muc.cuocHopId} chiTiet={chiTiet} luaChon={luaChon}
+                    token={token} hienTieuDe={false} onDaGui={onDaGui} />
+                : <p role="alert">Không tải được các phương án bỏ phiếu.</p>)
+              : <p role="status">Đang tải phương án…</p>}
+    </section>
+    <aside className={LOP_NOI + ' self-start'}>
+      <h5 className="font-bold">Tiến độ biểu quyết</h5>
+      <p className={LOP_CHU_PHU + ' mt-2'}>Thời gian còn lại</p>
+      <DongHo ketThuc={muc.thoiGianKetThuc} onHetHan={() => setHetHan(true)} />
+      {muc.soPhieuDaGui != null && <>
+        <p className="mt-2 font-semibold tabular-nums">{muc.soPhieuDaGui}{tongCuTri ? `/${tongCuTri}` : ''} đã gửi phiếu</p>
+        {tongCuTri && <progress aria-label="Tiến độ gửi phiếu" value={muc.soPhieuDaGui} max={tongCuTri} className="w-full accent-blue-700" />}
+      </>}
+      <p className={LOP_CHU_PHU + ' mt-2'}>Kết quả từng phương án hiển thị sau khi phiên đóng.</p>
+    </aside>
+  </div>
+}
+
+function ChiTietPhienDaDong({ token, muc }) {
+  const [chiTiet, setChiTiet] = useState(null)
+  const [loi, setLoi] = useState('')
+  useEffect(() => {
+    const controller = new AbortController()
+    layChiTietBieuQuyet(muc.cuocHopId, muc.bieuQuyetId, token, controller.signal)
+      .then((duLieu) => { if (!controller.signal.aborted) setChiTiet(duLieu) })
+      .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
+    return () => controller.abort()
+  }, [muc.cuocHopId, muc.bieuQuyetId, token])
+
+  return <div className={LOP_NOI + ' space-y-2 text-sm'}>
+    <h5 className="font-bold">Nội dung phiên</h5>
+    {loi ? <p role="alert">{loi}</p> : !chiTiet ? <p role="status">Đang tải nội dung…</p>
+      : <>
+        <p className="whitespace-pre-wrap wrap-anywhere">{chiTiet.noiDung || 'Phiên này không có nội dung bổ sung.'}</p>
+        <NhanHoSo mau="xanh">{chiTiet.cheDoBieuQuyet === 'AN_DANH' ? 'Ẩn danh' : 'Công khai'}</NhanHoSo>
+      </>}
+  </div>
+}
+
+export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = false }) {
+  const phien = useDongBoDuLieu()
+  const [duLieu, setDuLieu] = useState({})
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
+  const [sapXep, setSapXep] = useState('moi')
   const [lanTai, setLanTai] = useState(0)
   const [phienDangXem, setPhienDangXem] = useState(null)
-  const [chiTiet, setChiTiet] = useState(null)
-  const [loiChiTiet, setLoiChiTiet] = useState('')
-
   useEffect(() => {
     const controller = new AbortController()
-
-    layDanhSachBieuQuyetThamDu(token, controller.signal, cuocHopIdLoc)
-      .then((duLieu) => {
-        if (!controller.signal.aborted) {
-          setDanhSach(cuocHopIdLoc == null ? duLieu : duLieu.filter((muc) => muc.cuocHopId === cuocHopIdLoc))
-          setLoiDanhSach('')
-        }
-      })
-      .catch((loi) => {
-        if (!controller.signal.aborted) setLoiDanhSach(loi.message)
-      })
-
+    const apis = [['DANG_MO', layDanhSachBieuQuyetThamDu], ...(chiPhienDangMo ? [] : [['DA_DONG', layDanhSachBieuQuyetDaDongCuaToi]])]
+    for (const [trangThai, api] of apis) {
+      api(token, controller.signal, cuocHopId)
+        .then((ds) => {
+          if (!controller.signal.aborted) setDuLieu((cu) => ({ ...cu, [trangThai]: { ds } }))
+        })
+        .catch((error) => {
+          if (!controller.signal.aborted) setDuLieu((cu) => ({ ...cu, [trangThai]: { loi: error.message } }))
+        })
+    }
     return () => controller.abort()
-  }, [token, lanTai, phienDongBo, cuocHopIdLoc])
+  }, [token, cuocHopId, phien, lanTai, chiPhienDangMo])
 
-  useEffect(() => {
-    if (!phienDangXem) return
-
-    const controller = new AbortController()
-    const { cuocHopId, bieuQuyetId } = phienDangXem
-
-    layChiTietBieuQuyet(cuocHopId, bieuQuyetId, token, controller.signal)
-      .then((duLieu) => {
-        if (!controller.signal.aborted) {
-          setChiTiet(duLieu)
-          setLoiChiTiet('')
-        }
-      })
-      .catch((loi) => {
-        if (!controller.signal.aborted) setLoiChiTiet(loi.message)
-      })
-
-    return () => controller.abort()
-  }, [phienDangXem, token, phienDongBo])
-
-  function taiLaiDanhSach() {
-    setDanhSach(null)
-    setLoiDanhSach('')
-    setPhienDangXem(null)
-    setChiTiet(null)
-    setLoiChiTiet('')
-    setLanTai((hienTai) => hienTai + 1)
+  function daGuiPhieu(id) {
+    setDuLieu((cu) => ({ ...cu, DANG_MO: { ds: (cu.DANG_MO?.ds ?? []).map((muc) =>
+      muc.bieuQuyetId === id ? { ...muc, daBoPhieu: true } : muc) } }))
   }
-
-  function xemPhien(muc) {
-    setChiTiet(null)
-    setLoiChiTiet('')
-    setPhienDangXem({ ...muc })
-  }
-
-  const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
-
-  const danhSachLoc = danhSach?.filter((muc) => (nghiQuyetId == null || muc.nghiQuyetId === nghiQuyetId)
-    && khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+  const canLoc = (id) => (duLieu[id]?.ds ?? [])
+    .filter((phien) => (cuocHopId == null || phien.cuocHopId === cuocHopId) && (nghiQuyetId == null || phien.nghiQuyetId === nghiQuyetId))
+    .map((phien) => ({ ...phien, trangThai: id }))
+  const mo = canLoc('DANG_MO')
+  const dong = chiPhienDangMo ? [] : canLoc('DA_DONG')
+  const danhSach = [...mo, ...dong]
+  const locNen = danhSach.filter((muc) =>
+    khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
-  const nhomTheoCuocHop = new Map()
-  for (const phien of danhSachLoc ?? []) {
-    const nhom = nhomTheoCuocHop.get(phien.cuocHopId) ?? []
-    nhom.push(phien)
-    nhomTheoCuocHop.set(phien.cuocHopId, nhom)
-  }
+  const daLoc = locNen.filter((muc) => !boLoc || muc.trangThai === boLoc).sort((a, b) =>
+    (sapXep === 'cu' ? 1 : -1) * (Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau) || a.bieuQuyetId - b.bieuQuyetId))
+  const loi = [duLieu.DANG_MO?.loi, !chiPhienDangMo && duLieu.DA_DONG?.loi].filter(Boolean)
+  const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
+  if (chiPhienDangMo && !loi.length && !mo.length) return null
 
-  if (chiPhienDangMo && !loiDanhSach && !danhSachLoc?.length) return null
-
-  return (
-    <div className="space-y-3">
-      {!chiPhienDangMo && <section className={LOP_THE + ' space-y-3'}>
-        <TieuDeHoSo Icon={Vote} cap="h2">Biểu quyết và kết quả</TieuDeHoSo>
-        <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên phiên hoặc cuộc họp"
-          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={LOC_PHIEN}
-          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />
-      </section>}
-      {boLoc !== 'dong' && <section className={LOP_THE + ' space-y-3' + (chiPhienDangMo ? ' mt-4' : '')}>
-        <TieuDeHoSo Icon={Vote} cap={cuocHopIdLoc ? 'h3' : 'h2'}
-          thaoTac={<button type="button" onClick={taiLaiDanhSach} className={LOP_NUT_PHU}>Tải lại</button>}>
-          Phiên đang mở
-        </TieuDeHoSo>
-
-        {loiDanhSach && <p role="alert">{loiDanhSach}</p>}
-        {!loiDanhSach && danhSach === null && <p role="status">Đang tải biểu quyết…</p>}
-        {danhSachLoc?.length === 0 && <p className={LOP_CHU_PHU}>Không có phiên đang mở phù hợp.</p>}
-
-        {[...nhomTheoCuocHop.entries()].map(([cuocHopId, cacPhien]) => (
-          <section key={cuocHopId} className="space-y-3">
-            {!cuocHopIdLoc && <h3 className="font-semibold">{cacPhien[0].tieuDeCuocHop || `Cuộc họp #${cuocHopId}`}</h3>}
-            {cacPhien.map((muc) => (
-              <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} trangThai="DANG_MO">
-                <button
-                  type="button"
-                  onClick={() => xemPhien(muc)}
-                  disabled={phienDangXem?.bieuQuyetId === muc.bieuQuyetId && !loiChiTiet}
-                  className={LOP_NUT_CHINH}
-                >
-                  Bỏ phiếu
-                </button>
-
-                {phienDangXem?.bieuQuyetId === muc.bieuQuyetId && (
-                  <div className="space-y-2 border-t border-slate-200 phong-toi:border-phong-vien pt-3">
-                    {loiChiTiet && <p role="alert">{loiChiTiet}</p>}
-                    {!loiChiTiet && !chiTiet && <p role="status">Đang tải phương án…</p>}
-                    {chiTiet && (
-                      Array.isArray(luaChon) && luaChon.length > 0 ? (
-                        <FormBoPhieu
-                          key={muc.bieuQuyetId}
-                          cuocHopId={muc.cuocHopId}
-                          chiTiet={chiTiet}
-                          luaChon={luaChon}
-                          token={token}
-                          hienTieuDe={false}
-                        />
-                      ) : (
-                        <p role="alert">Không tải được các phương án bỏ phiếu.</p>
-                      )
-                    )}
-                  </div>
-                )}
-              </ThePhienBieuQuyet>
-            ))}
-          </section>
+  return <section className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
+    <TieuDeHoSo Icon={Vote} cap={cuocHopId ? 'h3' : 'h2'}>
+      {chiPhienDangMo ? 'Phiên biểu quyết đang mở' : 'Biểu quyết và kết quả'}
+    </TieuDeHoSo>
+    {!chiPhienDangMo && <>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          ['', 'Tổng số phiên', dangTai || loi.length ? null : danhSach.length, 'xanh'],
+          ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? mo.length : null, 'vang'],
+          ['DA_DONG', 'Đã đóng', duLieu.DA_DONG?.ds ? dong.length : null, 'luc'],
+        ].map(([ma, ten, so, mau]) => (
+          <button type="button" key={ten} aria-pressed={boLoc === ma} onClick={() => setBoLoc(ma)}
+            className={`rounded-xl border p-3 text-left aria-pressed:ring-2 aria-pressed:ring-blue-500 ${MAU_THE[mau]}`}>
+            <span className="block text-sm font-semibold">{ten}</span>
+            <strong className="block text-2xl tabular-nums">{so ?? '—'}</strong>
+          </button>
         ))}
-      </section>}
-      {!chiPhienDangMo && boLoc !== 'mo' && <KetQuaBieuQuyetThamDu token={token} cuocHopId={cuocHopIdLoc}
-        nghiQuyetId={nghiQuyetId} tuKhoa={tuKhoa} khoangNgay={khoangNgay} />}
-    </div>
-  )
-  
+      </div>
+      <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm phiên hoặc cuộc họp" boLoc={boLoc} onBoLoc={setBoLoc}
+        cacMuc={LOC_PHIEN.map(([ma, ten]) => [ma, ten, locNen.filter((muc) => !ma || muc.trangThai === ma).length])}
+        khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-bold">Danh sách phiên biểu quyết ({daLoc.length})</h3>
+        <select className={LOP_TRUONG + ' w-auto'} aria-label="Sắp xếp phiên biểu quyết" value={sapXep} onChange={(event) => setSapXep(event.target.value)}>
+          <option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option>
+        </select>
+      </div>
+    </>}
+    {loi.length > 0 && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-rose-800 phong-toi:text-phong-do">
+      {[...new Set(loi)].join(' ')}<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
+    </div>}
+    {dangTai && <p role="status">Đang tải biểu quyết…</p>}
+    {!dangTai && !loi.length && !daLoc.length && <p className={LOP_CHU_PHU}>Không có phiên biểu quyết phù hợp.</p>}
+    <PhanTrangCuocHop key={JSON.stringify([boLoc, tuKhoa, khoangNgay, sapXep])} danhSach={daLoc}>
+      {(trang) => <div className="space-y-3">
+        {trang.map((muc) => {
+          const dangMo = muc.trangThai === 'DANG_MO'
+          const dangXem = phienDangXem === muc.bieuQuyetId
+          const thoiLuong = soPhutGiuaHaiMoc(muc.thoiGianBatDau, muc.thoiGianKetThuc)
+          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc}
+            benPhai={!dangMo && <KetQuaBieuQuyetThamDu token={token} cuocHopId={muc.cuocHopId} bieuQuyetId={muc.bieuQuyetId} />}>
+            {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
+            {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
+            {dangMo && <>
+              {muc.daBoPhieu
+                ? <NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo>
+                : <button type="button" className={dangXem ? LOP_NUT_PHU : LOP_NUT_CHINH} aria-expanded={dangXem}
+                    onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
+                    {dangXem ? 'Đóng phiếu' : 'Bỏ phiếu'}
+                  </button>}
+              {dangXem && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
+            </>}
+            {!dangMo && <>
+              <button type="button" className={LOP_NUT_PHU} aria-expanded={dangXem}
+                onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
+                {dangXem ? 'Ẩn chi tiết' : 'Xem chi tiết'}
+              </button>
+              {dangXem && <ChiTietPhienDaDong token={token} muc={muc} />}
+            </>}
+          </ThePhienBieuQuyet>
+        })}
+      </div>}
+    </PhanTrangCuocHop>
+  </section>
 }

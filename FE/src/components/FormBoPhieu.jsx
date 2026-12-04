@@ -11,7 +11,7 @@ const MAU_PHIEU = {
 import { guiPhieuBieuQuyet } from '../api/bieuQuyetApi'
 
 
-export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTieuDe = true }) {
+export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTieuDe = true, onDaGui }) {
   const [luaChonId, setLuaChonId] = useState(null)
   const [dangGui, setDangGui] = useState(false)
   const [daGui, setDaGui] = useState(false)
@@ -34,6 +34,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     try {
       await guiPhieuBieuQuyet(cuocHopId, chiTiet.bieuQuyetId, luaChonId, token, canLyDo ? lyDo.trim() : undefined)
       setDaGui(true)
+      onDaGui?.()
     } catch (error) {
       setLoi(error.message)
     } finally {
@@ -56,7 +57,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
         <p className={LOP_CHU_PHU + ' my-2'}>
           {chiTiet.cheDoBieuQuyet === 'AN_DANH' ? 'Ẩn danh' : 'Công khai'} · Mỗi phiếu chọn một phương án
         </p>
-        <div className="my-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
+        <div className="my-3 grid gap-2">
           {luaChonHienThi.map((phuongAn) => (
             <label key={phuongAn.luaChonId}
               className={`flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold has-checked:border-blue-500 has-checked:bg-blue-50 focus-within:border-blue-500 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:has-checked:border-phong-focus phong-toi:has-checked:bg-phong-lua-chon phong-toi:focus-within:border-phong-focus ${laPhieuCoKhong ? MAU_PHIEU[phuongAn.noiDung] ?? '' : ''}`}>
@@ -75,6 +76,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
           <textarea required maxLength={500} className={LOP_TRUONG + ' mt-1'} value={lyDo}
             onChange={(event) => setLyDo(event.target.value)} />
         </label>}
+        <p aria-live="polite" className="my-2 font-semibold text-blue-900 phong-toi:text-phong-xanh">Đã chọn {luaChonId == null ? 0 : 1}/1</p>
         <button type="submit" className={LOP_NUT_CHINH} disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
           {dangGui ? 'Đang gửi…' : 'Gửi phiếu'}
         </button>

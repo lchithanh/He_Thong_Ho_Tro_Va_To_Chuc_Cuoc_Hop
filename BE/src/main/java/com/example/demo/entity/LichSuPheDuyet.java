@@ -46,7 +46,7 @@ public class LichSuPheDuyet {
 
     // Người thực hiện phê duyệt
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoi_phe_duyet_id", nullable = false)
+    @JoinColumn(name = "nguoi_phe_duyet_id")
     private NguoiDung nguoiPheDuyet;
 
     @ManyToOne(fetch = FetchType.LAZY)

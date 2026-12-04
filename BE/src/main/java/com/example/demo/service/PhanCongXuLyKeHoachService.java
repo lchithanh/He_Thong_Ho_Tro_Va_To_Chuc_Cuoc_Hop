@@ -134,18 +134,24 @@ public class PhanCongXuLyKeHoachService {
                 && Objects.equals(yeuCau.getThuKyBanGiao().getNguoiDungId(), nguoiDungId);
     }
 
-    public boolean daHoanTatHoSo(CuocHop cuocHop) {
-        if (!ThaoTacCuocHop.daKetThuc(cuocHop)) {
-            return false;
+    public record TrangThaiVanBan(String bienBan, String ketLuan) {
+        boolean daHoanTat() {
+            return "DA_PHAT_HANH".equals(bienBan) && "DA_PHAT_HANH".equals(ketLuan);
         }
+    }
 
+    public TrangThaiVanBan layTrangThaiVanBan(CuocHop cuocHop) {
+        if (!ThaoTacCuocHop.daKetThuc(cuocHop)) return new TrangThaiVanBan(null, null);
         Integer cuocHopId = cuocHop.getCuocHopId();
-        return bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                .filter(bienBan -> "DA_PHAT_HANH".equals(bienBan.getTrangThai()))
-                .isPresent()
-                && ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                        .filter(ketLuan -> "DA_PHAT_HANH".equals(ketLuan.getTrangThai()))
-                        .isPresent();
+        return new TrangThaiVanBan(
+                bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
+                        .map(bienBan -> bienBan.getTrangThai()).orElse("CHUA_SOAN"),
+                ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
+                        .map(ketLuan -> ketLuan.getTrangThai()).orElse("CHUA_SOAN"));
+    }
+
+    public boolean daHoanTatHoSo(CuocHop cuocHop) {
+        return layTrangThaiVanBan(cuocHop).daHoanTat();
     }
 
     public boolean laThuKyToChuc(CuocHop cuocHop, Integer nguoiDungId) {

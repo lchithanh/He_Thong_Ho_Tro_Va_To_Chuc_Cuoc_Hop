@@ -27,6 +27,9 @@ public interface PhieuBieuQuyetRepository
             Integer bieuQuyetId,
             String maPhieu
     );
+    boolean existsByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(Integer bieuQuyetId, Integer nguoiDungId);
+    boolean existsByBieuQuyet_BieuQuyetIdAndMaPhieu(Integer bieuQuyetId, String maPhieu);
+
     long countByBieuQuyet_BieuQuyetId(Integer bieuQuyetId);
 
     @Query(value = """

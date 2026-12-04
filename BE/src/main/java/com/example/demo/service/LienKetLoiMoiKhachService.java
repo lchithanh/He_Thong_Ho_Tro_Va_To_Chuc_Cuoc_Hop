@@ -22,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KhachMoiCuocHop;
+import com.example.demo.entity.LichHop;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
 
 @Service
@@ -32,15 +33,17 @@ public class LienKetLoiMoiKhachService {
     private final JdbcClient jdbc;
     private final KhachMoiCuocHopRepository loiMoiRepository;
     private final ApplicationEventPublisher suKien;
+    private final TrangThaiEmailDoiLich trangThaiDoiLich;
     private final String urlCongKhai;
     private final boolean batGuiEmail;
 
     public LienKetLoiMoiKhachService(JdbcClient jdbc, KhachMoiCuocHopRepository loiMoiRepository,
-            ApplicationEventPublisher suKien, @Value("${app.url-cong-khai:http://localhost:5173}") String urlCongKhai,
+            ApplicationEventPublisher suKien, TrangThaiEmailDoiLich trangThaiDoiLich, @Value("${app.url-cong-khai:http://localhost:5173}") String urlCongKhai,
             @Value("${app.email.enabled:false}") boolean batGuiEmail) {
         this.jdbc = jdbc;
         this.loiMoiRepository = loiMoiRepository;
         this.suKien = suKien;
+        this.trangThaiDoiLich = trangThaiDoiLich;
         this.urlCongKhai = urlCongKhai;
         this.batGuiEmail = batGuiEmail;
     }
@@ -75,6 +78,28 @@ public class LienKetLoiMoiKhachService {
                 SELECT cap_nhat_id, noi_dung, ngay_cap_nhat FROM cap_nhat_loi_moi_khach
                 WHERE khach_moi_cuoc_hop_id = ? ORDER BY cap_nhat_id DESC LIMIT 50
                 """).param(loiMoi.getKhachMoiCuocHopId()).query(CapNhat.class).list();
+    }
+
+    void baoDeXuatDoiLich(LichHop lich, String tieuDe, String noiDung, boolean guiLai) {
+        if (guiLai && !batGuiEmail) return;
+        var loiMoi = loiMoiRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
+                lich.getCuocHop().getCuocHopId());
+        var canGuiLai = guiLai ? trangThaiDoiLich.layKetQua(lich.getLichHopId()).stream()
+                .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
+                .map(TrangThaiEmailDoiLich.KetQua::nguoiNhanId).collect(java.util.stream.Collectors.toSet()) : Set.<Integer>of();
+        for (var khach : loiMoi) {
+            if (!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
+                    || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
+                    || khach.getHanTruyCap() == null
+                    || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId()))) continue;
+            var ma = taoMa();
+            ghiNhan(khach, ma, tieuDe);
+            if (batGuiEmail) {
+                trangThaiDoiLich.xepGui(lich.getLichHopId(), "KHACH", khach.getKhachMoiCuocHopId(),
+                        khach.getKhachMoi().getEmail(), "[Họp hành chính] " + tieuDe,
+                        noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), guiLai);
+            }
+        }
     }
 
     void baoCapNhat(CuocHop hop, Integer lichHopId, String tieuDe, String noiDung) {

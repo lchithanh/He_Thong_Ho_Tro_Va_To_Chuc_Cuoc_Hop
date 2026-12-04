@@ -9,6 +9,9 @@ public record BieuQuyetThamDuResponse(
         String tieuDeBieuQuyet,
         LocalDateTime thoiGianBatDau,
         LocalDateTime thoiGianKetThuc,
-        Integer nghiQuyetId
+        Integer nghiQuyetId,
+        boolean daBoPhieu,
+        Long soPhieuDaGui,
+        Integer soCuTri
 ) {
 }

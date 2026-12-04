@@ -1,36 +1,133 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
+import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
+import Search from 'lucide-react/dist/esm/icons/search.mjs'
+import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { HopThoaiHoSo } from './GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_PHU } from './giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 
 const URL_HOP_THU = '/api/hop-thu'
+const NHOM = [
+  ['tat-ca', 'Tất cả'],
+  ['chua-doc', 'Chưa đọc'],
+  ['cuoc-hop', 'Cuộc họp'],
+  ['phe-duyet', 'Phê duyệt'],
+  ['he-thong', 'Hệ thống'],
+]
+
+function nhomThongBao(muc) {
+  if (/^(KE_HOACH|PHE_DUYET|BIEN_BAN|KET_LUAN)/.test(muc.loai)) return 'phe-duyet'
+  return muc.cuocHopId != null || muc.nhomId != null ? 'cuoc-hop' : 'he-thong'
+}
+
+async function taiTrangHopThu(token, nhomId, trang, signal, coTrang = 50) {
+  const query = new URLSearchParams({ trang, coTrang })
+  if (nhomId != null) query.set('nhomId', nhomId)
+  return docPhanHoiJson(await goiApi(URL_HOP_THU + '?' + query, { token, signal }), 'Không tải được thông báo.')
+}
+
+function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
+  const soTrang = Math.max(1, Math.ceil(tong / coTrang))
+  const chiSo = [...new Set([0, trang - 1, trang, trang + 1, soTrang - 1])]
+    .filter((muc) => muc >= 0 && muc < soTrang).sort((a, b) => a - b)
+  return (
+    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
+      <span className={LOP_CHU_PHU}>Hiển thị {tong ? trang * coTrang + 1 : 0}–{Math.min((trang + 1) * coTrang, tong)} / {tong}</span>
+      <nav aria-label="Phân trang thông báo" className="flex flex-wrap items-center gap-1">
+        <button type="button" className={LOP_NUT_PHU} disabled={trang === 0} onClick={() => onTrang(trang - 1)}>Trước</button>
+        {chiSo.map((muc, index) => (
+          <span key={muc} className="inline-flex items-center gap-1">
+            {index > 0 && muc - chiSo[index - 1] > 1 && <span aria-hidden="true">…</span>}
+            <button type="button" aria-label={`Trang ${muc + 1}`} aria-current={muc === trang ? 'page' : undefined}
+              className={`min-h-10 min-w-10 rounded-lg text-sm font-semibold ${muc === trang ? 'bg-blue-800 text-white' : 'hover:bg-blue-50 phong-toi:hover:bg-phong-mat-noi'}`}
+              onClick={() => onTrang(muc)}>{muc + 1}</button>
+          </span>
+        ))}
+        <button type="button" className={LOP_NUT_PHU} disabled={trang + 1 >= soTrang} onClick={() => onTrang(trang + 1)}>Sau</button>
+      </nav>
+      <label className="flex items-center gap-2">Số mục mỗi trang
+        <select className={LOP_TRUONG + ' w-auto'} value={coTrang} onChange={(event) => onCoTrang(Number(event.target.value))}>
+          <option>10</option><option>20</option><option>50</option>
+        </select>
+      </label>
+    </footer>
+  )
+}
 
 export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   const phien = useDongBoDuLieu()
   const [mo, setMo] = useState(false)
   const [trang, setTrang] = useState(0)
+  const [coTrang, setCoTrang] = useState(10)
+  const [loc, setLoc] = useState('tat-ca')
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [sapXep, setSapXep] = useState('moi')
   const [hopThu, setHopThu] = useState(null)
+  const [soChuaDoc, setSoChuaDoc] = useState(0)
+  const [loiTai, setLoiTai] = useState('')
   const [loi, setLoi] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
   const [dangXem, setDangXem] = useState(null)
-  const locNhom = nhomId == null ? '' : '&nhomId=' + nhomId
+  const [lanTai, setLanTai] = useState(0)
+  const [dangTai, setDangTai] = useState(false)
   const tieuDe = nhomId == null ? 'Thông báo' : 'Thông báo nhóm'
+  const danhSach = hopThu?.token === token && hopThu.nhomId === nhomId ? hopThu.danhSach : null
 
   useEffect(() => {
+    if (mo || !token) return
     const controller = new AbortController()
-    goiApi(URL_HOP_THU + '?trang=' + trang + locNhom, { token, signal: controller.signal })
-      .then((response) => docPhanHoiJson(response, 'Không tải được thông báo.'))
-      .then((duLieu) => {
-        if (controller.signal.aborted) return
-        setHopThu(duLieu)
-        setLoi('')
-      })
-      .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
+    taiTrangHopThu(token, nhomId, 0, controller.signal, 10)
+      .then((muc) => { if (!controller.signal.aborted) setSoChuaDoc(muc.chuaDoc) })
+      .catch(() => {})
     return () => controller.abort()
-  }, [token, trang, phien, locNhom])
+  }, [mo, token, nhomId, phien])
+
+  useEffect(() => {
+    if (!mo || !token) return
+    const controller = new AbortController()
+    async function taiHopThu() {
+      try {
+        const mucTheoId = new Map()
+        let trang = 0
+        let duLieu
+        do {
+          duLieu = await taiTrangHopThu(token, nhomId, trang, controller.signal)
+          if (controller.signal.aborted) return
+          duLieu.danhSach.forEach((muc) => mucTheoId.set(muc.id, muc))
+          trang++
+        } while (duLieu.conTrang && duLieu.danhSach.length > 0)
+        setHopThu({ token, nhomId, danhSach: [...mucTheoId.values()] })
+        setSoChuaDoc(duLieu.chuaDoc)
+        setLoiTai('')
+      } catch (error) {
+        if (!controller.signal.aborted) setLoiTai(error.message)
+      } finally {
+        if (!controller.signal.aborted) setDangTai(false)
+      }
+    }
+    taiHopThu()
+    return () => controller.abort()
+  }, [mo, token, nhomId, lanTai])
+
+  const { soLuong, ketQua } = useMemo(() => {
+    const dem = Object.fromEntries(NHOM.map(([ma]) => [ma, 0]))
+    const ketQua = (danhSach ?? []).filter((muc) => {
+      if (!khopTuKhoa([muc.tieuDe, muc.noiDung].filter(Boolean).join(' '), tuKhoa)) return false
+      const nhom = nhomThongBao(muc)
+      dem['tat-ca']++
+      dem[nhom]++
+      if (!muc.daDoc) dem['chua-doc']++
+      return loc === 'tat-ca' || loc === nhom || (loc === 'chua-doc' && !muc.daDoc)
+    })
+    if (sapXep === 'cu') ketQua.reverse()
+    return { soLuong: dem, ketQua }
+  }, [danhSach, loc, sapXep, tuKhoa])
+  const chuaDoc = soChuaDoc
+  const trangHienTai = Math.min(trang, Math.max(0, Math.ceil(ketQua.length / coTrang) - 1))
+  const danhSachHienThi = ketQua.slice(trangHienTai * coTrang, (trangHienTai + 1) * coTrang)
 
   async function doc(id) {
     setDangLuu(true)
@@ -38,6 +135,10 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
     try {
       const url = id == null ? URL_HOP_THU : URL_HOP_THU + '/' + id
       await docPhanHoiJson(await goiApi(url + '/da-doc' + (id == null && nhomId != null ? '?nhomId=' + nhomId : ''), { token, method: 'PUT' }), 'Không cập nhật được thông báo.')
+      setHopThu((hienTai) => hienTai && {
+        ...hienTai, danhSach: hienTai.danhSach.map((muc) => id == null || muc.id === id ? { ...muc, daDoc: true } : muc),
+      })
+      setSoChuaDoc((so) => id == null ? 0 : Math.max(0, so - 1))
       return true
     } catch (error) {
       setLoi(error.message)
@@ -48,76 +149,91 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   }
 
   const coDich = (muc) => onMoLienQuan && (muc.nhomId != null || muc.cuocHopId != null || muc.loai?.startsWith('NHOM_'))
-  function denTrang(muc) {
-    if (!muc.daDoc) void doc(muc.id)
-    setMo(false)
-    onMoLienQuan(muc)
+  async function xem(muc) {
+    if (!muc.daDoc && !await doc(muc.id)) return
+    if (coDich(muc)) {
+      setMo(false)
+      onMoLienQuan(muc)
+    } else {
+      setDangXem({ ...muc, daDoc: true })
+    }
   }
 
-  const chuaDoc = hopThu?.chuaDoc ?? 0
   return <>
-    <button type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setDangXem(null); setMo(true) }}
-      aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : 'Thông báo'} title={tieuDe}>
-      <Bell size={17} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
+    <button type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
+      aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : tieuDe} title={tieuDe}>
+      <Bell size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
       {chuaDoc > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
         {chuaDoc > 99 ? '99+' : chuaDoc}
       </span>}
     </button>
-    {mo && <HopThoaiHoSo tieuDe={tieuDe} Icon={Bell} dangLuu={dangLuu} onDong={() => setMo(false)}>
-      <div className="space-y-3 text-sm">
-        <div className="flex justify-end">
-          <button type="button" className={LOP_NUT_PHU} disabled={dangLuu} onClick={() => setMo(false)}>Đóng</button>
-        </div>
-        {loi && <p role="alert" className="text-rose-700 phong-toi:text-phong-do">{loi}</p>}
-        {!hopThu && !loi && <p role="status">Đang tải thông báo…</p>}
+    {mo && <HopThoaiHoSo gon tieuDe={tieuDe} Icon={Bell} dangLuu={dangLuu} onDong={() => setMo(false)}
+      thaoTac={<>
+        <button type="button" className={LOP_NUT_PHU} disabled={dangLuu || dangTai || !danhSach || !chuaDoc} onClick={() => doc()}>
+          Đánh dấu tất cả đã đọc
+        </button>
+        <button type="button" aria-label="Đóng thông báo" className={LOP_NUT_PHU} disabled={dangLuu}
+          onClick={() => setMo(false)}><X size={18} aria-hidden="true" /></button>
+      </>}>
+      <div className="space-y-4 text-sm">
+        {loi && <p role="alert" className="text-rose-800 phong-toi:text-phong-do">{loi}</p>}
+        {loiTai && <div role="alert" className="flex flex-wrap items-center gap-3 text-rose-800 phong-toi:text-phong-do">
+          {loiTai}<button type="button" className={LOP_NUT_PHU} onClick={() => { setLoiTai(''); setDangTai(true); setLanTai((lan) => lan + 1) }}>Tải lại</button>
+        </div>}
         {dangXem ? (
-          <article className="space-y-3 rounded-xl border p-4">
-            <button type="button" className={LOP_NUT_PHU} disabled={dangLuu} onClick={() => setDangXem(null)}>Về danh sách</button>
-            <h3 className="font-semibold">{dangXem.tieuDe}</h3>
-            <p className={LOP_CHU_PHU}>{dinhDangNgayGio(dangXem.ngayTao)}</p>
+          <article className="space-y-3 rounded-xl border border-slate-200 p-4 phong-toi:border-phong-vien">
+            <button type="button" className={LOP_NUT_PHU} onClick={() => setDangXem(null)}>Về danh sách</button>
+            <h3 className="text-base font-bold">{dangXem.tieuDe}</h3>
+            <time className={LOP_CHU_PHU}>{dinhDangNgayGio(dangXem.ngayTao)}</time>
             <p className="whitespace-pre-wrap wrap-anywhere">{dangXem.noiDung}</p>
-            {coDich(dangXem) && (
-              <button type="button" className={LOP_NUT_PHU} disabled={dangLuu} onClick={() => denTrang(dangXem)}>
-                Đến trang liên quan
-              </button>
-            )}
           </article>
-        ) : hopThu && <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>{chuaDoc} chưa đọc</span>
-            <button type="button" className={LOP_NUT_PHU} disabled={dangLuu || !chuaDoc} onClick={() => doc()}>
-              Đánh dấu tất cả đã đọc
-            </button>
+        ) : <>
+          <nav aria-label="Lọc hộp thông báo" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien">
+            {NHOM.map(([ma, ten]) => (
+              <button type="button" key={ma} aria-pressed={ma === loc}
+                className={`rounded-lg px-3 py-2 font-semibold ${ma === loc ? 'bg-blue-800 text-white' : 'hover:bg-blue-50 phong-toi:hover:bg-phong-mat-noi'}`}
+                onClick={() => { setLoc(ma); setTrang(0) }}>
+                {ten} <span className={`ms-1 rounded-full px-2 py-0.5 tabular-nums ${ma === 'chua-doc' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-800'}`}>
+                  {danhSach ? soLuong[ma] : '…'}
+                </span>
+              </button>
+            ))}
+          </nav>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="relative min-w-52 flex-1">
+              <span className="sr-only">Tìm kiếm thông báo</span>
+              <Search size={17} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500" />
+              <input type="search" className={LOP_TRUONG + ' pl-10'} placeholder="Tìm kiếm thông báo…" value={tuKhoa} maxLength={150}
+                onChange={(event) => { setTuKhoa(event.target.value); setTrang(0) }} />
+            </label>
+            <select className={LOP_TRUONG + ' w-auto'} aria-label="Sắp xếp thông báo" value={sapXep}
+              onChange={(event) => { setSapXep(event.target.value); setTrang(0) }}>
+              <option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option>
+            </select>
           </div>
-          {!hopThu.danhSach.length && <p className={LOP_CHU_PHU}>Chưa có thông báo.</p>}
-          <ul className="space-y-2">
-            {hopThu.danhSach.map((muc) => <li key={muc.id} className="rounded-lg border p-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <button type="button" className="min-w-0 text-left font-semibold hover:underline"
-                  disabled={dangLuu} onClick={() => {
-                    setDangXem(muc)
-                    if (!muc.daDoc) void doc(muc.id).then((daDoc) => {
-                      if (daDoc) setDangXem((hienTai) => hienTai?.id === muc.id ? { ...hienTai, daDoc: true } : hienTai)
-                    })
-                  }}>
-                  {!muc.daDoc && <span className="mr-2 text-blue-700" aria-label="Chưa đọc">●</span>}
-                  {muc.tieuDe}
-                </button>
-                {!muc.daDoc && <button type="button" className={LOP_NUT_PHU} disabled={dangLuu} onClick={() => doc(muc.id)}>
-                  Đánh dấu đã đọc<span className="sr-only"> {muc.tieuDe}</span>
-                </button>}
-              </div>
-              <p className="mt-1 line-clamp-2 wrap-anywhere">{muc.noiDung}</p>
-              {coDich(muc) && <button type="button" className="py-1 text-sm font-semibold text-blue-800 underline phong-toi:text-phong-xanh"
-                disabled={dangLuu} onClick={() => denTrang(muc)}>Đến trang liên quan</button>}
-              <p className={LOP_CHU_PHU}>{dinhDangNgayGio(muc.ngayTao)}</p>
-            </li>)}
-          </ul>
-          {(trang > 0 || hopThu.conTrang) && <div className="flex items-center justify-between gap-2">
-            <button type="button" className={LOP_NUT_PHU} disabled={trang === 0} onClick={() => setTrang(trang - 1)}>Trang trước</button>
-            <span>Trang {trang + 1}</span>
-            <button type="button" className={LOP_NUT_PHU} disabled={!hopThu.conTrang} onClick={() => setTrang(trang + 1)}>Trang sau</button>
-          </div>}
+          {!danhSach && !loiTai && <p role="status">Đang tải thông báo…</p>}
+          {danhSach && danhSachHienThi.length === 0 && <p className={LOP_CHU_PHU}>Không có thông báo phù hợp.</p>}
+          {danhSach && <>
+            <ul className="space-y-2">
+              {danhSachHienThi.map((muc) => <li key={muc.id}
+                className={`grid gap-2 rounded-xl border px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] ${muc.daDoc
+                  ? 'border-slate-200 phong-toi:border-phong-vien'
+                  : 'border-blue-200 bg-blue-50 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh'}`}>
+                <div className="min-w-0">
+                  <div className="flex items-start gap-2">
+                    {!muc.daDoc && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-700" aria-label="Chưa đọc" role="img" />}
+                    <h3 className="wrap-anywhere font-bold">{muc.tieuDe}</h3>
+                  </div>
+                  <p className="mt-1 line-clamp-2 wrap-anywhere">{muc.noiDung}</p>
+                  <button type="button" className="mt-1 inline-flex min-h-8 items-center gap-1 font-semibold text-blue-800 hover:underline phong-toi:text-phong-xanh"
+                    disabled={dangLuu || (dangTai && !muc.daDoc)} onClick={() => xem(muc)}>Xem chi tiết<ChevronRight size={15} aria-hidden="true" /></button>
+                </div>
+                <time className={LOP_CHU_PHU + ' whitespace-nowrap tabular-nums'}>{dinhDangNgayGio(muc.ngayTao)}</time>
+              </li>)}
+            </ul>
+            <PhanTrangThongBao tong={ketQua.length} trang={trangHienTai} coTrang={coTrang} onTrang={setTrang}
+              onCoTrang={(muc) => { setCoTrang(muc); setTrang(0) }} />
+          </>}
         </>}
       </div>
     </HopThoaiHoSo>}

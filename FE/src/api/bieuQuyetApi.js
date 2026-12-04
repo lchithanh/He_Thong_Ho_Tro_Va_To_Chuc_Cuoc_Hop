@@ -91,11 +91,11 @@ export async function dongBieuQuyet(cuocHopId, bieuQuyetId, token) {
   return response.json()
 }
 
-export async function layKetQuaBieuQuyet(cuocHopId, bieuQuyetId, token) {
+export async function layKetQuaBieuQuyet(cuocHopId, bieuQuyetId, token, signal) {
   const response = await goiApi(
     `/api/cuoc-hop/${cuocHopId}/bieu-quyet/${bieuQuyetId}/ket-qua`,
     {
-      token,
+      token, signal,
     },
   )
 

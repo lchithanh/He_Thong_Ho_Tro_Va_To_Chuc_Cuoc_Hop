@@ -1,3 +1,5 @@
+import BoLocThanhPhan from './BoLocThanhPhan.jsx'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
@@ -32,6 +34,9 @@ const TEN_VAI_TRO = {
   CHU_TRI: 'Chủ trì',
 }
 
+const TRUONG_LOC_NOI_BO = [['tenPhongBan', 'Phòng ban'], ['chucVu', 'Chức vụ']]
+const TRUONG_LOC_THANH_VIEN = [...TRUONG_LOC_NOI_BO, ['vaiTroTaiCuocHop', 'Vai trò cuộc họp', TEN_VAI_TRO]]
+
 function mauTrangThaiMoi(trangThai) {
   if (trangThai === 'DA_XAC_NHAN') return 'bg-emerald-50 text-emerald-800'
   if (trangThai === 'TU_CHOI' || trangThai === 'DA_HUY') return 'bg-rose-50 text-rose-800'
@@ -52,6 +57,8 @@ export default function ThanhVienCuocHopThuKy({
   const [phanHoiDoiLich, setPhanHoiDoiLich] = useState(null)
   const [nguoiChonIds, setNguoiChonIds] = useState([])
   const [tuKhoa, setTuKhoa] = useState('')
+  const [locNguoiMoi, setLocNguoiMoi] = useState({})
+  const [locThanhVien, setLocThanhVien] = useState({})
   const [xacNhanMoi, setXacNhanMoi] = useState(false)
   const [dangMoi, setDangMoi] = useState(false)
   const [nguoiGuiLai, setNguoiGuiLai] = useState(null)
@@ -125,7 +132,8 @@ export default function ThanhVienCuocHopThuKy({
       })
       .then((tienDo) => {
         if (!controller.signal.aborted) setPhanHoiDoiLich({
-          cuocHopId, theoNguoi: new Map((tienDo?.phanHoiNoiBo ?? []).map(({ nguoiDungId, dongY }) => [nguoiDungId, dongY])),
+          cuocHopId, theoNguoi: new Map((tienDo?.phanHoiBatBuoc ?? tienDo?.phanHoiNoiBo ?? [])
+            .filter(({ nguoiDungId }) => nguoiDungId != null).map(({ nguoiDungId, dongY }) => [nguoiDungId, dongY])),
         })
       })
       .catch(() => { if (!controller.signal.aborted) setPhanHoiDoiLich(null) })
@@ -136,9 +144,11 @@ export default function ThanhVienCuocHopThuKy({
   const nguoiTrongNhom = nguoiCoTheMoi?.filter((nguoi) => nguoi.thuocNhomThamDu) ?? []
   const nguoiChon = (nguoiCoTheMoi ?? []).filter((nguoi) => nguoiChonIds.includes(nguoi.nguoiDungId))
   const ketQuaTim = nguoiCoTheMoi?.filter((nguoi) =>
-    [nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan].filter(Boolean).join(' ')
-      .toLocaleLowerCase('vi').includes(tuKhoa.trim().toLocaleLowerCase('vi')),
-  )
+    khopTuKhoa([nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan].filter(Boolean).join(' '), tuKhoa)
+      && Object.entries(locNguoiMoi).every(([khoa, giaTri]) => !giaTri || nguoi[khoa] === giaTri))
+  const thanhVienHienThi = danhSach?.filter((nguoi) =>
+    Object.entries(locThanhVien).every(([khoa, giaTri]) => !giaTri || nguoi[khoa] === giaTri))
+
 
   async function thuHoi(thanhVien) {
     if (dangThuHoi != null || !window.confirm(`Thu hồi lời mời của ${thanhVien.hoTen}?`)) return
@@ -279,6 +289,10 @@ export default function ThanhVienCuocHopThuKy({
             <legend className="text-sm font-semibold text-slate-900">
               Chọn người tham dự · Đã chọn {nguoiChon.length}
             </legend>
+            {nguoiCoTheMoi?.length > 0 && (
+              <BoLocThanhPhan danhSach={nguoiCoTheMoi} cacTruong={TRUONG_LOC_NOI_BO}
+                giaTri={locNguoiMoi} onDoi={setLocNguoiMoi} soKetQua={ketQuaTim.length} />
+            )}
             {nguoiCoTheMoi === null ? <p role="status" className="text-sm">Đang tải người dùng…</p>
               : !ketQuaTim.length && <p className="text-sm">Không có người phù hợp.</p>}
             {nguoiTrongNhom.length > 0 && <button type="button" className="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-semibold text-emerald-900"
@@ -300,7 +314,7 @@ export default function ThanhVienCuocHopThuKy({
                 >
                   <input type="checkbox" className="mt-1 size-4 accent-emerald-800" checked={nguoiChonIds.includes(nguoi.nguoiDungId)}
                     onChange={(event) => chonNguoi(nguoi.nguoiDungId, event.target.checked)} />
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-36 flex-1">
                     <span className="block font-semibold text-slate-900">{nguoi.hoTen}
                       {nguoi.thuocNhomThamDu && <span className="ml-2 rounded bg-emerald-50 px-2 py-0.5 text-xs text-emerald-900">Thành viên nhóm</span>}
                     </span>
@@ -394,14 +408,17 @@ export default function ThanhVienCuocHopThuKy({
             </div>
           </form>
         )}
-        {danhSach?.length > 0 && (
-          <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
-            {danhSach.map((thanhVien) => (
-              <li key={thanhVien.nguoiDungId} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3">
+        {danhSach?.length > 0 && <>
+          <BoLocThanhPhan danhSach={danhSach} cacTruong={TRUONG_LOC_THANH_VIEN}
+            giaTri={locThanhVien} onDoi={setLocThanhVien} soKetQua={thanhVienHienThi.length} />
+          {!thanhVienHienThi.length && <p className="text-sm">Không có thành viên phù hợp.</p>}
+          <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
+            {thanhVienHienThi.map((thanhVien) => (
+              <li key={thanhVien.nguoiDungId} className="flex flex-wrap items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-800">
                   <Building2 size={15} />
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-36 flex-1">
                   <span className="block break-words text-sm font-semibold text-slate-900">{thanhVien.hoTen}</span>
                   {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && <span className="block text-xs text-slate-600">Đã mời · {dinhDangNgayGio(thanhVien.ngayMoi)}</span>}
                   <span className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
@@ -444,7 +461,7 @@ export default function ThanhVienCuocHopThuKy({
               </li>
             ))}
           </ul>
-        )}
+        </>}
       </div>
     </section>
   )

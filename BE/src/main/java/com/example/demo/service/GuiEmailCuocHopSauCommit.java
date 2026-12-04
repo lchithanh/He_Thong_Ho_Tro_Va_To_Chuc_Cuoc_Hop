@@ -28,24 +28,33 @@ class GuiEmailCuocHopSauCommit {
 
     private final JavaMailSender mailSender;
     private final String from;
+    private final TrangThaiEmailDoiLich trangThaiDoiLich;
     private final ExecutorService hangDoi = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(200), Thread.ofPlatform().name("email-cuoc-hop-", 0).factory());
 
-    GuiEmailCuocHopSauCommit(JavaMailSender mailSender, @Value("${spring.mail.username}") String from) {
+    GuiEmailCuocHopSauCommit(JavaMailSender mailSender, @Value("${spring.mail.username}") String from,
+            TrangThaiEmailDoiLich trangThaiDoiLich) {
         this.mailSender = mailSender;
         this.from = from;
+        this.trangThaiDoiLich = trangThaiDoiLich;
     }
 
     @TransactionalEventListener
     public void nhanSauKhiLuu(EmailCanGui email) {
         try {
-            hangDoi.execute(() -> email.diaChi().forEach(diaChi -> gui(email, diaChi)));
+            hangDoi.execute(() -> {
+                if (email.lanGui() != null && !trangThaiDoiLich.conHieuLuc(email.lanGui())) return;
+                email.diaChi().forEach(diaChi -> {
+                    boolean thanhCong = gui(email, diaChi);
+                    trangThaiDoiLich.ghiKetQua(email.lanGui(), thanhCong);
+                });
+            });
         } catch (RejectedExecutionException ex) {
             log.warn("Chưa thể xếp email vào hàng đợi cho lịch họp {}", email.lichHopId());
         }
     }
 
-    private void gui(EmailCanGui email, String diaChi) {
+    private boolean gui(EmailCanGui email, String diaChi) {
         try {
             var message = new MimeMessageHelper(mailSender.createMimeMessage(), email.tep() != null, "UTF-8");
             message.setValidateAddresses(true);
@@ -55,8 +64,10 @@ class GuiEmailCuocHopSauCommit {
             message.setText(email.noiDung());
             if (email.tep() != null) email.tep().dinhKem(message);
             mailSender.send(message.getMimeMessage());
+            return true;
         } catch (MailException | MessagingException ex) {
             log.warn("Không gửi được email cho lịch họp {} ({})", email.lichHopId(), ex.getClass().getSimpleName());
+            return false;
         }
     }
 

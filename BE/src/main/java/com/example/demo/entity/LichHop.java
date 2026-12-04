@@ -60,6 +60,12 @@ public class LichHop {
     @Column(name = "thoi_gian_ket_thuc", nullable = false)
     private LocalDateTime thoiGianKetThuc;
 
+    @Column(name = "han_phan_hoi_doi_lich")
+    private LocalDateTime hanPhanHoiDoiLich;
+
+    @Column(name = "da_bao_doi_lich_het_han")
+    private LocalDateTime daBaoDoiLichHetHan;
+
     @Column(name = "diem_phu_hop", precision = 5, scale = 2)
     private BigDecimal diemPhuHop;
 

@@ -538,7 +538,10 @@ public class DeXuatCuocHopService {
         boolean nguoiNhan = phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId);
         boolean duocLap = phanQuyenCuocHopService.laThuKyDuocPhanCong(ch.getCuocHopId(), nguoiDungId)
                 && (ThaoTacCuocHop.dangChoTiepNhan(ch) || ThaoTacCuocHop.dangLapKeHoach(ch));
-        boolean hoanTat = phanCongXuLyKeHoachService.daHoanTatHoSo(ch);
+        var trangThaiVanBan = phanCongXuLyKeHoachService.layTrangThaiVanBan(ch);
+        boolean hoanTat = trangThaiVanBan.daHoanTat();
+        boolean duocToChuc = !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(ch, nguoiDungId);
+        boolean xemTienDoVanBan = duocToChuc || ThaoTacCuocHop.laNguoiChuTri(ch, nguoiDungId);
         Integer choChuyenCap = phanCongXuLyKeHoachService.layYeuCauChoChuyenCap(ch, lanMoiNhat, nguoiDungId);
         return new DeXuatCuocHopResponse(
                 ch.getCuocHopId(),
@@ -569,8 +572,10 @@ public class DeXuatCuocHopService {
                         ? null : ch.getThuKyCuocHop().getNguoiDungId(),
                 nguoiNhan ? banGiao.getYeuCauPheDuyetId() : null,
                 duocLap,
-                !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(ch, nguoiDungId),
+                duocToChuc,
                 hoanTat,
+                xemTienDoVanBan ? trangThaiVanBan.bienBan() : null,
+                xemTienDoVanBan ? trangThaiVanBan.ketLuan() : null,
                 xacDinhVaiTroNguoiDeXuat(ch),
                 choChuyenCap,
                 nguoiDangXuLy == null ? null : nguoiDangXuLy.getNguoiDungId(),
@@ -581,6 +586,7 @@ public class DeXuatCuocHopService {
                 ch.getThoiGianBatDauThucTe(),
                 ch.getThoiGianKetThucThucTe(),
                 ThaoTacCuocHop.coTheLapLich(ch) && ThaoTacCuocHop.coLichDaXacNhan(ch),
+                ThaoTacCuocHop.coTheLapLich(ch) && ThaoTacCuocHop.choXacNhanDoiLich(ch),
                 laChiTiet && huyCuocHopService.duocHuy(ch, nguoiDungId),
                 laChiTiet ? huyCuocHopService.lyDoDaHuy(ch) : null,
                 choChuyenCap == null ? null : mocKeHoach(ch.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),

@@ -3,6 +3,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
+import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
@@ -40,8 +41,6 @@ export default function TaiLieuKeHoachThuKy({
   const [loiLich, setLoiLich] = useState('')
   const [dangTaiLich, setDangTaiLich] = useState(true)
   const [lichDaChon, setLichDaChon] = useState(null)
-  const lichHopIdDangChon = lichDaChon && lichDaChon.lichMoiTaoId === lichMoiTaoId
-    ? lichDaChon.giaTri : String(lichMoiTaoId ?? '')
   const [thoiDiemTaiLich, setThoiDiemTaiLich] = useState(0)
   const [lanTaiLich, setLanTaiLich] = useState(0)
 
@@ -72,6 +71,9 @@ export default function TaiLieuKeHoachThuKy({
     return () => controller.abort()
   }, [cuocHopId, token, lanTaiLich, lichMoiTaoId, phienDongBo])
 
+  const lichDaXacNhan = lichCoTheTrinh?.find((lich) => lich.trangThai === 'DA_XAC_NHAN')
+  const lichHopIdDangChon = lichDaChon && lichDaChon.lichMoiTaoId === lichMoiTaoId
+    ? lichDaChon.giaTri : String(lichMoiTaoId ?? lichDaXacNhan?.lichHopId ?? '')
   const lichDangChon = lichCoTheTrinh?.find((lich) => String(lich.lichHopId) === lichHopIdDangChon)
   const dangDoiLich = lichHopIdKeHoachDaDuyet != null && lichDangChon != null
     && lichDangChon.lichHopId !== lichHopIdKeHoachDaDuyet
@@ -185,6 +187,11 @@ export default function TaiLieuKeHoachThuKy({
     <section className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
       <TieuDeHoSo Icon={Paperclip}>Tài liệu kế hoạch</TieuDeHoSo>
 
+      {lichDaXacNhan && <div className="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 phong-toi:border-phong-vien phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc">
+        <p className="font-semibold">Lịch đã xác nhận của cuộc họp</p>
+        <p>{dinhDangNgayGio(lichDaXacNhan.thoiGianBatDau)} – {dinhDangNgayGio(lichDaXacNhan.thoiGianKetThuc)}</p>
+        <p>{lichDaXacNhan.tenPhongHop || (loaiHinh === 'TRUC_TUYEN' ? 'Trực tuyến' : 'Chưa có tên phòng')}</p>
+      </div>}
       {choPhepThaoTac ? (
         <form onSubmit={xuLyTaiLen} className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm font-medium">
@@ -250,10 +257,6 @@ export default function TaiLieuKeHoachThuKy({
         {!luaChonKeHoach.lanhDaoDuyet.length && <span role="alert">Chưa có tài khoản đúng thẩm quyền.</span>}
       </label>
     )}
-    {lichHopIdKeHoachDaDuyet != null && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-      Nếu chỉ sửa nội dung, chọn Giữ lịch đã xác nhận.
-    </p>}
-
     <button
       type="button"
       disabled={dangTaiLich}
@@ -269,6 +272,10 @@ export default function TaiLieuKeHoachThuKy({
 
     {choPhanHoiDoiLich && <p className="text-sm text-amber-950">Đang lấy phản hồi lịch mới. Mở lịch này trong Lịch họp để xử lý dời lịch.</p>}
     <fieldset disabled={dangTrinh || daTrinh || dangTaiLich || choPhanHoiDoiLich} className="space-y-3">
+      {lichDaXacNhan && <button type="button" className={LOP_NUT_PHU}
+        disabled={dangGiuLich} onClick={() => setLichDaChon({ lichMoiTaoId, giaTri: String(lichDaXacNhan.lichHopId) })}>
+        {dangGiuLich ? 'Đang dùng lịch đã xác nhận' : 'Dùng lịch đã xác nhận'}
+      </button>}
       {loiLich ? (
   <p role="alert" className="text-sm text-red-800">{loiLich}</p>
 ) : lichCoTheTrinh == null ? (

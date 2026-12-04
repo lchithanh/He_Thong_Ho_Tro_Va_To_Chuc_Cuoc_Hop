@@ -65,7 +65,8 @@ public class LichSuPheDuyetService {
             throw new RuntimeException("Mã cuộc họp không được để trống");
         }
 
-        if (nguoiPheDuyetId == null) {
+        if (nguoiPheDuyetId == null && !("LICH_HOP".equals(loaiPheDuyet)
+                && ("TU_CHOT_LICH_MOI".equals(hanhDong) || "TU_GIU_LICH_CU".equals(hanhDong)))) {
             throw new RuntimeException("Mã người phê duyệt không được để trống");
         }
 
@@ -90,7 +91,7 @@ public class LichSuPheDuyetService {
         CuocHop cuocHop = cuocHopRepository.findById(cuocHopId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy cuộc họp"));
 
-        NguoiDung nguoiPheDuyet = nguoiDungRepository.findById(nguoiPheDuyetId)
+        NguoiDung nguoiPheDuyet = nguoiPheDuyetId == null ? null : nguoiDungRepository.findById(nguoiPheDuyetId)
                 .orElseThrow(() -> new RuntimeException(
                         "Không tìm thấy người phê duyệt"));
 
@@ -147,9 +148,9 @@ public class LichSuPheDuyetService {
                 "YEU_CAU_CHINH_SUA", "HUY", "DOI_LICH" -> {
             // Hành động phê duyệt hợp lệ
         }
-        case "XEP_LICH" -> {
+        case "XEP_LICH", "TU_CHOT_LICH_MOI", "TU_GIU_LICH_CU" -> {
             if (!"LICH_HOP".equals(loaiPheDuyet)) {
-                throw new RuntimeException("Xếp lịch chỉ áp dụng cho lịch họp");
+                throw new RuntimeException("Thao tác này chỉ áp dụng cho lịch họp");
             }
         }
         default -> throw new RuntimeException(

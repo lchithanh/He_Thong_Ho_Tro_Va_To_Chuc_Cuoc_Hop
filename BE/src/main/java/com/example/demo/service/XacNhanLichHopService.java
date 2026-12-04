@@ -46,9 +46,12 @@ class XacNhanLichHopService {
             }
             ThaoTacLichHop.xacNhan(lich, nguoiDuyet);
         });
+        Integer nguoiDuyetId = nguoiDuyet == null ? null : nguoiDuyet.getNguoiDungId();
+        String hanhDong = nguoiDuyet == null ? "TU_CHOT_LICH_MOI" : "PHE_DUYET";
+        String noiDung = nguoiDuyet == null ? "Hệ thống chốt lịch mới sau khi đủ phản hồi đồng ý."
+                : yeuCau == null ? "Lịch họp đã được xác nhận" : "Lịch họp được xác nhận cùng kế hoạch";
         lichSuPheDuyetService.ghiNhan(cuocHop.getCuocHopId(), lich.getLichHopId(), null,
-                nguoiDuyet.getNguoiDungId(), "LICH_HOP", "PHE_DUYET",
-                yeuCau == null ? "Lịch họp đã được xác nhận" : "Lịch họp được xác nhận cùng kế hoạch",
+                nguoiDuyetId, "LICH_HOP", hanhDong, noiDung,
                 yeuCau);
         thongBaoEmail.xacNhanLich(lich, lichCu != null);
     }

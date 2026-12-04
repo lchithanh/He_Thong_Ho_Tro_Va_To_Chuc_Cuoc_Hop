@@ -111,6 +111,7 @@ export default function LoiMoiKhachNgoai() {
                 ['Giờ bắt đầu đề xuất', thoiGian(loiMoi.batDauDeXuat)],
                 ['Kết thúc (giờ Việt Nam)', thoiGian(loiMoi.ketThuc)],
                 ['Giờ kết thúc đề xuất', thoiGian(loiMoi.ketThucDeXuat)],
+                ['Hạn phản hồi dời lịch', thoiGian(loiMoi.hanPhanHoiDoiLich)],
                 ['Địa điểm', loiMoi.diaDiem],
                 ['Hình thức', { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }[loiMoi.loaiHinh]],
                 ['Chủ trì', loiMoi.chuTri],

@@ -25,6 +25,7 @@ class ThongBaoEmailCuocHop {
 
     private final boolean batGuiEmail;
     private final ApplicationEventPublisher suKien;
+    private final TrangThaiEmailDoiLich trangThaiDoiLich;
     private final ThanhVienCuocHopRepository thanhVienRepository;
 
     private final ThongTinThuMoiDaDuyet thongTinThuMoi;
@@ -32,12 +33,13 @@ class ThongBaoEmailCuocHop {
 
     ThongBaoEmailCuocHop(@Value("${app.email.enabled:false}") boolean batGuiEmail,
             ApplicationEventPublisher suKien, ThanhVienCuocHopRepository thanhVienRepository,
-            ThongTinThuMoiDaDuyet thongTinThuMoi, LienKetLoiMoiKhachService lienKet) {
+            ThongTinThuMoiDaDuyet thongTinThuMoi, LienKetLoiMoiKhachService lienKet, TrangThaiEmailDoiLich trangThaiDoiLich) {
         this.batGuiEmail = batGuiEmail;
         this.suKien = suKien;
         this.thanhVienRepository = thanhVienRepository;
         this.thongTinThuMoi = thongTinThuMoi;
         this.lienKet = lienKet;
+        this.trangThaiDoiLich = trangThaiDoiLich;
     }
 
     boolean moiHop(YeuCauPheDuyet keHoach, List<NguoiDung> nguoiDuocMoi, NoiDungThuMoi thuMoi) {
@@ -48,15 +50,21 @@ class ThongBaoEmailCuocHop {
                         + "\nMở mục Lời mời họp trong hệ thống để phản hồi.", tep);
     }
 
-    void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao) {
-        bao(lich, batBuoc, "Cuộc họp đang chờ dời lịch",
-                "Mở mục Phản hồi dời lịch để xác nhận. Khách ngoài dùng liên kết lời mời. Lý do: "
-                        + lich.getLyDoThayDoi());
-        if (!chiThongBao.isEmpty()) {
-            gui(lich.getLichHopId(), chiThongBao, "[Họp hành chính] Có đề xuất dời lịch",
-                    "Cuộc họp: " + lich.getCuocHop().getTieuDe()
-                            + "\nGiờ đề xuất: " + gio(lich.getThoiGianBatDau())
-                            + "\nBạn sẽ nhận thông báo khi lịch được chốt.", null);
+    void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao, boolean guiLai) {
+        String tieuDe = "Cuộc họp đang chờ dời lịch";
+        String huongDan = "Mở mục Phản hồi dời lịch để xác nhận. Khách ngoài dùng liên kết lời mời. Lý do: "
+                + lich.getLyDoThayDoi() + "\nHạn phản hồi: " + gio(ThaoTacLichHop.hanPhanHoiDoiLich(lich));
+        String noiDung = noiDungLich(lich, tieuDe, huongDan);
+        lienKet.baoDeXuatDoiLich(lich, tieuDe, noiDung, guiLai);
+        if (!batGuiEmail) return;
+        for (NguoiDung nd : batBuoc) {
+            trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
+                    "[Họp hành chính] " + tieuDe, noiDung, guiLai);
+        }
+        String thongBao = noiDungLich(lich, "Có đề xuất dời lịch", "Bạn sẽ nhận thông báo khi lịch được chốt.");
+        for (NguoiDung nd : chiThongBao) {
+            trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
+                    "[Họp hành chính] Có đề xuất dời lịch", thongBao, guiLai);
         }
     }
 
@@ -95,8 +103,14 @@ class ThongBaoEmailCuocHop {
     }
 
     private boolean bao(LichHop lich, List<NguoiDung> nguoiNhan, String chuDe, String moDau, String huongDan, TepThuMoi tep) {
+        String noiDung = noiDungLich(lich, moDau, huongDan);
+        lienKet.baoCapNhat(lich.getCuocHop(), lich.getLichHopId(), moDau, noiDung);
+        return gui(lich.getLichHopId(), nguoiNhan, chuDe, noiDung, tep);
+    }
+
+    private String noiDungLich(LichHop lich, String moDau, String huongDan) {
         var cuocHop = lich.getCuocHop();
-        String noiDung = """
+        return """
                 %s
 
                 Cuộc họp: %s
@@ -108,8 +122,6 @@ class ThongBaoEmailCuocHop {
                 """.formatted(moDau, cuocHop.getTieuDe(), gio(lich.getThoiGianBatDau()),
                         gio(lich.getThoiGianKetThuc()), lich.getPhongHop() == null
                                 ? "Trực tuyến" : lich.getPhongHop().getTenPhongHop(), huongDan);
-        lienKet.baoCapNhat(cuocHop, lich.getLichHopId(), moDau, noiDung);
-        return gui(lich.getLichHopId(), nguoiNhan, chuDe, noiDung, tep);
     }
 
     private boolean gui(Integer lichHopId, List<NguoiDung> nguoiNhan, String chuDe, String noiDung, TepThuMoi tep) {
@@ -131,5 +143,10 @@ class ThongBaoEmailCuocHop {
         return moc == null ? "Chưa xác định" : DINH_DANG_GIO.format(moc);
     }
 
-    record EmailCanGui(Integer lichHopId, List<String> diaChi, String chuDe, String noiDung, TepThuMoi tep) {}
+    record EmailCanGui(Integer lichHopId, List<String> diaChi, String chuDe, String noiDung, TepThuMoi tep,
+            TrangThaiEmailDoiLich.LanGui lanGui) {
+        EmailCanGui(Integer lichHopId, List<String> diaChi, String chuDe, String noiDung, TepThuMoi tep) {
+            this(lichHopId, diaChi, chuDe, noiDung, tep, null);
+        }
+    }
 }

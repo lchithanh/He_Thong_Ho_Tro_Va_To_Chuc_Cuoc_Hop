@@ -363,7 +363,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     {coQuyenBatDau && !coLichXacNhan && (
                       <button type="button" onClick={() => moBuoc('ke-hoach')}
                         className="rounded-lg border border-[#bcccdc] px-3 py-2 text-sm font-semibold">
-                        Kiểm tra lịch để bắt đầu
+                        {chiTiet.choXuLyDoiLich ? 'Mở yêu cầu dời lịch đang chờ xử lý' : 'Kiểm tra lịch để bắt đầu'}
                       </button>
                     )}
                     {loiBatDau && <p role="alert" className="max-w-xs text-sm text-rose-800">{loiBatDau}</p>}
@@ -561,12 +561,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     )}
                     {dangMoCapNhatKeHoach && (
                       <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-                        Chỉnh sửa bên dưới rồi bấm Lưu kế hoạch. Sau khi lưu, chọn lịch dùng cho lần trình lại; bản đã duyệt trước đó vẫn được lưu trong lịch sử.
+                        Chỉnh sửa kế hoạch và lưu bản cập nhật. Khi trình lại, hệ thống ưu tiên lịch đang có hiệu lực của cuộc họp.
                       </p>
                     )}
                     {moFormCapNhatKeHoach && dangLapKeHoach && (
                       <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-                        Bản cập nhật đã được lưu. Chọn lịch dùng cho lần trình, kiểm tra tài liệu rồi gửi duyệt.
+                        Bản cập nhật đã được lưu. Kiểm tra lịch và tài liệu trước khi gửi duyệt.
                       </p>
                     )}
                     {dangMoCapNhatKeHoach && chiTiet.trangThai === 'DA_DUYET' && (
@@ -603,73 +603,86 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                       }}
                     />
 
-                    {hienFormKeHoach ? (
-                      <>
-                        {loiLuaChon && <p role="alert" className="text-sm text-red-800">{loiLuaChon}</p>}
-                        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
-                          <FormKeHoachThuKy
-                            luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
-                            luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
-                            thuKyNhomCoDinh={luaChonKeHoach?.thuKyNhomCoDinh}
-                            chiTiet={chiTiet}
+                    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
+                      <section className="min-w-0 space-y-4 rounded-xl border border-blue-200 bg-blue-50/55 p-3 sm:p-4 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-mat-noi">
+                        <div>
+                          <h3 className="font-bold text-blue-950 phong-toi:text-phong-xanh">
+                            {hienFormKeHoach ? 'Kế hoạch chuẩn bị trình' : 'Hồ sơ kế hoạch'}
+                          </h3>
+                          {(chiTiet.tenNguoiChuTri || chiTiet.tenNguoiDeXuat) && <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            {chiTiet.tenNguoiChuTri && <div><dt className="inline font-semibold">Chủ trì </dt>
+                              <dd className="inline">{chiTiet.tenNguoiChuTri}</dd></div>}
+                            {chiTiet.tenNguoiDeXuat && <div><dt className="inline font-semibold">Người đề xuất </dt>
+                              <dd className="inline">{chiTiet.tenNguoiDeXuat}</dd></div>}
+                          </dl>}
+                        </div>
+                        {hienFormKeHoach ? (
+                          <>
+                            {loiLuaChon && <p role="alert" className="text-sm text-red-800">{loiLuaChon}</p>}
+                            <FormKeHoachThuKy
+                              luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
+                              luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
+                              thuKyNhomCoDinh={luaChonKeHoach?.thuKyNhomCoDinh}
+                              chiTiet={chiTiet}
+                              token={token}
+                              laBanCapNhat={moFormCapNhatKeHoach}
+                              lyDoKhoa={choDoiLich === true ? 'Hãy xử lý lịch đang dời ở mục Lịch họp phía trên trước khi lưu kế hoạch.'
+                                : choDoiLich === null ? 'Cần tải thông tin lịch trước khi lưu kế hoạch.' : ''}
+                              onDaLuu={(duLieu, ketQua) => {
+                                if (duLieu.coKhachMoiBenNgoai !== chiTiet.coKhachMoiBenNgoai) {
+                                  setLuaChonKeHoach(null)
+                                }
+                                const thayDoi = {
+                                  ...duLieu,
+                                  trangThai: ketQua.trangThai,
+                                  buocXuLyHienTai: ketQua.buocXuLyHienTai,
+                                  duocLapKeHoach: true,
+                                  duocToChuc: false,
+                                }
+                                setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
+                                onDaTiepNhan?.(cuocHopId, thayDoi)
+                              }}
+                            />
+                            <TaiLieuKeHoachThuKy
+                              luaChonKeHoach={luaChonKeHoach}
+                              lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
+                              nguoiChuTriId={chiTiet.nguoiChuTriId}
+                              cuocHopId={cuocHopId}
+                              token={token}
+                              loaiHinh={chiTiet.loaiHinh}
+                              onLapLich={dangLapKeHoach ? moFormLich : onLapLich}
+                              lichMoiTaoId={lichMoiTao?.lichHopId}
+                              vaiTroNguoiDeXuat={chiTiet.vaiTroNguoiDeXuat}
+                              choPhepThaoTac={dangLapKeHoach && choDoiLich === false}
+                              choDoiLich={choDoiLich === true}
+                              onDaTrinh={(chiTietMoi) => {
+                                setChiTiet(chiTietMoi)
+                                setMoFormCapNhatKeHoach(false)
+                                onDaTiepNhan?.(cuocHopId, chiTietMoi)
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <HoSoDaTrinh
+                            key={`${cuocHopId}/${buocXuLy}/${chiTiet.yeuCauBanGiaoId ?? ''}`}
+                            cuocHopId={cuocHopId}
                             token={token}
-                            laBanCapNhat={moFormCapNhatKeHoach}
-                            lyDoKhoa={choDoiLich === true ? 'Hãy xử lý lịch đang dời ở mục Lịch họp phía trên trước khi lưu kế hoạch.'
-                              : choDoiLich === null ? 'Cần tải thông tin lịch trước khi lưu kế hoạch.' : ''}
-                            onDaLuu={(duLieu, ketQua) => {
-                              if (duLieu.coKhachMoiBenNgoai !== chiTiet.coKhachMoiBenNgoai) {
-                                setLuaChonKeHoach(null)
-                              }
-                              const thayDoi = {
-                                ...duLieu,
-                                trangThai: ketQua.trangThai,
-                                buocXuLyHienTai: ketQua.buocXuLyHienTai,
-                                duocLapKeHoach: true,
-                                duocToChuc: false,
-                              }
-                              setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
-                              onDaTiepNhan?.(cuocHopId, thayDoi)
+                            buocRaSoat={buocThuKyLanhDao ? buocXuLy : null}
+                            tenNguoiRaSoat={buocThuKyLanhDao ? chiTiet.tenNguoiDangXuLy : null}
+                            choChuyenCap={buocXuLy === 'CHO_GUI_CAP_TREN'}
+                            yeuCauDuyet={yeuCauDuyet}
+                            onDaXuLy={async (_, thongBao) => {
+                              setThongBaoTiepNhan(thongBao)
+                              const chiTietMoi = await layChiTietDeXuat(cuocHopId, token)
+                              setYeuCauDuyet(null)
+                              setChiTiet(chiTietMoi)
+                              onDaTiepNhan?.(cuocHopId, chiTietMoi)
                             }}
                           />
-                          <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} />
-                        </div>
-                        <TaiLieuKeHoachThuKy
-                          luaChonKeHoach={luaChonKeHoach}
-                          lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
-                          nguoiChuTriId={chiTiet.nguoiChuTriId}
-                          cuocHopId={cuocHopId}
-                          token={token}
-                          loaiHinh={chiTiet.loaiHinh}
-                          onLapLich={dangLapKeHoach ? moFormLich : onLapLich}
-                          lichMoiTaoId={lichMoiTao?.lichHopId}
-                          vaiTroNguoiDeXuat={chiTiet.vaiTroNguoiDeXuat}
-                          choPhepThaoTac={dangLapKeHoach && choDoiLich === false}
-                          choDoiLich={choDoiLich === true}
-                          onDaTrinh={(chiTietMoi) => {
-                            setChiTiet(chiTietMoi)
-                            setMoFormCapNhatKeHoach(false)
-                            onDaTiepNhan?.(cuocHopId, chiTietMoi)
-                          }}
-                        />
-                      </>
-                    ) : (
-                      <HoSoDaTrinh
-                        key={`${cuocHopId}/${buocXuLy}/${chiTiet.yeuCauBanGiaoId ?? ''}`}
-                        cuocHopId={cuocHopId}
-                        token={token}
-                        buocRaSoat={buocThuKyLanhDao ? buocXuLy : null}
-                        tenNguoiRaSoat={buocThuKyLanhDao ? chiTiet.tenNguoiDangXuLy : null}
-                        choChuyenCap={buocXuLy === 'CHO_GUI_CAP_TREN'}
-                        yeuCauDuyet={yeuCauDuyet}
-                        onDaXuLy={async (_, thongBao) => {
-                          setThongBaoTiepNhan(thongBao)
-                          const chiTietMoi = await layChiTietDeXuat(cuocHopId, token)
-                          setYeuCauDuyet(null)
-                          setChiTiet(chiTietMoi)
-                          onDaTiepNhan?.(cuocHopId, chiTietMoi)
-                        }}
-                      />
-                    )}
+                        )}
+                      </section>
+                      <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+                    </div>
 
                     {buocThuKyLanhDao && loiHoSo && (
                       <p role="alert" className="text-sm text-red-800">{loiHoSo}</p>
@@ -707,7 +720,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 )}
 
                 {tabHienThi === 'loi-moi' && (
-                  <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                  <div className="min-w-0 space-y-4">
+                    <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan />
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
                       <div className="mb-4">
                         <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Thành viên</p>

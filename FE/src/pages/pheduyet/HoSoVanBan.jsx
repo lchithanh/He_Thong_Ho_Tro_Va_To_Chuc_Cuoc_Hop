@@ -11,11 +11,11 @@ const MUC = {
   'ket-luan': { ten: 'Kết luận', Trang: KetLuanChoPhatHanh },
 }
 
-function HoSoVanBan({ cheDo, nguoiDung, ...props }) {
+function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, soTab = {}, ...props }) {
   const cacMuc = cheDo === 'duyet'
     ? ['ke-hoach', 'bien-ban-duyet', 'ket-luan']
     : ['bien-ban-phat-hanh', 'ket-luan']
-  const [mucHienTai, setMucHienTai] = useState(cacMuc[0])
+  const [mucHienTai, setMucHienTai] = useState(() => cacMuc.includes(mucVanBanBanDau) ? mucVanBanBanDau : cacMuc[0])
   const Trang = MUC[mucHienTai].Trang
   const tieuDe = cheDo === 'duyet' ? 'Hồ sơ chờ duyệt' : 'Văn bản chờ phát hành'
 
@@ -31,6 +31,9 @@ function HoSoVanBan({ cheDo, nguoiDung, ...props }) {
                 ? 'border-emerald-700 text-emerald-800'
                 : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
               {MUC[id].ten}
+              {soTab[id === 'ket-luan' ? `ket-luan-${cheDo}` : id] != null && <span className="em-view-badge ms-2">
+                {soTab[id === 'ket-luan' ? `ket-luan-${cheDo}` : id]}
+              </span>}
             </button>
           ))}
         </nav>

@@ -4,6 +4,7 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
+import TienDoBoPhieu from '../../components/TienDoBoPhieu.jsx'
 import { HopThoaiHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import { docPhanHoiJson, goiApi } from '../../api/apiClient.js'
@@ -52,7 +53,7 @@ function trangThaiHienThi(hs) {
   ) || hs.trangThai
 }
 
-function NhomChon({ nhan, name, danhSach, macDinh = [], radio = false }) {
+function NhomChon({ nhan, name, danhSach, macDinh = [], radio = false, onChon }) {
   return <fieldset className="space-y-2">
     <legend className="font-medium">{nhan}</legend>
     {danhSach.length === 0 && <p className="text-slate-600">Chưa có người đủ điều kiện.</p>}
@@ -60,8 +61,12 @@ function NhomChon({ nhan, name, danhSach, macDinh = [], radio = false }) {
       {danhSach.map((nguoi) => (
         <label key={nguoi.nguoiDungId} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 has-checked:border-blue-400 has-checked:bg-blue-50 phong-toi:border-phong-vien phong-toi:has-checked:bg-phong-nhan-xanh">
           <input type={radio ? 'radio' : 'checkbox'} name={name} value={nguoi.nguoiDungId}
-            required={radio} defaultChecked={macDinh.includes(nguoi.nguoiDungId)} />
-          {nguoi.hoTen}
+            required={radio} defaultChecked={macDinh.includes(nguoi.nguoiDungId)}
+            onChange={onChon ? () => onChon(nguoi.nguoiDungId) : undefined} />
+          {radio && <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-100 font-bold text-blue-900">
+            {nguoi.hoTen?.trim().split(/\s+/).at(-1)?.[0]?.toLocaleUpperCase('vi') || '?'}
+          </span>}
+          <span className={radio ? 'font-semibold' : undefined}>{nguoi.hoTen}</span>
         </label>
       ))}
     </div>
@@ -75,6 +80,7 @@ function LyDo({ nhan = 'Lý do' }) {
 }
 
 function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId }) {
+  const [ungVienDaChon, setUngVienDaChon] = useState(null)
   const trongHop = cuocHopId != null
   const dangHop = hs.trangThaiCuocHop === 'DANG_DIEN_RA'
   const luotCu = hs.cuocHopId == null
@@ -92,21 +98,30 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId }) {
   const soPhieuCan = Math.floor(vong.soCuTri / 2) + 1
   const nhieuPhieuNhat = Math.max(0, ...vong.ungVien.map((nguoi) => nguoi.soPhieu ?? 0))
 
-  return <section className={LOP_THE + ' space-y-3'}>
+  return <section id={trongHop ? `bau-lai-${vong.vongId}` : undefined} tabIndex={trongHop ? -1 : undefined}
+    className={LOP_THE + ' scroll-mt-32 space-y-3'}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h4 className="font-semibold">Bầu {chucDanh}</h4>
       <NhanTrangThai trangThai={trangThai} />
     </div>
-    {vong.soCuTri > 0 && <p className={LOP_CHU_PHU}>
-      {vong.soDaBoPhieu}/{vong.soCuTri} cử tri đã bỏ phiếu · Cần {soPhieuCan} phiếu để trúng cử
-    </p>}
-    {daKiemPhieu && <ul className="divide-y divide-slate-200 rounded-lg bg-slate-50 px-3 phong-toi:divide-phong-vien phong-toi:bg-phong-mat-noi">
-      {[...vong.ungVien].sort((a, b) => b.soPhieu - a.soPhieu).map((nguoi) => (
-        <li key={nguoi.nguoiDungId} className="flex items-center justify-between gap-3 py-2">
-          <span>{nguoi.hoTen}</span><strong className="shrink-0 tabular-nums">{nguoi.soPhieu} phiếu</strong>
-        </li>
-      ))}
-    </ul>}
+    {daKiemPhieu && <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
+      <ul className="space-y-2">
+        {[...vong.ungVien].sort((a, b) => b.soPhieu - a.soPhieu).map((nguoi) => (
+          <li key={nguoi.nguoiDungId} className="space-y-1 rounded-lg border border-slate-200 p-2.5 phong-toi:border-phong-vien">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{nguoi.hoTen}</span>
+              <strong className="tabular-nums">{nguoi.soPhieu} phiếu</strong>
+            </div>
+            {vong.soCuTri > 0 && <progress aria-label={`Số phiếu cho ${nguoi.hoTen}`} max={vong.soCuTri}
+              value={nguoi.soPhieu} className="block h-2 w-full accent-blue-700" />}
+          </li>
+        ))}
+      </ul>
+      {vong.soCuTri > 0 && <aside className="self-start rounded-lg border border-slate-200 p-3 phong-toi:border-phong-vien">
+        <TienDoBoPhieu nhan="Đã bỏ phiếu" daChon={vong.soDaBoPhieu} tong={vong.soCuTri} mau="luc" />
+        <p className={LOP_CHU_PHU + ' mt-2'}>Cần {soPhieuCan} phiếu để trúng cử.</p>
+      </aside>}
+    </div>}
     {trangThai === 'BAU_LAI' && (
       <p className={LOP_CHU_PHU}>
         {vong.soCuTri > 0 && nhieuPhieuNhat < soPhieuCan
@@ -132,13 +147,20 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId }) {
       </div>
     )}
     {dangXuLy && (trongHop || luotCu || dangHop) && trang.thanhVien && vong.duocBoPhieu && !vong.daBoPhieu && (
-      <form className="space-y-2" onSubmit={(event) => {
-        event.preventDefault()
-        xuLyVong('bo-phieu', { ungVienId: Number(new FormData(event.currentTarget).get(`ungVien-${vong.vongId}`)) })
-      }}>
-        <NhomChon nhan="Chọn một ứng viên" name={`ungVien-${vong.vongId}`} danhSach={vong.ungVien} radio />
-        <button className={LOP_NUT_CHINH} disabled={dangGui}>Gửi phiếu</button>
-      </form>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
+        <form className="space-y-3" onSubmit={(event) => {
+          event.preventDefault()
+          if (ungVienDaChon != null) xuLyVong('bo-phieu', { ungVienId: ungVienDaChon })
+        }}>
+          <NhomChon nhan="Chọn một ứng viên" name={`ungVien-${vong.vongId}`} danhSach={vong.ungVien} radio onChon={setUngVienDaChon} />
+          <button className={LOP_NUT_CHINH} disabled={dangGui || ungVienDaChon == null}>Gửi phiếu</button>
+        </form>
+        <aside className="self-start space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
+          <h5 className="font-bold">Tiến độ bỏ phiếu</h5>
+          <TienDoBoPhieu nhan="Đã chọn" daChon={ungVienDaChon == null ? 0 : 1} tong={1} />
+          <TienDoBoPhieu nhan="Cử tri đã bỏ phiếu" daChon={vong.soDaBoPhieu} tong={vong.soCuTri} mau="luc" />
+        </aside>
+      </div>
     )}
     {vong.daBoPhieu && <p role="status">Bạn đã gửi phiếu.</p>}
     {dangXuLy && trangThai === 'DANG_MO' && (
@@ -148,7 +170,7 @@ function VongBauLai({ vong, hs, trang, goi, dangGui, cuocHopId }) {
             : 'Kết quả hiển thị sau khi thư ký nhóm đóng lượt và kiểm phiếu.'}
         </p>
         {trang.thuKy && (trongHop || luotCu || dangHop || daKetThucHop) && (
-          <button type="button" className={LOP_NUT_CHINH} disabled={dangGui}
+          <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
             onClick={() => xuLyVong('dong-vong')}>Đóng lượt và kiểm phiếu</button>
         )}
       </div>
@@ -327,7 +349,7 @@ function HoSoBauLai({ hs, trang, nguoiDungId, goi, dangGui, cuocHopTrongNhom }) 
         <h4 className="font-semibold">{CHUC_DANH[muc.chucDanh]}</h4>
         <p>{muc.nguoiBanGiao} → {muc.nguoiNhan}</p>
         <p className={LOP_CHU_PHU}>{muc.ngayNhan
-          ? `Đã tiếp nhận · ${dinhDangNgayGio(muc.ngayNhan)}`
+          ? `Đã bàn giao · Người nhận xác nhận lúc ${dinhDangNgayGio(muc.ngayNhan)}`
           : muc.ngayGui ? `Chờ tiếp nhận · Đã gửi ${dinhDangNgayGio(muc.ngayGui)}` : 'Chờ người giữ chức danh trước gửi bàn giao'}</p>
         {muc.noiDung && <p className="whitespace-pre-wrap wrap-anywhere">{muc.noiDung}</p>}
         {muc.duocGui && <form className="space-y-2" onSubmit={(event) => {

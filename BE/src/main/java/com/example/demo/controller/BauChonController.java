@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/cuoc-hop/{cuocHopId}/bau-chon")
+@RequestMapping("/api")
 public class BauChonController {
     private final BauChonService bauChon;
     private final NguoiDungHienTaiService nguoiDung;
@@ -29,35 +29,40 @@ public class BauChonController {
     public record Mo(List<Integer> cuTriIds) {}
     public record Gui(List<Integer> ungVienIds) {}
 
-    @GetMapping
-    public BauChonService.DuLieu xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    @GetMapping("/bau-chon/can-bo-phieu")
+    public List<BauChonService.LuotCanBau> layLuotCanBau(Authentication auth) {
+        return bauChon.layLuotCanBau(nguoiDung.layNguoiDungId(auth));
+    }
+
+    @GetMapping("/cuoc-hop/{cuocHopId}/bau-chon")
+    public BauChonService.DuLieu xem(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
         return bauChon.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
 
-    @PostMapping
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Integer> tao(@PathVariable Integer cuocHopId, @RequestBody Tao request, Authentication auth) {
+    public Map<String, Integer> tao(@PathVariable("cuocHopId") Integer cuocHopId, @RequestBody Tao request, Authentication auth) {
         return Map.of("cuocBauId", bauChon.tao(cuocHopId, nguoiDung.layNguoiDungId(auth),
                 request.tieuDe(), request.ungVienIds(), request.cacVong()));
     }
 
-    @PostMapping("/vong/{vongId}/mo")
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/mo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void mo(@PathVariable Integer cuocHopId, @PathVariable Integer vongId,
+    public void mo(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("vongId") Integer vongId,
             @RequestBody Mo request, Authentication auth) {
         bauChon.mo(cuocHopId, vongId, nguoiDung.layNguoiDungId(auth), request.cuTriIds());
     }
 
-    @PostMapping("/vong/{vongId}/phieu")
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/phieu")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void gui(@PathVariable Integer cuocHopId, @PathVariable Integer vongId,
+    public void gui(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("vongId") Integer vongId,
             @RequestBody Gui request, Authentication auth) {
         bauChon.boPhieu(cuocHopId, vongId, nguoiDung.layNguoiDungId(auth), request.ungVienIds());
     }
 
-    @PostMapping("/vong/{vongId}/dong")
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/dong")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void dong(@PathVariable Integer cuocHopId, @PathVariable Integer vongId, Authentication auth) {
+    public void dong(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("vongId") Integer vongId, Authentication auth) {
         bauChon.dong(cuocHopId, vongId, nguoiDung.layNguoiDungId(auth));
     }
 }

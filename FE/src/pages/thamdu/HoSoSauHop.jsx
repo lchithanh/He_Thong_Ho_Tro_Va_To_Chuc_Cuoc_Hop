@@ -7,7 +7,16 @@ import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
-export default function HoSoSauHop({ token, nguoiDung }) {
+function moTaVanBan(trangThai, loai) {
+  if (!trangThai) return null
+  if (['DA_DUYET', 'DA_PHE_DUYET'].includes(trangThai)) {
+    return loai === 'Biên bản' ? 'Chờ thư ký phát hành' : 'Chờ chủ trì phát hành'
+  }
+  return { CHUA_SOAN: 'Chưa soạn', NHAP: 'Đang soạn', CHO_DUYET: 'Chờ chủ trì duyệt',
+    TRA_LAI: 'Cần chỉnh sửa', DA_PHAT_HANH: 'Đã phát hành' }[trangThai] ?? trangThai
+}
+
+export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
   const phienDongBo = useDongBoDuLieu()
   const [ketQua, setKetQua] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
@@ -36,6 +45,8 @@ export default function HoSoSauHop({ token, nguoiDung }) {
             tieuDe: hop.tieuDe,
             ma: hop.maCuocHop,
             ketThuc: hop.thoiGianKetThucThucTe,
+            trangThaiBienBan: hop.trangThaiBienBan,
+            trangThaiKetLuan: hop.trangThaiKetLuan,
           })
         }
       }
@@ -50,6 +61,10 @@ export default function HoSoSauHop({ token, nguoiDung }) {
           }
           danhSach.set(hop.id, { ...hop, [truong]: true })
         }
+      }
+      for (const hop of danhSach.values()) {
+        if (hop.trangThaiBienBan === 'DA_PHAT_HANH') hop.coBienBan = true
+        if (hop.trangThaiKetLuan === 'DA_PHAT_HANH') hop.coKetLuan = true
       }
       setKetQua({
         danhSach: [...danhSach.values()].sort((a, b) =>
@@ -77,9 +92,21 @@ export default function HoSoSauHop({ token, nguoiDung }) {
               <div className="min-w-0">
                 <h2 className="font-semibold">{hop.tieuDe || `Cuộc họp #${hop.id}`}</h2>
                 <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">
-                  {[hop.ma, hop.ketThuc && dinhDangNgayGio(hop.ketThuc),
-                    hop.coBienBan && 'Có biên bản', hop.coKetLuan && 'Có kết luận'].filter(Boolean).join(' · ')}
+                  {[hop.ma, hop.ketThuc && dinhDangNgayGio(hop.ketThuc)].filter(Boolean).join(' · ')}
                 </p>
+                <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
+                  {[
+                    ['Biên bản', 'bien-ban', hop.coBienBan ? 'DA_PHAT_HANH' : hop.trangThaiBienBan],
+                    ['Kết luận', 'ket-luan', hop.coKetLuan ? 'DA_PHAT_HANH' : hop.trangThaiKetLuan],
+                  ].filter(([, , trangThai]) => trangThai).map(([ten, tab, trangThai]) => (
+                    <li key={tab}>
+                      {onMoVanBan && trangThai !== 'DA_PHAT_HANH'
+                        ? <button type="button" className="rounded py-1 text-left text-blue-900 hover:underline"
+                            onClick={() => onMoVanBan(hop.id, tab)}><strong>{ten}</strong> · {moTaVanBan(trangThai, ten)}</button>
+                        : <span><strong>{ten}</strong> · {moTaVanBan(trangThai, ten)}</span>}
+                    </li>
+                  ))}
+                </ul>
               </div>
               <a href={`#cuoc-hop/${hop.id}/tai-lieu`}
                 className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh">

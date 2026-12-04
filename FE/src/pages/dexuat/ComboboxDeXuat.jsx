@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { khopTuKhoa, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 const GIOI_HAN_HIEN_THI = 30
 
 export default function ComboboxDeXuat({
-  nhan, danhSach, daChon, onChon, onBo, goiY = 'Tìm theo tên hoặc phòng ban…', macDinh, disabled = false,
+  nhan, danhSach, daChon, onChon, onBo, goiY = 'Tìm theo tên hoặc phòng ban…', macDinh, mau, disabled = false,
 }) {
   const id = useId()
   const [tuKhoa, setTuKhoa] = useState('')
@@ -51,7 +51,10 @@ export default function ComboboxDeXuat({
 
   return (
     <div className="min-w-0 space-y-2">
-      <label htmlFor={id} className="block text-sm font-semibold">{nhan}</label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className={mau ? LOP_NHAN_THE + ' ' + LOP_MAU_NHAN[mau] : 'block text-sm font-semibold'}>{nhan}</label>
+        {mau && <span className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">Đã chọn {daChon.length}</span>}
+      </div>
       <div className="relative" onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) dong()
       }}>
@@ -87,7 +90,10 @@ export default function ComboboxDeXuat({
         <ul className="flex flex-wrap gap-2" aria-label={`${nhan} đã chọn`}>
           {daChon.map((muc) => (
             <li key={muc.id} className="flex max-w-full items-center gap-1 rounded-lg bg-slate-100 py-1 pr-1 pl-2.5 text-sm phong-toi:bg-phong-mat-noi">
-              <span className="break-words" title={muc.moTa}>{muc.ten}</span>
+              <span className="min-w-0 wrap-anywhere">
+                {muc.ten}
+                {mau && muc.moTa && <small className="block text-slate-600 phong-toi:text-phong-chu-phu">{muc.moTa}</small>}
+              </span>
               <button type="button" onClick={() => onBo(muc.id)} disabled={disabled}
                 className="grid size-6 shrink-0 place-items-center rounded hover:bg-slate-200 phong-toi:hover:bg-phong-nhan-xanh"
                 aria-label={`Bỏ ${muc.ten} khỏi ${nhan.toLowerCase()}`}>×</button>

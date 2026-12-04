@@ -22,13 +22,15 @@ const NHOM_DIEU_HUONG = [
 
 const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan', BieuTuong: LayoutDashboard }
 
-function NutDieuHuong({ muc, dangChon, onChon }) {
+function NutDieuHuong({ muc, dangChon, onChon, so }) {
   const { id, ten, BieuTuong = ChevronRight } = muc
   return (
-    <button type="button" className="em-nav-link" title={ten} aria-label={ten}
+    <button type="button" className="em-nav-link" title={so > 0 ? `${ten} · ${so} mục cần xử lý` : ten}
+      aria-label={so > 0 ? `${ten}, ${so} mục cần xử lý` : ten}
       aria-current={dangChon ? 'page' : undefined} onClick={() => onChon(id)}>
       <BieuTuong size={18} aria-hidden="true" />
       <span>{ten}</span>
+      {so > 0 && <span aria-hidden="true" className="em-nav-badge">{so > 99 ? '99+' : so}</span>}
     </button>
   )
 }
@@ -37,6 +39,7 @@ export default function BoCucChung({
   nguoiDung,
   onDangXuat,
   dieuHuong = [],
+  soMuc = {},
   mucDangChon,
   tenTrang,
   onChonMuc,
@@ -108,6 +111,7 @@ export default function BoCucChung({
             <span>Không gian làm việc</span>
             <ChevronRight size={14} aria-hidden="true" />
             <strong>{tenTrang || tenMucDangChon}</strong>
+            {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
           </div>
         </div>
         <div className="em-search">
@@ -170,7 +174,7 @@ export default function BoCucChung({
                   <ul id={`menu-${id}`} className="em-nav-items" data-collapsed={anNhom || undefined}>
                     {muc.map((mucMenu) => (
                       <li key={mucMenu.id}>
-                        <NutDieuHuong muc={mucMenu} dangChon={mucDangChon === mucMenu.id} onChon={denMuc} />
+                        <NutDieuHuong muc={mucMenu} dangChon={mucDangChon === mucMenu.id} onChon={denMuc} so={soMuc[mucMenu.id]} />
                       </li>
                     ))}
                   </ul>

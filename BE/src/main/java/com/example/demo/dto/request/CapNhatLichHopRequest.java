@@ -7,10 +7,11 @@ public record CapNhatLichHopRequest(
         LocalDateTime thoiGianBatDau,
         LocalDateTime thoiGianKetThuc,
         String lyDoThayDoi,
-        Boolean chiThongBaoThanhVien
+        Boolean chiThongBaoThanhVien,
+        LocalDateTime hanPhanHoi
 ) {
     public CapNhatLichHopRequest(Integer phongHopId, LocalDateTime thoiGianBatDau,
             LocalDateTime thoiGianKetThuc, String lyDoThayDoi) {
-        this(phongHopId, thoiGianBatDau, thoiGianKetThuc, lyDoThayDoi, null);
+        this(phongHopId, thoiGianBatDau, thoiGianKetThuc, lyDoThayDoi, null, null);
     }
 }

@@ -51,12 +51,12 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, kho
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {cacMuc.length > 0 && <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
-        {cacMuc.map(([ma, ten]) => (
+        {cacMuc.map(([ma, ten, soLuong]) => (
           <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => onBoLoc(ma)}
             className={'rounded-full px-3 py-1.5 text-xs font-semibold ' + (boLoc === ma
               ? 'bg-blue-800 text-white phong-toi:bg-phong-nut'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 phong-toi:bg-phong-mat-noi phong-toi:text-phong-chu-phu phong-toi:hover:bg-phong-nhan-xanh')}>
-            {ten}
+            {ten}{soLuong != null && <span className="ms-1.5 rounded-full bg-white/90 px-1.5 tabular-nums text-slate-800">{soLuong}</span>}
           </button>
         ))}
       </div>}
@@ -70,7 +70,7 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, kho
   )
 }
 
-export function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, children }) {
+export function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, thaoTac, rong = false, gon = false, children }) {
   const dialog = useRef(null)
   const id = useId()
   useEffect(() => {
@@ -79,14 +79,16 @@ export function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, children }) {
     return () => phanTu.close()
   }, [])
 
+  const lopKichThuoc = gon ? ' !w-[min(64rem,calc(100vw-1rem))] !max-w-none !max-h-[84dvh]'
+    : rong ? ' !w-[min(92rem,96vw)] !max-w-none' : ''
   return (
-    <dialog ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI}
+    <dialog ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI + lopKichThuoc}
       onCancel={(event) => {
         event.preventDefault()
         if (!dangLuu) onDong()
       }}>
       <div className="mb-4 border-b border-slate-200 pb-4 phong-toi:border-phong-vien">
-        <TieuDeHoSo Icon={Icon}><span id={id}>{tieuDe}</span></TieuDeHoSo>
+        <TieuDeHoSo Icon={Icon} thaoTac={thaoTac}><span id={id}>{tieuDe}</span></TieuDeHoSo>
       </div>
       {children}
     </dialog>

@@ -289,6 +289,11 @@ export async function batDauCuocHop(cuocHopId, token) {
   return docPhanHoiJson(response, 'Không bắt đầu được cuộc họp.')
 }
 
+export async function layPhienCanDong(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/phien-can-dong`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được danh sách phiên đang mở.')
+}
+
 export async function ketThucCuocHop(cuocHopId, token) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-thuc`, {
     method: 'POST',
@@ -467,4 +472,10 @@ export async function capNhatBanNhapDeXuat(cuocHopId, duLieu, token) {
 export async function xoaBanNhapDeXuat(cuocHopId, token) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, method: 'DELETE' })
   return docPhanHoiJson(response, 'Không xóa được bản nháp đề xuất.')
+}
+
+export async function layLichBanPhong(cuocHopId, token, ngay, signal) {
+  const query = new URLSearchParams({ ngay })
+  const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/lich-ban-phong?${query}`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được lịch sử dụng phòng.')
 }
