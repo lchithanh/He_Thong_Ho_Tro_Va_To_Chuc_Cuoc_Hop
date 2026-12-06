@@ -260,7 +260,9 @@ public class CuocHopService {
         var bauChon = bauChonService.layVongDangMo(cuocHopId).stream()
                 .map(vong -> new PhienCanDong(vong.vongBauId(), "bau-chon",
                         vong.tieuDe() + " · Vòng " + vong.soVong(), "Chủ trì"));
-        return java.util.stream.Stream.concat(bieuQuyet, bauChon).toList();
+        var deCu = bauChonService.layDeCuDangMo(cuocHopId).stream()
+                .map(cb -> new PhienCanDong(cb.cuocBauId(), "de-cu", cb.tieuDe() + " · Đang đề cử", "Chủ trì"));
+        return java.util.stream.Stream.concat(java.util.stream.Stream.concat(bieuQuyet, bauChon), deCu).toList();
     }
 
     private CuocHop timCuocHopVaKhoa(Integer cuocHopId) {

@@ -10,7 +10,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 const NUT = LOP_NUT_CHINH
 const MAU_TRANG_THAI = { DANG_MO: 'vang', DA_CHOT: 'luc', CHO_PHAN_DINH: 'vang', DA_HUY: 'do' }
 const MAU_KET_QUA = { DUOC_CHON: 'luc', DONG_PHIEU: 'vang' }
-const BO_LOC = [['', 'Tất cả'], ['DANG_MO', 'Đang nhận phiếu'], ['NHAP', 'Chưa mở'], ['CHO_PHAN_DINH', 'Chờ bầu phụ'], ['da-chot', 'Đã kết thúc']]
+const BO_LOC = [['', 'Tất cả'], ['DANG_DE_CU', 'Đang đề cử'], ['DANG_MO', 'Đang nhận phiếu'], ['NHAP', 'Chưa mở'], ['CHO_PHAN_DINH', 'Chờ bầu phụ'], ['da-chot', 'Đã kết thúc']]
 const KET_QUA = { DUOC_CHON: 'Được chọn', DONG_PHIEU: 'Đồng phiếu', LOAI: 'Dừng ở vòng này' }
 const TRANG_THAI = { NHAP: 'Chưa mở', DANG_MO: 'Đang nhận phiếu', DA_CHOT: 'Đã chốt', CHO_PHAN_DINH: 'Chờ bầu phụ', DA_HUY: 'Đã đóng vì chưa có phiếu' }
 
@@ -69,15 +69,15 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
           }}>
             <fieldset disabled={dangGui} className="space-y-3">
               <legend className="mb-2 font-bold">Danh sách ứng viên</legend>
-              {vong.kieuLuaChon === "FREE" && <button type="button" className="underline" onClick={() => setDaChon(daChon.length === ungVien.length ? [] : ungVien.map(u => u.nguoiDungId))}>{daChon.length === ungVien.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>}
-              <DanhSachChon danhSach={ungVien} gioiHan={gioiHan} daChon={daChon} setDaChon={setDaChon} theUngVien />
+              {vong.kieuLuaChon === "FREE" && <button type="button" className="underline" onClick={() => setDaChon(daChon.length === ungVien.length ? [] : ungVien.map(u => u.ungVienId))}>{daChon.length === ungVien.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>}
+              <DanhSachChon danhSach={ungVien.map(u => ({ ...u, nguoiDungId: u.ungVienId }))} gioiHan={gioiHan} daChon={daChon} setDaChon={setDaChon} theUngVien />
               <button className={NUT} disabled={!phieuHopLe}>Gửi phiếu</button>
             </fieldset>
           </form>}
           {hienKetQua && <section aria-label="Kết quả vòng bầu" className="min-w-0 space-y-3">
             <h5 className="font-bold">Kết quả vòng bầu</h5>
             <ul className="space-y-2">
-              {ungVien.map((u) => <li className="rounded-lg border border-slate-200 p-2.5 phong-toi:border-phong-vien" key={u.nguoiDungId}>
+              {ungVien.map((u) => <li className="rounded-lg border border-slate-200 p-2.5 phong-toi:border-phong-vien" key={u.ungVienId}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="wrap-anywhere">{u.hoTen}</strong>
                   <span className="flex flex-wrap items-center gap-2">
@@ -122,6 +122,71 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
   )
 }
 
+function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
+  const { cuocBau, deCu = [], duocDeCu } = muc
+  const [kieu, setKieu] = useState(cuocBau.kieuDeCu === 'MANUAL' ? 'MANUAL' : 'ACCOUNT')
+  const [nguoi, setNguoi] = useState('')
+  const [tim, setTim] = useState('')
+  const [ten, setTen] = useState('')
+  const [donVi, setDonVi] = useState('')
+  const [chucVu, setChucVu] = useState('')
+  const [lyDo, setLyDo] = useState({})
+  const [lyDoHuy,setLyDoHuy] = useState('')
+  const goc = '/' + cuocBau.cuocBauId
+  const choDuyet = deCu.filter(u => u.trangThai === 'CHO_DUYET')
+  const daDeCu = deCu.filter(u => u.doToiDeCu).length
+  const dangMo = cuocBau.trangThaiDeCu === 'DANG_DE_CU'
+  if (!cuocBau.choDeCu) return null
+  return <section id={'de-cu-'+cuocBau.cuocBauId} tabIndex={-1} className={LOP_NOI + ' space-y-3'}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h4 className="font-semibold">Danh sách đề cử</h4>
+      <NhanHoSo mau={dangMo ? 'vang' : 'luc'}>{dangMo ? 'Đang đề cử' : cuocBau.trangThaiDeCu === 'DA_HUY' ? 'Đã hủy' : 'Đã chốt danh sách'}</NhanHoSo>
+    </div>
+    <ul className="space-y-2">
+      {deCu.map(u => <li key={u.ungVienId} className="rounded-lg border border-slate-200 p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><strong>{u.hoTen}</strong><p className={LOP_CHU_PHU}>{[u.donVi,u.chucVu].filter(Boolean).join(' · ')}{u.nguoiDungId == null ? ' · Ngoài hệ thống' : ''}</p></div>
+          <NhanHoSo mau={u.trangThai === 'DA_DUYET' ? 'luc' : u.trangThai === 'TU_CHOI' ? 'do' : 'vang'}>{({DA_DUYET:'Chấp nhận',TU_CHOI:'Từ chối',CHO_DUYET:'Chờ duyệt'})[u.trangThai]}</NhanHoSo>
+        </div>
+        <p className={LOP_CHU_PHU}>{u.soNguoiDeCu ? u.soNguoiDeCu + ' lượt đề cử' : 'Chủ trì chỉ định'}{u.doToiDeCu ? ' · Bạn đã đề cử' : ''}</p>
+        {u.lyDo && <p>Lý do: {u.lyDo}</p>}
+        {laChuTri && !chiXem && dangMo && u.trangThai === 'CHO_DUYET' && <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={NUT} disabled={dangGui} onClick={() => gui(goc+'/de-cu/'+u.ungVienId+'/duyet',{dongY:true})}>Chấp nhận</button>
+          <input className={LOP_TRUONG} placeholder="Lý do từ chối" maxLength={500} value={lyDo[u.ungVienId] ?? ''} onChange={e => setLyDo(old => ({...old,[u.ungVienId]:e.target.value}))}/>
+          <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDo[u.ungVienId]?.trim()} onClick={() => gui(goc+'/de-cu/'+u.ungVienId+'/duyet',{dongY:false,lyDo:lyDo[u.ungVienId]})}>Từ chối</button>
+        </div>}
+      </li>)}
+    </ul>
+    {!deCu.length && <p>Chưa có ứng viên.</p>}
+    {cuocBau.lyDoHuyDeCu && <p>Lý do hủy: {cuocBau.lyDoHuyDeCu}</p>}
+    {!chiXem && dangMo && duocDeCu && <form className="space-y-2" onSubmit={async e => {
+      e.preventDefault()
+      const ok = await gui(goc+'/de-cu', kieu === 'ACCOUNT' ? {nguoiDungId:Number(nguoi)} : {hoTen:ten,donVi,chucVu})
+      if (ok) {setNguoi('');setTen('');setDonVi('');setChucVu('')}
+    }}>
+      <fieldset disabled={dangGui || daDeCu >= cuocBau.gioiHanDeCu} className="space-y-2">
+        <legend className="font-semibold">Đề cử thêm ({daDeCu}/{cuocBau.gioiHanDeCu})</legend>
+        {cuocBau.kieuDeCu === 'BOTH' && <select className={LOP_TRUONG} value={kieu} onChange={e=>setKieu(e.target.value)}><option value="ACCOUNT">Chọn cán bộ</option><option value="MANUAL">Nhập tự do</option></select>}
+        {kieu === 'ACCOUNT' ? <>
+          <input className={LOP_TRUONG} placeholder="Tìm cán bộ" value={tim} onChange={e=>setTim(e.target.value)}/>
+          <select className={LOP_TRUONG} required value={nguoi} onChange={e=>setNguoi(e.target.value)}>
+            <option value="">Chọn người được đề cử</option>
+            {danhSach.filter(n=>khopTuKhoa(n.hoTen,tim)).map(n=><option key={n.nguoiDungId} value={n.nguoiDungId}>{n.hoTen}</option>)}
+          </select>
+        </> : <>
+          <input className={LOP_TRUONG} required maxLength={120} placeholder="Họ tên ứng viên" value={ten} onChange={e=>setTen(e.target.value)}/>
+          <input className={LOP_TRUONG} required maxLength={100} placeholder="Đơn vị công tác" value={donVi} onChange={e=>setDonVi(e.target.value)}/>
+          <input className={LOP_TRUONG} maxLength={60} placeholder="Chức vụ (không bắt buộc)" value={chucVu} onChange={e=>setChucVu(e.target.value)}/>
+        </>}
+        <button className={NUT}>Gửi đề cử</button>
+      </fieldset>
+    </form>}
+    {dangMo && laChuTri && !chiXem && <button type="button" className={NUT} disabled={dangGui || choDuyet.length>0 || !deCu.some(u=>u.trangThai==='DA_DUYET')} onClick={()=>gui(goc+'/chot-de-cu')}>Chốt danh sách và tạo vòng 1</button>}
+    {dangMo && laChuTri && !chiXem && <div className="flex flex-wrap gap-2"><input className={LOP_TRUONG} placeholder="Lý do hủy lượt đề cử" maxLength={500} value={lyDoHuy} onChange={e=>setLyDoHuy(e.target.value)}/><button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDoHuy.trim()} onClick={()=>gui(goc+'/huy-de-cu',{lyDo:lyDoHuy})}>Hủy đề cử</button></div>}
+    {dangMo && laChuTri && choDuyet.length>0 && <p className={LOP_CHU_PHU}>Cần xử lý {choDuyet.length} đề cử trước khi chốt.</p>}
+  </section>
+}
+
 export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienTieuDe = true }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState(null)
@@ -133,10 +198,14 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [moForm, setMoForm] = useState(false)
+  const [choDeCu,setChoDeCu] = useState(false)
+  const [gioiHanDeCu,setGioiHanDeCu] = useState(1)
+  const [kieuDeCu,setKieuDeCu] = useState('BOTH')
+  const [cuTriDeCu,setCuTriDeCu] = useState([])
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
-  const khopVong = ({ cacVong }, loc) => {
-    const trangThai = cacVong.at(-1)?.vong.trangThai
+  const khopVong = ({ cuocBau, cacVong }, loc) => {
+    const trangThai = ["DANG_DE_CU","DA_HUY"].includes(cuocBau.trangThaiDeCu) ? cuocBau.trangThaiDeCu : cacVong.at(-1)?.vong.trangThai
     return !loc || (loc === 'da-chot' ? ['DA_CHOT', 'DA_HUY'].includes(trangThai) : trangThai === loc)
   }
   const locNen = duLieu?.cuocBau.filter(({ cuocBau }) => khopTuKhoa(cuocBau.tieuDe, tuKhoa))
@@ -146,6 +215,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
     setMoForm(false)
     setUngVienIds([])
     setCacVong([{}])
+    setChoDeCu(false); setCuTriDeCu([]); setGioiHanDeCu(1); setKieuDeCu("BOTH")
     setLoi('')
   }
 
@@ -162,7 +232,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
     return nguonUngVien === "all" || (nguonUngVien === "inside" ? trongHop : !trongHop)
   })
   const ungVienHienThi = danhSachUngVien.filter(n => khopTuKhoa(n.hoTen, timUngVien))
-  const ungVienDaChon = ungVienIds.filter(id => danhSachUngVien.some(n => n.nguoiDungId === id))
+  const ungVienDaChon = ungVienIds.filter(id => (duLieu?.ungVienCoTheChon ?? []).some(n => n.nguoiDungId === id))
 
   async function gui(duongDan, duLieuGui) {
     if (dangGui) return false
@@ -203,7 +273,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
           <form className="space-y-3 text-sm" onSubmit={async (event) => {
             event.preventDefault()
             const form = event.currentTarget
-            if (await gui('', { tieuDe: new FormData(form).get('tieuDe'), ungVienIds: ungVienDaChon, cacVong: cacVong.map((v, i) => ({ ...v, soLuaChonMoiPhieu: v.kieuLuaChon === "FREE" ? (i === 0 ? ungVienDaChon.length : cacVong[i-1].soNguoiDuocChon) : v.soLuaChonMoiPhieu })) })) {
+            if (await gui('', { tieuDe: new FormData(form).get('tieuDe'), ungVienIds: ungVienDaChon, cauHinhDeCu:{choDeCu,gioiHanDeCu,kieuDeCu,cuTriIds:cuTriDeCu}, cacVong: cacVong.map((v, i) => ({ ...v, soLuaChonMoiPhieu: v.kieuLuaChon === "FREE" ? (i === 0 ? Math.max(1,ungVienDaChon.length) : cacVong[i-1].soNguoiDuocChon) : v.soLuaChonMoiPhieu })) })) {
               setBoLoc('')
               setTuKhoa('')
               dongForm()
@@ -216,7 +286,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
               <fieldset className="space-y-2">
                 <legend>Ứng viên được bầu ({ungVienDaChon.length}/{danhSachUngVien.length})</legend>
                 <label className="block">Nguồn ứng viên
-                  <select className={LOP_TRUONG} value={nguonUngVien} onChange={e => {setNguonUngVien(e.target.value); setUngVienIds([])}}>
+                  <select className={LOP_TRUONG} value={nguonUngVien} onChange={e => {setNguonUngVien(e.target.value)}}>
                     <option value="inside">Người đang có mặt</option><option value="outside">Người không có mặt</option><option value="all">Tất cả cán bộ hoạt động</option>
                   </select>
                 </label>
@@ -230,9 +300,20 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
                 ) : <p>Không có ứng viên phù hợp.</p>}
               </fieldset>
               <fieldset className="space-y-2">
+                <legend>Quyền đề cử</legend>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={choDeCu} onChange={e=>setChoDeCu(e.target.checked)}/> Cho phép cử tri đề cử thêm ứng viên</label>
+                {choDeCu && <>
+                  <label>Hình thức đề cử<select className={LOP_TRUONG} value={kieuDeCu} onChange={e=>setKieuDeCu(e.target.value)}><option value="BOTH">Dropdown và nhập tự do</option><option value="ACCOUNT">Chỉ chọn cán bộ</option><option value="MANUAL">Chỉ nhập tự do</option></select></label>
+                  <label>Số đề cử tối đa mỗi cử tri<input className={LOP_TRUONG} type="number" min={1} max={20} required value={gioiHanDeCu} onChange={e=>setGioiHanDeCu(Number(e.target.value))}/></label>
+                  <p>Chọn cử tri được đề cử và bỏ phiếu</p>
+                  <button type="button" className="underline" onClick={()=>setCuTriDeCu(duLieu.thanhVien.map(n=>n.nguoiDungId))}>Chọn tất cả có mặt</button>
+                  <DanhSachChon danhSach={duLieu.thanhVien} daChon={cuTriDeCu} setDaChon={setCuTriDeCu}/>
+                </>}
+              </fieldset>
+              <fieldset className="space-y-2">
                 <legend>Cấu hình vòng bầu</legend>
                 {cacVong.map((vong, i) => {
-                  const soCoTheChon = i === 0 ? ungVienDaChon.length : cacVong[i - 1].soNguoiDuocChon
+                  const soCoTheChon = i === 0 ? (choDeCu ? undefined : ungVienDaChon.length) : cacVong[i - 1].soNguoiDuocChon
                   return (
                     <div key={i} className={LOP_NOI + ' grid gap-2 sm:grid-cols-2'}>
                       <p className="font-semibold sm:col-span-2">Vòng {i + 1}</p>
@@ -247,7 +328,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
                       ].filter(([khoa]) => khoa !== "soLuaChonMoiPhieu" || vong.kieuLuaChon !== "FREE").map(([khoa, ten, toiDa]) => (
                         <label key={khoa} className="grid gap-1">
                           {ten}
-                          <input type="number" required min={1} max={Math.max(toiDa || 0, 1)}
+                          <input type="number" required min={1} max={choDeCu && i === 0 ? undefined : Math.max(toiDa || 0, 1)}
                             className={LOP_TRUONG} value={vong[khoa] ?? ''}
                             onChange={(event) => {
                               const giaTri = event.target.value === '' ? null : Number(event.target.value)
@@ -266,21 +347,22 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
               {loi && <p role="alert" className="text-rose-800 phong-toi:text-phong-do">{loi}</p>}
               <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button type="button" className={LOP_NUT_PHU} onClick={dongForm}>Hủy</button>
-                <button className={NUT} disabled={ungVienDaChon.length === 0}>{dangGui ? 'Đang tạo…' : 'Tạo vòng 1'}</button>
+                <button className={NUT} disabled={choDeCu ? cuTriDeCu.length === 0 : ungVienDaChon.length === 0}>{dangGui ? 'Đang tạo…' : choDeCu ? 'Mở đề cử' : 'Tạo vòng 1'}</button>
               </div>
             </fieldset>
           </form>
         </HopThoaiHoSo>
       )}
       <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc])} danhSach={hienThi}>
-        {(trang) => trang.map(({ cuocBau, cacVong }) => (
+        {(trang) => trang.map((mucBau) => { const {cuocBau,cacVong}=mucBau; return (
         <article className={LOP_THE + ' space-y-3'} key={cuocBau.cuocBauId}>
           <TieuDeHoSo Icon={Award} cap="h4">{cuocBau.tieuDe}</TieuDeHoSo>
+          <DeCuMo muc={mucBau} danhSach={duLieu.ungVienCoTheChon ?? []} laChuTri={duLieu.laChuTri} chiXem={chiXem} dangGui={dangGui} gui={gui}/>
           {cacVong.map((muc, i) => <VongBau key={muc.vong.vongBauId} muc={muc}
-            thanhVien={duLieu.thanhVien} laChuTri={duLieu.laChuTri} dangGui={dangGui} gui={gui} chiXem={chiXem}
+            thanhVien={cuocBau.choDeCu ? duLieu.thanhVien.filter(n=>mucBau.cuTriDeCuIds.includes(n.nguoiDungId)) : duLieu.thanhVien} laChuTri={duLieu.laChuTri} dangGui={dangGui} gui={gui} chiXem={chiXem}
             lanBauPhu={cacVong.slice(0, i).filter(({ vong }) => vong.soVong === muc.vong.soVong).length} />)}
         </article>
-        ))}
+        )})}
       </PhanTrangCuocHop>
     </div>
   )
