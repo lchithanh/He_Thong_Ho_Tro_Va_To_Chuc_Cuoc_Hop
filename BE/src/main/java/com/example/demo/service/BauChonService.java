@@ -77,33 +77,24 @@ public class BauChonService {
                 """).param("vong", vongId).query(ThongKeVong.class).single();
     }
 
-    public record LuotCanBau(Integer vongId, String tieuDe, Integer cuocHopId, Integer nhomId, Integer yeuCauId) {}
+    public record LuotCanBau(Integer vongId, String tieuDe, Integer cuocHopId) {}
 
     @Transactional(readOnly = true)
     public List<LuotCanBau> layLuotCanBau(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         return jdbc.sql("""
                 SELECT v.vong_bau_id AS vong_id, b.tieu_de,
-                    COALESCE(b.cuoc_hop_id, yeu.cuoc_hop_id) AS cuoc_hop_id, yeu.nhom_id, yeu.yeu_cau_id
+                    b.cuoc_hop_id
                 FROM cu_tri_vong_bau c JOIN vong_bau v ON v.vong_bau_id = c.vong_bau_id
                 JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                LEFT JOIN nhom_bau_lai yeu ON yeu.yeu_cau_id = b.bau_lai_yeu_cau_id
-                LEFT JOIN nhom_lien_phong n ON n.nhom_id = yeu.nhom_id
-                LEFT JOIN cuoc_hop ch ON ch.cuoc_hop_id = COALESCE(b.cuoc_hop_id, yeu.cuoc_hop_id)
+                JOIN cuoc_hop ch ON ch.cuoc_hop_id = b.cuoc_hop_id
                 WHERE c.nguoi_dung_id = :nguoi AND v.trang_thai = 'DANG_MO'
+                    AND b.bau_lai_yeu_cau_id IS NULL AND ch.trang_thai = 'DANG_DIEN_RA'
                     AND NOT EXISTS (SELECT 1 FROM phieu_bau p WHERE p.vong_bau_id = v.vong_bau_id
                         AND p.nguoi_bo_phieu_id = :nguoi)
-                    AND (
-                        (b.bau_lai_yeu_cau_id IS NULL AND ch.trang_thai = 'DANG_DIEN_RA'
-                            AND EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = ch.cuoc_hop_id
-                                AND tv.nguoi_dung_id = :nguoi AND tv.trang_thai_tham_du = 'CO_MAT'
-                                AND tv.thoi_gian_roi_cuoc_hop IS NULL))
-                        OR (yeu.trang_thai = 'DA_DUYET' AND n.trang_thai = 'HOAT_DONG'
-                            AND (yeu.cuoc_hop_id IS NULL OR ch.trang_thai = 'DANG_DIEN_RA')
-                            AND EXISTS (SELECT 1 FROM nhom_lien_phong_thanh_vien tv JOIN nguoi_dung nd
-                                    ON nd.nguoi_dung_id = tv.nguoi_dung_id AND nd.phong_ban_id = tv.phong_ban_id
-                                WHERE tv.nhom_id = n.nhom_id AND tv.nguoi_dung_id = :nguoi))
-                    )
+                    AND EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = ch.cuoc_hop_id
+                        AND tv.nguoi_dung_id = :nguoi AND tv.trang_thai_tham_du = 'CO_MAT'
+                        AND tv.thoi_gian_roi_cuoc_hop IS NULL)
                 ORDER BY v.vong_bau_id DESC
                 """).param("nguoi", nguoiDungId).query(LuotCanBau.class).list();
     }
@@ -233,14 +224,13 @@ public class BauChonService {
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
-    record VongDangMo(Integer vongBauId, String tieuDe, Integer soVong, String chucDanhNhom) {}
+    record VongDangMo(Integer vongBauId, String tieuDe, Integer soVong) {}
 
     List<VongDangMo> layVongDangMo(Integer cuocHopId) {
         return jdbc.sql("""
-                SELECT v.vong_bau_id, b.tieu_de, v.so_vong, b.chuc_danh_nhom
+                SELECT v.vong_bau_id, b.tieu_de, v.so_vong
                 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                LEFT JOIN nhom_bau_lai hs ON hs.yeu_cau_id = b.bau_lai_yeu_cau_id
-                WHERE v.trang_thai = 'DANG_MO' AND (b.cuoc_hop_id = :hop OR hs.cuoc_hop_id = :hop)
+                WHERE v.trang_thai = 'DANG_MO' AND b.cuoc_hop_id = :hop AND b.bau_lai_yeu_cau_id IS NULL
                 ORDER BY v.vong_bau_id
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }

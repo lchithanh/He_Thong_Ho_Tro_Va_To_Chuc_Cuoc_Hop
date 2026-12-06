@@ -82,12 +82,9 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
 
   function moThongBao(muc) {
     if (phongHopId) veTongQuan()
-    const { nhomId, bauLaiYeuCauId, cuocHopId, loai } = muc
-    if (nhomId != null || loai?.startsWith('NHOM_')) {
-      chonMuc(bauLaiYeuCauId != null ? 'bau-chon' : 'nhom-lien-phong')
-      setDichThongBao({ id: muc.id, nhomId, bauLaiYeuCauId })
-      return
-    }
+    const { cuocHopId, loai } = muc
+    // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
+    if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
     if (loai === 'CUOC_HOP_BAT_DAU' || loai?.startsWith('BAU_CHON')) {
       moPhongHop(loai?.startsWith('BAU_CHON') ? `${cuocHopId}/bau-chon` : cuocHopId)

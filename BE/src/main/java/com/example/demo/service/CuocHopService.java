@@ -257,11 +257,9 @@ public class CuocHopService {
         var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(
                 cuocHopId, "DANG_MO").stream()
                 .map(phien -> new PhienCanDong(phien.getBieuQuyetId(), "bieu-quyet", phien.getTieuDe(), "Chủ trì"));
-        var bauChon = bauChonService.layVongDangMo(cuocHopId).stream().map(vong -> {
-            boolean bauLaiNhom = vong.chucDanhNhom() != null;
-            return new PhienCanDong(vong.vongBauId(), bauLaiNhom ? "bau-lai" : "bau-chon",
-                    vong.tieuDe() + " · Vòng " + vong.soVong(), bauLaiNhom ? "Thư ký nhóm" : "Chủ trì");
-        });
+        var bauChon = bauChonService.layVongDangMo(cuocHopId).stream()
+                .map(vong -> new PhienCanDong(vong.vongBauId(), "bau-chon",
+                        vong.tieuDe() + " · Vòng " + vong.soVong(), "Chủ trì"));
         return java.util.stream.Stream.concat(bieuQuyet, bauChon).toList();
     }
 

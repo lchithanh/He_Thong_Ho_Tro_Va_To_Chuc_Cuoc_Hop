@@ -16,7 +16,7 @@ import VanBanDaPhatHanh from '../pages/thamdu/VanBanDaPhatHanh.jsx'
 import DeXuatCuaToi from '../pages/dexuat/DeXuatCuaToi.jsx'
 import HoSoSauHop from '../pages/thamdu/HoSoSauHop.jsx'
 
-import BauChonCuaToi from '../pages/nhom/BauChonCuaToi.jsx'
+import BauChonCuaToi from '../pages/thamdu/BauChonCuaToi.jsx'
 
 
 const MUC_BAN_GIAO = { id: 'cuoc-hop-duoc-giao', ten: 'Cuộc họp được giao', Trang: DanhSachDeXuatThuKy, BieuTuong: ClipboardCheck }

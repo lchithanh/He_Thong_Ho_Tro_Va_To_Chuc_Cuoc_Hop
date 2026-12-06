@@ -1,5 +1,4 @@
 import HopThongBao from '../../components/HopThongBao.jsx'
-import { BauLaiTrongCuocHop } from '../nhom/BauLaiChucDanhNhom.jsx'
 import { useEffect, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
@@ -465,7 +464,6 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   )}
                   {mucHienTai.id === 'diem-danh' && <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop} />}
                   {mucHienTai.id === 'bau-chon' && <div className="space-y-4">
-                    <BauLaiTrongCuocHop cuocHopId={cuocHopId} token={token} />
                     <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />
                   </div>}
                   {mucHienTai.id === 'nghi-quyet' && <NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} />}

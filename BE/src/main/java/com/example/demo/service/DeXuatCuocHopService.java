@@ -48,7 +48,6 @@ public class DeXuatCuocHopService {
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
     private final ThongTinThuMoiDaDuyet thongTinThuMoiDaDuyet;
     private final TaiLieuCuocHopService taiLieuCuocHopService;
-    private final NhomThamDuCuocHopService nhomThamDu;
 
     public record PhongBanChuTriLuaChon(Integer phongBanId, String tenPhongBan) {}
 
@@ -157,20 +156,6 @@ public class DeXuatCuocHopService {
         } else {
             capNhatRealtime.baoCho(nguoiDangNhapId);
         }
-        return daLuu.getCuocHopId();
-    }
-
-    Integer guiDeXuatTuNhom(TaoDeXuatCuocHopRequest request, NguoiDung nguoiGui,
-            PhongBan phongBan, NguoiDung chuTri, NguoiDung thuKy) {
-        kiemTraDuLieuDeXuat(request);
-        CuocHop hop = taoDeXuatNhap(request, nguoiGui, phongBan, chuTri);
-        luuNoiDungDeXuat(hop, request);
-        CuocHop daLuu = cuocHopRepository.save(hop);
-        ganThuKy(daLuu, thuKy);
-        daLuu.setThuKyCuocHop(thuKy);
-        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiDeXuat(daLuu));
-        daLuu.getDeXuat().ghiNhanBuocXuLy(daLuu);
-        thongBaoDeXuatMoi(daLuu, nguoiGui.getNguoiDungId(), thuKy);
         return daLuu.getCuocHopId();
     }
 
