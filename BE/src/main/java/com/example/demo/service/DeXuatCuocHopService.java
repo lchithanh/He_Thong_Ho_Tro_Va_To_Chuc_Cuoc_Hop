@@ -74,6 +74,7 @@ public class DeXuatCuocHopService {
         phanQuyenCuocHopService
                 .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         kiemTraDuLieuDeXuat(request);
+        if (request.isGuiNgay()) QuyTacThoiHanHop.kiemTraGui(request.getThongTinDeXuat() == null ? null : request.getThongTinDeXuat().khungGioDeXuat());
         
         NguoiDung nguoiDeXuat = nguoiDungRepository
                 .findById(nguoiDangNhapId)
@@ -282,6 +283,8 @@ public class DeXuatCuocHopService {
         duLieu.setLoaiHinh(cuocHop.getLoaiHinh());
         duLieu.setPhamViCuocHop(cuocHop.getPhamViCuocHop());
         kiemTraDuLieuDeXuat(duLieu);
+        var thongTin = ThongTinBoSungDeXuatDto.tu(cuocHop.getThongTinDeXuat());
+        QuyTacThoiHanHop.kiemTraGui(thongTin == null ? null : thongTin.khungGioDeXuat());
         if (ThaoTacCuocHop.laCuocHopNoiBo(cuocHop)) {
             if (cuocHop.getPhongBanChuTri() == null) {
                 throw new ResponseStatusException(

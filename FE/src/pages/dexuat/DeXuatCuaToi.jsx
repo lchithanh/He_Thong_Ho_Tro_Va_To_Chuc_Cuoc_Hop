@@ -277,6 +277,11 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     const duLieu = new FormData(form)
     const guiNgay = event.nativeEvent.submitter?.value === 'gui'
     if (chuaCoPhongBan || (guiNgay && !coThuKy)) return
+    const mocGio = duLieu.getAll('khungGioDeXuat').filter(Boolean)
+    if (guiNgay && (!mocGio.length || mocGio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000))) {
+      setLoi('Vui lòng chọn thời gian họp dự kiến cách thời điểm gửi đề xuất ít nhất 3 ngày (72 giờ).')
+      return
+    }
     const doc = (ten) => duLieu.get(ten)?.trim() || null
     const thanhPhanBatBuoc = batBuoc.map((muc) => muc.giaTri).join('\n')
     const thanhPhanTuyChon = namThongTin.map((muc) => muc.giaTri).join('\n')
@@ -465,6 +470,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         </section>
         <section className={LOP_NHOM} aria-label="Thời gian và địa điểm dự kiến">
           <TieuDeHoSo Icon={CalendarDays} cap="h2">Thời gian và địa điểm dự kiến</TieuDeHoSo>
+          <p className="text-sm text-slate-600">Gửi đề xuất trước ít nhất 3 ngày. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: soKhungGio }, (_, i) => (
               <label key={i} className="block min-w-0 text-sm font-medium">
