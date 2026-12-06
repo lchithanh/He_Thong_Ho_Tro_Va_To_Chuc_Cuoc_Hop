@@ -13,13 +13,11 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.repository.CuocHopRepository;
@@ -122,35 +120,7 @@ public class NhomLienPhongService {
     }
 
     public Integer tao(TaoNhom request, Integer id) {
-        Quyen quyen = quyen(id);
-        choPhep(quyen.duocTao(), "Bạn không có quyền lập nhóm");
-        var phongIds = request.phongBanIds();
-        Integer chuTri = request.phongBanChuTriId();
-        hopLe(phongIds != null && phongIds.size() >= 2 && phongIds.size() <= 50
-                && phongIds.stream().allMatch(Objects::nonNull) && new HashSet<>(phongIds).size() == phongIds.size()
-                && chuTri != null && phongIds.contains(chuTri), "Chọn phòng chủ trì và ít nhất một phòng khác");
-        choPhep(quyen.lanhDao() || Objects.equals(chuTri, quyen.phongTruongPhong()),
-                "Trưởng phòng chỉ được lập nhóm do phòng mình chủ trì");
-        hopLe("THUONG".equals(request.capNhom()) || "CAP_CAO".equals(request.capNhom()), "Cấp nhóm không hợp lệ");
-        var truongPhong = phongBanRepository.findAllById(phongIds).stream()
-                .filter(p -> HOAT_DONG.equals(p.getTrangThai()) && p.getTruongPhongId() != null)
-                .map(phong -> phong.getTruongPhongId()).toList();
-        hopLe(truongPhong.size() == phongIds.size(), "Mỗi phòng tham gia cần đang hoạt động và có trưởng phòng");
-        var key = new GeneratedKeyHolder();
-        jdbc.sql("""
-                INSERT INTO nhom_lien_phong (ten_nhom, muc_dich, phong_ban_chu_tri_id, nguoi_lap_id, cap_nhom)
-                VALUES (:ten, :mucDich, :chuTri, :id, :cap)
-                """).param("ten", vanBan(request.tenNhom(), 150)).param("mucDich", vanBan(request.mucDich(), 1000))
-                .param("chuTri", chuTri).param("id", id).param("cap", request.capNhom()).update(key, "nhom_id");
-        int nhomId = Objects.requireNonNull(key.getKey()).intValue();
-        for (Integer phong : phongIds) {
-            jdbc.sql("INSERT INTO nhom_lien_phong_phong_ban (nhom_id, phong_ban_id) VALUES (:nhom, :phong)")
-                    .param("nhom", nhomId).param("phong", phong).update();
-        }
-        baoNhanSu(nhomId, id, "Có nhóm liên phòng cần cử nhân sự",
-                request.tenNhom().strip(), truongPhong);
-        realtime.baoDanhMucNhomThayDoi();
-        return nhomId;
+        throw loiNgungTaoMoi();
     }
 
     @Transactional(readOnly = true)
@@ -384,72 +354,7 @@ public class NhomLienPhongService {
     }
 
     public Integer guiDeXuat(Integer nhomId, GuiDeXuat request, Integer id) {
-        var n = tim(nhomId, true);
-        var q = quyen(id);
-        phaiOTrangThai(n, HOAT_DONG);
-        choPhep(!q.lanhDao(), "Lãnh đạo gửi họp từ Đề xuất của tôi và chọn nhóm tham gia tại đó");
-        choPhep(id.equals(n.truongNhomId()), "Chỉ Tổ trưởng được gửi đề xuất họp của nhóm");
-        var thanhVien = doiChieuNhanSu(nhomId);
-        String mucDich = request.mucDichHop();
-        hopLe(mucDich != null && List.of(NhomThamDuCuocHopService.HOP_THUONG,
-                NhomThamDuCuocHopService.CHU_TICH_CHU_TRI, NhomThamDuCuocHopService.XIN_CHU_TICH_KET_LUAN)
-                .contains(mucDich), "Chọn mục đích cuộc họp");
-        List<Integer> moiThem = request.nguoiMoiThemIds() == null ? List.of() : request.nguoiMoiThemIds();
-        var hopLeIds = layNguoiNgoaiNhom(nhomId).stream().map(NhanSu::nguoiDungId).collect(java.util.stream.Collectors.toSet());
-        hopLe(moiThem.size() <= 100 && hopLeIds.containsAll(moiThem) && new HashSet<>(moiThem).size() == moiThem.size(),
-                "Danh sách mời thêm phải gồm các tài khoản đang hoạt động ngoài nhóm");
-        var phong = phongBanRepository.findById(n.phongBanChuTriId()).orElseThrow();
-        xungDot(HOAT_DONG.equals(phong.getTrangThai()), "Phòng chủ trì không còn hoạt động");
-        Integer chuTri = n.truongNhomId();
-        var taiKhoanChuTri = timTaiKhoan(chuTri);
-        var thuKy = timTaiKhoan(n.thuKyNhomId());
-        hopLe(phanCong.laNguoiCoTheLamThuKy(thuKy) && !thuKy.getNguoiDungId().equals(chuTri),
-                "Thư ký nhóm phải đang hoạt động và khác trưởng nhóm");
-        List<String> emailKhach = request.emailKhachNgoai() == null ? List.of() : request.emailKhachNgoai().stream()
-                .map(email -> email == null ? "" : email.strip().toLowerCase(Locale.ROOT)).toList();
-        boolean coKhachNgoai = !emailKhach.isEmpty();
-        hopLe(request.coKhachNgoai() == coKhachNgoai && emailKhach.size() <= 100
-                && new HashSet<>(emailKhach).size() == emailKhach.size()
-                && emailKhach.stream().allMatch(email -> email.length() <= 255 && email.matches("[^\\s@]+@[^\\s@]+[.][^\\s@]+")),
-                "Nhập email hợp lệ, mỗi khách ngoài một email");
-        hopLe(emailKhach.stream().noneMatch(nhomThamDu::laEmailNoiBo),
-                "Email của cán bộ trong cơ quan phải được chọn ở danh sách mời thêm");
-        boolean canLanhDao = NhomThamDuCuocHopService.canLanhDao(mucDich, coKhachNgoai, !moiThem.isEmpty());
-        Integer duyetId = chuTri;
-        if (canLanhDao) {
-            Integer duyetYeuCau = request.lanhDaoDuyetId();
-            duyetId = nhomThamDu.layLanhDaoDuyetNhom(nhomId, NhomThamDuCuocHopService.canChuTich(mucDich)).stream()
-                    .map(NhomThamDuCuocHopService.LanhDaoPhuTrach::nguoiDungId)
-                    .filter(idDuyet -> duyetYeuCau == null || idDuyet.equals(duyetYeuCau))
-                    .findFirst()
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                            "Nhóm chưa có lãnh đạo đủ thẩm quyền duyệt hồ sơ này"));
-            hopLe(!duyetId.equals(chuTri) && !duyetId.equals(thuKy.getNguoiDungId()),
-                    "Lãnh đạo duyệt cuối phải khác Tổ trưởng và thư ký nhóm");
-        }
-        if (NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(mucDich)) {
-            taiKhoanChuTri = timTaiKhoan(duyetId);
-        }
-
-        var duLieu = new TaoDeXuatCuocHopRequest();
-        duLieu.setTieuDe(vanBan(request.tieuDe(), 255));
-        duLieu.setMucTieu(vanBan(request.mucTieu(), 3000));
-        duLieu.setNoiDungDuKien(vanBan(request.noiDung(), 10000));
-        duLieu.setLoaiHinh(request.loaiHinh());
-        duLieu.setPhamViCuocHop(coKhachNgoai ? "BEN_NGOAI" : "LIEN_PHONG_BAN");
-        duLieu.setCoKhachMoiBenNgoai(coKhachNgoai);
-        Integer hopId = deXuatService.guiDeXuatTuNhom(duLieu, timTaiKhoan(id), phong, taiKhoanChuTri, thuKy);
-        jdbc.sql("""
-                INSERT INTO nhom_lien_phong_de_xuat (cuoc_hop_id, nhom_id, nguoi_gui_id,
-                    thanh_vien_khi_gui, nguoi_duyet_id, cap_duyet, muc_dich_hop, thanh_vien_moi_them, email_khach_ngoai, to_truong_khi_gui_id)
-                VALUES (:hop, :nhom, :id, :tv, :duyet, :cap, :mucDich, :moi, :emailKhach, :toTruong)
-                """).param("hop", hopId).param("nhom", nhomId).param("id", id)
-                .param("tv", objectMapper.writeValueAsString(thanhVien)).param("duyet", duyetId, java.sql.Types.INTEGER)
-                .param("cap", canLanhDao ? "LANH_DAO" : "TRUONG_NHOM").param("mucDich", mucDich)
-                .param("moi", objectMapper.writeValueAsString(moiThem))
-                .param("emailKhach", objectMapper.writeValueAsString(emailKhach)).param("toTruong", chuTri).update();
-        realtime.baoDanhMucNhomThayDoi();
-        return hopId;
+        throw loiNgungTaoMoi();
     }
 
     private Nhom tim(Integer nhomId, boolean khoa) {
@@ -613,5 +518,8 @@ public class NhomLienPhongService {
 
     private void xungDot(boolean ok, String loi) {
         if (!ok) throw new ResponseStatusException(HttpStatus.CONFLICT, loi);
+    }
+    private ResponseStatusException loiNgungTaoMoi() {
+        return new ResponseStatusException(HttpStatus.GONE, "Đã ngừng tạo nhóm và họp nhóm mới");
     }
 }

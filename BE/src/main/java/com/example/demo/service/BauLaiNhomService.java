@@ -105,19 +105,7 @@ public class BauLaiNhomService {
     }
 
     public void guiYeuCau(int nhomId, int id, YeuCauMoi request) {
-        Nhom nhom = chuanBiThaoTac(nhomId, id);
-        choPhep(coThanhVien(thanhVien(nhom), id), "Chỉ thành viên chính thức được đề xuất bầu lại");
-        hopLe(request.bauToTruong() || request.bauThuKy(), "Chọn chức danh cần bầu lại");
-        xungDot(layHoSo(nhomId).stream().noneMatch(hs -> !List.of("HOAN_TAT", "DA_HUY").contains(hs.trangThai())),
-                "Nhóm đang có hồ sơ bầu lại chưa xử lý xong");
-        var khoa = new GeneratedKeyHolder();
-        jdbc.sql("""
-                INSERT INTO nhom_bau_lai (nhom_id, nguoi_de_xuat_id, ly_do, bau_to_truong, bau_thu_ky)
-                VALUES (?, ?, ?, ?, ?)
-                """).params(nhomId, id, lyDo(request.lyDo()), request.bauToTruong(), request.bauThuKy()).update(khoa, "yeu_cau_id");
-        baoNhom(nhomId, Objects.requireNonNull(khoa.getKey()).intValue(), id, "NHOM_BAU_LAI",
-                "Có đề xuất bầu lại chức danh", "Thư ký nhóm mở hồ sơ để tiếp nhận.", nhom.thuKyNhomId());
-        realtime.baoDanhMucNhomThayDoi();
+        throw loi(HttpStatus.GONE, "Đã ngừng tạo yêu cầu bầu lại chức danh nhóm");
     }
 
     public void xuLy(int nhomId, int yeuCauId, String thaoTac, int id, XuLy request) {

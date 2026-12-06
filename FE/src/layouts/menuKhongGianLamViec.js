@@ -1,11 +1,9 @@
-import LichCongTacNhom from '../pages/nhom/LichCongTacNhom.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ClipboardCheck from 'lucide-react/dist/esm/icons/clipboard-check.mjs'
 import FileCheck2 from 'lucide-react/dist/esm/icons/file-check-2.mjs'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
-import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { LichHopCaNhan } from '../pages/thuky/LichHopThuKy.jsx'
 import DanhSachDeXuatThuKy from '../pages/thuky/DanhSachDeXuatThuKy.jsx'
@@ -18,10 +16,8 @@ import VanBanDaPhatHanh from '../pages/thamdu/VanBanDaPhatHanh.jsx'
 import DeXuatCuaToi from '../pages/dexuat/DeXuatCuaToi.jsx'
 import HoSoSauHop from '../pages/thamdu/HoSoSauHop.jsx'
 
-import NhomLienPhong from '../pages/nhom/NhomLienPhong.jsx'
 import BauChonCuaToi from '../pages/nhom/BauChonCuaToi.jsx'
 
-const MUC_NHOM = { id: 'nhom-lien-phong', ten: 'Nhóm liên phòng', Trang: NhomLienPhong, BieuTuong: Users }
 
 const MUC_BAN_GIAO = { id: 'cuoc-hop-duoc-giao', ten: 'Cuộc họp được giao', Trang: DanhSachDeXuatThuKy, BieuTuong: ClipboardCheck }
 
@@ -29,7 +25,6 @@ const MUC_CHUYEN_CAP = { id: 'ho-so-chuyen-cap', ten: 'Hồ sơ chờ chuyển c
 
 const MUC_DE_XUAT_DUOC_GIAO = { id: 'de-xuat', ten: 'Đề xuất được giao', Trang: DanhSachDeXuatThuKy, BieuTuong: FileText }
 
-const MUC_XEP_PHONG_NHOM = { id: 'xep-phong-nhom', ten: 'Lịch phòng họp nhóm', Trang: LichCongTacNhom, BieuTuong: CalendarDays }
 
 const MUC_RA_SOAT = { id: 'ho-so-ra-soat', ten: 'Hồ sơ chờ rà soát', Trang: DanhSachDeXuatThuKy, BieuTuong: FileClock }
 
@@ -64,19 +59,18 @@ const MUC_THAM_DU = [
 
 export function layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong) {
   if (maVaiTro === 'THU_KY') {
-    return [MUC_LICH_HOP, MUC_NHOM, ...(laTruongVanPhong ? [MUC_XEP_PHONG_NHOM] : []), MUC_BAN_GIAO, ...MUC_THU_KY, MUC_CHUYEN_CAP, ...MUC_VAN_BAN_CHU_TRI, ...MUC_THAM_DU]
+    return [MUC_LICH_HOP, MUC_BAN_GIAO, ...MUC_THU_KY, MUC_CHUYEN_CAP, ...MUC_VAN_BAN_CHU_TRI, ...MUC_THAM_DU]
   } else if (laQuanLy) {
     return [
-      MUC_LICH_HOP, MUC_NHOM,
+      MUC_LICH_HOP,
       { id: 'de-xuat-cua-toi', ten: 'Đề xuất của tôi', Trang: DeXuatCuaToi, BieuTuong: FileText },
       ...(maVaiTro === 'CAN_BO' ? [MUC_BAN_GIAO, MUC_DE_XUAT_DUOC_GIAO] : []),
-      ...(laTruongVanPhong ? [MUC_XEP_PHONG_NHOM] : []),
       MUC_CHUYEN_CAP, ...MUC_VAN_BAN_CHU_TRI,
       ...MUC_THAM_DU,
     ]
   } else if (maVaiTro === 'CAN_BO') {
     return [
-      MUC_LICH_HOP, MUC_NHOM, MUC_BAN_GIAO, MUC_DE_XUAT_DUOC_GIAO,
+      MUC_LICH_HOP, MUC_BAN_GIAO, MUC_DE_XUAT_DUOC_GIAO,
       MUC_CHUYEN_CAP, ...MUC_VAN_BAN_CHU_TRI, MUC_TAO_BIEU_QUYET,
       ...MUC_THAM_DU,
     ]

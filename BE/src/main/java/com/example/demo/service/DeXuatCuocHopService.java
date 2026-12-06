@@ -428,10 +428,7 @@ public class DeXuatCuocHopService {
 
     private void ganNhomThamDuNeuChon(TaoDeXuatCuocHopRequest request, CuocHop hop, boolean lanhDao) {
         if (request.getNhomThamDuId() == null) return;
-        if (!lanhDao) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ lãnh đạo được chỉ định nhóm tham dự ở luồng đề xuất này");
-        }
-        nhomThamDu.chonNhom(hop.getCuocHopId(), request.getNhomThamDuId());
+        throw new ResponseStatusException(HttpStatus.GONE, "Không còn hỗ trợ chỉ định nhóm cho cuộc họp mới");
     }
 
     private void kiemTraDuLieuDeXuat(
