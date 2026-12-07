@@ -218,7 +218,7 @@ public class KhachNgoaiCuocHopService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Lịch này đã ngừng nhận phản hồi");
         }
         jdbc.sql("""
-                UPDATE phan_hoi_doi_lich_khach SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
+                UPDATE phan_hoi_doi_lich SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
                 WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
                 """).param("dongY", dongY).param("lich", lichHopId)
                 .param("khach", loiMoi.getKhachMoiCuocHopId()).update();
@@ -251,7 +251,7 @@ public class KhachNgoaiCuocHopService {
                 .filter(muc -> muc.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(muc))
                 .max(Comparator.comparing(LichHop::getLichHopId)).orElse(null) : null;
         var phanHoiLich = lichDeXuat == null ? null : jdbc.sql("""
-                SELECT dong_y FROM phan_hoi_doi_lich_khach
+                SELECT dong_y FROM phan_hoi_doi_lich
                 WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
                 """).param("lich", lichDeXuat.getLichHopId()).param("khach", loiMoi.getKhachMoiCuocHopId())
                 .query(PhanHoiLichMoi.class).optional().orElse(null);
@@ -305,8 +305,8 @@ public class KhachNgoaiCuocHopService {
     public TepCongBo taiGiayMoi(String ma) {
         var loiMoi = timLoiMoi(ma);
         return jdbc.sql("""
-                SELECT kieu_tep, noi_dung_tep AS noi_dung FROM noi_dung_loi_moi_khach
-                WHERE khach_moi_cuoc_hop_id = ? AND noi_dung_tep IS NOT NULL
+                SELECT kieu_tep_loi_moi AS kieu_tep, noi_dung_tep_loi_moi AS noi_dung FROM khach_moi_cuoc_hop
+                WHERE khach_moi_cuoc_hop_id = ? AND noi_dung_tep_loi_moi IS NOT NULL
                 """).param(loiMoi.getKhachMoiCuocHopId()).query(TepCongBo.class).optional()
                 .orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
     }
@@ -408,16 +408,15 @@ public class KhachNgoaiCuocHopService {
 
     private ThuMoiCongBo thuMoi(KhachMoiCuocHop loiMoi) {
         return jdbc.sql("""
-                SELECT tieu_de, noi_dung, ten_tep, kieu_tep FROM noi_dung_loi_moi_khach WHERE khach_moi_cuoc_hop_id = ?
+                SELECT tieu_de_loi_moi AS tieu_de, noi_dung_loi_moi AS noi_dung, ten_tep_loi_moi AS ten_tep, kieu_tep_loi_moi AS kieu_tep FROM khach_moi_cuoc_hop WHERE khach_moi_cuoc_hop_id = ? AND tieu_de_loi_moi IS NOT NULL
                 """).param(loiMoi.getKhachMoiCuocHopId()).query(ThuMoiCongBo.class).optional().orElse(null);
     }
 
     private void luuNoiDungThuMoi(KhachMoiCuocHop loiMoi, String tieuDe, NoiDungThuMoi thuMoi, TepThuMoi tep) {
         jdbc.sql("""
-                INSERT INTO noi_dung_loi_moi_khach (khach_moi_cuoc_hop_id, tieu_de, noi_dung, ten_tep, kieu_tep, noi_dung_tep)
-                VALUES (:id, :tieuDe, :noiDung, :ten, :kieu, :tep) AS moi
-                ON DUPLICATE KEY UPDATE tieu_de = moi.tieu_de, noi_dung = moi.noi_dung,
-                    ten_tep = moi.ten_tep, kieu_tep = moi.kieu_tep, noi_dung_tep = moi.noi_dung_tep
+                UPDATE khach_moi_cuoc_hop SET tieu_de_loi_moi = :tieuDe, noi_dung_loi_moi = :noiDung,
+                    ten_tep_loi_moi = :ten, kieu_tep_loi_moi = :kieu, noi_dung_tep_loi_moi = :tep
+                WHERE khach_moi_cuoc_hop_id = :id
                 """).param("id", loiMoi.getKhachMoiCuocHopId()).param("tieuDe", tieuDe)
                 .param("noiDung", thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()
                         ? "Trân trọng kính mời bạn tham dự cuộc họp." : thuMoi.noiDung().strip())

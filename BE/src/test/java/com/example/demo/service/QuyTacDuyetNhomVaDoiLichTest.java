@@ -8,13 +8,11 @@ import org.junit.jupiter.api.Test;
 class QuyTacDuyetNhomVaDoiLichTest {
 
     @Test
-    void hopThuongChuyenCapNeuCoNguoiNgoaiNhomHoacKhachNgoai() {
-        String hopThuong = NhomThamDuCuocHopService.HOP_THUONG;
-        assertFalse(NhomThamDuCuocHopService.canLanhDao(hopThuong, false, false));
-        assertTrue(NhomThamDuCuocHopService.canLanhDao(hopThuong, false, true));
-        assertTrue(NhomThamDuCuocHopService.canLanhDao(hopThuong, true, false));
-        assertTrue(NhomThamDuCuocHopService.canLanhDao(
-                NhomThamDuCuocHopService.CHU_TICH_CHU_TRI, false, false));
+    void moduleNhomKhongConDuocSuDung() {
+        var service = new NhomThamDuCuocHopService();
+        assertFalse(service.laDeXuatTuNhom(1));
+        assertTrue(service.layThanhVienDaChon(1).isEmpty());
+        assertTrue(service.duocMoiKhachNgoai(service.layTuyenDuyet(1), "guest@example.com"));
     }
 
     @Test

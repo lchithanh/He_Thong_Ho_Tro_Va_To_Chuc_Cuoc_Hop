@@ -316,7 +316,6 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           : null,
         coKhachMoiBenNgoai: phamVi === 'BEN_NGOAI' || duLieu.has('coKhachMoiBenNgoai'),
         thuKyCuocHopId: thuKyChon?.nguoiDungId ?? null,
-        nhomThamDuId: null,
         guiNgay,
       }, token, tepDeXuat)
       form.reset()

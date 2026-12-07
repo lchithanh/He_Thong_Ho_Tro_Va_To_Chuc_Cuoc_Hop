@@ -65,7 +65,7 @@ public class BauChonService {
             throw loi(HttpStatus.FORBIDDEN, "Bạn cần có mặt tại cuộc họp để xem bầu chọn");
         }
         var cuocBau = jdbc.sql("""
-                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu FROM cuoc_bau WHERE cuoc_hop_id = ? AND bau_lai_yeu_cau_id IS NULL ORDER BY cuoc_bau_id DESC
+                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu FROM cuoc_bau WHERE cuoc_hop_id = ? ORDER BY cuoc_bau_id DESC
                 """).param(cuocHopId).query(CuocBau.class).list();
         return new DuLieu(laChuTri, laChuTri ? thanhVienCoMat(thanhVien) : List.of(),
                 laChuTri || cuocBau.stream().anyMatch(cb -> duocDeCu(cb, nguoiDungId, cuocHopId)) ? danhSachUngVien() : List.of(),
@@ -80,7 +80,7 @@ public class BauChonService {
     private CuocBau timCuocBau(int hopId, int bauId) {
         return jdbc.sql("""
                 SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu
-                FROM cuoc_bau WHERE cuoc_bau_id=? AND cuoc_hop_id=? AND bau_lai_yeu_cau_id IS NULL
+                FROM cuoc_bau WHERE cuoc_bau_id=? AND cuoc_hop_id=?
                 """).params(bauId, hopId).query(CuocBau.class).optional()
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc bầu"));
     }
@@ -225,7 +225,7 @@ public class BauChonService {
                 JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
                 JOIN cuoc_hop ch ON ch.cuoc_hop_id = b.cuoc_hop_id
                 WHERE c.nguoi_dung_id = :nguoi AND v.trang_thai = 'DANG_MO'
-                    AND b.bau_lai_yeu_cau_id IS NULL AND ch.trang_thai = 'DANG_DIEN_RA'
+                    AND ch.trang_thai = 'DANG_DIEN_RA'
                     AND NOT EXISTS (SELECT 1 FROM phieu_bau p WHERE p.vong_bau_id = v.vong_bau_id
                         AND p.nguoi_bo_phieu_id = :nguoi)
                     AND EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = ch.cuoc_hop_id
@@ -324,7 +324,7 @@ public class BauChonService {
         jdbc.sql("INSERT INTO phieu_bau (vong_bau_id, nguoi_bo_phieu_id) VALUES (?, ?)")
                 .params(vongId, nguoiDungId).update();
         for (Integer id : luaChon) {
-            jdbc.sql("INSERT INTO lua_chon_phieu_bau_v2 (vong_bau_id, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, ?)")
+            jdbc.sql("INSERT INTO lua_chon_phieu_bau (vong_bau_id, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, ?)")
                     .params(vongId, nguoiDungId, id).update();
         }
     }
@@ -344,7 +344,7 @@ public class BauChonService {
         }
         var xepHang = jdbc.sql("""
                 SELECT u.ung_vien_id, u.ho_ten, COUNT(l.ung_vien_id) AS so_luot_chon, u.ket_qua
-                FROM ung_vien_vong_bau_v2 u LEFT JOIN lua_chon_phieu_bau_v2 l
+                FROM ung_vien_vong_bau u LEFT JOIN lua_chon_phieu_bau l
                   ON l.vong_bau_id = u.vong_bau_id AND l.ung_vien_id = u.ung_vien_id
                 WHERE u.vong_bau_id = ?
                 GROUP BY u.ung_vien_id, u.ho_ten, u.ket_qua
@@ -360,7 +360,7 @@ public class BauChonService {
                     : ungVien.soLuotChon() < diemChot ? "LOAI"
                     : canBauPhu ? "DONG_PHIEU" : "DUOC_CHON";
             jdbc.sql("""
-                    UPDATE ung_vien_vong_bau_v2 SET so_luot_chon = ?, ket_qua = ?
+                    UPDATE ung_vien_vong_bau SET so_luot_chon = ?, ket_qua = ?
                     WHERE vong_bau_id = ? AND ung_vien_id = ?
                     """).params(ungVien.soLuotChon(), ketQua, vongId, ungVien.ungVienId()).update();
         }
@@ -382,7 +382,7 @@ public class BauChonService {
         return jdbc.sql("""
                 SELECT v.vong_bau_id, b.tieu_de, v.so_vong
                 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.trang_thai = 'DANG_MO' AND b.cuoc_hop_id = :hop AND b.bau_lai_yeu_cau_id IS NULL
+                WHERE v.trang_thai = 'DANG_MO' AND b.cuoc_hop_id = :hop
                 ORDER BY v.vong_bau_id
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }
@@ -394,7 +394,7 @@ public class BauChonService {
             if (truoc.soVong() != vong.soVong()) break;
 
             jdbc.sql("""
-                    UPDATE ung_vien_vong_bau_v2 goc JOIN ung_vien_vong_bau_v2 phu
+                    UPDATE ung_vien_vong_bau goc JOIN ung_vien_vong_bau phu
                       ON phu.vong_bau_id = ? AND phu.ung_vien_id = goc.ung_vien_id
                     SET goc.ket_qua = phu.ket_qua WHERE goc.vong_bau_id = ?
                     """).params(vong.vongBauId(), truoc.vongBauId()).update();
@@ -441,7 +441,7 @@ public class BauChonService {
                 .param("soLuaChon", "FREE".equals(cauHinh.kieuLuaChon()) ? ungVien.size() : cauHinh.soLuaChonMoiPhieu()).param("kieu", cauHinh.kieuLuaChon()).update(khoa, "vong_bau_id");
         int vongId = Objects.requireNonNull(khoa.getKey()).intValue();
         for (UngVienVong nguoi : ungVien) {
-            jdbc.sql("INSERT INTO ung_vien_vong_bau_v2 (vong_bau_id, ung_vien_id, ho_ten) VALUES (?, ?, ?)")
+            jdbc.sql("INSERT INTO ung_vien_vong_bau (vong_bau_id, ung_vien_id, ho_ten) VALUES (?, ?, ?)")
                     .params(vongId, nguoi.ungVienId(), nguoi.hoTen()).update();
         }
     }
@@ -454,14 +454,14 @@ public class BauChonService {
     private Vong timVong(Integer cuocHopId, Integer vongId) {
         return jdbc.sql("""
                 SELECT v.* FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.vong_bau_id = ? AND b.cuoc_hop_id = ? AND b.bau_lai_yeu_cau_id IS NULL
+                WHERE v.vong_bau_id = ? AND b.cuoc_hop_id = ?
                 """).params(vongId, cuocHopId).query(Vong.class).optional()
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy vòng bầu"));
     }
 
     private List<UngVien> ungVien(Integer vongId) {
         return jdbc.sql("""
-                SELECT ung_vien_id, ho_ten, so_luot_chon, ket_qua FROM ung_vien_vong_bau_v2
+                SELECT ung_vien_id, ho_ten, so_luot_chon, ket_qua FROM ung_vien_vong_bau
                 WHERE vong_bau_id = ? ORDER BY so_luot_chon DESC, ho_ten, ung_vien_id
                 """).param(vongId).query(UngVien.class).list();
     }

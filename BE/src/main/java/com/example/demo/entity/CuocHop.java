@@ -126,10 +126,6 @@ public class CuocHop {
     @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
     private List<BienBanCuocHop> danhSachBienBan = new ArrayList<>();
 
-    // Danh sách nhiệm vụ
-    @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
-    private List<NhiemVu> danhSachNhiemVu = new ArrayList<>();
-
     // Kết quả xử lý AI
     @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
     private List<KetQuaXuLyAI> danhSachKetQuaAI = new ArrayList<>();

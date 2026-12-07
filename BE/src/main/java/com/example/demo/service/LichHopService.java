@@ -279,14 +279,14 @@ public class LichHopService {
                 .param("nguoiTaoLich", nguoiDungId)
                 .param("chiThongBao", Boolean.TRUE.equals(request.chiThongBaoThanhVien())).update();
         jdbc.sql("""
-                INSERT INTO phan_hoi_doi_lich_khach (lich_hop_id, khach_moi_cuoc_hop_id)
-                SELECT :lich, tv.khach_moi_cuoc_hop_id
+                INSERT INTO phan_hoi_doi_lich (lich_hop_id, khach_moi_cuoc_hop_id, bat_buoc)
+                SELECT :lich, tv.khach_moi_cuoc_hop_id, NULL
                 FROM khach_moi_cuoc_hop tv JOIN khach_moi km ON km.khach_moi_id = tv.khach_moi_id
                 WHERE tv.cuoc_hop_id = :hop AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
                   AND km.trang_thai = 'HOAT_DONG'
                 """).param("lich", lichMoi.getLichHopId()).param("hop", hop.getCuocHopId()).update();
         var nhomNhan = jdbc.sql("""
-                SELECT nguoi_dung_id, bat_buoc FROM phan_hoi_doi_lich WHERE lich_hop_id = ?
+                SELECT nguoi_dung_id, bat_buoc FROM phan_hoi_doi_lich WHERE lich_hop_id = ? AND nguoi_dung_id IS NOT NULL
                 """).param(lichMoi.getLichHopId()).query(NguoiNhanDoiLich.class).list();
         var batBuocIds = nhomNhan.stream().filter(NguoiNhanDoiLich::batBuoc)
                 .map(NguoiNhanDoiLich::nguoiDungId).toList();
@@ -385,7 +385,7 @@ public class LichHopService {
         }
         var nguoiNhan = jdbc.sql("""
                 SELECT p.nguoi_dung_id, p.bat_buoc FROM phan_hoi_doi_lich p
-                JOIN email_de_xuat_doi_lich e ON e.lich_hop_id = p.lich_hop_id AND e.loai = 'NOI_BO'
+                JOIN lich_su_gui_thong_bao e ON e.su_kien = 'DOI_LICH' AND e.lich_hop_id = p.lich_hop_id AND e.loai = 'NOI_BO'
                     AND e.nguoi_nhan_id = p.nguoi_dung_id
                 WHERE p.lich_hop_id = ?
                 """).param(lichHopId).query(NguoiNhanDoiLich.class).list();
@@ -463,7 +463,7 @@ public class LichHopService {
                 WHERE p.lich_hop_id = :lich AND p.bat_buoc = 1
                 UNION ALL
                 SELECT NULL, k.khach_moi_cuoc_hop_id, km.ho_ten, k.dong_y
-                FROM phan_hoi_doi_lich_khach k
+                FROM phan_hoi_doi_lich k
                 JOIN khach_moi_cuoc_hop kmch ON kmch.khach_moi_cuoc_hop_id = k.khach_moi_cuoc_hop_id
                 JOIN khach_moi km ON km.khach_moi_id = kmch.khach_moi_id
                 WHERE k.lich_hop_id = :lich
@@ -487,7 +487,7 @@ public class LichHopService {
                 FROM (
                     SELECT dong_y FROM phan_hoi_doi_lich WHERE lich_hop_id = :lich AND bat_buoc = 1
                     UNION ALL
-                    SELECT dong_y FROM phan_hoi_doi_lich_khach WHERE lich_hop_id = :lich
+                    SELECT dong_y FROM phan_hoi_doi_lich WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id IS NOT NULL
                 ) p
                 """).param("lich", lichHopId).query(TienDoDoiLich.class).single();
     }
@@ -634,7 +634,7 @@ public class LichHopService {
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
         jdbc.sql("""
                 UPDATE khach_moi_cuoc_hop km
-                JOIN phan_hoi_doi_lich_khach p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
+                JOIN phan_hoi_doi_lich p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
                 SET km.trang_thai_moi = CASE p.dong_y
                     WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
                 WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich

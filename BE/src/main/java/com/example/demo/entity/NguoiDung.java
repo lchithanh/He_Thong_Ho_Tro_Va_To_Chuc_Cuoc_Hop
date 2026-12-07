@@ -50,7 +50,7 @@ public class NguoiDung {
     @Column(name = "mat_khau_ma_hoa", nullable = false, length = 255)
     private String matKhauMaHoa;
 
-    @Column(name = "chuc_vu", length = 120)
+    @Column(name = "chuc_danh_hien_thi", length = 120)
     private String chucVu;
 
     @Column(name = "trang_thai", nullable = false, length = 20)

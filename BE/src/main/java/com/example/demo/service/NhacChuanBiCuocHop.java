@@ -26,7 +26,7 @@ public class NhacChuanBiCuocHop {
             WITH moc AS (
                 SELECT ch.cuoc_hop_id, ch.thu_ky_cuoc_hop_id, ch.nguoi_chu_tri_id, ch.trang_thai,
                   COALESCE((SELECT MIN(l.thoi_gian_bat_dau) FROM lich_hop l WHERE l.cuoc_hop_id=ch.cuoc_hop_id AND l.trang_thai IN ('DE_XUAT','DA_XAC_NHAN')),
-                    LEAST(COALESCE(d.bat_dau_de_xuat_1,'9999-12-31'),COALESCE(d.bat_dau_de_xuat_2,'9999-12-31'),COALESCE(d.bat_dau_de_xuat_3,'9999-12-31'))) AS moc_hop
+                    (SELECT MIN(t.bat_dau) FROM thoi_gian_de_xuat t WHERE t.de_xuat_id=d.de_xuat_id)) AS moc_hop
                 FROM cuoc_hop ch LEFT JOIN de_xuat_cuoc_hop d ON d.de_xuat_id=ch.de_xuat_id
                 WHERE ch.trang_thai NOT IN ('NHAP','DA_HUY','DA_KET_THUC','DANG_DIEN_RA','TU_CHOI')
             ), nguoi AS (
@@ -47,7 +47,7 @@ public class NhacChuanBiCuocHop {
             """).param("now",now).param("han",now.plusDays(2)).query(Nhac.class).list();
         for (Nhac n : ds) {
             int ngay = n.mocHop().isAfter(now.plusDays(1)) ? 2 : 1;
-            int inserted = jdbc.sql("INSERT IGNORE INTO nhac_hop_da_gui VALUES (?,?,?,?,?)")
+            int inserted = jdbc.sql("INSERT IGNORE INTO lich_su_gui_thong_bao (su_kien,cuoc_hop_id,nguoi_nhan_id,moc_hop,moc_ngay,loai,trang_thai,lan_gui) VALUES ('NHAC_HOP',?,?,?,?,?,'DA_GUI',1)")
                 .params(n.cuocHopId(),n.nguoiDungId(),n.mocHop(),ngay,n.loai()).update();
             if (inserted == 0) continue;
             var hop = cuocHopRepository.getReferenceById(n.cuocHopId());
