@@ -6,6 +6,7 @@ import KhongGianVanBan from './KhongGianVanBan.jsx'
 import { useEffect, useState } from 'react'
 import {
   capNhatBienBan,
+  doiChieuBienBan,
   layGoiYKetQuaBienBan,
   layBienBanTheoCuocHop,
   layLichSuPhienBan,
@@ -52,6 +53,8 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
   const [dangTrinh, setDangTrinh] = useState(false)
 const [loiTrinh, setLoiTrinh] = useState('')
+const [baoCaoDoiChieu, setBaoCaoDoiChieu] = useState(null)
+const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
 
   useEffect(() => {
@@ -194,6 +197,23 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     }
   }
 
+  useEffect(() => {
+    setBaoCaoDoiChieu(null)
+  }, [bienBanId, lanLuu, bienBan?.noiDungChinhThuc, cuocHopId])
+
+  async function kiemTraTruocTrinh() {
+    setDangDoiChieu(true)
+    setLoiTrinh('')
+    try {
+      setBaoCaoDoiChieu(await doiChieuBienBan(bienBanId, token))
+    } catch (loi) {
+      setBaoCaoDoiChieu(null)
+      setLoiTrinh(loi.message)
+    } finally {
+      setDangDoiChieu(false)
+    }
+  }
+
   async function xuLyTrinh(event) {
   event.preventDefault()
   if (dangTrinh || !coTheSua || coTepChuaLuu) return
@@ -205,6 +225,12 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
   setLoiTrinh('')
 
   try {
+    const baoCao = await doiChieuBienBan(bienBanId, token)
+    setBaoCaoDoiChieu(baoCao)
+    if (!baoCao.duocTrinh) {
+      setLoiTrinh('Hãy sửa các mục chưa khớp và lưu lại biên bản trước khi trình.')
+      return
+    }
     const ketQua = await trinhDuyetBienBan(bienBanId, ghiChuTrinh, token)
 
     setBienBan((hienTai) => ({
@@ -298,7 +324,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
-                <button type="button" disabled={dangLuu || muc.canhBao.length > 0 && muc.canhBao.some(c => c.includes('bất thường') || c.includes('vượt') || c.includes('không khớp'))}
+                <button type="button" disabled={dangLuu || muc.batThuong}
                   onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
               </div>
               <p className="whitespace-pre-wrap text-sm">{muc.noiDung}</p>
@@ -384,6 +410,25 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
                 />
                 </label>
 
+                <section className="space-y-2 rounded-lg border p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong>Đối chiếu kết quả trước khi trình</strong>
+                    <button type="button" onClick={kiemTraTruocTrinh} disabled={dangDoiChieu || dangTrinh}
+                      className="rounded-lg border px-3 py-2 text-sm">
+                      {dangDoiChieu ? 'Đang kiểm tra…' : 'Kiểm tra bản đã lưu'}
+                    </button>
+                  </div>
+                  <p className="text-sm text-slate-500">Kiểm tra các khối kết quả theo dữ liệu gốc; chưa phân tích ngữ nghĩa bằng AI.</p>
+                  {baoCaoDoiChieu && <>
+                    <p role="status" className="text-sm font-semibold">{baoCaoDoiChieu.duocTrinh ? 'Các khối kết quả đều khớp.' : 'Có mục cần sửa trước khi trình.'}</p>
+                    {baoCaoDoiChieu.cacMuc.length === 0 && <p className="text-sm">Không có kết quả đã chốt cần đối chiếu.</p>}
+                    {baoCaoDoiChieu.cacMuc.map(muc => <details key={muc.ma} className="rounded border p-2 text-sm">
+                      <summary className="cursor-pointer">{muc.tieuDe} · {({KHOP:'Khớp', THIEU:'Thiếu', TRUNG:'Trùng', KHONG_KHOP:'Không khớp', NGUON_BAT_THUONG:'Nguồn bất thường', KHONG_CO_NGUON:'Không có nguồn'})[muc.trangThai]}</summary>
+                      <p className="mt-2 whitespace-pre-wrap">{muc.noiDungNguon}</p>
+                      {muc.canhBao.map(c => <p key={c} className="text-amber-700">{c}</p>)}
+                    </details>)}
+                  </>}
+                </section>
                 {loiTrinh && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTrinh}</p>}
                 {coTepChuaLuu && (
                   <p role="status" className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Hãy tải tệp đã chọn lên trước khi trình biên bản.</p>
@@ -391,7 +436,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
 
                 <button
                 type="submit"
-                disabled={dangTrinh || coTepChuaLuu}
+                disabled={dangTrinh || dangDoiChieu || coTepChuaLuu}
                 className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
                 {dangTrinh ? 'Đang trình…' : 'Trình duyệt biên bản'}

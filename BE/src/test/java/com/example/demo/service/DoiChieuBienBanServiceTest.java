@@ -1,0 +1,37 @@
+package com.example.demo.service;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class DoiChieuBienBanServiceTest {
+    private static final String NOI_DUNG = "Biểu quyết #7: Kế hoạch\n4/5 người đã bỏ phiếu\n- Đồng ý: 4 phiếu\nPhương án dẫn đầu: Đồng ý";
+
+    private GoiYKetQuaBienBanService.GoiY nguon(boolean batThuong) {
+        return new GoiYKetQuaBienBanService.GoiY("BQ-7", "BIEU_QUYET", "Kế hoạch",
+                "4/5", "Đồng ý", NOI_DUNG, List.of(), batThuong);
+    }
+
+    @Test
+    void khopKhiGiuNguyenKhoiNguon() {
+        assertTrue(DoiChieuBienBanService.soSanh("Mở đầu\n\n" + NOI_DUNG.replace("\n", "\r\n") + "\n\nKết luận",
+                List.of(nguon(false))).duocTrinh());
+    }
+
+    @Test
+    void chanThieuSaiTrungVaNguonBatThuong() {
+        assertEquals("THIEU", trangThai("Không có kết quả", false));
+        assertEquals("KHONG_KHOP", trangThai(NOI_DUNG.replace("4 phiếu", "5 phiếu"), false));
+        assertEquals("TRUNG", trangThai(NOI_DUNG + "\n\n" + NOI_DUNG, false));
+        assertEquals("NGUON_BAT_THUONG", trangThai(NOI_DUNG, true));
+        assertTrue(DoiChieuBienBanService.soSanh("Nội dung", List.of()).duocTrinh());
+        assertEquals("KHONG_CO_NGUON", DoiChieuBienBanService.soSanh("Bầu chọn #99: Không thuộc họp",
+                List.of()).cacMuc().get(0).trangThai());
+    }
+
+    private String trangThai(String noiDung, boolean batThuong) {
+        var baoCao = DoiChieuBienBanService.soSanh(noiDung, List.of(nguon(batThuong)));
+        assertFalse(baoCao.duocTrinh());
+        return baoCao.cacMuc().get(0).trangThai();
+    }
+}

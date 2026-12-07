@@ -126,3 +126,7 @@ export async function layGoiYKetQuaBienBan(cuocHopId, token, signal) {
   const response = await goiApi(`/api/bien-ban/cuoc-hop/${cuocHopId}/goi-y-ket-qua`, { token, signal })
   return docPhanHoiBienBan(response)
 }
+
+export async function doiChieuBienBan(bienBanId, token) {
+  return docPhanHoiBienBan(await goiApi(`/api/bien-ban/${bienBanId}/doi-chieu-ket-qua`, { token }))
+}

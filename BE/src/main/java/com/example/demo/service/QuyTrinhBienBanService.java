@@ -29,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 public class QuyTrinhBienBanService {
 
     private final BienBanCuocHopRepository bienBanRepository;
+    private final DoiChieuBienBanService doiChieuBienBanService;
 
     private final PhienBanBienBanRepository phienBanRepository;
 
@@ -126,6 +127,12 @@ public class QuyTrinhBienBanService {
         }
 
         bienBanService.kiemTraNoiDung(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc());
+
+        var doiChieu = doiChieuBienBanService.doiChieu(cuocHopId, nguoiTrinhId, phienBan.getNoiDung());
+        if (!doiChieu.duocTrinh()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Biên bản còn kết quả thiếu, trùng, sai lệch hoặc nguồn bất thường. Hãy đối chiếu và lưu lại trước khi trình.");
+        }
 
         LocalDateTime thoiGianTrinh = LocalDateTime.now();
 

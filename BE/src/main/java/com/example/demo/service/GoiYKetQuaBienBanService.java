@@ -20,7 +20,7 @@ public class GoiYKetQuaBienBanService {
     private final BauChonService bauChonService;
 
     public record GoiY(String ma, String loai, String tieuDe, String thamGia, String ketQua,
-            String noiDung, List<String> canhBao) {}
+            String noiDung, List<String> canhBao, boolean batThuong) {}
 
     @Transactional(readOnly = true)
     public List<GoiY> layGoiY(Integer cuocHopId, Integer nguoiDungId) {
@@ -52,7 +52,7 @@ public class GoiYKetQuaBienBanService {
                     .append(muc.tieuDe()).append("\n").append(thamGia);
             k.luaChon().forEach(l -> noiDung.append("\n- ").append(l.noiDung()).append(": ").append(l.soPhieu()).append(" phiếu"));
             noiDung.append("\n").append(ketQua);
-            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQua, noiDung.toString(), canhBao));
+            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
         for (var muc : bauChonService.layTongHopDaChot(cuocHopId)) {
             var v = muc.vong();
@@ -70,7 +70,7 @@ public class GoiYKetQuaBienBanService {
             muc.ungVien().forEach(u -> noiDung.append("\n- ").append(u.hoTen()).append(": ")
                     .append(u.soLuotChon()).append(" lượt chọn").append("DUOC_CHON".equals(u.ketQua()) ? " — được chọn" : ""));
             noiDung.append("\n").append(ketQua);
-            ds.add(new GoiY("BC-" + v.vongBauId(), "BAU_CHON", tieuDe, thamGia, ketQua, noiDung.toString(), canhBao));
+            ds.add(new GoiY("BC-" + v.vongBauId(), "BAU_CHON", tieuDe, thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
         return List.copyOf(ds);
     }
