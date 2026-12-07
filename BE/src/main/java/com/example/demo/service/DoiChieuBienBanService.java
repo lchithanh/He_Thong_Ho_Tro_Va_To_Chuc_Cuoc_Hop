@@ -25,7 +25,7 @@ public class DoiChieuBienBanService {
     public BaoCao kiemTraBanDaLuu(Integer bienBanId, Integer nguoiDungId) {
         var bb = bienBanRepository.findById(bienBanId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy biên bản"));
-        return doiChieu(bb.getCuocHop().getCuocHopId(), nguoiDungId, bb.getNoiDungChinhThuc());
+        return doiChieu(bb.getCuocHop().getCuocHopId(), nguoiDungId, LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh()).noiDung());
     }
 
     // Dùng cùng nguồn dữ liệu với gợi ý. Không gửi dữ liệu sang AI/dịch vụ ngoài.

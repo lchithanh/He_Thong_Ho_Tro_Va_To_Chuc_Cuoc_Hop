@@ -1,3 +1,4 @@
+import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -142,14 +143,15 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         <div className="min-w-0 space-y-3"><BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
-          trangThai={TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp'}
-          ngayPhatHanh={ketLuan?.ngayPhatHanh} />
+          trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
+          ngayPhatHanh={ketLuan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? ketLuan?.ngayPhatHanh} />
         <DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
           noiDung={banNhapXemTruoc?.noiDung}
           layNoiDung={coTheSua ? () => oNoiDung.current?.value : undefined}
           chenNoiDung={coTheSua ? chenNoiDung : undefined} />
         </div>
       )}>
+      <HieuLucVanBan vanBan={ketLuan} />
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600">Đang tải kết luận…</p>

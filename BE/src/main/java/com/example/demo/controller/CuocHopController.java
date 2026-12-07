@@ -361,6 +361,12 @@ public class CuocHopController {
         return cuocHopService.layPhienCanDong(cuocHopId, layNguoiDungId(authentication));
     }
 
+    @GetMapping("/{cuocHopId}/dieu-kien-ket-thuc")
+    public CuocHopService.BaoCaoKetThuc layDieuKienKetThuc(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return cuocHopService.layDieuKienKetThuc(cuocHopId, layNguoiDungId(authentication));
+    }
+
     @PostMapping("/{cuocHopId}/ket-thuc")
     public ResponseEntity<BuocXuLyCuocHopResponse> ketThucCuocHop(
             @PathVariable("cuocHopId") Integer cuocHopId,

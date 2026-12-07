@@ -11,7 +11,7 @@ import MapPin from 'lucide-react/dist/esm/icons/map-pin.mjs'
 import Square from 'lucide-react/dist/esm/icons/square.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { ketThucCuocHop, layPhienCanDong } from '../../api/cuocHopApi.js'
+import { ketThucCuocHop, layDieuKienKetThuc } from '../../api/cuocHopApi.js'
 import { layPhongHop, layThanhVienCuocHop, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -142,7 +142,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [trinhChieu, setTrinhChieu] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
-  const [phienCanDong, setPhienCanDong] = useState(null)
+  const [baoCaoKetThuc, setBaoCaoKetThuc] = useState(null)
+  const phienCanDong = baoCaoKetThuc?.phienCanDong
   const [loiTaiPhien, setLoiTaiPhien] = useState('')
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
@@ -241,15 +242,15 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   useEffect(() => {
     if (!xacNhanKetThuc || !laNguoiDieuHanh || !dangHop) return undefined
     const controller = new AbortController()
-    layPhienCanDong(cuocHopId, token, controller.signal)
+    layDieuKienKetThuc(cuocHopId, token, controller.signal)
       .then((duLieu) => {
         if (!controller.signal.aborted) {
-          setPhienCanDong(duLieu)
+          setBaoCaoKetThuc(duLieu)
           setLoiTaiPhien('')
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setLoiTaiPhien(error.message)
+        if (!controller.signal.aborted) { setLoiTaiPhien(error.message); setBaoCaoKetThuc(null) }
       })
     return () => controller.abort()
   }, [xacNhanKetThuc, laNguoiDieuHanh, dangHop, cuocHopId, token, phienDongBo, lanTai])
@@ -371,7 +372,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
                   {dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
                     <button type="button" onClick={() => {
-                      setPhienCanDong(null)
+                      setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
                       setXacNhanKetThuc(true)
                     }}
@@ -384,6 +385,15 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               {loiLuu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiLuu}</p>}
               {dangHop && laNguoiDieuHanh && xacNhanKetThuc && (
                 <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-3">
+                  {baoCaoKetThuc && <div className="basis-full rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
+                    <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>
+                    <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
+                    <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
+                    <p>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
+                    {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
+                      {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
+                    </ul>}
+                  </div>}
                   {phienCanDong?.length > 0 ? (
                     <div className="basis-full space-y-2">
                       <p className="font-semibold text-rose-900 phong-toi:text-phong-do">Đóng các phiên sau trước khi kết thúc cuộc họp.</p>
@@ -405,7 +415,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                         : 'Đang kiểm tra các phiên biểu quyết và bầu chọn…')}</p>
                   )}
                   <button type="button" disabled={thaoTac !== null} onClick={() => setXacNhanKetThuc(false)} className="rounded-lg px-3 py-2 text-sm font-semibold">Quay lại</button>
-                  <button type="button" disabled={thaoTac !== null || phienCanDong?.length !== 0} onClick={() => xuLy('ket-thuc')}
+                  <button type="button" disabled={thaoTac !== null || !baoCaoKetThuc?.duocKetThuc || !!loiTaiPhien} onClick={() => xuLy('ket-thuc')}
                     className="rounded-lg bg-rose-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
                     {thaoTac === 'ket-thuc' ? 'Đang kết thúc…' : 'Xác nhận kết thúc'}
                   </button>

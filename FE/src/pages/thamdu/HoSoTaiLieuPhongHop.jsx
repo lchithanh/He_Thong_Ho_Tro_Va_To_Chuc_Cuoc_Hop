@@ -1,3 +1,4 @@
+import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs'
 import FileSpreadsheet from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs'
@@ -224,7 +225,7 @@ function NhomVanBan({ vanBan, token, ten }) {
       <section className={`${LOP_KHUNG} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 font-bold"><ClipboardList size={19} aria-hidden="true" /> {ten}</h3>
-          {vanBan && <NhanTrangThai ma={vanBan.trangThai} />}
+          {vanBan && !vanBan.hieuLuc && <NhanTrangThai ma={vanBan.trangThai} />}
         </div>
         {!vanBan && <p className={LOP_PHU}>Chưa có {tenThuong}.</p>}
         {vanBan?.coTheXem && (
@@ -237,7 +238,8 @@ function NhomVanBan({ vanBan, token, ten }) {
           Thành viên có thể xem nội dung và tệp sau khi văn bản được phát hành.
         </p>}
       </section>
-      {vanBan?.coTheXem && <KhoTaiLieu ten={`Tệp đính kèm ${tenThuong}`} danhSach={vanBan.taiLieu} token={token} />}
+      {vanBan?.coTheXem && <HieuLucVanBan vanBan={vanBan} />}
+      {vanBan?.coTheXem && <KhoTaiLieu ten={`Tệp ${vanBan.hieuLuc?.phienBan > 1 ? "bản gốc (lịch sử)" : "đính kèm"} ${tenThuong}`} danhSach={vanBan.taiLieu} token={token} />}
     </div>
   )
 }

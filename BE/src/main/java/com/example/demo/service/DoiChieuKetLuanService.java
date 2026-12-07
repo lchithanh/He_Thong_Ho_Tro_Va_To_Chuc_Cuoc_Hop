@@ -49,7 +49,7 @@ public class DoiChieuKetLuanService {
         }
         if (dungBanDaLuu) {
             noiDung = ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId)
-                    .map(kl -> kl.getNoiDung()).orElse(null);
+                    .map(kl -> LichSuVanBanPhatHanh.xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh()).noiDung()).orElse(null);
         }
         return taoBaoCao(hop, noiDung);
     }
@@ -67,9 +67,10 @@ public class DoiChieuKetLuanService {
 
     private BaoCao taoBaoCao(CuocHop hop, String noiDung) {
         var bb = bienBanRepository.findByCuocHop_CuocHopId(hop.getCuocHopId()).orElse(null);
-        boolean bienBanDaDuyet = bb != null && daDuyet(bb.getTrangThai());
-        NguonBienBan nguon = bb == null ? null : new NguonBienBan(bb.getBienBanId(), bb.getTieuDe(),
-                bb.getTrangThai(), bienBanDaDuyet ? bb.getNoiDungChinhThuc() : null);
+        var hieuLuc = bb == null ? null : LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
+        boolean bienBanDaDuyet = bb != null && daDuyet(bb.getTrangThai()) && !"DA_THU_HOI".equals(hieuLuc.trangThai());
+        NguonBienBan nguon = bb == null ? null : new NguonBienBan(bb.getBienBanId(), hieuLuc.tieuDe(),
+                "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bb.getTrangThai(), bienBanDaDuyet ? hieuLuc.noiDung() : null);
         var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(hop.getCuocHopId()));
         List<String> canhBao = new ArrayList<>();
         if (!bienBanDaDuyet) canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");

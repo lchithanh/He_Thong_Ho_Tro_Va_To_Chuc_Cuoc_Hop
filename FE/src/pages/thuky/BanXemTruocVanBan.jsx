@@ -51,6 +51,8 @@ export default function BanXemTruocVanBan({
             <header className="mb-5 mt-7 text-center">
               <p className="font-bold uppercase">{tenLoai}</p>
               <h5 className="mt-1 break-words font-bold">{tieuDeVanBan}</h5>
+              {(trangThai === 'Đã thu hồi' || trangThai?.startsWith('Hiện hành · Bản')) &&
+                <p className="mt-2 text-sm font-semibold">{trangThai}</p>}
             </header>
             {thongTin.length > 0 && (
               <dl className="mb-4 space-y-1.5">

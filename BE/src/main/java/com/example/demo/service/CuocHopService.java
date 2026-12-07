@@ -252,6 +252,34 @@ public class CuocHopService {
         return ThaoTacCuocHop.dangDienRa(hop) ? layPhienDangMo(cuocHopId) : List.of();
     }
 
+    public record BaoCaoKetThuc(boolean duocKetThuc, int tongMoi, int coMat,
+            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao) {}
+
+    @Transactional(readOnly = true)
+    public BaoCaoKetThuc layDieuKienKetThuc(Integer cuocHopId, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
+        var now = java.time.LocalDateTime.now();
+        var thamDu = dieuKienBatDau.baoCao(hop, nguoiDungId, now);
+        var phien = layPhienDangMo(cuocHopId);
+        var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopId(cuocHopId);
+        long daDong = bieuQuyet.stream().filter(p -> "DA_DONG".equals(p.getTrangThai())).count();
+        long nhap = bieuQuyet.stream().filter(p -> "NHAP".equals(p.getTrangThai())).count();
+        var canhBao = new java.util.ArrayList<String>();
+        if (!thamDu.datTyLe()) canhBao.add("Tỷ lệ hiện tại dưới ngưỡng; vẫn được kết thúc.");
+        if (nhap > 0) canhBao.add("Còn " + nhap + " phiên biểu quyết nháp chưa mở; không tính vào kết quả.");
+        for (var v : bauChonService.layVongChoPhanDinh(cuocHopId)) {
+            canhBao.add("Bầu chọn " + v.tieuDe() + " · vòng " + v.soVong() + " đang chờ phân định; nên xử lý trước khi kết thúc.");
+        }
+        var lich = ThaoTacCuocHop.lichHienHanh(hop);
+        if (lich != null && lich.getThoiGianKetThuc() != null && now.isAfter(lich.getThoiGianKetThuc()))
+            canhBao.add("Cuộc họp đã quá giờ dự kiến; vẫn được kết thúc bình thường.");
+        return new BaoCaoKetThuc(ThaoTacCuocHop.dangDienRa(hop) && phien.isEmpty(),
+                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao));
+    }
+
     private List<PhienCanDong> layPhienDangMo(Integer cuocHopId) {
         var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(
                 cuocHopId, "DANG_MO").stream()

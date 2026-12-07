@@ -1,3 +1,4 @@
+import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
@@ -50,7 +51,8 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.tieuDe}
         noiDung={bienBan.noiDungChinhThuc}
-        trangThai="Đã phát hành"
+        trangThai={nhanHieuLuc(bienBan)}
+        ngayPhatHanh={bienBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan.ngayPhatHanh}
         tenNguoiKy={cuocHop?.tenNguoiChuTri}
         thongTin={thongTin}
       />
@@ -111,6 +113,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
         return (
           <article key={id} className="rounded-lg border border-slate-200 p-4">
             <h3 className="font-semibold">{vanBan.tieuDeCuocHop || `Cuộc họp #${vanBan.cuocHopId}`}</h3>
+            <p className="text-sm font-semibold">{nhanHieuLuc(vanBan)}</p>
             <p className="text-sm text-slate-600">Phát hành · {dinhDangNgayGio(vanBan.ngayPhatHanh)}</p>
             <button
               type="button"
@@ -129,13 +132,14 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
             )}
             {dangXem && (
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
+                <HieuLucVanBan vanBan={vanBan} />
                 {loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (
                   <>
                     <h4 className="text-lg font-bold">{vanBan.tieuDe}</h4>
                     <NoiDungSoanThao className="text-sm leading-7"
-                      noiDung={vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
+                      noiDung={vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? 'Văn bản đã thu hồi.' : vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
                     <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
                   </>
                 )}

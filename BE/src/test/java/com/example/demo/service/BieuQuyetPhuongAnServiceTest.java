@@ -187,6 +187,33 @@ class BieuQuyetPhuongAnServiceTest {
         verify(phieuRepository, never()).layLyDoKhongDongY(any());
     }
 
+    @Test
+    void chuaCoKhoaKhongMoPhienKin() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("NHAP");
+        phien.setCheDoBieuQuyet("AN_DANH");
+        var loi = assertThrows(ResponseStatusException.class, () -> service.moBieuQuyet(1, 5, 2));
+        assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
+        assertEquals("NHAP", phien.getTrangThai());
+        verify(cuTriRepository, never()).chotDanhSachBieuQuyet(any());
+    }
+
+    @Test
+    void phienKinCuDangMoThieuKhoaKhongLamHongDanhSach() {
+        var kin = moPhienChonMot();
+        kin.setCheDoBieuQuyet("AN_DANH");
+        var congKhai = new BieuQuyet();
+        congKhai.setBieuQuyetId(6);
+        congKhai.setCuocHop(cuocHop);
+        congKhai.setCheDoBieuQuyet("CONG_KHAI");
+        when(bieuQuyetRepository.timBieuQuyetDangMoCuaThanhVien(org.mockito.ArgumentMatchers.eq(1),
+                org.mockito.ArgumentMatchers.eq(2), any())).thenReturn(List.of(kin, congKhai));
+        var ds = service.layDanhSachBieuQuyetThamDu(2, 1);
+        assertEquals(2, ds.size());
+        org.junit.jupiter.api.Assertions.assertNull(ds.getFirst().daBoPhieu());
+        assertEquals(false, ds.getLast().daBoPhieu());
+    }
+
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {
         return new TaoBieuQuyetRequest("Chọn cách triển khai", null, "CONG_KHAI",
                 null, batDau, ketThuc, List.of(2), null, "CHON_MOT", phuongAn);

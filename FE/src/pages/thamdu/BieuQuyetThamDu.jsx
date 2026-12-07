@@ -188,13 +188,13 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
             {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
             {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
             {dangMo && <>
-              {muc.daBoPhieu && !muc.choPhepSuaPhieu
+              {muc.daBoPhieu == null ? <p role="alert" className="text-sm text-amber-800 phong-toi:text-phong-vang">Phiên kín chưa được cấu hình khóa hợp lệ. Liên hệ quản trị; không thể gửi phiếu lúc này.</p> : muc.daBoPhieu && !muc.choPhepSuaPhieu
                 ? <NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo>
                 : <button type="button" className={dangXem ? LOP_NUT_PHU : LOP_NUT_CHINH} aria-expanded={dangXem}
                     onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
                     {dangXem ? 'Đóng phiếu' : muc.daBoPhieu ? 'Sửa phiếu đã gửi' : 'Bỏ phiếu'}
                   </button>}
-              {dangXem && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
+              {dangXem && muc.daBoPhieu != null && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
             </>}
             {!dangMo && <>
               {muc.daBoPhieu == null && <p className={LOP_CHU_PHU}>Chưa thể xác minh trạng thái phiếu ẩn danh cá nhân.</p>}

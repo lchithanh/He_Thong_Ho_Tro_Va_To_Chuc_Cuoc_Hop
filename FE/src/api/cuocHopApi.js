@@ -307,6 +307,11 @@ export async function layPhienCanDong(cuocHopId, token, signal) {
   return docPhanHoiJson(response, 'Không tải được danh sách phiên đang mở.')
 }
 
+export async function layDieuKienKetThuc(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-ket-thuc`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được điều kiện kết thúc cuộc họp.')
+}
+
 export async function ketThucCuocHop(cuocHopId, token) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-thuc`, {
     method: 'POST',

@@ -1,3 +1,4 @@
+import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -16,7 +17,7 @@ const TEN_TRANG_THAI = {
   DA_PHE_DUYET: 'Đã duyệt', BI_TRA_LAI: 'Bị trả lại', DA_PHAT_HANH: 'Đã phát hành',
 }
 
-export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = false, onPhatHanh, tenChuTri }) {
+export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = false, choPhepDieuChinh = false, onPhatHanh, tenChuTri }) {
   const phienDongBo = useDongBoDuLieu()
   const [vanBan, setVanBan] = useState(undefined)
   const [loi, setLoi] = useState('')
@@ -93,10 +94,10 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       <BanXemTruocVanBan
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
         tieuDe={vanBan.tieuDe}
-        trangThai={TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai}
+        trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}
         tenNguoiKy={tenChuTri}
-        ngayPhatHanh={vanBan.ngayPhatHanh}
-        noiDung={vanBan.noiDungChinhThuc || vanBan.noiDung || vanBan.noiDungGoc}
+        ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
+        noiDung={vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDungChinhThuc || vanBan.noiDung || vanBan.noiDungGoc}
         thongTin={[
           ['Cuộc họp', vanBan.tieuDeCuocHop],
           ['Người soạn', vanBan.tenNguoiSoan],
@@ -106,6 +107,8 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
         ].filter(([, giaTri]) => giaTri)}
       />
     )}>
+      <HieuLucVanBan vanBan={vanBan} loai={loai} cuocHopId={cuocHopId} token={token} choPhepDieuChinh={choPhepDieuChinh}
+        onDaXuLy={hieuLuc => setVanBan(cu => ({...cu, hieuLuc, tieuDe: hieuLuc.tieuDe, noiDung: hieuLuc.noiDung, noiDungChinhThuc: hieuLuc.noiDung}))} />
       <TaiLieuKetLuan loai={loai} cuocHopId={cuocHopId} token={token} />
       {loiXuLy && <p role="alert" className="text-sm text-red-800">{loiXuLy}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

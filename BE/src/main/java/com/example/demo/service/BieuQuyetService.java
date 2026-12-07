@@ -243,6 +243,9 @@ public class BieuQuyetService {
     }
 
     private void moBanNhap(Integer cuocHopId, BieuQuyet bieuQuyet, Integer nguoiDangNhapId) {
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) {
+            throw loi(HttpStatus.CONFLICT, "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh; liên hệ quản trị trước khi mở phiên");
+        }
         Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
         LocalDateTime hienTai = LocalDateTime.now();
         if (bieuQuyet.getThoiLuongPhut() == null && (hienTai.isBefore(bieuQuyet.getThoiGianBatDau())
@@ -484,7 +487,7 @@ public class BieuQuyetService {
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
                         bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
-                        trangThaiPhieuDaDong(bq, nguoiDangNhapId), null, null, false, bq.getCheDoBieuQuyet()
+                        trangThaiPhieuCuaToi(bq, nguoiDangNhapId), null, null, false, bq.getCheDoBieuQuyet()
                 ))
                 .toList();
     }
@@ -594,7 +597,7 @@ public class BieuQuyetService {
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
                         bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
-                        daBoPhieuCuaToi(bq, nguoiDangNhapId),
+                        trangThaiPhieuCuaToi(bq, nguoiDangNhapId),
                         phieuBieuQuyetRepository.countByBieuQuyet_BieuQuyetId(bq.getBieuQuyetId()),
                         Math.toIntExact(thanhVienBieuQuyetRepository.demDanhSachBieuQuyet(bq.getBieuQuyetId())), bq.isChoPhepSuaPhieu(), bq.getCheDoBieuQuyet()
                 ))
@@ -602,15 +605,9 @@ public class BieuQuyetService {
     }
 
     // Historical results remain readable even when the anonymous-vote key is unavailable.
-    // Null means unknown, not that the user did not vote. Open ballots still require the key.
-    private Boolean trangThaiPhieuDaDong(BieuQuyet bieuQuyet, Integer nguoiDungId) {
-        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet())) {
-            try {
-                if (khoaPhieuBase64 == null || Base64.getDecoder().decode(khoaPhieuBase64.strip()).length < 32) return null;
-            } catch (IllegalArgumentException ex) {
-                return null;
-            }
-        }
+    // Null means unknown, not that the user did not vote. Voting still requires the key.
+    private Boolean trangThaiPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) return null;
         return daBoPhieuCuaToi(bieuQuyet, nguoiDungId);
     }
 
@@ -715,7 +712,16 @@ public class BieuQuyetService {
         return new ResponseStatusException(status, message);
     }
 
+    private boolean khoaPhieuHopLe() {
+        try {
+            return khoaPhieuBase64 != null && Base64.getDecoder().decode(khoaPhieuBase64.strip()).length >= 32;
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
     private String taoMaPhieuAnDanh(Integer bieuQuyetId, Integer nguoiDungId) {
+        if (!khoaPhieuHopLe()) throw loi(HttpStatus.CONFLICT, "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh");
         byte[] khoa;
 
         try {

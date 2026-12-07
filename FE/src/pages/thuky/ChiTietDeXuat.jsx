@@ -3,6 +3,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
   batDauCuocHop,
   ketThucCuocHop,
+  layDieuKienKetThuc,
   layChiTietDeXuat,
   layKeHoachChoToiDuyet,
   layHoSoThuKyLanhDao,
@@ -212,6 +213,14 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     setLoiKetThuc('')
 
     try {
+      const baoCao = await layDieuKienKetThuc(cuocHopId, token)
+      if (!baoCao.duocKetThuc) {
+        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
+        return
+      }
+      const tomTat = [`Có mặt: ${baoCao.coMat}/${baoCao.tongMoi}`, `Biểu quyết đã đóng: ${baoCao.soBieuQuyetDaDong}`,
+        ...(baoCao.canhBao ?? []), 'Xác nhận kết thúc cuộc họp?'].join('\n')
+      if (!window.confirm(tomTat)) return
       const ketQua = await ketThucCuocHop(cuocHopId, token)
       const thayDoi = {
         trangThai: ketQua.trangThai,
@@ -789,7 +798,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi) && (
                   <VanBanCuaHoSo key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
-                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
+                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepDieuChinh={laChuTri && daKetThuc} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
                 )}
 
                 {!chiXem && laThuKy && tabHienThi === 'bien-ban' && daKetThuc && (

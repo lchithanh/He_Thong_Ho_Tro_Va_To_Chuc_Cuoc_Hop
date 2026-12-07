@@ -227,12 +227,13 @@ public class KetLuanCuocHopService {
         NguoiDung nguoiDuyet = choChuTriDuyet ? cuocHop.getNguoiChuTri()
                 : yeuCau == null ? null : yeuCau.getNguoiDuyet();
 
+        var hieuLuc = "DA_PHAT_HANH".equals(ketLuan.getTrangThai()) ? LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh()) : null;
         return new KetLuanCuocHopResponse(
                 ketLuan.getKetLuanId(),
                 cuocHop.getCuocHopId(),
                 cuocHop.getTieuDe(),
-                ketLuan.getTieuDe(),
-                ketLuan.getNoiDung(),
+                hieuLuc == null ? ketLuan.getTieuDe() : hieuLuc.tieuDe(),
+                hieuLuc == null ? ketLuan.getNoiDung() : hieuLuc.noiDung(),
                 ketLuan.getTrangThai(),
                 hanPhatHanh,
                 quaHanPhatHanh,
@@ -249,7 +250,8 @@ public class KetLuanCuocHopService {
                 ketLuan.getNguoiSoan().getHoTen(),
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
-                ngayPhatHanh
+                ngayPhatHanh,
+                hieuLuc
         );
     }
 

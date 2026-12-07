@@ -1,0 +1,88 @@
+package com.example.demo.service;
+
+import java.time.LocalDateTime;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import com.example.demo.repository.*;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class VanBanSauPhatHanhService {
+    private final CuocHopRepository cuocHopRepository;
+    private final BienBanCuocHopRepository bienBanRepository;
+    private final KetLuanCuocHopRepository ketLuanRepository;
+    private final NguoiDungHienTaiService nguoiDungService;
+    private final ThongBaoService thongBao;
+    private final CapNhatHoSoRealtime realtime;
+    private final DoiChieuKetLuanService doiChieuKetLuan;
+    private final GoiYKetQuaBienBanService goiYKetQua;
+
+    public record YeuCau(String thaoTac, String lyDo, String tieuDe, String noiDung, Integer phienBan) {}
+
+    @Transactional
+    public LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc) {
+        var nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
+        var hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, nguoiId))
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được quyết định điều chỉnh văn bản đã phát hành");
+        if (yc == null || yc.thaoTac() == null || !Set.of("DINH_CHINH", "THU_HOI", "THAY_THE").contains(yc.thaoTac())
+                || yc.lyDo() == null || yc.lyDo().isBlank() || yc.lyDo().strip().length() > 1000)
+            throw loi(HttpStatus.BAD_REQUEST, "Chọn thao tác và nhập lý do tối đa 1000 ký tự");
+        boolean thuHoi = "THU_HOI".equals(yc.thaoTac());
+        if (!thuHoi && (yc.tieuDe() == null || yc.tieuDe().isBlank() || yc.tieuDe().strip().length() > 255
+                || yc.noiDung() == null || yc.noiDung().isBlank() || yc.noiDung().length() > 200000))
+            throw loi(HttpStatus.BAD_REQUEST, "Nhập tiêu đề và toàn bộ nội dung hiệu lực mới (tối đa 200.000 ký tự)");
+        LichSuVanBanPhatHanh.HieuLuc kq;
+        if ("bien-ban".equals(loai)) {
+            var bb = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId)
+                    .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có biên bản"));
+            kiemTraDaPhatHanh(bb.getTrangThai());
+            var cu = LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
+            kiemTraPhienBan(cu, yc);
+            if (!thuHoi && !DoiChieuBienBanService.soSanh(yc.noiDung(), goiYKetQua.tongHopKetQua(cuocHopId)).duocTrinh())
+                throw loi(HttpStatus.CONFLICT, "Nội dung biên bản mới chưa khớp kết quả biểu quyết/bầu chọn đã chốt");
+            var moi = new LichSuVanBanPhatHanh.Lan(cu.phienBan() + 1, yc.thaoTac(), yc.lyDo().strip(),
+                    thuHoi ? cu.tieuDe() : yc.tieuDe().strip(), thuHoi ? null : yc.noiDung().strip(), nguoiId, nguoi.getHoTen(), LocalDateTime.now().toString());
+            bb.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghi(bb.getLichSuSauPhatHanh(), bb.getTieuDe(),
+                    bb.getNoiDungChinhThuc(), bb.getNgayPhatHanh(), null, null, moi));
+            kq = LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
+        } else if ("ket-luan".equals(loai)) {
+            var kl = ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId)
+                    .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
+            kiemTraDaPhatHanh(kl.getTrangThai());
+            var cu = LichSuVanBanPhatHanh.xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh());
+            kiemTraPhienBan(cu, yc);
+            if (!thuHoi) doiChieuKetLuan.kiemTraBatBuoc(hop, yc.noiDung());
+            var moi = new LichSuVanBanPhatHanh.Lan(cu.phienBan()+1, yc.thaoTac(), yc.lyDo().strip(),
+                    thuHoi ? cu.tieuDe() : yc.tieuDe().strip(), thuHoi ? null : yc.noiDung().strip(), nguoiId, nguoi.getHoTen(), LocalDateTime.now().toString());
+            var phatHanh = kl.getNguoiPhatHanh();
+            kl.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghi(kl.getLichSuSauPhatHanh(), kl.getTieuDe(),
+                    kl.getNoiDung(), kl.getNgayPhatHanh(), phatHanh == null ? null : phatHanh.getNguoiDungId(),
+                    phatHanh == null ? null : phatHanh.getHoTen(), moi));
+            kq = LichSuVanBanPhatHanh.xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh());
+        } else throw loi(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
+        String ten = "bien-ban".equals(loai) ? "Biên bản" : "Kết luận";
+        String hanhDong = switch (yc.thaoTac()) { case "DINH_CHINH" -> "đính chính"; case "THU_HOI" -> "thu hồi"; default -> "thay thế"; };
+        thongBao.gui(hop, nguoiId, "bien-ban".equals(loai) ? "BIEN_BAN_DA_PHAT_HANH" : "KET_LUAN_DA_PHAT_HANH",
+                ten + " đã được " + hanhDong, kq.tieuDe(), realtime.nguoiDocVanBan(hop));
+        return kq;
+    }
+
+    private static void kiemTraDaPhatHanh(String trangThai) {
+        if (!"DA_PHAT_HANH".equals(trangThai)) throw loi(HttpStatus.CONFLICT, "Văn bản chưa phát hành");
+    }
+    private static void kiemTraPhienBan(LichSuVanBanPhatHanh.HieuLuc cu, YeuCau yc) {
+        if (yc.phienBan() == null || yc.phienBan() != cu.phienBan())
+            throw loi(HttpStatus.CONFLICT, "Văn bản đã thay đổi, vui lòng tải lại");
+        if ("DA_THU_HOI".equals(cu.trangThai()) && !"THAY_THE".equals(yc.thaoTac()))
+            throw loi(HttpStatus.CONFLICT, "Văn bản đã thu hồi, chỉ có thể phát hành bản thay thế");
+    }
+    private static ResponseStatusException loi(HttpStatus status, String message) {
+        return new ResponseStatusException(status, message);
+    }
+}

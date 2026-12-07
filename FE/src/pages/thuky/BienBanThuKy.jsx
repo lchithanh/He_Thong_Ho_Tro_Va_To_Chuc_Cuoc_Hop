@@ -1,3 +1,4 @@
+import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -273,9 +274,10 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
         <BanXemTruocVanBan tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
-          trangThai={TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp'}
-          ngayPhatHanh={bienBan?.ngayPhatHanh} />
+          trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
+          ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
       )}>
+      <HieuLucVanBan vanBan={bienBan} />
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {bienBan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Đang tải biên bản…</p>

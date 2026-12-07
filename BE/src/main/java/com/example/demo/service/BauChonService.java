@@ -340,6 +340,15 @@ public class BauChonService {
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }
 
+    List<VongDangMo> layVongChoPhanDinh(Integer cuocHopId) {
+        return jdbc.sql("""
+                SELECT v.vong_bau_id, b.tieu_de, v.so_vong
+                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
+                WHERE v.trang_thai = 'CHO_PHAN_DINH' AND b.cuoc_hop_id = :hop
+                ORDER BY v.vong_bau_id
+                """).param("hop", cuocHopId).query(VongDangMo.class).list();
+    }
+
     private CuocHop khoaHop(Integer cuocHopId, Integer nguoiDungId, boolean canChuTri) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
