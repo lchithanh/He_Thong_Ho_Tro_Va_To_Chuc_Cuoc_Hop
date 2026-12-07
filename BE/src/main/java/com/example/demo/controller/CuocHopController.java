@@ -323,14 +323,29 @@ public class CuocHopController {
         return cuocHopService.layDieuKienBatDau(cuocHopId, layNguoiDungId(authentication));
     }
 
+    public record DiemDanhKhachRequest(Boolean coMat) {}
+
+    @PutMapping("/{cuocHopId}/khach/{khachId}/diem-danh")
+    public ResponseEntity<Void> diemDanhKhach(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("khachId") Integer khachId, @RequestBody DiemDanhKhachRequest request,
+            Authentication authentication) {
+        if (request == null || request.coMat() == null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Thiếu trạng thái điểm danh");
+        cuocHopService.diemDanhKhach(cuocHopId, khachId, layNguoiDungId(authentication), request.coMat());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record BatDauRequest(String lyDoNgoaiLe) {}
+
     @PostMapping("/{cuocHopId}/bat-dau")
     public ResponseEntity<BuocXuLyCuocHopResponse> batDauCuocHop(
             @PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestBody(required = false) BatDauRequest request,
             Authentication authentication) {
 
         cuocHopService.batDauCuocHop(
                 cuocHopId,
-                layNguoiDungId(authentication));
+                layNguoiDungId(authentication), request == null ? null : request.lyDoNgoaiLe());
 
         return ResponseEntity.ok(
                 new BuocXuLyCuocHopResponse(

@@ -9,6 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CapNhatKeHoachCuocHopRequest {
 
+    private Integer tyLeThamDuToiThieu;
     private String tieuDe;
     private String mucTieu;
     private String noiDungDuKien;

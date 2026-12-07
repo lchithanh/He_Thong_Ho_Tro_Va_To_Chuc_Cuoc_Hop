@@ -78,13 +78,16 @@ public class DiemDanhCuocHopService {
         if (truocHop && (!ThaoTacCuocHop.coTheLapLich(ch)
                 || !ThaoTacCuocHop.coLichDaXacNhan(ch)
                 || !DieuKienBatDauService.trongGioDiemDanh(ThaoTacCuocHop.lichHienHanh(ch), bayGio)
-                || !phanCongXuLyKeHoachService.laThuKyToChuc(ch, thuKyId)
-                || !dieuKienBatDau.laNguoiDieuHanh(ch, nguoiDuocDiemDanhId))) {
-            throw loi(HttpStatus.CONFLICT, "Chỉ điểm danh chủ trì và thư ký tổ chức từ 30 phút trước giờ họp đã xác nhận; thành viên điểm danh khi đang họp");
+                || !phanCongXuLyKeHoachService.laThuKyToChuc(ch, thuKyId))) {
+            throw loi(HttpStatus.CONFLICT, "Chỉ điểm danh trước họp từ 30 phút trước giờ họp đã xác nhận");
         }
         var id = taoId(cuocHopId, nguoiDuocDiemDanhId);
         ThanhVienCuocHop tv = thanhVienCuocHopRepository.findByIdForUpdate(id).orElse(null);
         boolean themMoi = tv == null;
+        if (truocHop && !dieuKienBatDau.laNguoiDieuHanh(ch, nguoiDuocDiemDanhId)
+                && !DieuKienBatDauService.laLoiMoiThanhVien(tv)) {
+            throw loi(HttpStatus.FORBIDDEN, "Người này không có lời mời còn hiệu lực");
+        }
         if (themMoi) {
             if (!truocHop) throw loi(HttpStatus.NOT_FOUND, "Người dùng không thuộc cuộc họp");
             NguoiDung nd = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);

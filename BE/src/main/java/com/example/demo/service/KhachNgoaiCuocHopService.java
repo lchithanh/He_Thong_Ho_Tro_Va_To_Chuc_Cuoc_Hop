@@ -459,6 +459,6 @@ public class KhachNgoaiCuocHopService {
         KhachMoi khachMoi = loiMoi.getKhachMoi();
         return new KhachNgoaiCuocHopResponse(loiMoi.getKhachMoiCuocHopId(), khachMoi.getHoTen(),
                 khachMoi.getEmail(), khachMoi.getDonViCongTac(), khachMoi.getChucVu(),
-                loiMoi.getTrangThaiMoi(), loiMoi.getNgayMoi());
+                loiMoi.getTrangThaiMoi(), loiMoi.getNgayMoi(), loiMoi.getTrangThaiThamDu(), loiMoi.getThoiGianDiemDanh());
     }
 }

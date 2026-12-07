@@ -30,6 +30,18 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CuocHop {
 
+    @Column(name = "ty_le_tham_du_toi_thieu", nullable = false)
+    private int tyLeThamDuToiThieu = 0;
+
+    @Column(name = "tong_moi_khi_bat_dau")
+    private Integer tongMoiKhiBatDau;
+    @Column(name = "co_mat_khi_bat_dau")
+    private Integer coMatKhiBatDau;
+    @Column(name = "ly_do_bat_dau_thieu", length = 1000)
+    private String lyDoBatDauThieu;
+    @Column(name = "nguoi_bat_dau_id")
+    private Integer nguoiBatDauId;
+
     @Column(name = "co_khach_moi_ben_ngoai", nullable = false)
     private Boolean coKhachMoiBenNgoai;
 

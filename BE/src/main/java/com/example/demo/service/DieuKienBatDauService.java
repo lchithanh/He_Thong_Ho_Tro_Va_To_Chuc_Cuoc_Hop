@@ -14,6 +14,7 @@ import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
+import com.example.demo.repository.KhachMoiCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,11 +24,16 @@ import lombok.RequiredArgsConstructor;
 public class DieuKienBatDauService {
     private final ThanhVienCuocHopRepository thanhVienRepository;
     private final PhanCongXuLyKeHoachService phanCong;
+    private final KhachMoiCuocHopRepository khachRepository;
 
     public record NguoiDieuHanh(Integer nguoiDungId, String hoTen, String vaiTro,
             boolean hoatDong, boolean daCoMat) {}
+    public record NguoiThamDu(Integer id, boolean khachNgoai, String hoTen, String vaiTro,
+            String trangThaiMoi, boolean hoatDong, boolean daCoMat) {}
     public record BaoCao(boolean duocBatDau, boolean duocDiemDanh,
-            LocalDateTime moDiemDanhLuc, List<NguoiDieuHanh> nguoiDieuHanh, List<String> canXuLy, List<String> canhBao) {}
+            LocalDateTime moDiemDanhLuc, List<NguoiDieuHanh> nguoiDieuHanh, List<String> canXuLy, List<String> canhBao,
+            List<NguoiThamDu> danhSachThamDu, int tongMoi, int coMat, int tyLeToiThieu,
+            boolean datTyLe, boolean duocNgoaiLe) {}
 
     NguoiDung thuKyToChuc(CuocHop hop) {
         var lanTrinh = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
@@ -49,9 +55,22 @@ public class DieuKienBatDauService {
         if (lich == null || tv == null || !"CO_MAT".equals(tv.getTrangThaiThamDu())
                 || tv.getThoiGianRoiCuocHop() != null) return false;
         var doiChieu = tv.getThoiGianDoiChieuDiemDanh();
-        return doiChieu != null && !doiChieu.isAfter(now)
-                && trongGioDiemDanh(lich, doiChieu)
-                && (lich.getThoiGianXacNhan() == null || !doiChieu.isBefore(lich.getThoiGianXacNhan()));
+        return diemDanhHopLe(lich, doiChieu, now);
+    }
+
+    static boolean diemDanhHopLe(LichHop lich, LocalDateTime moc, LocalDateTime now) {
+        return lich != null && moc != null && !moc.isAfter(now)
+                && trongGioDiemDanh(lich, moc)
+                && (lich.getThoiGianXacNhan() == null || !moc.isBefore(lich.getThoiGianXacNhan()));
+    }
+
+    static boolean datTyLe(int coMat, int tong, int nguong) {
+        return nguong == 0 || (tong > 0 && (long) coMat * 100 >= (long) tong * nguong);
+    }
+
+    static boolean laLoiMoiThanhVien(ThanhVienCuocHop tv) {
+        return tv != null && "THAM_DU".equals(tv.getVaiTroTaiCuocHop())
+                && !"DA_HUY".equals(tv.getTrangThaiMoi());
     }
 
     boolean laNguoiDieuHanh(CuocHop hop, Integer id) {
@@ -86,8 +105,37 @@ public class DieuKienBatDauService {
             canXuLy.add("Chủ trì và thư ký tổ chức phải là hai người khác nhau.");
         }
         boolean duocDiemDanh = dangChuanBi && denGio && phanCong.laThuKyToChuc(hop, nguoiDungId);
-        return new BaoCao(canXuLy.isEmpty(), duocDiemDanh,
-                lichHopLe ? mocMoDiemDanh(lich) : null, nguoiDieuHanh, List.copyOf(canXuLy), List.copyOf(canhBao));
+        var ds = new ArrayList<NguoiThamDu>();
+        var ids = new java.util.HashSet<Integer>();
+        for (var m : nguoiDieuHanh) {
+            if (m.nguoiDungId() != null && ids.add(m.nguoiDungId())) {
+                ds.add(new NguoiThamDu(m.nguoiDungId(), false, m.hoTen(), m.vaiTro(),
+                        "PHAN_CONG", m.hoatDong(), m.daCoMat()));
+            }
+        }
+        for (var tv : thanhVien) {
+            if (!laLoiMoiThanhVien(tv) || !ids.add(tv.getId().getNguoiDungId())) continue;
+            var nd = tv.getNguoiDung();
+            boolean hoatDong = nd != null && NguoiDungHienTaiService.dangHoatDong(nd);
+            ds.add(new NguoiThamDu(tv.getId().getNguoiDungId(), false,
+                    nd == null ? "Thành viên" : nd.getHoTen(), "Thành viên", tv.getTrangThaiMoi(),
+                    hoatDong, hoatDong && daCoMat(tv, lich, now)));
+        }
+        for (var khach : khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hop.getCuocHopId())) {
+            if ("DA_HUY".equals(khach.getTrangThaiMoi())) continue;
+            ds.add(new NguoiThamDu(khach.getKhachMoiCuocHopId(), true, khach.getKhachMoi().getHoTen(),
+                    "Khách ngoài", khach.getTrangThaiMoi(), true,
+                    "CO_MAT".equals(khach.getTrangThaiThamDu())
+                    && diemDanhHopLe(lich, khach.getThoiGianDiemDanh(), now)));
+        }
+        int tong = ds.size(), coMat = (int) ds.stream().filter(NguoiThamDu::daCoMat).count();
+        int nguong = hop.getTyLeThamDuToiThieu();
+        boolean dat = datTyLe(coMat, tong, nguong);
+        boolean ngoaiLe = !dat && canXuLy.isEmpty() && ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId);
+        if (!dat) canhBao.add("Chưa đạt tỷ lệ tối thiểu " + nguong + "%. Chỉ chủ trì được tiếp tục với lý do.");
+        return new BaoCao(canXuLy.isEmpty() && dat, duocDiemDanh,
+                lichHopLe ? mocMoDiemDanh(lich) : null, nguoiDieuHanh, List.copyOf(canXuLy), List.copyOf(canhBao),
+                List.copyOf(ds), tong, coMat, nguong, dat, ngoaiLe);
     }
 
     private NguoiDieuHanh muc(NguoiDung nd, String vaiTro, List<ThanhVienCuocHop> danhSach,
@@ -101,19 +149,40 @@ public class DieuKienBatDauService {
     }
 
     void kiemTraBatDau(CuocHop hop, Integer nguoiDungId, LocalDateTime now) {
+        kiemTraBatDau(hop, nguoiDungId, now, null);
+    }
+
+    void kiemTraBatDau(CuocHop hop, Integer nguoiDungId, LocalDateTime now, String lyDo) {
         var baoCao = baoCao(hop, nguoiDungId, now);
-        if (!baoCao.duocBatDau()) {
+        if (!baoCao.canXuLy().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.join(" ", baoCao.canXuLy()));
         }
-        // Không chuyển điểm danh trước giờ của người điều hành cũ sang phiên họp mới.
-        var idDieuHanh = baoCao.nguoiDieuHanh().stream().map(NguoiDieuHanh::nguoiDungId).toList();
+        if (!baoCao.datTyLe()) {
+            if (!baoCao.duocNgoaiLe()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Chỉ chủ trì được bắt đầu khi chưa đạt tỷ lệ tham dự");
+            if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập lý do bắt đầu khi thiếu người (tối đa 1000 ký tự)");
+        }
+        hop.setTongMoiKhiBatDau(baoCao.tongMoi());
+        hop.setCoMatKhiBatDau(baoCao.coMat());
+        hop.setNguoiBatDauId(nguoiDungId);
+        hop.setLyDoBatDauThieu(baoCao.datTyLe() ? null : lyDo.strip());
+        var lich = ThaoTacCuocHop.lichHienHanh(hop);
+        var ids = baoCao.danhSachThamDu().stream().filter(m -> !m.khachNgoai()).map(NguoiThamDu::id).toList();
         for (var tv : thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hop.getCuocHopId())) {
             if (tv.getThoiGianDoiChieuDiemDanh() != null
                     && tv.getThoiGianTuDiemDanh() == null && tv.getThoiGianRoiCuocHop() == null
-                    && !idDieuHanh.contains(tv.getId().getNguoiDungId())) {
+                    && (!ids.contains(tv.getId().getNguoiDungId()) || !diemDanhHopLe(lich, tv.getThoiGianDoiChieuDiemDanh(), now))) {
                 tv.setTrangThaiThamDu("CHUA_DIEM_DANH");
                 tv.setThoiGianDiemDanh(null);
                 tv.setThoiGianDoiChieuDiemDanh(null);
+            }
+        }
+        for (var khach : khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hop.getCuocHopId())) {
+            if (khach.getThoiGianDiemDanh() != null && ("DA_HUY".equals(khach.getTrangThaiMoi())
+                    || !diemDanhHopLe(lich, khach.getThoiGianDiemDanh(), now))) {
+                khach.setTrangThaiThamDu("CHUA_DIEM_DANH");
+                khach.setThoiGianDiemDanh(null);
             }
         }
     }

@@ -556,6 +556,11 @@ public class DeXuatCuocHopService {
                 choChuyenCap == null ? null : mocKeHoach(ch.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),
                 lanMoiNhat == null || lanMoiNhat.getYeuCauTruoc() == null
                         ? null : mocKeHoach(ch.getCuocHopId(), "TRINH_CAP_TREN"),
+                ch.getTyLeThamDuToiThieu(),
+                laChiTiet ? ch.getTongMoiKhiBatDau() : null,
+                laChiTiet ? ch.getCoMatKhiBatDau() : null,
+                laChiTiet ? ch.getLyDoBatDauThieu() : null,
+                laChiTiet ? ch.getNguoiBatDauId() : null,
                 laChiTiet && ThaoTacCuocHop.coLichMoiThamDu(ch, lanMoiNhat)
                         ? thongTinThuMoiDaDuyet.doc(lanMoiNhat) : null
         );

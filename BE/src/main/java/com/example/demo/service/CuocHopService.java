@@ -131,6 +131,11 @@ public class CuocHopService {
                 throw loi(HttpStatus.BAD_REQUEST, "Người chủ trì phải là trưởng phòng của phòng tổ chức");
             }
         }
+        Integer tyLe = request.getTyLeThamDuToiThieu();
+        if (tyLe != null && (tyLe < 0 || tyLe > 100)) {
+            throw loi(HttpStatus.BAD_REQUEST, "Tỷ lệ tham dự tối thiểu phải từ 0 đến 100%");
+        }
+        if (tyLe != null) ch.setTyLeThamDuToiThieu(tyLe);
         NguoiDung chuTriDaChon = nguoiChuTri;
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.capNhatKeHoach(ch,
                 request.getTieuDe().trim(), request.getMucTieu(), request.getNoiDungDuKien(),
@@ -142,7 +147,7 @@ public class CuocHopService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void batDauCuocHop(
             Integer cuocHopId,
-            Integer nguoiDangNhapId) {
+            Integer nguoiDangNhapId, String lyDoNgoaiLe) {
 
         nguoiDungHienTaiService.layTaiKhoanHoatDong(
                 nguoiDangNhapId);
@@ -153,7 +158,7 @@ public class CuocHopService {
                 cuocHop,
                 nguoiDangNhapId);
 
-        dieuKienBatDau.kiemTraBatDau(cuocHop, nguoiDangNhapId, java.time.LocalDateTime.now());
+        dieuKienBatDau.kiemTraBatDau(cuocHop, nguoiDangNhapId, java.time.LocalDateTime.now(), lyDoNgoaiLe);
 
         try {
             ThaoTacCuocHop.batDauCuocHop(cuocHop);
@@ -165,6 +170,27 @@ public class CuocHopService {
         }
         thanhVienCuocHopService.baoCuocHopBatDau(cuocHop, nguoiDangNhapId);
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void diemDanhKhach(Integer cuocHopId, Integer khachId, Integer nguoiDungId, boolean coMat) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = timCuocHopVaKhoa(cuocHopId);
+        if (!phanCongXuLyKeHoachService.laThuKyToChuc(hop, nguoiDungId)) {
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ thư ký tổ chức được điểm danh khách");
+        }
+        var now = java.time.LocalDateTime.now();
+        if (!ThaoTacCuocHop.dangDienRa(hop) && (!ThaoTacCuocHop.coTheLapLich(hop)
+                || !ThaoTacCuocHop.coLichDaXacNhan(hop)
+                || !DieuKienBatDauService.trongGioDiemDanh(ThaoTacCuocHop.lichHienHanh(hop), now))) {
+            throw loi(HttpStatus.CONFLICT, "Chưa đến thời điểm điểm danh hoặc cuộc họp đã kết thúc");
+        }
+        var khach = khachMoiCuocHopRepository.findById(khachId)
+                .filter(k -> cuocHopId.equals(k.getCuocHop().getCuocHopId()) && !"DA_HUY".equals(k.getTrangThaiMoi()))
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời khách còn hiệu lực"));
+        khach.setTrangThaiThamDu(coMat ? "CO_MAT" : "VANG_MAT");
+        khach.setThoiGianDiemDanh(now);
+        capNhatRealtime.baoCuocHop(hop, nguoiDungId);
     }
 
     @Transactional(readOnly = true)

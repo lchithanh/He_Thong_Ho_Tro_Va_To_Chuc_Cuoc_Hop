@@ -127,6 +127,7 @@ export default function HoSoDaTrinh({
           ['Người đề xuất', hoSo.tenNguoiDeXuat],
           ['Người lập và trình', hoSo.tenNguoiTrinh],
           ['Chủ trì', hoSo.tenChuTri],
+          ['Tỷ lệ tham dự tối thiểu', hoSo.tyLeThamDuToiThieu == null ? 'Không thiết lập' : `${hoSo.tyLeThamDuToiThieu}%`],
           ['Thư ký cuộc họp', hoSo.tenThuKyCuocHop],
           ['Cấp duyệt', TEN_CAP[hoSo.capPheDuyet]],
           [buocRaSoat ? 'Người duyệt sau rà soát' : 'Người duyệt', tenNguoiDuyet],

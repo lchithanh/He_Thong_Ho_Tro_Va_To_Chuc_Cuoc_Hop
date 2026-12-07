@@ -42,6 +42,7 @@ export default function FormKeHoachThuKy({
       loaiHinh: form.get('loaiHinh'),
       thuKyCuocHopId: Number(form.get('thuKyCuocHopId')) || null,
       nguoiChuTriId: Number(form.get('nguoiChuTriId')),
+      tyLeThamDuToiThieu: Number(form.get('tyLeThamDuToiThieu')),
       coKhachMoiBenNgoai: form.get('coKhachMoiBenNgoai') === 'true',
     }
 
@@ -132,6 +133,12 @@ export default function FormKeHoachThuKy({
         </label>
       </div>
 
+      <label className="block text-sm font-medium">
+        Tỷ lệ tham dự tối thiểu (%)
+        <input type="number" min="0" max="100" step="1" required name="tyLeThamDuToiThieu"
+          defaultValue={chiTiet.tyLeThamDuToiThieu ?? 0} className={LOP_TRUONG} />
+        <span className="text-xs text-slate-600">Tính trên toàn bộ lời mời còn hiệu lực, gồm khách ngoài. 0% nghĩa là không yêu cầu tỷ lệ tối thiểu. Người duyệt xác nhận cùng kế hoạch.</span>
+      </label>
       {lyDoKhoa && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{lyDoKhoa}</p>}
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

@@ -102,6 +102,12 @@ export default function ThongTinCuocHop({ chiTiet }) {
           ['Phòng ban chủ trì', chiTiet.tenPhongBanChuTri],
           ['Chủ trì', chiTiet.tenNguoiChuTri || chiTiet.tenChuTri || 'Chưa phân công'],
           ['Thư ký cuộc họp', chiTiet.tenThuKyCuocHop || 'Chưa phân công'],
+          ['Tỷ lệ tham dự tối thiểu', `${chiTiet.tyLeThamDuToiThieu ?? 0}%`],
+          ...(chiTiet.tongMoiKhiBatDau != null ? [
+            ['Có mặt khi bắt đầu', `${chiTiet.coMatKhiBatDau}/${chiTiet.tongMoiKhiBatDau}`],
+            ['Người bắt đầu (ID)', String(chiTiet.nguoiBatDauId ?? '')],
+            ...(chiTiet.lyDoBatDauThieu ? [['Lý do tiếp tục khi thiếu người', chiTiet.lyDoBatDauThieu]] : []),
+          ] : []),
           ['Bắt buộc tham dự', deXuat?.thanhPhanBatBuoc],
           ['Tham dự để nắm thông tin', deXuat?.thanhPhanTuyChon],
           ['Khách mời bên ngoài', chiTiet.coKhachMoiBenNgoai == null ? null : chiTiet.coKhachMoiBenNgoai ? 'Có' : 'Không'],

@@ -1,21 +1,22 @@
 # M02 - Kiểm tra trước khi bắt đầu họp
 
-- Sau duyệt kế hoạch và xác nhận lịch, hồ sơ hiển thị khối kiểm tra điều kiện cho chủ trì và thư ký tổ chức.
-- Từ 30 phút trước giờ bắt đầu dự kiến, thư ký đã được bàn giao có thể xác nhận có mặt hoặc ghi vắng chủ trì, thư ký tổ chức. Không yêu cầu điểm danh toàn bộ người được mời để tránh khóa cuộc họp vì một thành viên vắng.
-- Hai người điều hành phải khác nhau, hoạt động và thư ký đã có quyền tổ chức. Việc xác nhận có mặt trước giờ là tùy chọn, chỉ cảnh báo khi chưa điểm danh. Có yêu cầu dời lịch đang chờ thì không cho điểm danh trước hoặc bắt đầu.
-- Điểm danh trước giờ sử dụng các trường điểm danh sẵn có. Điểm danh trước khi lịch hiện hành được xác nhận hoặc trước cửa sổ 30 phút không được tính. Khi bắt đầu, loại bỏ dấu điểm danh trước giờ của người không còn là người điều hành.
-- Kiểm tra ngay trên máy chủ dưới khóa cuộc họp khi POST bắt đầu; FE chỉ cung cấp phản hồi và thao tác. Không được vượt điều kiện qua API. Không thay đổi luồng phê duyệt/dời lịch, biểu quyết, bầu chọn, văn bản sau họp.
-- Không cần migration. Người tham dự khác vẫn tự điểm danh/được thư ký điểm danh sau khi bắt đầu như trước; chưa bổ sung phòng chờ, điểm danh trước giờ cho toàn bộ thành viên hoặc ngưỡng quorum.
+- Thư ký đặt ngưỡng 0–100% khi lập kế hoạch; cấp duyệt xác nhận trong bản chụp hồ sơ. Đổi kế hoạch đã duyệt phải trình duyệt lại.
+- Mẫu số là chủ trì, thư ký tổ chức và toàn bộ lời mời thành viên/khách ngoài còn hiệu lực (kể cả từ chối hoặc chưa phản hồi); mỗi đối tượng chỉ tính một lần trong danh sách tương ứng. Không tính lời mời đã thu hồi.
+- Từ 30 phút trước giờ dự kiến, thư ký tổ chức có thể điểm danh tất cả đối tượng. Điểm danh trước không bắt buộc. Dấu điểm danh trước lần xác nhận lịch hiện hành hoặc ngoài cửa sổ không được tính.
+- Tỷ lệ có mặt so với tổng lời mời được so sánh chính xác, không làm tròn. Nếu chưa đạt, chỉ chủ trì được bắt đầu và phải ghi lý do (1–1000 ký tự). Ngưỡng 0% giữ tương thích hồ sơ cũ.
+- Điều kiện kế hoạch, lịch đã xác nhận, không chờ dời lịch và phân công hợp lệ vẫn áp dụng. Máy chủ kiểm tra lại dưới khóa cuộc họp; lưu tổng mời, số có mặt, người bắt đầu, lý do ngoại lệ. Số liệu lúc bắt đầu không thay đổi khi điểm danh sau đó.
+- Migration: database/migrations/20261207_ty_le_tham_du.sql.
 
 ## API
-GET /api/cuoc-hop/{id}/dieu-kien-bat-dau: báo cáo điều kiện, trạng thái hai người điều hành, thời điểm mở điểm danh. Chỉ chủ trì/thư ký phụ trách của cuộc họp.
-PUT API điểm danh hiện có: trước họp chỉ cho thư ký tổ chức xác nhận hai người điều hành.
-POST /api/cuoc-hop/{id}/bat-dau: kiểm tra lại điều kiện và trả 409 nếu chưa đủ.
+- GET /api/cuoc-hop/{id}/dieu-kien-bat-dau: danh sách toàn bộ người được mời, số liệu, ngưỡng, quyền điểm danh và ngoại lệ.
+- PUT API điểm danh nội bộ hiện có: thư ký được điểm danh lời mời còn hiệu lực từ 30 phút trước.
+- PUT /api/cuoc-hop/{id}/khach/{khachId}/diem-danh: thư ký điểm danh khách với body coMat boolean.
+- POST /api/cuoc-hop/{id}/bat-dau: body tùy chọn lyDoNgoaiLe; kiểm tra điều kiện ngay tại máy chủ.
 
-## Kiểm thử tích hợp trên máy có JDK 25 và MySQL
-1. Chưa có lịch, dời lịch chờ phản hồi: không mở điểm danh, POST bắt đầu thất bại.
-2. Trước mốc -30 phút: không thể điểm danh trước giờ. Đúng mốc: có thể điểm danh; mốc này không chặn thao tác bắt đầu.
-3. Chủ trì chỉ xem checklist; thư ký được bàn giao xác nhận hai người. Tài khoản khác không truy cập.
-4. Chỉ một người có mặt hoặc chưa điểm danh: hiển thị cảnh báo, vẫn có thể bắt đầu nếu đủ điều kiện khác.
-5. Xác nhận lịch thay thế: phải đối chiếu lại điểm danh theo lịch mới. Không tính điểm danh của người điều hành cũ.
-6. Điểm danh, biểu quyết/bầu chọn, kết thúc và soạn văn bản sau họp giữ quy trình cũ.
+## Kiểm thử tích hợp
+1. Chưa có lịch hoặc đang chờ dời lịch: không mở điểm danh, không bắt đầu.
+2. Trước mốc -30 phút: từ chối điểm danh. Đúng mốc: cho phép.
+3. 20 người mời gồm khách ngoài, ngưỡng 60%: 12 người có mặt đạt; 11 chưa đạt.
+4. Dưới ngưỡng: thư ký không thể bắt đầu; chủ trì phải nhập lý do, không được để trống.
+5. Lời mời bị thu hồi không tính; từ chối/chưa phản hồi vẫn tính; lịch đổi thì đối chiếu lại.
+6. Điểm danh sau khi bắt đầu không thay đổi số liệu lịch sử lúc bắt đầu.

@@ -64,7 +64,7 @@ class ThanhVienCuocHopServiceTest {
                     mock(TrangThaiEmailDoiLich.class)),
             new DiemDanhCuocHopService(cuocHopRepository, thanhVienRepository, nguoiDungHienTai,
                     phanQuyen, phanCong, mock(CapNhatHoSoRealtime.class),
-                    new DieuKienBatDauService(thanhVienRepository, phanCong)));
+                    new DieuKienBatDauService(thanhVienRepository, phanCong, mock(com.example.demo.repository.KhachMoiCuocHopRepository.class))));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 
@@ -82,7 +82,7 @@ class ThanhVienCuocHopServiceTest {
     }
 
     @Test
-    void thuKyCoTheDiemDanhChuTriTruocHopNhungKhongDiemDanhThanhVienKhac() {
+    void thuKyCoTheDiemDanhToanBoLoiMoiConHieuLuc() {
         cuocHop.setTrangThai("DA_DUYET");
         cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");
         cuocHop.setThoiGianBatDauThucTe(null);
@@ -103,7 +103,10 @@ class ThanhVienCuocHopServiceTest {
         assertEquals("CO_MAT", capture.getValue().getTrangThaiThamDu());
         assertNotNull(capture.getValue().getThoiGianDoiChieuDiemDanh());
 
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+        service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true);
+        assertEquals("CO_MAT", thanhVien.getTrangThaiThamDu());
+        thanhVien.setTrangThaiMoi("DA_HUY");
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
                 () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
     }
 

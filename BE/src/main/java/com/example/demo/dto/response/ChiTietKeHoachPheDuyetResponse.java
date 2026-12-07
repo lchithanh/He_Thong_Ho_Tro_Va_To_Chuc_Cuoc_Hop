@@ -28,6 +28,7 @@ public record ChiTietKeHoachPheDuyetResponse(
 	    Integer yeuCauTruocId,
 	    String tenNguoiDuyet,
 	    LocalDateTime thoiGianTrinh,
+        Integer tyLeThamDuToiThieu,
         ThanhPhanHopNhom thanhPhanHopNhom
 	)
 {

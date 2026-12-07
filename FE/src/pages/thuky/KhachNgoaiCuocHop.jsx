@@ -1,3 +1,4 @@
+import { diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
 import Contact from 'lucide-react/dist/esm/icons/contact.mjs'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import BoLocThanhPhan from './BoLocThanhPhan.jsx'
@@ -21,7 +22,7 @@ const TRUONG_LOC = [['donViCongTac', 'Đơn vị công tác'], ['chucVu', 'Chứ
 
 const O_NHAP = 'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
 
-export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMoi, trucTuyen, thongTinCuocHop }) {
+export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMoi, trucTuyen, thongTinCuocHop, cheDoDiemDanh = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
@@ -139,6 +140,20 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
     }
   }
 
+  async function diemDanh(khach) {
+    if (dangGui || !laThuKy) return
+    setDangGui(true)
+    setLoiGui('')
+    try {
+      await diemDanhKhachCuocHop(cuocHopId, khach.khachMoiCuocHopId, khach.trangThaiThamDu !== 'CO_MAT', token)
+      setDanhSach(await layKhachNgoaiCuocHop(cuocHopId, token))
+    } catch (loi) {
+      setLoiGui(loi.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
   async function thuHoi(khach) {
     if (dangGui || !window.confirm(`Thu hồi lời mời của ${khach.hoTen}? Liên kết và tài liệu chia sẻ sẽ hết hiệu lực.`)) return
     setDangGui(true)
@@ -185,6 +200,12 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
                 <NhanHoSo mau={MAU_TRANG_THAI[khach.trangThaiMoi]}>
                   {TRANG_THAI[khach.trangThaiMoi] ?? khach.trangThaiMoi ?? 'Chưa có trạng thái'}
                 </NhanHoSo>
+                {cheDoDiemDanh && <>
+                  <span className="text-xs">{({CO_MAT: 'Có mặt', VANG_MAT: 'Vắng mặt'})[khach.trangThaiThamDu] || 'Chưa điểm danh'}</span>
+                  {laThuKy && khach.trangThaiMoi !== 'DA_HUY' && <button type="button" disabled={dangGui}
+                    className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold"
+                    onClick={() => diemDanh(khach)}>{khach.trangThaiThamDu === 'CO_MAT' ? 'Ghi vắng mặt' : 'Xác nhận có mặt'}</button>}
+                </>}
                 {choPhepMoi && ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi) && (
                   <button type="button" disabled={dangGui} className="text-xs font-semibold text-rose-800 underline"
                     aria-label={`Thu hồi lời mời của ${khach.hoTen}`} onClick={() => thuHoi(khach)}>Thu hồi lời mời</button>
@@ -194,7 +215,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
           ))}
         </ul>
       </>}
-      {laThuKy && !choPhepMoi && (
+      {laThuKy && !choPhepMoi && !cheDoDiemDanh && (
         <p className="text-sm text-slate-600">Có thể gửi thư sau khi lịch được xác nhận và trước khi cuộc họp bắt đầu.</p>
       )}
       {choPhepMoi && (
@@ -233,7 +254,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
           </fieldset>
         </form>
       )}
-      {laThuKy && khachNhanTaiLieu.length > 0 && (
+      {laThuKy && !cheDoDiemDanh && khachNhanTaiLieu.length > 0 && (
         <div className="space-y-3 border-t pt-3">
           <label className="block text-sm font-semibold">
             Khách nhận tài liệu

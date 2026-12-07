@@ -285,10 +285,18 @@ export async function layDieuKienBatDau(cuocHopId, token, signal) {
   return docPhanHoiJson(response, 'Không tải được điều kiện bắt đầu cuộc họp.')
 }
 
-export async function batDauCuocHop(cuocHopId, token) {
+export async function diemDanhKhachCuocHop(cuocHopId, khachId, coMat, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach/${khachId}/diem-danh`, {
+    method: 'PUT', token, duLieu: { coMat },
+  })
+  if (!response.ok) await docPhanHoiJson(response, 'Không điểm danh được khách mời.')
+}
+
+export async function batDauCuocHop(cuocHopId, token, lyDoNgoaiLe) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/bat-dau`, {
     method: 'POST',
     token,
+    duLieu: { lyDoNgoaiLe },
   })
 
   return docPhanHoiJson(response, 'Không bắt đầu được cuộc họp.')

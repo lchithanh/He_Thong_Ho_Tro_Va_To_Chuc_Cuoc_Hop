@@ -187,12 +187,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     }).catch((error) => setLoi(error.message))
   }
 
-  async function xuLyBatDau() {
+  async function xuLyBatDau(lyDoNgoaiLe) {
     if (!duocBatDau || dangBatDau) return
     setDangBatDau(true)
     setLoiBatDau('')
     try {
-      const ketQua = await batDauCuocHop(cuocHopId, token)
+      const ketQua = await batDauCuocHop(cuocHopId, token, lyDoNgoaiLe)
       setChiTiet((hienTai) => ({ ...hienTai, ...ketQua }))
       onDaTiepNhan?.(cuocHopId, ketQua)
       if (onMoPhongHop) onMoPhongHop(cuocHopId)
@@ -752,7 +752,13 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 )}
 
                 {tabHienThi === 'diem-danh' && (dangDienRa || daKetThuc) && (
-                  <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={daKetThuc || !laThuKy} />
+                  <div className="space-y-4">
+                    <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={daKetThuc || !laThuKy} />
+                    {(coKhachNgoai || chiTiet.phamViCuocHop === 'BEN_NGOAI') && (laThuKy || laChuTri) && (
+                      <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
+                        laThuKy={!daKetThuc && laThuKy && !chiXem} choPhepMoi={false} cheDoDiemDanh />
+                    )}
+                  </div>
                 )}
 
                 {tabHienThi === 'bau-chon' && <BauChonCuocHop cuocHopId={cuocHopId} token={token} chiXem={daKetThuc} />}
