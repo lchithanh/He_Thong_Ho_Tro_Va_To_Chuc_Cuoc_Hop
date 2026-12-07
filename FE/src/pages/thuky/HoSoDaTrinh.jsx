@@ -125,6 +125,7 @@ export default function HoSoDaTrinh({
         ]} />
         <NhomHoSo Icon={Users} ten="Người phụ trách và cấp duyệt" cacMuc={[
           ['Người đề xuất', hoSo.tenNguoiDeXuat],
+          ...(hoSo.lyDoGuiMuon ? [['Lý do gửi dưới 72 giờ', hoSo.lyDoGuiMuon]] : []),
           ['Người lập và trình', hoSo.tenNguoiTrinh],
           ['Chủ trì', hoSo.tenChuTri],
           ['Tỷ lệ tham dự tối thiểu', hoSo.tyLeThamDuToiThieu == null ? 'Không thiết lập' : `${hoSo.tyLeThamDuToiThieu}%`],

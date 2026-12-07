@@ -83,6 +83,7 @@ export default function ThongTinCuocHop({ chiTiet }) {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <NhomThongTin Icon={FileText} ten="Nội dung đề xuất" cacMuc={[
           ['Mục đích', chiTiet.mucTieu],
+          ...(chiTiet.lyDoGuiMuon ? [['Lý do gửi dưới 72 giờ', chiTiet.lyDoGuiMuon]] : []),
           ['Kết quả kỳ vọng', deXuat?.ketQuaKyVong],
           ['Phạm vi', TEN_PHAM_VI[chiTiet.phamViCuocHop] || chiTiet.phamViCuocHop],
           ['Ngày tạo', chiTiet.ngayTao && dinhDangNgayGio(chiTiet.ngayTao)],

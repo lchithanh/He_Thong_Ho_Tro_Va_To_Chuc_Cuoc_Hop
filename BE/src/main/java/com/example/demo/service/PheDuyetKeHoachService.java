@@ -183,7 +183,7 @@ private ChiTietKeHoachPheDuyetResponse taoChiTietKeHoachResponse(
             yeuCau.getYeuCauTruoc() == null ? null
                     : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
             ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(),
-            banChup.tyLeThamDuToiThieu(), null);
+            banChup.lyDoGuiMuon(), banChup.tyLeThamDuToiThieu(), null);
 }
 
 static ChiTietKeHoachPheDuyetResponse taoBanChup(YeuCauPheDuyet yeuCau) {
@@ -214,7 +214,7 @@ static ChiTietKeHoachPheDuyetResponse taoBanChup(YeuCauPheDuyet yeuCau) {
             yeuCau.getCapPheDuyet(),
             yeuCau.getYeuCauTruoc() == null ? null
                     : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
-            ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(), cuocHop.getTyLeThamDuToiThieu(), null);
+            ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(), cuocHop.getDeXuat() == null ? null : cuocHop.getDeXuat().getLyDoGuiMuon(), cuocHop.getTyLeThamDuToiThieu(), null);
 }
 
 private static String ten(NguoiDung nd) {

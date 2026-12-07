@@ -123,7 +123,7 @@ public class CuocHopController {
 
         Integer nguoiDungId = layNguoiDungId(authentication);
         deXuatCuocHopService.guiDeXuat(
-                cuocHopId, request.getThuKyId(), nguoiDungId);
+                cuocHopId, request.getThuKyId(), nguoiDungId, request.getLyDoGuiMuon());
 
         return ResponseEntity.ok(new DeXuatThaoTacResponse(
                 "Gửi đề xuất cho thư ký thành công",

@@ -11,7 +11,7 @@ const MAU_PHIEU = {
 import { guiPhieuBieuQuyet } from '../api/bieuQuyetApi'
 
 
-export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTieuDe = true, onDaGui }) {
+export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTieuDe = true, onDaGui, suaPhieu = false }) {
   const [luaChonId, setLuaChonId] = useState(null)
   const [dangGui, setDangGui] = useState(false)
   const [daGui, setDaGui] = useState(false)
@@ -42,7 +42,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     }
   }
 
-  if (daGui) return <p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>
+  if (daGui) return <div className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => setDaGui(false)}>Sửa phiếu</button>}</div>
   if (chiTiet.trangThai !== 'DANG_MO') {
     return <p>Biểu quyết hiện không nhận phiếu.</p>
   }
@@ -78,7 +78,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
         </label>}
         <p aria-live="polite" className="my-2 font-semibold text-blue-900 phong-toi:text-phong-xanh">Đã chọn {luaChonId == null ? 0 : 1}/1</p>
         <button type="submit" className={LOP_NUT_CHINH} disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
-          {dangGui ? 'Đang gửi…' : 'Gửi phiếu'}
+          {dangGui ? 'Đang gửi…' : suaPhieu ? 'Lưu phiếu thay thế' : 'Gửi phiếu'}
         </button>
       </fieldset>
       {loi && <p role="alert">{loi}</p>}

@@ -348,11 +348,11 @@ export async function taoDeXuatCuocHop(duLieu, token, tep = []) {
   return docPhanHoiJson(response, 'Không tạo được đề xuất.')
 }
 
-export async function guiDeXuatCuocHop(cuocHopId, token) {
+export async function guiDeXuatCuocHop(cuocHopId, token, lyDoGuiMuon = null) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/gui-de-xuat`, {
     method: 'POST',
     token,
-    duLieu: {},
+    duLieu: { lyDoGuiMuon },
   })
 
   return docPhanHoiJson(response, 'Không gửi được đề xuất.')

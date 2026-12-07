@@ -73,7 +73,7 @@ public class DeXuatCuocHopService {
         phanQuyenCuocHopService
                 .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request);
-        if (request.isGuiNgay()) QuyTacThoiHanHop.kiemTraGui(request.getThongTinDeXuat() == null ? null : request.getThongTinDeXuat().khungGioDeXuat());
+        String lyDoGuiMuon = request.isGuiNgay() ? QuyTacThoiHanHop.kiemTraGui(request.getThongTinDeXuat() == null ? null : request.getThongTinDeXuat().khungGioDeXuat(), request.getLyDoGuiMuon()) : null;
         
         NguoiDung nguoiDeXuat = nguoiDungRepository
                 .findById(nguoiDangNhapId)
@@ -139,6 +139,7 @@ public class DeXuatCuocHopService {
                 request.isGuiNgay()
         );
         noiDungDeXuat.luuNoiDungDeXuat(cuocHop, request);
+        cuocHop.getDeXuat().setLyDoGuiMuon(lyDoGuiMuon);
         CuocHop daLuu = cuocHopRepository.save(cuocHop);
         ganNhomThamDuNeuChon(request, daLuu, laLanhDao);
         for (MultipartFile file : taiLieu) {
@@ -257,7 +258,7 @@ public class DeXuatCuocHopService {
     public void guiDeXuat(
             Integer cuocHopId,
             Integer thuKyId,
-            Integer nguoiDangNhapId) {
+            Integer nguoiDangNhapId, String lyDoGuiMuon) {
         phanQuyenCuocHopService
                 .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
@@ -283,7 +284,7 @@ public class DeXuatCuocHopService {
         duLieu.setPhamViCuocHop(cuocHop.getPhamViCuocHop());
         QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(duLieu);
         var thongTin = ThongTinBoSungDeXuatDto.tu(cuocHop.getThongTinDeXuat());
-        QuyTacThoiHanHop.kiemTraGui(thongTin == null ? null : thongTin.khungGioDeXuat());
+        String lyDo = QuyTacThoiHanHop.kiemTraGui(thongTin == null ? null : thongTin.khungGioDeXuat(), lyDoGuiMuon);
         if (ThaoTacCuocHop.laCuocHopNoiBo(cuocHop)) {
             if (cuocHop.getPhongBanChuTri() == null) {
                 throw new ResponseStatusException(
@@ -322,6 +323,7 @@ public class DeXuatCuocHopService {
         ganThuKy(cuocHop, thuKy);
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiDeXuat(cuocHop));
         if (cuocHop.getDeXuat() != null) {
+            cuocHop.getDeXuat().setLyDoGuiMuon(lyDo);
             cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
         }
         cuocHopRepository.save(cuocHop);
@@ -556,6 +558,7 @@ public class DeXuatCuocHopService {
                 choChuyenCap == null ? null : mocKeHoach(ch.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),
                 lanMoiNhat == null || lanMoiNhat.getYeuCauTruoc() == null
                         ? null : mocKeHoach(ch.getCuocHopId(), "TRINH_CAP_TREN"),
+                ch.getDeXuat() == null ? null : ch.getDeXuat().getLyDoGuiMuon(),
                 ch.getTyLeThamDuToiThieu(),
                 laChiTiet ? ch.getTongMoiKhiBatDau() : null,
                 laChiTiet ? ch.getCoMatKhiBatDau() : null,

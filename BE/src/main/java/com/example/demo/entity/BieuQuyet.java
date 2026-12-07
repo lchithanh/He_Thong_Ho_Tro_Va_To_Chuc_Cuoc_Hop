@@ -55,6 +55,9 @@ public class BieuQuyet {
     @Column(name = "phuong_thuc", nullable = false, length = 20)
     private String phuongThuc = "TAN_THANH";
 
+    @Column(name = "cho_phep_sua_phieu", nullable = false)
+    private boolean choPhepSuaPhieu;
+
     @Column(name = "cho_phep_trang_thai", nullable = false)
     private Boolean choPhepTrangThai = true;
 

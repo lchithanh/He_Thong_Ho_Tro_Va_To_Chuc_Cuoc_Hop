@@ -146,6 +146,7 @@ public class ThanhVienCuocHopService {
                 && !ThaoTacCuocHop.laNguoiDeXuat(ch, thuKyId)) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền xem danh sách thành viên cuộc họp này");
         }
+        Set<Integer> trungLich = nguoiTrungLich(ch);
         return thanhVienCuocHopRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
                 .stream().map(tv -> new ThanhVienCuocHopResponse(tv.getId().getNguoiDungId(),
                         tv.getNguoiDung().getHoTen(), tv.getNguoiDung().getChucVu(),
@@ -154,7 +155,7 @@ public class ThanhVienCuocHopService {
                         tv.getVaiTroTaiCuocHop(),
                         tv.getTrangThaiMoi(), tv.getTrangThaiThamDu(),
                         tv.getThoiGianDiemDanh(), tv.getThoiGianRoiCuocHop(),
-                        tv.getThoiGianTuDiemDanh(), tv.getThoiGianDoiChieuDiemDanh(), tv.getNgayMoi())).toList();
+                        tv.getThoiGianTuDiemDanh(), tv.getThoiGianDoiChieuDiemDanh(), tv.getNgayMoi(), trungLich.contains(tv.getId().getNguoiDungId()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -180,6 +181,7 @@ public class ThanhVienCuocHopService {
                 .map(thanhVien -> thanhVien.getId().getNguoiDungId())
                 .collect(Collectors.toSet());
 
+        Set<Integer> trungLich = nguoiTrungLich(cuocHop);
         return nguoiDungRepository.findAll()
                 .stream()
                 .filter(NguoiDungHienTaiService::dangHoatDong)
@@ -191,11 +193,18 @@ public class ThanhVienCuocHopService {
                                 ? null
                                 : nguoiDung.getPhongBan().getTenPhongBan(),
                         nguoiDung.getChucVu(),
-                        false))
+                        false, trungLich.contains(nguoiDung.getNguoiDungId())))
                 .sorted(Comparator.comparing(NguoiCoTheMoiResponse::hoTen))
                 .toList();
     }
     
+    private Set<Integer> nguoiTrungLich(CuocHop hop) {
+        var lich = ThaoTacCuocHop.lichHienHanh(hop);
+        if (lich == null || lich.getThoiGianBatDau() == null || lich.getThoiGianKetThuc() == null) return Set.of();
+        return new java.util.HashSet<>(thanhVienCuocHopRepository.timNguoiTrungLich(
+                hop.getCuocHopId(), lich.getThoiGianBatDau(), lich.getThoiGianKetThuc()));
+    }
+
     private void kiemTraDieuKienMoi(CuocHop cuocHop) {
         if (!coLichKeHoachDaDuyet(cuocHop)) {
             throw loi(HttpStatus.CONFLICT,

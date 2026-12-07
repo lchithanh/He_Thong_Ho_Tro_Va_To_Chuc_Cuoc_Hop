@@ -12,6 +12,6 @@ public record BieuQuyetThamDuResponse(
         Integer nghiQuyetId,
         Boolean daBoPhieu,
         Long soPhieuDaGui,
-        Integer soCuTri
+        Integer soCuTri, boolean choPhepSuaPhieu
 ) {
 }

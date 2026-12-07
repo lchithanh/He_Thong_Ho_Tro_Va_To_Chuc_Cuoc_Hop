@@ -12,6 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TaoDeXuatCuocHopRequest {
 
+    private String lyDoGuiMuon;
     private String tieuDe;
     private String mucTieu;
     private String noiDungDuKien;

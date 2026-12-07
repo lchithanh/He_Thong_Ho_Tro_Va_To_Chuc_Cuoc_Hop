@@ -127,12 +127,37 @@ class BieuQuyetPhuongAnServiceTest {
         verify(phieuRepository, never()).save(any());
     }
 
+    @Test
+    void suaPhieuKhiDuocPhepDungLaiBanGhiCu() {
+        var phien = moPhienChonMot();
+        phien.setChoPhepSuaPhieu(true);
+        var phieu = new PhieuBieuQuyet();
+        phieu.setPhieuBieuQuyetId(33);
+        phieu.setLuaChonId(8);
+        phieu.setNguoiDung(chuTri);
+        phieu.setLyDoKhongDongY("Lý do cũ");
+        when(phieuRepository.findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(5, 2))
+                .thenReturn(Optional.of(phieu));
+        var luaChon = new LuaChonBieuQuyet();
+        luaChon.setLuaChonId(9);
+        when(luaChonRepository.findByLuaChonIdAndBieuQuyet_BieuQuyetId(9, 5))
+                .thenReturn(Optional.of(luaChon));
+        service.guiPhieuBieuQuyet(1, 5, 9, null, 2);
+        verify(phieuRepository).save(phieu);
+        assertEquals(33, phieu.getPhieuBieuQuyetId());
+        assertEquals(9, phieu.getLuaChonId());
+        org.junit.jupiter.api.Assertions.assertNull(phieu.getLyDoKhongDongY());
+        phien.setTrangThai("DA_DONG");
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2)).getStatusCode());
+    }
+
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {
         return new TaoBieuQuyetRequest("Chọn cách triển khai", null, "CONG_KHAI",
                 null, batDau, ketThuc, List.of(2), null, "CHON_MOT", phuongAn);
     }
 
-    private void moPhienChonMot() {
+    private BieuQuyet moPhienChonMot() {
         var phien = new BieuQuyet();
         phien.setBieuQuyetId(5);
         phien.setCuocHop(cuocHop);
@@ -142,5 +167,6 @@ class BieuQuyetPhuongAnServiceTest {
         phien.setThoiGianKetThuc(ketThuc);
         when(bieuQuyetRepository.findByIdAndCuocHopIdForUpdate(5, 1)).thenReturn(Optional.of(phien));
         when(cuTriRepository.demThanhVienTrongLuot(5, 2)).thenReturn(1L);
+        return phien;
     }
 }

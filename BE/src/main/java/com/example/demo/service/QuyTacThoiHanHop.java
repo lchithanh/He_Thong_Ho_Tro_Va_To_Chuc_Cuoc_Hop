@@ -14,8 +14,15 @@ public final class QuyTacThoiHanHop {
     public static boolean hopLe(List<LocalDateTime> gio, LocalDateTime now) {
         return gio != null && !gio.isEmpty() && gio.stream().allMatch(g -> g != null && !g.isBefore(now.plusDays(3)));
     }
-    public static void kiemTraGui(List<LocalDateTime> gio) {
-        if (!hopLe(gio, bayGio())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "Vui lòng chọn thời gian họp dự kiến cách thời điểm gửi đề xuất ít nhất 3 ngày (72 giờ).");
+    public static String kiemTraGui(List<LocalDateTime> gio, String lyDo) {
+        return kiemTraGui(gio, lyDo, bayGio());
+    }
+    static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime now) {
+        if (gio == null || gio.isEmpty() || gio.stream().anyMatch(g -> g == null || !g.isAfter(now)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn thời gian họp trong tương lai.");
+        if (hopLe(gio, now)) return null;
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Đề xuất dưới 72 giờ: nhập lý do (1–1000 ký tự).");
+        return lyDo.strip();
     }
 }

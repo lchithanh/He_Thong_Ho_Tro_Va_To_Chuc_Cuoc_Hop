@@ -278,11 +278,14 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     const guiNgay = event.nativeEvent.submitter?.value === 'gui'
     if (chuaCoPhongBan || (guiNgay && !coThuKy)) return
     const mocGio = duLieu.getAll('khungGioDeXuat').filter(Boolean)
-    if (guiNgay && (!mocGio.length || mocGio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000))) {
-      setLoi('Vui lòng chọn thời gian họp dự kiến cách thời điểm gửi đề xuất ít nhất 3 ngày (72 giờ).')
+    if (guiNgay && (!mocGio.length || mocGio.some(g => new Date(g).getTime() <= Date.now()))) {
+      setLoi('Chọn thời gian họp trong tương lai.')
       return
     }
     const doc = (ten) => duLieu.get(ten)?.trim() || null
+    if (guiNgay && mocGio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000) && !doc('lyDoGuiMuon')) {
+      setLoi('Đề xuất dưới 72 giờ: vui lòng nhập lý do.'); return
+    }
     const thanhPhanBatBuoc = batBuoc.map((muc) => muc.giaTri).join('\n')
     const thanhPhanTuyChon = namThongTin.map((muc) => muc.giaTri).join('\n')
     if (thanhPhanBatBuoc.length > 4000 || thanhPhanTuyChon.length > 4000) {
@@ -295,6 +298,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         : phongHopChon === 'KHAC' ? doc('diaDiemKhac') : null
     xuLyDeXuat(async () => {
       const ketQua = await taoDeXuatCuocHop({
+        lyDoGuiMuon: doc('lyDoGuiMuon'),
         tieuDe: duLieu.get('tieuDe').trim(),
         mucTieu: duLieu.get('mucTieu').trim(),
         thoiLuongDuKienPhut: Number(duLieu.get('thoiLuongDuKienPhut')) || null,
@@ -348,7 +352,17 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               xuLyDeXuat(() => xoaBanNhapDeXuat(muc.cuocHopId, token))
             }
           }}
-          onGui={(id) => xuLyDeXuat(() => guiDeXuatCuocHop(id, token))} />
+          onGui={(id) => xuLyDeXuat(async () => {
+            const chiTiet = await layChiTietDeXuat(id, token)
+            const gio = chiTiet.thongTinDeXuat?.khungGioDeXuat || []
+            if (!gio.length || gio.some(g => new Date(g).getTime() <= Date.now())) throw new Error('Chọn thời gian họp trong tương lai.')
+            let lyDo = null
+            if (gio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000)) {
+              lyDo = window.prompt('Đề xuất dưới 72 giờ. Nhập lý do gửi muộn:')
+              if (!lyDo?.trim() || lyDo.trim().length > 1000) throw new Error('Chưa gửi: cần lý do từ 1–1000 ký tự.')
+            }
+            return guiDeXuatCuocHop(id, token, lyDo)
+          })} />
       </div>
       {banNhapSua && <HopThoaiHoSo tieuDe="Sửa bản nháp đề xuất" Icon={FileText}
         dangLuu={dangGui} onDong={() => { setBanNhapSua(null); setLoi('') }}>
@@ -469,7 +483,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         </section>
         <section className={LOP_NHOM} aria-label="Thời gian và địa điểm dự kiến">
           <TieuDeHoSo Icon={CalendarDays} cap="h2">Thời gian và địa điểm dự kiến</TieuDeHoSo>
-          <p className="text-sm text-slate-600">Gửi đề xuất trước ít nhất 3 ngày. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
+          <p className="text-sm text-slate-600">Khuyến nghị gửi trước ít nhất 72 giờ; nếu muộn hơn, nhập lý do. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: soKhungGio }, (_, i) => (
               <label key={i} className="block min-w-0 text-sm font-medium">
@@ -482,6 +496,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                 max="2147483647" placeholder="Ví dụ 60" />
             </label>
           </div>
+          <label className="block text-sm font-medium">Lý do gửi dưới 72 giờ (nếu có)
+            <textarea name="lyDoGuiMuon" className={LOP_TRUONG} maxLength={1000} rows={2} />
+          </label>
           <div className="flex flex-wrap gap-2">
             {soKhungGio < 3 && <button type="button"
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold"

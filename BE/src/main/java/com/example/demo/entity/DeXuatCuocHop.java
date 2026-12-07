@@ -36,6 +36,10 @@ public class DeXuatCuocHop {
     @Column(name = "de_xuat_id")
     private Integer deXuatId;
 
+    @Setter
+    @Column(name = "ly_do_gui_muon", length = 1000)
+    private String lyDoGuiMuon;
+
     @Column(name = "tieu_de", nullable = false, length = 255)
     private String tieuDe;
 

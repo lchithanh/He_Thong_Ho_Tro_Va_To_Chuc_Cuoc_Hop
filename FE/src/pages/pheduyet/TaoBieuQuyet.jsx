@@ -153,6 +153,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
         phuongAn,
         thoiLuongPhut,
         moNgay,
+        choPhepSuaPhieu: duLieuForm.get("choPhepSuaPhieu") === "on",
         nguoiDuocBieuQuyetIds,
         nghiQuyetId: nghiQuyetDaChon?.nghiQuyetId,
       }
@@ -361,6 +362,11 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
                   <p className="mt-2 text-xs text-slate-600 phong-toi:text-phong-chu-phu">Thời lượng tính từ lúc mở biểu quyết.</p>
                 </div>
               </div>
+
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="choPhepSuaPhieu" defaultChecked={Boolean(banSua?.choPhepSuaPhieu)} />
+                Cho phép thành viên sửa phiếu của chính mình khi phiên đang mở
+              </label>
 
               {cuocHopHienTai && (
                 <fieldset className="space-y-2 rounded-lg border border-slate-200 phong-toi:border-phong-vien p-3">

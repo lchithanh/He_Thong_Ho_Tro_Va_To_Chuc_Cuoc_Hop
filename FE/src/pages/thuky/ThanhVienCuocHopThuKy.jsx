@@ -309,6 +309,7 @@ export default function ThanhVienCuocHopThuKy({
                   <span className="min-w-36 flex-1">
                     <span className="block font-semibold text-slate-900">{nguoi.hoTen}
                     </span>
+                    {nguoi.trungLich && <span className="font-semibold text-amber-700">Trùng lịch đã xác nhận · vẫn có thể mời</span>}
                     <span className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
                       <span><strong>Phòng ban:</strong> {nguoi.tenPhongBan || 'Chưa phân công'}</span>
                       <span><strong>Chức vụ:</strong> {nguoi.chucVu || 'Chưa cập nhật'}</span>
@@ -331,6 +332,7 @@ export default function ThanhVienCuocHopThuKy({
                 {nguoiChon.map((nguoi) => (
                   <li key={nguoi.nguoiDungId} className="rounded-lg bg-white p-3">
                     <p className="font-semibold text-slate-900">{nguoi.hoTen}</p>
+                    {nguoi.trungLich && <p className="text-sm text-amber-700">Trùng lịch cá nhân (không chặn gửi)</p>}
                     <p className="mt-1 text-xs leading-5 text-slate-600">
                       Phòng ban: {nguoi.tenPhongBan || 'Chưa phân công'}
                       {' · '}Chức vụ: {nguoi.chucVu || 'Chưa cập nhật'}
@@ -411,6 +413,7 @@ export default function ThanhVienCuocHopThuKy({
                 </span>
                 <span className="min-w-36 flex-1">
                   <span className="block break-words text-sm font-semibold text-slate-900">{thanhVien.hoTen}</span>
+                  {thanhVien.trungLich && <span className="text-xs font-medium text-amber-700">Trùng lịch cá nhân</span>}
                   {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && <span className="block text-xs text-slate-600">Đã mời · {dinhDangNgayGio(thanhVien.ngayMoi)}</span>}
                   <span className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
                     <span><strong>Phòng ban:</strong> {thanhVien.tenPhongBan || 'Chưa phân công'}</span>
