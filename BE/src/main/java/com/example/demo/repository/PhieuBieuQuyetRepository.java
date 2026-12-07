@@ -32,6 +32,22 @@ public interface PhieuBieuQuyetRepository
 
     long countByBieuQuyet_BieuQuyetId(Integer bieuQuyetId);
 
+    interface PhieuCongKhai {
+        String getHoTen();
+        Integer getLuaChonId();
+    }
+
+    // Chỉ trả phiếu công khai, kể cả khi bên gọi truyền nhầm ID phiên kín.
+    @Query("""
+            SELECT nd.hoTen AS hoTen, p.luaChonId AS luaChonId
+            FROM PhieuBieuQuyet p JOIN p.nguoiDung nd
+            WHERE p.bieuQuyet.bieuQuyetId = :bieuQuyetId
+              AND p.bieuQuyet.cheDoBieuQuyet = 'CONG_KHAI'
+              AND p.bieuQuyet.trangThai = 'DA_DONG'
+            ORDER BY nd.hoTen, nd.nguoiDungId
+            """)
+    List<PhieuCongKhai> layPhieuCongKhai(@Param("bieuQuyetId") Integer bieuQuyetId);
+
     @Query(value = """
             SELECT pa.lua_chon_id AS luaChonId, COUNT(*) AS soPhieu
             FROM phuong_an_bo_sung_cua_phieu pa

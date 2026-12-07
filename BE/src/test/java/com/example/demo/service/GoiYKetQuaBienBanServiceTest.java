@@ -24,7 +24,7 @@ class GoiYKetQuaBienBanServiceTest {
         when(bbRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.empty());
         var k = new KetQuaBieuQuyetResponse(3,"DA_DONG", 5, 4, 1, false,
                 List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1,"Đồng ý",3),
-                        new KetQuaBieuQuyetResponse.KetQuaLuaChon(2,"Không đồng ý",1)), null, List.of("Riêng tư"));
+                        new KetQuaBieuQuyetResponse.KetQuaLuaChon(2,"Không đồng ý",1)), null, List.of("Riêng tư"), "CONG_KHAI", null);
         when(bq.layTongHopDaDong(1)).thenReturn(List.of(new BieuQuyetService.TongHopDaDong("Kế hoạch","TAN_THANH",k)));
         var v = new BauChonService.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N");
         when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện",v,

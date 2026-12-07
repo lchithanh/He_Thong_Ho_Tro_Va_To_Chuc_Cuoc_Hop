@@ -152,6 +152,41 @@ class BieuQuyetPhuongAnServiceTest {
                 () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2)).getStatusCode());
     }
 
+    @Test
+    void ketQuaCongKhaiHienTenVaLuaChonChoThanhVien() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("DA_DONG");
+        when(cuocHopRepository.findById(1)).thenReturn(Optional.of(cuocHop));
+        when(bieuQuyetRepository.findById(5)).thenReturn(Optional.of(phien));
+        when(thanhVienRepository.existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(1, 3, "DA_HUY"))
+                .thenReturn(true);
+        var phieu = mock(PhieuBieuQuyetRepository.PhieuCongKhai.class);
+        when(phieu.getHoTen()).thenReturn("Nguyễn Văn A");
+        when(phieu.getLuaChonId()).thenReturn(9);
+        when(phieuRepository.layPhieuCongKhai(5)).thenReturn(List.of(phieu));
+        var kq = service.layKetQuaBieuQuyet(1, 5, 3);
+        assertEquals("CONG_KHAI", kq.cheDoBieuQuyet());
+        assertEquals("Nguyễn Văn A", kq.danhSachPhieuCongKhai().get(0).hoTen());
+        assertEquals(9, kq.danhSachPhieuCongKhai().get(0).luaChonId());
+        assertEquals(List.of(), kq.lyDoKhongDongY());
+    }
+
+    @Test
+    void ketQuaAnDanhKhongTruyVanTenHayLyDoKeCaChuTri() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("DA_DONG");
+        phien.setCheDoBieuQuyet("AN_DANH");
+        phien.setNghiQuyetId(7);
+        when(cuocHopRepository.findById(1)).thenReturn(Optional.of(cuocHop));
+        when(bieuQuyetRepository.findById(5)).thenReturn(Optional.of(phien));
+        var kq = service.layKetQuaBieuQuyet(1, 5, 2);
+        assertEquals("AN_DANH", kq.cheDoBieuQuyet());
+        org.junit.jupiter.api.Assertions.assertNull(kq.danhSachPhieuCongKhai());
+        assertEquals(List.of(), kq.lyDoKhongDongY());
+        verify(phieuRepository, never()).layPhieuCongKhai(any());
+        verify(phieuRepository, never()).layLyDoKhongDongY(any());
+    }
+
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {
         return new TaoBieuQuyetRequest("Chọn cách triển khai", null, "CONG_KHAI",
                 null, batDau, ketThuc, List.of(2), null, "CHON_MOT", phuongAn);
