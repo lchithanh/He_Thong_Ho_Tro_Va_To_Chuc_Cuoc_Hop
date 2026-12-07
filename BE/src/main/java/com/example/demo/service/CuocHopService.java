@@ -33,7 +33,6 @@ public class CuocHopService {
 
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
-    private final NhomThamDuCuocHopService nhomThamDu;
     private final ThongBaoService thongBao;
 
     public record LuaChonKeHoach(
@@ -64,23 +63,6 @@ public class CuocHopService {
                 .filter(nd -> phanQuyenCuocHopService.coVaiTro(nd.getNguoiDungId(), "LANH_DAO"))
                 .map(this::chuyenLuaChonNguoiDung)
                 .toList();
-        var thuKyNhom = phanCongXuLyKeHoachService.layThuKyCoDinhCuaNhom(ch);
-        if (thuKyNhom != null) {
-            var tuyen = nhomThamDu.layTuyenDuyet(cuocHopId);
-            boolean canLanhDao = nhomThamDu.canLanhDao(tuyen,
-                    Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())
-                            || khachMoiCuocHopRepository.existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(cuocHopId, "DA_HUY"));
-            List<NguoiCoTheMoiResponse> duyetCuoi = canLanhDao
-                    ? nhomThamDu.layLanhDaoDuyetNhom(tuyen.nhomId(), NhomThamDuCuocHopService.canChuTich(tuyen.mucDichHop())).stream()
-                            .filter(nd -> !NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(tuyen.mucDichHop())
-                                    || ThaoTacCuocHop.laNguoiChuTri(ch, nd.nguoiDungId()))
-                            .map(nd -> new NguoiCoTheMoiResponse(nd.nguoiDungId(), nd.hoTen(), null, nd.chucVu()))
-                            .toList()
-                    : List.of();
-            return new LuaChonKeHoach(List.of(chuyenLuaChonNguoiDung(ch.getNguoiChuTri())), duyetCuoi, false,
-                    List.of(chuyenLuaChonNguoiDung(thuKyNhom)), true, canLanhDao ? "LANH_DAO" : "TRUONG_NHOM",
-                    tuyen.nguoiDuyetId());
-        }
         return new LuaChonKeHoach(chuTri, lanhDao, canChonLanhDao, hoatDong.stream()
                 .filter(phanCongXuLyKeHoachService::laNguoiCoTheLamThuKy)
                 .filter(nd -> !ThaoTacCuocHop.laNguoiDeXuat(ch, nd.getNguoiDungId()))
@@ -134,19 +116,8 @@ public class CuocHopService {
                 .contains(ch.getPhamViCuocHop())) {
             throw loi(HttpStatus.BAD_REQUEST, "Phạm vi cuộc họp không hợp lệ");
         }
-        var tuyenNhom = nhomThamDu.layTuyenDuyet(cuocHopId);
-        boolean laDeXuatNhom = tuyenNhom != null;
-        if (laDeXuatNhom && request.isCoKhachMoiBenNgoai() != Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())) {
-            throw loi(HttpStatus.BAD_REQUEST, "Giữ danh sách khách ngoài được khai báo trong đề xuất họp nhóm");
-        }
         NguoiDung nguoiChuTri = null;
-        if (laDeXuatNhom) {
-            nguoiChuTri = ch.getNguoiChuTri();
-            if (nguoiChuTri == null || !NguoiDungHienTaiService.dangHoatDong(nguoiChuTri)
-                    || (request.getNguoiChuTriId() != null && !request.getNguoiChuTriId().equals(nguoiChuTri.getNguoiDungId()))) {
-                throw loi(HttpStatus.CONFLICT, "Giữ người chủ trì đã được xác định trong đề xuất họp nhóm");
-            }
-        } else if (request.getNguoiChuTriId() != null) {
+        if (request.getNguoiChuTriId() != null) {
             nguoiChuTri = nguoiDungRepository.findById(request.getNguoiChuTriId())
                     .orElseThrow(() -> loi(HttpStatus.BAD_REQUEST, "Không tìm thấy người chủ trì"));
             if (!NguoiDungHienTaiService.dangHoatDong(nguoiChuTri)) throw loi(HttpStatus.BAD_REQUEST, "Người chủ trì không hoạt động");

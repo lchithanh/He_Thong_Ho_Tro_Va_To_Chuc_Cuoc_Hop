@@ -12,7 +12,6 @@ export default function FormKeHoachThuKy({
   onDaLuu,
   luaChonChuTri,
   luaChonThuKy,
-  thuKyNhomCoDinh,
   laBanCapNhat = false,
   lyDoKhoa,
 }) {
@@ -43,7 +42,7 @@ export default function FormKeHoachThuKy({
       loaiHinh: form.get('loaiHinh'),
       thuKyCuocHopId: Number(form.get('thuKyCuocHopId')) || null,
       nguoiChuTriId: Number(form.get('nguoiChuTriId')),
-      coKhachMoiBenNgoai: thuKyNhomCoDinh ? Boolean(chiTiet.coKhachMoiBenNgoai) : form.get('coKhachMoiBenNgoai') === 'true',
+      coKhachMoiBenNgoai: form.get('coKhachMoiBenNgoai') === 'true',
     }
 
     setDangLuu(true)
@@ -108,13 +107,6 @@ export default function FormKeHoachThuKy({
           </select>
         </label>
 
-        {thuKyNhomCoDinh ? (
-          <label className="block text-sm font-medium">
-            Thư ký nhóm phụ trách tổ chức
-            <input className={LOP_TRUONG} value={luaChonThuKy?.[0]?.hoTen ?? ''} readOnly />
-            <input type="hidden" name="thuKyCuocHopId" value={luaChonThuKy?.[0]?.nguoiDungId ?? ''} />
-          </label>
-        ) : (
           <label className="block text-sm font-medium">
             Thư ký cuộc họp
             <select key={luaChonThuKy ? 'da-tai' : 'dang-tai'} name="thuKyCuocHopId"
@@ -125,10 +117,7 @@ export default function FormKeHoachThuKy({
               ))}
             </select>
           </label>
-        )}
-        {thuKyNhomCoDinh ? (
-          <p className="text-sm">Khách ngoài cơ quan · {chiTiet.coKhachMoiBenNgoai ? 'Có trong đề xuất nhóm' : 'Không'}</p>
-        ) : <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium">
           Có khách mời bên ngoài
           <select
             name="coKhachMoiBenNgoai"
@@ -140,7 +129,7 @@ export default function FormKeHoachThuKy({
             <option value="true">Có</option>
             <option value="false">Không</option>
           </select>
-        </label>}
+        </label>
       </div>
 
       {lyDoKhoa && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{lyDoKhoa}</p>}

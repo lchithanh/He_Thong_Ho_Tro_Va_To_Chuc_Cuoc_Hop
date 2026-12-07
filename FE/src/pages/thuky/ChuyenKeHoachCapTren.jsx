@@ -19,10 +19,7 @@ export default function ChuyenKeHoachCapTren({
   const [dangGui, setDangGui] = useState(false)
   const [daGui, setDaGui] = useState(false)
   const [dangMo, setDangMo] = useState(false)
-  const lanhDaoMacDinh = luaChon?.thuKyNhomCoDinh && luaChon.lanhDaoDuyet.some(
-    (nguoi) => nguoi.nguoiDungId === luaChon.nguoiDuyetNhomId,
-  ) ? String(luaChon.nguoiDuyetNhomId) : ''
-  const nguoiDuyetId = lanhDaoId || lanhDaoMacDinh
+  const nguoiDuyetId = lanhDaoId
 
   useEffect(() => {
     const controller = new AbortController()

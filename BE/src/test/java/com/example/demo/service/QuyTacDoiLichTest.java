@@ -5,15 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class QuyTacDuyetNhomVaDoiLichTest {
-
-    @Test
-    void moduleNhomKhongConDuocSuDung() {
-        var service = new NhomThamDuCuocHopService();
-        assertFalse(service.laDeXuatTuNhom(1));
-        assertTrue(service.layThanhVienDaChon(1).isEmpty());
-        assertTrue(service.duocMoiKhachNgoai(service.layTuyenDuyet(1), "guest@example.com"));
-    }
+class QuyTacDoiLichTest {
 
     @Test
     void lichMoiChiChotKhiMoiNguoiDongY() {

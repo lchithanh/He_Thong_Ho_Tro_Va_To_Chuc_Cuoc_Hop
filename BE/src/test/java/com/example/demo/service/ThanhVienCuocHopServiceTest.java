@@ -61,8 +61,7 @@ class ThanhVienCuocHopServiceTest {
                                     .findAndAddModules()
                                     .build()),
                     mock(LienKetLoiMoiKhachService.class),
-                    mock(TrangThaiEmailDoiLich.class)),
-            mock(NhomThamDuCuocHopService.class));
+                    mock(TrangThaiEmailDoiLich.class)));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 

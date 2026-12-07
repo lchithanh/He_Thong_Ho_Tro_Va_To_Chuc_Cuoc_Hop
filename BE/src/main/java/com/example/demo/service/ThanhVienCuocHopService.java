@@ -43,7 +43,6 @@ public class ThanhVienCuocHopService {
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final ThongBaoService thongBaoService;
     private final ThongBaoEmailCuocHop thongBaoEmail;
-    private final NhomThamDuCuocHopService nhomThamDu;
 
     @Transactional
     public void moiThanhVien(Integer cuocHopId, Integer nguoiDuocMoiId, Integer thuKyId, NoiDungThuMoi thuMoi) {
@@ -122,10 +121,6 @@ public class ThanhVienCuocHopService {
         NguoiDung nd = nguoiDungRepository.findById(nguoiDuocMoiId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy người được mời"));
         if (!NguoiDungHienTaiService.dangHoatDong(nd)) throw loi(HttpStatus.CONFLICT, "Tài khoản được mời không hoạt động");
-        var tuyenNhom = nhomThamDu.layTuyenDuyet(ch.getCuocHopId());
-        if (tuyenNhom != null && !nhomThamDu.duocMoi(ch, tuyenNhom, nguoiDuocMoiId)) {
-            throw loi(HttpStatus.CONFLICT, "Người này chưa có trong danh sách mời của kế hoạch họp nhóm");
-        }
         ThanhVienCuocHopId id = taoId(ch.getCuocHopId(), nguoiDuocMoiId);
         if (thanhVienCuocHopRepository.existsById(id)) throw loi(HttpStatus.CONFLICT, "Người dùng đã có trong cuộc họp");
         ThanhVienCuocHop tv = new ThanhVienCuocHop();
@@ -183,14 +178,10 @@ public class ThanhVienCuocHopService {
                 .map(thanhVien -> thanhVien.getId().getNguoiDungId())
                 .collect(Collectors.toSet());
 
-        Set<Integer> idsNhom = nhomThamDu.layThanhVienDaChon(cuocHopId);
-        var tuyenNhom = nhomThamDu.layTuyenDuyet(cuocHopId);
         return nguoiDungRepository.findAll()
                 .stream()
                 .filter(NguoiDungHienTaiService::dangHoatDong)
                 .filter(nguoiDung -> !idsDaThamGia.contains(nguoiDung.getNguoiDungId()))
-                .filter(nguoiDung -> tuyenNhom == null || idsNhom.contains(nguoiDung.getNguoiDungId())
-                        || nhomThamDu.duocMoiThem(tuyenNhom, nguoiDung.getNguoiDungId()))
                 .map(nguoiDung -> new NguoiCoTheMoiResponse(
                         nguoiDung.getNguoiDungId(),
                         nguoiDung.getHoTen(),
@@ -198,9 +189,8 @@ public class ThanhVienCuocHopService {
                                 ? null
                                 : nguoiDung.getPhongBan().getTenPhongBan(),
                         nguoiDung.getChucVu(),
-                        idsNhom.contains(nguoiDung.getNguoiDungId())))
-                .sorted(Comparator.comparing(NguoiCoTheMoiResponse::thuocNhomThamDu).reversed()
-                        .thenComparing(NguoiCoTheMoiResponse::hoTen))
+                        false))
+                .sorted(Comparator.comparing(NguoiCoTheMoiResponse::hoTen))
                 .toList();
     }
     
