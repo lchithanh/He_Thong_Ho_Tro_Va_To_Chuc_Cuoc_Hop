@@ -30,6 +30,12 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CuocHop {
 
+    @jakarta.persistence.ElementCollection
+    @jakarta.persistence.CollectionTable(name = "lich_su_giam_ty_le_tham_du",
+            joinColumns = @JoinColumn(name = "cuoc_hop_id"))
+    @jakarta.persistence.OrderColumn(name = "thu_tu")
+    private List<LanGiamTyLeThamDu> lichSuGiamTyLeThamDu = new ArrayList<>();
+
     @Column(name = "ty_le_tham_du_toi_thieu", nullable = false)
     private int tyLeThamDuToiThieu = 0;
 

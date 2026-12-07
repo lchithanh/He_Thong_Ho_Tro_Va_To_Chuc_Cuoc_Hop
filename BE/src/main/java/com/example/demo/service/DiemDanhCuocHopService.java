@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
@@ -25,7 +26,7 @@ public class DiemDanhCuocHopService {
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final DieuKienBatDauService dieuKienBatDau;
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public LocalDateTime thamGiaCuocHop(Integer cuocHopId, Integer nguoiDungId) {
         NguoiDung nguoiDung = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop cuocHop = khoaCuocHop(cuocHopId);
@@ -67,7 +68,7 @@ public class DiemDanhCuocHopService {
     }
 
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void diemDanhThanhVien(Integer cuocHopId, Integer nguoiDuocDiemDanhId,
             Integer thuKyId, boolean coMat) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
@@ -97,6 +98,7 @@ public class DiemDanhCuocHopService {
             nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);
         }
 
+        var truoc = dieuKienBatDau.truocThayDoiThamDu(ch, thuKyId);
         String trangThai = coMat ? "CO_MAT" : "VANG_MAT";
         if (!coMat && tv.getThoiGianRoiCuocHop() != null) {
             throw loi(HttpStatus.CONFLICT,
@@ -108,11 +110,12 @@ public class DiemDanhCuocHopService {
         }
         tv.setThoiGianDoiChieuDiemDanh(bayGio);
         if (themMoi) thanhVienCuocHopRepository.themMoi(tv);
+        dieuKienBatDau.ghiNhanGiamTyLe(ch, truoc, thuKyId);
         capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDuocDiemDanhId);
     }
 
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanRoiSom(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
 
@@ -135,7 +138,9 @@ public class DiemDanhCuocHopService {
         }
 
         if (thanhVien.getThoiGianRoiCuocHop() == null) {
+            var truoc = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
             thanhVien.setThoiGianRoiCuocHop(LocalDateTime.now());
+            dieuKienBatDau.ghiNhanGiamTyLe(cuocHop, truoc, thuKyId);
             capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
         }
     }

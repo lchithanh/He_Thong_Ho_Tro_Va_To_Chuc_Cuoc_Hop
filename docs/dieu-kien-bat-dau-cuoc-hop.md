@@ -20,3 +20,10 @@
 4. Dưới ngưỡng: thư ký không thể bắt đầu; chủ trì phải nhập lý do, không được để trống.
 5. Lời mời bị thu hồi không tính; từ chối/chưa phản hồi vẫn tính; lịch đổi thì đối chiếu lại.
 6. Điểm danh sau khi bắt đầu không thay đổi số liệu lịch sử lúc bắt đầu.
+
+## Duy trì tỷ lệ trong lúc họp
+- Tỷ lệ hiện diện tính trên cùng danh sách lời mời; người tự điểm danh có mặt được tính, người rời sớm không còn hiện diện nhưng vẫn được tính đã tham dự trong biên bản.
+- Khi thư ký ghi vắng/rời sớm hoặc cập nhật khách ngoài, so sánh tỷ lệ trước và sau ngay trong giao dịch khóa cuộc họp. Mỗi lần giảm được lưu với thời điểm, số có mặt/tổng mời trước và sau, ngưỡng và người ghi nhận. Không ghi trùng nếu tỷ lệ không đổi; tăng tỷ lệ không tạo bản ghi giảm.
+- Dưới ngưỡng chỉ cảnh báo, không khóa thảo luận, biểu quyết hoặc kết thúc. Chủ trì/thư ký xem tỷ lệ và lịch sử trong phòng họp/hồ sơ; không sửa số liệu tại thời điểm bắt đầu.
+- Cập nhật dựa trên điểm danh đã ghi nhận, không suy diễn rời họp vì mất kết nối mạng. Khách ngoài rời đi được thư ký cập nhật vắng.
+- Migration bổ sung: database/migrations/20261207_lich_su_giam_ty_le.sql.

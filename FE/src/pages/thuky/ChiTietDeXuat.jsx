@@ -12,6 +12,7 @@ import {
 import TaiLieuKeHoachThuKy from './TaiLieuKeHoachThuKy.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'
+import TheoDoiTyLeThamDu from './TheoDoiTyLeThamDu.jsx'
 import DiemDanhThuKy from './DiemDanhThuKy.jsx'
 import DieuKienBatDau from './DieuKienBatDau.jsx'
 import BienBanThuKy from './BienBanThuKy.jsx'
@@ -396,6 +397,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 <div className="px-5 pt-4 sm:px-7">
                   <TiepNhanDeXuatAction onClick={xuLyTiepNhan} disabled={dangTiepNhan} />
                   {loiTiepNhan && <p role="alert" className="mt-2 text-sm text-rose-800">{loiTiepNhan}</p>}
+                </div>
+              )}
+
+              {(dangDienRa || daKetThuc) && (laChuTri || laThuKy) && (
+                <div className="px-5 pt-4 sm:px-7">
+                  <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={daKetThuc} />
                 </div>
               )}
 

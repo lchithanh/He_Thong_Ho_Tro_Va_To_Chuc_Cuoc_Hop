@@ -16,6 +16,8 @@ import { layPhongHop, layThanhVienCuocHop, thamGiaCuocHop } from '../../api/than
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
+import TheoDoiTyLeThamDu from '../thuky/TheoDoiTyLeThamDu.jsx'
+import KhachNgoaiCuocHop from '../thuky/KhachNgoaiCuocHop.jsx'
 import DiemDanhThuKy from '../thuky/DiemDanhThuKy.jsx'
 import GhiChuCuocHop from '../thuky/GhiChuCuocHop.jsx'
 import BauChonCuocHop from './BauChonCuocHop.jsx'
@@ -411,6 +413,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               )}
             </section>
 
+            {laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} />}
+
             {laChuTri && dangHop && mucHienTai.id === 'noi-dung' && (
               <section className={LOP_KHUNG + ' space-y-3 p-4 sm:p-5'} aria-labelledby="tac-vu-chu-tri">
                 <h2 id="tac-vu-chu-tri" className="text-base font-bold">Điều hành cuộc họp</h2>
@@ -462,7 +466,11 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                         kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} />
                     </div>
                   )}
-                  {mucHienTai.id === 'diem-danh' && <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop} />}
+                  {mucHienTai.id === 'diem-danh' && <div className="space-y-4">
+                    <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop} />
+                    {laNguoiDieuHanh && <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
+                      laThuKy={laThuKy && dangHop} choPhepMoi={false} cheDoDiemDanh />}
+                  </div>}
                   {mucHienTai.id === 'bau-chon' && <div className="space-y-4">
                     <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />
                   </div>}

@@ -188,8 +188,10 @@ public class CuocHopService {
         var khach = khachMoiCuocHopRepository.findById(khachId)
                 .filter(k -> cuocHopId.equals(k.getCuocHop().getCuocHopId()) && !"DA_HUY".equals(k.getTrangThaiMoi()))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời khách còn hiệu lực"));
+        var truoc = dieuKienBatDau.truocThayDoiThamDu(hop, nguoiDungId);
         khach.setTrangThaiThamDu(coMat ? "CO_MAT" : "VANG_MAT");
         khach.setThoiGianDiemDanh(now);
+        dieuKienBatDau.ghiNhanGiamTyLe(hop, truoc, nguoiDungId);
         capNhatRealtime.baoCuocHop(hop, nguoiDungId);
     }
 

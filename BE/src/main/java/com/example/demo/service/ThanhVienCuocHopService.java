@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.request.NoiDungThuMoi;
 import com.example.demo.dto.response.ThanhVienCuocHopResponse;
@@ -353,18 +354,18 @@ public class ThanhVienCuocHopService {
                 || "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi()));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public LocalDateTime thamGiaCuocHop(Integer cuocHopId, Integer nguoiDungId) {
         return diemDanhCuocHopService.thamGiaCuocHop(cuocHopId, nguoiDungId);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void diemDanhThanhVien(Integer cuocHopId, Integer nguoiDuocDiemDanhId,
             Integer thuKyId, boolean coMat) {
         diemDanhCuocHopService.diemDanhThanhVien(cuocHopId, nguoiDuocDiemDanhId, thuKyId, coMat);
     }
     
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanRoiSom(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         diemDanhCuocHopService.ghiNhanRoiSom(cuocHopId, nguoiDungId, thuKyId);
     }

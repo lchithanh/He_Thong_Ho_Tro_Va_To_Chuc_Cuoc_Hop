@@ -166,6 +166,55 @@ class DieuKienBatDauServiceTest {
         assertTrue(DieuKienBatDauService.datTyLe(0, 20, 0));
     }
 
+    @Test
+    void ghiNhanMoiLanGiamVaKhongKhoaCuocHop() {
+        hop.setTrangThai("DANG_DIEN_RA");
+        hop.setThoiGianBatDauThucTe(gioHop);
+        hop.setTyLeThamDuToiThieu(70);
+        hop.setCoMatKhiBatDau(4);
+        hop.setTongMoiKhiBatDau(4);
+        var tvChuTri = coMat(chuTri);
+        var tvThuKy = coMat(thuKy);
+        var tv = coMat(nguoi(3));
+        tv.setThoiGianDoiChieuDiemDanh(null);
+        tv.setThoiGianTuDiemDanh(gioHop);
+        var khach = new KhachMoiCuocHop();
+        var ndKhach = new KhachMoi();
+        ndKhach.setHoTen("Khách ngoài");
+        khach.setKhachMoi(ndKhach);
+        khach.setKhachMoiCuocHopId(1);
+        khach.setTrangThaiThamDu("CO_MAT");
+        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(List.of(tvChuTri, tvThuKy, tv));
+        when(khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(10))
+                .thenReturn(List.of(khach));
+        var truoc = service.truocThayDoiThamDu(hop, 2);
+        assertEquals(4, truoc.coMat());
+        tv.setThoiGianRoiCuocHop(gioHop.plusMinutes(5));
+        service.ghiNhanGiamTyLe(hop, truoc, 2);
+        assertEquals(1, hop.getLichSuGiamTyLeThamDu().size());
+        assertTrue(service.baoCao(hop, 2, gioHop).datTyLe());
+        truoc = service.truocThayDoiThamDu(hop, 2);
+        khach.setTrangThaiThamDu("VANG_MAT");
+        service.ghiNhanGiamTyLe(hop, truoc, 2);
+        var sau = service.baoCao(hop, 2, gioHop);
+        assertFalse(sau.datTyLe());
+        assertEquals(2, sau.coMat());
+        assertEquals(4, sau.tongMoi());
+        assertEquals(2, sau.lichSuGiamTyLe().size());
+        assertEquals(3, sau.lichSuGiamTyLe().get(1).getCoMatTruoc());
+        assertEquals(2, sau.lichSuGiamTyLe().get(1).getCoMat());
+        assertNotNull(sau.lichSuGiamTyLe().get(1).getThoiDiem());
+        assertEquals(4, hop.getCoMatKhiBatDau());
+        assertEquals("DANG_DIEN_RA", hop.getTrangThai());
+        service.ghiNhanGiamTyLe(hop, sau, 2);
+        assertEquals(2, hop.getLichSuGiamTyLeThamDu().size());
+        khach.setTrangThaiThamDu("CO_MAT");
+        service.ghiNhanGiamTyLe(hop, sau, 2);
+        assertEquals(2, hop.getLichSuGiamTyLeThamDu().size());
+        assertTrue(service.baoCao(hop, 2, gioHop).datTyLe());
+    }
+
     private NguoiDung nguoi(int id) {
         var nd = new NguoiDung();
         nd.setNguoiDungId(id);
