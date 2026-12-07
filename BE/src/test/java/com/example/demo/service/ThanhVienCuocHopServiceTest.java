@@ -63,7 +63,8 @@ class ThanhVienCuocHopServiceTest {
                     mock(LienKetLoiMoiKhachService.class),
                     mock(TrangThaiEmailDoiLich.class)),
             new DiemDanhCuocHopService(cuocHopRepository, thanhVienRepository, nguoiDungHienTai,
-                    phanQuyen, phanCong, mock(CapNhatHoSoRealtime.class)));
+                    phanQuyen, phanCong, mock(CapNhatHoSoRealtime.class),
+                    new DieuKienBatDauService(thanhVienRepository, phanCong)));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 
@@ -78,6 +79,32 @@ class ThanhVienCuocHopServiceTest {
         when(thanhVienRepository.findByIdForUpdate(idThanhVien(THANH_VIEN_ID))).thenReturn(Optional.of(thanhVien));
         when(thanhVienRepository.findById(idThanhVien(THANH_VIEN_ID))).thenReturn(Optional.of(thanhVien));
         when(phanQuyen.laThuKyDuocPhanCong(HOP_ID, THU_KY_ID)).thenReturn(true);
+    }
+
+    @Test
+    void thuKyCoTheDiemDanhChuTriTruocHopNhungKhongDiemDanhThanhVienKhac() {
+        cuocHop.setTrangThai("DA_DUYET");
+        cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");
+        cuocHop.setThoiGianBatDauThucTe(null);
+        var chuTri = nguoiDung(1);
+        cuocHop.setNguoiChuTri(chuTri);
+        var lich = new LichHop();
+        lich.setLichHopId(20);
+        lich.setTrangThai("DA_XAC_NHAN");
+        lich.setThoiGianBatDau(LocalDateTime.now().plusMinutes(10));
+        cuocHop.getDanhSachLichHop().add(lich);
+        when(phanCong.laThuKyToChuc(cuocHop, THU_KY_ID)).thenReturn(true);
+        when(phanCong.layThuKyBanDau(HOP_ID)).thenReturn(nguoiDung(THU_KY_ID));
+        when(nguoiDungHienTai.layTaiKhoanHoatDong(1)).thenReturn(chuTri);
+
+        service.diemDanhThanhVien(HOP_ID, 1, THU_KY_ID, true);
+        var capture = ArgumentCaptor.forClass(ThanhVienCuocHop.class);
+        verify(thanhVienRepository).themMoi(capture.capture());
+        assertEquals("CO_MAT", capture.getValue().getTrangThaiThamDu());
+        assertNotNull(capture.getValue().getThoiGianDoiChieuDiemDanh());
+
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
     }
 
     @Test

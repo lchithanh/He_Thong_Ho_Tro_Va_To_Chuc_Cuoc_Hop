@@ -280,6 +280,11 @@ export async function huyCuocHop(cuocHopId, lyDo, token) {
   return docPhanHoiJson(response, 'Không hủy được cuộc họp.')
 }
 
+export async function layDieuKienBatDau(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-bat-dau`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được điều kiện bắt đầu cuộc họp.')
+}
+
 export async function batDauCuocHop(cuocHopId, token) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/bat-dau`, {
     method: 'POST',

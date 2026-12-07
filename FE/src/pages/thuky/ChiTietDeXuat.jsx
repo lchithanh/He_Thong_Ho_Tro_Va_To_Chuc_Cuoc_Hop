@@ -13,6 +13,7 @@ import TaiLieuKeHoachThuKy from './TaiLieuKeHoachThuKy.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'
 import DiemDanhThuKy from './DiemDanhThuKy.jsx'
+import DieuKienBatDau from './DieuKienBatDau.jsx'
 import BienBanThuKy from './BienBanThuKy.jsx'
 import KetLuanThuKy from './KetLuanThuKy.jsx'
 import ThanhVienCuocHopThuKy from './ThanhVienCuocHopThuKy.jsx'
@@ -354,12 +355,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                   </div>
                   <div className="flex flex-col items-start gap-2 sm:items-end">
                     <NhanTrangThai trangThai={layNhanTrangThaiHoSo(chiTiet)} />
-                    {duocBatDau && (
-                      <button type="button" disabled={dangBatDau} onClick={xuLyBatDau}
-                        className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60">
-                        {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
-                      </button>
-                    )}
                     {coQuyenBatDau && !coLichXacNhan && (
                       <button type="button" onClick={() => moBuoc('ke-hoach')}
                         className="rounded-lg border border-[#bcccdc] px-3 py-2 text-sm font-semibold">
@@ -374,6 +369,13 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
               <div className="px-5 pt-4 sm:px-7">
                 <TienDoCuocHop chiTiet={chiTiet} onChonBuoc={moBuoc} diemDen={diemDenBuoc} />
               </div>
+
+              {coQuyenBatDau && (
+                <div className="px-5 pt-4 sm:px-7">
+                  <DieuKienBatDau key={cuocHopId} cuocHopId={cuocHopId} token={token}
+                    dangBatDau={dangBatDau} onBatDau={xuLyBatDau} />
+                </div>
+              )}
 
               {yeuCauDuyet?.cuocHopId === chiTiet.cuocHopId
                 && ['CHO_TRUONG_PHONG', 'CHO_TRUONG_NHOM', 'CHO_LANH_DAO'].includes(buocXuLy) && tabHienThi !== 'ke-hoach' && (

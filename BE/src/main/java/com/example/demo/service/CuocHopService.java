@@ -34,6 +34,7 @@ public class CuocHopService {
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
     private final ThongBaoService thongBao;
+    private final DieuKienBatDauService dieuKienBatDau;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -152,17 +153,7 @@ public class CuocHopService {
                 cuocHop,
                 nguoiDangNhapId);
 
-        if (!ThaoTacCuocHop.coTheLapLich(cuocHop)) {
-            throw loi(
-                    HttpStatus.CONFLICT,
-                    "Cuộc họp phải được duyệt, đang ở bước tổ chức và chưa bắt đầu");
-        }
-
-        if (!ThaoTacCuocHop.coLichDaXacNhan(cuocHop)) {
-            throw loi(
-                    HttpStatus.CONFLICT,
-                    "Phải có lịch đã xác nhận trước khi bắt đầu cuộc họp");
-        }
+        dieuKienBatDau.kiemTraBatDau(cuocHop, nguoiDangNhapId, java.time.LocalDateTime.now());
 
         try {
             ThaoTacCuocHop.batDauCuocHop(cuocHop);
@@ -174,6 +165,15 @@ public class CuocHopService {
         }
         thanhVienCuocHopService.baoCuocHopBatDau(cuocHop, nguoiDangNhapId);
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
+    }
+
+    @Transactional(readOnly = true)
+    public DieuKienBatDauService.BaoCao layDieuKienBatDau(Integer cuocHopId, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
+        return dieuKienBatDau.baoCao(hop, nguoiDungId, java.time.LocalDateTime.now());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

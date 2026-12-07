@@ -317,6 +317,12 @@ public class CuocHopController {
                 "Đã hủy cuộc họp", cuocHopId, "DA_HUY", "DA_HUY"));
     }
 
+    @GetMapping("/{cuocHopId}/dieu-kien-bat-dau")
+    public com.example.demo.service.DieuKienBatDauService.BaoCao layDieuKienBatDau(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return cuocHopService.layDieuKienBatDau(cuocHopId, layNguoiDungId(authentication));
+    }
+
     @PostMapping("/{cuocHopId}/bat-dau")
     public ResponseEntity<BuocXuLyCuocHopResponse> batDauCuocHop(
             @PathVariable("cuocHopId") Integer cuocHopId,

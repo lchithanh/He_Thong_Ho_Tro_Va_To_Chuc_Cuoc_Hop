@@ -7,11 +7,11 @@ Không phát triển quản lý nhóm liên phòng và nhiệm vụ sau họp. G
 - Bầu chọn: ứng viên là tài khoản nội bộ hoạt động, có thể không có mặt trong họp; tách khỏi cử tri, cử tri vẫn phải có mặt và được chỉ định.
 - Chọn đúng N (mặc định tương thích), tối đa N hoặc tự do 1..tất cả ứng viên; chọn một là đúng 1. Chọn tất cả khi lọc ứng viên và khi bỏ phiếu tự do. Bầu Top N và vòng phụ hiện hành giữ nguyên; vòng phụ dùng đúng số suất còn thiếu.
 - Migration 20261206_bau_chon_dieu_kien.sql: chạy một lần trước BE, cần bảng vong_bau và cau_hinh_vong_bau hiện có. Sao lưu trước. Không DROP dữ liệu.
-## Đợt sau (chưa triển khai)
+## Đợt sau (tiến độ từng hạng mục)
 |Mã|Hạng mục|
 |---|---|
 |M01|Kiểm tra trùng lịch cá nhân/sức chứa/thiết bị|
-|M02|Điểm danh trước bắt đầu, kiểm tra điều kiện tổ chức|
+|M02|Đã bổ sung kiểm tra trước bắt đầu và điểm danh trước giờ cho chủ trì/thư ký; xem [chi tiết](dieu-kien-bat-dau-cuoc-hop.md). Chưa mở điểm danh trước giờ cho toàn bộ thành viên.|
 |M03|Ủy quyền, thay chủ trì/thư ký|
 |M04|Đổi phản hồi lời mời, tham dự thay|
 |M05|Nhật ký vào ra và quay lại|
