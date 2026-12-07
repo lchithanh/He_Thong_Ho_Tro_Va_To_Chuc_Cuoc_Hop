@@ -1,0 +1,160 @@
+package com.example.demo.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.entity.CuocHop;
+import com.example.demo.repository.BienBanCuocHopRepository;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.KetLuanCuocHopRepository;
+import lombok.RequiredArgsConstructor;
+
+/** Kiểm tra dữ liệu đã chốt; không suy diễn kết quả từ văn bản tự do. */
+@Service
+@RequiredArgsConstructor
+public class DoiChieuKetLuanService {
+    private final CuocHopRepository cuocHopRepository;
+    private final BienBanCuocHopRepository bienBanRepository;
+    private final KetLuanCuocHopRepository ketLuanRepository;
+    private final QuyenKetLuanService quyenKetLuanService;
+    private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
+
+    public record NguonBienBan(Integer bienBanId, String tieuDe, String trangThai, String noiDung) {}
+    public record Muc(String ma, String loai, String tieuDe, String noiDungNguon,
+            String trangThai, boolean chan, List<String> canhBao) {}
+    public record BaoCao(String phuongPhap, boolean duocTrinh, NguonBienBan bienBan,
+            List<Muc> cacMuc, List<String> canhBao) {}
+
+    private static final Pattern DAU_KHOI = Pattern.compile("^(Biểu quyết|Bầu chọn) #(\\d+):.*$");
+    private static final Pattern SO_PHIEU = Pattern.compile("^(.+:)\\s*(\\d+)\\s+(phiếu|lượt chọn)(.*)$");
+    private static final Pattern THAM_GIA = Pattern.compile("^(\\d+)\\s*/\\s*(\\d+)\\s+(người|cử tri) đã bỏ phiếu$");
+
+    @Transactional(readOnly = true)
+    public BaoCao kiemTra(Integer cuocHopId, Integer nguoiDungId, String noiDung, boolean dungBanDaLuu) {
+        var hop = cuocHopRepository.findById(cuocHopId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        quyenKetLuanService.kiemTraQuyenDoiChieu(hop, nguoiDungId);
+        if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ đối chiếu sau khi cuộc họp kết thúc");
+        }
+        if (dungBanDaLuu) {
+            noiDung = ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId)
+                    .map(kl -> kl.getNoiDung()).orElse(null);
+        }
+        return taoBaoCao(hop, noiDung);
+    }
+
+    void kiemTraBatBuoc(CuocHop hop, String noiDung) {
+        var baoCao = taoBaoCao(hop, noiDung);
+        if (!baoCao.duocTrinh()) {
+            String lyDo = baoCao.bienBan() == null
+                    || !daDuyet(baoCao.bienBan().trangThai())
+                    ? "Biên bản phải được duyệt trước khi xử lý kết luận."
+                    : "Kết luận có kết quả sai lệch hoặc tham chiếu chưa được chốt. Vui lòng đối chiếu lại.";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, lyDo);
+        }
+    }
+
+    private BaoCao taoBaoCao(CuocHop hop, String noiDung) {
+        var bb = bienBanRepository.findByCuocHop_CuocHopId(hop.getCuocHopId()).orElse(null);
+        boolean bienBanDaDuyet = bb != null && daDuyet(bb.getTrangThai());
+        NguonBienBan nguon = bb == null ? null : new NguonBienBan(bb.getBienBanId(), bb.getTieuDe(),
+                bb.getTrangThai(), bienBanDaDuyet ? bb.getNoiDungChinhThuc() : null);
+        var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(hop.getCuocHopId()));
+        List<String> canhBao = new ArrayList<>();
+        if (!bienBanDaDuyet) canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
+        canhBao.add("Nội dung tự do và tệp đính kèm chưa được phân tích tự động. Chủ trì cần kiểm tra ngữ nghĩa trước khi phát hành.");
+        return new BaoCao("DOI_CHIEU_KET_LUAN_V1", bienBanDaDuyet && cacMuc.stream().noneMatch(Muc::chan),
+                nguon, cacMuc, List.copyOf(canhBao));
+    }
+
+    static boolean daDuyet(String trangThai) {
+        return "DA_PHE_DUYET".equals(trangThai) || "DA_PHAT_HANH".equals(trangThai);
+    }
+
+    static List<Muc> soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
+        Map<String, List<List<String>>> khoi = new HashMap<>();
+        List<String> hienTai = null;
+        for (String dongGoc : chuanHoa(noiDung).split("\\n")) {
+            String dong = dongGoc.strip();
+            var dau = DAU_KHOI.matcher(dong);
+            if (dau.matches()) {
+                String ma = ("Biểu quyết".equals(dau.group(1)) ? "BQ-" : "BC-") + dau.group(2);
+                hienTai = new ArrayList<>();
+                khoi.computeIfAbsent(ma, k -> new ArrayList<>()).add(hienTai);
+            } else if (dong.isBlank()) {
+                hienTai = null;
+            }
+            if (hienTai != null) hienTai.add(dong);
+        }
+        List<Muc> ds = new ArrayList<>();
+        Set<String> maNguon = new HashSet<>();
+        for (var muc : nguon) {
+            maNguon.add(muc.ma());
+            var cacKhoi = khoi.getOrDefault(muc.ma(), List.of());
+            List<String> canhBao = new ArrayList<>(muc.canhBao());
+            String trangThai;
+            boolean chan = muc.batThuong();
+            if (chan) trangThai = "NGUON_BAT_THUONG";
+            else if (cacKhoi.isEmpty()) {
+                trangThai = "CAN_XAC_MINH";
+                canhBao.add("Chưa có khối tham chiếu chuẩn; có thể đã diễn đạt bằng văn bản tự do.");
+            } else {
+                List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
+                chan = cacKhoi.stream().anyMatch(k -> saiDuLieu(k, chuan));
+                if (chan) {
+                    trangThai = "KHONG_KHOP";
+                    canhBao.add("Số liệu hoặc kết quả ghi trong khối tham chiếu khác dữ liệu đã chốt.");
+                } else if (cacKhoi.size() == 1 && cacKhoi.getFirst().equals(chuan)) {
+                    trangThai = "KHOP";
+                } else {
+                    trangThai = "CAN_XAC_MINH";
+                    canhBao.add("Khối kết quả được diễn đạt khác, thiếu dòng hoặc lặp; cần kiểm tra thủ công.");
+                }
+            }
+            ds.add(new Muc(muc.ma(), muc.loai(), muc.tieuDe(), muc.noiDung(), trangThai, chan, List.copyOf(canhBao)));
+        }
+        khoi.keySet().stream().filter(ma -> !maNguon.contains(ma)).sorted().forEach(ma ->
+                ds.add(new Muc(ma, ma.startsWith("BQ-") ? "BIEU_QUYET" : "BAU_CHON", ma, "",
+                        "KHONG_CO_NGUON", true, List.of("Không có kết quả đã chốt mang mã này trong cuộc họp."))));
+        return List.copyOf(ds);
+    }
+
+    private static boolean saiDuLieu(List<String> khoi, List<String> chuan) {
+        for (String dong : khoi) {
+            var thamGia = THAM_GIA.matcher(dong);
+            var phieu = SO_PHIEU.matcher(dong);
+            for (String goc : chuan) {
+                var thamGiaGoc = THAM_GIA.matcher(goc);
+                var phieuGoc = SO_PHIEU.matcher(goc);
+                if (thamGia.matches() && thamGiaGoc.matches()
+                        && (!thamGia.group(1).equals(thamGiaGoc.group(1))
+                        || !thamGia.group(2).equals(thamGiaGoc.group(2)))) return true;
+                if (phieu.matches() && phieuGoc.matches() && phieu.group(1).equals(phieuGoc.group(1))
+                        && phieu.group(3).equals(phieuGoc.group(3))
+                        && (!phieu.group(2).equals(phieuGoc.group(2))
+                        || phieu.group(4).contains("được chọn") && !phieuGoc.group(4).contains("được chọn"))) return true;
+                if ("Kết quả cuối đã chốt".equals(dong)
+                        && (goc.startsWith("Kết quả vòng đã chốt") || "Vòng phân định đã chốt".equals(goc))) return true;
+                for (String tienTo : List.of("Kết quả nghị quyết: ", "Phương án dẫn đầu: ")) {
+                    if (dong.startsWith(tienTo) && goc.startsWith(tienTo) && !dong.equals(goc)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String chuanHoa(String s) {
+        return s == null ? "" : s.replace("\r\n", "\n").replace('\r', '\n').strip();
+    }
+}

@@ -35,6 +35,11 @@ public class GoiYKetQuaBienBanService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Biên bản hiện không thể chỉnh sửa");
             }
         });
+        return tongHopKetQua(cuocHopId);
+    }
+
+    // Chỉ gọi từ service đã kiểm tra quyền và trạng thái cuộc họp.
+    List<GoiY> tongHopKetQua(Integer cuocHopId) {
         List<GoiY> ds = new ArrayList<>();
         for (var muc : bieuQuyetService.layTongHopDaDong(cuocHopId)) {
             var k = muc.ketQua();

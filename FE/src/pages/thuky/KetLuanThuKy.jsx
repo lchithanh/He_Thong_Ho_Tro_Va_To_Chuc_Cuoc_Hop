@@ -1,5 +1,5 @@
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
   capNhatKetLuanNhap,
@@ -9,6 +9,7 @@ import {
 } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
+import DoiChieuKetLuan from './DoiChieuKetLuan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
@@ -22,6 +23,7 @@ const TEN_TRANG_THAI = {
 }
 
 export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri }) {
+  const oNoiDung = useRef(null)
   const phienDongBo = useDongBoDuLieu()
   const [ketLuan, setKetLuan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
@@ -29,6 +31,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [loiLuu, setLoiLuu] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
   const [lanTai, setLanTai] = useState(0)
+  const [lanDoiChieu, setLanDoiChieu] = useState(0)
   const [thongBao, setThongBao] = useState('')
   const coTheSua = ketLuan === null
     || ['NHAP', 'BI_TRA_LAI'].includes(ketLuan?.trangThai)
@@ -52,6 +55,15 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   function capNhatBanXemTruoc(form) {
     const duLieu = new FormData(form)
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDung') })
+  }
+
+  function chenNoiDung(noiDung) {
+    const o = oNoiDung.current
+    if (!o || dangLuu || o.value.includes(noiDung)) return
+    o.setRangeText((o.value.trim() ? '\n\n' : '') + noiDung, o.value.length, o.value.length, 'end')
+    o.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatBanXemTruoc(o.form)
+    o.focus()
   }
 
   async function xuLyLuu(event) {
@@ -80,6 +92,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         ? await capNhatKetLuanNhap(cuocHopId, duLieu, token)
         : await taoKetLuanNhap(cuocHopId, duLieu, token)
       setKetLuan(ketLuanMoi)
+      setLanDoiChieu((lan) => lan + 1)
       setBanNhapXemTruoc(null)
       if (thaoTac === 'trinh') {
         const ketQuaTrinh = await trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token)
@@ -126,11 +139,16 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       )}
 
       <KhongGianVanBan banXem={ketLuan !== undefined && (
-        <BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
+        <div className="min-w-0 space-y-3"><BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
           trangThai={TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp'}
           ngayPhatHanh={ketLuan?.ngayPhatHanh} />
+        <DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
+          noiDung={banNhapXemTruoc?.noiDung}
+          layNoiDung={coTheSua ? () => oNoiDung.current?.value : undefined}
+          chenNoiDung={coTheSua ? chenNoiDung : undefined} />
+        </div>
       )}>
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
@@ -156,7 +174,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           </label>
 
           <SoanThaoVanBan key={ketLuan?.ketLuanId ?? 'moi'} nhan="Nội dung kết luận"
-            name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={5} onDinhDang={capNhatBanXemTruoc} />
+            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={5} onDinhDang={capNhatBanXemTruoc} />
 
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
           {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
