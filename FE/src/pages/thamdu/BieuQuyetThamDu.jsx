@@ -197,6 +197,7 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
               {dangXem && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
             </>}
             {!dangMo && <>
+              {muc.daBoPhieu == null && <p className={LOP_CHU_PHU}>Chưa thể xác minh trạng thái phiếu ẩn danh cá nhân.</p>}
               <button type="button" className={LOP_NUT_PHU} aria-expanded={dangXem}
                 onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
                 {dangXem ? 'Ẩn chi tiết' : 'Xem chi tiết'}

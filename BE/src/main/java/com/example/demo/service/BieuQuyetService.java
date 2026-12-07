@@ -478,7 +478,7 @@ public class BieuQuyetService {
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
                         bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
-                        daBoPhieuCuaToi(bq, nguoiDangNhapId), null, null
+                        trangThaiPhieuDaDong(bq, nguoiDangNhapId), null, null
                 ))
                 .toList();
     }
@@ -593,6 +593,19 @@ public class BieuQuyetService {
                         Math.toIntExact(thanhVienBieuQuyetRepository.demDanhSachBieuQuyet(bq.getBieuQuyetId()))
                 ))
                 .toList();
+    }
+
+    // Historical results remain readable even when the anonymous-vote key is unavailable.
+    // Null means unknown, not that the user did not vote. Open ballots still require the key.
+    private Boolean trangThaiPhieuDaDong(BieuQuyet bieuQuyet, Integer nguoiDungId) {
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet())) {
+            try {
+                if (khoaPhieuBase64 == null || Base64.getDecoder().decode(khoaPhieuBase64.strip()).length < 32) return null;
+            } catch (IllegalArgumentException ex) {
+                return null;
+            }
+        }
+        return daBoPhieuCuaToi(bieuQuyet, nguoiDungId);
     }
 
     private boolean daBoPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {

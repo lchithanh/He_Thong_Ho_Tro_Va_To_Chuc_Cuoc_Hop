@@ -40,7 +40,16 @@ public class NhacChuanBiCuocHop {
                 UNION
                 SELECT m.cuoc_hop_id,y.nguoi_duyet_id,m.moc_hop,'NHAC_DUYET_HOP' FROM moc m JOIN yeu_cau_phe_duyet y ON y.cuoc_hop_id=m.cuoc_hop_id AND y.trang_thai='CHO_DUYET' AND y.loai_yeu_cau IN ('KE_HOACH_CUOC_HOP','LICH_HOP')
                 UNION
-                SELECT m.cuoc_hop_id,t.nguoi_dung_id,m.moc_hop,'NHAC_LOI_MOI' FROM moc m JOIN thanh_vien_cuoc_hop t ON t.cuoc_hop_id=m.cuoc_hop_id AND t.trang_thai_moi='CHO_PHAN_HOI'
+                SELECT m.cuoc_hop_id,t.nguoi_dung_id,m.moc_hop,'NHAC_LOI_MOI' FROM moc m JOIN thanh_vien_cuoc_hop t ON t.cuoc_hop_id=m.cuoc_hop_id AND t.trang_thai_moi='CHO_PHAN_HOI' AND t.vai_tro_tai_cuoc_hop='THAM_DU'
+                    WHERE EXISTS (SELECT 1 FROM lich_hop l WHERE l.cuoc_hop_id=m.cuoc_hop_id
+                        AND l.trang_thai='DA_XAC_NHAN' AND l.thoi_gian_bat_dau>:now)
+                      AND NOT EXISTS (SELECT 1 FROM lich_hop l WHERE l.cuoc_hop_id=m.cuoc_hop_id
+                        AND l.la_lich_doi=1 AND l.trang_thai='DE_XUAT')
+                      AND EXISTS (SELECT 1 FROM yeu_cau_phe_duyet y
+                        WHERE y.cuoc_hop_id=m.cuoc_hop_id AND y.loai_yeu_cau='KE_HOACH_CUOC_HOP'
+                          AND y.trang_thai='DA_DUYET' AND y.yeu_cau_phe_duyet_id=(
+                            SELECT MAX(y2.yeu_cau_phe_duyet_id) FROM yeu_cau_phe_duyet y2
+                            WHERE y2.cuoc_hop_id=m.cuoc_hop_id AND y2.loai_yeu_cau='KE_HOACH_CUOC_HOP'))
             )
             SELECT n.* FROM nguoi n JOIN nguoi_dung nd ON nd.nguoi_dung_id=n.nguoi_dung_id AND nd.trang_thai='HOAT_DONG'
             WHERE moc_hop>:now AND moc_hop<=:han

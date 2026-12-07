@@ -1,7 +1,7 @@
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import PhanHoiDoiLich from './PhanHoiDoiLich.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
@@ -212,8 +212,8 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
   const [boLoc, setBoLoc] = useState(dichThongBao?.cuocHopId != null ? 'tat-ca' : 'CHO_PHAN_HOI')
-  const [dangXem, setDangXem] = useState(() => dichThongBao?.cuocHopId != null
-    ? { loai: 'loi-moi', muc: { cuocHopId: dichThongBao.cuocHopId } } : null)
+  const [dangXem, setDangXem] = useState(null)
+  const daMoDichThongBao = useRef(false)
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
   const [thongBao, setThongBao] = useState('')
@@ -224,6 +224,12 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (controller.signal.aborted) return
       setDanhSach(duLieu)
       setLoi('')
+      if (!daMoDichThongBao.current && dichThongBao?.cuocHopId != null) {
+        daMoDichThongBao.current = true
+        const muc = duLieu.find((item) => item.cuocHopId === dichThongBao.cuocHopId && item.coTheXemChiTiet)
+        if (muc) setDangXem({ loai: 'loi-moi', muc })
+        else setThongBao('Lời mời này không còn hiệu lực hoặc không dành cho tài khoản của bạn.')
+      }
     }).catch((error) => {
       if (!controller.signal.aborted) setLoi(error.message)
     })
@@ -235,7 +241,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (!controller.signal.aborted) setLoiNghiQuyet(error.message)
     })
     return () => controller.abort()
-  }, [token, phienDongBo, lanTai])
+  }, [token, phienDongBo, lanTai, dichThongBao?.cuocHopId])
 
   function moTrang(muc) {
     setDangXem(muc)
