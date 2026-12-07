@@ -6,6 +6,7 @@ import KhongGianVanBan from './KhongGianVanBan.jsx'
 import { useEffect, useState } from 'react'
 import {
   capNhatBienBan,
+  layGoiYKetQuaBienBan,
   layBienBanTheoCuocHop,
   layLichSuPhienBan,
   phatHanhBienBan,
@@ -35,6 +36,9 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [loiPhatHanh, setLoiPhatHanh] = useState('')
   const [dangNhapGhiChu, setDangNhapGhiChu] = useState(false)
   const [thongBaoGhiChu, setThongBaoGhiChu] = useState('')
+  const [goiY, setGoiY] = useState(null)
+  const [dangTaiGoiY, setDangTaiGoiY] = useState(false)
+  const [loiGoiY, setLoiGoiY] = useState('')
   const [dangSua, setDangSua] = useState(false)
   const [phienBan, setPhienBan] = useState([])
   const [loiPhienBan, setLoiPhienBan] = useState('')
@@ -106,12 +110,46 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
         }
       }
       capNhatBanXemTruoc(form)
-      setThongBaoGhiChu('Đã đưa ghi chú và kết quả vào biểu mẫu. Kiểm tra nội dung rồi lưu biên bản.')
+      setThongBaoGhiChu('Đã đưa ghi chú và điểm danh vào biểu mẫu. Kiểm tra nội dung rồi lưu biên bản.')
     } catch (loi) {
       setLoiLuu(loi.message)
     } finally {
       setDangNhapGhiChu(false)
     }
+  }
+
+  useEffect(() => {
+    setGoiY(null)
+    setLoiGoiY('')
+  }, [cuocHopId, token])
+
+  async function taiGoiY(event) {
+    const form = event.currentTarget.form
+    setDangTaiGoiY(true)
+    setLoiGoiY('')
+    try {
+      const ds = await layGoiYKetQuaBienBan(cuocHopId, token)
+      if (form.isConnected) setGoiY(ds)
+    } catch (loi) {
+      if (form.isConnected) setLoiGoiY(loi.message)
+    } finally {
+      setDangTaiGoiY(false)
+    }
+  }
+
+  function chenGoiY(event, muc) {
+    const form = event.currentTarget.form
+    const truong = form.elements.namedItem('noiDungChinhThuc')
+    const hienTai = truong.value.trimEnd()
+    const dongDau = muc.noiDung.split('\n')[0]
+    if (hienTai.split('\n').includes(dongDau)) {
+      setLoiGoiY('Kết quả này đã có trong bản nháp. Hãy chỉnh sửa trực tiếp nếu cần.')
+      return
+    }
+    truong.value = [hienTai, muc.noiDung].filter(Boolean).join('\n\n')
+    truong.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatBanXemTruoc(form)
+    setLoiGoiY('')
   }
 
   async function xuLyLuu(event) {
@@ -243,6 +281,30 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             </button>
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
+
+          <section className="space-y-3 rounded-lg border border-slate-300 p-3 phong-toi:border-phong-vien">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-semibold">Đối chiếu kết quả bầu chọn và biểu quyết</h3>
+                <p className="text-sm text-slate-500">Chỉ kết quả đã chốt hoặc đã đóng. Kiểm tra trước khi đưa vào biên bản.</p>
+              </div>
+              <button type="button" onClick={taiGoiY} disabled={dangTaiGoiY || dangLuu}
+                className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-60">
+                {dangTaiGoiY ? 'Đang đối chiếu…' : goiY === null ? 'Xem gợi ý kết quả' : 'Tải lại kết quả'}
+              </button>
+            </div>
+            {loiGoiY && <p role="status" className="text-sm text-amber-700">{loiGoiY}</p>}
+            {goiY?.length === 0 && <p className="text-sm">Chưa có kết quả đủ điều kiện tổng hợp.</p>}
+            {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
+                <button type="button" disabled={dangLuu || muc.canhBao.length > 0 && muc.canhBao.some(c => c.includes('bất thường') || c.includes('vượt') || c.includes('không khớp'))}
+                  onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
+              </div>
+              <p className="whitespace-pre-wrap text-sm">{muc.noiDung}</p>
+              {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
+            </div>)}
+          </section>
 
           <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
             defaultValue={bienBan?.noiDungGoc ?? ''} rows={3} />

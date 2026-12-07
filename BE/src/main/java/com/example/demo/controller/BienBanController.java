@@ -39,6 +39,13 @@ import lombok.RequiredArgsConstructor;
 public class BienBanController {
 
     private final BienBanService bienBanService;
+    private final com.example.demo.service.GoiYKetQuaBienBanService goiYKetQuaBienBanService;
+
+    @GetMapping("/cuoc-hop/{cuocHopId}/goi-y-ket-qua")
+    public List<com.example.demo.service.GoiYKetQuaBienBanService.GoiY> layGoiYKetQua(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
+        return goiYKetQuaBienBanService.layGoiY(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
+    }
     private final TaiLieuBienBanService taiLieuBienBanService;
 
     private final NguoiDungHienTaiService nguoiDungHienTaiService;

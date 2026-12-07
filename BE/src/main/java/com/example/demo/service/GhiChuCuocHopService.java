@@ -26,7 +26,6 @@ public class GhiChuCuocHopService {
     private final QuyenBienBanService quyenBienBanService;
     private final BienBanCuocHopRepository bienBanRepository;
     private final ThanhVienCuocHopRepository thanhVienRepository;
-    private final BieuQuyetService bieuQuyetService;
     private final CapNhatHoSoRealtime realtime;
 
     public record GhiChu(Integer ghiChuId, String chuDe, String nguoiPhatBieu,
@@ -133,19 +132,6 @@ public class GhiChuCuocHopService {
             noiDung.append("\n- ").append(tv.getNguoiDung().getHoTen()).append(" — ").append(trangThai);
         }
 
-        noiDung.append("\n\nKẾT QUẢ BIỂU QUYẾT");
-        var cacKetQua = bieuQuyetService.layTongHopDaDong(cuocHopId);
-        if (cacKetQua.isEmpty()) {
-            noiDung.append("\nChưa có biểu quyết đã đóng.");
-        }
-        for (var muc : cacKetQua) {
-            var ketQua = muc.ketQua();
-            noiDung.append("\n- ").append(muc.tieuDe()).append(" — ").append(ketQua.tongSoPhieu())
-                    .append('/').append(ketQua.soNguoiDuocBieuQuyet()).append(" người đã bỏ phiếu");
-            for (var luaChon : ketQua.luaChon()) {
-                noiDung.append("\n  • ").append(luaChon.noiDung()).append(" — ").append(luaChon.soPhieu()).append(" phiếu");
-            }
-        }
         return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
     }
 

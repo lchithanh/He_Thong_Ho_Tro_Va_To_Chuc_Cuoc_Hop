@@ -1,0 +1,41 @@
+package com.example.demo.service;
+
+import com.example.demo.dto.response.KetQuaBieuQuyetResponse;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.repository.BienBanCuocHopRepository;
+import com.example.demo.repository.CuocHopRepository;
+import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.util.Optional;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class GoiYKetQuaBienBanServiceTest {
+    @Test
+    void tongHopDaDongVaDaChotKhongTietLoLyDoCaNhan() {
+        var hopRepo = mock(CuocHopRepository.class);
+        var bbRepo = mock(BienBanCuocHopRepository.class);
+        var quyen = mock(QuyenBienBanService.class);
+        var bq = mock(BieuQuyetService.class);
+        var bc = mock(BauChonService.class);
+        var hop = new CuocHop();
+        hop.setTrangThai("DA_KET_THUC");
+        when(hopRepo.findById(1)).thenReturn(Optional.of(hop));
+        when(bbRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.empty());
+        var k = new KetQuaBieuQuyetResponse(3,"DA_DONG", 5, 4, 1, false,
+                List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1,"Đồng ý",3),
+                        new KetQuaBieuQuyetResponse.KetQuaLuaChon(2,"Không đồng ý",1)), null, List.of("Riêng tư"));
+        when(bq.layTongHopDaDong(1)).thenReturn(List.of(new BieuQuyetService.TongHopDaDong("Kế hoạch","TAN_THANH",k)));
+        var v = new BauChonService.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N");
+        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện",v,
+                List.of(new BauChonService.UngVien(1,"Nguyễn A",3,"DUOC_CHON")),
+                new BauChonService.ThongKeVong(5,4),true,false)));
+        var ds = new GoiYKetQuaBienBanService(hopRepo,bbRepo,quyen,bq,bc).layGoiY(1,2);
+        verify(quyen).kiemTraQuyenSoan(hop,2);
+        assertEquals(2,ds.size());
+        assertTrue(ds.get(0).noiDung().contains("4/5"));
+        assertFalse(ds.get(0).noiDung().contains("Riêng tư"));
+        assertTrue(ds.get(1).noiDung().contains("được chọn"));
+        assertTrue(ds.get(0).canhBao().isEmpty());
+    }
+}

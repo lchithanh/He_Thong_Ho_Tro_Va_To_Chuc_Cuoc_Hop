@@ -804,13 +804,13 @@ public class BieuQuyetService {
         return nghiQuyetService.docTep(cuocHopId, bieuQuyet.getTaiLieuNghiQuyetId());
     }
 
-    record TongHopDaDong(String tieuDe, KetQuaBieuQuyetResponse ketQua) {}
+    record TongHopDaDong(String tieuDe, String phuongThuc, KetQuaBieuQuyetResponse ketQua) {}
 
     // Chỉ dùng khi bên gọi đã kiểm tra quyền soạn biên bản.
     List<TongHopDaDong> layTongHopDaDong(Integer cuocHopId) {
         return bieuQuyetRepository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId).stream()
                 .filter(bieuQuyet -> "DA_DONG".equals(bieuQuyet.getTrangThai()))
-                .map(bieuQuyet -> new TongHopDaDong(bieuQuyet.getTieuDe(), taoKetQuaBieuQuyet(bieuQuyet, false)))
+                .map(bieuQuyet -> new TongHopDaDong(bieuQuyet.getTieuDe(), bieuQuyet.getPhuongThuc(), taoKetQuaBieuQuyet(bieuQuyet, false)))
                 .toList();
     }
 

@@ -80,6 +80,29 @@ public class BauChonService {
                         laChuTri ? jdbc.sql("SELECT nguoi_dung_id FROM cu_tri_de_cu WHERE cuoc_bau_id=?").param(cb.cuocBauId()).query(Integer.class).list() : List.of())).toList());
     }
 
+    record TongHopVong(String tieuDe, Vong vong, List<UngVien> ungVien, ThongKeVong thongKe,
+            boolean ketQuaCuoi, boolean phanDinh) {}
+
+    // Chỉ dùng sau khi đã kiểm tra quyền soạn biên bản.
+    List<TongHopVong> layTongHopDaChot(Integer cuocHopId) {
+        var cacCuocBau = jdbc.sql("""
+                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu,
+                       kieu_de_cu, ly_do_huy_de_cu FROM cuoc_bau WHERE cuoc_hop_id = ? ORDER BY cuoc_bau_id
+                """).param(cuocHopId).query(CuocBau.class).list();
+        return cacCuocBau.stream().flatMap(cb -> {
+            var vongs = vongService.cacVong(cb.cuocBauId());
+            int soVongCuoi = vongs.stream().mapToInt(Vong::soVong).max().orElse(0);
+            boolean daChotHet = vongs.stream().allMatch(v -> "DA_CHOT".equals(v.trangThai()));
+            return vongs.stream().filter(v -> "DA_CHOT".equals(v.trangThai())).map(v -> {
+                boolean phanDinh = vongs.stream().anyMatch(goc -> Objects.equals(goc.vongBauId(), v.vongTruocId())
+                        && goc.soVong() == v.soVong());
+                return new TongHopVong(cb.tieuDe(), v, vongService.ungVien(v.vongBauId()),
+                        phieuService.thongKeVong(v.vongBauId()),
+                        daChotHet && v.soVong() == soVongCuoi && !phanDinh, phanDinh);
+            });
+        }).toList();
+    }
+
     private CuocBau timCuocBau(int hopId, int bauId) {
         return jdbc.sql("""
                 SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu
