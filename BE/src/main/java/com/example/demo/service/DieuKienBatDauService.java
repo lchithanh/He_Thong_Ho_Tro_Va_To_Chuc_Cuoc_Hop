@@ -27,7 +27,7 @@ public class DieuKienBatDauService {
     public record NguoiDieuHanh(Integer nguoiDungId, String hoTen, String vaiTro,
             boolean hoatDong, boolean daCoMat) {}
     public record BaoCao(boolean duocBatDau, boolean duocDiemDanh,
-            LocalDateTime moDiemDanhLuc, List<NguoiDieuHanh> nguoiDieuHanh, List<String> canXuLy) {}
+            LocalDateTime moDiemDanhLuc, List<NguoiDieuHanh> nguoiDieuHanh, List<String> canXuLy, List<String> canhBao) {}
 
     NguoiDung thuKyToChuc(CuocHop hop) {
         var lanTrinh = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
@@ -68,7 +68,8 @@ public class DieuKienBatDauService {
         List<String> canXuLy = new ArrayList<>();
         if (!dangChuanBi) canXuLy.add("Cuộc họp chưa ở bước tổ chức hoặc đã bắt đầu.");
         if (!lichHopLe) canXuLy.add("Cần lịch đã xác nhận, không có yêu cầu dời lịch đang chờ.");
-        else if (!denGio) canXuLy.add("Chưa đến thời điểm mở điểm danh (trước giờ họp 30 phút).");
+        List<String> canhBao = new ArrayList<>();
+        if (lichHopLe && !denGio) canhBao.add("Chưa đến thời điểm mở điểm danh (trước giờ họp 30 phút).");
         var thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hop.getCuocHopId());
         NguoiDung chuTri = hop.getNguoiChuTri();
         NguoiDung thuKy = thuKyToChuc(hop);
@@ -76,7 +77,7 @@ public class DieuKienBatDauService {
                 muc(thuKy, "Thư ký tổ chức", thanhVien, lich, now));
         for (var muc : nguoiDieuHanh) {
             if (!muc.hoatDong()) canXuLy.add(muc.vaiTro() + " chưa được phân công hoặc tài khoản không hoạt động.");
-            else if (!muc.daCoMat()) canXuLy.add(muc.vaiTro() + " chưa được thư ký xác nhận có mặt.");
+            else if (!muc.daCoMat()) canhBao.add(muc.vaiTro() + " chưa được thư ký xác nhận có mặt.");
         }
         if (thuKy != null && !phanCong.laThuKyToChuc(hop, thuKy.getNguoiDungId())) {
             canXuLy.add("Thư ký chưa được bàn giao quyền tổ chức.");
@@ -86,7 +87,7 @@ public class DieuKienBatDauService {
         }
         boolean duocDiemDanh = dangChuanBi && denGio && phanCong.laThuKyToChuc(hop, nguoiDungId);
         return new BaoCao(canXuLy.isEmpty(), duocDiemDanh,
-                lichHopLe ? mocMoDiemDanh(lich) : null, nguoiDieuHanh, List.copyOf(canXuLy));
+                lichHopLe ? mocMoDiemDanh(lich) : null, nguoiDieuHanh, List.copyOf(canXuLy), List.copyOf(canhBao));
     }
 
     private NguoiDieuHanh muc(NguoiDung nd, String vaiTro, List<ThanhVienCuocHop> danhSach,

@@ -51,16 +51,18 @@ class DieuKienBatDauServiceTest {
         assertFalse(service.baoCao(hop, 2, gioHop.minusMinutes(30).minusSeconds(1)).duocDiemDanh());
         assertTrue(service.baoCao(hop, 2, gioHop.minusMinutes(30)).duocDiemDanh());
         assertFalse(service.baoCao(hop, 1, gioHop).duocDiemDanh());
-        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
+        assertTrue(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
 
     @Test
-    void phaiCoMatCaChuTriVaThuKyToChuc() {
+    void chuaDiemDanhDuChiCanhBao() {
         var tvChuTri = coMat(chuTri);
         var tvThuKy = coMat(thuKy);
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
                 .thenReturn(List.of(tvChuTri), List.of(tvChuTri, tvThuKy));
-        assertFalse(service.baoCao(hop, 1, gioHop).duocBatDau());
+        var baoCao = service.baoCao(hop, 1, gioHop);
+        assertTrue(baoCao.duocBatDau());
+        assertFalse(baoCao.canhBao().isEmpty());
         assertTrue(service.baoCao(hop, 1, gioHop).duocBatDau());
     }
 

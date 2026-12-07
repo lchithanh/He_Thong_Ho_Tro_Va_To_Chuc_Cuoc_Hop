@@ -59,7 +59,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
         <div>
           <h2 className="text-base font-bold text-slate-900">Kiểm tra trước khi bắt đầu</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Thư ký xác nhận sự có mặt của chủ trì và thư ký tổ chức. Thành viên khác điểm danh khi họp bắt đầu.
+            Có thể điểm danh chủ trì và thư ký tổ chức trước giờ họp; không bắt buộc phải điểm danh trước khi bắt đầu.
           </p>
         </div>
         <button type="button" disabled={dangLuu || dangTai || dangBatDau} onClick={() => setLanTai(x => x + 1)}
@@ -96,6 +96,11 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
           {baoCao.canXuLy.length > 0 && (
             <ul className="list-disc space-y-1 rounded-lg bg-amber-50 py-3 pl-7 pr-3 text-sm text-amber-900" aria-live="polite">
               {baoCao.canXuLy.map(muc => <li key={muc}>{muc}</li>)}
+            </ul>
+          )}
+          {baoCao.canhBao?.length > 0 && (
+            <ul className="list-disc space-y-1 rounded-lg bg-amber-50 py-3 pl-7 pr-3 text-sm text-amber-900">
+              {baoCao.canhBao.map(muc => <li key={muc}>{muc} (không chặn bắt đầu)</li>)}
             </ul>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
