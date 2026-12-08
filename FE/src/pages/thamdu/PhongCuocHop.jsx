@@ -135,7 +135,7 @@ function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, tenQuayLai, t
   )
 }
 
-export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, mucRoute, onMucChange, soViec = {} }) {
+export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, mucRoute, nhomHoSoRoute, onMucChange, soViec = {} }) {
   const { token } = nguoiDung
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
@@ -201,7 +201,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const laNguoiDieuHanh = laThuKy || laChuTri
   const daRoi = Boolean(hop?.thoiGianRoiCuocHop)
   const daTuDiemDanh = Boolean(hop?.thoiGianTuDiemDanh)
-  const choThamGia = dangHop && !daRoi && !daTuDiemDanh
+  const choThamGia = !chiXemHoSo && dangHop && !daRoi && !daTuDiemDanh
   const coMat = hop?.trangThaiThamDu === 'CO_MAT' && !daRoi
   const vaiTro = laChuTri ? 'Chủ trì' : laThuKy ? 'Thư ký tổ chức' : 'Thành viên'
   const thongKe = laNguoiDieuHanh && thongKePhong?.cuocHopId === cuocHopId ? thongKePhong : null
@@ -371,8 +371,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                       <FileSignature size={16} aria-hidden="true" /> Hồ sơ và tài liệu
                     </button>
                   )}
-                  {dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
-                  {dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
+                  {!chiXemHoSo && dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
+                  {!chiXemHoSo && dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
                     <button type="button" onClick={() => {
                       setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
@@ -425,7 +425,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               )}
             </section>
 
-            {laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} />}
+            {!chiXemHoSo && laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} />}
 
             {laChuTri && dangHop && mucHienTai.id === 'noi-dung' && (
               <section className={LOP_KHUNG + ' space-y-3 p-4 sm:p-5'} aria-labelledby="tac-vu-chu-tri">
@@ -469,6 +469,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {['ke-hoach-tai-lieu', 'tai-lieu'].includes(mucHienTai.id) && (
                     <HoSoTaiLieuPhongHop key={mucHienTai.id} cuocHopId={cuocHopId} token={token}
                       chiKeHoach={mucHienTai.id === 'ke-hoach-tai-lieu'}
+                      hop={hop} chiXem={chiXemHoSo} nhomRoute={mucHienTai.id === 'tai-lieu' ? nhomHoSoRoute : undefined}
+                      onNhomChange={mucHienTai.id === 'tai-lieu' && onMucChange ? (nhom) => onMucChange('tai-lieu', nhom) : undefined}
                       hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
                       onQuanLyHoSo={laNguoiDieuHanh && onMoHoSo ? () => onMoHoSo(cuocHopId, laThuKy) : undefined} />
                   )}

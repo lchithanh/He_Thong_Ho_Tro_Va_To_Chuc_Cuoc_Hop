@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom'
-import { urlPhongHop } from '../../router/workspaceRoutes.js'
-import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
+import { urlHoSoThamDu } from '../../router/workspaceRoutes.js'
+import { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { layBienBanDaPhatHanhCuaToi } from '../../services/van-ban/bienBanService.js'
 import { layKetLuanDaPhatHanhCuaToi } from '../../services/van-ban/ketLuanService.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
-import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
+import XemVanBanCuocHop from './XemVanBanCuocHop.jsx'
 import LichCuaHoSo from '../thuky/LichCuaHoSo.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 
@@ -49,15 +48,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
 
   return (
     <div className="space-y-4">
-      <BanXemTruocVanBan
-        tenLoai="Biên bản cuộc họp"
-        tieuDe={bienBan.tieuDe}
-        noiDung={bienBan.noiDungChinhThuc}
-        trangThai={nhanHieuLuc(bienBan)}
-        ngayPhatHanh={bienBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan.ngayPhatHanh}
-        tenNguoiKy={cuocHop?.tenNguoiChuTri}
-        thongTin={thongTin}
-      />
+      <XemVanBanCuocHop vanBan={bienBan} ten="Biên bản cuộc họp" tenChuTri={cuocHop?.tenNguoiChuTri} thongTin={thongTin} />
       <LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token} />
       <TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu} />
     </div>
@@ -127,21 +118,18 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
             </button>
 
             {vanBan.cuocHopId && (
-              <Link to={urlPhongHop(vanBan.cuocHopId, 'tai-lieu', { chiXem: true, nguon: 'van-ban-da-phat-hanh' })}
+              <Link to={urlHoSoThamDu(vanBan.cuocHopId, loai, 'van-ban-da-phat-hanh')}
                 className="ml-4 inline-block text-sm font-semibold text-blue-800 underline">
                 Hồ sơ và tài liệu
               </Link>
             )}
             {dangXem && (
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
-                <HieuLucVanBan vanBan={vanBan} />
                 {loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (
                   <>
-                    <h4 className="text-lg font-bold">{vanBan.tieuDe}</h4>
-                    <NoiDungSoanThao className="text-sm leading-7"
-                      noiDung={vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? 'Văn bản đã thu hồi.' : vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
+                    <XemVanBanCuocHop vanBan={vanBan} ten="Kết luận cuộc họp" tenChuTri={vanBan.tenNguoiPhatHanh} />
                     <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
                   </>
                 )}

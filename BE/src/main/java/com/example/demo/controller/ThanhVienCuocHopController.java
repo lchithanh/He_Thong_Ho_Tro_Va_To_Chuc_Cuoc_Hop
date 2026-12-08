@@ -127,6 +127,12 @@ public class ThanhVienCuocHopController {
                 nguoiDungHienTaiService.layNguoiDungId(authentication));
     }
 
+    @GetMapping("/thanh-vien/ho-so-sau-hop-cua-toi")
+    public List<ThanhVienCuocHopService.HoSoSauHop> layHoSoSauHopCuaToi(Authentication authentication) {
+        return thanhVienCuocHopService.layHoSoSauHopCuaToi(
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+    }
+
     @GetMapping("/{cuocHopId}/thanh-vien/phong-hop")
     public CuocHopDangDienRaResponse layPhongHop(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {

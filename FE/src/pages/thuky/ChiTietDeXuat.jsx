@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
-import { urlPhongHop } from '../../router/workspaceRoutes.js'
+import { Link, Navigate } from 'react-router-dom'
+import { urlPhongHop, urlHoSoThamDu } from '../../router/workspaceRoutes.js'
 import { nextPlanTab } from '../../utils/workflowNext.js'
 import Tabs from '../../components/ui/Tabs.jsx'
 import Feedback from '../../components/ui/Feedback.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { batDauCuocHop, ketThucCuocHop, layDieuKienKetThuc } from '../../services/cuoc-hop/dieuHanhService.js'
+import { layPhongHop } from '../../services/tham-du/thanhVienService.js'
 import { layChiTietDeXuat, tiepNhanDeXuat } from '../../services/cuoc-hop/deXuatService.js'
 import { layKeHoachChoToiDuyet, layHoSoThuKyLanhDao } from '../../services/cuoc-hop/pheDuyetService.js'
 import { layLuaChonKeHoach } from '../../services/cuoc-hop/keHoachService.js'
@@ -53,10 +54,11 @@ const TABS = [
   { id: 'ket-luan', ten: 'Kết luận' },
 ]
 
-export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, tabRoute, onTabChange, chiXem = false }) {
+export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, tabRoute, onTabChange, nguon, chiXem = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [chiTiet, setChiTiet] = useState(null)
   const [loi, setLoi] = useState('')
+  const [duocXemPhongHop, setDuocXemPhongHop] = useState(false)
   const [dangTiepNhan, setDangTiepNhan] = useState(false)
   const [loiTiepNhan, setLoiTiepNhan] = useState('')
   const [choDoiLich, setChoDoiLich] = useState(null)
@@ -97,6 +99,17 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
       } catch (loiTaiChiTiet) {
         if (controller.signal.aborted) return
 
+        if (loiTaiChiTiet.status === 403) {
+          // Quyền đọc phòng họp độc lập với quyền quản lý đề xuất. BE xác minh trước khi chuyển trang.
+          try {
+            await layPhongHop(cuocHopId, token, controller.signal)
+            if (controller.signal.aborted) return
+            setDuocXemPhongHop(true)
+            return
+          } catch {
+            if (controller.signal.aborted) return
+          }
+        }
         const thongBao = {
           403: 'Bạn không có quyền xem đề xuất này.',
           404: 'Không tìm thấy đề xuất cuộc họp.',
@@ -330,6 +343,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
       requestAnimationFrame(() => document.getElementById(`tab-${tab}`)?.focus())
     }
   }
+
+  if (duocXemPhongHop || (daKetThuc && ['bien-ban', 'ket-luan'].includes(tabHienTai) && tabHienThi !== tabHienTai)) return <Navigate replace to={urlHoSoThamDu(cuocHopId, tabHienTai, nguon)} />
 
   return (
     <div className="space-y-5">

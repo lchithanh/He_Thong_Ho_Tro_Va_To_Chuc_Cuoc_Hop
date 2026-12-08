@@ -154,6 +154,11 @@ export async function layCuocHopDangDienRaCuaToi(token, signal) {
   return docPhanHoiJson(response, 'Không tải được cuộc họp đang diễn ra.')
 }
 
+export async function layHoSoSauHopCuaToi(token, signal) {
+  const response = await goiApi('/api/cuoc-hop/thanh-vien/ho-so-sau-hop-cua-toi', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được hồ sơ sau họp.')
+}
+
 export async function layPhongHop(cuocHopId, token, signal) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/phong-hop`, { token, signal })
   return docPhanHoiJson(response, 'Không tải được phòng họp.')

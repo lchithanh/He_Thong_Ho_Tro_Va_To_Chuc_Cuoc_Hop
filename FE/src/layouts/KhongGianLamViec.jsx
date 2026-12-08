@@ -3,7 +3,7 @@ import { nextAfterMeeting } from '../utils/workflowNext.js'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useWorkspaceRoute } from '../router/useWorkspaceRoute.js'
-import { urlMenu, urlHoSo, urlPhongHop } from '../router/workspaceRoutes.js'
+import { urlMenu, urlHoSo, urlPhongHop, urlHoSoThamDu } from '../router/workspaceRoutes.js'
 import PageLoading from '../components/ui/PageLoading.jsx'
 import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
@@ -87,6 +87,10 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       return
     }
     const tab = loai?.startsWith('BIEN_BAN') ? 'bien-ban' : loai?.startsWith('KET_LUAN') ? 'ket-luan' : 'ke-hoach'
+    if (['BIEN_BAN_DA_PHAT_HANH', 'KET_LUAN_DA_PHAT_HANH'].includes(loai)) {
+      navigate(urlHoSoThamDu(cuocHopId, tab, 'van-ban-da-phat-hanh'))
+      return
+    }
     setHoSoDangXem({ id: cuocHopId, tab, chiXem: false })
   }
 
@@ -97,13 +101,13 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     <Link className="text-brand-action underline" to="/tong-quan">Về tổng quan</Link>
   </BoCucChung>
   if (phongHop) {
-    const { id, tab, chiXem } = phongHop
+    const { id, tab, chiXem, nhom } = phongHop
     return <Suspense fallback={<PageLoading />}><PhongCuocHop key={id + '/' + chiXem} cuocHopId={id} nguoiDung={nguoiDung} chiXemHoSo={chiXem}
       soViec={{
         'bieu-quyet': duLieu['bieu-quyet']?.hoSo?.filter((muc) => muc.cuocHopId === id).length,
         'bau-chon': duLieu['bau-chon']?.hoSo?.filter((muc) => muc.cuocHopId === id).length,
       }}
-      mucBanDau={tab} mucRoute={tab ?? ''} onMucChange={chonTabPhong}
+      mucBanDau={tab} mucRoute={tab ?? ''} nhomHoSoRoute={nhom} onMucChange={chonTabPhong}
       onQuayLai={veTongQuan} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} /></Suspense>
   }
 
@@ -160,7 +164,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
 
       <Suspense fallback={<PageLoading />}>{hoSoDangXem ? (
         <ChiTietDeXuat key={hoSoDangXem.id + "/" + hoSoDangXem.chiXem} cuocHopId={hoSoDangXem.id} token={token} nguoiDung={nguoiDung}
-          onMoPhongHop={moPhongHop} chiXem={hoSoDangXem.chiXem} tabBanDau={hoSoDangXem.tab} tabRoute={hoSoDangXem.tab} onTabChange={(tab) => setHoSoDangXem({ ...hoSoDangXem, tab })} onQuayLai={() => setHoSoDangXem(null)}
+          onMoPhongHop={moPhongHop} nguon={mucDangChon} chiXem={hoSoDangXem.chiXem} tabBanDau={hoSoDangXem.tab} tabRoute={hoSoDangXem.tab} onTabChange={(tab) => setHoSoDangXem({ ...hoSoDangXem, tab })} onQuayLai={() => setHoSoDangXem(null)}
           onLapLich={moLich} />
       ) : TrangHienTai ? (
         <TrangHienTai

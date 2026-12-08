@@ -1,4 +1,4 @@
-import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
+import XemVanBanCuocHop from './XemVanBanCuocHop.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs'
 import FileSpreadsheet from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs'
@@ -34,6 +34,7 @@ const TRANG_THAI = {
   BI_TRA_LAI: 'Đã trả lại',
   DA_PHAT_HANH: 'Đã phát hành',
 }
+const TRANG_THAI_THAM_DU = { CO_MAT: 'Có mặt', VANG_MAT: 'Vắng mặt' }
 const LOP_KHUNG = LOP_THE
 const LOP_PHU = 'text-sm text-slate-600 phong-toi:text-phong-chu-phu'
 
@@ -67,8 +68,8 @@ function hienThiDungLuong(soByte) {
 
 function demSoTaiLieu(hoSo, id) {
   if (!hoSo) return null
-  if (id === 'bienBan' || id === 'ketLuan') return hoSo[id]?.taiLieu.length ?? 0
-  if (id === 'nghiQuyet') return hoSo.nghiQuyet.filter((muc) => muc.taiLieuId).length
+  if (id === 'bienBan' || id === 'ketLuan') return hoSo[id]?.coTheXem ? 1 : 0
+  if (id === 'nghiQuyet') return hoSo.nghiQuyet.length
   return hoSo[id].length
 }
 
@@ -217,7 +218,7 @@ function NhomNghiQuyet({ danhSach, token, cuocHopId }) {
   )
 }
 
-function NhomVanBan({ vanBan, token, ten }) {
+function NhomVanBan({ vanBan, token, ten, tenChuTri }) {
   const tenThuong = ten.toLocaleLowerCase('vi')
 
   return (
@@ -228,23 +229,17 @@ function NhomVanBan({ vanBan, token, ten }) {
           {vanBan && !vanBan.hieuLuc && <NhanTrangThai ma={vanBan.trangThai} />}
         </div>
         {!vanBan && <p className={LOP_PHU}>Chưa có {tenThuong}.</p>}
-        {vanBan?.coTheXem && (
-          <>
-            <h4 className="wrap-anywhere font-semibold">{vanBan.tieuDe}</h4>
-            {vanBan.noiDung && <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed">{vanBan.noiDung}</p>}
-          </>
-        )}
         {vanBan && !vanBan.coTheXem && <p className={LOP_PHU}>
           Thành viên có thể xem nội dung và tệp sau khi văn bản được phát hành.
         </p>}
       </section>
-      {vanBan?.coTheXem && <HieuLucVanBan vanBan={vanBan} />}
+      {vanBan?.coTheXem && <XemVanBanCuocHop vanBan={vanBan} ten={ten} tenChuTri={tenChuTri} />}
       {vanBan?.coTheXem && <KhoTaiLieu ten={`Tệp ${vanBan.hieuLuc?.phienBan > 1 ? "bản gốc (lịch sử)" : "đính kèm"} ${tenThuong}`} danhSach={vanBan.taiLieu} token={token} />}
     </div>
   )
 }
 
-function TongHopSauHop({ cuocHopId, token }) {
+function TongHopSauHop({ cuocHopId, token, hop }) {
   const phienDongBo = useDongBoDuLieu()
   const [lich, setLich] = useState(null)
   const [thamDu, setThamDu] = useState(null)
@@ -261,7 +256,7 @@ function TongHopSauHop({ cuocHopId, token }) {
       })
       .catch((error) => { if (!signal.aborted) setLich({ loi: error.message }) })
 
-    layPhanHoiDiemDanh(cuocHopId, token, signal)
+    if (hop?.laChuTri || hop?.laThuKyToChuc) layPhanHoiDiemDanh(cuocHopId, token, signal)
       .then(async (response) => {
         if (response.status === 403 || signal.aborted) return
         if (!response.ok) throw new Error('Không tải được danh sách điểm danh.')
@@ -270,13 +265,21 @@ function TongHopSauHop({ cuocHopId, token }) {
       })
       .catch((error) => { if (!signal.aborted) setThamDu({ loi: error.message }) })
     return () => controller.abort()
-  }, [cuocHopId, token, phienDongBo])
+  }, [cuocHopId, token, phienDongBo, hop?.laChuTri, hop?.laThuKyToChuc])
 
   const gio = lich?.duLieu
   const danhSach = thamDu?.duLieu
   return (
     <section className={LOP_KHUNG + ' space-y-3'}>
-      <h3 className="font-bold">Lịch đã xác nhận</h3>
+      <h3 className="font-bold">Thông tin cuộc họp đã kết thúc</h3>
+      {hop && <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        <div><dt className={LOP_PHU}>Chủ trì</dt><dd>{hop.tenChuTri || 'Chưa ghi nhận'}</dd></div>
+        <div><dt className={LOP_PHU}>Phòng họp</dt><dd>{hop.tenPhongHop || 'Chưa ghi nhận'}</dd></div>
+        <div><dt className={LOP_PHU}>Bắt đầu thực tế</dt><dd>{dinhDangNgayGio(hop.thoiGianBatDau)}</dd></div>
+        <div><dt className={LOP_PHU}>Kết thúc thực tế</dt><dd>{dinhDangNgayGio(hop.thoiGianKetThucThucTe)}</dd></div>
+        <div><dt className={LOP_PHU}>Điểm danh của bạn</dt><dd>{TRANG_THAI_THAM_DU[hop.trangThaiThamDu] ?? 'Chưa điểm danh'}</dd></div>
+      </dl>}
+      <h4 className="font-semibold">Lịch đã xác nhận</h4>
       {!lich && <p role="status">Đang tải lịch…</p>}
       {lich?.loi && <p role="alert">{lich.loi}</p>}
       {lich && !lich.loi && (gio ? (
@@ -310,11 +313,11 @@ function TongHopSauHop({ cuocHopId, token }) {
 }
 
 export default function HoSoTaiLieuPhongHop({
-  cuocHopId, token, onQuanLyHoSo, hienTongHopSauHop = false, chiKeHoach = false,
+  cuocHopId, token, onQuanLyHoSo, hienTongHopSauHop = false, chiKeHoach = false, hop, chiXem = false, nhomRoute, onNhomChange,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [nhomTaiLieu, setNhom] = useState('bienBan')
-  const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
+  const nhom = chiKeHoach ? 'keHoach' : onNhomChange ? nhomRoute ?? 'bienBan' : nhomTaiLieu
   const [hoSo, setHoSo] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [thongBaoChiaSe, setThongBaoChiaSe] = useState(null)
@@ -366,7 +369,7 @@ export default function HoSoTaiLieuPhongHop({
 
   async function taiLen(event) {
     event.preventDefault()
-    if (dangTaiLen || !hoSo?.coTheTaiLen || !tepDaChon) return
+    if (chiXem || dangTaiLen || !hoSo?.coTheTaiLen || !tepDaChon) return
     setDangTaiLen(true)
     setThongBaoChiaSe(null)
     try {
@@ -390,7 +393,7 @@ export default function HoSoTaiLieuPhongHop({
           {CAC_NHOM.filter(({ id }) => id !== 'keHoach').map(({ id, ten }) => {
             const soTep = demSoTaiLieu(hoSo, id)
             return (
-              <button key={id} type="button" aria-label={ten} aria-pressed={nhom === id} onClick={() => setNhom(id)}
+              <button key={id} type="button" aria-label={ten} aria-pressed={nhom === id} onClick={() => onNhomChange ? onNhomChange(id) : setNhom(id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold ${nhom === id ? LOP_CHON : LOP_CHUA_CHON}`}>
                 {ten}
                 {soTep != null && <span aria-hidden="true"
@@ -409,10 +412,11 @@ export default function HoSoTaiLieuPhongHop({
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {!hoSo && !loiTai && <p role="status" className={LOP_PHU}>Đang tải hồ sơ cuộc họp…</p>}
       {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
-        <TongHopSauHop key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+        <TongHopSauHop key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} />
       )}
       {hoSo && nhom === 'keHoach' && (
         <div className="space-y-4">
+          {hop?.mucTieu && <section className={LOP_KHUNG}><h3 className="font-bold">Mục tiêu cuộc họp</h3><p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm">{hop.mucTieu}</p></section>}
           {hoSo.noiDungDuKien && <section className={LOP_KHUNG}>
             <h3 className="flex items-center gap-2 font-bold"><ClipboardList size={19} aria-hidden="true" /> Chương trình họp</h3>
             <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm">{hoSo.noiDungDuKien}</p>
@@ -424,7 +428,7 @@ export default function HoSoTaiLieuPhongHop({
       {hoSo && nhom === 'nghiQuyet' && <NhomNghiQuyet danhSach={hoSo.nghiQuyet} token={token} cuocHopId={cuocHopId} />}
       {hoSo && nhom === 'chiaSe' && (
         <div className="space-y-4">
-          {hoSo.coTheTaiLen && (
+          {!chiXem && hoSo.coTheTaiLen && (
             <section className={`${LOP_KHUNG} space-y-3`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -482,8 +486,8 @@ export default function HoSoTaiLieuPhongHop({
             rong="Chưa có tệp nào được chia sẻ trong cuộc họp." />
         </div>
       )}
-      {hoSo && nhom === 'bienBan' && <NhomVanBan vanBan={hoSo.bienBan} token={token} ten="Biên bản cuộc họp" />}
-      {hoSo && nhom === 'ketLuan' && <NhomVanBan vanBan={hoSo.ketLuan} token={token} ten="Kết luận cuộc họp" />}
+      {hoSo && nhom === 'bienBan' && <NhomVanBan vanBan={hoSo.bienBan} token={token} ten="Biên bản cuộc họp" tenChuTri={hop?.tenChuTri} />}
+      {hoSo && nhom === 'ketLuan' && <NhomVanBan vanBan={hoSo.ketLuan} token={token} ten="Kết luận cuộc họp" tenChuTri={hop?.tenChuTri} />}
     </div>
   )
 }

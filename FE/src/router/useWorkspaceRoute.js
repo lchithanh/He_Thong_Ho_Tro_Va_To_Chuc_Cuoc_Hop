@@ -27,8 +27,8 @@ export function useWorkspaceRoute(cacMuc) {
   function quayLaiHoSo() {
     if (route.lapLich) navigate(urlHoSo(route.lapLich.id, 'ke-hoach', { nguon: route.lapLich.mucTruoc }))
   }
-  function chonTabPhong(tab) {
-    if (route.phongHop) navigate(urlPhongHop(route.phongHop.id, tab, { chiXem: route.phongHop.chiXem, nguon: mucDangChon }))
+  function chonTabPhong(tab, nhom) {
+    if (route.phongHop) navigate(urlPhongHop(route.phongHop.id, tab, { chiXem: route.phongHop.chiXem, nguon: mucDangChon, nhom }))
   }
   return { route, navigate, mucDangChon, chonMuc, setHoSoDangXem, moPhongHop, moLich, quayLaiHoSo, chonTabPhong }
 }

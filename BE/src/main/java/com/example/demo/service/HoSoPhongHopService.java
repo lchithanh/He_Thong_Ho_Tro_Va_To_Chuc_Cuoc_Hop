@@ -47,7 +47,7 @@ public class HoSoPhongHopService {
     public record TaiLieu(Integer taiLieuId, String ten, String dinhDang, Long dungLuongByte,
             String nguoiTaiLen, LocalDateTime ngayTaiLen, String duongDan, String ghiChu) {}
 
-    public record VanBan(String tieuDe, String noiDung, String trangThai, boolean coTheXem, List<TaiLieu> taiLieu, LichSuVanBanPhatHanh.HieuLuc hieuLuc) {}
+    public record VanBan(String tieuDe, String noiDung, String trangThai, boolean coTheXem, List<TaiLieu> taiLieu, LichSuVanBanPhatHanh.HieuLuc hieuLuc, LocalDateTime ngayPhatHanh) {}
 
     public record HoSo(String noiDungDuKien, List<TaiLieu> keHoach, List<NghiQuyetService.Muc> nghiQuyet,
             List<TaiLieu> chiaSe, VanBan bienBan, VanBan ketLuan, boolean coTheTaiLen) {}
@@ -124,28 +124,28 @@ public class HoSoPhongHopService {
     private VanBan xemBienBan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
         return bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).map(bienBan -> {
             if (!dieuHanh && !"DA_PHAT_HANH".equals(bienBan.getTrangThai())) {
-                return new VanBan(null, null, bienBan.getTrangThai(), false, List.of(), null);
+                return new VanBan(null, null, bienBan.getTrangThai(), false, List.of(), null, null);
             }
             var tep = taiLieuBienBanService.layDanhSach(cuocHopId, nguoiDungId).stream()
                     .map(muc -> taiLieuVanBan(cuocHopId, "bien-ban", muc.taiLieuId(),
                             muc.tenFileGoc(), muc.dinhDangFile(), muc.dungLuongByte()))
                     .toList();
             var hl = "DA_PHAT_HANH".equals(bienBan.getTrangThai()) ? LichSuVanBanPhatHanh.xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh()) : null;
-            return new VanBan(hl == null ? bienBan.getTieuDe() : hl.tieuDe(), hl == null ? bienBan.getNoiDungChinhThuc() : hl.noiDung(), bienBan.getTrangThai(), true, tep, hl);
+            return new VanBan(hl == null ? bienBan.getTieuDe() : hl.tieuDe(), hl == null ? bienBan.getNoiDungChinhThuc() : hl.noiDung(), bienBan.getTrangThai(), true, tep, hl, bienBan.getNgayPhatHanh());
         }).orElse(null);
     }
 
     private VanBan xemKetLuan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
         return ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId).map(ketLuan -> {
             if (!dieuHanh && !"DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
-                return new VanBan(null, null, ketLuan.getTrangThai(), false, List.of(), null);
+                return new VanBan(null, null, ketLuan.getTrangThai(), false, List.of(), null, null);
             }
             var tep = taiLieuKetLuanService.layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDungId).stream()
                     .map(muc -> taiLieuVanBan(cuocHopId, "ket-luan", muc.taiLieuId(),
                             muc.tenFileGoc(), muc.dinhDangFile(), muc.dungLuongByte()))
                     .toList();
             var hl = "DA_PHAT_HANH".equals(ketLuan.getTrangThai()) ? LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh()) : null;
-            return new VanBan(hl == null ? ketLuan.getTieuDe() : hl.tieuDe(), hl == null ? ketLuan.getNoiDung() : hl.noiDung(), ketLuan.getTrangThai(), true, tep, hl);
+            return new VanBan(hl == null ? ketLuan.getTieuDe() : hl.tieuDe(), hl == null ? ketLuan.getNoiDung() : hl.noiDung(), ketLuan.getTrangThai(), true, tep, hl, ketLuan.getNgayPhatHanh());
         }).orElse(null);
     }
 

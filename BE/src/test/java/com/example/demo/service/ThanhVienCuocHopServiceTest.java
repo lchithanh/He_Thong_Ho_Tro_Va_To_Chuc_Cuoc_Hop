@@ -82,6 +82,30 @@ class ThanhVienCuocHopServiceTest {
     }
 
     @Test
+    void hoSoSauHopCoThanhVienHopLeDuChuaPhatHanhVanBan() {
+        cuocHop.setTrangThai("DA_KET_THUC");
+        cuocHop.setThoiGianKetThucThucTe(LocalDateTime.now());
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+        thanhVien.setTrangThaiThamDu("CO_MAT");
+        when(cuocHopRepository.findCuocHopDaKetThucGanVoiNguoiDung(THANH_VIEN_ID))
+                .thenReturn(List.of(cuocHop));
+
+        assertEquals(HOP_ID, service.layHoSoSauHopCuaToi(THANH_VIEN_ID).getFirst().cuocHopId());
+        thanhVien.setTrangThaiMoi("DA_HUY");
+        assertTrue(service.layHoSoSauHopCuaToi(THANH_VIEN_ID).isEmpty());
+        thanhVien.setTrangThaiMoi("TU_CHOI");
+        assertTrue(service.layHoSoSauHopCuaToi(THANH_VIEN_ID).isEmpty());
+    }
+
+    @Test
+    void hoSoSauHopKhongTraCuocHopChuaKetThuc() {
+        when(cuocHopRepository.findCuocHopDaKetThucGanVoiNguoiDung(THANH_VIEN_ID))
+                .thenReturn(List.of(cuocHop));
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+        assertTrue(service.layHoSoSauHopCuaToi(THANH_VIEN_ID).isEmpty());
+    }
+
+    @Test
     void thuKyCoTheDiemDanhToanBoLoiMoiConHieuLuc() {
         cuocHop.setTrangThai("DA_DUYET");
         cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");

@@ -28,3 +28,14 @@ test('calendar and document approval targets round trip', () => {
   assert.equal(read(urlMenu('van-ban-cho-phat-hanh',{tab:'ket-luan'})).mucVanBan,'ket-luan')
   assert.equal(read(urlMenu('loi-moi',{dich:{cuocHopId:161,nghiQuyet:true}})).dich.nghiQuyet,true)
 })
+
+test('read-only document links select exact document and survive refresh', async () => {
+  const { urlHoSoThamDu } = await import('../src/router/workspaceRoutes.js')
+  const bienBan = read(urlHoSoThamDu(168, 'bien-ban', 'ho-so-sau-hop'))
+  const ketLuan = read(urlHoSoThamDu(168, 'ket-luan', 'ho-so-sau-hop'))
+  assert.deepEqual(bienBan.phongHop, {id:168, tab:'tai-lieu', chiXem:true, nhom:'bienBan'})
+  assert.equal(ketLuan.phongHop.nhom, 'ketLuan')
+  assert.equal(ketLuan.menu, 'ho-so-sau-hop')
+  assert.equal(read(urlHoSoThamDu(168, 'ke-hoach')).phongHop.tab, 'ke-hoach-tai-lieu')
+  assert.equal(read('/phong-hop/168/tai-lieu?xem=1&nhom=admin').phongHop.nhom, undefined)
+})

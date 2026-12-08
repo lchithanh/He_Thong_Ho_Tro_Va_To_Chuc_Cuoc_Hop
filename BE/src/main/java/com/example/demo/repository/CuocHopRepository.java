@@ -38,6 +38,26 @@ public interface CuocHopRepository extends JpaRepository<CuocHop, Integer> {
             """)
     List<CuocHop> findCuocHopDangDienRaGanVoiNguoiDung(@Param("nguoiDungId") Integer nguoiDungId);
 
+    @Query("""
+            select hop from CuocHop hop
+            left join hop.nguoiChuTri chuTri
+            left join hop.thuKyCuocHop thuKy
+            where hop.trangThai = 'DA_KET_THUC'
+              and (chuTri.nguoiDungId = :nguoiDungId
+                   or thuKy.nguoiDungId = :nguoiDungId
+                   or exists (
+                       select 1 from ThanhVienCuocHop tv
+                       where tv.cuocHop = hop and tv.id.nguoiDungId = :nguoiDungId
+                      and tv.trangThaiMoi <> 'DA_HUY'
+                   )
+                   or exists (
+                       select 1 from YeuCauPheDuyet yc
+                       where yc.cuocHop = hop and yc.thuKyBanGiao.nguoiDungId = :nguoiDungId
+                   ))
+            order by hop.thoiGianKetThucThucTe desc, hop.cuocHopId desc
+            """)
+    List<CuocHop> findCuocHopDaKetThucGanVoiNguoiDung(@Param("nguoiDungId") Integer nguoiDungId);
+
     String NOI_CUOC_HOP_VOI_NGUOI_PHU_TRACH = """
             left join hop.nguoiChuTri chuTri
             left join hop.thuKyCuocHop thuKy

@@ -323,6 +323,21 @@ public class ThanhVienCuocHopService {
                 .toList();
     }
 
+    public record HoSoSauHop(Integer cuocHopId, String tieuDe, String maCuocHop,
+            java.time.LocalDateTime thoiGianKetThucThucTe) {}
+
+    @Transactional(readOnly = true)
+    public List<HoSoSauHop> layHoSoSauHopCuaToi(Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        return cuocHopRepository.findCuocHopDaKetThucGanVoiNguoiDung(nguoiDungId).stream()
+                .filter(hop -> ThaoTacCuocHop.daKetThuc(hop) && ThaoTacCuocHop.daBatDau(hop))
+                // Cùng quyền truy cập như API phòng họp, không mở quyền quản lý đề xuất.
+                .filter(hop -> taoPhongHop(hop, nguoiDungId) != null)
+                .map(hop -> new HoSoSauHop(hop.getCuocHopId(), hop.getTieuDe(), hop.getMaCuocHop(),
+                        hop.getThoiGianKetThucThucTe()))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public CuocHopDangDienRaResponse layPhongHop(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
