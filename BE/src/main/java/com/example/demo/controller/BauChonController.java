@@ -34,6 +34,11 @@ public class BauChonController {
         return bauChon.layLuotCanBau(nguoiDung.layNguoiDungId(auth));
     }
 
+    @GetMapping("/bau-chon/ket-qua-cua-toi")
+    public List<BauChonService.KetQuaVongBau> layKetQuaCuaToi(Authentication auth) {
+        return bauChon.layKetQuaCuaToi(nguoiDung.layNguoiDungId(auth));
+    }
+
     @GetMapping("/cuoc-hop/{cuocHopId}/bau-chon")
     public BauChonService.DuLieu xem(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
         return bauChon.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));

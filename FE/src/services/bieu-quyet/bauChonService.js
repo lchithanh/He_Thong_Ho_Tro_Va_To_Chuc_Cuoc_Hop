@@ -11,3 +11,7 @@ export function goiBauChon(cuocHopId, token, duongDan = '', tuyChon = {}) {
 export function layLuotCanBau(token, signal) {
   return goi('/api/bau-chon/can-bo-phieu', { token, signal })
 }
+
+export function layKetQuaBauChonCuaToi(token, signal) {
+  return goi('/api/bau-chon/ket-qua-cua-toi', { token, signal })
+}

@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -214,6 +217,55 @@ public class BauChonService {
                         AND tv.thoi_gian_roi_cuoc_hop IS NULL)
                 ORDER BY v.vong_bau_id DESC
                 """).param("nguoi", nguoiDungId).query(LuotCanBau.class).list();
+    }
+
+    public record KetQuaVongBau(Integer cuocHopId, String tieuDeCuocHop, LocalDateTime thoiGianHop,
+            Integer cuocBauId, String tieuDe, Integer vongBauId, int soVong, boolean phanDinh,
+            int soNguoiDuocChon, String trangThai, int soCuTri, int soDaBoPhieu, List<UngVien> ungVien) {}
+
+    private record DongKetQua(KetQuaVongBau vong, UngVien ungVien) {}
+
+    @Transactional(readOnly = true)
+    public List<KetQuaVongBau> layKetQuaCuaToi(Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        // Cùng điều kiện quyền xem với xem(): chủ trì hoặc thành viên đã được điểm danh có mặt.
+        // Chỉ trả kết quả tổng hợp của vòng đã đóng, không trả danh tính hoặc lựa chọn của cử tri.
+        var dong = jdbc.sql("""
+                SELECT ch.cuoc_hop_id, ch.tieu_de AS tieu_de_cuoc_hop, ch.thoi_gian_bat_dau_thuc_te AS thoi_gian_hop,
+                    b.cuoc_bau_id, b.tieu_de, v.vong_bau_id, v.so_vong,
+                    CASE WHEN truoc.so_vong = v.so_vong THEN 1 ELSE 0 END AS phan_dinh,
+                    v.so_nguoi_duoc_chon, v.trang_thai,
+                    (SELECT COUNT(*) FROM cu_tri_vong_bau c WHERE c.vong_bau_id = v.vong_bau_id) AS so_cu_tri,
+                    (SELECT COUNT(*) FROM phieu_bau p WHERE p.vong_bau_id = v.vong_bau_id) AS so_da_bo_phieu,
+                    u.ung_vien_id, u.ho_ten, u.so_luot_chon, u.ket_qua
+                FROM cuoc_bau b
+                JOIN cuoc_hop ch ON ch.cuoc_hop_id = b.cuoc_hop_id
+                JOIN vong_bau v ON v.cuoc_bau_id = b.cuoc_bau_id
+                LEFT JOIN vong_bau truoc ON truoc.vong_bau_id = v.vong_truoc_id
+                LEFT JOIN ung_vien_vong_bau u ON u.vong_bau_id = v.vong_bau_id
+                WHERE v.trang_thai IN ('DA_CHOT', 'CHO_PHAN_DINH', 'DA_HUY')
+                  AND (ch.nguoi_chu_tri_id = :nguoi OR EXISTS (
+                    SELECT 1 FROM thanh_vien_cuoc_hop tv
+                    WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = :nguoi
+                      AND tv.trang_thai_tham_du = 'CO_MAT'))
+                ORDER BY ch.thoi_gian_bat_dau_thuc_te DESC, b.cuoc_bau_id DESC,
+                    v.vong_bau_id, u.so_luot_chon DESC, u.ho_ten, u.ung_vien_id
+                """).param("nguoi", nguoiDungId).query((rs, row) -> {
+                    var vong = new KetQuaVongBau(rs.getInt("cuoc_hop_id"), rs.getString("tieu_de_cuoc_hop"),
+                            rs.getObject("thoi_gian_hop", LocalDateTime.class), rs.getInt("cuoc_bau_id"),
+                            rs.getString("tieu_de"), rs.getInt("vong_bau_id"), rs.getInt("so_vong"),
+                            rs.getBoolean("phan_dinh"), rs.getInt("so_nguoi_duoc_chon"), rs.getString("trang_thai"),
+                            rs.getInt("so_cu_tri"), rs.getInt("so_da_bo_phieu"), new ArrayList<>());
+                    Integer ungVienId = rs.getObject("ung_vien_id", Integer.class);
+                    return new DongKetQua(vong, ungVienId == null ? null : new UngVien(ungVienId,
+                            rs.getString("ho_ten"), rs.getObject("so_luot_chon", Integer.class), rs.getString("ket_qua")));
+                }).list();
+        var theoVong = new LinkedHashMap<Integer, KetQuaVongBau>();
+        for (var muc : dong) {
+            var vong = theoVong.computeIfAbsent(muc.vong().vongBauId(), id -> muc.vong());
+            if (muc.ungVien() != null && !"DA_HUY".equals(vong.trangThai())) vong.ungVien().add(muc.ungVien());
+        }
+        return List.copyOf(theoVong.values());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

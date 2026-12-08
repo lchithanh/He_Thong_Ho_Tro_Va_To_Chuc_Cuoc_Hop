@@ -1,5 +1,7 @@
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import RefreshCw from 'lucide-react/dist/esm/icons/refresh-cw.mjs'
+import { useKetQuaBauChon } from '../../hooks/useKetQuaBauChon.js'
+import KetQuaBauChonCuaToi from './KetQuaBauChonCuaToi.jsx'
 import CuocHopDangDienRa from './CuocHopDangDienRa.jsx'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import Panel from '../../components/ui/Panel.jsx'
@@ -8,6 +10,7 @@ import Feedback from '../../components/ui/Feedback.jsx'
 import { capNhatKhiMayChuBaoThayDoi } from '../../services/dongBoDuLieu.js'
 
 export default function BauChonCuaToi({ duLieuBauChon, token, onMoPhongHop }) {
+  const ketQua = useKetQuaBauChon(token)
   const luotCanBau = (duLieuBauChon?.hoSo ?? []).filter(muc => muc.cuocHopId != null)
   const chuaTai = !duLieuBauChon
   const loi = duLieuBauChon?.loi
@@ -42,6 +45,7 @@ export default function BauChonCuaToi({ duLieuBauChon, token, onMoPhongHop }) {
           </ul>
         )}
       </Panel>
+      <KetQuaBauChonCuaToi duLieu={ketQua} />
       <CuocHopDangDienRa token={token} hienTrangTrong onMoPhongHop={(id) => onMoPhongHop(`${id}/bau-chon`)} />
     </div>
   )
