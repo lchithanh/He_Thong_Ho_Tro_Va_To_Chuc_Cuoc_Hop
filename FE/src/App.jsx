@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { clearReadCache } from './services/core/readRequestCache.js'
+import { lazy, useEffect, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import PageLoading from './components/ui/PageLoading.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
 import { dangNhap, layThongTinNguoiDung } from './services/auth/authService.js'
-import KhongGianLamViec from './layouts/KhongGianLamViec.jsx'
-import KhongGianQuanTri from './layouts/KhongGianQuanTri.jsx'
+const KhongGianLamViec = lazy(() => import('./layouts/KhongGianLamViec.jsx'))
+const KhongGianQuanTri = lazy(() => import('./layouts/KhongGianQuanTri.jsx'))
 
 const KHOA_PHIEN = 'phienDangNhap'
 
@@ -23,11 +26,14 @@ function docPhienDangNhap() {
 }
 
 export default function App() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [dangGui, setDangGui] = useState(false)
   const [loi, setLoi] = useState('')
   const [nguoiDung, setNguoiDung] = useState(docPhienDangNhap)
 
   const token = nguoiDung?.token
+  const [tokenDaKiemTra, setTokenDaKiemTra] = useState(null)
 
   useEffect(() => {
     if (!token) return
@@ -42,15 +48,19 @@ export default function App() {
         const phien = { ...thongTin, token }
         sessionStorage.setItem(KHOA_PHIEN, JSON.stringify(phien))
         setNguoiDung(phien)
+        setTokenDaKiemTra(token)
       } catch (loiKiemTra) {
         if (controller.signal.aborted) return
 
         if ([401, 403].includes(loiKiemTra.status)) {
+          clearReadCache()
           sessionStorage.removeItem(KHOA_PHIEN)
           setNguoiDung(null)
+          setTokenDaKiemTra(null)
           setLoi('Phiên không còn hợp lệ. Vui lòng đăng nhập lại.')
         } else {
           setLoi('Chưa kiểm tra được phiên. Hãy tải lại trang để thử lại.')
+          setTokenDaKiemTra(token)
         }
       }
     }
@@ -105,11 +115,20 @@ export default function App() {
   }
 
   function dangXuat() {
+    clearReadCache()
     sessionStorage.removeItem(KHOA_PHIEN)
     setNguoiDung(null)
+    setTokenDaKiemTra(null)
     setLoi('')
+    navigate('/dang-nhap', { replace: true })
   }
   if (nguoiDung) {
+    if (tokenDaKiemTra !== token) return <PageLoading />
+    if (location.pathname === '/dang-nhap') {
+      const from = location.state?.from
+      const safe = typeof from === 'string' && /^\/(?!\/)/.test(from) && !from.includes('\\') && !from.startsWith('/dang-nhap')
+      return <Navigate replace to={safe ? from : '/tong-quan'} />
+    }
     const KhongGian = nguoiDung.maVaiTro === 'ADMIN' ? KhongGianQuanTri : KhongGianLamViec
     return (
       <KhongGian
@@ -120,6 +139,7 @@ export default function App() {
     )
   }
 
+  if (location.pathname !== '/dang-nhap') return <Navigate replace to="/dang-nhap" state={{ from: location.pathname + location.search + location.hash }} />
   return (
     <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#f8fafc] p-4 sm:p-6 lg:grid lg:place-items-center">
       <div className="mx-auto grid min-h-[min(760px,calc(100vh-3rem))] w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl shadow-slate-900/10 lg:grid-cols-[1.05fr_0.95fr]">

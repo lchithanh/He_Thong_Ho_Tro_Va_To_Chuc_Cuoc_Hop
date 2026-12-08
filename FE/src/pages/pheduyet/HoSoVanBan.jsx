@@ -12,11 +12,13 @@ const MUC = {
   'ket-luan': { ten: 'Kết luận', Trang: KetLuanChoPhatHanh },
 }
 
-function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, soTab = {}, ...props }) {
+function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, onMucVanBanChange, soTab = {}, ...props }) {
   const cacMuc = cheDo === 'duyet'
     ? ['ke-hoach', 'bien-ban-duyet', 'ket-luan']
     : ['bien-ban-phat-hanh', 'ket-luan']
-  const [mucHienTai, setMucHienTai] = useState(() => cacMuc.includes(mucVanBanBanDau) ? mucVanBanBanDau : cacMuc[0])
+  const [mucLocal, setMucLocal] = useState(() => cacMuc.includes(mucVanBanBanDau) ? mucVanBanBanDau : cacMuc[0])
+  const mucHienTai = onMucVanBanChange ? (cacMuc.includes(mucVanBanBanDau) ? mucVanBanBanDau : cacMuc[0]) : mucLocal
+  const setMucHienTai = onMucVanBanChange ?? setMucLocal
   const Trang = MUC[mucHienTai].Trang
   const tieuDe = cheDo === 'duyet' ? 'Hồ sơ chờ duyệt' : 'Văn bản chờ phát hành'
 

@@ -204,7 +204,8 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   )
 }
 
-export default function PhanHoiLoiMoi({ token, dichThongBao }) {
+export default function PhanHoiLoiMoi({ token, dichThongBao, onMoLoiMoi }) {
+  const dungUrl = Boolean(onMoLoiMoi)
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [nghiQuyet, setNghiQuyet] = useState([])
@@ -212,7 +213,9 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
   const [boLoc, setBoLoc] = useState(dichThongBao?.cuocHopId != null ? 'tat-ca' : 'CHO_PHAN_HOI')
-  const [dangXem, setDangXem] = useState(null)
+  const [dangXemLocal, setDangXem] = useState(null)
+  const mucRoute = dichThongBao?.nghiQuyet ? nghiQuyet.find(m => m.cuocHopId === dichThongBao.cuocHopId) : danhSach?.find(m => m.cuocHopId === dichThongBao?.cuocHopId && m.coTheXemChiTiet)
+  const dangXem = onMoLoiMoi ? (mucRoute ? { loai: dichThongBao?.nghiQuyet ? 'nghi-quyet' : 'loi-moi', muc: mucRoute } : null) : dangXemLocal
   const daMoDichThongBao = useRef(false)
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
@@ -224,7 +227,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (controller.signal.aborted) return
       setDanhSach(duLieu)
       setLoi('')
-      if (!daMoDichThongBao.current && dichThongBao?.cuocHopId != null) {
+      if (!dungUrl && !daMoDichThongBao.current && dichThongBao?.cuocHopId != null) {
         daMoDichThongBao.current = true
         const muc = duLieu.find((item) => item.cuocHopId === dichThongBao.cuocHopId && item.coTheXemChiTiet)
         if (muc) setDangXem({ loai: 'loi-moi', muc })
@@ -241,10 +244,11 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (!controller.signal.aborted) setLoiNghiQuyet(error.message)
     })
     return () => controller.abort()
-  }, [token, phienDongBo, lanTai, dichThongBao?.cuocHopId])
+  }, [token, phienDongBo, lanTai, dichThongBao?.cuocHopId, dungUrl])
 
   function moTrang(muc) {
-    setDangXem(muc)
+    if (onMoLoiMoi) onMoLoiMoi(muc?.muc?.cuocHopId, muc?.loai === 'nghi-quyet')
+    else setDangXem(muc)
     setThongBao('')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -254,7 +258,8 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     setDanhSach((ds) => ds?.map((muc) => muc.cuocHopId === cuocHopId ? { ...muc, trangThaiMoi, coTheXemChiTiet: thamDu } : muc))
     setBoLoc(trangThaiMoi)
     setThongBao(thamDu ? 'Đã xác nhận tham gia cuộc họp.' : 'Đã từ chối lời mời.')
-    setDangXem(null)
+    if (onMoLoiMoi) onMoLoiMoi(null)
+    else setDangXem(null)
     window.scrollTo({ top: 0, behavior: 'instant' })
     setLanTai((lan) => lan + 1)
   }
@@ -283,6 +288,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   return (
     <div className="space-y-4">
       {thongBaoPhanHoi}
+      {onMoLoiMoi && dichThongBao?.cuocHopId && danhSach && !mucRoute && !dichThongBao.nghiQuyet && <p role="status" className="text-sm text-amber-800">Lời mời này không còn hiệu lực hoặc không dành cho tài khoản của bạn.</p>}
       <PhanHoiDoiLich token={token} />
       <section className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>}>

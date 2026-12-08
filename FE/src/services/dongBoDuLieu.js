@@ -1,3 +1,5 @@
+import { clearReadCache } from './core/readRequestCache.js'
+
 const CHU_KY_CAP_NHAT_MS = 10000
 const DO_TRE_GOM_CAP_NHAT_MS = 120
 const TEN_KENH = 'quan-ly-cuoc-hop-cap-nhat'
@@ -13,6 +15,7 @@ function henCapNhat() {
 
   henTaiLai = window.setTimeout(() => {
     henTaiLai = undefined
+    clearReadCache()
     phienBan += 1
     for (const capNhat of nguoiTheoDoi) capNhat()
   }, DO_TRE_GOM_CAP_NHAT_MS)
@@ -23,6 +26,7 @@ function capNhatKhiDangXem() {
 }
 
 export function capNhatKhiMayChuBaoThayDoi() {
+  clearReadCache()
   capNhatKhiDangXem()
 }
 
@@ -59,6 +63,7 @@ export function theoDoiDongBo(capNhat) {
 }
 
 export function thongBaoDaThayDoiDuLieu() {
+  clearReadCache()
   if (typeof window === 'undefined') return
   henCapNhat()
   // Các tab chỉ chia sẻ tín hiệu tải lại, mọi truy vấn dùng phiên đăng nhập của chính tab đó.

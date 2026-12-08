@@ -135,7 +135,7 @@ function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, tenQuayLai, t
   )
 }
 
-export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, soViec = {} }) {
+export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, mucRoute, onMucChange, soViec = {} }) {
   const { token } = nguoiDung
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
@@ -148,7 +148,9 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
-  const [muc, setMuc] = useState(mucBanDau ?? '')
+  const [mucLocal, setMucLocal] = useState(mucBanDau ?? '')
+  const muc = mucRoute ?? mucLocal
+  const setMuc = onMucChange ?? setMucLocal
   const [lanTai, setLanTai] = useState(0)
   const [thongKePhong, setThongKePhong] = useState(null)
 

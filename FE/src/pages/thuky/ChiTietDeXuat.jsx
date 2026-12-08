@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { urlPhongHop } from '../../router/workspaceRoutes.js'
 import { nextPlanTab } from '../../utils/workflowNext.js'
 import Tabs from '../../components/ui/Tabs.jsx'
 import Feedback from '../../components/ui/Feedback.jsx'
@@ -51,7 +53,7 @@ const TABS = [
   { id: 'ket-luan', ten: 'Kết luận' },
 ]
 
-export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, chiXem = false }) {
+export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, tabRoute, onTabChange, chiXem = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [chiTiet, setChiTiet] = useState(null)
   const [loi, setLoi] = useState('')
@@ -67,7 +69,9 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
   const [thongBaoBuoc, setThongBaoBuoc] = useState('')
-  const [tabHienTai, setTabHienTai] = useState(tabBanDau)
+  const [tabLocal, setTabLocal] = useState(tabBanDau)
+  const tabHienTai = tabRoute ?? tabLocal
+  const setTabHienTai = onTabChange ?? setTabLocal
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
   const [moFormCapNhatKeHoach, setMoFormCapNhatKeHoach] = useState(false)
@@ -423,7 +427,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
               {dangDienRa && (laChuTri || laThuKy) && (
                 <div className="px-5 pt-4 sm:px-7">
-                  <a href={`#cuoc-hop/${cuocHopId}`}
+                  <Link to={urlPhongHop(cuocHopId)}
                     onClick={onMoPhongHop ? (event) => {
                       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                       event.preventDefault()
@@ -431,7 +435,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     } : undefined}
                     className="inline-flex rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover">
                     Mở phòng họp đang diễn ra
-                  </a>
+                  </Link>
                 </div>
               )}
 

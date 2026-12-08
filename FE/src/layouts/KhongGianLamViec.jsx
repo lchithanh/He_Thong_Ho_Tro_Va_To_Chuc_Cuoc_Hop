@@ -1,55 +1,39 @@
 import Feedback from '../components/ui/Feedback.jsx'
 import { nextAfterMeeting } from '../utils/workflowNext.js'
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
+import { Link, Navigate } from 'react-router-dom'
+import { useWorkspaceRoute } from '../router/useWorkspaceRoute.js'
+import { urlMenu, urlHoSo, urlPhongHop } from '../router/workspaceRoutes.js'
+import PageLoading from '../components/ui/PageLoading.jsx'
 import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
-import PhongCuocHop from '../pages/thamdu/PhongCuocHop.jsx'
+const PhongCuocHop = lazy(() => import('../pages/thamdu/PhongCuocHop.jsx'))
 import BoCucChung from './BoCucChung.jsx'
-import TongQuanCuocHop from '../pages/TongQuanCuocHop.jsx'
+const TongQuanCuocHop = lazy(() => import('../pages/TongQuanCuocHop.jsx'))
 import TieuDeTongQuanCuocHop from '../pages/TieuDeTongQuanCuocHop.jsx'
-import ChiTietDeXuat from '../pages/thuky/ChiTietDeXuat.jsx'
+const ChiTietDeXuat = lazy(() => import('../pages/thuky/ChiTietDeXuat.jsx'))
 import { useKetNoiHoSo } from '../hooks/useKetNoiHoSo.js'
 import { useSoViecChoXuLy } from './useSoViecChoXuLy.js'
 import { layMenuKhongGianLamViec } from './menuKhongGianLamViec.js'
-
-function docPhongHopTuHash() {
-  return /^#cuoc-hop\/([1-9]\d{0,9}(?:\/(?:tai-lieu|bau-chon))?)$/.exec(window.location.hash)?.[1] ?? null
-}
 
 export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const { maVaiTro, token } = nguoiDung
   useKetNoiHoSo(token)
   const laQuanLy = maVaiTro === 'LANH_DAO' || (maVaiTro === 'CAN_BO' && nguoiDung.truongPhong)
   const [thongBaoChuyenBuoc, setThongBaoChuyenBuoc] = useState('')
-  const [mucVanBanBanDau, setMucVanBanBanDau] = useState(null)
-  const [tuViecChoXuLy, setTuViecChoXuLy] = useState(false)
-  const [mucDangChon, setMucDangChon] = useState('tong-quan')
-  const [lichDangMoTuHoSo, setLichDangMoTuHoSo] = useState(null)
-  const [hoSoDangXem, setHoSoDangXem] = useState(null)
-  const [dichThongBao, setDichThongBao] = useState(null)
   const [hopVuaKetThuc, setHopVuaKetThuc] = useState(null)
-  const [phongHopId, setPhongHopId] = useState(docPhongHopTuHash)
-  useEffect(() => {
-    const capNhat = () => setPhongHopId(docPhongHopTuHash())
-    window.addEventListener('hashchange', capNhat)
-    return () => window.removeEventListener('hashchange', capNhat)
-  }, [])
-
   const laTruongVanPhong = nguoiDung.truongPhong && nguoiDung.tenPhongBan?.trim().toLocaleLowerCase('vi') === 'văn phòng'
   const cacMuc = layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong)
+  const { route, navigate, mucDangChon, chonMuc: chonRoute, setHoSoDangXem, moPhongHop, moLich, quayLaiHoSo, chonTabPhong } = useWorkspaceRoute(cacMuc)
+  const { hoSo: hoSoDangXem, phongHop, lapLich: lichDangMoTuHoSo, tuViec: tuViecChoXuLy, mucVanBan: mucVanBanBanDau, dich: dichThongBao } = route
 
   const { duLieu, soMuc, soTab } = useSoViecChoXuLy(token, cacMuc)
   const mucHienTai = cacMuc.find((muc) => muc.id === mucDangChon)
   const TrangHienTai = mucHienTai?.Trang
 
-  function chonMuc(id, tuViec = false, mucVanBan = null) {
+  function chonMuc(id, tuViec = false, mucVanBan = null, dich = null) {
     setThongBaoChuyenBuoc('')
-    setMucVanBanBanDau(mucVanBan)
-    setDichThongBao(null)
-    setTuViecChoXuLy(tuViec === true)
-    setHoSoDangXem(null)
-    setLichDangMoTuHoSo(null)
-    setMucDangChon(id)
+    chonRoute(id, tuViec, mucVanBan, dich)
   }
 
   function chuyenBuoc(id, thongBao, mucVanBan = null) {
@@ -63,39 +47,24 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     setHoSoDangXem({ id, tab: 'thong-tin', chiXem })
   }
 
-
-  function moPhongHop(id) {
-    window.location.hash = `cuoc-hop/${id}`
-    setPhongHopId(String(id))
-    window.scrollTo(0, 0)
-  }
-
   const veTongQuan = useCallback(() => {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    setPhongHopId(null)
-    setDichThongBao(null)
-    setHoSoDangXem(null)
-    setLichDangMoTuHoSo(null)
-    setMucDangChon('tong-quan')
-    setTuViecChoXuLy(false)
+    navigate(urlMenu(mucDangChon), { replace: true })
     window.scrollTo(0, 0)
-  }, [])
+  }, [navigate, mucDangChon])
 
   const sauKhiKetThuc = useCallback((hop) => {
     setHopVuaKetThuc(hop)
-    veTongQuan()
     const dich = nextAfterMeeting(hop)
-    if (dich.tab) setHoSoDangXem({ id: hop.cuocHopId, tab: dich.tab, chiXem: dich.chiXem })
-    else setMucDangChon(dich.menu)
-  }, [veTongQuan])
+    if (dich.tab) navigate(urlHoSo(hop.cuocHopId, dich.tab, { chiXem: dich.chiXem, nguon: mucDangChon }), { replace: true })
+    else navigate(urlMenu(maVaiTro === 'ADMIN' ? 'tong-quan' : dich.menu), { replace: true })
+    window.scrollTo(0, 0)
+  }, [navigate, mucDangChon, maVaiTro])
 
   function moHoSoTuPhongHop(id, laThuKyToChuc) {
-    veTongQuan()
     setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: !laThuKyToChuc })
   }
 
   function moThongBao(muc) {
-    if (phongHopId) veTongQuan()
     const { cuocHopId, loai } = muc
     // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
@@ -106,8 +75,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     }
     if (loai === 'DOI_LICH_KET_QUA' || (loai === 'DOI_LICH_CAP_NHAT'
       && /^(Đã xác nhận giờ họp mới|Hệ thống đã giữ lịch họp cũ|Giữ lịch họp cũ)$/.test(muc.tieuDe))) {
-      chonMuc('phan-hoi-doi-lich')
-      setDichThongBao({ id: muc.id, cuocHopId, nhatKy: true })
+      chonMuc('phan-hoi-doi-lich', false, null, { id: muc.id, cuocHopId, nhatKy: true })
       return
     }
     if (loai === 'DOI_LICH_CAN_XU_LY' || loai === 'DOI_LICH_CAP_NHAT') {
@@ -115,23 +83,28 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       return
     }
     if (loai === 'DOI_LICH' || loai?.includes('LOI_MOI') || loai === 'MOI_HOP') {
-      chonMuc(loai === 'DOI_LICH' ? 'phan-hoi-doi-lich' : 'loi-moi')
-      setDichThongBao({ id: muc.id, cuocHopId })
+      chonMuc(loai === 'DOI_LICH' ? 'phan-hoi-doi-lich' : 'loi-moi', false, null, { id: muc.id, cuocHopId })
       return
     }
     const tab = loai?.startsWith('BIEN_BAN') ? 'bien-ban' : loai?.startsWith('KET_LUAN') ? 'ket-luan' : 'ke-hoach'
     setHoSoDangXem({ id: cuocHopId, tab, chiXem: false })
   }
 
-  if (phongHopId) {
-    const [id, mucHoSo] = phongHopId.split('/')
-    return <PhongCuocHop key={phongHopId} cuocHopId={Number(id)} nguoiDung={nguoiDung} chiXemHoSo={mucHoSo === 'tai-lieu'}
+  if (route.redirect) return <Navigate replace to={route.redirect} />
+  if (route.invalid) return <BoCucChung nguoiDung={nguoiDung} onDangXuat={onDangXuat} dieuHuong={cacMuc} soMuc={soMuc}
+    mucDangChon="" tenTrang="Không tìm thấy trang" onChonMuc={chonMuc} onMoThongBao={moThongBao}>
+    <Feedback variant="warning">Địa chỉ không tồn tại hoặc không thuộc menu của tài khoản này.</Feedback>
+    <Link className="text-brand-action underline" to="/tong-quan">Về tổng quan</Link>
+  </BoCucChung>
+  if (phongHop) {
+    const { id, tab, chiXem } = phongHop
+    return <Suspense fallback={<PageLoading />}><PhongCuocHop key={id + '/' + chiXem} cuocHopId={id} nguoiDung={nguoiDung} chiXemHoSo={chiXem}
       soViec={{
-        'bieu-quyet': duLieu['bieu-quyet']?.hoSo?.filter((muc) => muc.cuocHopId === Number(id)).length,
-        'bau-chon': duLieu['bau-chon']?.hoSo?.filter((muc) => muc.cuocHopId === Number(id)).length,
+        'bieu-quyet': duLieu['bieu-quyet']?.hoSo?.filter((muc) => muc.cuocHopId === id).length,
+        'bau-chon': duLieu['bau-chon']?.hoSo?.filter((muc) => muc.cuocHopId === id).length,
       }}
-      mucBanDau={mucHoSo === 'bau-chon' ? mucHoSo : undefined}
-      onQuayLai={veTongQuan} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} />
+      mucBanDau={tab} mucRoute={tab ?? ''} onMucChange={chonTabPhong}
+      onQuayLai={veTongQuan} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} /></Suspense>
   }
 
   const oTongQuan = !hoSoDangXem && !TrangHienTai
@@ -161,10 +134,10 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
           <p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p>
           <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">{dinhDangNgayGio(hopVuaKetThuc.thoiGianKetThucThucTe)}</p>
-          <a href={`#cuoc-hop/${hopVuaKetThuc.cuocHopId}/tai-lieu`}
+          <Link to={urlPhongHop(hopVuaKetThuc.cuocHopId, 'tai-lieu', { chiXem: true, nguon: mucDangChon })}
             className="mt-2 inline-block text-sm font-semibold text-blue-900 underline phong-toi:text-phong-xanh">
             Hồ sơ và tài liệu cuộc họp
-          </a>
+          </Link>
           {hopVuaKetThuc.laThuKyToChuc && <p className="mt-1 text-sm">Soạn biên bản và kết luận, trình duyệt rồi theo dõi phát hành.</p>}
           {(hopVuaKetThuc.laChuTri || hopVuaKetThuc.laThuKyToChuc) && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -185,17 +158,13 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         </p>
       )}
 
-      {hoSoDangXem ? (
-        <ChiTietDeXuat key={hoSoDangXem.id + "/" + hoSoDangXem.tab} cuocHopId={hoSoDangXem.id} token={token} nguoiDung={nguoiDung}
-          onMoPhongHop={moPhongHop} chiXem={hoSoDangXem.chiXem} tabBanDau={hoSoDangXem.tab} onQuayLai={() => setHoSoDangXem(null)}
-          onLapLich={(id) => {
-            setLichDangMoTuHoSo({ id, mucTruoc: mucDangChon })
-            setHoSoDangXem(null)
-            setMucDangChon('lich-hop')
-          }} />
+      <Suspense fallback={<PageLoading />}>{hoSoDangXem ? (
+        <ChiTietDeXuat key={hoSoDangXem.id + "/" + hoSoDangXem.chiXem} cuocHopId={hoSoDangXem.id} token={token} nguoiDung={nguoiDung}
+          onMoPhongHop={moPhongHop} chiXem={hoSoDangXem.chiXem} tabBanDau={hoSoDangXem.tab} tabRoute={hoSoDangXem.tab} onTabChange={(tab) => setHoSoDangXem({ ...hoSoDangXem, tab })} onQuayLai={() => setHoSoDangXem(null)}
+          onLapLich={moLich} />
       ) : TrangHienTai ? (
         <TrangHienTai
-          key={`${mucDangChon}:${tuViecChoXuLy}:${mucVanBanBanDau ?? ''}:${dichThongBao?.id ?? ''}`}
+          key={`${mucDangChon}:${tuViecChoXuLy ?? false}:${lichDangMoTuHoSo?.id ?? ''}:${mucDangChon === 'phan-hoi-doi-lich' ? dichThongBao?.cuocHopId ?? '' : ''}`}
           tuViecChoXuLy={tuViecChoXuLy}
           soViecCho={soMuc[mucDangChon]}
           soTab={soTab}
@@ -203,6 +172,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           doiLichCanXuLy={duLieu['doi-lich-can-xu-ly']?.hoSo}
           onMoDoiLich={(id) => setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })}
           mucVanBanBanDau={mucVanBanBanDau}
+          onMucVanBanChange={(tab) => chonMuc(mucDangChon, tuViecChoXuLy, tab)}
+          onXemHoSo={(id, tab) => setHoSoDangXem({ id, tab, chiXem: false })}
+          onMoLoiMoi={(id, nghiQuyet) => chonMuc('loi-moi', false, null, id ? { cuocHopId: id, nghiQuyet } : null)}
+          cuocHopCanDuyet={route.duyet}
+          onMoKeHoachDuyet={(id) => navigate(urlMenu('ho-so-cho-duyet', { tab: 'ke-hoach', duyet: id }))}
           onMoVanBan={mucDangChon === 'ho-so-sau-hop'
             ? (id, tab) => setHoSoDangXem({ id, tab, chiXem: false }) : undefined}
           onMoPhongHop={moPhongHop}
@@ -220,15 +194,8 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           chiXemChuyenCap={mucDangChon === 'ho-so-chuyen-cap'}
           chiXemPhanHoi={mucDangChon === 'phan-hoi-ke-hoach'}
           cuocHopLapLich={lichDangMoTuHoSo?.id}
-          onQuayLaiHoSo={lichDangMoTuHoSo ? () => {
-            setHoSoDangXem({ id: lichDangMoTuHoSo.id, tab: 'ke-hoach', chiXem: false })
-            setMucDangChon(lichDangMoTuHoSo.mucTruoc)
-            setLichDangMoTuHoSo(null)
-          } : undefined}
-          onLapLich={(id) => {
-            setLichDangMoTuHoSo({ id, mucTruoc: mucDangChon })
-            setMucDangChon('lich-hop')
-          }}
+          onQuayLaiHoSo={lichDangMoTuHoSo ? quayLaiHoSo : undefined}
+          onLapLich={moLich}
         />
       ) : (
         <TongQuanCuocHop
@@ -244,7 +211,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           onMoDoiLich={(id) => setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })}
           onSoanVanBan={(id, tab) => setHoSoDangXem({ id, tab, chiXem: false })}
         />
-      )}
+      )}</Suspense>
     </BoCucChung>
   )
 }

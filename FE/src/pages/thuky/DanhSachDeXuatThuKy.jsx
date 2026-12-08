@@ -24,12 +24,17 @@ export { default as LichCuaHoSo } from './LichCuaHoSo.jsx'
 export { default as HoSoDaTrinh } from './HoSoDaTrinh.jsx'
 
 
-export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoPhongHop, tuViecChoXuLy, chiXemPhanHoi = false, chiXemBanGiao = false, chiXemRaSoat = false, chiXemChuyenCap = false }) {
+export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoPhongHop, onXemHoSo, tuViecChoXuLy, chiXemPhanHoi = false, chiXemBanGiao = false, chiXemRaSoat = false, chiXemChuyenCap = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
   const [cuocHopDangXem, setCuocHopDangXem] = useState(null)
+  function moHoSo(id) {
+    const tab = chiXemRaSoat || chiXemChuyenCap || chiXemPhanHoi ? 'ke-hoach' : 'thong-tin'
+    if (onXemHoSo) onXemHoSo(id, tab)
+    else setCuocHopDangXem(id)
+  }
   const [tuKhoa, setTuKhoa] = useState('')
   const [phamVi, setPhamVi] = useState('')
   const [trangThai, setTrangThai] = useState('')
@@ -114,7 +119,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
             <div><h2 className="font-semibold">{muc.tieuDe}</h2>
               <p className="text-sm text-slate-600">Đã trình {dinhDangNgayGio(muc.thoiGianTrinh)}</p></div>
             <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold text-emerald-800"
-              onClick={() => setCuocHopDangXem(muc.cuocHopId)}>Xem hồ sơ</button>
+              onClick={() => moHoSo(muc.cuocHopId)}>Xem hồ sơ</button>
           </article>
         ))}
       </section>
@@ -143,7 +148,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
               <NhanTrangThai trangThai={muc.phanHoiKeHoach.trangThai} />
             </div>
             <NoiDungPhanHoi phanHoi={muc.phanHoiKeHoach} />
-            <button type="button" onClick={() => setCuocHopDangXem(muc.cuocHopId)}
+            <button type="button" onClick={() => moHoSo(muc.cuocHopId)}
               className="text-sm font-semibold text-emerald-800 underline">
               {muc.phanHoiKeHoach.trangThai === 'TRA_LAI' ? 'Chỉnh sửa và trình lại' : 'Xem hồ sơ'}
             </button>
@@ -170,7 +175,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
               <p className="text-sm text-slate-600">Đồng ý chuyển cấp · {dinhDangNgayGio(muc.thoiGianDongYChuyenCap)}</p>
             </div>
             <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold text-emerald-800"
-              onClick={() => setCuocHopDangXem(muc.cuocHopId)}>Mở hồ sơ</button>
+              onClick={() => moHoSo(muc.cuocHopId)}>Mở hồ sơ</button>
           </article>
         ))}
       </section>
@@ -195,7 +200,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
               <p className="mt-1 text-sm text-emerald-800">{muc.daHoanTatHoSo ? 'Đã hoàn tất hồ sơ' : muc.trangThai === 'DANG_CHUAN_BI' ? 'Đang cập nhật kế hoạch đã bàn giao' : 'Đã bàn giao hồ sơ'}</p>
             </div>
             <button type="button" className="rounded-lg border px-3 py-2 text-sm font-semibold text-emerald-800"
-              onClick={() => setCuocHopDangXem(muc.cuocHopId)}>Mở hồ sơ</button>
+              onClick={() => moHoSo(muc.cuocHopId)}>Mở hồ sơ</button>
           </article>
         ))}</PhanTrangCuocHop>
       </section>
@@ -346,7 +351,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
                   <td className="px-3 py-3">
                     <button
                       type="button"
-                      onClick={() => setCuocHopDangXem(deXuat.cuocHopId)}
+                      onClick={() => moHoSo(deXuat.cuocHopId)}
                       className="whitespace-nowrap rounded-lg border border-emerald-200 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                     >
                       {deXuat.trangThai === 'CHO_TIEP_NHAN' && deXuat.duocLapKeHoach ? 'Mở hồ sơ tiếp nhận' : 'Xem chi tiết'}

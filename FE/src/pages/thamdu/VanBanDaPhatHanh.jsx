@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { urlPhongHop } from '../../router/workspaceRoutes.js'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -125,10 +127,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
             </button>
 
             {vanBan.cuocHopId && (
-              <a href={`#cuoc-hop/${vanBan.cuocHopId}/tai-lieu`}
+              <Link to={urlPhongHop(vanBan.cuocHopId, 'tai-lieu', { chiXem: true, nguon: 'van-ban-da-phat-hanh' })}
                 className="ml-4 inline-block text-sm font-semibold text-blue-800 underline">
                 Hồ sơ và tài liệu
-              </a>
+              </Link>
             )}
             {dangXem && (
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">

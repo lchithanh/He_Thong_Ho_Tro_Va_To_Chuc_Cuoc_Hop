@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { urlMenu } from '../router/workspaceRoutes.js'
 import NotificationBadge from '../components/ui/NotificationBadge.jsx'
 import HopThongBao from '../components/HopThongBao.jsx'
 import { useRef, useState } from 'react'
@@ -26,13 +28,17 @@ const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan', BieuTuong: LayoutDa
 function NutDieuHuong({ muc, dangChon, onChon, so }) {
   const { id, ten, BieuTuong = ChevronRight } = muc
   return (
-    <button type="button" className="em-nav-link" title={so > 0 ? `${ten} · ${so} mục cần xử lý` : ten}
+    <Link to={urlMenu(id)} className="em-nav-link" title={so > 0 ? `${ten} · ${so} mục cần xử lý` : ten}
       aria-label={so > 0 ? `${ten}, ${so} mục cần xử lý` : ten}
-      aria-current={dangChon ? 'page' : undefined} onClick={() => onChon(id)}>
+      aria-current={dangChon ? 'page' : undefined} onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onChon(id)
+      }}>
       <BieuTuong size={18} aria-hidden="true" />
       <span>{ten}</span>
       <NotificationBadge count={so} className="em-nav-badge" />
-    </button>
+    </Link>
   )
 }
 

@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ClipboardCheck from 'lucide-react/dist/esm/icons/clipboard-check.mjs'
 import FileCheck2 from 'lucide-react/dist/esm/icons/file-check-2.mjs'
@@ -5,18 +6,19 @@ import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { LichHopCaNhan } from '../pages/thuky/LichHopThuKy.jsx'
-import DanhSachDeXuatThuKy from '../pages/thuky/DanhSachDeXuatThuKy.jsx'
-import { HoSoChoDuyet, VanBanChoPhatHanh } from '../pages/pheduyet/HoSoVanBan.jsx'
-import TaoBieuQuyet from '../pages/pheduyet/TaoBieuQuyet.jsx'
-import PhanHoiDoiLich from '../pages/thamdu/PhanHoiDoiLich.jsx'
-import PhanHoiLoiMoi from '../pages/thamdu/PhanHoiLoiMoi.jsx'
-import BieuQuyetThamDu from '../pages/thamdu/BieuQuyetThamDu.jsx'
-import VanBanDaPhatHanh from '../pages/thamdu/VanBanDaPhatHanh.jsx'
-import DeXuatCuaToi from '../pages/dexuat/DeXuatCuaToi.jsx'
-import HoSoSauHop from '../pages/thamdu/HoSoSauHop.jsx'
+const LichHopCaNhan = lazy(() => import('../pages/thuky/LichHopThuKy.jsx').then(m => ({ default: m.LichHopCaNhan })))
+const DanhSachDeXuatThuKy = lazy(() => import('../pages/thuky/DanhSachDeXuatThuKy.jsx'))
+const HoSoChoDuyet = lazy(() => import('../pages/pheduyet/HoSoVanBan.jsx').then(m => ({ default: m.HoSoChoDuyet })))
+const VanBanChoPhatHanh = lazy(() => import('../pages/pheduyet/HoSoVanBan.jsx').then(m => ({ default: m.VanBanChoPhatHanh })))
+const TaoBieuQuyet = lazy(() => import('../pages/pheduyet/TaoBieuQuyet.jsx'))
+const PhanHoiDoiLich = lazy(() => import('../pages/thamdu/PhanHoiDoiLich.jsx'))
+const PhanHoiLoiMoi = lazy(() => import('../pages/thamdu/PhanHoiLoiMoi.jsx'))
+const BieuQuyetThamDu = lazy(() => import('../pages/thamdu/BieuQuyetThamDu.jsx'))
+const VanBanDaPhatHanh = lazy(() => import('../pages/thamdu/VanBanDaPhatHanh.jsx'))
+const DeXuatCuaToi = lazy(() => import('../pages/dexuat/DeXuatCuaToi.jsx'))
+const HoSoSauHop = lazy(() => import('../pages/thamdu/HoSoSauHop.jsx'))
 
-import BauChonCuaToi from '../pages/thamdu/BauChonCuaToi.jsx'
+const BauChonCuaToi = lazy(() => import('../pages/thamdu/BauChonCuaToi.jsx'))
 
 
 const MUC_BAN_GIAO = { id: 'cuoc-hop-duoc-giao', ten: 'Cuộc họp được giao', Trang: DanhSachDeXuatThuKy, BieuTuong: ClipboardCheck }

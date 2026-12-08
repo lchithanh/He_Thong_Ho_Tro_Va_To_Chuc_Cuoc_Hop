@@ -10,7 +10,7 @@ import ChiTietKeHoachChoDuyet from './ChiTietKeHoachChoDuyet.jsx'
 const TEN_CAP = { TRUONG_PHONG: 'Trưởng phòng', TRUONG_NHOM: 'Tổ trưởng', LANH_DAO: 'Lãnh đạo' }
 const CAC_CAP = [['tat-ca', 'Tất cả'], ...Object.entries(TEN_CAP)]
 
-export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
+export default function KeHoachChoDuyet({ token, cuocHopCanDuyet, onMoKeHoachDuyet }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
@@ -22,7 +22,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
   const [thongBao, setThongBao] = useState('')
   const yeuCauMoTuHoSo = cuocHopCanDuyet == null ? null
     : danhSach?.find((muc) => String(muc.cuocHopId) === String(cuocHopCanDuyet))
-  const yeuCauDangXem = yeuCauDaChon === undefined ? yeuCauMoTuHoSo : yeuCauDaChon
+  const yeuCauDangXem = onMoKeHoachDuyet || yeuCauDaChon === undefined ? yeuCauMoTuHoSo : yeuCauDaChon
   const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.capPheDuyet === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa)
     && khopKhoangNgay(muc.thoiGianTrinh, khoangNgay))
 
@@ -41,16 +41,18 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
   }, [token, phienDongBo, lanTai])
 
   function moChiTiet(keHoach) {
-    setYeuCauDaChon(keHoach)
+    if (onMoKeHoachDuyet) onMoKeHoachDuyet(keHoach.cuocHopId)
+    else setYeuCauDaChon(keHoach)
     setThongBao('')
   }
 
   if (yeuCauDangXem) {
     return <ChiTietKeHoachChoDuyet key={yeuCauDangXem.yeuCauPheDuyetId} keHoach={yeuCauDangXem} token={token}
-      onDong={() => setYeuCauDaChon(null)}
+      onDong={() => onMoKeHoachDuyet ? onMoKeHoachDuyet(null) : setYeuCauDaChon(null)}
       onDaXuLy={(id, noiDung) => {
         setDanhSach((ds) => ds?.filter((muc) => muc.yeuCauPheDuyetId !== id))
-        setYeuCauDaChon(null)
+        if (onMoKeHoachDuyet) onMoKeHoachDuyet(null)
+        else setYeuCauDaChon(null)
         setThongBao(noiDung)
       }} />
   }

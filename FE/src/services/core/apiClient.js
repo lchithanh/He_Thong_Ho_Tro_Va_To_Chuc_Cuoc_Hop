@@ -1,3 +1,4 @@
+import { fetchRead } from './readRequestCache.js'
 import { thongBaoDaThayDoiDuLieu } from '../dongBoDuLieu.js'
 
 export async function goiApi(duongDan, { token, duLieu, headers, ...tuyChon } = {}) {
@@ -12,7 +13,7 @@ export async function goiApi(duongDan, { token, duLieu, headers, ...tuyChon } = 
     tuyChon.body = JSON.stringify(duLieu)
   }
 
-  const phanHoi = await fetch(duongDan, { ...tuyChon, headers: tieuDe })
+  const phanHoi = await fetchRead(duongDan, { ...tuyChon, headers: tieuDe }, token)
   const phuongThuc = tuyChon.method?.toUpperCase()
   if (phanHoi.ok && token && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(phuongThuc)) {
     thongBaoDaThayDoiDuLieu()

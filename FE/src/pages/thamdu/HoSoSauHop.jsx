@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { urlPhongHop } from '../../router/workspaceRoutes.js'
 import { useEffect, useState } from 'react'
 import { layDanhSachDeXuat } from '../../services/cuoc-hop/deXuatService.js'
 import { layBienBanDaPhatHanhCuaToi } from '../../services/van-ban/bienBanService.js'
@@ -108,10 +110,10 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
                   ))}
                 </ul>
               </div>
-              <a href={`#cuoc-hop/${hop.id}/tai-lieu`}
+              <Link to={urlPhongHop(hop.id, 'tai-lieu', { chiXem: true, nguon: 'ho-so-sau-hop' })}
                 className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh">
                 Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
