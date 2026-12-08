@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import { dieuChinhVanBan } from '../services/van-ban/hieuLucVanBanService.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
 import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
 
@@ -27,11 +27,10 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepD
     if (!window.confirm(`Xác nhận ${TEN[hanhDong].toLowerCase()} văn bản? Người được đọc văn bản sẽ nhận thông báo.`)) return
     setDangGui(true); setLoi(''); setThongBao('')
     try {
-      const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`, {
-        token, method: 'POST', duLieu: { thaoTac: hanhDong, lyDo: form.get('lyDo'), tieuDe: form.get('tieuDe'),
-          noiDung: form.get('noiDung'), phienBan: hl.phienBan },
+      const duLieu = await dieuChinhVanBan(cuocHopId, loai, token, {
+        thaoTac: hanhDong, lyDo: form.get('lyDo'), tieuDe: form.get('tieuDe'),
+        noiDung: form.get('noiDung'), phienBan: hl.phienBan,
       })
-      const duLieu = await docPhanHoiJson(response, 'Không thể điều chỉnh văn bản')
       onDaXuLy?.(duLieu)
       setDangMo(false); setThongBao('Đã ghi nhận điều chỉnh và lưu lịch sử.')
     } catch (error) { setLoi(error.message) }

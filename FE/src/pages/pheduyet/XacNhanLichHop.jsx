@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  layKeHoachToiDaDuyet,
-  layLichTheoCuocHop,
-  xacNhanLichHop,
-} from '../../api/cuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { layKeHoachToiDaDuyet } from '../../services/cuoc-hop/pheDuyetService.js'
+import { layLichTheoCuocHop, xacNhanLichHop } from '../../services/lich-hop/lichHopService.js'
 
 export default function XacNhanLichHop({ token }) {
   const phienDongBo = useDongBoDuLieu()

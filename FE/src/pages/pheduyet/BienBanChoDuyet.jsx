@@ -2,15 +2,12 @@ import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
 import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { LichCuaHoSo } from '../thuky/DanhSachDeXuatThuKy.jsx'
-import {
-  layBienBanChoToiDuyet,
-  xuLyDuyetBienBan,
-} from '../../api/bienBanApi.js'
+import { layBienBanChoToiDuyet, xuLyDuyetBienBan } from '../../services/van-ban/bienBanService.js'
 
 export default function BienBanChoDuyet({ token }) {
   const phienDongBo = useDongBoDuLieu()

@@ -6,8 +6,8 @@ import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import FormBoPhieu from '../../components/FormBoPhieu.jsx'
 import { khopKhoangNgay, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layChiTietBieuQuyet, layDanhSachBieuQuyetDaDongCuaToi, layDanhSachBieuQuyetThamDu } from '../../api/bieuQuyetApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { layChiTietBieuQuyet, layDanhSachBieuQuyetDaDongCuaToi, layDanhSachBieuQuyetThamDu } from '../../services/bieu-quyet/bieuQuyetService.js'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
 const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]

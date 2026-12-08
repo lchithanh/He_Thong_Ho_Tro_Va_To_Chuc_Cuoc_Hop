@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { layDieuKienBatDau, diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
-import { diemDanhThanhVienCuocHop } from '../../api/thanhVienCuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { layDieuKienBatDau, diemDanhKhachCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
+import { diemDanhThanhVienCuocHop } from '../../services/tham-du/thanhVienService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 
 export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau }) {
   const phienDongBo = useDongBoDuLieu()

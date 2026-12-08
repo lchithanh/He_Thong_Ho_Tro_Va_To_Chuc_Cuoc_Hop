@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import Clock3 from 'lucide-react/dist/esm/icons/clock-3.mjs'
 import LogOut from 'lucide-react/dist/esm/icons/log-out.mjs'
 import UserRoundCheck from 'lucide-react/dist/esm/icons/user-round-check.mjs'
 import UserRoundX from 'lucide-react/dist/esm/icons/user-round-x.mjs'
-import {
-  diemDanhThanhVienCuocHop,
-  ghiNhanRoiSom,
-  layThanhVienCuocHop,
-} from '../../api/thanhVienCuocHopApi.js'
-import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
+import { diemDanhThanhVienCuocHop, ghiNhanRoiSom, layThanhVienCuocHop } from '../../services/tham-du/thanhVienService.js'
+import { layLichTheoCuocHop } from '../../services/lich-hop/lichHopService.js'
 
 const TEN_TRANG_THAI = {
   CHUA_DIEM_DANH: 'Chưa tham gia',

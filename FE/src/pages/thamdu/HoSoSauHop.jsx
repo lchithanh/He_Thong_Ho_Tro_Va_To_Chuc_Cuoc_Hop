@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { layDanhSachDeXuat } from '../../api/cuocHopApi.js'
-import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
-import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
+import { layDanhSachDeXuat } from '../../services/cuoc-hop/deXuatService.js'
+import { layBienBanDaPhatHanhCuaToi } from '../../services/van-ban/bienBanService.js'
+import { layKetLuanDaPhatHanhCuaToi } from '../../services/van-ban/ketLuanService.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
 function moTaVanBan(trangThai, loai) {

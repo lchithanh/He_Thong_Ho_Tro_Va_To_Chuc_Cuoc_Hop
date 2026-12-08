@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { layDieuKienBatDau } from '../../api/cuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { layDieuKienBatDau } from '../../services/cuoc-hop/dieuHanhService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 
 const tyLe = (coMat, tong) => tong ? (100 * coMat / tong).toFixed(1) : '0.0'
 

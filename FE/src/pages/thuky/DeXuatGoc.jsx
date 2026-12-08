@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { layNoiDungDeXuatGoc } from '../../api/nghiepVuCuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { layNoiDungDeXuatGoc } from '../../services/cuoc-hop/deXuatGocService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { LOP_THE, LOP_CHU_PHU, LOP_MAU_NHAN, LOP_NHAN_THE } from '../../components/giaoDienPhongHop.js'
 

@@ -1,8 +1,9 @@
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { HopThoaiHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { guiKeHoachLenCapTren, layLuaChonKeHoach, xuLyYeuCauKeHoach } from '../../api/cuocHopApi.js'
+import { guiKeHoachLenCapTren, xuLyYeuCauKeHoach } from '../../services/cuoc-hop/pheDuyetService.js'
+import { layLuaChonKeHoach } from '../../services/cuoc-hop/keHoachService.js'
 
 export default function ChuyenKeHoachCapTren({
   cuocHopId,

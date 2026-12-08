@@ -1,9 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 import Pencil from 'lucide-react/dist/esm/icons/pencil.mjs'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
-import { goiApiQuanTri } from '../../api/quanTriApi.js'
+import { goiApiQuanTri } from '../../services/quan-tri/quanTriService.js'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { TINH_TRANG_THIET_BI, TRANG_THAI_PHONG, TRANG_THAI_TAI_KHOAN } from './danhMucQuanTri.js'
 import { NganChinhSua, PhanHoi, TieuDeTrang, TimKiem, TrangThai } from './uiQuanTri.jsx'
 

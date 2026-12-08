@@ -5,14 +5,8 @@ import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
 import ThePhienBieuQuyet, { TRANG_THAI_BIEU_QUYET } from '../../components/ThePhienBieuQuyet.jsx'
 import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  dongBieuQuyet,
-  layDanhSachBieuQuyetCuaChuTri,
-  layKetQuaBieuQuyet,
-  moBieuQuyet,
-  xoaBieuQuyet,
-} from '../../api/bieuQuyetApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { dongBieuQuyet, layDanhSachBieuQuyetCuaChuTri, layKetQuaBieuQuyet, moBieuQuyet, xoaBieuQuyet } from '../../services/bieu-quyet/bieuQuyetService.js'
 const BO_LOC = [['', 'Tất cả'], ...Object.entries(TRANG_THAI_BIEU_QUYET)]
 
 export default function DanhSachBieuQuyetChuTri({

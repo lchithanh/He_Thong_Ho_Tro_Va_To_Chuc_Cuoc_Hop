@@ -7,12 +7,10 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import ThaoTacKeHoach from './ThaoTacKeHoach.jsx'
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  layChiTietKeHoachChoDuyet,
-  layChiTietKeHoachHienTai,
-  layTaiLieuLanTrinh,
-} from '../../api/cuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { layChiTietKeHoachChoDuyet } from '../../services/cuoc-hop/pheDuyetService.js'
+import { layChiTietKeHoachHienTai } from '../../services/cuoc-hop/keHoachService.js'
+import { layTaiLieuLanTrinh } from '../../services/cuoc-hop/taiLieuKeHoachService.js'
 import { TEN_PHAM_VI, TEN_TRANG_THAI as TEN_TRANG_THAI_DE_XUAT } from './hienThiDeXuat.js'
 
 const TEN_TRANG_THAI = {

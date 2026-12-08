@@ -1,22 +1,13 @@
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { xemTienDoDoiLich } from '../../services/lich-hop/doiLichService.js'
 import { useEffect, useRef, useState } from 'react'
-import {
-  layChiTietLichCalendar,
-  huyCuocHop,
-  huyLichHop,
-  layDanhSachDeXuat,
-  layDanhSachLichHop,
-  layTaiLieuLanTrinh,
-  duongDanTepKeHoach,
-  layPhongHopDeXuat,
-  taoLichHop,
-  xacNhanLichHop,
-  xuLyLichKhongDuyet,
-} from '../../api/cuocHopApi.js'
+import { layChiTietLichCalendar, huyLichHop, layDanhSachLichHop, layPhongHopDeXuat, taoLichHop, xacNhanLichHop, xuLyLichKhongDuyet } from '../../services/lich-hop/lichHopService.js'
+import { huyCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
+import { layDanhSachDeXuat } from '../../services/cuoc-hop/deXuatService.js'
+import { layTaiLieuLanTrinh, duongDanTepKeHoach } from '../../services/cuoc-hop/taiLieuKeHoachService.js'
 
 import LichCuocHop from '../../lichhop/LichCuocHop.jsx'
 import { maNgay, trangThaiLich } from '../../lichhop/lichHopHienThi.js'

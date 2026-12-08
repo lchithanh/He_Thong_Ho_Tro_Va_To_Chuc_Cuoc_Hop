@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
-import { dangNhap, layThongTinNguoiDung } from './api/authApi.js'
+import { dangNhap, layThongTinNguoiDung } from './services/auth/authService.js'
 import KhongGianLamViec from './layouts/KhongGianLamViec.jsx'
 import KhongGianQuanTri from './layouts/KhongGianQuanTri.jsx'
 

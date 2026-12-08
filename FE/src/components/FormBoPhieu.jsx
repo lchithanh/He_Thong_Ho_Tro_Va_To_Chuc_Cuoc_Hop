@@ -8,7 +8,7 @@ const MAU_PHIEU = {
   'Phiếu trắng': 'text-slate-700 phong-toi:text-phong-chu-phu',
   'Không ý kiến': 'text-slate-700 phong-toi:text-phong-chu-phu',
 }
-import { guiPhieuBieuQuyet } from '../api/bieuQuyetApi'
+import { guiPhieuBieuQuyet } from '../services/bieu-quyet/bieuQuyetService.js'
 
 
 export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTieuDe = true, onDaGui, suaPhieu = false }) {

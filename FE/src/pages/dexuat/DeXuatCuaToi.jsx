@@ -1,6 +1,6 @@
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -14,17 +14,7 @@ import ComboboxDeXuat from './ComboboxDeXuat.jsx'
 import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 import { LOP_KHOI, LOP_TRUONG } from '../../components/lopBieuMau.js'
-import {
-  capNhatBanNhapDeXuat,
-  guiDeXuatCuocHop,
-  layChiTietDeXuat,
-  xoaBanNhapDeXuat,
-  layDanhSachDeXuat,
-  layDanhMucDeXuat,
-  layPhongBanChuTriCoTheChon,
-  layThuKyCoTheDeXuat,
-  taoDeXuatCuocHop,
-} from '../../api/cuocHopApi.js'
+import { capNhatBanNhapDeXuat, guiDeXuatCuocHop, layChiTietDeXuat, xoaBanNhapDeXuat, layDanhSachDeXuat, layDanhMucDeXuat, layPhongBanChuTriCoTheChon, layThuKyCoTheDeXuat, taoDeXuatCuocHop } from '../../services/cuoc-hop/deXuatService.js'
 
 const DINH_DANG_TAI_LIEU = /\.(pdf|docx?|xlsx?)$/i
 const DUNG_LUONG_TOI_DA_TEP = 10 * 1024 * 1024

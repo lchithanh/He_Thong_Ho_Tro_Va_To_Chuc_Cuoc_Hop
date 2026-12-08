@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 import { NoiDungXemTruoc } from './XemTruocTepKeHoach.jsx'
-import {
-  layTaiLieuKetLuan,
-  layTepKetLuan,
-  taiLenTaiLieuKetLuan,
-  taiXuongTaiLieuKetLuan,
-} from '../../api/ketLuanCuocHopApi.js'
+import { layTaiLieuKetLuan, layTepKetLuan, taiLenTaiLieuKetLuan, taiXuongTaiLieuKetLuan } from '../../services/van-ban/ketLuanService.js'
 
-import {
-  layTaiLieuBienBan,
-  layTepBienBan,
-  taiLenTaiLieuBienBan,
-  taiXuongTaiLieuBienBan,
-} from '../../api/bienBanApi.js'
+import { layTaiLieuBienBan, layTepBienBan, taiLenTaiLieuBienBan, taiXuongTaiLieuBienBan } from '../../services/van-ban/bienBanService.js'
 
 const TAI_LIEU = {
   'bien-ban': {

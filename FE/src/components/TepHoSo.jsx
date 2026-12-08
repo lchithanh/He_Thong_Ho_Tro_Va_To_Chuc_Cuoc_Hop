@@ -2,15 +2,7 @@ import { useCallback, useState } from 'react'
 import { NoiDungXemTruoc } from '../pages/thuky/XemTruocTepKeHoach.jsx'
 import Eye from 'lucide-react/dist/esm/icons/eye.mjs'
 import Download from 'lucide-react/dist/esm/icons/download.mjs'
-import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
-
-async function docTepHoSo(duongDan, token, maMoi, signal) {
-  const response = await goiApi(duongDan, {
-    token, headers: maMoi ? { 'X-Ma-Loi-Moi': maMoi } : undefined, signal,
-  })
-  if (!response.ok) await docPhanHoiJson(response, 'Không mở được tệp.')
-  return response.blob()
-}
+import { docTepHoSo } from '../services/van-ban/tepHoSoService.js'
 
 export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, tomTat }) {
   const [mo, setMo] = useState(false)

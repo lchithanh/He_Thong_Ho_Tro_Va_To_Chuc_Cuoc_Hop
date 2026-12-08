@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import ClipboardCheck from 'lucide-react/dist/esm/icons/clipboard-check.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { xuLyYeuCauKeHoach } from '../../api/cuocHopApi.js'
+import { xuLyYeuCauKeHoach } from '../../services/cuoc-hop/pheDuyetService.js'
 import TiepNhanAction from './thaoTacKeHoach/TiepNhanAction.jsx'
 import ChuyenLanhDaoAction from './thaoTacKeHoach/ChuyenLanhDaoAction.jsx'
 import PheDuyetAction from './thaoTacKeHoach/PheDuyetAction.jsx'

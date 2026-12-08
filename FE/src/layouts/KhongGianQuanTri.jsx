@@ -6,7 +6,7 @@ import BoCucChung from './BoCucChung.jsx'
 import TongQuanCuocHop from '../pages/TongQuanCuocHop.jsx'
 import TieuDeTongQuanCuocHop from '../pages/TieuDeTongQuanCuocHop.jsx'
 import ChiTietDeXuat from '../pages/thuky/ChiTietDeXuat.jsx'
-import { useKetNoiHoSo } from '../services/useKetNoiHoSo.js'
+import { useKetNoiHoSo } from '../hooks/useKetNoiHoSo.js'
 import { layMenuKhongGianLamViec } from './menuKhongGianLamViec.js'
 
 function docPhongHopTuHash() {

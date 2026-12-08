@@ -7,13 +7,13 @@ import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list.mjs'
 import MessageSquare from 'lucide-react/dist/esm/icons/message-square.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { LOP_THE, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
-import { chiaSeTepPhongHop, layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
+import { chiaSeTepPhongHop, layHoSoPhongHop } from '../../services/cuoc-hop/hoSoPhongHopService.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
-import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
-import { goiApi } from '../../api/apiClient.js'
+import { layLichTheoCuocHop } from '../../services/lich-hop/lichHopService.js'
+import { layPhanHoiDiemDanh } from '../../services/tham-du/thanhVienService.js'
 
 const CAC_NHOM = [
   { id: 'keHoach', ten: 'Kế hoạch & tài liệu họp' },
@@ -261,7 +261,7 @@ function TongHopSauHop({ cuocHopId, token }) {
       })
       .catch((error) => { if (!signal.aborted) setLich({ loi: error.message }) })
 
-    goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien`, { token, signal })
+    layPhanHoiDiemDanh(cuocHopId, token, signal)
       .then(async (response) => {
         if (response.status === 403 || signal.aborted) return
         if (!response.ok) throw new Error('Không tải được danh sách điểm danh.')

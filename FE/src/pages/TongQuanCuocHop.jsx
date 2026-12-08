@@ -6,8 +6,10 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import CircleDot from 'lucide-react/dist/esm/icons/circle-dot.mjs'
 import ViecChoXuLy from './ViecChoXuLy.jsx'
-import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
-import { layDanhSachDeXuat, layDanhSachLichHop, layTrangThaiHienThiCuocHop } from '../api/cuocHopApi.js'
+import { useDongBoDuLieu } from '../hooks/useDongBoDuLieu.js'
+import { layDanhSachDeXuat } from '../services/cuoc-hop/deXuatService.js'
+import { layDanhSachLichHop } from '../services/lich-hop/lichHopService.js'
+import { layTrangThaiHienThiCuocHop } from '../services/cuoc-hop/dieuHanhService.js'
 import { khopTrangThaiHoSo, layNhanTrangThaiHoSo, TEN_TRANG_THAI } from './thuky/hienThiDeXuat.js'
 
 const THE_THONG_KE = [

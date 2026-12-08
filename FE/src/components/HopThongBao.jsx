@@ -3,13 +3,12 @@ import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
-import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
-import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
+import { taiTrangHopThu, danhDauDaDoc } from '../services/thong-bao/hopThuService.js'
+import { useSoThongBaoChuaDoc } from '../hooks/useSoThongBaoChuaDoc.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { HopThoaiHoSo } from './GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 
-const URL_HOP_THU = '/api/hop-thu'
 const NHOM = [
   ['tat-ca', 'Tất cả'],
   ['chua-doc', 'Chưa đọc'],
@@ -21,12 +20,6 @@ const NHOM = [
 function nhomThongBao(muc) {
   if (/^(KE_HOACH|PHE_DUYET|BIEN_BAN|KET_LUAN)/.test(muc.loai)) return 'phe-duyet'
   return muc.cuocHopId != null || muc.nhomId != null ? 'cuoc-hop' : 'he-thong'
-}
-
-async function taiTrangHopThu(token, nhomId, trang, signal, coTrang = 50) {
-  const query = new URLSearchParams({ trang, coTrang })
-  if (nhomId != null) query.set('nhomId', nhomId)
-  return docPhanHoiJson(await goiApi(URL_HOP_THU + '?' + query, { token, signal }), 'Không tải được thông báo.')
 }
 
 function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
@@ -58,7 +51,6 @@ function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
 }
 
 export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
-  const phien = useDongBoDuLieu()
   const [mo, setMo] = useState(false)
   const [trang, setTrang] = useState(0)
   const [coTrang, setCoTrang] = useState(10)
@@ -76,14 +68,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   const tieuDe = nhomId == null ? 'Thông báo' : 'Thông báo nhóm'
   const danhSach = hopThu?.token === token && hopThu.nhomId === nhomId ? hopThu.danhSach : null
 
-  useEffect(() => {
-    if (mo || !token) return
-    const controller = new AbortController()
-    taiTrangHopThu(token, nhomId, 0, controller.signal, 10)
-      .then((muc) => { if (!controller.signal.aborted) setSoChuaDoc(muc.chuaDoc) })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [mo, token, nhomId, phien])
+  useSoThongBaoChuaDoc({ mo, token, nhomId, setSoChuaDoc })
 
   useEffect(() => {
     if (!mo || !token) return
@@ -133,8 +118,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
     setDangLuu(true)
     setLoi('')
     try {
-      const url = id == null ? URL_HOP_THU : URL_HOP_THU + '/' + id
-      await docPhanHoiJson(await goiApi(url + '/da-doc' + (id == null && nhomId != null ? '?nhomId=' + nhomId : ''), { token, method: 'PUT' }), 'Không cập nhật được thông báo.')
+      await danhDauDaDoc(id, nhomId, token)
       setHopThu((hienTai) => hienTai && {
         ...hienTai, danhSach: hienTai.danhSach.map((muc) => id == null || muc.id === id ? { ...muc, daDoc: true } : muc),
       })

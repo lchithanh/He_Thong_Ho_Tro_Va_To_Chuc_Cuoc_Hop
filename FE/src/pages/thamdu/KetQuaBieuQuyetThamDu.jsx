@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { layKetQuaBieuQuyet } from '../../api/bieuQuyetApi.js'
+import { layKetQuaBieuQuyet } from '../../services/bieu-quyet/bieuQuyetService.js'
 import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
 import { LOP_CHU_PHU, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 

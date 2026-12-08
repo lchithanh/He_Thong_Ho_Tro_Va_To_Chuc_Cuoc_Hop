@@ -2,8 +2,8 @@ import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layBienBanChoToiPhatHanh } from '../../api/bienBanApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { layBienBanChoToiPhatHanh } from '../../services/van-ban/bienBanService.js'
 import VanBanCuaHoSo from '../thuky/VanBanCuaHoSo.jsx'
 
 export default function BienBanChoPhatHanh({ token }) {

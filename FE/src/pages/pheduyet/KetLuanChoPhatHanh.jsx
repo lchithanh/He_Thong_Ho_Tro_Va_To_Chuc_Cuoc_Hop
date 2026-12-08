@@ -2,13 +2,9 @@ import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { LichCuaHoSo } from '../thuky/DanhSachDeXuatThuKy.jsx'
-import {
-  layKetLuanChoToiPhatHanh,
-  phatHanhKetLuan,
-  xuLyDuyetKetLuan,
-} from '../../api/ketLuanCuocHopApi.js'
+import { layKetLuanChoToiPhatHanh, phatHanhKetLuan, xuLyDuyetKetLuan } from '../../services/van-ban/ketLuanService.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from '../thuky/DoiChieuKetLuan.jsx'

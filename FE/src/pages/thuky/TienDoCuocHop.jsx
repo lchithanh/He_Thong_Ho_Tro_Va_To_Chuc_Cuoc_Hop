@@ -1,4 +1,4 @@
-import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
 
 const CAC_BUOC = [
   { id: 'de-xuat', ten: 'Đề xuất' },

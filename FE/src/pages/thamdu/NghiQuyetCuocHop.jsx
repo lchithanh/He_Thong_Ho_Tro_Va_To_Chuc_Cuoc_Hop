@@ -5,8 +5,8 @@ import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_T
 import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
 import BieuQuyetThamDu from './BieuQuyetThamDu.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { goiNghiQuyet } from '../../api/nghiepVuCuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { goiNghiQuyet } from '../../services/van-ban/nghiQuyetService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 
 const TRANG_THAI = {
   NHAP: 'Bản nháp', DANG_BIEU_QUYET: 'Đã lập phiên biểu quyết',

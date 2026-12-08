@@ -451,7 +451,7 @@ h2.em-flow-title { font-size: 1.125rem; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.em-nav-link .em-nav-badge { margin-inline-start: auto; }
+.em-nav-link .em-nav-badge { margin-inline-start: auto; background: #dc2626; color: #fff; }
 .em-shell-collapsed .em-nav-link .em-nav-badge {
   position: absolute;
   top: 2px;

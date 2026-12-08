@@ -1,21 +1,12 @@
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 import { useEffect, useState } from 'react'
-import {
-  capNhatBienBan,
-  doiChieuBienBan,
-  layGoiYKetQuaBienBan,
-  layBienBanTheoCuocHop,
-  layLichSuPhienBan,
-  phatHanhBienBan,
-  taoBienBanCuocHop,
-  trinhDuyetBienBan,
-} from '../../api/bienBanApi.js'
-import { layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
+import { capNhatBienBan, doiChieuBienBan, layGoiYKetQuaBienBan, layBienBanTheoCuocHop, layLichSuPhienBan, phatHanhBienBan, taoBienBanCuocHop, trinhDuyetBienBan } from '../../services/van-ban/bienBanService.js'
+import { layGhiChuChoBienBan } from '../../services/van-ban/ghiChuService.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { phanHoiLoiMoiKhach, xemLoiMoiKhach } from '../../api/nghiepVuCuocHopApi.js'
+import { phanHoiLoiMoiKhach, xemLoiMoiKhach } from '../../services/tham-du/loiMoiKhachService.js'
 
 const NUT = 'rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold disabled:opacity-60'
 const KHUNG = 'space-y-4 rounded-xl border border-slate-200 bg-white p-5'

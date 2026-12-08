@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Radio from 'lucide-react/dist/esm/icons/radio.mjs'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layCuocHopDangDienRaCuaToi, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { layCuocHopDangDienRaCuaToi, thamGiaCuocHop } from '../../services/tham-du/thanhVienService.js'
 
 export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   const phienDongBo = useDongBoDuLieu()

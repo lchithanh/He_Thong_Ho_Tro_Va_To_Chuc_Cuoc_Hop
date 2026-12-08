@@ -1,23 +1,17 @@
 import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
+import { xemTienDoDoiLich } from '../../services/lich-hop/doiLichService.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
 import UserPlus from 'lucide-react/dist/esm/icons/user-plus.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
-import {
-  guiLaiEmailLoiMoi,
-  layNguoiCoTheMoi,
-  layThanhVienCuocHop,
-  moiDanhSachThanhVienCuocHop,
-  thuHoiLoiMoiNoiBo,
-} from '../../api/thanhVienCuocHopApi.js'
+import { guiLaiEmailLoiMoi, layNguoiCoTheMoi, layThanhVienCuocHop, moiDanhSachThanhVienCuocHop, thuHoiLoiMoiNoiBo } from '../../services/tham-du/thanhVienService.js'
 
 import TepThuMoiFields from './TepThuMoiFields.jsx'
 import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from './taoGiayMoi.js'
-import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
+import { layLichTheoCuocHop } from '../../services/lich-hop/lichHopService.js'
 
 const TEN_TRANG_THAI_MOI = {
   CHO_PHAN_HOI: 'Chờ phản hồi',

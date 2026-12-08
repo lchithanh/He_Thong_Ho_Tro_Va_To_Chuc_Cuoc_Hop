@@ -1,5 +1,5 @@
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
@@ -7,13 +7,10 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
-import {
-  layChiTietDeXuat,
-  layLichTheoCuocHop,
-  layTaiLieuKeHoach,
-  taiLenTaiLieuKeHoach,
-  trinhKeHoach,
-} from '../../api/cuocHopApi.js'
+import { layChiTietDeXuat } from '../../services/cuoc-hop/deXuatService.js'
+import { layLichTheoCuocHop } from '../../services/lich-hop/lichHopService.js'
+import { layTaiLieuKeHoach, taiLenTaiLieuKeHoach } from '../../services/cuoc-hop/taiLieuKeHoachService.js'
+import { trinhKeHoach } from '../../services/cuoc-hop/pheDuyetService.js'
 
 export default function TaiLieuKeHoachThuKy({
   cuocHopId,

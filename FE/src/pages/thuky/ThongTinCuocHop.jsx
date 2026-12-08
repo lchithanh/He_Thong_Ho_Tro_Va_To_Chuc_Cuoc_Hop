@@ -5,7 +5,7 @@ import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
 import { TEN_PHAM_VI } from './hienThiDeXuat.js'
 const TEN_BUOC = {
   LAP_KE_HOACH: 'Thư ký lập kế hoạch',

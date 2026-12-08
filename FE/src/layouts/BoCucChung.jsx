@@ -1,3 +1,4 @@
+import NotificationBadge from '../components/ui/NotificationBadge.jsx'
 import HopThongBao from '../components/HopThongBao.jsx'
 import { useRef, useState } from 'react'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
@@ -30,7 +31,7 @@ function NutDieuHuong({ muc, dangChon, onChon, so }) {
       aria-current={dangChon ? 'page' : undefined} onClick={() => onChon(id)}>
       <BieuTuong size={18} aria-hidden="true" />
       <span>{ten}</span>
-      {so > 0 && <span aria-hidden="true" className="em-nav-badge">{so > 99 ? '99+' : so}</span>}
+      <NotificationBadge count={so} className="em-nav-badge" />
     </button>
   )
 }

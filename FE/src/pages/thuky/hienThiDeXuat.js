@@ -1,4 +1,4 @@
-import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
 
 export const TEN_PHAM_VI = {
   NOI_BO: 'Nội bộ',

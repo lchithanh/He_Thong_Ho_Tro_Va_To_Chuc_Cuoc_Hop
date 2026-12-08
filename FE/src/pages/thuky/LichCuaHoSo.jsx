@@ -3,12 +3,11 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { doiLichHop, guiLaiEmailDoiLich, layEmailDoiLich, xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
-import {
-  capNhatLichHop, huyCuocHop, layChiTietLichCalendar, layLichTheoCuocHop, layPhongHopDeXuat,
-  trinhLaiLichSauHuy, xacNhanLichHop, xuLyLichKhongDuyet,
-} from '../../api/cuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { doiLichHop, guiLaiEmailDoiLich, layEmailDoiLich, xemTienDoDoiLich } from '../../services/lich-hop/doiLichService.js'
+import { capNhatLichHop, layChiTietLichCalendar, layLichTheoCuocHop, layPhongHopDeXuat, xacNhanLichHop, xuLyLichKhongDuyet } from '../../services/lich-hop/lichHopService.js'
+import { huyCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
+import { trinhLaiLichSauHuy } from '../../services/cuoc-hop/pheDuyetService.js'
 import { dinhDangNgayGio, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
 
 const TEN_TRANG_THAI = {

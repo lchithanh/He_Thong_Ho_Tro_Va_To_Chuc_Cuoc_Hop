@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { layTepKeHoach } from '../../api/cuocHopApi.js'
+import { layTepKeHoach } from '../../services/cuoc-hop/taiLieuKeHoachService.js'
 
 const SO_HANG_XEM = 100
 const SO_COT_XEM = 30

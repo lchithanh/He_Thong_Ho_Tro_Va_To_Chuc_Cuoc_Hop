@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { PhanHoi, TieuDeTrang, TimKiem, TrangThai } from './uiQuanTri.jsx'
-import { huyPhanCongThuKy, layDuLieuPhanCongThuKy, luuPhanCongThuKy } from '../../api/cuocHopApi.js'
+import { huyPhanCongThuKy, layDuLieuPhanCongThuKy, luuPhanCongThuKy } from '../../services/quan-tri/phanCongThuKyService.js'
 
 export default function PhanCongThuKy({ token }) {
   const phienDongBo = useDongBoDuLieu()

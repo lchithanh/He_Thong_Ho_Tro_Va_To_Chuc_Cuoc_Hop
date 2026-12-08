@@ -3,8 +3,8 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
-import { layLoiMoiDoiLich, layNhatKyDoiLich, phanHoiDoiLich } from '../../api/nghiepVuCuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { layLoiMoiDoiLich, layNhatKyDoiLich, phanHoiDoiLich } from '../../services/lich-hop/doiLichService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
 const KET_QUA = {

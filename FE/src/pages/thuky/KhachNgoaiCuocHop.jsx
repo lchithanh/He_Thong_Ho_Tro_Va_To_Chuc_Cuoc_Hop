@@ -1,14 +1,14 @@
-import { diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
+import { diemDanhKhachCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
 import Contact from 'lucide-react/dist/esm/icons/contact.mjs'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import TepThuMoiFields from './TepThuMoiFields.jsx'
 import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from './taoGiayMoi.js'
-import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail, thuHoiLoiMoiKhach } from '../../api/khachNgoaiCuocHopApi.js'
+import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail, thuHoiLoiMoiKhach } from '../../services/tham-du/khachNgoaiService.js'
 
 const TRANG_THAI = {
   CHO_PHAN_HOI: 'Chờ phản hồi',

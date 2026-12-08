@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  batDauCuocHop,
-  ketThucCuocHop,
-  layDieuKienKetThuc,
-  layChiTietDeXuat,
-  layKeHoachChoToiDuyet,
-  layHoSoThuKyLanhDao,
-  layLuaChonKeHoach,
-  tiepNhanDeXuat,
-} from '../../api/cuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { batDauCuocHop, ketThucCuocHop, layDieuKienKetThuc } from '../../services/cuoc-hop/dieuHanhService.js'
+import { layChiTietDeXuat, tiepNhanDeXuat } from '../../services/cuoc-hop/deXuatService.js'
+import { layKeHoachChoToiDuyet, layHoSoThuKyLanhDao } from '../../services/cuoc-hop/pheDuyetService.js'
+import { layLuaChonKeHoach } from '../../services/cuoc-hop/keHoachService.js'
 import TaiLieuKeHoachThuKy from './TaiLieuKeHoachThuKy.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'

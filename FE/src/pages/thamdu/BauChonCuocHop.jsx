@@ -4,8 +4,8 @@ import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import { HopThoaiHoSo, LocHoSo, NhanHoSo, NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
-import { goiBauChon } from '../../api/nghiepVuCuocHopApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { goiBauChon } from '../../services/bieu-quyet/bauChonService.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 
 const NUT = LOP_NUT_CHINH
 const MAU_TRANG_THAI = { DANG_MO: 'vang', DA_CHOT: 'luc', CHO_PHAN_DINH: 'vang', DA_HUY: 'do' }

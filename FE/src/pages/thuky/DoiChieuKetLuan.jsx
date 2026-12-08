@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { doiChieuKetLuan } from '../../api/ketLuanCuocHopApi.js'
+import { doiChieuKetLuan } from '../../services/van-ban/ketLuanService.js'
 
 const NHAN = {
   KHOP: 'Khớp nguồn',

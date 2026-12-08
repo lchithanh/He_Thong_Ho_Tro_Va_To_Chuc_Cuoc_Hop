@@ -1,13 +1,8 @@
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  capNhatKetLuanNhap,
-  layKetLuanTheoCuocHop,
-  trinhDuyetKetLuan,
-  taoKetLuanNhap,
-} from '../../api/ketLuanCuocHopApi.js'
+import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
+import { capNhatKetLuanNhap, layKetLuanTheoCuocHop, trinhDuyetKetLuan, taoKetLuanNhap } from '../../services/van-ban/ketLuanService.js'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from './DoiChieuKetLuan.jsx'
