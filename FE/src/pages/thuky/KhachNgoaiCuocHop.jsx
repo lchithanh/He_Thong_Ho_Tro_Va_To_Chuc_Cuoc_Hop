@@ -248,7 +248,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
               </label>
             )}
             <TepThuMoiFields layThongTin={layThongTin} thongTinCuocHop={thongTinCuocHop} />
-            <button type="submit" className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            <button type="submit" className="rounded-lg bg-brand-action px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
               {dangGui ? 'Đang xử lý…' : 'Gửi thư mời hoặc gửi bản cập nhật'}
             </button>
           </fieldset>

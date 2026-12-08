@@ -1,9 +1,12 @@
+import StatusBadge from './ui/StatusBadge.jsx'
+import Button from './ui/Button.jsx'
+import Field from './ui/Field.jsx'
 import { useEffect, useId, useRef } from 'react'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
-import { LOP_HOP_THOAI, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
+import { LOP_HOP_THOAI, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 export function NhanHoSo({ mau = 'thuong', children }) {
-  return <span className={LOP_NHAN_THE + ' ' + LOP_MAU_NHAN[mau]}>{children}</span>
+  return <StatusBadge variant={({ thuong: 'neutral', xanh: 'info', luc: 'success', vang: 'warning', do: 'danger' })[mau]}>{children}</StatusBadge>
 }
 
 export function TieuDeHoSo({ Icon, children, phu, thaoTac, cap: TieuDe = 'h3' }) {
@@ -24,7 +27,7 @@ export function TieuDeHoSo({ Icon, children, phu, thaoTac, cap: TieuDe = 'h3' })
 }
 
 export function NutTaoHoSo({ children, ...props }) {
-  return <button {...props} type="button" className={LOP_NUT_CHINH}><Plus size={16} aria-hidden="true" />{children}</button>
+  return <Button {...props}><Plus size={16} aria-hidden="true" />{children}</Button>
 }
 
 export function LocKhoangNgay({ khoangNgay, onKhoangNgay, ten = 'Khoảng ngày' }) {
@@ -54,7 +57,7 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, kho
         {cacMuc.map(([ma, ten, soLuong]) => (
           <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => onBoLoc(ma)}
             className={'rounded-full px-3 py-1.5 text-xs font-semibold ' + (boLoc === ma
-              ? 'bg-blue-800 text-white phong-toi:bg-phong-nut'
+              ? 'bg-brand-action text-white'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 phong-toi:bg-phong-mat-noi phong-toi:text-phong-chu-phu phong-toi:hover:bg-phong-nhan-xanh')}>
             {ten}{soLuong != null && <span className="ms-1.5 rounded-full bg-white/90 px-1.5 tabular-nums text-slate-800">{soLuong}</span>}
           </button>
@@ -63,7 +66,7 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, kho
       {khoangNgay && <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={onKhoangNgay} ten={tenKhoangNgay} />}
       <div className="relative w-full sm:max-w-64">
         <Search size={15} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500 phong-toi:text-phong-chu-phu" />
-        <input type="search" aria-label={nhanTim} placeholder={nhanTim} className={LOP_TRUONG + ' pl-9'}
+        <Field type="search" aria-label={nhanTim} placeholder={nhanTim} className="pl-9"
           value={tuKhoa} onChange={(event) => onTuKhoa(event.target.value)} />
       </div>
     </div>

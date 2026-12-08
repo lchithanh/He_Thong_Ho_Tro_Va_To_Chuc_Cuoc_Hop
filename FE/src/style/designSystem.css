@@ -1,0 +1,44 @@
+/* Semantic tokens: keep status colours separate from the action brand. */
+:root {
+  --ds-primary: #0d9488;
+  --ds-primary-strong: #0f766e;
+  --ds-primary-hover: #115e59;
+  --ds-primary-soft: #f0fdfa;
+  --ds-bg: #f5f7fa;
+  --ds-surface: #ffffff;
+  --ds-border: #e5e7eb;
+  --ds-ink: #0f172a;
+  --ds-muted: #64748b;
+  --ds-danger: #dc2626;
+  --ds-radius: 12px;
+}
+.khong-gian-toi {
+  --ds-primary: #66d9c7;
+  --ds-primary-strong: #0f766e;
+  --ds-primary-hover: #115e59;
+  --ds-primary-soft: #143d36;
+  --ds-bg: #151719;
+  --ds-surface: #1c1f23;
+  --ds-border: #3a4049;
+  --ds-ink: #f3f5f8;
+  --ds-muted: #bbc5d4;
+  --ds-danger: #dc2626;
+}
+@theme inline {
+  --color-brand: var(--ds-primary);
+  --color-brand-action: var(--ds-primary-strong);
+  --color-brand-hover: var(--ds-primary-hover);
+  --color-brand-soft: var(--ds-primary-soft);
+  --color-app-bg: var(--ds-bg);
+  --color-app-surface: var(--ds-surface);
+  --color-app-border: var(--ds-border);
+  --color-app-ink: var(--ds-ink);
+  --color-app-muted: var(--ds-muted);
+  --radius-card: var(--ds-radius);
+}
+@layer base {
+  :where(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--ds-primary);
+    outline-offset: 2px;
+  }
+}

@@ -154,7 +154,7 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
                 type="button"
                 disabled={lichDangXuLy !== null}
                 onClick={() => xuLyXacNhan(lich.lichHopId)}
-                className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {lichDangXuLy === lich.lichHopId ? 'Đang xác nhận…' : 'Xác nhận lịch'}
               </button>

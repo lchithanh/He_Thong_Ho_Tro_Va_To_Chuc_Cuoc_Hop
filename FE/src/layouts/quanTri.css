@@ -1,13 +1,13 @@
 .adm-shell {
-  --adm-bg: #f8fafc;
-  --adm-surface: #fff;
-  --adm-line: #dfe7ed;
+  --adm-bg: var(--ds-bg);
+  --adm-surface: var(--ds-surface);
+  --adm-line: var(--ds-border);
   --adm-ink: #14283c;
   --adm-muted: #526579;
   --adm-navy: #002f58;
-  --adm-accent: #005bac;
-  --adm-accent-dark: #004c90;
-  --adm-soft: #eaf4ff;
+  --adm-accent: var(--ds-primary-strong);
+  --adm-accent-dark: var(--ds-primary-hover);
+  --adm-soft: var(--ds-primary-soft);
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
   min-height: var(--chieu-cao-khong-gian, 100dvh);

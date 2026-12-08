@@ -31,7 +31,7 @@ function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
             <strong>{muc.laLichDoi && muc.trangThai === 'DE_XUAT' ? 'Chờ xác nhận dời lịch' : TEN_TRANG_THAI[muc.trangThai] || muc.trangThai}</strong>
             {onTrinhLai && !muc.laLichDoi && muc.trangThai === 'DE_XUAT' && Date.parse(muc.thoiGianBatDau) > thoiDiemTai && (
               <button type="button" disabled={dangTrinh != null}
-                className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                className="rounded-lg bg-brand-action px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
                 onClick={() => onTrinhLai(muc.lichHopId)}>
                 {dangTrinh === muc.lichHopId ? 'Đang trình…' : 'Trình duyệt lại lịch'}
               </button>
@@ -60,7 +60,7 @@ function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
 }
 
 export default function LichCuaHoSo({
-  cuocHopId, loaiHinh, token, lichHopIdKeHoachDaDuyet, coQuyenTrinhLai, onDaTrinhLai, onTrangThaiDoiLich,
+  cuocHopId, loaiHinh, token, lichHopIdKeHoachDaDuyet, coQuyenTrinhLai, onDaTrinhLai, onTrangThaiDoiLich, onDaXuLyDoiLich,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [duLieuLich, setDuLieuLich] = useState(null)
@@ -165,8 +165,9 @@ export default function LichCuaHoSo({
       )}
       {lichDangDoi && !loi && (
         <ChoPhanHoiLich key={lichDangDoi.lichHopId} lich={lichDangDoi} lichCu={lichCu} loaiHinh={loaiHinh} quanLyEmail={coQuyenTrinhLai}
-          token={token} phienDongBo={phienDongBo} onDaXuLy={(thongBao) => {
+          token={token} phienDongBo={phienDongBo} onDaXuLy={(thongBao, thaoTac) => {
             setThongBaoDoiLich(thongBao)
+            onDaXuLyDoiLich?.(thongBao, thaoTac)
             setLanTai((lan) => lan + 1)
           }} />
       )}
@@ -497,7 +498,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
       if (thaoTac === 'huy') await huyCuocHop(lich.cuocHopId, lyDo, token)
       setDaXuLy(true)
       setThaoTac(null)
-      onDaXuLy(THAO_TAC_DOI_LICH[thaoTac].thongBao)
+      onDaXuLy(THAO_TAC_DOI_LICH[thaoTac].thongBao, thaoTac)
     } catch (error) {
       setLoiXuLy(error.message)
       setLanTai((lan) => lan + 1)

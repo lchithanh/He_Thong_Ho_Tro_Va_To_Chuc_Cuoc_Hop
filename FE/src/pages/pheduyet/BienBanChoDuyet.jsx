@@ -131,7 +131,7 @@ export default function BienBanChoDuyet({ token }) {
                 type="submit"
                 value="phe-duyet"
                 disabled={dangXuLy}
-                className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 Phê duyệt
               </button>

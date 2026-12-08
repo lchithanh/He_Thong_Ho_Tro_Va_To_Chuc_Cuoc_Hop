@@ -1,3 +1,4 @@
+import DataTable from '../../components/ui/DataTable.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { LocHoSo, LocKhoangNgay } from '../../components/GiaoDienPhongHop.jsx'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
@@ -313,8 +314,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
       ) : (
         <PhanTrangCuocHop key={JSON.stringify([timKiem, phamVi, trangThai, khoangNgay])} danhSach={danhSachHienThi}>
           {(ds) => (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-700" tabIndex={0} role="region" aria-label="Danh sách đề xuất cuộc họp">
-          <table className="w-full min-w-[680px] text-left text-sm">
+        <DataTable label="Danh sách đề xuất cuộc họp" className="mt-4" tableClassName="min-w-[680px]">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
                 <th scope="col" className="px-3 py-3">Cuộc họp</th>
@@ -347,7 +347,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
                     <button
                       type="button"
                       onClick={() => setCuocHopDangXem(deXuat.cuocHopId)}
-                      className="whitespace-nowrap rounded-lg border border-emerald-200 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+                      className="whitespace-nowrap rounded-lg border border-emerald-200 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                     >
                       {deXuat.trangThai === 'CHO_TIEP_NHAN' && deXuat.duocLapKeHoach ? 'Mở hồ sơ tiếp nhận' : 'Xem chi tiết'}
                     </button>
@@ -355,8 +355,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+        </DataTable>
           )}
         </PhanTrangCuocHop>
       )}

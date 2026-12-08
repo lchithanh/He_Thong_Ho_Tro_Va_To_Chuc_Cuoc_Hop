@@ -116,7 +116,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
           </label>
           <div className="flex flex-wrap gap-2">
             <button type="submit" value="phe-duyet" disabled={dangXuLy}
-              className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+              className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
               {dangXuLy ? 'Đang xử lý…' : laKetLuan ? 'Duyệt kết luận' : 'Duyệt biên bản'}
             </button>
             <button type="submit" value="tra-lai" disabled={dangXuLy}
@@ -128,7 +128,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       )}
       {coThePhatHanh && (
         <button type="button" disabled={dangXuLy} onClick={xuLyPhatHanh}
-          className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
           {dangXuLy ? 'Đang phát hành…' : laKetLuan ? 'Phát hành kết luận' : 'Phát hành biên bản'}
         </button>
       )}

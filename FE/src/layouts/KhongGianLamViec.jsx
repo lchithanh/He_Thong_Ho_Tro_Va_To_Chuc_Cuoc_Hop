@@ -1,3 +1,5 @@
+import Feedback from '../components/ui/Feedback.jsx'
+import { nextAfterMeeting } from '../utils/workflowNext.js'
 import { useCallback, useEffect, useState } from 'react'
 import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
@@ -18,6 +20,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const { maVaiTro, token } = nguoiDung
   useKetNoiHoSo(token)
   const laQuanLy = maVaiTro === 'LANH_DAO' || (maVaiTro === 'CAN_BO' && nguoiDung.truongPhong)
+  const [thongBaoChuyenBuoc, setThongBaoChuyenBuoc] = useState('')
   const [mucVanBanBanDau, setMucVanBanBanDau] = useState(null)
   const [tuViecChoXuLy, setTuViecChoXuLy] = useState(false)
   const [mucDangChon, setMucDangChon] = useState('tong-quan')
@@ -40,12 +43,20 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const TrangHienTai = mucHienTai?.Trang
 
   function chonMuc(id, tuViec = false, mucVanBan = null) {
+    setThongBaoChuyenBuoc('')
     setMucVanBanBanDau(mucVanBan)
     setDichThongBao(null)
     setTuViecChoXuLy(tuViec === true)
     setHoSoDangXem(null)
     setLichDangMoTuHoSo(null)
     setMucDangChon(id)
+  }
+
+  function chuyenBuoc(id, thongBao, mucVanBan = null) {
+    if (!cacMuc.some(muc => muc.id === id)) return
+    chonMuc(id, false, mucVanBan)
+    setThongBaoChuyenBuoc(thongBao)
+    window.scrollTo(0, 0)
   }
 
   function xemHoSo(id, chiXem = true) {
@@ -73,6 +84,9 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const sauKhiKetThuc = useCallback((hop) => {
     setHopVuaKetThuc(hop)
     veTongQuan()
+    const dich = nextAfterMeeting(hop)
+    if (dich.tab) setHoSoDangXem({ id: hop.cuocHopId, tab: dich.tab, chiXem: dich.chiXem })
+    else setMucDangChon(dich.menu)
   }, [veTongQuan])
 
   function moHoSoTuPhongHop(id, laThuKyToChuc) {
@@ -133,6 +147,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       onChonMuc={chonMuc}
       onMoThongBao={moThongBao}
     >
+      {thongBaoChuyenBuoc && <Feedback variant="success">{thongBaoChuyenBuoc}</Feedback>}
       {oTongQuan && (
         <TieuDeTongQuanCuocHop
           coDeXuat={cacMuc.some(({ id }) => id === 'de-xuat-cua-toi')}
@@ -171,7 +186,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       )}
 
       {hoSoDangXem ? (
-        <ChiTietDeXuat key={hoSoDangXem.id} cuocHopId={hoSoDangXem.id} token={token} nguoiDung={nguoiDung}
+        <ChiTietDeXuat key={hoSoDangXem.id + "/" + hoSoDangXem.tab} cuocHopId={hoSoDangXem.id} token={token} nguoiDung={nguoiDung}
           onMoPhongHop={moPhongHop} chiXem={hoSoDangXem.chiXem} tabBanDau={hoSoDangXem.tab} onQuayLai={() => setHoSoDangXem(null)}
           onLapLich={(id) => {
             setLichDangMoTuHoSo({ id, mucTruoc: mucDangChon })
@@ -192,6 +207,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
             ? (id, tab) => setHoSoDangXem({ id, tab, chiXem: false }) : undefined}
           onMoPhongHop={moPhongHop}
           onMoMuc={chonMuc}
+          onChuyenBuoc={chuyenBuoc}
           onXemCuocHop={laQuanLy ? xemHoSo : undefined}
           token={token}
           nguoiDung={nguoiDung}
@@ -222,6 +238,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           duLieuViec={duLieu}
           cacMucXuLy={cacMuc.map((muc) => muc.id)}
           onMoMuc={chonMuc}
+          onChuyenBuoc={chuyenBuoc}
           onXemCuocHop={xemHoSo}
           coTheXemMoiHoSo={laQuanLy}
           onMoDoiLich={(id) => setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })}

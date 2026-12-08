@@ -18,7 +18,7 @@ const TEN_TRANG_THAI = {
   BI_TRA_LAI: 'Bị trả lại',
 }
 
-export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
+export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh, onDaTrinh }) {
   const phienDongBo = useDongBoDuLieu()
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
@@ -231,6 +231,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     }))
     setYeuCauPheDuyetId(ketQua.yeuCauPheDuyetId)
     setLanTai((lan) => lan + 1)
+    onDaTrinh?.()
   } catch (loi) {
     setLoiTrinh(loi.message)
   } finally {
@@ -342,7 +343,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
           <button
             type="submit"
             disabled={dangLuu || dangNhapGhiChu}
-            className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-lg bg-brand-action phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {dangLuu ? 'Đang lưu…' : dangSua ? 'Lưu chỉnh sửa' : 'Lưu nháp biên bản'}
           </button>
@@ -430,7 +431,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
                 <button
                 type="submit"
                 disabled={dangTrinh || dangDoiChieu || coTepChuaLuu}
-                className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-lg bg-brand-action phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
                 {dangTrinh ? 'Đang trình…' : 'Trình duyệt biên bản'}
                 </button>
@@ -448,7 +449,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       {bienBan?.trangThai === 'DA_PHE_DUYET' && (
         <div className="space-y-2">
           <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+            className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {dangPhatHanh ? 'Đang phát hành…' : 'Phát hành biên bản'}
           </button>
           {loiPhatHanh && <p role="alert" className="text-sm text-red-800">{loiPhatHanh}</p>}

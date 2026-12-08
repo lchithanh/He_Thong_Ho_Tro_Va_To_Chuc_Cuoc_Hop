@@ -254,7 +254,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     setDanhSach((ds) => ds?.map((muc) => muc.cuocHopId === cuocHopId ? { ...muc, trangThaiMoi, coTheXemChiTiet: thamDu } : muc))
     setBoLoc(trangThaiMoi)
     setThongBao(thamDu ? 'Đã xác nhận tham gia cuộc họp.' : 'Đã từ chối lời mời.')
-    if (!thamDu) setDangXem(null)
+    setDangXem(null)
     window.scrollTo({ top: 0, behavior: 'instant' })
     setLanTai((lan) => lan + 1)
   }

@@ -1,3 +1,4 @@
+import DataTable from '../components/ui/DataTable.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { useEffect, useMemo, useState } from 'react'
 import PhanTrangCuocHop from '../components/PhanTrangCuocHop.jsx'
@@ -192,8 +193,7 @@ export default function TongQuanCuocHop({
             <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
           ) : (
             <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
-              {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
-              <table>
+              {(trang) => <DataTable className="em-dashboard-table" label="Danh sách hồ sơ cuộc họp">
                 <thead><tr><th scope="col">Hồ sơ cuộc họp</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
                 <tbody>
                   {trang.map((cuocHop) => {
@@ -215,8 +215,7 @@ export default function TongQuanCuocHop({
                     )
                   })}
                 </tbody>
-              </table>
-            </div>}
+            </DataTable>}
             </PhanTrangCuocHop>
           )}
         </section>

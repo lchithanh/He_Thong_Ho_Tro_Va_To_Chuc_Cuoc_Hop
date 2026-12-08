@@ -77,7 +77,7 @@ function LoTrinhLanTrinh({ lanTrinh, thuTu }) {
         <ol className="mt-4 space-y-3 border-l border-slate-200 pl-4">
           {hanhDongs.map((hanhDong, index) => (
             <li key={`${hanhDong.nguoiThucHienId || 'unknown'}-${hanhDong.thoiGian || index}`} className="relative">
-              <span className="absolute -left-[1.32rem] top-1.5 size-2 rounded-full bg-emerald-700" aria-hidden="true" />
+              <span className="absolute -left-[1.32rem] top-1.5 size-2 rounded-full bg-brand-action" aria-hidden="true" />
               <p className="text-sm font-semibold text-slate-800">{tenHanhDong(hanhDong.hanhDong)}</p>
               <p className="mt-0.5 text-xs text-slate-500">
                 {[hanhDong.hoTenNguoiThucHien, dinhDangThoiGian(hanhDong.thoiGian)].filter(Boolean).join(' · ')}

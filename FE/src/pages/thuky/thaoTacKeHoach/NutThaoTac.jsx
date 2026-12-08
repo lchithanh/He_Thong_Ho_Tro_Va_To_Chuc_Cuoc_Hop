@@ -1,6 +1,6 @@
 export default function NutThaoTac({ children, onClick, disabled, loai = 'phu' }) {
   const mauSac = {
-    chinh: 'border-emerald-800 bg-emerald-800 text-white hover:bg-emerald-900',
+    chinh: 'border-emerald-800 bg-brand-action text-white hover:bg-brand-hover',
     phu: 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
     nguyHiem: 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50',
   }

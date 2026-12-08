@@ -1,3 +1,4 @@
+import Feedback from '../../components/ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -45,6 +46,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState({})
   const [loiGui, setLoiGui] = useState('')
+  const [thongBaoGui, setThongBaoGui] = useState('')
   const [dangGui, setDangGui] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState(tuViecChoXuLy ? 'cho' : '')
@@ -68,10 +70,14 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   async function gui(id, dongY) {
     setDangGui(id)
     setLoiGui('')
+    setThongBaoGui('')
     try {
       await phanHoiDoiLich(id, dongY, token)
       setDuLieu((cu) => ({ ...cu, 'phan-hoi': { ds: (cu['phan-hoi']?.ds ?? []).map((dong) =>
         dong.lichHopId === id ? { ...dong, dongY } : dong) } }))
+      const conCho = duLieu['phan-hoi']?.ds?.some(dong => dong.lichHopId !== id && khopPhanHoi(dong, 'cho'))
+      setBoLoc(conCho ? 'cho' : dongY ? 'dong-y' : 'tu-choi')
+      setThongBaoGui('Đã gửi phản hồi. Chờ người có thẩm quyền chốt lịch họp.')
     } catch (error) {
       setLoiGui(error.message)
     } finally {
@@ -89,6 +95,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   return (
     <section className={LOP_THE + ' space-y-4'}>
       <TieuDeHoSo Icon={CalendarDays} cap="h2">Phản hồi dời lịch</TieuDeHoSo>
+      <Feedback variant="success">{thongBaoGui}</Feedback>
       {hienTrangTrong && <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien" aria-label="Dời lịch">
         {[
           ['phan-hoi', 'Phản hồi', canPhanHoi],

@@ -1,3 +1,6 @@
+import { nextPlanTab } from '../../utils/workflowNext.js'
+import Tabs from '../../components/ui/Tabs.jsx'
+import Feedback from '../../components/ui/Feedback.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { batDauCuocHop, ketThucCuocHop, layDieuKienKetThuc } from '../../services/cuoc-hop/dieuHanhService.js'
@@ -63,6 +66,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [loiBatDau, setLoiBatDau] = useState('')
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
+  const [thongBaoBuoc, setThongBaoBuoc] = useState('')
   const [tabHienTai, setTabHienTai] = useState(tabBanDau)
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
@@ -176,6 +180,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     }
   }
 
+  function chuyenSauKeHoach(hop, thongBao) {
+    const tab = nextPlanTab(hop, nguoiDung?.nguoiDungId)
+    setTabHienTai(tab)
+    setThongBaoBuoc(thongBao || 'Đã xử lý hồ sơ. Đang hiển thị bước tiếp theo.')
+  }
+
   function taiLaiSauPhatHanh() {
     layChiTietDeXuat(cuocHopId, token).then((muc) => {
       setChiTiet(muc)
@@ -223,6 +233,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
       setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
       onDaTiepNhan?.(cuocHopId, thayDoi)
+      setTabHienTai('bien-ban')
+      setThongBaoBuoc('Cuộc họp đã kết thúc. Tiếp tục xử lý biên bản.')
     } catch (loi) {
       setLoiKetThuc(loi.message)
     } finally {
@@ -417,7 +429,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                       event.preventDefault()
                       onMoPhongHop(cuocHopId)
                     } : undefined}
-                    className="inline-flex rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900">
+                    className="inline-flex rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover">
                     Mở phòng họp đang diễn ra
                   </a>
                 </div>
@@ -441,6 +453,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         setChiTiet(chiTietMoi)
                         onDaTiepNhan?.(cuocHopId, chiTietMoi)
                         setThongBaoChuyenCap(ketQua?.message || 'Đã chuyển hồ sơ lên cấp trên.')
+                        chuyenSauKeHoach(chiTietMoi, ketQua?.message)
                       }}
                     />
                   )}
@@ -460,30 +473,9 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 </div>
               )}
 
-              <nav
-                role="tablist"
-                aria-label="Chi tiết cuộc họp"
-                className="flex gap-1 overflow-x-auto border-b border-slate-100 px-4 pt-3 sm:px-6"
-              >
-                {cacTab.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-${tab.id}`}
-                    aria-selected={tabHienThi === tab.id}
-                    aria-controls={`panel-${tab.id}`}
-                    onClick={() => setTabHienTai(tab.id)}
-                    className={`shrink-0 border-b-2 px-3 py-3 text-sm font-semibold transition ${
-                      tabHienThi === tab.id
-                        ? 'border-emerald-700 text-emerald-800'
-                        : 'border-transparent text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {tab.ten}
-                  </button>
-                ))}
-              </nav>
+              <Tabs tablist label="Chi tiết cuộc họp" items={cacTab.map(({ id, ten }) => ({ id, label: ten }))}
+                value={tabHienThi} onChange={setTabHienTai} className="px-4 pt-3 sm:px-6" />
+              {thongBaoBuoc && <div className="px-4 pt-3 sm:px-6"><Feedback variant="success">{thongBaoBuoc}</Feedback></div>}
 
               <div
                 role="tabpanel"
@@ -541,7 +533,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                             <h4 ref={tieuDeFormLich} tabIndex={-1} className="scroll-mt-24 text-sm font-semibold">Giờ họp và phòng họp</h4>
                             <FormDeXuatLich key={chiTiet.loaiHinh} cuocHopId={cuocHopId} loaiHinh={chiTiet.loaiHinh} token={token}
                               thongTinDeXuat={chiTiet.thongTinDeXuat} thoiLuongDuKienPhut={chiTiet.thoiLuongDuKienPhut}
-                              onDaTao={(lich) => setLichMoiTao(lich)} />
+                              onDaTao={(lich) => {
+                                setLichMoiTao(lich)
+                                setMoLichTaiHoSo(false)
+                                setThongBaoBuoc('Đã tạo lịch đề xuất. Tiếp tục hoàn thiện kế hoạch.')
+                                requestAnimationFrame(() => document.getElementById('ke-hoach-noi-dung')?.focus())
+                              }} />
                           </div>
                         )}
                       </section>
@@ -564,7 +561,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                           <button
                             type="button"
                             onClick={() => setMoFormCapNhatKeHoach(true)}
-                            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
+                            className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover"
                           >
                             Cập nhật kế hoạch
                           </button>
@@ -597,6 +594,14 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                       token={token}
                       lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
                       onTrangThaiDoiLich={setChoDoiLich}
+                      onDaXuLyDoiLich={(thongBao, thaoTac) => {
+                        setThongBaoBuoc(thongBao)
+                        layChiTietDeXuat(cuocHopId, token).then((muc) => {
+                          setChiTiet(muc)
+                          onDaTiepNhan?.(cuocHopId, muc)
+                          setTabHienTai(thaoTac === 'huy' ? 'thong-tin' : nextPlanTab(muc, nguoiDung?.nguoiDungId))
+                        }).catch((error) => setLoi(error.message))
+                      }}
                       coQuyenTrinhLai={!chiXem && laThuKy && dangToChuc}
                       onDaTrinhLai={(ketQua) => {
                         setChiTiet((hienTai) => ({
@@ -609,6 +614,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         layChiTietDeXuat(cuocHopId, token).then((chiTietMoi) => {
                           setChiTiet(chiTietMoi)
                           onDaTiepNhan?.(cuocHopId, chiTietMoi)
+                          chuyenSauKeHoach(chiTietMoi, ketQua.message)
                         }).catch(() => setThongBaoTiepNhan(
                           'Đã trình lịch thay thế. Tải lại hồ sơ để xem người đang xử lý.',
                         ))
@@ -616,7 +622,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     />
 
                     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
-                      <section className="min-w-0 space-y-4 rounded-xl border border-blue-200 bg-blue-50/55 p-3 sm:p-4 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-mat-noi">
+                      <section id="ke-hoach-noi-dung" tabIndex={-1} className="min-w-0 space-y-4 rounded-xl border border-blue-200 bg-blue-50/55 p-3 sm:p-4 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-mat-noi">
                         <div>
                           <h3 className="font-bold text-blue-950 phong-toi:text-phong-xanh">
                             {hienFormKeHoach ? 'Kế hoạch chuẩn bị trình' : 'Hồ sơ kế hoạch'}
@@ -652,8 +658,11 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                                 }
                                 setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
                                 onDaTiepNhan?.(cuocHopId, thayDoi)
+                                setThongBaoBuoc('Đã lưu kế hoạch. Tiếp tục kiểm tra tài liệu và trình duyệt.')
+                                requestAnimationFrame(() => document.getElementById('ke-hoach-tai-lieu')?.focus())
                               }}
                             />
+                            <div id="ke-hoach-tai-lieu" tabIndex={-1}>
                             <TaiLieuKeHoachThuKy
                               luaChonKeHoach={luaChonKeHoach}
                               lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
@@ -670,8 +679,10 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                                 setChiTiet(chiTietMoi)
                                 setMoFormCapNhatKeHoach(false)
                                 onDaTiepNhan?.(cuocHopId, chiTietMoi)
+                                chuyenSauKeHoach(chiTietMoi, 'Đã trình kế hoạch và lịch.')
                               }}
                             />
+                            </div>
                           </>
                         ) : (
                           <HoSoDaTrinh
@@ -688,6 +699,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                               setYeuCauDuyet(null)
                               setChiTiet(chiTietMoi)
                               onDaTiepNhan?.(cuocHopId, chiTietMoi)
+                              chuyenSauKeHoach(chiTietMoi, thongBao)
                             }}
                           />
                         )}
@@ -712,6 +724,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                             setChiTiet(chiTietMoi)
                             onDaTiepNhan?.(cuocHopId, chiTietMoi)
                             setThongBaoTiepNhan(thongBao)
+                            chuyenSauKeHoach(chiTietMoi, thongBao)
                           }}
                         />
                       </div>
@@ -792,12 +805,13 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi) && (
                   <VanBanCuaHoSo key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
-                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepDieuChinh={laChuTri && daKetThuc} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
+                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepDieuChinh={laChuTri && daKetThuc} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={() => { taiLaiSauPhatHanh(); setTabHienTai('thong-tin'); setThongBaoBuoc('Đã phát hành kết luận. Theo dõi tình trạng hồ sơ tại đây.') }} />
                 )}
 
                 {!chiXem && laThuKy && tabHienThi === 'bien-ban' && daKetThuc && (
                   <BienBanThuKy
-                    onPhatHanh={taiLaiSauPhatHanh}
+                    onPhatHanh={() => { taiLaiSauPhatHanh(); setTabHienTai('ket-luan'); setThongBaoBuoc('Đã phát hành biên bản. Tiếp tục kiểm tra kết luận.') }}
+                    onDaTrinh={() => { setTabHienTai('ket-luan'); setThongBaoBuoc('Đã trình biên bản. Tiếp tục soạn kết luận trong lúc chờ duyệt.') }}
                     key={`bien-ban-${cuocHopId}`}
                     cuocHopId={cuocHopId}
                     tieuDeCuocHop={chiTiet.tieuDe}

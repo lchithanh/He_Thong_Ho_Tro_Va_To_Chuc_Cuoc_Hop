@@ -145,7 +145,7 @@ export default function App() {
         <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
           <div className="w-full max-w-md">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <span className="grid size-11 place-items-center rounded-2xl bg-emerald-900 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-brand-action text-white">
                 <CalendarDays size={22} />
               </span>
               <span>
@@ -195,7 +195,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={dangGui}
-                className="mt-2 w-full rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 w-full rounded-xl bg-brand-action px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {dangGui ? 'Đang đăng nhập…' : 'Đăng nhập'}
               </button>

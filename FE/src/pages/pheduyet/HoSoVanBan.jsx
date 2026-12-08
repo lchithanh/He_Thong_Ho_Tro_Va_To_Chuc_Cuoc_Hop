@@ -1,3 +1,4 @@
+import Tabs from '../../components/ui/Tabs.jsx'
 import { useState } from 'react'
 import KeHoachChoDuyet from './KeHoachChoDuyet.jsx'
 import BienBanChoDuyet from './BienBanChoDuyet.jsx'
@@ -21,22 +22,10 @@ function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, soTab = {}, ...props })
 
   return (
     <div className="space-y-4">
-      <header className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
-        <h1 className="text-xl font-bold text-slate-900">{tieuDe}</h1>
-        <nav aria-label={tieuDe} className="mt-3 flex flex-wrap gap-2">
-          {cacMuc.map((id) => (
-            <button type="button" key={id} aria-pressed={id === mucHienTai}
-              onClick={() => setMucHienTai(id)}
-              className={`border-b-2 px-3 py-2.5 text-sm font-semibold ${mucHienTai === id
-                ? 'border-emerald-700 text-emerald-800'
-                : 'border-transparent text-slate-600 hover:text-slate-900'}`}>
-              {MUC[id].ten}
-              {soTab[id === 'ket-luan' ? `ket-luan-${cheDo}` : id] != null && <span className="em-view-badge ms-2">
-                {soTab[id === 'ket-luan' ? `ket-luan-${cheDo}` : id]}
-              </span>}
-            </button>
-          ))}
-        </nav>
+      <header className="rounded-card border border-app-border bg-app-surface px-5 pt-4">
+        <h1 className="text-xl font-bold text-app-ink">{tieuDe}</h1>
+        <Tabs label={tieuDe} className="mt-3" value={mucHienTai} onChange={setMucHienTai}
+          items={cacMuc.map(id => ({ id, label: MUC[id].ten, count: soTab[id === 'ket-luan' ? `ket-luan-${cheDo}` : id] }))} />
       </header>
       <Trang key={mucHienTai} {...props} nguoiDung={nguoiDung} cheDo={cheDo} />
     </div>

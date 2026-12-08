@@ -187,7 +187,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             type="submit"
             value="luu"
             disabled={dangLuu}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {dangLuu ? 'Đang lưu…' : ketLuan ? 'Lưu chỉnh sửa' : 'Lưu nháp kết luận'}
           </button>

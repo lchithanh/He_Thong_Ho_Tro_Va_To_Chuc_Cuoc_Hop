@@ -10,7 +10,7 @@ import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from '../thuky/DoiChieuKetLuan.jsx'
 import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
 
-export default function KetLuanChoPhatHanh({ token, cheDo }) {
+export default function KetLuanChoPhatHanh({ token, cheDo, onChuyenBuoc }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
@@ -51,6 +51,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
         hienTai.filter((muc) => muc.ketLuanId !== ketLuan.ketLuanId),
       )
       setThongBao('Đã phát hành kết luận cuộc họp.')
+      onChuyenBuoc?.('ho-so-sau-hop', 'Đã phát hành kết luận. Tiếp tục tra cứu hồ sơ sau họp.')
     } catch (loiPhatHanh) {
       setLoi(loiPhatHanh.message)
     } finally {
@@ -82,6 +83,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
         )
       } else {
         setLanTai((hienTai) => hienTai + 1)
+        if (thaoTac === 'phe-duyet') onChuyenBuoc?.('van-ban-cho-phat-hanh', ketQua.message || 'Đã duyệt kết luận. Tiếp tục phát hành.', 'ket-luan')
       }
     } catch (loiXuLy) {
       setLoi(loiXuLy.message)
@@ -156,7 +158,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
                     type="submit"
                     value="phe-duyet"
                     disabled={dangPhatHanhId !== null}
-                    className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                    className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
                   >
                     {dangPhatHanhId === ketLuan.ketLuanId ? 'Đang xử lý…' : 'Phê duyệt'}
                   </button>
@@ -176,7 +178,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
                 type="button"
                 disabled={dangPhatHanhId !== null}
                 onClick={() => xuLyPhatHanh(ketLuan)}
-                className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {dangPhatHanhId === ketLuan.ketLuanId
                   ? 'Đang phát hành…'

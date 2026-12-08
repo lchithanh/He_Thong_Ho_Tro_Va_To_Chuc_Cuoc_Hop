@@ -1,3 +1,5 @@
+import DataTable from '../../components/ui/DataTable.jsx'
+import Button from '../../components/ui/Button.jsx'
 import { useEffect, useId, useState } from 'react'
 import Pencil from 'lucide-react/dist/esm/icons/pencil.mjs'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
@@ -161,9 +163,9 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
   return (
     <div className="adm-page">
       <TieuDeTrang ten={ten} moTa={moTa}>
-        <button type="button" className="adm-btn adm-primary" disabled={!danhSach} onClick={() => moForm({})}>
+        <Button disabled={!danhSach} onClick={() => moForm({})}>
           <Plus size={18} aria-hidden="true" /> Thêm {danhTu}
-        </button>
+        </Button>
       </TieuDeTrang>
       <PhanHoi loi={loiTai} thongBao={thongBao} onTaiLai={() => setLanTai((lan) => lan + 1)} />
       {danhSach ? (
@@ -184,8 +186,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
             <p className="adm-result" aria-live="polite">{ketQua.length} / {danhSach.length} {danhTu}</p>
           </div>
           {ketQua.length ? (
-            <div className="adm-table-scroll" tabIndex={0} role="region" aria-label={`Bảng ${danhTu}`}>
-              <table className="adm-table">
+            <DataTable label={`Bảng ${danhTu}`} className="adm-table-scroll" tableClassName="adm-table">
                 <thead><tr><th scope="col">{ten}</th>
                   {cot.map(([nhan, key]) => <th key={key} scope="col">{nhan}</th>)}
                   <th scope="col">Trạng thái</th><th scope="col" className="adm-actions">Thao tác</th>
@@ -212,8 +213,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
                     </tr>
                   )
                 })}</tbody>
-              </table>
-            </div>
+            </DataTable>
           ) : <p className="adm-empty">{danhSach.length ? 'Không có kết quả phù hợp.' : `Chưa có ${danhTu}.`}</p>}
         </section>
       ) : !loiTai && <p role="status" className="adm-empty adm-surface">Đang tải {danhTu}…</p>}

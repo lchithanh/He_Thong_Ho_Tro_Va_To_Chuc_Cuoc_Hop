@@ -1,3 +1,6 @@
+import Panel from '../../components/ui/Panel.jsx'
+import Button from '../../components/ui/Button.jsx'
+import Feedback from '../../components/ui/Feedback.jsx'
 import { useEffect, useState } from 'react'
 import { layDieuKienBatDau, diemDanhKhachCuocHop } from '../../services/cuoc-hop/dieuHanhService.js'
 import { diemDanhThanhVienCuocHop } from '../../services/tham-du/thanhVienService.js'
@@ -56,7 +59,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
 
   const duocTiepTuc = baoCao?.duocBatDau || (baoCao?.duocNgoaiLe && lyDo.trim().length > 0)
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-label="Điều kiện bắt đầu cuộc họp">
+    <Panel variant="inset" className="space-y-3 p-4" aria-label="Điều kiện bắt đầu cuộc họp">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-slate-900">Kiểm tra trước khi bắt đầu</h2>
@@ -64,10 +67,9 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
             Thư ký có thể điểm danh toàn bộ người được mời từ 30 phút trước giờ họp, gồm khách ngoài.
           </p>
         </div>
-        <button type="button" disabled={dangLuu || dangTai || dangBatDau} onClick={() => setLanTai(x => x + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">{dangTai ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</button>
+        <Button variant="secondary" disabled={dangLuu || dangTai || dangBatDau} onClick={() => setLanTai(x => x + 1)}>{dangTai ? 'Đang kiểm tra…' : 'Kiểm tra lại'}</Button>
       </div>
-      {loi && <p role="alert" className="rounded-lg bg-rose-50 p-2 text-sm text-rose-800">{loi}</p>}
+      <Feedback variant="danger">{loi}</Feedback>
       {!baoCao && !loi && <p role="status" className="text-sm text-slate-500">Đang kiểm tra điều kiện…</p>}
       {baoCao && (
         <>
@@ -114,13 +116,12 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
             <p className={baoCao.duocBatDau ? 'text-sm font-semibold text-emerald-700' : 'text-sm text-slate-600'}>
               {baoCao.duocBatDau ? 'Đã đủ điều kiện bắt đầu.' : baoCao.duocNgoaiLe ? 'Chủ trì có thể tiếp tục với lý do.' : 'Hoàn tất các điều kiện trên trước khi bắt đầu.'}
             </p>
-            <button type="button" disabled={!duocTiepTuc || dangLuu || dangTai || dangBatDau} onClick={() => onBatDau(baoCao.datTyLe ? null : lyDo.trim())}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">
+            <Button disabled={!duocTiepTuc || dangLuu || dangTai} busy={dangBatDau} onClick={() => onBatDau(baoCao.datTyLe ? null : lyDo.trim())}>
               {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
-            </button>
+            </Button>
           </div>
         </>
       )}
-    </section>
+    </Panel>
   )
 }

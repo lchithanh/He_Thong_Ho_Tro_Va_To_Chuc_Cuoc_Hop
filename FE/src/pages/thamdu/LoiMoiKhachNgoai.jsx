@@ -128,14 +128,14 @@ export default function LoiMoiKhachNgoai() {
               <p role="status">{loiMoi.dongYLichMoi == null ? 'Bạn có thể tham dự theo lịch mới không?'
                 : loiMoi.dongYLichMoi ? 'Bạn đã đồng ý lịch mới.' : 'Bạn không đồng ý lịch mới.'}</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={NUT + ' bg-emerald-800 text-white'} disabled={dangGui || loiMoi.dongYLichMoi === true}
+                <button type="button" className={NUT + ' bg-brand-action text-white'} disabled={dangGui || loiMoi.dongYLichMoi === true}
                   onClick={() => phanHoi(true, loiMoi.lichDoiId)}>Đồng ý lịch mới</button>
                 <button type="button" className={NUT} disabled={dangGui || loiMoi.dongYLichMoi === false}
                   onClick={() => phanHoi(false, loiMoi.lichDoiId)}>Không đồng ý</button>
               </div>
             </div>}
             {loiMoi.duocPhanHoi && <div className="flex flex-wrap gap-2">
-              <button className={NUT + ' bg-emerald-800 text-white'} type="button" disabled={dangGui}
+              <button className={NUT + ' bg-brand-action text-white'} type="button" disabled={dangGui}
                 onClick={() => phanHoi(true)}>Xác nhận tham dự</button>
               <button className={NUT} type="button" disabled={dangGui}
                 onClick={() => phanHoi(false)}>Từ chối tham dự</button>

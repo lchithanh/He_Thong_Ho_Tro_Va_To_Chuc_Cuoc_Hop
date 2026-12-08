@@ -6,7 +6,7 @@ import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { layBienBanChoToiPhatHanh } from '../../services/van-ban/bienBanService.js'
 import VanBanCuaHoSo from '../thuky/VanBanCuaHoSo.jsx'
 
-export default function BienBanChoPhatHanh({ token }) {
+export default function BienBanChoPhatHanh({ token, onChuyenBuoc }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
@@ -49,6 +49,7 @@ export default function BienBanChoPhatHanh({ token }) {
                 choPhepXuLy onPhatHanh={() => {
                   setDanhSach((hienTai) => hienTai.filter((bienBan) => bienBan.bienBanId !== muc.bienBanId))
                   setThongBao('Đã phát hành biên bản cuộc họp.')
+                  onChuyenBuoc?.('ho-so-sau-hop', 'Đã phát hành biên bản. Tiếp tục theo dõi hồ sơ sau họp.')
                 }} />
             </div>
           )}

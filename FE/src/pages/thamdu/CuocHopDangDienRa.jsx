@@ -42,7 +42,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   return (
     <section aria-labelledby="cuoc-hop-dang-dien-ra" className="rounded-2xl border border-emerald-200 phong-toi:border-phong-vien-xanh bg-emerald-50 phong-toi:bg-phong-nhan-xanh">
       <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald-800 phong-toi:bg-phong-nut text-white">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-action phong-toi:bg-phong-nut text-white">
           <Radio size={19} aria-hidden="true" />
         </span>
         <h2 id="cuoc-hop-dang-dien-ra" className="font-bold text-emerald-950 phong-toi:text-phong-chu" aria-live="polite">
@@ -79,7 +79,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
                 </div>
                 <button type="button" disabled={dangThamGiaId !== null}
                   onClick={() => chiMo ? onMoPhongHop(id) : xuLyThamGia(id)}
-                  className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 phong-toi:enabled:hover:bg-phong-nut-hover disabled:opacity-60">
+                  className="rounded-lg bg-brand-action phong-toi:bg-phong-nut px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover phong-toi:enabled:hover:bg-phong-nut-hover disabled:opacity-60">
                   {dangThamGiaId === id ? 'Đang ghi nhận…' : chiMo ? 'Mở phòng họp' : 'Tham gia'}
                 </button>
               </li>

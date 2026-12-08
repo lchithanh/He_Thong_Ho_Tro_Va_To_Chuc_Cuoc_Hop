@@ -86,7 +86,7 @@ export default function ChuyenKeHoachCapTren({
     <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-blue-900">Hồ sơ đã qua bước duyệt đầu tiên.</p>
-        {!daGui && <button type="button" className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white"
+        {!daGui && <button type="button" className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white"
           onClick={() => setDangMo(true)}>Chuyển hồ sơ</button>}
       </div>
       {!dangMo && loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
@@ -133,7 +133,7 @@ export default function ChuyenKeHoachCapTren({
         <button
           type="submit"
           disabled={dangGui || daGui || luaChon === null || !luaChon.lanhDaoDuyet.length}
-          className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {dangGui ? 'Đang chuyển hồ sơ…' : 'Gửi cho thư ký lãnh đạo'}
         </button>

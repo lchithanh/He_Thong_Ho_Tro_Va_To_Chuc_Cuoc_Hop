@@ -133,7 +133,7 @@ export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai =
           <button
             type="submit"
             disabled={dangTaiLen}
-            className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-lg bg-brand-action phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {dangTaiLen ? 'Đang tải lên…' : 'Tải lên'}
           </button>

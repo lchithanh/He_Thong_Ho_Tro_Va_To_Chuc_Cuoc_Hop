@@ -10,12 +10,12 @@
 }
 
 :root {
-  --em-primary: #005bac;
+  --em-primary: var(--ds-primary);
   --em-ink: #001f3a;
   --em-navy: #002f58;
-  --em-border: #e2e8f0;
+  --em-border: var(--ds-border);
   --em-surface: #fff;
-  --em-bg: #f8fafc;
+  --em-bg: var(--ds-bg);
   --em-header-height: 72px;
   --em-sidebar-width: 260px;
   --em-shadow: 0 1px 6px rgb(0 32 62 / 6%);
@@ -44,7 +44,7 @@
   --em-work-navy: #101c34;
   --em-work-blue: #1959d2;
   min-height: var(--chieu-cao-khong-gian);
-  background: #f1f5fa;
+  background: var(--ds-bg);
 }
 .em-header {
   position: sticky;
@@ -178,8 +178,8 @@
 .em-nav-link span { min-width: 0; overflow-wrap: anywhere; }
 .em-nav-link svg { flex: none; color: #9bb5dc; }
 .em-nav-link:hover { background: #1b2d4d; }
-.em-nav-link[aria-current] { background: #234176; color: #fff; font-weight: 650; box-shadow: inset 3px 0 #7eacff; }
-.em-nav-link[aria-current] svg { color: #d1e4ff; }
+.em-nav-link[aria-current] { background: #134e4a; color: #fff; font-weight: 650; box-shadow: inset 3px 0 #5eead4; }
+.em-nav-link[aria-current] svg { color: #ccfbf1; }
 .em-sidebar button:focus-visible { outline-color: #a7caff; outline-offset: -2px; }
 .em-main { width: 100%; max-width: 1792px; align-self: start; margin-inline: auto; padding: clamp(14px, 2.2vw, 32px); }
 .em-work-date { display: block; color: #526581; font-size: .8125rem; text-align: right; }

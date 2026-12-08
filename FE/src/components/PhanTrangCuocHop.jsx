@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LOP_NUT_PHU } from './giaoDienPhongHop.js'
+import Button from './ui/Button.jsx'
 
 const CO_TRANG = 10
 
@@ -14,9 +14,9 @@ export default function PhanTrangCuocHop({ danhSach = [], children }) {
       <nav aria-label="Phân trang cuộc họp" className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
         <p>Hiển thị {dau + 1}–{Math.min(dau + CO_TRANG, danhSach.length)} / {danhSach.length}</p>
         <div className="flex items-center gap-2">
-          <button type="button" className={LOP_NUT_PHU} disabled={trang === 0} onClick={() => setTrangChon(trang - 1)}>Trang trước</button>
+          <Button variant="secondary" disabled={trang === 0} onClick={() => setTrangChon(trang - 1)}>Trang trước</Button>
           <span aria-live="polite">{trang + 1}/{soTrang}</span>
-          <button type="button" className={LOP_NUT_PHU} disabled={trang + 1 >= soTrang} onClick={() => setTrangChon(trang + 1)}>Trang sau</button>
+          <Button variant="secondary" disabled={trang + 1 >= soTrang} onClick={() => setTrangChon(trang + 1)}>Trang sau</Button>
         </div>
       </nav>
     )}

@@ -330,7 +330,12 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
             </label>
           )}
           {cuocHop && <FormDeXuatLich key={cuocHop.cuocHopId + '/' + (khungGio?.batDau ?? '') + '/' + (khungGio?.ketThuc ?? '')} {...cuocHop} token={token} ngayChon={ngayChon} khungGio={khungGio}
-            onDaTao={(lich) => { capNhatLich(lich); setNgayChon(new Date(lich.thoiGianBatDau)) }} />}
+            onDaTao={(lich) => {
+              capNhatLich(lich)
+              setNgayChon(new Date(lich.thoiGianBatDau))
+              setMoForm(false)
+              if (onQuayLaiHoSo) onQuayLaiHoSo()
+            }} />}
         </section>
       )}
     </div>
@@ -515,7 +520,7 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
                   : [['xac-nhan', 'Xác nhận lịch'], ['tu-choi', 'Từ chối lịch'], ['tra-lai', 'Trả lại để chỉnh lịch']]
                 ).map(([ma, ten]) => (
                   <button key={ma} type="button" disabled={dangLuu || (lich.laLichDoi && ma === 'xac-nhan' && tienDo?.duocChot !== true)} onClick={() => xuLy(ma)}
-                    className={`rounded-lg border px-3 py-2 font-semibold disabled:opacity-60 ${ma === 'xac-nhan' ? 'bg-emerald-800 text-white' : 'border-slate-200'}`}>{ten}</button>
+                    className={`rounded-lg border px-3 py-2 font-semibold disabled:opacity-60 ${ma === 'xac-nhan' ? 'bg-brand-action text-white' : 'border-slate-200'}`}>{ten}</button>
                 ))}
               </div>
             </div>
