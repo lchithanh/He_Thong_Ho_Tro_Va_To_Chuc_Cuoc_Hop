@@ -3,7 +3,7 @@ import Radio from 'lucide-react/dist/esm/icons/radio.mjs'
 import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import { layCuocHopDangDienRaCuaToi, thamGiaCuocHop } from '../../services/tham-du/thanhVienService.js'
 
-export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
+export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan, hienTrangTrong = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -37,7 +37,8 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
     }
   }
 
-  if (!oTongQuan && !danhSach?.length) return null
+  const hienTrangThai = oTongQuan || hienTrangTrong
+  if (!hienTrangThai && !danhSach?.length) return null
 
   return (
     <section aria-labelledby="cuoc-hop-dang-dien-ra" className="rounded-2xl border border-emerald-200 phong-toi:border-phong-vien-xanh bg-emerald-50 phong-toi:bg-phong-nhan-xanh">
@@ -49,7 +50,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
           {danhSach?.length ? `Cuộc họp đang diễn ra (${danhSach.length})` : 'Cuộc họp đang diễn ra'}
         </h2>
       </div>
-      {loiTai && oTongQuan && <p role="alert" className="px-5 pb-3 text-sm text-red-800 phong-toi:text-phong-do">Chưa tải được danh sách phòng họp của bạn. {loiTai}</p>}
+      {loiTai && hienTrangThai && <p role="alert" className="px-5 pb-3 text-sm text-red-800 phong-toi:text-phong-do">Chưa tải được danh sách phòng họp của bạn. {loiTai}</p>}
       {loiThamGia && <p role="alert" className="px-5 pb-3 text-sm text-red-800 phong-toi:text-phong-do">{loiThamGia}</p>}
       {!loiTai && danhSach === null && <p role="status" className="px-5 pb-3 text-sm text-slate-600 phong-toi:text-phong-chu-phu">Đang kiểm tra cuộc họp…</p>}
       {!loiTai && danhSach?.length === 0 && (

@@ -168,7 +168,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           tuViecChoXuLy={tuViecChoXuLy}
           soViecCho={soMuc[mucDangChon]}
           soTab={soTab}
-          luotCanBau={duLieu['bau-chon']?.hoSo}
+          duLieuBauChon={duLieu['bau-chon']}
           doiLichCanXuLy={duLieu['doi-lich-can-xu-ly']?.hoSo}
           onMoDoiLich={(id) => setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })}
           mucVanBanBanDau={mucVanBanBanDau}
