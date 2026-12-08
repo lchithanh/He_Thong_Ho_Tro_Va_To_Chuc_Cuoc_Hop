@@ -15,12 +15,14 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
   const [loi, setLoi] = useState('')
   const [noiDungDaKiemTra, setNoiDungDaKiemTra] = useState(undefined)
   const yeuCau = useRef(null)
+  const [trichDan, setTrichDan] = useState('')
 
   async function kiemTra(noiDungHienTai) {
     yeuCau.current?.abort()
     const controller = new AbortController()
     yeuCau.current = controller
     setDangTai(true)
+    setTrichDan('')
     setLoi('')
     try {
       const data = await doiChieuKetLuan(cuocHopId, token, noiDungHienTai, controller.signal)
@@ -63,7 +65,14 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
         </div>
         {bbDaDuyet && bb.noiDung && <details className="rounded-md border p-2">
           <summary className="cursor-pointer font-medium">Nội dung biên bản chính thức</summary>
-          <p className="mt-2 whitespace-pre-wrap break-words">{bb.noiDung}</p>
+          <label className="mt-2 block text-xs text-slate-600">Bôi đen đoạn đã được duyệt cần đưa vào kết luận</label>
+          <textarea readOnly value={bb.noiDung} rows={9}
+            aria-label="Nội dung biên bản chính thức"
+            onSelect={event => setTrichDan(event.currentTarget.value.slice(event.currentTarget.selectionStart, event.currentTarget.selectionEnd).trim())}
+            className="mt-2 w-full rounded border bg-slate-50 p-2 text-sm" />
+          {chenNoiDung && <button type="button" disabled={!trichDan}
+            onClick={() => chenNoiDung(trichDan, true)}
+            className="mt-2 rounded border px-2 py-1 text-blue-800 disabled:opacity-50">Chèn đoạn đã chọn vào kết luận</button>}
         </details>}
         <p role="status" className={daThayDoi ? 'text-amber-800' : baoCao.duocTrinh ? 'text-emerald-800' : 'text-red-800'}>
           {daThayDoi ? 'Nội dung đã thay đổi; hãy đối chiếu lại.' : baoCao.duocTrinh

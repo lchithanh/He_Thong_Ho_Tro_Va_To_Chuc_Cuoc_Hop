@@ -90,7 +90,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
         tieuDe={vanBan.tieuDe}
         trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}
-        tenNguoiKy={tenChuTri}
+        tenNguoiKy={tenChuTri} tenThuKy={!laKetLuan ? vanBan.tenNguoiSoan : undefined}
         ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
         noiDung={vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDungChinhThuc || vanBan.noiDung || vanBan.noiDungGoc}
         thongTin={[

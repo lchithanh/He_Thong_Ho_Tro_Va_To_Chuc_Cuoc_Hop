@@ -3,9 +3,10 @@ import { useState } from 'react'
 
 export default function BanXemTruocVanBan({
   tenLoai, tieuDe, noiDung, trangThai, thongTin = [],
-  tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN, tenNguoiKy, ngayPhatHanh,
+  tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN, tenNguoiKy, tenThuKy, ngayPhatHanh,
 }) {
   const [hienViTriDau, setHienViTriDau] = useState(false)
+  const laBienBan = tenLoai.toLocaleLowerCase('vi').startsWith('biên bản')
   const tieuDeVanBan = tieuDe?.trim() || 'Chưa có tiêu đề'
   const ngay = ngayPhatHanh ? new Date(ngayPhatHanh) : null
   const diaDanh = import.meta.env.VITE_DIA_DANH_VAN_BAN?.trim()
@@ -65,8 +66,14 @@ export default function BanXemTruocVanBan({
               </dl>
             )}
             <NoiDungSoanThao noiDung={noiDung || 'Chưa có nội dung văn bản.'} />
-            <footer className="ml-auto mt-8 w-full max-w-52 text-center">
-              <p className="font-bold">Chủ trì cuộc họp</p>
+            <footer className={'mt-8 grid gap-5 text-center ' + (laBienBan ? 'grid-cols-2' : 'ml-auto w-full max-w-52')}>
+              {laBienBan && <div className="min-w-0">
+                <p className="font-bold uppercase">Thư ký cuộc họp</p>
+                <div className="mx-auto mt-2 flex h-12 max-w-28 items-end justify-center border-b border-slate-300 text-[0.72em] italic text-slate-600">Vị trí ký</div>
+                {tenThuKy && <p className="mt-2 break-words font-bold">{tenThuKy}</p>}
+              </div>}
+              <div className="min-w-0">
+              <p className="font-bold uppercase">Chủ trì cuộc họp</p>
               <div className="relative mx-auto mt-2 flex h-12 w-28 items-end justify-center border-b border-slate-300 text-[0.72em] italic text-slate-600">
                 Vị trí ký
                 {hienViTriDau && (
@@ -76,6 +83,7 @@ export default function BanXemTruocVanBan({
                 )}
               </div>
               {tenNguoiKy && <p className="mt-2 break-words font-bold">{tenNguoiKy}</p>}
+              </div>
             </footer>
           </article>
         </div>

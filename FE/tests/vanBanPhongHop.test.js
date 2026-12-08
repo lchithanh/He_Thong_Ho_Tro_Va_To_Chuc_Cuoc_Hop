@@ -25,3 +25,11 @@ test('Withdrawn document does not render original as effective content', () => {
   assert.match(html, /Văn bản đã thu hồi/)
   assert.doesNotMatch(html, /Nội dung đã bị thu hồi/)
 })
+
+test('Minutes preview has secretary and chair signature places, conclusion only chair', () => {
+  const minutes = render({tieuDe:'Họp', noiDung:'Nội dung',tenNguoiSoan:'Thư ký A'})
+  assert.match(minutes, /Thư ký cuộc họp/)
+  assert.match(minutes, /Thư ký A/)
+  assert.match(minutes, /Chủ trì cuộc họp/)
+  assert.doesNotMatch(render({tieuDe:'Họp', noiDung:'Nội dung'}, 'Kết luận cuộc họp'), /Thư ký cuộc họp/)
+})

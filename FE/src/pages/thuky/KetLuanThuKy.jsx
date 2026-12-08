@@ -7,6 +7,8 @@ import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from './DoiChieuKetLuan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
+import GoiYBoCucVanBan from './GoiYBoCucVanBan.jsx'
+import { MUC_KET_LUAN, chenVaoMuc, capNhatOThemNoiDung } from './boCucVanBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
@@ -53,11 +55,10 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDung') })
   }
 
-  function chenNoiDung(noiDung) {
+  function chenNoiDung(noiDung, laTrichDan = false) {
     const o = oNoiDung.current
     if (!o || dangLuu || o.value.includes(noiDung)) return
-    o.setRangeText((o.value.trim() ? '\n\n' : '') + noiDung, o.value.length, o.value.length, 'end')
-    o.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatOThemNoiDung(o, chenVaoMuc(o.value, MUC_KET_LUAN[laTrichDan ? 1 : 2], noiDung))
     capNhatBanXemTruoc(o.form)
     o.focus()
   }
@@ -170,8 +171,11 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             />
           </label>
 
+          <GoiYBoCucVanBan loai="ket-luan" tenTruong="noiDung"
+            noiDung={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
+            onChen={capNhatBanXemTruoc} disabled={dangLuu} />
           <SoanThaoVanBan key={ketLuan?.ketLuanId ?? 'moi'} nhan="Nội dung kết luận"
-            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={5} onDinhDang={capNhatBanXemTruoc} />
+            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={14} onDinhDang={capNhatBanXemTruoc} />
 
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
           {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

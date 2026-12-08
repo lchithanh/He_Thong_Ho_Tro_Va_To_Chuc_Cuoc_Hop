@@ -10,6 +10,12 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [dangSua, setDangSua] = useState(null)
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [chiCoNoiDungChot, setChiCoNoiDungChot] = useState(false)
+  const daLoc = (danhSach ?? []).filter(muc =>
+    (!chiCoNoiDungChot || muc.noiDungChot?.trim()) &&
+    [muc.chuDe, muc.nguoiPhatBieu, muc.yKienChinh, muc.noiDungChot].filter(Boolean).join(' ').toLocaleLowerCase('vi').includes(tuKhoa.trim().toLocaleLowerCase('vi')))
+
   const [dangXuLy, setDangXuLy] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
@@ -89,7 +95,16 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien">
+          <p className="text-xs text-slate-500">Ghi chú đã lưu</p><p className="text-xl font-bold">{danhSach?.length ?? '—'}</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien">
+          <p className="text-xs text-slate-500">Có nội dung chủ trì chốt</p><p className="text-xl font-bold">{danhSach?.filter(muc => muc.noiDungChot?.trim()).length ?? '—'}</p>
+        </div>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-2">
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">Ghi chú đã lưu</h3>
@@ -99,12 +114,20 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
         {loiTai && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiTai}</p>}
         {!loiTai && danhSach === null && <p role="status" className="text-sm">Đang tải ghi chú…</p>}
         {danhSach?.length === 0 && <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Chưa có ghi chú nào.</p>}
-        {danhSach?.map((muc) => (
+        {danhSach?.length > 0 && <div className="space-y-2">
+          <input type="search" value={tuKhoa} onChange={event => setTuKhoa(event.target.value)}
+            aria-label="Tìm ghi chú" placeholder="Tìm chủ đề, người phát biểu, nội dung…" className={LOP_TRUONG} />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={chiCoNoiDungChot}
+            onChange={event => setChiCoNoiDungChot(event.target.checked)} /> Chỉ hiện nội dung chủ trì chốt</label>
+          <p className="text-xs text-slate-500">{daLoc.length}/{danhSach.length} ghi chú</p>
+        </div>}
+        {!!danhSach?.length && daLoc.length === 0 && <p className="text-sm">Không tìm thấy ghi chú phù hợp.</p>}
+        {daLoc.map((muc) => (
           <article key={muc.ghiChuId} className="space-y-2 rounded-xl border border-slate-200 phong-toi:border-phong-vien p-4">
             {muc.chuDe && <h4 className="wrap-anywhere font-semibold">{muc.chuDe}</h4>}
             {muc.nguoiPhatBieu && <p className="wrap-anywhere text-sm">Người phát biểu · {muc.nguoiPhatBieu}</p>}
-            {muc.yKienChinh && <NoiDungSoanThao className="text-sm" noiDung={muc.yKienChinh} />}
-            {muc.noiDungChot && <div className="text-sm"><strong>Chủ trì chốt</strong><NoiDungSoanThao noiDung={muc.noiDungChot} /></div>}
+            {muc.yKienChinh && <div className="text-sm"><strong>Ý kiến thảo luận</strong><NoiDungSoanThao noiDung={muc.yKienChinh} /></div>}
+            {muc.noiDungChot && <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-950 phong-toi:bg-phong-mat-noi phong-toi:text-phong-chu"><strong>Chủ trì chốt</strong><NoiDungSoanThao noiDung={muc.noiDungChot} /></div>}
             <div className="flex gap-2">
               <button type="button" className={LOP_NUT} disabled={dangXuLy} onClick={() => chonGhiChu(muc)}>Sửa</button>
               <button type="button" className={LOP_NUT + ' text-rose-800 phong-toi:text-phong-do'} disabled={dangXuLy}
@@ -130,23 +153,23 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
               ))}
             </select>
           </label>
-          <SoanThaoVanBan oNhap={oGhiChu} nhan="Nội dung ghi chú" name="yKienChinh"
+          <label className="block text-sm font-medium">Chủ đề (không bắt buộc)
+            <input name="chuDe" defaultValue={dangSua?.chuDe ?? ''} maxLength={255} className={LOP_TRUONG}
+              placeholder="Ví dụ: Tiến độ, phương án xử lý, kiến nghị…" />
+          </label>
+          <SoanThaoVanBan oNhap={oGhiChu} nhan="Ý kiến thảo luận" name="yKienChinh"
               defaultValue={dangSua?.yKienChinh ?? ''} maxLength={4000} rows={5}
-              placeholder="Ghi ý chính, quyết định hoặc việc cần làm"
+              placeholder="Ý chính của người phát biểu, đề xuất và giải trình. Không ghi là quyết định nếu chưa được chốt."
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
                   event.preventDefault()
                   event.currentTarget.form?.requestSubmit()
                 }
               }} />
-          <details open={Boolean(dangSua?.chuDe || dangSua?.noiDungChot)} className="space-y-2">
-            <summary className="cursor-pointer text-sm font-semibold">Thêm chủ đề hoặc nội dung chủ trì chốt</summary>
-            <label className="block text-sm font-medium">Chủ đề
-              <input name="chuDe" defaultValue={dangSua?.chuDe ?? ''} maxLength={255} className={LOP_TRUONG} />
-            </label>
-            <SoanThaoVanBan nhan="Nội dung chủ trì chốt" name="noiDungChot"
-              defaultValue={dangSua?.noiDungChot ?? ''} maxLength={4000} rows={3} />
-          </details>
+          <SoanThaoVanBan nhan="Nội dung chủ trì chốt (nếu có)" name="noiDungChot"
+            defaultValue={dangSua?.noiDungChot ?? ''} maxLength={4000} rows={3}
+            placeholder="Quyết định, công việc, người/đơn vị phụ trách, thời hạn (nếu thực tế được giao)." />
+          <p className="text-xs text-slate-500">Ghi chú được lưu riêng để đối chiếu khi lập biên bản; không tự động phát hành thành kết luận.</p>
           <div className="flex gap-2">
             <button type="submit" className="rounded-lg bg-blue-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
               {dangXuLy ? 'Đang xử lý…' : 'Lưu ghi chú'}
@@ -157,6 +180,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
         {loiLuu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiLuu}</p>}
         {thongBao && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBao}</p>}
       </form>
+      </div>
     </div>
   )
 }

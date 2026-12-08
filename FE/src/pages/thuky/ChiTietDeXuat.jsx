@@ -835,6 +835,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     cuocHopId={cuocHopId}
                     tieuDeCuocHop={chiTiet.tieuDe}
                     tenChuTri={chiTiet.tenNguoiChuTri}
+                    tenThuKy={chiTiet.tenThuKyCuocHop}
+                    thongTinCuocHop={chiTiet}
                     token={token}
                   />
                 )}

@@ -4,6 +4,8 @@ import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
+import GoiYBoCucVanBan from './GoiYBoCucVanBan.jsx'
+import { MUC_BIEN_BAN, chenVaoMuc, tachNguonGhiChu, capNhatOThemNoiDung, goiYThongTinHop } from './boCucVanBan.js'
 import { useEffect, useState } from 'react'
 import { capNhatBienBan, doiChieuBienBan, layGoiYKetQuaBienBan, layBienBanTheoCuocHop, layLichSuPhienBan, phatHanhBienBan, taoBienBanCuocHop, trinhDuyetBienBan } from '../../services/van-ban/bienBanService.js'
 import { layGhiChuChoBienBan } from '../../services/van-ban/ghiChuService.js'
@@ -18,7 +20,7 @@ const TEN_TRANG_THAI = {
   BI_TRA_LAI: 'Bị trả lại',
 }
 
-export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh, onDaTrinh }) {
+export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, tenThuKy, thongTinCuocHop, onPhatHanh, onDaTrinh }) {
   const phienDongBo = useDongBoDuLieu()
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
@@ -96,14 +98,16 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     try {
       const duLieu = await layGhiChuChoBienBan(cuocHopId, token)
       if (!form.isConnected) return
-      for (const tenTruong of ['noiDungGoc', 'noiDungChinhThuc']) {
-        const truong = form.elements.namedItem(tenTruong)
-        const hienTai = truong.value.trimEnd()
-        if (!hienTai.includes(duLieu[tenTruong])) {
-          truong.value = [hienTai, duLieu[tenTruong]].filter(Boolean).join('\n\n')
-          truong.dispatchEvent(new Event('input', { bubbles: true }))
-        }
+      const goc = form.elements.namedItem('noiDungGoc')
+      const chinhThuc = form.elements.namedItem('noiDungChinhThuc')
+      const { thaoLuan, diemDanh } = tachNguonGhiChu(duLieu.noiDungChinhThuc)
+      if (duLieu.noiDungGoc && !goc.value.includes(duLieu.noiDungGoc)) {
+        capNhatOThemNoiDung(goc, [goc.value.trimEnd(), duLieu.noiDungGoc].filter(Boolean).join('\n\n'))
       }
+      // Giữ nguyên văn bản nguồn và đưa vào đúng nhóm nội dung.
+      const noiDung = chinhThuc.value.includes(duLieu.noiDungChinhThuc) ? chinhThuc.value
+        : chenVaoMuc(chenVaoMuc(chinhThuc.value, MUC_BIEN_BAN[1], diemDanh), MUC_BIEN_BAN[2], thaoLuan)
+      capNhatOThemNoiDung(chinhThuc, noiDung)
       capNhatBanXemTruoc(form)
       setThongBaoGhiChu('Đã đưa ghi chú và điểm danh vào biểu mẫu. Kiểm tra nội dung rồi lưu biên bản.')
     } catch (loi) {
@@ -141,8 +145,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       setLoiGoiY('Kết quả này đã có trong bản nháp. Hãy chỉnh sửa trực tiếp nếu cần.')
       return
     }
-    truong.value = [hienTai, muc.noiDung].filter(Boolean).join('\n\n')
-    truong.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatOThemNoiDung(truong, chenVaoMuc(hienTai, MUC_BIEN_BAN[3], muc.noiDung))
     capNhatBanXemTruoc(form)
     setLoiGoiY('')
   }
@@ -263,7 +266,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       </div>
 
       <KhongGianVanBan banXem={bienBan !== undefined && (
-        <BanXemTruocVanBan tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
+        <BanXemTruocVanBan tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri} tenThuKy={tenThuKy}
           tieuDe={banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
           trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
@@ -294,7 +297,12 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             />
           </label>
 
-          <div className="space-y-2">
+          <GoiYBoCucVanBan loai="bien-ban" tenTruong="noiDungChinhThuc"
+            noiDung={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
+            thongTin={goiYThongTinHop(thongTinCuocHop)} onChen={capNhatBanXemTruoc} disabled={dangLuu || dangNhapGhiChu} />
+          <div className="space-y-2 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien">
+            <h4 className="font-semibold">Nguồn ghi chú và điểm danh</h4>
+            <p className="text-sm text-slate-500">Nhập ghi chú gốc để lưu vết, đưa thông tin điểm danh và thảo luận vào đúng mục của biên bản.</p>
             <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
               {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Đưa ghi chú vào bản nháp'}
@@ -321,15 +329,19 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
                 <button type="button" disabled={dangLuu || muc.batThuong}
                   onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
               </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {muc.thamGia && <span className="rounded bg-slate-100 px-2 py-1">{muc.thamGia}</span>}
+                {muc.ketQua && <span className="rounded bg-slate-100 px-2 py-1">{muc.ketQua}</span>}
+              </div>
               <p className="whitespace-pre-wrap text-sm">{muc.noiDung}</p>
               {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
             </div>)}
           </section>
 
-          <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
+          <SoanThaoVanBan nhan="Ghi chú gốc (lưu vết, không hiển thị trong bản A4)" name="noiDungGoc"
             defaultValue={bienBan?.noiDungGoc ?? ''} rows={3} />
           <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
-            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={6} required onDinhDang={capNhatBanXemTruoc} />
+            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={14} required onDinhDang={capNhatBanXemTruoc} />
 
           {dangSua && (
             <label className="block text-sm font-medium">
