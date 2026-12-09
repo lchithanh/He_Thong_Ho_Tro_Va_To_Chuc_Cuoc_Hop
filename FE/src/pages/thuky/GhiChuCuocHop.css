@@ -8,3 +8,43 @@
 .so-tay-phang :where([class*="shadow"], .em-panel):not(:focus-visible):not([aria-pressed="true"]):not(:has(:checked)) {
   box-shadow: none !important;
 }
+
+/* Respond to the actual room width, not the viewport including the room sidebar. */
+.so-tay-phang {
+  container-type: inline-size;
+}
+
+.so-tay-luoi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .75rem;
+  padding: .75rem;
+  background: var(--ds-bg, #f5f7fa);
+}
+
+.so-tay-dau-vao {
+  min-height: 42rem;
+  height: clamp(42rem, 83dvh, 75rem);
+}
+
+.so-tay-ket-qua {
+  max-height: 44rem;
+}
+
+@container (min-width: 830px) {
+  .so-tay-luoi.so-tay-hai-cot {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .so-tay-ket-qua {
+    max-height: none;
+    height: clamp(42rem, 83dvh, 75rem);
+  }
+  .so-tay-tap-trung .so-tay-luoi {
+    align-content: stretch;
+  }
+  .so-tay-tap-trung :is(.so-tay-dau-vao, .so-tay-ket-qua) {
+    height: auto;
+    min-height: 42rem;
+  }
+}
