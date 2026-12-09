@@ -5,6 +5,8 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
   const [boCuc, setBoCuc] = useState('song-song')
   const [muc, setMuc] = useState('noi-dung')
   const [diDen, setDiDen] = useState(null)
+  const [toanManHinh, setToanManHinh] = useState(false)
+  const [loiMoRong, setLoiMoRong] = useState('')
   const khung = useRef(null)
 
   useEffect(() => {
@@ -16,6 +18,22 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
     }
     setDiDen(null)
   }, [diDen, boCuc])
+
+  useEffect(() => {
+    const dongBo = () => setToanManHinh(document.fullscreenElement === khung.current && !!khung.current)
+    document.addEventListener('fullscreenchange', dongBo)
+    return () => document.removeEventListener('fullscreenchange', dongBo)
+  }, [])
+
+  async function doiToanManHinh() {
+    setLoiMoRong('')
+    try {
+      if (document.fullscreenElement === khung.current) await document.exitFullscreen()
+      else if (khung.current?.requestFullscreen) await khung.current.requestFullscreen()
+    } catch {
+      setLoiMoRong('Không thể mở toàn màn hình. Bạn vẫn có thể dùng Soạn rộng hoặc Đọc rộng.')
+    }
+  }
 
   function moMuc(id) {
     setMuc(id)
@@ -40,14 +58,19 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
       <div className="min-w-0"><strong>{tenLoai} cuộc họp</strong>
         <p>{trangThai || 'Soạn thảo'} · Nguồn dữ liệu và nội dung được đối chiếu trước khi trình.</p>
       </div>
+      <div className="em-workspace-toolbar-actions">
       {banXem && <div className="em-view-switch" role="group" aria-label={'Bố cục ' + tenLoai.toLowerCase()}>
         {[['song-song','Hai cột'],['soan','Soạn rộng'],['xem','Đọc rộng']].map(([id,ten])=>
           <button key={id} type="button" aria-pressed={boCuc===id} onClick={()=>setBoCuc(id)}>{ten}</button>)}
       </div>}
+      {document.fullscreenEnabled && <button type="button" className="em-fullscreen-button" aria-pressed={toanManHinh} onClick={doiToanManHinh}>
+        {toanManHinh ? 'Thoát toàn màn hình (Esc)' : '⛶ Toàn màn hình'}
+      </button>}
+      </div>
+      {loiMoRong && <p role="status" className="basis-full">{loiMoRong}</p>}
     </header>
     <div className="em-drafting-layout">
       <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
-        <p>KHÔNG GIAN LÀM VIỆC</p>
         {cacMuc.map(([id, ten])=><button key={id} type="button" aria-pressed={muc===id} onClick={()=>moMuc(id)}>{ten}</button>)}
       </nav>
       <div className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}>

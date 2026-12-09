@@ -70,6 +70,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
   const [tabHienTai, setTabHienTai] = useState(tabBanDau)
+  const [moThongTinVanBan, setMoThongTinVanBan] = useState(false)
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
   const [moFormCapNhatKeHoach, setMoFormCapNhatKeHoach] = useState(false)
@@ -301,6 +302,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     ? tabHienTai
     : 'thong-tin'
 
+  const laTabVanBan = ['bien-ban', 'ket-luan'].includes(tabHienThi)
+
   const diemDenBuoc = {
     'de-xuat': 'thong-tin',
     'ke-hoach': 'ke-hoach',
@@ -322,7 +325,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   return (
-    <div className="space-y-5">
+    <div className={laTabVanBan ? "em-ho-so-van-ban min-w-0 space-y-2" : "space-y-5"}>
       <button
         type="button"
         onClick={onQuayLai}
@@ -338,6 +341,19 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
       ) : (
         <>
             <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02]">
+              {laTabVanBan && <div className="em-ho-so-van-ban-header">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">Hồ sơ sau họp</p>
+                  <h1 className="break-words text-base font-bold sm:text-xl">{chiTiet.tieuDe}</h1>
+                </div>
+                <NhanTrangThai trangThai={layNhanTrangThaiHoSo(chiTiet)} />
+                <button type="button" aria-expanded={moThongTinVanBan} aria-controls="thong-tin-ho-so-van-ban"
+                  className="em-view-switch px-3 py-2 text-sm font-semibold"
+                  onClick={() => setMoThongTinVanBan(v => !v)}>
+                  {moThongTinVanBan ? 'Thu gọn thông tin họp' : 'Thông tin và tiến độ họp'}
+                </button>
+              </div>}
+              <div id="thong-tin-ho-so-van-ban" hidden={laTabVanBan && !moThongTinVanBan} className="em-ho-so-thong-tin">
               <div className="em-meeting-title p-5 sm:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -466,6 +482,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 </div>
               )}
 
+              </div>
               <nav
                 role="tablist"
                 aria-label="Chi tiết cuộc họp"
@@ -495,7 +512,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 role="tabpanel"
                 id={`panel-${tabHienThi}`}
                 aria-labelledby={`tab-${tabHienThi}`}
-                className="space-y-5 p-5 sm:p-6"
+                className={laTabVanBan ? "min-w-0 space-y-2 p-2 sm:p-3" : "space-y-5 p-5 sm:p-6"}
               >
                 {tabHienThi === 'thong-tin' && (
                   <>

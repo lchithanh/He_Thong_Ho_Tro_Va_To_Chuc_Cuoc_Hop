@@ -71,13 +71,16 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
         </p>
         {baoCao.canhBao.map((muc) => <p key={muc} className="text-xs text-slate-600">{muc}</p>)}
         {baoCao.cacMuc.length === 0 && <p>Không có kết quả biểu quyết, bầu chọn đã chốt để đối chiếu.</p>}
-        {baoCao.cacMuc.map((muc) => <div key={muc.ma} className="space-y-2 rounded-md border p-3 phong-toi:border-phong-vien">
-          <div className="flex flex-wrap items-center justify-between gap-1">
+        {baoCao.cacMuc.map((muc) => <details key={muc.ma} className="em-source-result rounded-md border p-2 phong-toi:border-phong-vien">
+          <summary className="cursor-pointer text-sm">
+            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
             <strong>{muc.tieuDe}</strong>
             <span className={muc.chan ? 'text-red-800' : muc.trangThai === 'KHOP' ? 'text-emerald-800' : 'text-amber-800'}>
               {NHAN[muc.trangThai] || muc.trangThai}
             </span>
-          </div>
+            </span>
+          </summary>
+          <div className="mt-2 space-y-2">
           <p className="text-xs text-slate-500">{muc.ma}</p>
           <p className="whitespace-pre-wrap break-words">{muc.noiDungNguon}</p>
           {muc.canhBao.map((canhBao) => <p key={canhBao} className="text-xs text-amber-800">{canhBao}</p>)}
@@ -85,7 +88,8 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
             className="rounded-md border px-2 py-1 text-blue-800" onClick={() => chenNoiDung(muc.noiDungNguon)}>
             Chèn vào kết luận
           </button>}
-        </div>)}
+          </div>
+        </details>)}
       </>}
     </aside>
   )

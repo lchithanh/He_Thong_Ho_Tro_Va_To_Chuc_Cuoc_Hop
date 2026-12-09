@@ -298,7 +298,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
       <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp'}
         mucNguon={bienBan === null || (dangSua && coTheSua)
           ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['tro-ly','Trợ lý soạn thảo'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
-          : bienBanId ? [['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
+          : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
         banXem={bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
@@ -341,7 +341,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           </div>
 
           <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
-            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={18} required onDinhDang={capNhatBanXemTruoc} />
+            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={24} required onDinhDang={capNhatBanXemTruoc} />
 
           <details data-vb-muc="ghi-chu" className="em-document-tools">
             <summary>Ghi chú gốc</summary>
@@ -422,7 +422,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             </p>
           </div>
 
-          <dl className="grid gap-3 rounded-lg bg-slate-50 phong-toi:bg-phong-mat-noi p-3 text-sm sm:grid-cols-2">
+          <details data-vb-muc="thong-tin" className="em-document-tools"><summary>Thông tin và trạng thái văn bản</summary><dl className="grid gap-3 rounded-lg bg-slate-50 phong-toi:bg-phong-mat-noi p-3 text-sm sm:grid-cols-2">
             {[
               ['Người soạn', bienBan.tenNguoiSoan || (bienBan.nguoiSoanId == null ? 'Chưa có thông tin' : `Người dùng #${bienBan.nguoiSoanId}`)],
               ['Người duyệt', bienBan.tenNguoiDuyet || 'Chưa có quyết định duyệt'],
@@ -433,10 +433,10 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             ].map(([nhan, giaTri]) => (
               <div key={nhan}><dt className="font-medium">{nhan}</dt><dd>{giaTri}</dd></div>
             ))}
-          </dl>
-          <div data-vb-muc="tai-lieu"><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token}
+          </dl></details>
+          <details data-vb-muc="tai-lieu" className="em-document-tools"><summary>Tệp đính kèm biên bản</summary><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token}
             choPhepTaiLen={coTheSua && !dangTrinh} phienLamMoi={lanTai}
-            onTepChuaLuuThayDoi={setCoTepChuaLuu} /></div>
+            onTepChuaLuuThayDoi={setCoTepChuaLuu} /></details>
           {bienBan.trangThai === 'BI_TRA_LAI' && bienBan.yKienPhanHoi && (
             <p className="rounded-lg bg-amber-50 phong-toi:bg-phong-nhan-vang p-3 text-sm text-amber-950 phong-toi:text-phong-vang">
               Lý do trả lại: {bienBan.yKienPhanHoi}

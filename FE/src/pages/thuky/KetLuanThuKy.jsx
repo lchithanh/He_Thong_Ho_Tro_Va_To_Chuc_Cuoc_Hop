@@ -180,7 +180,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           </label>
 
           <SoanThaoVanBan key={ketLuan?.ketLuanId ?? 'moi'} nhan="Nội dung kết luận"
-            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={18} onDinhDang={capNhatBanXemTruoc} />
+            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={24} onDinhDang={capNhatBanXemTruoc} />
 
           <details data-vb-muc="tro-ly" className="em-document-tools">
             <summary>Trợ lý soạn thảo · Tổng hợp nguồn và AI tùy chọn</summary>
@@ -251,7 +251,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         </dl></details>
       )}
       {ketLuan?.ketLuanId && <details data-vb-muc="lich-su" className="em-document-tools"><summary>Lịch sử phiên bản</summary><LichSuKetLuan cuocHopId={cuocHopId} token={token}/></details>}
-      {ketLuan && <div data-vb-muc="tai-lieu"><TaiLieuKetLuan cuocHopId={cuocHopId} token={token} choPhepTaiLen={coTheSua && !dangLuu} onTepChuaLuuThayDoi={setCoTepChuaLuu} /></div>}
+      {ketLuan && <details data-vb-muc="tai-lieu" className="em-document-tools"><summary>Tệp đính kèm kết luận</summary><TaiLieuKetLuan cuocHopId={cuocHopId} token={token} choPhepTaiLen={coTheSua && !dangLuu} onTepChuaLuuThayDoi={setCoTepChuaLuu} /></details>}
       </KhongGianVanBan>
     </section>
   )
