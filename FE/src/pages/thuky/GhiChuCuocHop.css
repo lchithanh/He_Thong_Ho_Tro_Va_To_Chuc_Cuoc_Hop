@@ -1,0 +1,31 @@
+/* Flat treatment is local to the notebook, including embedded meeting tools. */
+.so-tay-phang,
+.so-tay-phang :where(*:not(input[type="radio"]):not(input[type="checkbox"])) {
+  border-radius: 0 !important;
+}
+
+/* Remove decorative elevation without suppressing keyboard focus or vote selection rings. */
+.so-tay-phang :where([class*="shadow"], .em-panel):not(:focus-visible):not([aria-pressed="true"]):not(:has(:checked)) {
+  box-shadow: none !important;
+}
+
+/* Nhật ký ưu tiên toàn bộ chiều rộng. Công cụ chỉ chiếm diện tích khi được mở. */
+.notebook-canvas { container-type: inline-size; }
+.notebook-journal { height: clamp(34rem, 78dvh, 70rem); min-height: 0; }
+.notebook-tools { min-height: 0; }
+.notebook-tool-scroll { max-height: 36rem; }
+@container (min-width: 54rem) {
+  .notebook-columns { flex-direction: row; height: clamp(39rem, 86dvh, 76rem); }
+  .notebook-journal { flex: 1 1 0; height: auto; }
+  .notebook-tools { width: clamp(18rem, 32%, 30rem); flex-shrink: 0; border-top: 0; border-left-width: 1px; }
+  .notebook-tool-scroll { max-height: none; }
+}
+@media (max-width: 640px) {
+  .notebook-journal { height: clamp(32rem, 82dvh, 48rem); }
+}
+/* Phòng tập trung: dùng chiều cao thật của khung, giữ ô nhập luôn nhìn thấy. */
+.so-tay-phang[aria-modal="true"] .notebook-canvas { overflow-y: auto; }
+@container (min-width: 54rem) {
+  .so-tay-phang[aria-modal="true"] .notebook-columns { height: auto; flex: 1 1 0; }
+  .so-tay-phang[aria-modal="true"] .notebook-canvas { overflow: hidden; }
+}

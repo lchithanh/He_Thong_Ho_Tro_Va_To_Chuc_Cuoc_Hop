@@ -148,7 +148,6 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
-  const [phienSo, setPhienSo] = useState('')
   const [muc, setMuc] = useState(mucBanDau ?? '')
   const [lanTai, setLanTai] = useState(0)
   const [thongKePhong, setThongKePhong] = useState(null)
@@ -445,11 +444,11 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
 
             <div className={hienThanhVien ? 'grid grid-cols-1 items-start gap-5 min-[1050px]:grid-cols-[minmax(0,1fr)_minmax(18rem,32%)]' : undefined}>
               <section className={LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
-                <div className="flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6">
+                <div className={mucHienTai.id === 'ghi-chu' ? 'sr-only' : "flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6"}>
                   <IconMuc size={21} className="shrink-0 text-amber-300" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>
-                <div id="noi-dung-muc-phong-hop" className="min-w-0 p-4 sm:p-6">
+                <div id="noi-dung-muc-phong-hop" className={mucHienTai.id === 'ghi-chu' ? "min-w-0 p-1 sm:p-2" : "min-w-0 p-4 sm:p-6"}>
                   {mucHienTai.id === 'noi-dung' && (
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                       <section className="min-w-0 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi p-4">
@@ -474,18 +473,12 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
-                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} />
-                      {mucHienTai.id === 'ghi-chu' && <section className="mt-5 border-t border-slate-200 phong-toi:border-phong-vien pt-4 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-semibold">Biểu quyết & bầu chọn trong sổ thư ký</h3>
-                          <div className="flex gap-2">
-                            {coMat && <button className="em-action" type="button" aria-pressed={phienSo === 'bieu-quyet'} onClick={() => setPhienSo(phienSo === 'bieu-quyet' ? '' : 'bieu-quyet')}>Biểu quyết</button>}
-                            {laNguoiDieuHanh && <button className="em-action" type="button" aria-pressed={phienSo === 'bau-chon'} onClick={() => setPhienSo(phienSo === 'bau-chon' ? '' : 'bau-chon')}>Bầu chọn</button>}
-                          </div>
-                        </div>
-                        {phienSo === 'bieu-quyet' && coMat && <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />}
-                        {phienSo === 'bau-chon' && laNguoiDieuHanh && <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />}
-                      </section>}
+                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach}
+                        hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
+                        congCu={{
+                          'bieu-quyet': coMat ? <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} /> : null,
+                          'bau-chon': laNguoiDieuHanh ? <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} /> : null,
+                        }} />
                     </div>
                   )}
                   {mucHienTai.id === 'diem-danh' && <div className="space-y-4">

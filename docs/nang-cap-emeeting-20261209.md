@@ -28,3 +28,11 @@ Cần kiểm tra với DB thử nghiệm và tài khoản từng vai trò trư�
 - Biên bản: giữ cách đưa ghi chú và chèn từng kết quả đã chốt; tăng vùng soạn, có chế độ hai cột/soạn rộng/xem A4 rộng. Ghi chú gốc, đối chiếu từng kết quả, trợ lý AI và lịch sử phiên bản là các mục mở rộng khi cần.
 - Sửa đối chiếu tiêu đề nguồn BQ/BC của trợ lý (hỗ trợ cả mã cũ và mã có tiền tố khớp ID); vẫn chặn thiếu, trùng hoặc sai kết quả. Chặn chèn lặp nguồn ghi chú/kết quả. Trợ lý chỉ thay nội dung chính thức sau xác nhận, không tự lưu. Văn bản cũ trùng nội dung không bị tự sửa.
 - Không cần migration mới. Kiểm thử Frontend 13 bài và bộ so sánh Java độc lập 5 trường hợp; cần kiểm thử tích hợp BE/MySQL tại máy triển khai.
+
+## Đồng bộ lại sổ tay theo nhánh refactor của người dùng
+- Nguồn giao diện: commit `97bd5cde1800203e56602f7705beb8c868f42555` (Expand notebook canvas and compact note timeline) trên `refactor/frontend-react-tailwind`. Chỉ tích hợp giao diện/tiện ích, không merge toàn bộ nhánh.
+- Sổ tay thay bố cục hai cột cố định bằng nhật ký phẳng theo thứ tự ghi nhận: nhóm theo chủ đề/người phát biểu, ô ghi nhanh cuối trang, tìm không dấu, lọc nội dung chốt, chỉnh sửa tại dòng, xóa có 6 giây hoàn tác. Phiên bản ghi chú vẫn gửi đến API để kiểm tra xung đột.
+- Enter lưu (không lưu khi bộ gõ đang ghép dấu), Shift+Enter xuống dòng, Alt+1–9 chọn người, Ctrl+Shift+D chuyển chế độ chủ trì chốt. Chế độ tập trung/sáng tối, công cụ bên cạnh chỉ mở khi cần. Văn bản đang gõ được giữ khi chuyển mục trong phòng họp.
+- Thông tin họp tham khảo cách chia mục của dự án khoa: mục tiêu, thành phần, lịch/địa điểm, chương trình. Hồ sơ đề xuất hiển thị thời gian thực tế tách khỏi thời gian dự kiến. Có thể chọn mục nghị trình rõ ràng làm chủ đề ghi chú.
+- Xem trước dự thảo từ ghi chú đã lưu, không ghi đè biên bản. Giữ nguyên luồng soạn biên bản chính thức, quyền biểu quyết/bầu chọn, đối chiếu nguồn, AI, backend và DB. Không thêm giao nhiệm vụ.
+- Kiểm thử: `cd FE && node --test $(find src -name '*.test.js') && npm run lint && npm run build`. 18 bài test JS thành công; lint có cảnh báo, không lỗi; build thành công. Chưa chạy thử với MySQL/tài khoản thật.

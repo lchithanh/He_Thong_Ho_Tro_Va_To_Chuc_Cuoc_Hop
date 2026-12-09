@@ -33,6 +33,8 @@ const THONG_BAO = {
   DA_HUY: 'Cuộc họp đã được hủy.',
 }
 
+const MUC_DAI = new Set(['Mục đích', 'Lý do gửi dưới 72 giờ', 'Kết quả kỳ vọng', 'Chương trình dự kiến', 'Yêu cầu chuẩn bị trước', 'Bắt buộc tham dự', 'Tham dự để nắm thông tin', 'Hướng dẫn tham gia', 'Lý do tiếp tục khi thiếu người'])
+
 const HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 
 function hienThiKhungGio(batDau, soPhut) {
@@ -44,13 +46,13 @@ function hienThiKhungGio(batDau, soPhut) {
 
 function NhomThongTin({ Icon, ten, cacMuc }) {
   return (
-    <section className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+    <section className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <TieuDeHoSo Icon={Icon} cap="h2">{ten}</TieuDeHoSo>
-      <dl className="space-y-2">
+      <dl className="divide-y divide-slate-100">
         {cacMuc.map(([nhan, giaTri, laLienKet]) => (
-          <div key={nhan} className="min-w-0 rounded-lg bg-slate-50 px-3 py-2">
+          <div key={nhan} className={`min-w-0 gap-2 py-3 ${MUC_DAI.has(nhan) ? "" : "grid sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]"}`}>
             <dt className="text-xs font-semibold text-slate-600">{nhan}</dt>
-            <dd className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm text-slate-900">
+            <dd className={`whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-slate-900 ${MUC_DAI.has(nhan) ? "mt-2 rounded-lg bg-slate-50 p-3" : ""}`}>
               {laLienKet ? <LienKetDeXuat noiDung={giaTri} /> : giaTri || 'Chưa có thông tin'}
             </dd>
           </div>
@@ -65,6 +67,7 @@ export default function ThongTinCuocHop({ chiTiet }) {
   const buoc = chiTiet.buocXuLyHienTai
   const deXuat = chiTiet.thongTinDeXuat
   const khungGio = deXuat?.khungGioDeXuat ?? []
+  const coThoiGianThucTe = chiTiet.thoiGianBatDauThucTe || chiTiet.thoiGianKetThucThucTe
   const diaDiem = [
     ['Địa điểm đề xuất', deXuat?.diaDiemDeXuat],
     ['Nền tảng dự kiến', deXuat?.nenTangTrucTuyen],
@@ -80,7 +83,13 @@ export default function ThongTinCuocHop({ chiTiet }) {
           {TEN_BUOC[buoc] && <p className="mt-1 text-slate-700">Bước hiện tại · {TEN_BUOC[buoc]}</p>}
         </div>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      {coThoiGianThucTe && (
+        <NhomThongTin Icon={CalendarDays} ten="Thời gian tổ chức thực tế" cacMuc={[
+          ['Bắt đầu thực tế', chiTiet.thoiGianBatDauThucTe && dinhDangNgayGio(chiTiet.thoiGianBatDauThucTe)],
+          ['Kết thúc thực tế', chiTiet.thoiGianKetThucThucTe && dinhDangNgayGio(chiTiet.thoiGianKetThucThucTe)],
+        ]} />
+      )}
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         <NhomThongTin Icon={FileText} ten="Nội dung đề xuất" cacMuc={[
           ['Mục đích', chiTiet.mucTieu],
           ...(chiTiet.lyDoGuiMuon ? [['Lý do gửi dưới 72 giờ', chiTiet.lyDoGuiMuon]] : []),
