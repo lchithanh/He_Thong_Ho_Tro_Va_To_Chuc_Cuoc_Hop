@@ -1,50 +1,94 @@
-/* Flat treatment is local to the notebook, including embedded meeting tools. */
+/* Independent drafting workspace: restrained flat panels, shared design tokens. */
+.so-tay-phang {
+  container-type: inline-size;
+}
+
 .so-tay-phang,
 .so-tay-phang :where(*:not(input[type="radio"]):not(input[type="checkbox"])) {
   border-radius: 0 !important;
 }
 
-/* Remove decorative elevation without suppressing keyboard focus or vote selection rings. */
 .so-tay-phang :where([class*="shadow"], .em-panel):not(:focus-visible):not([aria-pressed="true"]):not(:has(:checked)) {
   box-shadow: none !important;
 }
 
-/* Respond to the actual room width, not the viewport including the room sidebar. */
-.so-tay-phang {
-  container-type: inline-size;
+.so-tay-khong-gian {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  background: var(--ds-bg, #f5f7fa);
 }
+
+.so-tay-nguon {
+  min-width: 0;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.so-tay-lien-ket {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .5rem;
+  min-height: 2.25rem;
+  text-align: left;
+  font-size: .8125rem;
+  line-height: 1.25rem;
+  color: var(--ds-ink);
+}
+.so-tay-lien-ket svg { flex-shrink: 0; }
+.so-tay-lien-ket:hover { background: var(--ds-bg); }
+.so-tay-lien-ket[aria-pressed="true"] {
+  background: var(--ds-primary-soft);
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+.so-tay-lien-ket:disabled { opacity: .6; cursor: not-allowed; }
 
 .so-tay-luoi {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: .75rem;
-  padding: .75rem;
-  background: var(--ds-bg, #f5f7fa);
+  gap: 1rem;
+  padding: 1rem;
+  min-width: 0;
 }
 
 .so-tay-dau-vao {
-  min-height: 42rem;
-  height: clamp(42rem, 83dvh, 75rem);
+  min-height: 46rem;
+  height: clamp(46rem, 85dvh, 80rem);
 }
 
-.so-tay-ket-qua {
-  max-height: 44rem;
-}
+.so-tay-ket-qua { max-height: 48rem; }
 
 @container (min-width: 830px) {
   .so-tay-luoi.so-tay-hai-cot {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   }
   .so-tay-ket-qua {
     max-height: none;
-    height: clamp(42rem, 83dvh, 75rem);
+    height: clamp(46rem, 85dvh, 80rem);
   }
-  .so-tay-tap-trung .so-tay-luoi {
-    align-content: stretch;
+}
+
+@container (min-width: 1100px) {
+  .so-tay-khong-gian { grid-template-columns: 12rem minmax(0, 1fr); }
+  .so-tay-nguon {
+    border-bottom: 0;
+    border-right: 1px solid var(--ds-border);
   }
+  .so-tay-lien-ket { display: flex; width: 100%; }
+}
+
+@container (min-width: 830px) {
+  .so-tay-tap-trung .so-tay-luoi { align-content: stretch; }
   .so-tay-tap-trung :is(.so-tay-dau-vao, .so-tay-ket-qua) {
     height: auto;
-    min-height: 42rem;
+    min-height: 46rem;
   }
+}
+
+@container (max-width: 520px) {
+  .so-tay-luoi { padding: .5rem; gap: .5rem; }
+  .so-tay-dau-vao { min-height: 51rem; height: auto; }
+  .so-tay-dau-vao > .relative { min-height: 17rem; max-height: 30rem; }
 }

@@ -4,7 +4,7 @@ import { useDongBoDuLieu } from '../../hooks/useDongBoDuLieu.js'
 
 const tyLe = (coMat, tong) => tong ? (100 * coMat / tong).toFixed(1) : '0.0'
 
-export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false }) {
+export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false, gon = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [baoCao, setBaoCao] = useState(null)
   const [loi, setLoi] = useState('')
@@ -26,7 +26,7 @@ export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false 
   if (!baoCao) return <p role="status" className="text-sm text-slate-600">{loi || 'Đang tải tỷ lệ tham dự…'}</p>
   const { coMat, tongMoi, tyLeToiThieu, datTyLe, lichSuGiamTyLe = [] } = baoCao
   return (
-    <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 phong-toi:border-phong-vien phong-toi:bg-phong-mat">
+    <section className={'space-y-2 border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(gon?'px-3 py-2 text-xs':'rounded-xl p-4')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Tỷ lệ tham dự {daKetThuc ? 'ghi nhận cuối' : 'hiện tại'}</h3>
         <span className="font-semibold">{coMat}/{tongMoi} · {tyLe(coMat, tongMoi)}% (ngưỡng {tyLeToiThieu}%)</span>
@@ -35,7 +35,7 @@ export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false 
         Chưa đạt tỷ lệ tối thiểu. {daKetThuc ? 'Xem lịch sử biến động bên dưới.' : 'Cuộc họp vẫn có thể tiếp tục; chủ trì theo dõi và quyết định.'}
       </p>}
       {loi && <p role="alert" className="text-sm text-rose-700">Chưa cập nhật được số liệu: {loi}</p>}
-      <details className="text-sm">
+      <details className={gon?'text-xs':'text-sm'}>
         <summary className="cursor-pointer font-medium">Lịch sử giảm tỷ lệ ({lichSuGiamTyLe.length})</summary>
         {!lichSuGiamTyLe.length && <p className="mt-2">Chưa có lần giảm nào được ghi nhận.</p>}
         <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">
