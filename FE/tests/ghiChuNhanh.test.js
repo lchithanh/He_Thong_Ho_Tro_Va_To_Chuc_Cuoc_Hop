@@ -34,8 +34,8 @@ test('Initial quick form renders one content box without the optional topic or f
     const { default: GhiChuCuocHop } = await vite.ssrLoadModule('/src/pages/thuky/GhiChuCuocHop.jsx')
     const html = renderToStaticMarkup(createElement(GhiChuCuocHop, { cuocHopId: 1, token: '', kichHoat: true, thanhVien: [] }))
     assert.equal((html.match(/<textarea\b/g) ?? []).length, 1)
-    assert.match(html, /Lưu và ghi tiếp/)
-    assert.match(html, /Chủ trì chốt/)
+    assert.match(html, /Sổ tay thư ký/)
+    assert.match(html, /✓ Chốt/)
     assert.doesNotMatch(html, /Chủ đề \(tùy chọn\)/)
     assert.doesNotMatch(html, /Xem định dạng/)
   } finally {
