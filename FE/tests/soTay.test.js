@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { deMucKeHoach, dsChuDe, dsNguoiHop, dongNhatKy, nhomXemTruoc, phimGhi } from '../src/features/ghi-chu/soTay.js'
+import { deMucKeHoach, dsChuDe, dsNguoiHop, dongNhatKy, locNhatKy, nhomXemTruoc, phimGhi } from '../src/features/ghi-chu/soTay.js'
 
 test('Only actual list headings are suggested, saved topics remain available', () => {
   assert.deepEqual(deMucKeHoach('Thảo luận chung.'), [])
@@ -68,10 +68,16 @@ test('Notebook embeds only permitted meeting tools, with a single note composer'
     const props = {cuocHopId:1,kichHoat:true,thanhVien:[],hop:{tieuDe:'Họp'},congCu}
     const render = extra=>renderToStaticMarkup(createElement(Notebook,{...props,...extra}))
     const bq = render({mucDuocMo:['bieu-quyet']})
-    assert.match(bq,/PHIEU-BQ/)
+    assert.match(bq,/Biểu quyết/)
+    assert.doesNotMatch(bq,/PHIEU-BQ/)
+    assert.match(bq,/OpenWhispr/)
+    assert.match(bq,/Nhập giọng nói/)
+    assert.match(bq,/Chủ trì chốt/)
+    assert.doesNotMatch(bq,/Nhiệm vụ/i)
     assert.doesNotMatch(bq,/PHIEU-BC|Bầu chọn/)
     assert.equal((bq.match(/<textarea/g)||[]).length,1)
-    assert.match(render({mucDuocMo:['bau-chon']}),/PHIEU-BC/)
+    assert.match(render({mucDuocMo:['bau-chon']}),/Bầu chọn/)
+    assert.doesNotMatch(render({mucDuocMo:['bau-chon']}),/PHIEU-BC|Biểu quyết/)
     assert.doesNotMatch(render({mucDuocMo:[]}),/PHIEU-/)
     assert.doesNotMatch(render({kichHoat:false,mucDuocMo:['bieu-quyet']}),/PHIEU-/)
     const panel = renderToStaticMarkup(createElement(Panel,{muc:'bau-chon',mucDuocMo:['bieu-quyet','bau-chon','bien-ban'],congCu}))
@@ -80,4 +86,20 @@ test('Notebook embeds only permitted meeting tools, with a single note composer'
     assert.match(panel,/Biểu quyết/)
     assert.match(panel,/Biên bản/)
   } finally { await vite.close() }
+})
+
+test('Note filters preserve original order, legacy dual content and context after a gap', () => {
+  const rows = dongNhatKy([
+    {ghiChuId:1,chuDe:'A',nguoiPhatBieu:'An',yKienChinh:'Báo cáo'},
+    {ghiChuId:2,chuDe:'A',nguoiPhatBieu:'An',noiDungChot:'Thống nhất'},
+    {ghiChuId:3,chuDe:'A',nguoiPhatBieu:'An',yKienChinh:'Báo cáo thêm',noiDungChot:'Đồng ý'},
+    {ghiChuId:4,chuDe:'A',nguoiPhatBieu:'An',yKienChinh:'Khác'},
+  ])
+  assert.deepEqual(locNhatKy(rows,'y-kien').map(n=>n.thuTu),[1,3,4])
+  assert.deepEqual(locNhatKy(rows,'chot').map(n=>n.thuTu),[2,3])
+  const filtered = locNhatKy(rows,'tat-ca','BÁO CÁO')
+  assert.deepEqual(filtered.map(n=>n.thuTu),[1,3])
+  assert.equal(filtered[1].doiChuDe,true)
+  assert.equal(filtered[1].hienNguoi,true)
+  assert.equal(filtered[1].noiDungChot,'Đồng ý')
 })

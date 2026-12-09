@@ -25,7 +25,7 @@ test('Recent speakers are distinct, newest-first and still eligible', () => {
   assert.deepEqual(nguoiPhatBieuGanDay(notes, ['A','B','C','D'].map(hoTen => ({ hoTen }))), ['B','D','C'])
 })
 
-test('Initial quick form renders one content box without the optional topic or formatting toolbar', async () => {
+test('Initial quick form renders one content box without the optional topic editor or formatting toolbar', async () => {
   const { createElement } = await import('react')
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { createServer } = await import('vite')
@@ -34,8 +34,8 @@ test('Initial quick form renders one content box without the optional topic or f
     const { default: GhiChuCuocHop } = await vite.ssrLoadModule('/src/pages/thuky/GhiChuCuocHop.jsx')
     const html = renderToStaticMarkup(createElement(GhiChuCuocHop, { cuocHopId: 1, token: '', kichHoat: true, thanhVien: [] }))
     assert.equal((html.match(/<textarea\b/g) ?? []).length, 1)
-    assert.match(html, /Sổ tay thư ký/)
-    assert.match(html, /✓ Chốt/)
+    assert.match(html, /Ghi chú cuộc họp/)
+    assert.match(html, /✓ Chủ trì chốt/)
     assert.doesNotMatch(html, /Chủ đề \(tùy chọn\)/)
     assert.doesNotMatch(html, /Xem định dạng/)
   } finally {

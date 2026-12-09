@@ -13,6 +13,8 @@ import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import Maximize from 'lucide-react/dist/esm/icons/maximize.mjs'
 import Minimize from 'lucide-react/dist/esm/icons/minimize.mjs'
+import Mic from 'lucide-react/dist/esm/icons/mic.mjs'
+import Keyboard from 'lucide-react/dist/esm/icons/keyboard.mjs'
 
 export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {} }) {
   const { danhSach, loiTai, loiLuu, thongBao, banXoa, dangXuLy, luu, yeuCauXoa, hoanTac, taiLai } = useGhiChuCuocHop(cuocHopId, token, kichHoat)
@@ -20,10 +22,11 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const [chuDe, setChuDe] = useState('')
   const [noiDung, setNoiDung] = useState('')
   const [chot, setChot] = useState(false)
-  const [mucCongCu, setMucCongCu] = useState(null)
+  const [mucCongCu, setMucCongCu] = useState('')
   const [tapTrung, setTapTrung] = useState(false)
   const [toi, setToi] = useState(false)
   const [cuonLan, setCuonLan] = useState(0)
+  const [troGiup, setTroGiup] = useState(false)
   const oNhap = useRef(null)
   const khung = useRef(null)
   const dangGui = useRef(false)
@@ -34,7 +37,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const dangTapTrung = kichHoat && tapTrung
   const congCuDuocMo = ['bieu-quyet','bau-chon'].filter(muc=>mucDuocMo.includes(muc) && congCu[muc])
   const cacCongCu = [...congCuDuocMo,'bien-ban']
-  const congCuHienTai = kichHoat && mucCongCu !== '' ? (cacCongCu.includes(mucCongCu) ? mucCongCu : congCuDuocMo[0]) : null
+  const congCuHienTai = kichHoat && cacCongCu.includes(mucCongCu) ? mucCongCu : null
   const xemTruoc = congCuHienTai === 'bien-ban'
   const daTai = danhSach !== null
   const sanSang = daTai && !dangXuLy
@@ -52,7 +55,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   }, [dangTapTrung])
 
   function doiNguoi(ten) { setNguoi(ten); focusNhap() }
-  function doiChot() { setChot(cu=>!cu); focusNhap() }
+  function doiChot(giaTri = !chot) { setChot(giaTri); focusNhap() }
   async function ghi(e) {
     e?.preventDefault()
     if (!sanSang || !kichHoat || dangGui.current || !noiDung.trim()) return
@@ -85,31 +88,43 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     <section className={'mx-auto flex min-w-0 flex-col overflow-hidden border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(40rem,92dvh,80rem)] max-w-none')}>
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 phong-toi:border-phong-vien sm:px-4">
         <NotebookPen size={21} className="text-teal-700 phong-toi:text-phong-xanh" aria-hidden="true"/>
-        <div className="min-w-0 flex-1"><h3 className="font-bold">Sổ tay thư ký</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
+        <div className="min-w-0 flex-1"><h3 className="font-bold">Ghi chú cuộc họp</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">Biên bản</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
         {congCuDuocMo.length>0 && <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={!!congCuHienTai && !xemTruoc} onClick={()=>setMucCongCu(congCuHienTai && !xemTruoc?'':congCuDuocMo[0])}>{congCuDuocMo.length===2 ? "Biểu quyết & bầu chọn" : congCuDuocMo[0]==="bieu-quyet" ? "Biểu quyết" : "Bầu chọn"}</button>}
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-pressed={tapTrung} onClick={()=>{setTapTrung(v=>!v);focusNhap()}}>{tapTrung?<Minimize size={16}/>:<Maximize size={16}/>}<span>{tapTrung?'Thoát tập trung':'Tập trung'}</span></button>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-label="Đổi giao diện sáng tối" aria-pressed={toi} onClick={()=>setToi(v=>!v)}>{toi?'☀ Sáng':'☾ Tối'}</button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col max-xl:flex-none xl:flex-row">
-        <div className="flex min-w-0 flex-col max-xl:h-[clamp(36rem,88dvh,64rem)] max-xl:shrink-0 xl:min-h-0 xl:flex-1">
+        <div className="flex min-w-0 flex-col max-xl:h-[clamp(36rem,92dvh,70rem)] max-xl:shrink-0 xl:min-h-0 xl:flex-1">
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">
-            <span>{danhSach?.filter(n=>n.noiDungChot?.trim()).length??'—'} nội dung chốt · Thứ tự ghi nhận</span>
-            <button type="button" className="font-semibold text-brand-action phong-toi:text-phong-xanh" disabled={dangXuLy} onClick={taiLai}>Tải lại</button>
-          </div>
+
           {loiTai && <p role="alert" className="px-3 pt-2 text-sm text-rose-700 phong-toi:text-phong-do">{loiTai}</p>}
           {!loiTai && danhSach===null && <p role="status" className="p-3 text-sm">Đang tải ghi chú…</p>}
-          <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds}/>
+          <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
           <form onSubmit={ghi} className="shrink-0 space-y-1.5 border-t border-slate-200 bg-slate-50 p-2 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi sm:px-4">
-            <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
-            <div className="flex flex-wrap items-end gap-2">
-              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={2} maxLength={4000} value={noiDung} disabled={!sanSang}
-                onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Gõ quyết định thực tế của chủ trì…':'Gõ nội dung ghi chú…'} className={field+' min-w-0 flex-1 basis-36 resize-y !text-base '+(chot?'!border-emerald-500 !bg-emerald-50 phong-toi:!bg-phong-nhan-luc':'')}/>
-              <button type="button" aria-pressed={chot} className={buttons.secondary+' '+(chot?'!bg-emerald-700 !text-white':'')} disabled={!sanSang} onClick={doiChot}>✓ Chốt</button>
-              <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary}><Send size={16} aria-hidden="true"/>{dangXuLy?'Đang xử lý…':'Ghi'}</button>
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div role="group" aria-label="Loại ghi chú" className="flex items-center gap-1 text-xs font-semibold">
+                {[false,true].map(v=><button key={String(v)} type="button" aria-pressed={chot===v} disabled={!sanSang}
+                  className={'border px-3 py-1.5 '+(chot===v ? v?'border-emerald-600 bg-emerald-50 text-emerald-800 phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc':'border-teal-600 bg-teal-50 text-teal-800 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh':'border-transparent text-slate-500 phong-toi:text-phong-chu-phu')}
+                  onClick={()=>doiChot(v)}>{v?'✓ Chủ trì chốt':'Ý kiến'}</button>)}
+              </div>
+              <button type="button" aria-expanded={troGiup} className="flex items-center gap-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu" onClick={()=>setTroGiup(v=>!v)}><Keyboard size={15}/> Phím tắt</button>
             </div>
-            <div className="flex flex-wrap justify-between gap-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu"><span>Enter ghi · Shift+Enter xuống dòng · Alt+1–9 đổi người · Ctrl+Shift+D chốt</span><span>{noiDung.length}/4000</span></div>
+            <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
+            <div className={'border bg-white phong-toi:bg-phong-mat '+(chot?'border-emerald-500':'border-slate-300 phong-toi:border-phong-vien')}>
+              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={2} maxLength={4000} value={noiDung} disabled={!sanSang}
+                onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Gõ hoặc đọc nội dung bằng OpenWhispr…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 max-h-40 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
+                <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>{setTroGiup(true);focusNhap()}}><Mic size={16}/> Nhập giọng nói</button>
+                <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">OpenWhispr · ứng dụng ngoài</span>
+                <span className="text-[11px] tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{noiDung.length}/4000</span>
+                <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary+' !min-h-8 !px-3'}><Send size={15}/>{dangXuLy?'Đang xử lý…':'Ghi'}</button>
+              </div>
+            </div>
+            {troGiup && <div className="space-y-1 border-l-2 border-teal-500 px-2 py-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">
+              <p>Đặt con trỏ trong ô nhập, dùng phím tắt đã cấu hình trong OpenWhispr để đọc nội dung. Kiểm tra văn bản rồi nhấn Ghi. Trang này không trực tiếp bật micro.</p>
+              <p>Enter ghi · Shift+Enter xuống dòng · Alt+1–9 đổi người · Ctrl+Shift+D đổi loại ghi chú.</p>
+            </div>}
             {loiLuu && <p role="alert" className="text-xs text-rose-700 phong-toi:text-phong-do">{loiLuu}</p>}
             {banXoa && <p role="status" className="text-xs">Sẽ xóa ghi chú sau 6 giây khi không có thao tác lưu. <button type="button" className="font-bold underline" onClick={hoanTac}>Hoàn tác</button></p>}
             {!banXoa && thongBao && <p role="status" className="text-xs text-emerald-700 phong-toi:text-phong-luc">{thongBao}</p>}

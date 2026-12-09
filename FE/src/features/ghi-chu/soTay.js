@@ -38,3 +38,12 @@ export function nhomXemTruoc(notes = []) {
 export function phimGhi(event) {
   return event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.nativeEvent?.isComposing && !event.isComposing && event.keyCode !== 229
 }
+
+// Bộ lọc chỉ thay đổi hiển thị; ghi chú có cả hai nội dung vẫn giữ nguyên dữ liệu.
+export function locNhatKy(dong, loai = 'tat-ca', tuKhoa = '') {
+  const tim = tuKhoa.trim().toLocaleLowerCase('vi')
+  return dong.filter(n => (loai !== 'y-kien' || n.yKienChinh?.trim()) &&
+    (loai !== 'chot' || n.noiDungChot?.trim()) &&
+    [n.nguoiPhatBieu,n.chuDe,n.yKienChinh,n.noiDungChot].filter(Boolean).join(' ').toLocaleLowerCase('vi').includes(tim))
+    .map((n,i,ds) => i===0 || ds[i-1].thuTu !== n.thuTu-1 ? {...n,doiChuDe:true,hienNguoi:true} : n)
+}
