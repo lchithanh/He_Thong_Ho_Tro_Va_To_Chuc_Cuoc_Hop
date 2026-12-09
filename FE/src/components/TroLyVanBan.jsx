@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 
-export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled }) {
+export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, nhanChen }) {
   const [nguon, setNguon] = useState(null)
   const [goiY, setGoiY] = useState(null)
   const [loi, setLoi] = useState('')
@@ -33,7 +33,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled }
       <p className="text-xs">Nguồn: {banNguon.nguon.join(' · ')}</p>
       <p className="text-xs text-slate-600">{banNguon.canhBao}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="em-action" disabled={disabled || dangTai} onClick={e=>onChen(e,banNguon.noiDung)}>Chèn nguồn vào bản nháp</button>
+        <button type="button" className="em-action" disabled={disabled || dangTai} onClick={e=>onChen(e,banNguon.noiDung)}>{nhanChen || 'Chèn nguồn vào bản nháp'}</button>
         <button type="button" className="em-action" disabled={disabled || dangTai || !banNguon.aiSanSang} onClick={()=>tao(true)}>2. Soạn bằng AI</button>
       </div>
       {!banNguon.aiSanSang && <p className="text-xs text-slate-600">Dịch vụ AI chưa được cấu hình; vẫn có thể sử dụng tổng hợp nội bộ.</p>}
@@ -41,7 +41,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled }
     {banGoiY && <div className="space-y-2">
       <strong>Dự thảo AI — cần kiểm tra lại</strong>
       <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded border bg-white p-3 text-sm">{banGoiY.noiDung}</pre>
-      <button type="button" className="em-action" disabled={disabled || dangTai} onClick={e=>onChen(e,banGoiY.noiDung)}>Chèn bản dự thảo AI</button>
+      <button type="button" className="em-action" disabled={disabled || dangTai} onClick={e=>onChen(e,banGoiY.noiDung)}>{nhanChen || 'Chèn bản dự thảo AI'}</button>
     </div>}
   </section>
 }

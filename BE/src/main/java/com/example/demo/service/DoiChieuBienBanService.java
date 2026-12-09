@@ -34,7 +34,7 @@ public class DoiChieuBienBanService {
     }
 
     static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
-        String vanBan = chuanHoa(noiDung);
+        String vanBan = chuanHoaBoMaNguon(noiDung);
         List<Muc> ds = new ArrayList<>();
         for (var muc : nguon) {
             String chuan = chuanHoa(muc.noiDung());
@@ -66,6 +66,13 @@ public class DoiChieuBienBanService {
             }
         }
         return new BaoCao("DOI_CHIEU_KHOI_KET_QUA_V1", ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())), List.copyOf(ds));
+    }
+
+    // Tương thích với nguồn trợ lý đợt 2: chỉ bỏ mã nếu đúng loại và đúng ID.
+    static String chuanHoaBoMaNguon(String s) {
+        return chuanHoa(s)
+                .replaceAll("(?m)^\\[BQ-([0-9]+)\\] (Biểu quyết #\\1:)", "$2")
+                .replaceAll("(?m)^\\[BC-([0-9]+)\\] (Bầu chọn #\\1:)", "$2");
     }
 
     private static String chuanHoa(String s) {

@@ -86,7 +86,7 @@ public class DoiChieuKetLuanService {
     static List<Muc> soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
         Map<String, List<List<String>>> khoi = new HashMap<>();
         List<String> hienTai = null;
-        for (String dongGoc : chuanHoa(noiDung).split("\\n")) {
+        for (String dongGoc : DoiChieuBienBanService.chuanHoaBoMaNguon(noiDung).split("\\n")) {
             String dong = dongGoc.strip();
             var dau = DAU_KHOI.matcher(dong);
             if (dau.matches()) {

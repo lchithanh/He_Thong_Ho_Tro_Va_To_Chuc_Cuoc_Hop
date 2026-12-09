@@ -22,3 +22,9 @@ Cần kiểm tra với DB thử nghiệm và tài khoản từng vai trò trư�
 - Trợ lý cho phép tổng hợp biên bản dù chưa có ghi chú (vẫn có điểm danh/kết quả đã chốt nếu có). Cho xem nguồn trước khi gửi AI, xác nhận trước khi gửi và từ chối nếu mã băm nguồn thay đổi. AI chỉ mở khi cấu hình HTTPS, model và khóa; không tự xuất bản.
 - Không bổ sung bảng hay migration mới so với đợt 1; không bổ sung giao nhiệm vụ sau họp.
 - Kiểm tra: `cd FE && npm run build && npm run lint && node --test src/lichhop/lichHopHienThi.test.js src/utils/soSanhVanBan.test.js`. Backend có bài test JUnit cho bộ xếp hạng. Bộ xếp hạng Java độc lập đã chạy qua; test Spring Boot/MySQL đầy đủ chưa chạy được vì Maven Central không truy cập được từ môi trường kiểm tra và dự án yêu cầu JDK 25.
+
+## Bản chỉnh giao diện ghi chú và biên bản sau kiểm thử
+- Sổ thư ký: giữ danh sách bên trái và biểu mẫu ghi chú bên phải; tùy chọn mở rộng danh sách hoặc tập trung soạn, tìm không dấu, xem nhiều ghi chú, lưu nhanh Ctrl+Enter. Các thao tác biểu quyết/bầu chọn hiện có được giữ lại.
+- Biên bản: giữ cách đưa ghi chú và chèn từng kết quả đã chốt; tăng vùng soạn, có chế độ hai cột/soạn rộng/xem A4 rộng. Ghi chú gốc, đối chiếu từng kết quả, trợ lý AI và lịch sử phiên bản là các mục mở rộng khi cần.
+- Sửa đối chiếu tiêu đề nguồn BQ/BC của trợ lý (hỗ trợ cả mã cũ và mã có tiền tố khớp ID); vẫn chặn thiếu, trùng hoặc sai kết quả. Chặn chèn lặp nguồn ghi chú/kết quả. Trợ lý chỉ thay nội dung chính thức sau xác nhận, không tự lưu. Văn bản cũ trùng nội dung không bị tự sửa.
+- Không cần migration mới. Kiểm thử Frontend 13 bài và bộ so sánh Java độc lập 5 trường hợp; cần kiểm thử tích hợp BE/MySQL tại máy triển khai.

@@ -38,6 +38,15 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void nhanKhoiCoMaNguonTroLy() {
+        var ds = DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ + "\n\n[BC-8] " + BC,
+                List.of(bq(false), bc()));
+        assertEquals(List.of("KHOP", "KHOP"), ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
+        assertTrue(DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ.replace("4 phiếu", "5 phiếu"),
+                List.of(bq(false))).getFirst().chan());
+    }
+
+    @Test
     void chanSaiSoPhieuVaPhuongAn() {
         for (String sai : List.of(BQ.replace("4 phiếu", "5 phiếu"),
                 BQ.replace("4/5", "5/5"), BQ.replace("dẫn đầu: Đồng ý", "dẫn đầu: Không đồng ý"))) {

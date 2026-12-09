@@ -18,6 +18,7 @@ import {
   trinhDuyetBienBan,
 } from '../../api/bienBanApi.js'
 import { layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
+import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
 
@@ -107,16 +108,19 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     try {
       const duLieu = await layGhiChuChoBienBan(cuocHopId, token)
       if (!form.isConnected) return
+      let daChen = 0
+      let daCo = 0
       for (const tenTruong of ['noiDungGoc', 'noiDungChinhThuc']) {
         const truong = form.elements.namedItem(tenTruong)
         const hienTai = truong.value.trimEnd()
-        if (!hienTai.includes(duLieu[tenTruong])) {
+        if (duLieu[tenTruong] && !hienTai.includes(duLieu[tenTruong]) && !daCoGhiChu(hienTai)) {
+          daChen++
           truong.value = [hienTai, duLieu[tenTruong]].filter(Boolean).join('\n\n')
           truong.dispatchEvent(new Event('input', { bubbles: true }))
-        }
+        } else if (duLieu[tenTruong]) daCo++
       }
       capNhatBanXemTruoc(form)
-      setThongBaoGhiChu('Đã đưa ghi chú và điểm danh vào biểu mẫu. Kiểm tra nội dung rồi lưu biên bản.')
+      setThongBaoGhiChu(daChen ? 'Đã đưa ghi chú vào trường chưa có dữ liệu. ' + (daCo ? 'Giữ nguyên trường đã có ghi chú/điểm danh để tránh trùng. ' : '') + 'Kiểm tra rồi lưu biên bản.' : 'Bản nháp đã có ghi chú hoặc điểm danh. Không chèn lại; bạn có thể sửa trực tiếp nội dung.')
     } catch (loi) {
       setLoiLuu(loi.message)
     } finally {
@@ -147,8 +151,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     const form = event.currentTarget.form
     const truong = form.elements.namedItem('noiDungChinhThuc')
     const hienTai = truong.value.trimEnd()
-    const dongDau = muc.noiDung.split('\n')[0]
-    if (hienTai.split('\n').includes(dongDau)) {
+    if (daCoKetQua(hienTai, muc.noiDung)) {
       setLoiGoiY('Kết quả này đã có trong bản nháp. Hãy chỉnh sửa trực tiếp nếu cần.')
       return
     }
@@ -156,6 +159,20 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     truong.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(form)
     setLoiGoiY('')
+  }
+
+  // Trợ lý là một nguồn thay thế tùy chọn, không nối toàn bộ dữ liệu vào bản nháp đã có.
+  function thayNoiDungTroLy(event, noiDung) {
+    const form = event.currentTarget.form
+    const truong = form?.elements.namedItem('noiDungChinhThuc')
+    if (!truong || !noiDung?.trim() || truong.value.trim() === noiDung.trim()) return
+    if (truong.value.trim() && !window.confirm('Thay toàn bộ nội dung chính thức đang soạn bằng bản gợi ý? Ghi chú gốc vẫn được giữ nguyên. Chưa lưu vào hệ thống cho đến khi bạn nhấn Lưu.')) return
+    truong.value = noiDung.trim()
+    truong.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatBanXemTruoc(form)
+    setThongBaoGhiChu('Đã thay nội dung chính thức bằng bản gợi ý. Kiểm tra và chỉnh sửa trước khi lưu.')
+    setLoiGoiY('')
+    truong.focus()
   }
 
   async function xuLyLuu(event) {
@@ -265,14 +282,14 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
   }
 
   return (
-    <section className="em-panel space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="em-panel min-w-0 space-y-4 rounded-md border border-slate-200 bg-white p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-bold">Biên bản cuộc họp</h3>
         {!dangSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"
           disabled={dangLuu || dangTrinh} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới trạng thái</button>}
       </div>
 
-      <KhongGianVanBan banXem={bienBan !== undefined && (
+      <KhongGianVanBan coCheDo banXem={bienBan !== undefined && (
         <BanXemTruocVanBan tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
@@ -304,8 +321,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             />
           </label>
 
-          <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu} onChen={(event, noiDung) => chenGoiY(event, { noiDung })} />
-          <div className="space-y-2">
+          <div className="em-workspace-actions">
             <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
               {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Đưa ghi chú vào bản nháp'}
@@ -313,7 +329,18 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
 
-          <section className="space-y-3 rounded-lg border border-slate-300 p-3 phong-toi:border-phong-vien">
+          <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
+            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={16} required onDinhDang={capNhatBanXemTruoc} />
+
+          <details className="em-document-tools">
+            <summary>Ghi chú gốc</summary>
+            <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
+              defaultValue={bienBan?.noiDungGoc ?? ''} rows={8} />
+          </details>
+
+          <details className="em-document-tools">
+            <summary>Đối chiếu và chèn kết quả biểu quyết / bầu chọn</summary>
+            <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-semibold">Đối chiếu kết quả bầu chọn và biểu quyết</h3>
@@ -335,12 +362,15 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
               <p className="whitespace-pre-wrap text-sm">{muc.noiDung}</p>
               {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
             </div>)}
-          </section>
+            </section>
+          </details>
 
-          <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
-            defaultValue={bienBan?.noiDungGoc ?? ''} rows={3} />
-          <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
-            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={6} required onDinhDang={capNhatBanXemTruoc} />
+          <details className="em-document-tools">
+            <summary>Trợ lý soạn văn bản (tùy chọn)</summary>
+            <p className="mb-2 text-sm text-slate-600">Dùng bản tổng hợp hoặc dự thảo AI thay cho nội dung chính thức hiện có. Không nối thêm toàn bộ nguồn để tránh lặp.</p>
+            <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu || dangNhapGhiChu}
+              nhanChen="Dùng làm nội dung chính thức" onChen={thayNoiDungTroLy} />
+          </details>
 
           {dangSua && (
             <label className="block text-sm font-medium">
@@ -351,13 +381,16 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
 
           {loiLuu && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiLuu}</p>}
 
-          <button
+          <div className="em-workspace-actions"><button
             type="submit"
             disabled={dangLuu || dangNhapGhiChu}
             className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
           >
             {dangLuu ? 'Đang lưu…' : dangSua ? 'Lưu chỉnh sửa' : 'Lưu nháp biên bản'}
           </button>
+          {dangSua && <button type="button" className="em-action" disabled={dangLuu || dangNhapGhiChu}
+            onClick={()=>{if(window.confirm('Hủy chỉnh sửa biên bản chưa lưu?')) {setDangSua(false);setBanNhapXemTruoc(null);setLoiLuu('');setThongBaoGhiChu('');setGoiY(null);setLoiGoiY('')}}}>Hủy chỉnh sửa</button>}
+          </div>
         </form>
       ) : (
         <div className="space-y-3 rounded-lg border border-slate-200 phong-toi:border-phong-vien p-4">
@@ -468,8 +501,9 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       )}
 
       {bienBanId && (
-        <div className="space-y-2 border-t border-slate-200 phong-toi:border-phong-vien pt-4">
-          <h4 className="font-semibold">Lịch sử phiên bản</h4>
+        <details className="em-document-tools space-y-2">
+          <summary>Lịch sử phiên bản · {phienBan.length} bản đã lưu</summary>
+          <p className="text-xs text-slate-500">So sánh nội dung chính thức đã lưu; không bao gồm tệp đính kèm hoặc ghi chú gốc.</p>
 
           {loiPhienBan && (
             <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiPhienBan}</p>
@@ -488,7 +522,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
               <NoiDungSoanThao className="mt-2" noiDung={muc.noiDung} />
             </details>
           ))}
-        </div>
+        </details>
       )}
       </KhongGianVanBan>
     </section>

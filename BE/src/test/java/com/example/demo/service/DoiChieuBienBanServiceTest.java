@@ -29,6 +29,17 @@ class DoiChieuBienBanServiceTest {
                 List.of()).cacMuc().get(0).trangThai());
     }
 
+    @Test
+    void chapNhanMaNguonTroLyVaVanChanTrungSai() {
+        String coMa = "[BQ-7] " + NOI_DUNG;
+        assertTrue(DoiChieuBienBanService.soSanh(coMa, List.of(nguon(false))).duocTrinh());
+        assertEquals("TRUNG", trangThai(coMa + "\n\n" + NOI_DUNG, false));
+        assertEquals("KHONG_KHOP", trangThai(coMa.replace("4 phiếu", "5 phiếu"), false));
+        assertEquals("THIEU", trangThai("[BQ-8] " + NOI_DUNG, false));
+        assertEquals("KHONG_CO_NGUON", DoiChieuBienBanService.soSanh("[BC-99] Bầu chọn #99: Không thuộc họp",
+                List.of()).cacMuc().get(0).trangThai());
+    }
+
     private String trangThai(String noiDung, boolean batThuong) {
         var baoCao = DoiChieuBienBanService.soSanh(noiDung, List.of(nguon(batThuong)));
         assertFalse(baoCao.duocTrinh());
