@@ -4,17 +4,17 @@ import { buttons, field } from './styles.js'
 import { dongNhatKy, phimGhi } from './soTay.js'
 import { chuanHoaTimKiem } from '../../lichhop/lichHopHienThi.js'
 
-export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onSua, onXoa, onHoanTac, cuonLan, thanhVien = [] }) {
+export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onSua, onXoa, onHoanTac, cuonLan, thanhVien = [], onTaiLai }) {
   const khung = useRef(null)
   const ganCuoi = useRef(true)
   const [sua, setSua] = useState(null)
   const [noiDung, setNoiDung] = useState(null)
   const [hienCuoi, setHienCuoi] = useState(false)
   const [tuKhoa, setTuKhoa] = useState('')
-  const [chiChot, setChiChot] = useState(false)
+  const [loai, setLoai] = useState('tat-ca')
   const dangSua = sua !== null
   const tatCa = dongNhatKy(danhSach ?? [])
-  const dong = tatCa.filter(n => (!chiChot || n.noiDungChot?.trim()) && chuanHoaTimKiem([n.nguoiPhatBieu,n.chuDe,n.yKienChinh,n.noiDungChot].filter(Boolean).join(' ')).includes(chuanHoaTimKiem(tuKhoa))).map((n,i,ds) => {
+  const dong = tatCa.filter(n => (loai==='tat-ca' || (loai==='chot'?n.noiDungChot?.trim():n.yKienChinh?.trim())) && chuanHoaTimKiem([n.nguoiPhatBieu,n.chuDe,n.yKienChinh,n.noiDungChot].filter(Boolean).join(' ')).includes(chuanHoaTimKiem(tuKhoa))).map((n,i,ds) => {
     const gianDoan = i===0 || ds[i-1].thuTu !== n.thuTu-1
     return gianDoan ? {...n,doiChuDe:true,hienNguoi:true} : n
   })
@@ -43,16 +43,20 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
   }
   const huy = () => { setSua(null); setNoiDung(null) }
   return <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="flex flex-wrap items-center gap-1 px-3 pt-2 text-xs">
+      {[['tat-ca','Tất cả'],['y-kien','Ý kiến'],['chot','Chủ trì chốt']].map(([id,ten])=><button type="button" key={id} aria-pressed={loai===id} onClick={()=>setLoai(id)} className={'border px-2 py-1 '+(loai===id?'border-teal-600 text-teal-700 phong-toi:text-phong-xanh':'border-slate-200 phong-toi:border-phong-vien')}>{ten}</button>)}
+      {onTaiLai && <button type="button" onClick={onTaiLai} disabled={dangXuLy} className="ml-auto px-2 py-1 text-teal-700 phong-toi:text-phong-xanh">Tải lại</button>}
+    </div>
     <details className="shrink-0 px-3 pt-1 text-xs">
-      <summary className="cursor-pointer font-semibold text-slate-600 phong-toi:text-phong-chu-phu">Tìm và lọc{(tuKhoa || chiChot) && ' · '+dong.length+'/'+tatCa.length}</summary>
+      <summary className="cursor-pointer font-semibold text-slate-600 phong-toi:text-phong-chu-phu">Tìm và lọc{(tuKhoa || loai!=='tat-ca') && ' · '+dong.length+'/'+tatCa.length}</summary>
       <div className="flex flex-wrap items-center gap-2 py-2">
         <input type="search" aria-label="Tìm ghi chú" className={field+' !min-h-8 !py-1 sm:flex-1'} value={tuKhoa} onChange={e=>setTuKhoa(e.target.value)} placeholder="Người phát biểu, nội dung, chủ đề…"/>
-        <label className="flex items-center gap-1"><input type="checkbox" checked={chiChot} onChange={e=>setChiChot(e.target.checked)}/> Chỉ nội dung chốt</label>
+
       </div>
     </details>
     <div ref={khung} onScroll={e => { const el=e.currentTarget; ganCuoi.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; setHienCuoi(!ganCuoi.current) }}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1 sm:px-4 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">
-      {danhSach?.length === 0 && <div className="py-12 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Chưa có ghi chú. Gõ nội dung bên dưới và nhấn Enter để bắt đầu.</div>}
+      {danhSach?.length === 0 && <div className="py-12 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Chưa có ghi chú. Gõ nội dung ở ô nhập và nhấn Enter để bắt đầu.</div>}
       {tatCa.length>0 && dong.length===0 && <p className="py-8 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Không tìm thấy ghi chú phù hợp.</p>}
       {dong.map(n => <div key={n.ghiChuId}>
         {n.doiChuDe && <div className="my-2 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words px-1 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
