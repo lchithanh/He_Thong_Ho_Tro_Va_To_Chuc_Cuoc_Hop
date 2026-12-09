@@ -1,3 +1,4 @@
+import './GhiChuCuocHop.css'
 import { useEffect, useRef, useState } from 'react'
 import { buttons, field } from '../../components/ui/styles.js'
 import { useGhiChuCuocHop } from '../../features/ghi-chu/useGhiChuCuocHop.js'
@@ -80,8 +81,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='d') { e.preventDefault();doiChot() }
   }
 
-  return <div ref={khung} onKeyDown={phimTat} role={dangTapTrung?'dialog':undefined} aria-modal={dangTapTrung||undefined} aria-label="Sổ tay thư ký" className={(toi?'khong-gian-toi ':'')+(dangTapTrung?'fixed inset-0 z-[100] p-2 sm:p-4 bg-slate-100 phong-toi:bg-phong-nen ':'')+'text-slate-900 phong-toi:text-phong-chu'}>
-    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(36rem,82dvh,64rem)] max-w-none')}>
+  return <div ref={khung} onKeyDown={phimTat} role={dangTapTrung?'dialog':undefined} aria-modal={dangTapTrung||undefined} aria-label="Sổ tay thư ký" className={(toi?'khong-gian-toi ':'')+(dangTapTrung?'fixed inset-0 z-[100] p-2 sm:p-4 bg-slate-100 phong-toi:bg-phong-nen ':'')+'so-tay-phang text-slate-900 phong-toi:text-phong-chu'}>
+    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(36rem,82dvh,64rem)] max-w-none')}>
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-3 phong-toi:border-phong-vien sm:px-4">
         <NotebookPen size={21} className="text-teal-700 phong-toi:text-phong-xanh" aria-hidden="true"/>
         <div className="min-w-0 flex-1"><h3 className="font-bold">Sổ tay thư ký</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>

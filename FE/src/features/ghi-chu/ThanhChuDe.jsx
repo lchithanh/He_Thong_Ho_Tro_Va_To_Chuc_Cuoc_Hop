@@ -5,7 +5,7 @@ export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabl
   const [tuNhap, setTuNhap] = useState(false)
   const index = cacChuDe.indexOf(chuDe)
   function chon(t) { setTuNhap(false); onChange(t); onDaChon?.() }
-  return <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-teal-50/80 p-2.5 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi sm:px-4">
+  return <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-2.5 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi sm:px-4">
     <button type="button" className={buttons.secondary + ' !min-h-9 !px-2.5'} aria-label="Chủ đề trước" disabled={disabled || index <= 0} onClick={() => chon(cacChuDe[index-1])}>‹</button>
     <div className="min-w-0 flex-1">
       <label className="block text-xs font-semibold text-teal-800 phong-toi:text-phong-xanh">Chủ đề {index >= 0 && <span>· {index+1}/{cacChuDe.length}</span>}</label>

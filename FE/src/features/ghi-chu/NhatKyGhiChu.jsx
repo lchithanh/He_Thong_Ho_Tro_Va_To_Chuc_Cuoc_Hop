@@ -54,8 +54,8 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
       {danhSach?.length === 0 && <div className="py-12 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Chưa có ghi chú. Gõ nội dung bên dưới và nhấn Enter để bắt đầu.</div>}
       {tatCa.length>0 && dong.length===0 && <p className="py-8 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Không tìm thấy ghi chú phù hợp.</p>}
       {dong.map(n => <div key={n.ghiChuId}>
-        {n.doiChuDe && <div className="my-4 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words rounded-full bg-slate-100 px-3 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
-        <article className={'group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 rounded-xl px-1 py-2 sm:gap-3 '+(n.hienNguoi?'mt-1 ':'')+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
+        {n.doiChuDe && <div className="my-4 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words px-1 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
+        <article className={'group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 border-b border-slate-100 phong-toi:border-phong-vien px-1 py-3 sm:gap-3 '+(n.hienNguoi?'mt-1 ':'')+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
           <span title="Thứ tự ghi chú" className="pt-1 text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">#{n.thuTu}</span>
           {n.hienNguoi ? <span aria-hidden="true" className={'flex size-8 items-center justify-center rounded-full text-xs font-bold '+(n.noiDungChot?'bg-emerald-100 text-emerald-800 phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc':'bg-blue-100 text-blue-800 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh')}>{n.nguoiPhatBieu?.trim().split(/\s+/).slice(-2).map(s=>s[0]).join('').toUpperCase() || '—'}</span> : <span/>}
           <div className="min-w-0 space-y-1">
@@ -86,6 +86,6 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
         </article>
       </div>)}
     </div>
-    {hienCuoi && <button type="button" className={buttons.secondary+' absolute bottom-2 right-3 !rounded-full shadow-sm'} onClick={cuonCuoi}>↓ Ghi chú mới nhất</button>}
+    {hienCuoi && <button type="button" className={buttons.secondary+' absolute bottom-2 right-3 '} onClick={cuonCuoi}>↓ Ghi chú mới nhất</button>}
   </div>
 }

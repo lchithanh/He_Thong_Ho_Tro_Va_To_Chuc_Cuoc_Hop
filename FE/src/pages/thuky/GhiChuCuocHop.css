@@ -1,0 +1,10 @@
+/* Flat treatment is local to the notebook, including embedded meeting tools. */
+.so-tay-phang,
+.so-tay-phang :where(*:not(input[type="radio"]):not(input[type="checkbox"])) {
+  border-radius: 0 !important;
+}
+
+/* Remove decorative elevation without suppressing keyboard focus or vote selection rings. */
+.so-tay-phang :where([class*="shadow"], .em-panel):not(:focus-visible):not([aria-pressed="true"]):not(:has(:checked)) {
+  box-shadow: none !important;
+}
