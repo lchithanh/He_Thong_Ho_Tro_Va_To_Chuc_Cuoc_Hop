@@ -14,3 +14,11 @@ Nhánh độc lập từ b317a23. Không nhập lại SQL dump, không thay đ�
 `cd FE && npm ci && npm run build && node --test src/lichhop/lichHopHienThi.test.js`
 `cd BE && bash mvnw test`
 Cần kiểm tra với DB thử nghiệm và tài khoản từng vai trò trước triển khai sản xuất.
+
+## Đợt 2 — lịch họp, gợi ý lịch và đối chiếu văn bản
+- Lịch có chế độ tháng, ngày, tuần, dạng danh sách (mặc định cho màn hình hẹp), chú giải trạng thái, đếm lịch trong khoảng đang xem. Tìm kiếm không phân biệt dấu tiếng Việt. Sửa xếp hàng khi nhiều cụm lịch trùng nhau.
+- Gợi ý lịch tính chủ trì, thư ký, thành viên chưa phản hồi/đã xác nhận và khách mời chưa từ chối/hủy; xếp hạng bằng số người nội bộ bận (không đếm trùng). Chỉ đề xuất phòng sẵn sàng, đủ sức chứa và chưa bị đặt trong khung giờ. Không thay thế quy trình xác nhận lịch.
+- So sánh phiên bản biên bản và kết luận theo dòng; đánh dấu thêm/bỏ, có bộ lọc chỉ xem thay đổi. Không tự khôi phục.
+- Trợ lý cho phép tổng hợp biên bản dù chưa có ghi chú (vẫn có điểm danh/kết quả đã chốt nếu có). Cho xem nguồn trước khi gửi AI, xác nhận trước khi gửi và từ chối nếu mã băm nguồn thay đổi. AI chỉ mở khi cấu hình HTTPS, model và khóa; không tự xuất bản.
+- Không bổ sung bảng hay migration mới so với đợt 1; không bổ sung giao nhiệm vụ sau họp.
+- Kiểm tra: `cd FE && npm run build && npm run lint && node --test src/lichhop/lichHopHienThi.test.js src/utils/soSanhVanBan.test.js`. Backend có bài test JUnit cho bộ xếp hạng. Bộ xếp hạng Java độc lập đã chạy qua; test Spring Boot/MySQL đầy đủ chưa chạy được vì Maven Central không truy cập được từ môi trường kiểm tra và dự án yêu cầu JDK 25.

@@ -1,3 +1,4 @@
+import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
@@ -474,6 +475,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiPhienBan}</p>
           )}
 
+          <SoSanhPhienBan phienBan={phienBan} />
           {phienBan.map((muc) => (
             <details
               key={muc.phienBanId}

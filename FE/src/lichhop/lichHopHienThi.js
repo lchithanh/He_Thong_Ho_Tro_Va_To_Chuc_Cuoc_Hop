@@ -23,7 +23,9 @@ function lichTrongNgay(danhSach, ngay) {
   const ngaySau = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate() + 1)
   const ketThuc = maNgay(ngaySau) + 'T00:00'
   return danhSach.filter((lich) =>
-    lich.thoiGianBatDau < ketThuc + ':00' && lich.thoiGianKetThuc > batDau + ':00',
+    typeof lich.thoiGianBatDau === 'string' && typeof lich.thoiGianKetThuc === 'string'
+    && lich.thoiGianBatDau < ketThuc + ':00' && lich.thoiGianKetThuc > batDau + ':00'
+    && lich.thoiGianKetThuc > lich.thoiGianBatDau,
   )
 }
 
@@ -61,10 +63,41 @@ export function xepLichTrongNgay(danhSach, ngay) {
     if (muc.batDau >= groupEnd && group.length) flush()
     let cot = ends.findIndex(gio => gio <= muc.batDau)
     if (cot < 0) cot = ends.length
-    const end = Math.max(muc.ketThuc, muc.batDau + 20 * 60 / CHIEU_CAO_GIO)
+    const end = Math.min(1440, Math.max(muc.ketThuc, muc.batDau + 20 * 60 / CHIEU_CAO_GIO))
     ends[cot] = end; groupEnd = Math.max(groupEnd, end)
     group.push({ ...muc, cot })
   }
   flush()
   return result
+}
+
+// Chuẩn hoá chuỗi tìm kiếm, kể cả khi nhập tiếng Việt không dấu.
+export function chuanHoaTimKiem(chuoi) {
+  return String(chuoi ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim()
+}
+
+export function danhSachNgayLich(ngayChon, cheDo) {
+  if (cheDo === 'ngay') return [ngayChon]
+  const dau = cheDo === 'thang' ? dauThang(ngayChon) : ngayChon
+  const thu = (dau.getDay() + 6) % 7
+  const thuHai = congNgay(dau, -thu)
+  let soNgay = cheDo === 'tuan-lam-viec' ? 6 : 7
+  if (cheDo === 'thang') {
+    const soNgayThang = new Date(dau.getFullYear(), dau.getMonth() + 1, 0).getDate()
+    soNgay = Math.ceil((thu + soNgayThang) / 7) * 7
+  }
+  return Array.from({ length: soNgay }, (_, i) => congNgay(thuHai, i))
+}
+
+export function chuyenKhoangLich(ngay, cheDo, huong) {
+  if (cheDo === 'thang') {
+    const dau = new Date(ngay.getFullYear(), ngay.getMonth() + huong, 1)
+    const soNgay = new Date(dau.getFullYear(), dau.getMonth() + 1, 0).getDate()
+    return new Date(dau.getFullYear(), dau.getMonth(), Math.min(ngay.getDate(), soNgay))
+  }
+  return congNgay(ngay, huong * (cheDo === 'ngay' ? 1 : 7))
+}
+
+export function soHangLich(lich) {
+  return Math.max(1, ...lich.map(m => m.soCot))
 }
