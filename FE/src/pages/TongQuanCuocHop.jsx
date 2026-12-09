@@ -145,21 +145,18 @@ export default function TongQuanCuocHop({
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
       )}
 
-      <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
-        onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
-
       <section className="em-dashboard-stats" aria-label="Thống kê trạng thái cuộc họp">
         {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
           <button key={ma} type="button" aria-pressed={locTrangThai === ma}
             className="em-dashboard-stat" onClick={() => chonTrangThai(ma)}>
-            <span className={`em-dashboard-icon ${mau}`}><BieuTuong size={19} aria-hidden="true" /></span>
-            <span>
-              <strong>{danhSach === null ? '—' : soLuong}</strong>
-              <small>{ten}</small>
-            </span>
+            <span className="em-dashboard-stat-label"><small>{ten}</small><span className={`em-dashboard-icon ${mau}`}><BieuTuong size={17} aria-hidden="true" /></span></span>
+            <strong>{danhSach === null ? '—' : soLuong}</strong>
           </button>
         ))}
       </section>
+
+      <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
+        onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
 
       <div className={cacMucXuLy.length ? 'em-dashboard-grid' : undefined}>
         <section className="em-dashboard-card">

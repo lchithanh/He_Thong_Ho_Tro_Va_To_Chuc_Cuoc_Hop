@@ -135,6 +135,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     >
       {oTongQuan && (
         <TieuDeTongQuanCuocHop
+          nguoiDung={nguoiDung}
           coDeXuat={cacMuc.some(({ id }) => id === 'de-xuat-cua-toi')}
           coLichHop={cacMuc.some(({ id }) => id === 'lich-hop')}
           thuKyMacDinh={laQuanLy ? nguoiDung.tenThuKyMacDinh ?? '' : undefined}

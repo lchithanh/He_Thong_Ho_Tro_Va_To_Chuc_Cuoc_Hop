@@ -108,10 +108,11 @@ export default function BoCucChung({
             {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
           </button>
           <div className="em-header-path">
-            <span>Không gian làm việc</span>
-            <ChevronRight size={14} aria-hidden="true" />
-            <strong>{tenTrang || tenMucDangChon}</strong>
-            {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
+            <strong className="em-header-title">Hệ thống quản lý cuộc họp</strong>
+            <span className="em-header-subtitle">{tenTrang || tenMucDangChon}
+              {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
+            </span>
+            <time className="em-work-date capitalize">{ngayHienTai}</time>
           </div>
         </div>
         <div className="em-search">
@@ -137,6 +138,7 @@ export default function BoCucChung({
           <span className="em-avatar" aria-hidden="true">{chuCaiDau.toLocaleUpperCase('vi')}</span>
           <div className="hidden min-w-0 sm:block">
             <p className="max-w-40 truncate text-sm font-semibold">{nguoiDung.hoTen}</p>
+            {nguoiDung.tenPhongBan && <p className="max-w-40 truncate text-xs text-slate-600">{nguoiDung.tenPhongBan}</p>}
             <p className="text-xs text-slate-600">{vaiTro}</p>
           </div>
           <button type="button" className="em-header-action" aria-label="Đăng xuất" title="Đăng xuất"
@@ -147,8 +149,8 @@ export default function BoCucChung({
         <div className="em-brand">
           <span className="em-mark"><CalendarDays size={22} aria-hidden="true" /></span>
           <span className="em-brand-copy">
-            <strong>Điều hành cuộc họp</strong>
-            <small>eMeeting</small>
+            <strong>eMeeting</strong>
+            <small>Điều hành cuộc họp</small>
           </span>
         </div>
         <nav id="dieu-huong-chinh" aria-label="Điều hướng chính" onKeyDown={dongKhiNhanEscape}>
@@ -186,7 +188,6 @@ export default function BoCucChung({
       </aside>
 
       <main className="em-main min-w-0 space-y-5">
-        <time className="em-work-date capitalize">{ngayHienTai}</time>
         {children}
       </main>
     </div>

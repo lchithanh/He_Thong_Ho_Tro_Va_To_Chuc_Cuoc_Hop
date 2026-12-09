@@ -23,13 +23,13 @@
   --color-phong-tim: #dcc7ff;
   --color-phong-nhan-tim: #342b4d;
   --color-phong-focus: #5eead4;
-  --color-phong-menu: #173e3d;
+  --color-phong-menu: #0b3d78;
   --color-phong-menu-chu: #e7efff;
   --color-phong-menu-chu-phu: #d1dfff;
-  --color-phong-menu-hover: #215753;
-  --color-phong-menu-chon: #102e2c;
-  --color-phong-tieu-de: #115e59;
-  --color-phong-lua-chon: #234c49;
+  --color-phong-menu-hover: #174f89;
+  --color-phong-menu-chon: #214f82;
+  --color-phong-tieu-de: #123d74;
+  --color-phong-lua-chon: #245280;
 }
 
 @utility truong-phong-hop {

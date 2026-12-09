@@ -44,22 +44,22 @@ button:enabled {
 }
 
 ::selection {
-  color: #123b39;
-  background: #ccfbf1;
+  color: #123d74;
+  background: #dbeafe;
 }
 /* Các tiện ích màu chủ đạo hiện có dùng chung bảng màu hành chính. */
 @theme {
 
-  --color-blue-50: #f0fdfa;
-  --color-blue-100: #ccfbf1;
-  --color-blue-200: #99f6e4;
-  --color-blue-300: #5eead4;
-  --color-blue-400: #14b8a6;
-  --color-blue-700: #0d9488;
-  --color-blue-800: #0f766e;
-  --color-blue-900: #115e59;
-  --color-blue-500: #14b8a6;
-  --color-blue-600: #0d9488;
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-700: #123d74;
+  --color-blue-800: #0b3d78;
+  --color-blue-900: #0a2b54;
+  --color-blue-500: #2563eb;
+  --color-blue-600: #14549a;
   --color-emerald-50: #f0fdfa;
   --color-emerald-100: #ccfbf1;
   --color-emerald-200: #99f6e4;

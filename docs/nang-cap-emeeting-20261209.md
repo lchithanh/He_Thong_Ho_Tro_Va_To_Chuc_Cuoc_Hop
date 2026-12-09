@@ -36,3 +36,10 @@ Cần kiểm tra với DB thử nghiệm và tài khoản từng vai trò trư�
 - Thông tin họp tham khảo cách chia mục của dự án khoa: mục tiêu, thành phần, lịch/địa điểm, chương trình. Hồ sơ đề xuất hiển thị thời gian thực tế tách khỏi thời gian dự kiến. Có thể chọn mục nghị trình rõ ràng làm chủ đề ghi chú.
 - Xem trước dự thảo từ ghi chú đã lưu, không ghi đè biên bản. Giữ nguyên luồng soạn biên bản chính thức, quyền biểu quyết/bầu chọn, đối chiếu nguồn, AI, backend và DB. Không thêm giao nhiệm vụ.
 - Kiểm thử: `cd FE && node --test $(find src -name '*.test.js') && npm run lint && npm run build`. 18 bài test JS thành công; lint có cảnh báo, không lỗi; build thành công. Chưa chạy thử với MySQL/tài khoản thật.
+
+## Bố cục eMeeting lấy cảm hứng từ Smart Meeting
+- Sidebar navy, logo eMeeting riêng, header trắng hiển thị tên hệ thống, màn hình hiện tại, tìm chức năng, thông báo, phòng ban và quyền người dùng. Giữ toàn bộ nhóm menu, badge công việc và khả năng thu gọn.
+- Trang tổng quan: lời chào theo tài khoản thật, bốn thẻ thống kê hồ sơ dùng dữ liệu hiện có, tiếp theo là công việc chờ xử lý, hồ sơ gần đây và lịch sắp tới. Không thêm bộ đếm giả hoặc nhiệm vụ sau họp.
+- Lịch tuần mặc định toàn chiều rộng, thanh điều hướng ngày và chế độ lịch rõ ràng; nút Lịch trong ngày để mở cột phụ, tìm kiếm và lọc phòng/trạng thái ở hàng trên. Màu xanh lá lịch xác nhận, vàng nhạt lịch đề xuất; giữ trạng thái từ chối/hủy/thay thế, lưới tháng, danh sách, giờ ngang và thao tác theo quyền.
+- Đồng bộ màu điều hướng phòng họp/quản trị và nút chính; giữ màu ngữ nghĩa thành công, lỗi, cảnh báo, giao diện sổ tay và luồng biên bản.
+- Không sửa API/nghiệp vụ/SQL. Kiểm tra: `cd FE && npm run build && npm run lint && node --test $(find src -name '*.test.js') && node scripts/kiem-tra-bo-cuc.mjs`. Render kiểm tra bằng dữ liệu giả lập, chưa kiểm tra trực quan trên Chrome/MySQL thực tế.

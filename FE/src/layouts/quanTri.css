@@ -4,10 +4,10 @@
   --adm-line: #dfe7ed;
   --adm-ink: #14283c;
   --adm-muted: #526579;
-  --adm-navy: #173e3d;
-  --adm-accent: #0d9488;
-  --adm-accent-dark: #0f766e;
-  --adm-soft: #f0fdfa;
+  --adm-navy: #0b3d78;
+  --adm-accent: #14549a;
+  --adm-accent-dark: #0b3d78;
+  --adm-soft: #eff6ff;
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
   min-height: var(--chieu-cao-khong-gian, 100dvh);
@@ -41,7 +41,7 @@
   flex: none;
   place-items: center;
 }
-.adm-brand-icon { width: 42px; height: 42px; border-radius: 11px; color: #d3e8ff; background: #0f766e; }
+.adm-brand-icon { width: 42px; height: 42px; border-radius: 11px; color: #d3e8ff; background: #174f89; }
 .adm-nav { padding: 21px 12px; display: grid; gap: 23px; }
 .adm-nav-group > p {
   color: #aec3d3;
@@ -66,8 +66,8 @@
 .adm-nav-group > button:hover { background: #203e55; }
 .adm-nav-group > button[aria-current="page"] {
   color: #f2fffa;
-  background: #0f766e;
-  box-shadow: inset 3px 0 #79b9ff;
+  background: rgb(255 255 255 / 16%);
+  box-shadow: none;
   font-weight: 700;
 }
 .adm-nav-group svg, .adm-btn svg { flex: none; }
