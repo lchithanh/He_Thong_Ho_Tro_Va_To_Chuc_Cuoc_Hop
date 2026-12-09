@@ -450,7 +450,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   <IconMuc size={21} className="shrink-0 text-amber-300" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>
-                <div id="noi-dung-muc-phong-hop" className="min-w-0 p-4 sm:p-6">
+                <div id="noi-dung-muc-phong-hop" className={mucHienTai.id === 'ghi-chu' ? "min-w-0 p-2 sm:p-3" : "min-w-0 p-4 sm:p-6"}>
                   {mucHienTai.id === 'noi-dung' && (
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                       <section className="min-w-0 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi p-4">
@@ -477,7 +477,13 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
-                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)} />
+                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
+                        congCu={{
+                          'bieu-quyet': cacMuc.some(m => m.id === 'bieu-quyet') && (laChuTri
+                            ? <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} />
+                            : <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} gon />),
+                          'bau-chon': cacMuc.some(m => m.id === 'bau-chon') && <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} gon />,
+                        }} />
                     </div>
                   )}
                   {mucHienTai.id === 'diem-danh' && <div className="space-y-4">

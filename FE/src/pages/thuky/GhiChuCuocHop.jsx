@@ -5,6 +5,7 @@ import { dsChuDe, dsNguoiHop, phimGhi } from '../../features/ghi-chu/soTay.js'
 import ThanhChuDe from '../../features/ghi-chu/ThanhChuDe.jsx'
 import ThanhChonNguoi from '../../features/ghi-chu/ThanhChonNguoi.jsx'
 import NhatKyGhiChu from '../../features/ghi-chu/NhatKyGhiChu.jsx'
+import CongCuGhiChu from '../../features/ghi-chu/CongCuGhiChu.jsx'
 import XemTruocBienBan from '../../features/ghi-chu/XemTruocBienBan.jsx'
 import NotebookPen from 'lucide-react/dist/esm/icons/notebook-pen.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
@@ -12,13 +13,13 @@ import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import Maximize from 'lucide-react/dist/esm/icons/maximize.mjs'
 import Minimize from 'lucide-react/dist/esm/icons/minimize.mjs'
 
-export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [] }) {
+export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {} }) {
   const { danhSach, loiTai, loiLuu, thongBao, banXoa, dangXuLy, luu, yeuCauXoa, hoanTac, taiLai } = useGhiChuCuocHop(cuocHopId, token, kichHoat)
   const [nguoi, setNguoi] = useState('')
   const [chuDe, setChuDe] = useState('')
   const [noiDung, setNoiDung] = useState('')
   const [chot, setChot] = useState(false)
-  const [xemTruoc, setXemTruoc] = useState(false)
+  const [mucCongCu, setMucCongCu] = useState(null)
   const [tapTrung, setTapTrung] = useState(false)
   const [toi, setToi] = useState(false)
   const [cuonLan, setCuonLan] = useState(0)
@@ -30,13 +31,17 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const nguoiDangGhi = chot ? chuTri : nguoi
   const cacChuDe = dsChuDe(hop?.noiDungDuKien, danhSach)
   const dangTapTrung = kichHoat && tapTrung
+  const congCuDuocMo = ['bieu-quyet','bau-chon'].filter(muc=>mucDuocMo.includes(muc) && congCu[muc])
+  const cacCongCu = [...congCuDuocMo,'bien-ban']
+  const congCuHienTai = kichHoat && mucCongCu !== '' ? (cacCongCu.includes(mucCongCu) ? mucCongCu : congCuDuocMo[0]) : null
+  const xemTruoc = congCuHienTai === 'bien-ban'
   const daTai = danhSach !== null
   const sanSang = daTai && !dangXuLy
   const focusNhap = () => oNhap.current?.focus({ preventScroll: true })
 
   useEffect(() => { if (kichHoat && daTai) focusNhap() }, [kichHoat, daTai])
   useEffect(() => {
-    if (!kichHoat) { setTapTrung(false); setXemTruoc(false); hoanTac() }
+    if (!kichHoat) { setTapTrung(false); hoanTac() }
   }, [kichHoat, hoanTac]) // Không hủy nội dung đang gõ khi chuyển mục phòng họp.
   useEffect(() => {
     if (!dangTapTrung) return
@@ -58,9 +63,9 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   }
 
   function phimTat(e) {
-    if (e.nativeEvent?.isComposing || e.keyCode===229) return
+    if (e.defaultPrevented || e.nativeEvent?.isComposing || e.keyCode===229 || e.target.closest?.('dialog')) return
     if (e.key==='Escape') {
-      if (xemTruoc) { setXemTruoc(false); focusNhap() }
+      if (congCuHienTai) { setMucCongCu(''); focusNhap() }
       else if (tapTrung) { setTapTrung(false); focusNhap() }
       return
     }
@@ -76,16 +81,17 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   }
 
   return <div ref={khung} onKeyDown={phimTat} role={dangTapTrung?'dialog':undefined} aria-modal={dangTapTrung||undefined} aria-label="Sổ tay thư ký" className={(toi?'khong-gian-toi ':'')+(dangTapTrung?'fixed inset-0 z-[100] p-2 sm:p-4 bg-slate-100 phong-toi:bg-phong-nen ':'')+'text-slate-900 phong-toi:text-phong-chu'}>
-    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-[90rem]':'h-[clamp(32rem,72dvh,54rem)] max-w-[90rem]')}>
+    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(36rem,82dvh,64rem)] max-w-none')}>
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-3 phong-toi:border-phong-vien sm:px-4">
         <NotebookPen size={21} className="text-teal-700 phong-toi:text-phong-xanh" aria-hidden="true"/>
         <div className="min-w-0 flex-1"><h3 className="font-bold">Sổ tay thư ký</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
-        <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setXemTruoc(v=>!v)}><FileText size={16}/><span className="hidden sm:inline">Biên bản</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
+        <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">Biên bản</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
+        {congCuDuocMo.length>0 && <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={!!congCuHienTai && !xemTruoc} onClick={()=>setMucCongCu(congCuHienTai && !xemTruoc?'':congCuDuocMo[0])}>{congCuDuocMo.length===2 ? "Biểu quyết & bầu chọn" : congCuDuocMo[0]==="bieu-quyet" ? "Biểu quyết" : "Bầu chọn"}</button>}
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-pressed={tapTrung} onClick={()=>{setTapTrung(v=>!v);focusNhap()}}>{tapTrung?<Minimize size={16}/>:<Maximize size={16}/>}<span>{tapTrung?'Thoát tập trung':'Tập trung'}</span></button>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-label="Đổi giao diện sáng tối" aria-pressed={toi} onClick={()=>setToi(v=>!v)}>{toi?'☀ Sáng':'☾ Tối'}</button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col max-xl:flex-none xl:flex-row">
+        <div className="flex min-w-0 flex-col max-xl:h-[clamp(34rem,78dvh,52rem)] max-xl:shrink-0 xl:min-h-0 xl:flex-1">
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">
             <span>{danhSach?.filter(n=>n.noiDungChot?.trim()).length??'—'} nội dung chốt · Thứ tự ghi nhận</span>
@@ -108,7 +114,11 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             {!banXoa && thongBao && <p role="status" className="text-xs text-emerald-700 phong-toi:text-phong-luc">{thongBao}</p>}
           </form>
         </div>
-        {xemTruoc && <XemTruocBienBan danhSach={danhSach??[]} hop={hop} thanhVien={thanhVien} onDong={()=>{setXemTruoc(false);focusNhap()}} mucDuocMo={mucDuocMo} onMoMuc={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}/>}
+        {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
+          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={congCu}
+          onMoTrang={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}
+          duThao={<XemTruocBienBan danhSach={danhSach??[]} hop={hop} thanhVien={thanhVien} trongCongCu
+            onDong={()=>{setMucCongCu('');focusNhap()}} mucDuocMo={congCuDuocMo} onMoMuc={setMucCongCu}/>}/>}
       </div>
     </section>
   </div>

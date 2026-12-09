@@ -55,3 +55,29 @@ test('Timeline and preview render real saved note text, no invented timestamp or
     await vite.close()
   }
 })
+
+test('Notebook embeds only permitted meeting tools, with a single note composer', async () => {
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { createServer } = await import('vite')
+  const vite = await createServer({server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'})
+  try {
+    const {default: Notebook} = await vite.ssrLoadModule('/src/pages/thuky/GhiChuCuocHop.jsx')
+    const {default: Panel} = await vite.ssrLoadModule('/src/features/ghi-chu/CongCuGhiChu.jsx')
+    const congCu = {'bieu-quyet':createElement('div',null,'PHIEU-BQ'),'bau-chon':createElement('div',null,'PHIEU-BC')}
+    const props = {cuocHopId:1,kichHoat:true,thanhVien:[],hop:{tieuDe:'Họp'},congCu}
+    const render = extra=>renderToStaticMarkup(createElement(Notebook,{...props,...extra}))
+    const bq = render({mucDuocMo:['bieu-quyet']})
+    assert.match(bq,/PHIEU-BQ/)
+    assert.doesNotMatch(bq,/PHIEU-BC|Bầu chọn/)
+    assert.equal((bq.match(/<textarea/g)||[]).length,1)
+    assert.match(render({mucDuocMo:['bau-chon']}),/PHIEU-BC/)
+    assert.doesNotMatch(render({mucDuocMo:[]}),/PHIEU-/)
+    assert.doesNotMatch(render({kichHoat:false,mucDuocMo:['bieu-quyet']}),/PHIEU-/)
+    const panel = renderToStaticMarkup(createElement(Panel,{muc:'bau-chon',mucDuocMo:['bieu-quyet','bau-chon','bien-ban'],congCu}))
+    assert.match(panel,/PHIEU-BC/)
+    assert.doesNotMatch(panel,/PHIEU-BQ/)
+    assert.match(panel,/Biểu quyết/)
+    assert.match(panel,/Biên bản/)
+  } finally { await vite.close() }
+})

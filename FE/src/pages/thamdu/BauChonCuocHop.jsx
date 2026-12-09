@@ -38,7 +38,7 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
   )
 }
 
-function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) {
+function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem, gon = false }) {
   const [daChon, setDaChon] = useState([])
   const [cuTriIds, setCuTriIds] = useState([])
   const cuTriConCoMat = cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
@@ -62,7 +62,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         <div><dt>Lựa chọn mỗi phiếu</dt><dd>{vong.kieuLuaChon === "FREE" ? "Tự do" : vong.kieuLuaChon === "MAX_N" ? "Tối đa " + gioiHan : "Đúng " + gioiHan}</dd></div>
       </dl>
       {(coTheBoPhieu || hienKetQua || (trangThai === 'DANG_MO' && soCuTri != null)) && (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
+        <div className={gon?"grid items-start gap-3":"grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]"}>
           {coTheBoPhieu && <form className="space-y-3" onSubmit={(event) => {
             event.preventDefault()
             if (phieuHopLe) gui(`/vong/${vongBauId}/phieu`, { ungVienIds: daChon })
@@ -187,7 +187,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
   </section>
 }
 
-export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienTieuDe = true }) {
+export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienTieuDe = true, gon = false }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState(null)
   const [lanTai, setLanTai] = useState(0)
@@ -358,7 +358,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
         <article className={LOP_THE + ' space-y-3'} key={cuocBau.cuocBauId}>
           <TieuDeHoSo Icon={Award} cap="h4">{cuocBau.tieuDe}</TieuDeHoSo>
           <DeCuMo muc={mucBau} danhSach={duLieu.ungVienCoTheChon ?? []} laChuTri={duLieu.laChuTri} chiXem={chiXem} dangGui={dangGui} gui={gui}/>
-          {cacVong.map((muc, i) => <VongBau key={muc.vong.vongBauId} muc={muc}
+          {cacVong.map((muc, i) => <VongBau key={muc.vong.vongBauId} muc={muc} gon={gon}
             thanhVien={cuocBau.choDeCu ? duLieu.thanhVien.filter(n=>mucBau.cuTriDeCuIds.includes(n.nguoiDungId)) : duLieu.thanhVien} laChuTri={duLieu.laChuTri} dangGui={dangGui} gui={gui} chiXem={chiXem}
             lanBauPhu={cacVong.slice(0, i).filter(({ vong }) => vong.soVong === muc.vong.soVong).length} />)}
         </article>

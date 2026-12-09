@@ -2,15 +2,15 @@ import { nhomXemTruoc } from './soTay.js'
 import { buttons } from '../../components/ui/styles.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 
-export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMoMuc, mucDuocMo = [] }) {
+export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMoMuc, mucDuocMo = [], trongCongCu = false }) {
   const nhom = nhomXemTruoc(danhSach)
   const coMat = (thanhVien??[]).filter(n=>n.trangThaiThamDu==='CO_MAT').length
-  return <aside aria-label="Xem trước biên bản" className="flex min-h-0 min-w-0 flex-col border-t border-slate-200 bg-slate-50 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi lg:w-[min(23rem,38%)] lg:shrink-0 lg:border-l lg:border-t-0">
+  return <aside aria-label="Xem trước biên bản" className={trongCongCu ? "min-w-0 rounded-lg border border-app-border bg-app-surface" : "flex min-h-0 min-w-0 flex-col border-t border-slate-200 bg-slate-50 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi lg:w-[min(23rem,38%)] lg:shrink-0 lg:border-l lg:border-t-0"}>
     <div className="flex items-center justify-between gap-2 border-b border-slate-200 p-3 phong-toi:border-phong-vien">
       <strong className="text-sm">Dự thảo từ ghi chú</strong>
       <button type="button" className={buttons.secondary+' !min-h-8 !py-1'} onClick={onDong}>Đóng</button>
     </div>
-    <div className="max-h-72 min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm lg:max-h-none">
+    <div className={trongCongCu ? "space-y-4 p-3 text-sm" : "max-h-72 min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm lg:max-h-none"}>
       <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang">Bản xem trước tham khảo, chỉ tổng hợp ghi chú đã lưu. Không tạo hay ghi đè biên bản chính thức.</p>
       <h3 className="font-bold">{hop?.tieuDe || 'Cuộc họp'}</h3>
       <dl className="space-y-1 text-xs">

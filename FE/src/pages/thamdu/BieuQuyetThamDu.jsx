@@ -101,7 +101,7 @@ function ChiTietPhienDaDong({ token, muc }) {
   </div>
 }
 
-export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = false }) {
+export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = false, gon = false }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState({})
   const [tuKhoa, setTuKhoa] = useState('')
@@ -149,7 +149,7 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
       {chiPhienDangMo ? 'Phiên biểu quyết đang mở' : 'Biểu quyết và kết quả'}
     </TieuDeHoSo>
     {!chiPhienDangMo && <>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={gon ? "grid grid-cols-3 gap-1.5" : "grid gap-3 sm:grid-cols-3"}>
         {[
           ['', 'Tổng số phiên', dangTai || loi.length ? null : danhSach.length, 'xanh'],
           ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? mo.length : null, 'vang'],
@@ -183,7 +183,7 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
           const dangMo = muc.trangThai === 'DANG_MO'
           const dangXem = phienDangXem === muc.bieuQuyetId
           const thoiLuong = soPhutGiuaHaiMoc(muc.thoiGianBatDau, muc.thoiGianKetThuc)
-          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc}
+          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} gon={gon}
             benPhai={!dangMo && <KetQuaBieuQuyetThamDu token={token} cuocHopId={muc.cuocHopId} bieuQuyetId={muc.bieuQuyetId} />}>
             {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
             {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
