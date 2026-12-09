@@ -82,8 +82,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   }
 
   return <div ref={khung} onKeyDown={phimTat} role={dangTapTrung?'dialog':undefined} aria-modal={dangTapTrung||undefined} aria-label="Sổ tay thư ký" className={(toi?'khong-gian-toi ':'')+(dangTapTrung?'fixed inset-0 z-[100] p-2 sm:p-4 bg-slate-100 phong-toi:bg-phong-nen ':'')+'so-tay-phang text-slate-900 phong-toi:text-phong-chu'}>
-    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(36rem,82dvh,64rem)] max-w-none')}>
-      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-3 phong-toi:border-phong-vien sm:px-4">
+    <section className={'mx-auto flex min-w-0 flex-col overflow-hidden border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(dangTapTrung?'h-full max-w-none max-xl:overflow-y-auto xl:overflow-hidden':'min-h-[36rem] xl:h-[clamp(40rem,92dvh,80rem)] max-w-none')}>
+      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 phong-toi:border-phong-vien sm:px-4">
         <NotebookPen size={21} className="text-teal-700 phong-toi:text-phong-xanh" aria-hidden="true"/>
         <div className="min-w-0 flex-1"><h3 className="font-bold">Sổ tay thư ký</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">Biên bản</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
@@ -92,7 +92,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-label="Đổi giao diện sáng tối" aria-pressed={toi} onClick={()=>setToi(v=>!v)}>{toi?'☀ Sáng':'☾ Tối'}</button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col max-xl:flex-none xl:flex-row">
-        <div className="flex min-w-0 flex-col max-xl:h-[clamp(34rem,78dvh,52rem)] max-xl:shrink-0 xl:min-h-0 xl:flex-1">
+        <div className="flex min-w-0 flex-col max-xl:h-[clamp(36rem,88dvh,64rem)] max-xl:shrink-0 xl:min-h-0 xl:flex-1">
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">
             <span>{danhSach?.filter(n=>n.noiDungChot?.trim()).length??'—'} nội dung chốt · Thứ tự ghi nhận</span>
@@ -101,7 +101,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
           {loiTai && <p role="alert" className="px-3 pt-2 text-sm text-rose-700 phong-toi:text-phong-do">{loiTai}</p>}
           {!loiTai && danhSach===null && <p role="status" className="p-3 text-sm">Đang tải ghi chú…</p>}
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds}/>
-          <form onSubmit={ghi} className="shrink-0 space-y-2 border-t border-slate-200 bg-slate-50 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi sm:px-4">
+          <form onSubmit={ghi} className="shrink-0 space-y-1.5 border-t border-slate-200 bg-slate-50 p-2 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi sm:px-4">
             <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
             <div className="flex flex-wrap items-end gap-2">
               <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={2} maxLength={4000} value={noiDung} disabled={!sanSang}

@@ -50,15 +50,15 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
       </div>
     </details>
     <div ref={khung} onScroll={e => { const el=e.currentTarget; ganCuoi.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; setHienCuoi(!ganCuoi.current) }}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1 sm:px-4 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">
       {danhSach?.length === 0 && <div className="py-12 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Chưa có ghi chú. Gõ nội dung bên dưới và nhấn Enter để bắt đầu.</div>}
       {tatCa.length>0 && dong.length===0 && <p className="py-8 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Không tìm thấy ghi chú phù hợp.</p>}
       {dong.map(n => <div key={n.ghiChuId}>
-        {n.doiChuDe && <div className="my-4 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words px-1 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
-        <article className={'group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 border-b border-slate-100 phong-toi:border-phong-vien px-1 py-3 sm:gap-3 '+(n.hienNguoi?'mt-1 ':'')+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
+        {n.doiChuDe && <div className="my-2 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words px-1 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
+        <article className={'group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 border-b border-slate-100 phong-toi:border-phong-vien px-1 py-1.5 sm:gap-2 '+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
           <span title="Thứ tự ghi chú" className="pt-1 text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">#{n.thuTu}</span>
           {n.hienNguoi ? <span aria-hidden="true" className={'flex size-8 items-center justify-center rounded-full text-xs font-bold '+(n.noiDungChot?'bg-emerald-100 text-emerald-800 phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc':'bg-blue-100 text-blue-800 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh')}>{n.nguoiPhatBieu?.trim().split(/\s+/).slice(-2).map(s=>s[0]).join('').toUpperCase() || '—'}</span> : <span/>}
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               {n.hienNguoi && <strong className="min-w-0 break-words text-sm">{n.nguoiPhatBieu || 'Không chỉ định'}</strong>}
               <div className="ml-auto flex gap-3 text-xs font-semibold">
@@ -79,8 +79,8 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
                   onKeyDown={e=>{if(phimGhi(e)){e.preventDefault();luuSua()}else if(e.key==='Escape'){e.stopPropagation();huy()}}}/></label>)}
               <div className="flex gap-2"><button type="button" className={buttons.primary} disabled={dangXuLy || !(noiDung.yKienChinh.trim()||noiDung.noiDungChot.trim())} onClick={luuSua}>Lưu chỉnh sửa</button><button type="button" className={buttons.secondary} disabled={dangXuLy} onClick={huy}>Hủy</button></div>
             </div> : <>
-              {n.yKienChinh && <NoiDungSoanThao className="text-sm leading-relaxed" noiDung={n.yKienChinh}/>}
-              {n.noiDungChot && <div className="rounded-lg border-l-4 border-emerald-500 bg-emerald-50 p-3 text-sm phong-toi:bg-phong-nhan-luc phong-toi:text-phong-chu"><strong className="mb-1 block text-xs text-emerald-800 phong-toi:text-phong-luc">✓ CHỦ TRÌ CHỐT</strong><NoiDungSoanThao noiDung={n.noiDungChot}/></div>}
+              {n.yKienChinh && <NoiDungSoanThao className="text-sm leading-5" noiDung={n.yKienChinh}/>}
+              {n.noiDungChot && <div className="rounded-lg border-l-4 border-emerald-500 bg-emerald-50 px-3 py-2 text-sm phong-toi:bg-phong-nhan-luc phong-toi:text-phong-chu"><strong className="mb-1 block text-xs text-emerald-800 phong-toi:text-phong-luc">✓ CHỦ TRÌ CHỐT</strong><NoiDungSoanThao noiDung={n.noiDungChot}/></div>}
             </>}
           </div>
         </article>
