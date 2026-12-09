@@ -97,6 +97,52 @@ public class LichHopService {
                 .param("ketThuc", ngay.plusDays(1).atStartOfDay()).query(LichBanPhong.class).list();
     }
 
+    public record GoiYLich(LocalDateTime batDau, LocalDateTime ketThuc, Integer phongHopId,
+            String tenPhongHop, int soNguoiBan, int sucChua) {}
+    private record LichBanNguoi(Integer nguoiDungId, LocalDateTime batDau, LocalDateTime ketThuc) {}
+
+    @Transactional(readOnly = true)
+    public List<GoiYLich> goiYLich(Integer hop, Integer nd, java.time.LocalDate ngay, int phut) {
+        kiemTraTaiKhoanHoatDong(nd);
+        kiemTraQuyenTraCuuPhong(hop, nd);
+        if (ngay == null || ngay.isBefore(java.time.LocalDate.now()) || phut < 15 || phut > 480)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn ngày tương lai và thời lượng 15–480 phút");
+        var cuocHop = cuocHopRepository.findById(hop).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var phong = phongHopRepository.findAll().stream().filter(p -> "SAN_SANG".equals(p.getTrangThai())).toList();
+        int soNguoi = jdbc.sql("SELECT COUNT(*) FROM thanh_vien_cuoc_hop WHERE cuoc_hop_id = :hop AND trang_thai_moi NOT IN ('TU_CHOI','DA_HUY')")
+                .param("hop", hop).query(Integer.class).single();
+        var lichNguoi = jdbc.sql("""
+                SELECT DISTINCT a.nguoi_dung_id, l.thoi_gian_bat_dau AS bat_dau, l.thoi_gian_ket_thuc AS ket_thuc
+                FROM thanh_vien_cuoc_hop a JOIN thanh_vien_cuoc_hop b ON a.nguoi_dung_id = b.nguoi_dung_id
+                JOIN lich_hop l ON l.cuoc_hop_id = b.cuoc_hop_id
+                WHERE a.cuoc_hop_id = :hop AND b.cuoc_hop_id <> :hop
+                    AND a.trang_thai_moi NOT IN ('TU_CHOI','DA_HUY') AND b.trang_thai_moi NOT IN ('TU_CHOI','DA_HUY')
+                    AND l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :cuoi AND l.thoi_gian_ket_thuc > :dau
+                """).param("hop", hop).param("dau", ngay.atStartOfDay()).param("cuoi", ngay.plusDays(5).atStartOfDay())
+                .query(LichBanNguoi.class).list();
+        var ds = new java.util.ArrayList<GoiYLich>();
+        for (int d = 0; d < 5; d++) {
+            var n = ngay.plusDays(d);
+            var lichPhong = layLichBanPhong(hop, nd, n);
+            for (LocalDateTime b = n.atTime(8, 0); !b.plusMinutes(phut).isAfter(n.atTime(17, 0)); b = b.plusMinutes(30)) {
+                if (!b.isAfter(LocalDateTime.now())) continue;
+                final LocalDateTime start = b, end = b.plusMinutes(phut);
+                int ban = (int) lichNguoi.stream().filter(l -> l.batDau().isBefore(end) && l.ketThuc().isAfter(start))
+                        .map(LichBanNguoi::nguoiDungId).distinct().count();
+                if ("TRUC_TUYEN".equals(cuocHop.getLoaiHinh())) {
+                    ds.add(new GoiYLich(start, end, null, "Trực tuyến", ban, 0));
+                } else {
+                    phong.stream().filter(p -> p.getSucChua() != null && p.getSucChua() >= soNguoi)
+                            .filter(p -> lichPhong.stream().noneMatch(l -> !l.lichCuaHoSo() && l.phongHopId().equals(p.getPhongHopId())
+                                    && l.batDau().isBefore(end) && l.ketThuc().isAfter(start)))
+                            .min(java.util.Comparator.comparingInt(PhongHop::getSucChua).thenComparing(PhongHop::getPhongHopId))
+                            .ifPresent(p -> ds.add(new GoiYLich(start, end, p.getPhongHopId(), p.getTenPhongHop(), ban, p.getSucChua())));
+                }
+            }
+        }
+        return ds.stream().sorted(java.util.Comparator.comparingInt(GoiYLich::soNguoiBan).thenComparing(GoiYLich::batDau)).limit(10).toList();
+    }
+
     // =====================================================
     // LẤY DANH SÁCH LỊCH HỌP
     // =====================================================

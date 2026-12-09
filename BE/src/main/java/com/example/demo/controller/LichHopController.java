@@ -70,6 +70,13 @@ public class LichHopController {
         return lichHopService.layLichBanPhong(cuocHopId, layNguoiDungId(auth), ngay);
     }
 
+    @GetMapping("/cuoc-hop/{cuocHopId}/goi-y")
+    public List<LichHopService.GoiYLich> goiY(@PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
+            @RequestParam("phut") int phut, Authentication auth) {
+        return lichHopService.goiYLich(cuocHopId, layNguoiDungId(auth), ngay, phut);
+    }
+
     @GetMapping("/{lichHopId}")
     public ResponseEntity<LichHopResponse> layChiTiet(
             @PathVariable("lichHopId") Integer lichHopId, Authentication authentication) {

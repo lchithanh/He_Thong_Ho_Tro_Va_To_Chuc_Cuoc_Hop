@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class KetLuanCuocHopService {
 
     private final CapNhatHoSoRealtime capNhatRealtime;
+    private final org.springframework.jdbc.core.simple.JdbcClient jdbc;
     private final QuyenKetLuanService quyenKetLuanService;
     private final QuyTrinhKetLuanService quyTrinhKetLuanService;
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
@@ -89,6 +90,7 @@ public class KetLuanCuocHopService {
 
         KetLuanCuocHop daLuu = ketLuanCuocHopRepository.save(ketLuan);
 
+        luuPhienBan(daLuu, nguoiDangNhapId);
         capNhatRealtime.baoCho(nguoiDangNhapId);
         return toResponse(daLuu);
     }
@@ -112,11 +114,27 @@ public class KetLuanCuocHopService {
                     "Chỉ được sửa kết luận nháp hoặc bị trả lại");
         }
         kiemTraNoiDungKetLuan(request);
+        // Lưu bản cũ nếu dữ liệu có trước migration chưa có lịch sử.
+        if (jdbc.sql("SELECT COUNT(*) FROM phien_ban_ket_luan WHERE ket_luan_id = :id").param("id", ketLuan.getKetLuanId()).query(Long.class).single() == 0) {
+            luuPhienBan(ketLuan, ketLuan.getNguoiSoan().getNguoiDungId());
+        }
+        String tieuDeCu = ketLuan.getTieuDe();
+        String noiDungCu = ketLuan.getNoiDung();
         ketLuan.setTieuDe(request.tieuDe().strip());
         ketLuan.setNoiDung(request.noiDung() == null || request.noiDung().isBlank()
                 ? null : request.noiDung().strip());
+        if (!java.util.Objects.equals(tieuDeCu, ketLuan.getTieuDe()) || !java.util.Objects.equals(noiDungCu, ketLuan.getNoiDung()))
+            luuPhienBan(ketLuan, nguoiDangNhapId);
         capNhatRealtime.baoCho(nguoiDangNhapId);
         return toResponse(ketLuan);
+    }
+
+    private void luuPhienBan(KetLuanCuocHop kl, Integer nd) {
+        jdbc.sql("""
+                INSERT INTO phien_ban_ket_luan (ket_luan_id, nguoi_sua_id, tieu_de, noi_dung)
+                VALUES (:id, :nd, :tieuDe, :noiDung)
+                """).param("id", kl.getKetLuanId()).param("nd", nd)
+                .param("tieuDe", kl.getTieuDe()).param("noiDung", kl.getNoiDung(), java.sql.Types.LONGVARCHAR).update();
     }
 
     @Transactional

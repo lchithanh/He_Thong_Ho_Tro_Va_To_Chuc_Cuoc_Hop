@@ -122,8 +122,8 @@ export default function App() {
 
   return (
     <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#f8fafc] p-4 sm:p-6 lg:grid lg:place-items-center">
-      <div className="mx-auto grid min-h-[min(760px,calc(100vh-3rem))] w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl shadow-slate-900/10 lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#001f3a] via-[#002f58] to-[#005bac] p-10 text-white lg:flex lg:flex-col lg:justify-between lg:gap-16 xl:p-14">
+      <div className="mx-auto grid min-h-[min(760px,calc(100vh-3rem))] w-full max-w-6xl overflow-hidden rounded-xl bg-white shadow-xl shadow-slate-900/10 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#123b39] via-[#115e59] to-[#0d9488] p-10 text-white lg:flex lg:flex-col lg:justify-between lg:gap-16 xl:p-14">
           <div className="absolute -right-20 -top-20 size-96 rounded-full border border-white/10" />
           <div className="absolute -bottom-36 -left-24 size-[30rem] rounded-full border border-white/10" />
           <div className="relative z-10 flex items-center gap-3">

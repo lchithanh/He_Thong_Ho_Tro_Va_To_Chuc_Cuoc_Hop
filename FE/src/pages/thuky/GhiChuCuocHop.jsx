@@ -8,6 +8,8 @@ const LOP_NUT = 'rounded-lg border border-slate-300 phong-toi:border-phong-vien 
 
 export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien }) {
   const phienDongBo = useDongBoDuLieu()
+  const [tuKhoa, setTuKhoa] = useState('')
+  const [chiChot, setChiChot] = useState(false)
   const [danhSach, setDanhSach] = useState(null)
   const [dangSua, setDangSua] = useState(null)
   const [dangXuLy, setDangXuLy] = useState(false)
@@ -88,8 +90,9 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
     }
   }
 
+  const dsLoc = danhSach?.filter(m => (!chiChot || m.noiDungChot?.trim()) && [m.chuDe,m.nguoiPhatBieu,m.yKienChinh,m.noiDungChot].join(" ").toLocaleLowerCase("vi").includes(tuKhoa.toLocaleLowerCase("vi")))
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">Ghi chú đã lưu</h3>
@@ -99,8 +102,14 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien })
         {loiTai && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiTai}</p>}
         {!loiTai && danhSach === null && <p role="status" className="text-sm">Đang tải ghi chú…</p>}
         {danhSach?.length === 0 && <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Chưa có ghi chú nào.</p>}
-        {danhSach?.map((muc) => (
+        <div className="flex flex-wrap gap-2 items-center">
+          <input type="search" aria-label="Tìm ghi chú" placeholder="Tìm chủ đề, người phát biểu, ý kiến" value={tuKhoa} onChange={e => setTuKhoa(e.target.value)} className="em-field min-w-0 flex-1" />
+          <label className="text-xs"><input type="checkbox" checked={chiChot} onChange={e => setChiChot(e.target.checked)} /> Chỉ ý đã chốt</label>
+        </div>
+        <p className="text-xs">{dsLoc?.length ?? 0} / {danhSach?.length ?? 0} ghi chú · {danhSach?.filter(m => m.noiDungChot?.trim()).length ?? 0} ý đã chốt</p>
+        {dsLoc?.map((muc) => (
           <article key={muc.ghiChuId} className="space-y-2 rounded-xl border border-slate-200 phong-toi:border-phong-vien p-4">
+            <span className="text-xs text-emerald-700">#{muc.ghiChuId} · Phiên bản {muc.phienBan}</span>
             {muc.chuDe && <h4 className="wrap-anywhere font-semibold">{muc.chuDe}</h4>}
             {muc.nguoiPhatBieu && <p className="wrap-anywhere text-sm">Người phát biểu · {muc.nguoiPhatBieu}</p>}
             {muc.yKienChinh && <NoiDungSoanThao className="text-sm" noiDung={muc.yKienChinh} />}

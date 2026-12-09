@@ -1,12 +1,12 @@
 const TRANG_THAI_LICH = {
-  DE_XUAT: { ten: 'Đề xuất', the: 'bg-amber-50 text-amber-900' },
-  DA_XAC_NHAN: { ten: 'Đã xác nhận', the: 'bg-emerald-100 text-emerald-900' },
-  TU_CHOI: { ten: 'Từ chối', the: 'bg-rose-50 text-rose-800' },
-  DA_HUY: { ten: 'Đã hủy', the: 'bg-slate-100 text-slate-700' },
-  THAY_THE: { ten: 'Đã thay thế', the: 'bg-slate-100 text-slate-700' },
+  DE_XUAT: { ten: 'Đề xuất', the: 'em-event-proposed' },
+  DA_XAC_NHAN: { ten: 'Đã xác nhận', the: 'em-event-confirmed' },
+  TU_CHOI: { ten: 'Từ chối', the: 'em-event-rejected' },
+  DA_HUY: { ten: 'Đã hủy', the: 'em-event-inactive' },
+  THAY_THE: { ten: 'Đã thay thế', the: 'em-event-inactive' },
 }
 
-export const CHIEU_CAO_GIO = 84
+export const CHIEU_CAO_GIO = 70
 
 export function maNgay(ngay) {
   return [ngay.getFullYear(), ngay.getMonth() + 1, ngay.getDate()]
@@ -29,7 +29,7 @@ function lichTrongNgay(danhSach, ngay) {
 
 export function trangThaiLich(lich) {
   return TRANG_THAI_LICH[lich.trangThai]
-    ?? { ten: lich.trangThai, the: 'bg-slate-100 text-slate-700' }
+    ?? { ten: lich.trangThai, the: 'em-event-inactive' }
 }
 
 export function congNgay(ngay, soNgay) {
@@ -50,13 +50,21 @@ export function xepLichTrongNgay(danhSach, ngay) {
   const lichTrongCot = lichTrongNgay(danhSach, ngay)
     .map((lich) => ({ lich, ...viTriLich(lich, ngay) }))
     .sort((a, b) => a.batDau - b.batDau)
-  const gioKetThucCuaCot = []
-
-  return lichTrongCot.map((muc) => {
-    const cotTrong = gioKetThucCuaCot.findIndex((gio) => gio <= muc.batDau)
-    const cot = cotTrong === -1 ? gioKetThucCuaCot.length : cotTrong
-    const ketThucHienThi = Math.max(muc.ketThuc, muc.batDau + 20 * 60 / CHIEU_CAO_GIO)
-    gioKetThucCuaCot[cot] = ketThucHienThi
-    return { ...muc, cot }
-  }).map((muc) => ({ ...muc, soCot: gioKetThucCuaCot.length }))
+  // Tách các nhóm giao nhau: lịch không trùng không bị thu hẹp bởi sự kiện ở giờ khác.
+  const result = []
+  let group = [], ends = [], groupEnd = -1
+  function flush() {
+    result.push(...group.map(m => ({ ...m, soCot: ends.length })))
+    group = []; ends = []; groupEnd = -1
+  }
+  for (const muc of lichTrongCot) {
+    if (muc.batDau >= groupEnd && group.length) flush()
+    let cot = ends.findIndex(gio => gio <= muc.batDau)
+    if (cot < 0) cot = ends.length
+    const end = Math.max(muc.ketThuc, muc.batDau + 20 * 60 / CHIEU_CAO_GIO)
+    ends[cot] = end; groupEnd = Math.max(groupEnd, end)
+    group.push({ ...muc, cot })
+  }
+  flush()
+  return result
 }

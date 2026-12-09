@@ -1,3 +1,5 @@
+import TroLyVanBan from '../../components/TroLyVanBan.jsx'
+import LichSuKetLuan from '../../components/LichSuKetLuan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -152,11 +154,13 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         </div>
       )}>
       <HieuLucVanBan vanBan={ketLuan} />
+      {ketLuan?.ketLuanId && <LichSuKetLuan cuocHopId={cuocHopId} token={token} />}
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600">Đang tải kết luận…</p>
       ) : coTheSua ? (
         <form onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
+          <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} onChen={(_, noiDung) => chenNoiDung(noiDung)} />
           {ketLuan?.trangThai === 'BI_TRA_LAI' && ketLuan.ghiChuPhanHoi && (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
               Lý do trả lại: {ketLuan.ghiChuPhanHoi}

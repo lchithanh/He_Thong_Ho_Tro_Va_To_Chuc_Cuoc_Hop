@@ -38,7 +38,7 @@ const MAU_DIEM_DANH = {
 const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 const CAC_MUC = [
   { id: 'noi-dung', ten: 'Nội dung', Icon: CalendarDays },
-  { id: 'ghi-chu', ten: 'Ghi chú', Icon: NotebookPen },
+  { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
   { id: 'diem-danh', ten: 'Điểm danh', tacVuChuTri: 'Xem điểm danh', Icon: Users },
   { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
   { id: 'bau-chon', ten: 'Bầu chọn', tacVuChuTri: 'Quản lý bầu chọn', Icon: Award },
@@ -148,6 +148,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
+  const [phienSo, setPhienSo] = useState('')
   const [muc, setMuc] = useState(mucBanDau ?? '')
   const [lanTai, setLanTai] = useState(0)
   const [thongKePhong, setThongKePhong] = useState(null)
@@ -474,6 +475,17 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
                         kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} />
+                      {mucHienTai.id === 'ghi-chu' && <section className="mt-5 border-t border-slate-200 phong-toi:border-phong-vien pt-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-semibold">Biểu quyết & bầu chọn trong sổ thư ký</h3>
+                          <div className="flex gap-2">
+                            {coMat && <button className="em-action" type="button" aria-pressed={phienSo === 'bieu-quyet'} onClick={() => setPhienSo(phienSo === 'bieu-quyet' ? '' : 'bieu-quyet')}>Biểu quyết</button>}
+                            {laNguoiDieuHanh && <button className="em-action" type="button" aria-pressed={phienSo === 'bau-chon'} onClick={() => setPhienSo(phienSo === 'bau-chon' ? '' : 'bau-chon')}>Bầu chọn</button>}
+                          </div>
+                        </div>
+                        {phienSo === 'bieu-quyet' && coMat && <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />}
+                        {phienSo === 'bau-chon' && laNguoiDieuHanh && <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />}
+                      </section>}
                     </div>
                   )}
                   {mucHienTai.id === 'diem-danh' && <div className="space-y-4">

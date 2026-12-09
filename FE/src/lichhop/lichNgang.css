@@ -7,3 +7,14 @@
     grid-template-columns: minmax(168px, 17%) minmax(0, 1fr);
   }
 }
+
+@container (min-width: 1050px) {
+  .bo-cuc-lich-hop { grid-template-columns: 192px minmax(0,1fr); }
+  .bo-cuc-lich-hop > aside { border-right: 1px solid var(--em-border); border-bottom: 0; }
+}
+.em-calendar-filters { padding: 12px; background: white; border: 1px solid #dce4e9; border-radius: 6px; }
+.em-event { border-color: currentColor; border-left-width: 3px; }
+.em-event-confirmed { background: #ccfbef; color: #115e59; border-color: #6bc6b7; }
+.em-event-proposed { background: #fef0bf; color: #854d0e; border-color: #d6a942; }
+.em-event-rejected { background: #fee2e2; color: #9f1239; border-color: #e59a9a; }
+.em-event-inactive { background: #e8edf2; color: #475569; border-color: #aab9c5; }

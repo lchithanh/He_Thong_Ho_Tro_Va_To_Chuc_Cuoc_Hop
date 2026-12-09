@@ -1,3 +1,4 @@
+import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
@@ -302,6 +303,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
             />
           </label>
 
+          <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu} onChen={(event, noiDung) => chenGoiY(event, { noiDung })} />
           <div className="space-y-2">
             <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">

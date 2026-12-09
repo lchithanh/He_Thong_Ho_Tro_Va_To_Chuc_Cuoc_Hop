@@ -1,3 +1,4 @@
+import GoiYLich from '../../components/GoiYLich.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
@@ -43,6 +44,7 @@ function mocNhapLich(ngay) {
 export function FormDeXuatLich({
   cuocHopId, loaiHinh, token, ngayChon, khungGio, onDaTao, thongTinDeXuat, thoiLuongDuKienPhut,
 }) {
+  const [ngayMacDinh] = useState(() => maNgay(new Date()))
   const [loiLuu, setLoiLuu] = useState('')
   const [thongBao, setThongBao] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
@@ -146,6 +148,8 @@ export function FormDeXuatLich({
 
   return (
       <form ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+        <GoiYLich key={cuocHopId} cuocHopId={cuocHopId} token={token} ngay={gioBatDau?.slice(0,10) || (ngayChon instanceof Date ? maNgay(ngayChon) : ngayMacDinh)} thoiLuong={thoiLuongDuKienPhut}
+          onChon={m => { setGioBatDau(m.batDau.slice(0,16)); setGioKetThuc(m.ketThuc.slice(0,16)); setPhongHopId(m.phongHopId ? String(m.phongHopId) : ''); }} />
         {thongTinDeXuat?.khungGioDeXuat?.length > 0 && (
           <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-3">
             <p className="text-sm font-semibold text-blue-950">Khung giờ người đề xuất gợi ý</p>
