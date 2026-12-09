@@ -58,19 +58,19 @@
 }
 
 .so-tay-dau-vao {
-  min-height: 46rem;
-  height: clamp(46rem, 85dvh, 80rem);
+  min-height: 40rem;
+  height: clamp(40rem, calc(100dvh - 10rem), 68rem);
 }
 
 .so-tay-ket-qua { max-height: 48rem; }
 
 @container (min-width: 830px) {
   .so-tay-luoi.so-tay-hai-cot {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
   .so-tay-ket-qua {
     max-height: none;
-    height: clamp(46rem, 85dvh, 80rem);
+    height: clamp(40rem, calc(100dvh - 10rem), 68rem);
   }
 }
 
@@ -87,7 +87,7 @@
   .so-tay-tap-trung .so-tay-luoi { align-content: stretch; }
   .so-tay-tap-trung :is(.so-tay-dau-vao, .so-tay-ket-qua) {
     height: auto;
-    min-height: 46rem;
+    min-height: 40rem;
   }
 }
 
@@ -100,3 +100,7 @@
 .khong-gian-toi .so-tay-phang, .so-tay-phang.khong-gian-toi { --ds-border: #334155; --ds-bg: #0f172a; --ds-ink: #e2e8f0; --ds-primary-soft: #164e63; }
 .so-tay-dau-vao { overflow-y: auto; }
 .so-tay-dau-vao > .relative { min-height: 12rem; }
+
+
+.so-tay-dau-vao > .relative { min-height: 15rem; }
+.so-tay-dau-vao textarea { line-height: 1.5; }

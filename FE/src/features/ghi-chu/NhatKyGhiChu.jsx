@@ -47,13 +47,10 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
       {[['tat-ca','Tất cả'],['y-kien','Ý kiến'],['chot','Chủ trì chốt']].map(([id,ten])=><button type="button" key={id} aria-pressed={loai===id} onClick={()=>setLoai(id)} className={'border px-2 py-1 '+(loai===id?'border-teal-600 text-teal-700 phong-toi:text-phong-xanh':'border-slate-200 phong-toi:border-phong-vien')}>{ten}</button>)}
       {onTaiLai && <button type="button" onClick={onTaiLai} disabled={dangXuLy} className="ml-auto px-2 py-1 text-teal-700 phong-toi:text-phong-xanh">Tải lại</button>}
     </div>
-    <details className="shrink-0 px-3 pt-1 text-xs">
-      <summary className="cursor-pointer font-semibold text-slate-600 phong-toi:text-phong-chu-phu">Tìm và lọc{(tuKhoa || loai!=='tat-ca') && ' · '+dong.length+'/'+tatCa.length}</summary>
-      <div className="flex flex-wrap items-center gap-2 py-2">
-        <input type="search" aria-label="Tìm ghi chú" className={field+' !min-h-8 !py-1 sm:flex-1'} value={tuKhoa} onChange={e=>setTuKhoa(e.target.value)} placeholder="Người phát biểu, nội dung, chủ đề…"/>
-
-      </div>
-    </details>
+    <div className="shrink-0 flex items-center gap-2 px-3 py-2 text-xs">
+        <input type="search" aria-label="Tìm ghi chú" className={field+' !min-h-8 !py-1 flex-1'} value={tuKhoa} onChange={e=>setTuKhoa(e.target.value)} placeholder="Tìm theo tên, nội dung, chủ đề…"/>
+        {(tuKhoa || loai!=='tat-ca') && <span className="shrink-0 text-slate-500">{dong.length}/{tatCa.length}</span>}
+    </div>
     <div ref={khung} onScroll={e => { const el=e.currentTarget; ganCuoi.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; setHienCuoi(!ganCuoi.current) }}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1 sm:px-4 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">
       {danhSach?.length === 0 && <div className="py-12 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Chưa có ghi chú. Gõ nội dung ở ô nhập và nhấn Enter để bắt đầu.</div>}
@@ -95,3 +92,4 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
     {hienCuoi && <button type="button" className={buttons.secondary+' absolute bottom-2 right-3 '} onClick={cuonCuoi}>↓ Ghi chú mới nhất</button>}
   </div>
 }
+

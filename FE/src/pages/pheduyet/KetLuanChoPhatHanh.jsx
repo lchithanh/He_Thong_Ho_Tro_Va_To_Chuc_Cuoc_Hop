@@ -127,7 +127,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
           </summary>
 
           <KhongGianVanBan banXem={dangMo[ketLuan.ketLuanId] && (
-              <div className="min-w-0 space-y-3"><BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tieuDe={ketLuan.tieuDe}
+              <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tieuDe={ketLuan.tieuDe}
                 noiDung={ketLuan.noiDung} trangThai={ketLuan.trangThai === 'CHO_DUYET'
                   ? 'Chờ chủ trì duyệt' : 'Đã duyệt · chờ chủ trì phát hành'} />
                 <DoiChieuKetLuan cuocHopId={ketLuan.cuocHopId} token={token} />

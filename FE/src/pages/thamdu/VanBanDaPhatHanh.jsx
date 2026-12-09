@@ -47,7 +47,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
 
   return (
     <div className="space-y-4">
-      <BanXemTruocVanBan
+      <BanXemTruocVanBan cheDoDoc
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.tieuDe}
         noiDung={bienBan.noiDungChinhThuc}

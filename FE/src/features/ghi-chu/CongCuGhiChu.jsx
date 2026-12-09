@@ -1,15 +1,15 @@
 import { buttons } from './styles.js'
 
-const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'bien-ban':'Biên bản' }
+const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'nghi-quyet':'Nghị quyết', 'bien-ban':'Tổng hợp' }
 
 export default function CongCuGhiChu({ muc, mucDuocMo, onChon, onDong, congCu, duThao, onMoTrang }) {
   return <aside aria-label="Công cụ cuộc họp bên cạnh ghi chú"
     className="so-tay-ket-qua flex min-h-0 min-w-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
     <header className="shrink-0 border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{muc==='bien-ban'?'KẾT QUẢ TỔNG HỢP':'Công cụ cuộc họp'}</h3>
+        <h3 className="text-sm font-semibold">{muc==='bien-ban'?'TỔNG HỢP GHI CHÚ':'CÔNG CỤ CUỘC HỌP'}</h3>
         <div className="flex gap-1">
-          {['bieu-quyet','bau-chon'].includes(muc) && onMoTrang && <button type="button" className={buttons.secondary+' !min-h-8 !py-1 !text-xs'} onClick={()=>onMoTrang(muc)}>Mở toàn trang</button>}
+          {['bieu-quyet','bau-chon','nghi-quyet'].includes(muc) && onMoTrang && <button type="button" className={buttons.secondary+' !min-h-8 !py-1 !text-xs'} onClick={()=>onMoTrang(muc)}>Mở toàn trang</button>}
           <button type="button" aria-label="Thu gọn công cụ" className={buttons.secondary+' !min-h-8 !py-1 !text-xs'} onClick={onDong}>Thu gọn</button>
         </div>
       </div>
@@ -23,3 +23,4 @@ export default function CongCuGhiChu({ muc, mucDuocMo, onChon, onDong, congCu, d
     </div>
   </aside>
 }
+

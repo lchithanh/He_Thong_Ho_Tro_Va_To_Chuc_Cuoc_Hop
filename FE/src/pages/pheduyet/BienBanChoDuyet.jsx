@@ -101,7 +101,7 @@ export default function BienBanChoDuyet({ token }) {
           </summary>
 
           <KhongGianVanBan banXem={dangMo[bienBan.yeuCauPheDuyetId] && (
-            <BanXemTruocVanBan tenLoai="Biên bản cuộc họp" tieuDe={bienBan.tieuDe}
+            <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tieuDe={bienBan.tieuDe}
               noiDung={bienBan.noiDung} trangThai="Chờ chủ trì duyệt"
               thongTin={bienBan.soPhienBan == null ? [] : [['Phiên bản trình', bienBan.soPhienBan]]} />
           )}>

@@ -91,7 +91,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
   if (!vanBan) return <p className="text-sm">Chưa có văn bản cho cuộc họp này.</p>
   return (
     <KhongGianVanBan banXem={(
-      <BanXemTruocVanBan
+      <BanXemTruocVanBan cheDoDoc
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
         tieuDe={vanBan.tieuDe}
         trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}

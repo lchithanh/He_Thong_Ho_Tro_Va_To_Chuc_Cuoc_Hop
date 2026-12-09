@@ -484,6 +484,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                         congCu={{
                           'bieu-quyet': coMat ? <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} /> : null,
                           'bau-chon': laNguoiDieuHanh ? <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} /> : null,
+                          'nghi-quyet': laNguoiDieuHanh ? <NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false}/> : null,
                         }} />
                     </div>
                   )}
@@ -509,3 +510,4 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     </div>
   )
 }
+

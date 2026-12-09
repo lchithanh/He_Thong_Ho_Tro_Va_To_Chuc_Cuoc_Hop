@@ -44,7 +44,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const cacChuDe = dsChuDe(hop?.noiDungDuKien, danhSach)
   const dangTapTrung = kichHoat && tapTrung
   const congCuDuocMo = ['bieu-quyet','bau-chon'].filter(muc=>mucDuocMo.includes(muc) && congCu[muc])
-  const cacCongCu = ['thong-tin',...congCuDuocMo,'bien-ban']
+  const coNghiQuyet = mucDuocMo.includes('nghi-quyet') && !!congCu['nghi-quyet']
+  const cacCongCu = ['thong-tin',...congCuDuocMo,...(coNghiQuyet ? ['nghi-quyet'] : []),'bien-ban']
   const congCuHienTai = kichHoat && cacCongCu.includes(mucCongCu) ? mucCongCu : null
   const xemTruoc = congCuHienTai === 'bien-ban'
   const moBieuQuyet = congCuDuocMo.includes(congCuHienTai)
@@ -106,13 +107,13 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
       <div className="so-tay-khong-gian flex-1 min-h-0">
         <nav aria-label="Không gian ghi chú và nguồn dữ liệu" className="so-tay-nguon border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-3 text-sm">
           <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 phong-toi:text-phong-chu-phu">Không gian làm việc</p>
-          <button type="button" aria-pressed={xemTruoc} onClick={()=>{setMucCongCu('bien-ban');focusNhap()}} className="so-tay-lien-ket"><LayoutDashboard size={17}/> Tổng quan & tổng hợp</button>
+          <button type="button" aria-pressed={xemTruoc} onClick={()=>{setMucCongCu('bien-ban');focusNhap()}} className="so-tay-lien-ket"><LayoutDashboard size={17}/> Tổng hợp ghi chú</button>
           <button type="button" onClick={()=>nhatKy.current?.scrollIntoView({block:'nearest',behavior:'instant'})} className="so-tay-lien-ket"><History size={17}/> Nhật ký ghi chú <span className="ml-auto text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'}</span></button>
           <button type="button" aria-pressed={congCuHienTai==='thong-tin'} className="so-tay-lien-ket" onClick={()=>setMucCongCu('thong-tin')}><FileText size={17}/> Thông tin họp</button>
           {onMoMuc && mucDuocMo.includes('diem-danh') && <button type="button" className="so-tay-lien-ket" onClick={()=>{setTapTrung(false);onMoMuc('diem-danh')}}><Users size={17}/> Điểm danh</button>}
           {congCuDuocMo.includes('bieu-quyet') && <button type="button" aria-pressed={congCuHienTai==='bieu-quyet'} className="so-tay-lien-ket" onClick={()=>setMucCongCu('bieu-quyet')}><Vote size={17}/> Biểu quyết</button>}
           {congCuDuocMo.includes('bau-chon') && <button type="button" aria-pressed={congCuHienTai==='bau-chon'} className="so-tay-lien-ket" onClick={()=>setMucCongCu('bau-chon')}><Award size={17}/> Bầu chọn</button>}
-          {onMoMuc && mucDuocMo.includes('nghi-quyet') && <button type="button" className="so-tay-lien-ket" onClick={()=>{setTapTrung(false);onMoMuc('nghi-quyet')}}><FileText size={17}/> Nghị quyết</button>}
+          {coNghiQuyet ? <button type="button" className="so-tay-lien-ket" aria-pressed={congCuHienTai==='nghi-quyet'} onClick={()=>setMucCongCu('nghi-quyet')}><FileText size={17}/> Nghị quyết</button> : onMoMuc && mucDuocMo.includes('nghi-quyet') && <button type="button" className="so-tay-lien-ket" onClick={()=>{setTapTrung(false);onMoMuc('nghi-quyet')}}><FileText size={17}/> Nghị quyết</button>}
           <div className="so-tay-nguon-nhom mt-3 border-t border-slate-200 phong-toi:border-phong-vien pt-3">
             <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 phong-toi:text-phong-chu-phu">Nguồn dữ liệu cuộc họp</p>
             <button type="button" onClick={focusNhap} disabled={!sanSang} className="so-tay-lien-ket"><NotebookPen size={17}/> Ghi chú thư ký <span className="ml-auto text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'}</span></button>
@@ -124,8 +125,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
       <div className={'so-tay-luoi min-h-0 flex-1 '+(congCuHienTai?'so-tay-hai-cot':'')}>
         <div className="so-tay-dau-vao flex min-w-0 min-h-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
           <div className="shrink-0 px-4 pt-5 pb-3 sm:px-5">
-            <h4 className="font-bold text-sm">DỮ LIỆU ĐẦU VÀO CUỘC HỌP</h4>
-            <p className="mt-3 font-semibold text-sm">1. Ghi chú trực tiếp & nhập giọng nói</p>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-sm">GHI CHÚ TRỰC TIẾP</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length ?? '—'} đã lưu</span></div>
+            <p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Chọn người, nhập nội dung và nhấn Enter để ghi.</p>
           </div>
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
 
@@ -143,8 +144,8 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             </div>
             <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
             <div className={'border bg-white phong-toi:bg-phong-mat '+(chot?'border-emerald-500':'border-slate-300 phong-toi:border-phong-vien')}>
-              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={6} maxLength={4000} value={noiDung} disabled={!sanSang}
-                onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Gõ hoặc đọc nội dung bằng OpenWhispr…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-32 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
+              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={4} maxLength={4000} value={noiDung} disabled={!sanSang}
+                onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Gõ hoặc đọc nội dung bằng OpenWhispr…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
                 <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>{setTroGiup(true);focusNhap()}}><Mic size={16}/> Nhập giọng nói</button>
                 <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">OpenWhispr · ứng dụng ngoài</span>
@@ -161,7 +162,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             {!banXoa && thongBao && <p role="status" className="text-xs text-emerald-700 phong-toi:text-phong-luc">{thongBao}</p>}
           </form>
           <div ref={nhatKy} className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 phong-toi:border-phong-vien px-3 py-3 sm:px-4">
-            <h4 className="text-sm font-semibold">2. Nhật ký ghi chú</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'} ghi chú</span>
+            <h4 className="text-sm font-semibold">Nhật ký ghi chú</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'} ghi chú</span>
           </div>
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
@@ -175,3 +176,4 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     </section>
   </div>
 }
+

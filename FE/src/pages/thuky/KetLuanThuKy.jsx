@@ -36,6 +36,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [lanTai, setLanTai] = useState(0)
   const [lanDoiChieu, setLanDoiChieu] = useState(0)
   const [thongBao, setThongBao] = useState('')
+  const [coTepChuaLuu, setCoTepChuaLuu] = useState(false)
   const coTheSua = ketLuan === null
     || ['NHAP', 'BI_TRA_LAI'].includes(ketLuan?.trangThai)
 
@@ -69,6 +70,16 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     o.focus()
   }
 
+  function dungBanGoiY(_, noiDung) {
+    const o = oNoiDung.current
+    if (!o || dangLuu || !noiDung?.trim() || o.value.trim() === noiDung.trim()) return
+    if (o.value.trim() && !window.confirm('Thay nội dung đang soạn bằng bản tổng hợp/gợi ý? Bản đã lưu và dữ liệu nguồn không thay đổi cho đến khi nhấn Lưu.')) return
+    o.setRangeText(noiDung.trim(), 0, o.value.length, 'end')
+    o.dispatchEvent(new Event('input', { bubbles: true }))
+    capNhatBanXemTruoc(o.form)
+    o.focus()
+  }
+
   async function xuLyLuu(event) {
     event.preventDefault()
     if (dangLuu) return
@@ -78,6 +89,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     const noiDung = form.get('noiDung').trim()
     const ghiChuTrinh = form.get('ghiChuTrinh')?.trim() || null
     const thaoTac = event.nativeEvent.submitter?.value
+    if (coTepChuaLuu) return
 
     setLoiLuu('')
     setThongBao('')
@@ -120,47 +132,35 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
 
   return (
-    <section className="em-flow-card space-y-4">
+    <section className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">Kết luận cuộc họp</h3>
+        <h3 className="sr-only">Kết luận cuộc họp</h3>
         {!coTheSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"
           disabled={dangLuu} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới trạng thái</button>}
       </div>
-      {ketLuan && (
-        <dl className="grid gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
-          {[
-            ['Người soạn', ketLuan.tenNguoiSoan || 'Chưa có thông tin'],
-            ['Người duyệt', ketLuan.tenNguoiDuyet || 'Chưa phân công duyệt'],
-            ['Lần trình', ketLuan.yeuCauPheDuyetId == null ? 'Chưa trình duyệt' : `Yêu cầu #${ketLuan.yeuCauPheDuyetId}`],
-            ['Thời điểm trình', ketLuan.ngayTrinhDuyet ? new Date(ketLuan.ngayTrinhDuyet).toLocaleString('vi-VN') : 'Chưa trình duyệt'],
-            ['Người phát hành', ketLuan.tenNguoiPhatHanh || 'Chưa phát hành'],
-            ['Ngày phát hành', ketLuan.ngayPhatHanh ? new Date(ketLuan.ngayPhatHanh).toLocaleString('vi-VN') : 'Chưa phát hành'],
-          ].map(([nhan, giaTri]) => (
-            <div key={nhan}><dt className="font-medium">{nhan}</dt><dd>{giaTri}</dd></div>
-          ))}
-        </dl>
-      )}
 
-      <KhongGianVanBan banXem={ketLuan !== undefined && (
-        <div className="min-w-0 space-y-3"><BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
+
+      <KhongGianVanBan coCheDo tenLoai="Kết luận" trangThai={TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp'}
+        mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
+        banXem={ketLuan !== undefined && (
+        <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
           noiDung={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
           trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={ketLuan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? ketLuan?.ngayPhatHanh} />
-        <DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
+        <div data-vb-muc="doi-chieu"><DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
           noiDung={banNhapXemTruoc?.noiDung}
           layNoiDung={coTheSua ? () => oNoiDung.current?.value : undefined}
-          chenNoiDung={coTheSua ? chenNoiDung : undefined} />
+          chenNoiDung={coTheSua ? chenNoiDung : undefined} /></div>
         </div>
       )}>
       <HieuLucVanBan vanBan={ketLuan} />
-      {ketLuan?.ketLuanId && <LichSuKetLuan cuocHopId={cuocHopId} token={token} />}
+
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600">Đang tải kết luận…</p>
       ) : coTheSua ? (
-        <form onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
-          <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} onChen={(_, noiDung) => chenNoiDung(noiDung)} />
+        <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
           {ketLuan?.trangThai === 'BI_TRA_LAI' && ketLuan.ghiChuPhanHoi && (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
               Lý do trả lại: {ketLuan.ghiChuPhanHoi}
@@ -180,39 +180,38 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           </label>
 
           <SoanThaoVanBan key={ketLuan?.ketLuanId ?? 'moi'} nhan="Nội dung kết luận"
-            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={5} onDinhDang={capNhatBanXemTruoc} />
+            oNhap={oNoiDung} name="noiDung" defaultValue={ketLuan?.noiDung ?? ''} rows={18} onDinhDang={capNhatBanXemTruoc} />
 
+          <details data-vb-muc="tro-ly" className="em-document-tools">
+            <summary>Trợ lý soạn thảo · Tổng hợp nguồn và AI tùy chọn</summary>
+            <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} nhanChen="Dùng làm nội dung kết luận" onChen={dungBanGoiY} />
+          </details>
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
           {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
 
-          {ketLuan && (
-            <label className="block text-sm font-medium">
-              Ghi chú trình duyệt (không bắt buộc)
-              <textarea name="ghiChuTrinh" rows={2} className={LOP_TRUONG} />
-            </label>
-          )}
+          <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
+            <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
+          </details>
 
-          <button
+          <div className="em-drafting-save"><button
             type="submit"
             value="luu"
-            disabled={dangLuu}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            disabled={dangLuu || coTepChuaLuu}
+            className="border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {dangLuu ? 'Đang lưu…' : ketLuan ? 'Lưu chỉnh sửa' : 'Lưu nháp kết luận'}
           </button>
-          {ketLuan && (
-            <button
+          <button
               type="submit"
               value="trinh"
-              disabled={dangLuu}
-              className="ml-2 rounded-lg bg-blue-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              disabled={dangLuu || coTepChuaLuu}
+              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
               {dangLuu ? 'Đang lưu và trình…' : 'Lưu và trình duyệt'}
-            </button>
-          )}
+            </button>{coTepChuaLuu && <p role="status" className="text-xs">Tải tệp đã chọn lên hoặc bỏ chọn trước khi lưu và trình.</p>}</div>
         </form>
       ) : (
-        <div className="space-y-3 rounded-lg border border-slate-200 p-4">
+        <div data-vb-muc="noi-dung" className="space-y-3">
           <p className="text-sm text-slate-600">
             Kết luận #{ketLuan.ketLuanId} ·{' '}
             {TEN_TRANG_THAI[ketLuan.trangThai] ?? ketLuan.trangThai}
@@ -237,11 +236,27 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
         </div>
       )}
-      {ketLuan && <TaiLieuKetLuan cuocHopId={cuocHopId} token={token} choPhepTaiLen={coTheSua && !dangLuu} />}
+            {ketLuan && (
+        <details data-vb-muc="thong-tin" className="em-document-tools"><summary>Thông tin và trạng thái văn bản</summary><dl className="grid gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
+          {[
+            ['Người soạn', ketLuan.tenNguoiSoan || 'Chưa có thông tin'],
+            ['Người duyệt', ketLuan.tenNguoiDuyet || 'Chưa phân công duyệt'],
+            ['Lần trình', ketLuan.yeuCauPheDuyetId == null ? 'Chưa trình duyệt' : `Yêu cầu #${ketLuan.yeuCauPheDuyetId}`],
+            ['Thời điểm trình', ketLuan.ngayTrinhDuyet ? new Date(ketLuan.ngayTrinhDuyet).toLocaleString('vi-VN') : 'Chưa trình duyệt'],
+            ['Người phát hành', ketLuan.tenNguoiPhatHanh || 'Chưa phát hành'],
+            ['Ngày phát hành', ketLuan.ngayPhatHanh ? new Date(ketLuan.ngayPhatHanh).toLocaleString('vi-VN') : 'Chưa phát hành'],
+          ].map(([nhan, giaTri]) => (
+            <div key={nhan}><dt className="font-medium">{nhan}</dt><dd>{giaTri}</dd></div>
+          ))}
+        </dl></details>
+      )}
+      {ketLuan?.ketLuanId && <details data-vb-muc="lich-su" className="em-document-tools"><summary>Lịch sử phiên bản</summary><LichSuKetLuan cuocHopId={cuocHopId} token={token}/></details>}
+      {ketLuan && <div data-vb-muc="tai-lieu"><TaiLieuKetLuan cuocHopId={cuocHopId} token={token} choPhepTaiLen={coTheSua && !dangLuu} onTepChuaLuuThayDoi={setCoTepChuaLuu} /></div>}
       </KhongGianVanBan>
     </section>
   )
 }
+
 
 
 
