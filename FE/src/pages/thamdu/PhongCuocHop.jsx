@@ -140,6 +140,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
   const [trinhChieu, setTrinhChieu] = useState(false)
+  const [hienDieuHanh, setHienDieuHanh] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
   const [baoCaoKetThuc, setBaoCaoKetThuc] = useState(null)
@@ -232,6 +233,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const mucHienTai = cacMuc.find(({ id }) => id === muc)
     ?? CAC_MUC.find(({ id }) => id === (chiXemHoSo ? 'ke-hoach-tai-lieu' : laThuKy && dangHop ? 'diem-danh' : 'noi-dung'))
   const IconMuc = mucHienTai.Icon
+  const cheDoSoTay = mucHienTai.id === 'ghi-chu' && laThuKy && dangHop && !chiXemHoSo
   const hienThanhVien = thongKe && ['noi-dung', 'bieu-quyet', 'bau-chon'].includes(mucHienTai.id)
 
   function chonMuc(id) {
@@ -294,19 +296,20 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }
 
   return (
-    <div className="em-live phong-hop grid min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <ThanhBenPhongHop soViec={soViec} cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
-        onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />
+    <div className={'em-live phong-hop grid min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 '+(cheDoSoTay?'':'md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]')}>
+      {!cheDoSoTay && <ThanhBenPhongHop soViec={soViec} cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
+        onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />}
 
       <div className="min-w-0">
-        <header className="em-live-header border-b border-slate-200 bg-white md:sticky md:top-0 md:z-20">
-          <div className="mx-auto flex max-w-[124rem] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <div className="min-w-0 grow sm:basis-64">
+        <header className={(cheDoSoTay?'bg-white phong-toi:bg-phong-mat text-slate-900 phong-toi:text-phong-chu border-slate-200 phong-toi:border-phong-vien':'em-live-header border-slate-200 bg-white')+' border-b md:sticky md:top-0 md:z-20'}>
+          <div className={'mx-auto flex flex-wrap items-center justify-between gap-3 px-4 '+(cheDoSoTay?'py-2.5':'max-w-[124rem] py-4 sm:px-6 lg:px-8')}>
+            {cheDoSoTay && onQuayLai && <button type="button" onClick={onQuayLai} className="flex shrink-0 items-center gap-2 border-r border-slate-200 phong-toi:border-phong-vien pr-3 text-sm font-medium text-slate-500 phong-toi:text-phong-chu-phu"><ArrowLeft size={18}/> Danh sách cuộc họp</button>}
+            <div className={'min-w-0 grow sm:basis-64 '+(cheDoSoTay?'flex flex-wrap items-center gap-x-3 gap-y-1':'')}>
               {hop && <p className={`${LOP_NHAN} ${dangHop ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700'}`}>
                 <span aria-hidden="true" className="size-2 rounded-full bg-current" />
                 {dangHop ? 'Đang diễn ra' : 'Đã kết thúc'}
               </p>}
-              <h1 className="mt-1 break-words text-xl font-bold leading-snug tracking-tight sm:text-2xl">{hop?.tieuDe || 'Phòng họp'}</h1>
+              <h1 className={'break-words font-bold leading-snug tracking-tight '+(cheDoSoTay?'order-first text-lg':'mt-1 text-xl sm:text-2xl')}>{hop?.tieuDe || 'Phòng họp'}</h1>
             </div>
             <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi px-3 py-2">
               <HopThongBao token={token} onMoLienQuan={onMoThongBao} />
@@ -321,11 +324,13 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
           </div>
         </header>
 
-        <main className="mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+        <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}
           {!hop && !loiTai && <p role="status" className={LOP_KHUNG + ' p-4'}>Đang mở phòng họp…</p>}
           {hop && <>
-            <section className={LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
+            <div className={cheDoSoTay?'border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat':'contents'}>
+            {cheDoSoTay && <button type="button" aria-expanded={hienDieuHanh || xacNhanKetThuc || !!loiLuu} onClick={()=>setHienDieuHanh(v=>!v)} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span>Thông tin & điều hành cuộc họp</span><span>{hienDieuHanh || xacNhanKetThuc || loiLuu?'−':'+'}</span></button>}
+            <section hidden={cheDoSoTay && !hienDieuHanh && !xacNhanKetThuc && !loiLuu} className={cheDoSoTay?'space-y-3 border-t border-slate-200 phong-toi:border-phong-vien p-3':LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
               {mucHienTai.id === 'noi-dung' && <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                   ['Chủ trì', hop.tenChuTri, Users],
@@ -422,8 +427,9 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                 </div>
               )}
             </section>
+            </div>
 
-            {laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} />}
+            {laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} gon={cheDoSoTay} />}
 
             {laChuTri && dangHop && mucHienTai.id === 'noi-dung' && (
               <section className={LOP_KHUNG + ' space-y-3 p-4 sm:p-5'} aria-labelledby="tac-vu-chu-tri">
@@ -443,12 +449,12 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
             )}
 
             <div className={hienThanhVien ? 'grid grid-cols-1 items-start gap-5 min-[1050px]:grid-cols-[minmax(0,1fr)_minmax(18rem,32%)]' : undefined}>
-              <section className={LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
-                <div className={mucHienTai.id === 'ghi-chu' ? 'sr-only' : "flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6"}>
+              <section className={cheDoSoTay?'min-w-0':LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
+                <div className={cheDoSoTay?'sr-only':'flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6'}>
                   <IconMuc size={21} className="shrink-0 text-amber-300" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>
-                <div id="noi-dung-muc-phong-hop" className={mucHienTai.id === 'ghi-chu' ? "min-w-0 p-1 sm:p-2" : "min-w-0 p-4 sm:p-6"}>
+                <div id="noi-dung-muc-phong-hop" className={cheDoSoTay ? "min-w-0" : "min-w-0 p-4 sm:p-6"}>
                   {mucHienTai.id === 'noi-dung' && (
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                       <section className="min-w-0 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi p-4">
