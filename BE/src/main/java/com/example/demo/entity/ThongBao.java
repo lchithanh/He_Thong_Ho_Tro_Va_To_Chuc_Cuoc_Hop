@@ -39,10 +39,10 @@ public class ThongBao {
     @JoinColumn(name = "cuoc_hop_id")
     private CuocHop cuocHop;
 
-    @Column(name = "nhom_id")
+    @jakarta.persistence.Transient
     private Integer nhomId;
 
-    @Column(name = "bau_lai_yeu_cau_id")
+    @jakarta.persistence.Transient
     private Integer bauLaiYeuCauId;
 
     @Column(name = "tieu_de", nullable = false, length = 255)

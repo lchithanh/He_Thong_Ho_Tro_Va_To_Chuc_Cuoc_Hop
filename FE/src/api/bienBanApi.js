@@ -120,3 +120,13 @@ export async function taiXuongTaiLieuBienBan(cuocHopId, taiLieu, token) {
   lienKet.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+
+export async function layGoiYKetQuaBienBan(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/bien-ban/cuoc-hop/${cuocHopId}/goi-y-ket-qua`, { token, signal })
+  return docPhanHoiBienBan(response)
+}
+
+export async function doiChieuBienBan(bienBanId, token) {
+  return docPhanHoiBienBan(await goiApi(`/api/bien-ban/${bienBanId}/doi-chieu-ket-qua`, { token }))
+}

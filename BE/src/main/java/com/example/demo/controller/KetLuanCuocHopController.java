@@ -27,6 +27,7 @@ import com.example.demo.dto.request.XuLyBienBanRequest;
 import com.example.demo.dto.response.KetLuanCuocHopResponse;
 import com.example.demo.dto.response.TaiLenTaiLieuKetLuanResponse;
 import com.example.demo.service.KetLuanCuocHopService;
+import com.example.demo.service.DoiChieuKetLuanService;
 import com.example.demo.service.NguoiDungHienTaiService;
 import com.example.demo.service.TaiLieuKetLuanService;
 import com.example.demo.service.TaiLieuKetLuanService.TepKetLuanTaiXuong;
@@ -41,6 +42,25 @@ public class KetLuanCuocHopController {
     private final KetLuanCuocHopService ketLuanCuocHopService;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final TaiLieuKetLuanService taiLieuKetLuanService;
+
+    private final DoiChieuKetLuanService doiChieuKetLuanService;
+
+    public record NoiDungDoiChieu(String noiDung) {}
+
+    @GetMapping("/{cuocHopId}/ket-luan/doi-chieu")
+    public DoiChieuKetLuanService.BaoCao doiChieuBanDaLuu(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return doiChieuKetLuanService.kiemTra(cuocHopId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication), null, true);
+    }
+
+    @PostMapping("/{cuocHopId}/ket-luan/doi-chieu")
+    public DoiChieuKetLuanService.BaoCao doiChieuBanNhap(
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestBody NoiDungDoiChieu request, Authentication authentication) {
+        return doiChieuKetLuanService.kiemTra(cuocHopId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication), request.noiDung(), false);
+    }
 
     @PostMapping("/{cuocHopId}/ket-luan")
     public ResponseEntity<KetLuanCuocHopResponse> taoKetLuanNhap(

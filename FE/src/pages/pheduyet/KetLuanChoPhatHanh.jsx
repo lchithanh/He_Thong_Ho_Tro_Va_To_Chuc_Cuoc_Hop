@@ -11,6 +11,7 @@ import {
 } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
+import DoiChieuKetLuan from '../thuky/DoiChieuKetLuan.jsx'
 import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
 
 export default function KetLuanChoPhatHanh({ token, cheDo }) {
@@ -126,9 +127,11 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
           </summary>
 
           <KhongGianVanBan banXem={dangMo[ketLuan.ketLuanId] && (
-              <BanXemTruocVanBan tenLoai="Kết luận cuộc họp" tieuDe={ketLuan.tieuDe}
+              <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tieuDe={ketLuan.tieuDe}
                 noiDung={ketLuan.noiDung} trangThai={ketLuan.trangThai === 'CHO_DUYET'
                   ? 'Chờ chủ trì duyệt' : 'Đã duyệt · chờ chủ trì phát hành'} />
+                <DoiChieuKetLuan cuocHopId={ketLuan.cuocHopId} token={token} />
+              </div>
             )}>
           <div className="mt-3 space-y-3">
             <p className="text-xs text-slate-500">Cuộc họp #{ketLuan.cuocHopId}

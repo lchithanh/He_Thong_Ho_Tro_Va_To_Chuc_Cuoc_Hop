@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
@@ -46,11 +48,12 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
 
   return (
     <div className="space-y-4">
-      <BanXemTruocVanBan
+      <BanXemTruocVanBan cheDoDoc
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.tieuDe}
         noiDung={bienBan.noiDungChinhThuc}
-        trangThai="Đã phát hành"
+        trangThai={nhanHieuLuc(bienBan)}
+        ngayPhatHanh={bienBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan.ngayPhatHanh}
         tenNguoiKy={cuocHop?.tenNguoiChuTri}
         thongTin={thongTin}
       />
@@ -104,14 +107,18 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên văn bản hoặc cuộc họp"
         cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày phát hành" />}
       {danhSach?.length > 0 && !daLoc.length && <p>Không tìm thấy văn bản phù hợp.</p>}
-      {daLoc?.map((vanBan) => {
+      {daLoc?.length > 0 && <div className="em-registry"><table>
+        <thead><tr><th>Cuộc họp</th><th>Hiệu lực</th><th>Ngày phát hành</th><th>Thao tác</th></tr></thead>
+        <tbody>{daLoc.map((vanBan) => {
         const id = vanBan[truongId]
         const dangXem = idDangXem === id
 
         return (
-          <article key={id} className="rounded-lg border border-slate-200 p-4">
-            <h3 className="font-semibold">{vanBan.tieuDeCuocHop || `Cuộc họp #${vanBan.cuocHopId}`}</h3>
-            <p className="text-sm text-slate-600">Phát hành · {dinhDangNgayGio(vanBan.ngayPhatHanh)}</p>
+          <Fragment key={id}><tr>
+            <th scope="row">{vanBan.tieuDeCuocHop || `Cuộc họp #${vanBan.cuocHopId}`}</th>
+            <td>{nhanHieuLuc(vanBan)}</td>
+            <td>{dinhDangNgayGio(vanBan.ngayPhatHanh)}</td>
+            <td>
             <button
               type="button"
               aria-expanded={dangXem}
@@ -127,23 +134,25 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
                 Hồ sơ và tài liệu
               </a>
             )}
-            {dangXem && (
+            </td></tr>
+            {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
+                <HieuLucVanBan vanBan={vanBan} />
                 {loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (
                   <>
                     <h4 className="text-lg font-bold">{vanBan.tieuDe}</h4>
                     <NoiDungSoanThao className="text-sm leading-7"
-                      noiDung={vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
+                      noiDung={vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? 'Văn bản đã thu hồi.' : vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
                     <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
                   </>
                 )}
               </div>
-            )}
-          </article>
+            </td></tr>}
+          </Fragment>
         )
-      })}
+      })}</tbody></table></div>}
     </section>
   )
 }

@@ -37,13 +37,16 @@ function tenTep(taiLieu) {
   return taiLieu.tenFileGoc || taiLieu.tenTaiLieu || `Tài liệu #${taiLieu.taiLieuId}`
 }
 
-export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai = 'ket-luan', danhSachCoSan }) {
+export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai = 'ket-luan', danhSachCoSan, onTepChuaLuuThayDoi }) {
   const phienDongBo = useDongBoDuLieu()
   const taiLieuVanBan = TAI_LIEU[loai]
   const [danhSachTaiVe, setDanhSach] = useState(null)
   const [lanTai, setLanTai] = useState(0)
   const [tepIdDaChon, setTepIdDaChon] = useState(null)
   const [dangTaiLen, setDangTaiLen] = useState(false)
+  const [coTepDaChon, setCoTepDaChon] = useState(false)
+  useEffect(() => { onTepChuaLuuThayDoi?.(coTepDaChon || dangTaiLen) }, [coTepDaChon, dangTaiLen, onTepChuaLuuThayDoi])
+  useEffect(() => () => onTepChuaLuuThayDoi?.(false), [onTepChuaLuuThayDoi])
   const [loiDanhSach, setLoiDanhSach] = useState('')
   const [loiThaoTac, setLoiThaoTac] = useState('')
 
@@ -89,6 +92,7 @@ export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai =
       const daTaiLen = await taiLieuVanBan.taiLen(cuocHopId, file, token)
       setTepIdDaChon(daTaiLen.taiLieuId)
       form.reset()
+      setCoTepDaChon(false)
       setLanTai((hienTai) => hienTai + 1)
     } catch (loi) {
       setLoiThaoTac(loi.message)
@@ -134,12 +138,14 @@ export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai =
             <input
               name="file"
               type="file"
+              onChange={e=>setCoTepDaChon(!!e.target.files?.length)}
               required
               disabled={dangTaiLen}
               className="max-w-full rounded-lg border border-slate-300 p-2 phong-toi:truong-phong-hop"
             />
           </label>
 
+          {coTepDaChon && <button type="button" disabled={dangTaiLen} className="border px-3 py-2 text-sm" onClick={event=>{event.currentTarget.form.reset();setCoTepDaChon(false)}}>Bỏ chọn tệp</button>}
           <button
             type="submit"
             disabled={dangTaiLen}

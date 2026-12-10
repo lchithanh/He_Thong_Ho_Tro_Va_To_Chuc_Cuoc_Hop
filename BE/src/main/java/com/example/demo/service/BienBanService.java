@@ -181,11 +181,13 @@ public class BienBanService {
                     cuocHop.getMaCuocHop(), chuTri == null ? null : chuTri.getHoTen(),
                     cuocHop.getLoaiHinh(), cuocHop.getPhamViCuocHop(),
                     cuocHop.getThoiGianBatDauThucTe(), cuocHop.getThoiGianKetThucThucTe());
+            var hieuLuc = LichSuVanBanPhatHanh.xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
             return new BienBanDaPhatHanhResponse(
                     bienBan.getBienBanId(), cuocHop.getCuocHopId(), cuocHop.getTieuDe(),
-                    bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getTrangThai(),
+                    hieuLuc.tieuDe(), hieuLuc.noiDung(), bienBan.getTrangThai(),
                     bienBan.getNgayDuyet(), bienBan.getNgayPhatHanh(), phienBanTheoBienBan.get(bienBan.getBienBanId()), thongTin,
-                    taiLieuTheoCuocHop.getOrDefault(cuocHop.getCuocHopId(), List.of()));
+                    taiLieuTheoCuocHop.getOrDefault(cuocHop.getCuocHopId(), List.of()),
+                    hieuLuc);
         }).toList();
     }
 
@@ -348,6 +350,7 @@ public class BienBanService {
 
         NguoiDung nguoiDuyet = "CHO_DUYET".equals(bienBan.getTrangThai())
                 ? bienBan.getCuocHop().getNguoiChuTri() : bienBan.getNguoiDuyet();
+        var hieuLuc = "DA_PHAT_HANH".equals(bienBan.getTrangThai()) ? LichSuVanBanPhatHanh.xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh()) : null;
         return new BienBanResponse(
                 bienBan.getBienBanId(),
                 bienBan.getCuocHop().getCuocHopId(),
@@ -358,16 +361,17 @@ public class BienBanService {
                 nguoiDuyet != null
                         ? nguoiDuyet.getHoTen()
                         : null,
-                bienBan.getTieuDe(),
+                hieuLuc == null ? bienBan.getTieuDe() : hieuLuc.tieuDe(),
                 bienBan.getNoiDungGoc(),
-                bienBan.getNoiDungChinhThuc(),
+                hieuLuc == null ? bienBan.getNoiDungChinhThuc() : hieuLuc.noiDung(),
                 bienBan.getTrangThai(),
                 bienBan.getYKienPhanHoi(),
                 bienBan.getNgaySoan(),
                 bienBan.getNgayTrinhDuyet(),
                 bienBan.getNgayDuyet(), bienBan.getNgayPhatHanh(),
                 bienBan.getCuocHop().getTieuDe(),
-                bienBan.getNguoiSoan().getHoTen());
+                bienBan.getNguoiSoan().getHoTen(),
+                hieuLuc);
     }
 
     private static PhienBanBienBan taoBanChupPhienBan(

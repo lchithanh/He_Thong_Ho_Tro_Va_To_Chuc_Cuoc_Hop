@@ -16,7 +16,6 @@ import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.LichSuPheDuyetRepository;
 import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.DeXuatCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.ThanhVienCuocHop;
@@ -27,13 +26,13 @@ import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
 import com.example.demo.repository.PhongBanRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
-import java.util.Set;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class DeXuatCuocHopService {
+    private final NoiDungDeXuatService noiDungDeXuat;
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final ThongBaoService thongBaoService;
     private final CuocHopRepository cuocHopRepository;
@@ -48,7 +47,6 @@ public class DeXuatCuocHopService {
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
     private final ThongTinThuMoiDaDuyet thongTinThuMoiDaDuyet;
     private final TaiLieuCuocHopService taiLieuCuocHopService;
-    private final NhomThamDuCuocHopService nhomThamDu;
 
     public record PhongBanChuTriLuaChon(Integer phongBanId, String tenPhongBan) {}
 
@@ -74,7 +72,8 @@ public class DeXuatCuocHopService {
             List<MultipartFile> taiLieu) {
         phanQuyenCuocHopService
                 .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
-        kiemTraDuLieuDeXuat(request);
+        QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request);
+        String lyDoGuiMuon = request.isGuiNgay() ? QuyTacThoiHanHop.kiemTraGui(request.getThongTinDeXuat() == null ? null : request.getThongTinDeXuat().khungGioDeXuat(), request.getLyDoGuiMuon()) : null;
         
         NguoiDung nguoiDeXuat = nguoiDungRepository
                 .findById(nguoiDangNhapId)
@@ -139,7 +138,8 @@ public class DeXuatCuocHopService {
                 null,
                 request.isGuiNgay()
         );
-        luuNoiDungDeXuat(cuocHop, request);
+        noiDungDeXuat.luuNoiDungDeXuat(cuocHop, request);
+        cuocHop.getDeXuat().setLyDoGuiMuon(lyDoGuiMuon);
         CuocHop daLuu = cuocHopRepository.save(cuocHop);
         ganNhomThamDuNeuChon(request, daLuu, laLanhDao);
         for (MultipartFile file : taiLieu) {
@@ -157,20 +157,6 @@ public class DeXuatCuocHopService {
         } else {
             capNhatRealtime.baoCho(nguoiDangNhapId);
         }
-        return daLuu.getCuocHopId();
-    }
-
-    Integer guiDeXuatTuNhom(TaoDeXuatCuocHopRequest request, NguoiDung nguoiGui,
-            PhongBan phongBan, NguoiDung chuTri, NguoiDung thuKy) {
-        kiemTraDuLieuDeXuat(request);
-        CuocHop hop = taoDeXuatNhap(request, nguoiGui, phongBan, chuTri);
-        luuNoiDungDeXuat(hop, request);
-        CuocHop daLuu = cuocHopRepository.save(hop);
-        ganThuKy(daLuu, thuKy);
-        daLuu.setThuKyCuocHop(thuKy);
-        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiDeXuat(daLuu));
-        daLuu.getDeXuat().ghiNhanBuocXuLy(daLuu);
-        thongBaoDeXuatMoi(daLuu, nguoiGui.getNguoiDungId(), thuKy);
         return daLuu.getCuocHopId();
     }
 
@@ -196,7 +182,7 @@ public class DeXuatCuocHopService {
                     "Chỉ được sửa đề xuất khi còn nháp"
             );
         }
-        kiemTraDuLieuDeXuat(request);
+        QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request);
         if (request.isGuiNgay() || request.getThuKyId() != null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -250,7 +236,7 @@ public class DeXuatCuocHopService {
         if (request.getThuKyCuocHopId() != null) {
             cuocHop.setThuKyCuocHop(phanCongXuLyKeHoachService.chonThuKyCuocHop(cuocHop, request.getThuKyCuocHopId()));
         }
-        luuNoiDungDeXuat(cuocHop, request);
+        noiDungDeXuat.luuNoiDungDeXuat(cuocHop, request);
         cuocHopRepository.save(cuocHop);
         ganNhomThamDuNeuChon(request, cuocHop, laLanhDao);
         capNhatRealtime.baoCho(nguoiDangNhapId);
@@ -272,7 +258,7 @@ public class DeXuatCuocHopService {
     public void guiDeXuat(
             Integer cuocHopId,
             Integer thuKyId,
-            Integer nguoiDangNhapId) {
+            Integer nguoiDangNhapId, String lyDoGuiMuon) {
         phanQuyenCuocHopService
                 .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
@@ -296,7 +282,9 @@ public class DeXuatCuocHopService {
         duLieu.setTieuDe(cuocHop.getTieuDe());
         duLieu.setLoaiHinh(cuocHop.getLoaiHinh());
         duLieu.setPhamViCuocHop(cuocHop.getPhamViCuocHop());
-        kiemTraDuLieuDeXuat(duLieu);
+        QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(duLieu);
+        var thongTin = ThongTinBoSungDeXuatDto.tu(cuocHop.getThongTinDeXuat());
+        String lyDo = QuyTacThoiHanHop.kiemTraGui(thongTin == null ? null : thongTin.khungGioDeXuat(), lyDoGuiMuon);
         if (ThaoTacCuocHop.laCuocHopNoiBo(cuocHop)) {
             if (cuocHop.getPhongBanChuTri() == null) {
                 throw new ResponseStatusException(
@@ -335,6 +323,7 @@ public class DeXuatCuocHopService {
         ganThuKy(cuocHop, thuKy);
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.guiDeXuat(cuocHop));
         if (cuocHop.getDeXuat() != null) {
+            cuocHop.getDeXuat().setLyDoGuiMuon(lyDo);
             cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
         }
         cuocHopRepository.save(cuocHop);
@@ -428,30 +417,7 @@ public class DeXuatCuocHopService {
 
     private void ganNhomThamDuNeuChon(TaoDeXuatCuocHopRequest request, CuocHop hop, boolean lanhDao) {
         if (request.getNhomThamDuId() == null) return;
-        if (!lanhDao) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ lãnh đạo được chỉ định nhóm tham dự ở luồng đề xuất này");
-        }
-        nhomThamDu.chonNhom(hop.getCuocHopId(), request.getNhomThamDuId());
-    }
-
-    private void kiemTraDuLieuDeXuat(
-            TaoDeXuatCuocHopRequest request) {
-        if (request == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Thông tin đề xuất không được để trống"
-            );
-        }
-        kiemTraTieuDeVaLoaiHinh(request.getTieuDe(), request.getLoaiHinh());
-        if (request.getThoiLuongDuKienPhut() != null && request.getThoiLuongDuKienPhut() <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thời lượng dự kiến phải lớn hơn 0 phút");
-        }
-        if (request.getPhamViCuocHop() == null
-                || !PHAM_VI_HOP_LE.contains(
-                        request.getPhamViCuocHop())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Phạm vi cuộc họp không hợp lệ"
-            );
-        }
+        throw new ResponseStatusException(HttpStatus.GONE, "Không còn hỗ trợ chỉ định nhóm cho cuộc họp mới");
     }
 
     private NguoiDung kiemTraThuKy(Integer thuKyId) {
@@ -592,6 +558,12 @@ public class DeXuatCuocHopService {
                 choChuyenCap == null ? null : mocKeHoach(ch.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),
                 lanMoiNhat == null || lanMoiNhat.getYeuCauTruoc() == null
                         ? null : mocKeHoach(ch.getCuocHopId(), "TRINH_CAP_TREN"),
+                ch.getDeXuat() == null ? null : ch.getDeXuat().getLyDoGuiMuon(),
+                ch.getTyLeThamDuToiThieu(),
+                laChiTiet ? ch.getTongMoiKhiBatDau() : null,
+                laChiTiet ? ch.getCoMatKhiBatDau() : null,
+                laChiTiet ? ch.getLyDoBatDauThieu() : null,
+                laChiTiet ? ch.getNguoiBatDauId() : null,
                 laChiTiet && ThaoTacCuocHop.coLichMoiThamDu(ch, lanMoiNhat)
                         ? thongTinThuMoiDaDuyet.doc(lanMoiNhat) : null
         );
@@ -720,11 +692,6 @@ public class DeXuatCuocHopService {
 
         return thuKy;
     }
-    private static final Set<String> LOAI_HINH_HOP_LE =
-            Set.of("TRUC_TIEP", "TRUC_TUYEN");
-    private static final Set<String> PHAM_VI_HOP_LE =
-            Set.of("NOI_BO", "LIEN_PHONG_BAN", "TOAN_CO_QUAN", "BEN_NGOAI");
-
     private NguoiDung timNguoiChuTriHoatDong(Integer nguoiChuTriId) {
         NguoiDung nguoiChuTri = nguoiDungRepository.findById(nguoiChuTriId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -735,36 +702,6 @@ public class DeXuatCuocHopService {
                     HttpStatus.BAD_REQUEST, "Người chủ trì không còn hoạt động");
         }
         return nguoiChuTri;
-    }
-
-    private void kiemTraTieuDeVaLoaiHinh(String tieuDe, String loaiHinh) {
-        if (tieuDe == null || tieuDe.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Tiêu đề cuộc họp không được để trống");
-        }
-        if (tieuDe.trim().length() > 255) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Tiêu đề không được vượt quá 255 ký tự");
-        }
-        if (loaiHinh == null || !LOAI_HINH_HOP_LE.contains(loaiHinh)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Loại hình phải là TRUC_TIEP hoặc TRUC_TUYEN");
-        }
-    }
-
-    private void luuNoiDungDeXuat(CuocHop cuocHop, TaoDeXuatCuocHopRequest request) {
-        DeXuatCuocHop deXuat = cuocHop.getDeXuat();
-        if (deXuat == null) {
-            deXuat = new DeXuatCuocHop();
-            cuocHop.setDeXuat(deXuat);
-        }
-        deXuat.capNhatTuHoSo(cuocHop);
-        if (request.getThoiLuongDuKienPhut() != null) {
-            deXuat.setThoiLuongDuKienPhut(request.getThoiLuongDuKienPhut());
-        }
-        if (request.getThongTinDeXuat() != null) {
-            deXuat.setThongTinBoSung(request.getThongTinDeXuat().denHoSo(request.getLoaiHinh()));
-        }
     }
 
     private CuocHop taoDeXuatNhap(TaoDeXuatCuocHopRequest request,

@@ -33,8 +33,9 @@ public class CuocHopService {
 
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
-    private final NhomThamDuCuocHopService nhomThamDu;
     private final ThongBaoService thongBao;
+    private final DieuKienBatDauService dieuKienBatDau;
+    private final LichSuPheDuyetService lichSuPheDuyetService;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -64,23 +65,6 @@ public class CuocHopService {
                 .filter(nd -> phanQuyenCuocHopService.coVaiTro(nd.getNguoiDungId(), "LANH_DAO"))
                 .map(this::chuyenLuaChonNguoiDung)
                 .toList();
-        var thuKyNhom = phanCongXuLyKeHoachService.layThuKyCoDinhCuaNhom(ch);
-        if (thuKyNhom != null) {
-            var tuyen = nhomThamDu.layTuyenDuyet(cuocHopId);
-            boolean canLanhDao = nhomThamDu.canLanhDao(tuyen,
-                    Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())
-                            || khachMoiCuocHopRepository.existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(cuocHopId, "DA_HUY"));
-            List<NguoiCoTheMoiResponse> duyetCuoi = canLanhDao
-                    ? nhomThamDu.layLanhDaoDuyetNhom(tuyen.nhomId(), NhomThamDuCuocHopService.canChuTich(tuyen.mucDichHop())).stream()
-                            .filter(nd -> !NhomThamDuCuocHopService.CHU_TICH_CHU_TRI.equals(tuyen.mucDichHop())
-                                    || ThaoTacCuocHop.laNguoiChuTri(ch, nd.nguoiDungId()))
-                            .map(nd -> new NguoiCoTheMoiResponse(nd.nguoiDungId(), nd.hoTen(), null, nd.chucVu()))
-                            .toList()
-                    : List.of();
-            return new LuaChonKeHoach(List.of(chuyenLuaChonNguoiDung(ch.getNguoiChuTri())), duyetCuoi, false,
-                    List.of(chuyenLuaChonNguoiDung(thuKyNhom)), true, canLanhDao ? "LANH_DAO" : "TRUONG_NHOM",
-                    tuyen.nguoiDuyetId());
-        }
         return new LuaChonKeHoach(chuTri, lanhDao, canChonLanhDao, hoatDong.stream()
                 .filter(phanCongXuLyKeHoachService::laNguoiCoTheLamThuKy)
                 .filter(nd -> !ThaoTacCuocHop.laNguoiDeXuat(ch, nd.getNguoiDungId()))
@@ -119,9 +103,6 @@ public class CuocHopService {
         if (!ThaoTacCuocHop.dangLapKeHoach(ch) && !moLaiKeHoach) {
             throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn ở bước lập kế hoạch");
         }
-        if (moLaiKeHoach) {
-            ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiDeCapNhatKeHoach(ch));
-        }
         if (request.getTieuDe() == null || request.getTieuDe().isBlank()
                 || request.getTieuDe().trim().length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Tiêu đề phải có từ 1 đến 255 ký tự");
@@ -134,19 +115,13 @@ public class CuocHopService {
                 .contains(ch.getPhamViCuocHop())) {
             throw loi(HttpStatus.BAD_REQUEST, "Phạm vi cuộc họp không hợp lệ");
         }
-        var tuyenNhom = nhomThamDu.layTuyenDuyet(cuocHopId);
-        boolean laDeXuatNhom = tuyenNhom != null;
-        if (laDeXuatNhom && request.isCoKhachMoiBenNgoai() != Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())) {
-            throw loi(HttpStatus.BAD_REQUEST, "Giữ danh sách khách ngoài được khai báo trong đề xuất họp nhóm");
+        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(
+                ch, request.getLoaiHinh(), request.isCoKhachMoiBenNgoai()));
+        if (moLaiKeHoach) {
+            ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiDeCapNhatKeHoach(ch));
         }
         NguoiDung nguoiChuTri = null;
-        if (laDeXuatNhom) {
-            nguoiChuTri = ch.getNguoiChuTri();
-            if (nguoiChuTri == null || !NguoiDungHienTaiService.dangHoatDong(nguoiChuTri)
-                    || (request.getNguoiChuTriId() != null && !request.getNguoiChuTriId().equals(nguoiChuTri.getNguoiDungId()))) {
-                throw loi(HttpStatus.CONFLICT, "Giữ người chủ trì đã được xác định trong đề xuất họp nhóm");
-            }
-        } else if (request.getNguoiChuTriId() != null) {
+        if (request.getNguoiChuTriId() != null) {
             nguoiChuTri = nguoiDungRepository.findById(request.getNguoiChuTriId())
                     .orElseThrow(() -> loi(HttpStatus.BAD_REQUEST, "Không tìm thấy người chủ trì"));
             if (!NguoiDungHienTaiService.dangHoatDong(nguoiChuTri)) throw loi(HttpStatus.BAD_REQUEST, "Người chủ trì không hoạt động");
@@ -159,18 +134,28 @@ public class CuocHopService {
                 throw loi(HttpStatus.BAD_REQUEST, "Người chủ trì phải là trưởng phòng của phòng tổ chức");
             }
         }
+        Integer tyLe = request.getTyLeThamDuToiThieu();
+        if (tyLe != null && (tyLe < 0 || tyLe > 100)) {
+            throw loi(HttpStatus.BAD_REQUEST, "Tỷ lệ tham dự tối thiểu phải từ 0 đến 100%");
+        }
+        if (tyLe != null) ch.setTyLeThamDuToiThieu(tyLe);
         NguoiDung chuTriDaChon = nguoiChuTri;
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.capNhatKeHoach(ch,
                 request.getTieuDe().trim(), request.getMucTieu(), request.getNoiDungDuKien(),
                 request.getLoaiHinh(), chuTriDaChon, request.isCoKhachMoiBenNgoai()));
         ch.setThuKyCuocHop(phanCongXuLyKeHoachService.chonThuKyCuocHop(ch, request.getThuKyCuocHopId()));
+        if (moLaiKeHoach) {
+            lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiDangNhapId, "KE_HOACH",
+                    "YEU_CAU_CHINH_SUA", "Thư ký mở lại kế hoạch đã duyệt để cập nhật",
+                    phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId));
+        }
         capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDangNhapId);
     }
     
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void batDauCuocHop(
             Integer cuocHopId,
-            Integer nguoiDangNhapId) {
+            Integer nguoiDangNhapId, String lyDoNgoaiLe) {
 
         nguoiDungHienTaiService.layTaiKhoanHoatDong(
                 nguoiDangNhapId);
@@ -181,17 +166,7 @@ public class CuocHopService {
                 cuocHop,
                 nguoiDangNhapId);
 
-        if (!ThaoTacCuocHop.coTheLapLich(cuocHop)) {
-            throw loi(
-                    HttpStatus.CONFLICT,
-                    "Cuộc họp phải được duyệt, đang ở bước tổ chức và chưa bắt đầu");
-        }
-
-        if (!ThaoTacCuocHop.coLichDaXacNhan(cuocHop)) {
-            throw loi(
-                    HttpStatus.CONFLICT,
-                    "Phải có lịch đã xác nhận trước khi bắt đầu cuộc họp");
-        }
+        dieuKienBatDau.kiemTraBatDau(cuocHop, nguoiDangNhapId, java.time.LocalDateTime.now(), lyDoNgoaiLe);
 
         try {
             ThaoTacCuocHop.batDauCuocHop(cuocHop);
@@ -203,6 +178,38 @@ public class CuocHopService {
         }
         thanhVienCuocHopService.baoCuocHopBatDau(cuocHop, nguoiDangNhapId);
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void diemDanhKhach(Integer cuocHopId, Integer khachId, Integer nguoiDungId, boolean coMat) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = timCuocHopVaKhoa(cuocHopId);
+        if (!phanCongXuLyKeHoachService.laThuKyToChuc(hop, nguoiDungId)) {
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ thư ký tổ chức được điểm danh khách");
+        }
+        var now = java.time.LocalDateTime.now();
+        if (!ThaoTacCuocHop.dangDienRa(hop) && (!ThaoTacCuocHop.coTheLapLich(hop)
+                || !ThaoTacCuocHop.coLichDaXacNhan(hop)
+                || !DieuKienBatDauService.trongGioDiemDanh(ThaoTacCuocHop.lichHienHanh(hop), now))) {
+            throw loi(HttpStatus.CONFLICT, "Chưa đến thời điểm điểm danh hoặc cuộc họp đã kết thúc");
+        }
+        var khach = khachMoiCuocHopRepository.findById(khachId)
+                .filter(k -> cuocHopId.equals(k.getCuocHop().getCuocHopId()) && !"DA_HUY".equals(k.getTrangThaiMoi()))
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời khách còn hiệu lực"));
+        var truoc = dieuKienBatDau.truocThayDoiThamDu(hop, nguoiDungId);
+        khach.setTrangThaiThamDu(coMat ? "CO_MAT" : "VANG_MAT");
+        khach.setThoiGianDiemDanh(now);
+        dieuKienBatDau.ghiNhanGiamTyLe(hop, truoc, nguoiDungId);
+        capNhatRealtime.baoCuocHop(hop, nguoiDungId);
+    }
+
+    @Transactional(readOnly = true)
+    public DieuKienBatDauService.BaoCao layDieuKienBatDau(Integer cuocHopId, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
+        return dieuKienBatDau.baoCao(hop, nguoiDungId, java.time.LocalDateTime.now());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -253,16 +260,44 @@ public class CuocHopService {
         return ThaoTacCuocHop.dangDienRa(hop) ? layPhienDangMo(cuocHopId) : List.of();
     }
 
+    public record BaoCaoKetThuc(boolean duocKetThuc, int tongMoi, int coMat,
+            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao) {}
+
+    @Transactional(readOnly = true)
+    public BaoCaoKetThuc layDieuKienKetThuc(Integer cuocHopId, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
+        var now = java.time.LocalDateTime.now();
+        var thamDu = dieuKienBatDau.baoCao(hop, nguoiDungId, now);
+        var phien = layPhienDangMo(cuocHopId);
+        var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopId(cuocHopId);
+        long daDong = bieuQuyet.stream().filter(p -> "DA_DONG".equals(p.getTrangThai())).count();
+        long nhap = bieuQuyet.stream().filter(p -> "NHAP".equals(p.getTrangThai())).count();
+        var canhBao = new java.util.ArrayList<String>();
+        if (!thamDu.datTyLe()) canhBao.add("Tỷ lệ hiện tại dưới ngưỡng; vẫn được kết thúc.");
+        if (nhap > 0) canhBao.add("Còn " + nhap + " phiên biểu quyết nháp chưa mở; không tính vào kết quả.");
+        for (var v : bauChonService.layVongChoPhanDinh(cuocHopId)) {
+            canhBao.add("Bầu chọn " + v.tieuDe() + " · vòng " + v.soVong() + " đang chờ phân định; nên xử lý trước khi kết thúc.");
+        }
+        var lich = ThaoTacCuocHop.lichHienHanh(hop);
+        if (lich != null && lich.getThoiGianKetThuc() != null && now.isAfter(lich.getThoiGianKetThuc()))
+            canhBao.add("Cuộc họp đã quá giờ dự kiến; vẫn được kết thúc bình thường.");
+        return new BaoCaoKetThuc(ThaoTacCuocHop.dangDienRa(hop) && phien.isEmpty(),
+                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao));
+    }
+
     private List<PhienCanDong> layPhienDangMo(Integer cuocHopId) {
         var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(
                 cuocHopId, "DANG_MO").stream()
                 .map(phien -> new PhienCanDong(phien.getBieuQuyetId(), "bieu-quyet", phien.getTieuDe(), "Chủ trì"));
-        var bauChon = bauChonService.layVongDangMo(cuocHopId).stream().map(vong -> {
-            boolean bauLaiNhom = vong.chucDanhNhom() != null;
-            return new PhienCanDong(vong.vongBauId(), bauLaiNhom ? "bau-lai" : "bau-chon",
-                    vong.tieuDe() + " · Vòng " + vong.soVong(), bauLaiNhom ? "Thư ký nhóm" : "Chủ trì");
-        });
-        return java.util.stream.Stream.concat(bieuQuyet, bauChon).toList();
+        var bauChon = bauChonService.layVongDangMo(cuocHopId).stream()
+                .map(vong -> new PhienCanDong(vong.vongBauId(), "bau-chon",
+                        vong.tieuDe() + " · Vòng " + vong.soVong(), "Chủ trì"));
+        var deCu = bauChonService.layDeCuDangMo(cuocHopId).stream()
+                .map(cb -> new PhienCanDong(cb.cuocBauId(), "de-cu", cb.tieuDe() + " · Đang đề cử", "Chủ trì"));
+        return java.util.stream.Stream.concat(java.util.stream.Stream.concat(bieuQuyet, bauChon), deCu).toList();
     }
 
     private CuocHop timCuocHopVaKhoa(Integer cuocHopId) {

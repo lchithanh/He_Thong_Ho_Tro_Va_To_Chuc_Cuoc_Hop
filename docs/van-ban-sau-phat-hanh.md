@@ -1,0 +1,8 @@
+# Hiệu lực văn bản sau phát hành
+- Bản phát hành gốc bất biến; cột LONGTEXT `lich_su_sau_phat_hanh` trên mỗi bảng biên bản/kết luận lưu các mốc JSON. Không tạo bảng.
+- Chủ trì quyết định trực tiếp, bắt buộc lý do, thời điểm, người thao tác và số phiên bản kỳ vọng. Khóa cuộc họp tránh hai lần ghi đồng thời. Tuyến duyệt/phát hành lần đầu giữ nguyên.
+- Đính chính và thay thế yêu cầu toàn bộ nội dung hiệu lực mới, không chỉ một đoạn bổ sung. Kiểm tra đối chiếu kết quả theo nghiệp vụ hiện hành.
+- Thu hồi không xoá: nội dung hiệu lực trả về null, vẫn xem bản gốc trong lịch sử. Sau thu hồi chỉ được phát hành bản thay thế. Không tự thu hồi văn bản khác.
+- API đọc trả `hieuLuc` để phân biệt trạng thái phát hành (lịch sử) và hiệu lực hiện tại. Khi có thay đổi, tiêu đề/nội dung trả theo phiên hiện hành. Thông báo sử dụng đối tượng nhận văn bản hiện có.
+- Tệp Word/PDF và tệp đính kèm nguyên bản được giữ lại chỉ để tra cứu, không phải tệp của bản hiệu lực mới. Chưa có chức năng tạo/tải tệp thay thế; không giả lập chữ ký hoặc con dấu.
+- Migration: `20261207_van_ban_sau_phat_hanh.sql`, chạy đúng schema Backend đang dùng trước khi khởi động.

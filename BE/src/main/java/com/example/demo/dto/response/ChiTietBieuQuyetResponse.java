@@ -16,7 +16,7 @@ public record ChiTietBieuQuyetResponse(
         List<LuaChonResponse> luaChon,
         String phuongThuc,
         List<Integer> nguoiDuocBieuQuyetIds,
-        Integer thoiLuongPhut
+        Integer thoiLuongPhut, boolean choPhepSuaPhieu
 ) {
     public record LuaChonResponse(
             Integer luaChonId,

@@ -1,7 +1,7 @@
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import PhanHoiDoiLich from './PhanHoiDoiLich.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
@@ -127,7 +127,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
       </button>
       <section className={LOP_THE + ' space-y-4'}>
-        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tenNhom ? 'Họp nhóm · ' + loiMoi.tenNhom : loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={loiMoi.trangThaiMoi} />}>
+        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={loiMoi.trangThaiMoi} />}>
           {loiMoi.tieuDe}
         </TieuDeHoSo>
         {loiMoi.ngayMoi && <p className={LOP_CHU_PHU}>Được mời lúc {dinhDangNgayGio(loiMoi.ngayMoi)}</p>}
@@ -212,9 +212,8 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
   const [boLoc, setBoLoc] = useState(dichThongBao?.cuocHopId != null ? 'tat-ca' : 'CHO_PHAN_HOI')
-  const [dangXem, setDangXem] = useState(() => dichThongBao?.cuocHopId != null
-    ? { loai: 'loi-moi', muc: { cuocHopId: dichThongBao.cuocHopId } } : null)
-  const [loaiHop, setLoaiHop] = useState('')
+  const [dangXem, setDangXem] = useState(null)
+  const daMoDichThongBao = useRef(false)
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
   const [thongBao, setThongBao] = useState('')
@@ -225,6 +224,12 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (controller.signal.aborted) return
       setDanhSach(duLieu)
       setLoi('')
+      if (!daMoDichThongBao.current && dichThongBao?.cuocHopId != null) {
+        daMoDichThongBao.current = true
+        const muc = duLieu.find((item) => item.cuocHopId === dichThongBao.cuocHopId && item.coTheXemChiTiet)
+        if (muc) setDangXem({ loai: 'loi-moi', muc })
+        else setThongBao('Lời mời này không còn hiệu lực hoặc không dành cho tài khoản của bạn.')
+      }
     }).catch((error) => {
       if (!controller.signal.aborted) setLoi(error.message)
     })
@@ -236,7 +241,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       if (!controller.signal.aborted) setLoiNghiQuyet(error.message)
     })
     return () => controller.abort()
-  }, [token, phienDongBo, lanTai])
+  }, [token, phienDongBo, lanTai, dichThongBao?.cuocHopId])
 
   function moTrang(muc) {
     setDangXem(muc)
@@ -273,8 +278,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   }
 
   const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.trangThaiMoi === boLoc)
-    && (!loaiHop || (loaiHop === 'nhom') === Boolean(muc.tenNhom))
-    && khopTuKhoa([muc.tieuDe, muc.tenNhom].filter(Boolean).join(' '), tuKhoa)
+    && khopTuKhoa(muc.tieuDe, tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   return (
     <div className="space-y-4">
@@ -298,30 +302,22 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
         <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-xs font-medium">
           Tìm theo tên cuộc họp
-          <input type="search" className={LOP_NUT_PHU} value={tuKhoa} placeholder="Tên cuộc họp hoặc nhóm"
+          <input type="search" className={LOP_NUT_PHU} value={tuKhoa} placeholder="Tên cuộc họp"
             onChange={(event) => setTuKhoa(event.target.value)} />
         </label>
         <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} ten="Ngày họp" />
-        <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
-          Loại cuộc họp
-          <select className={LOP_NUT_PHU} value={loaiHop} onChange={(event) => setLoaiHop(event.target.value)}>
-            <option value="">Tất cả</option>
-            <option value="nhom">Họp nhóm</option>
-            <option value="moi">Họp theo lời mời</option>
-          </select>
-        </label>
         </div>
         {loi && <p role="alert" className={LOP_LOI}>{loi}</p>}
         {!loi && !danhSach && <p role="status" className={LOP_CHU_PHU}>Đang tải lời mời…</p>}
         {!loi && daLoc?.length === 0 && <p className={LOP_CHU_PHU}>
           {boLoc === 'CHO_PHAN_HOI' ? 'Bạn chưa có lời mời chờ phản hồi.' : 'Chưa có lời mời trong mục này.'}
         </p>}
-        <PhanTrangCuocHop key={JSON.stringify([boLoc, loaiHop, tuKhoa, khoangNgay])} danhSach={daLoc}>
+        <PhanTrangCuocHop key={JSON.stringify([boLoc, tuKhoa, khoangNgay])} danhSach={daLoc}>
           {(ds) => (
         <ul className="space-y-3">
           {ds.map((muc) => (
             <li key={muc.cuocHopId} className="em-flow-card em-invitation space-y-3">
-              <TieuDeHoSo Icon={CalendarDays} phu={muc.tenNhom ? 'Họp nhóm · ' + muc.tenNhom : 'Họp theo lời mời'}
+              <TieuDeHoSo Icon={CalendarDays} phu={'Họp theo lời mời'}
                 thaoTac={<NhanLoiMoi trangThai={muc.trangThaiMoi} />}>{muc.tieuDe}</TieuDeHoSo>
               <ul className="em-flow-facts flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
                 <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" />{moTaLich(muc)}</li>

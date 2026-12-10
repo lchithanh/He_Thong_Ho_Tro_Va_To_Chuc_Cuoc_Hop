@@ -39,7 +39,7 @@ public class TaiLieuKetLuanService {
 
     private final KetLuanCuocHopService ketLuanCuocHopService;
     private final TaiLieuCuocHopRepository taiLieuCuocHopRepository;
-    private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
+    private final QuyenKetLuanService quyenKetLuanService;
 
     @Value("${app.upload.ket-luan-dir:uploads/ket-luan-cuoc-hop}")
     private String thuMucTaiLieuKetLuan;
@@ -69,10 +69,7 @@ public class TaiLieuKetLuanService {
                 new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
 
-        if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDangNhapId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Chỉ thư ký cuộc họp được bàn giao sau khi duyệt cuối mới được tải tài liệu kết luận");
-        }
+        quyenKetLuanService.kiemTraThuKy(cuocHop, nguoiDangNhapId);
 
         KetLuanCuocHop ketLuan = ketLuanCuocHopRepository
                 .findByCuocHop_CuocHopId(cuocHopId)

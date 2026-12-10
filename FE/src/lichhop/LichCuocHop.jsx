@@ -1,12 +1,13 @@
 import './lichNgang.css'
 import LichNgang from './LichNgang.jsx'
+import { LichThang, LichDanhSach } from './LichMoRong.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
-import { CHIEU_CAO_GIO, congNgay, dauThang, maNgay, trangThaiLich, xepLichTrongNgay } from './lichHopHienThi.js'
+import { CHIEU_CAO_GIO, congNgay, dauThang, maNgay, trangThaiLich, xepLichTrongNgay, danhSachNgayLich, chuyenKhoangLich, chuanHoaTimKiem } from './lichHopHienThi.js'
 
 const NGAY_DAY_DU = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full' })
 const THU_NGAN = new Intl.DateTimeFormat('vi-VN', { weekday: 'short' })
@@ -75,7 +76,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
     <div ref={vungGio} role="region" tabIndex={0} aria-label="Lịch theo giờ"
       className="luoi-gio-lich-hop h-[min(620px,70dvh)] min-h-[340px] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600">
       <div style={{ minWidth: 48 + ngayHienThi.length * 118 }}>
-        <div className="sticky top-0 z-20 grid border-b border-slate-200 bg-white text-center" style={mauCot}>
+        <div className="em-week-heading sticky top-0 z-20 grid border-b border-slate-200 text-center" style={mauCot}>
           <span aria-hidden="true" />
           {ngayHienThi.map((ngay) => {
             const id = maNgay(ngay)
@@ -98,9 +99,9 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
             ))}
           </div>
           {ngayHienThi.map((ngay, i) => (
-            <div key={maNgay(ngay)} className="relative min-w-0 border-l border-slate-200">
+            <div key={maNgay(ngay)} data-today={maNgay(ngay) === ngayHienTai || undefined} className="em-week-day relative min-w-0 border-l border-slate-200">
               {CAC_GIO.map((gio) => (
-                <div key={gio} className="border-b border-slate-200" style={{ height: CHIEU_CAO_GIO }}>
+                <div key={gio} className="em-week-hour border-b border-slate-200" style={{ height: CHIEU_CAO_GIO }}>
                   {onMoDeXuat && (
                     <button type="button" tabIndex={-1} aria-label={'Đề xuất lịch lúc ' + tenGio(gio) + ', ' + NGAY_DAY_DU.format(ngay)}
                       onClick={() => onMoDeXuat(ngay, gio)} className="grid size-full place-items-center text-transparent hover:bg-blue-50/75 hover:text-blue-600">
@@ -110,20 +111,21 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
                 </div>
               ))}
               {lichTungNgay[i].map(({ lich, batDau, ketThuc, cot, soCot }) => (
-                <button key={lich.lichHopId} type="button" title={lich.tieuDeCuocHop}
+                <button key={lich.lichHopId} type="button" title={[lich.tieuDeCuocHop, lich.thoiGianBatDau.slice(11,16) + ' – ' + lich.thoiGianKetThuc.slice(11,16), lich.tenPhongHop].filter(Boolean).join(' · ')}
                   aria-label={'Xem chi tiết ' + (lich.tieuDeCuocHop || 'lịch #' + lich.lichHopId)}
                   onClick={() => onXemLich(ngay, lich.lichHopId)}
-                  className={'absolute z-[1] overflow-hidden rounded-md border border-white px-1.5 py-0.5 text-left text-[11px] leading-tight hover:brightness-95 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-blue-600 ' + trangThaiLich(lich).the}
-                  style={{ top: batDau * CHIEU_CAO_GIO / 60, height: Math.max(20, (ketThuc - batDau) * CHIEU_CAO_GIO / 60),
+                  className={'absolute z-[1] overflow-hidden em-event em-week-event border px-1.5 py-0.5 text-left text-[11px] leading-tight hover:brightness-95 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-blue-600 ' + trangThaiLich(lich).the}
+                  style={{ top: batDau * CHIEU_CAO_GIO / 60, height: Math.min((1440 - batDau) * CHIEU_CAO_GIO / 60, Math.max(20, (ketThuc - batDau) * CHIEU_CAO_GIO / 60)),
                     left: cot * 100 / soCot + '%', width: 100 / soCot + '%' }}>
-                  <span className="block truncate font-semibold">{lich.tieuDeCuocHop || 'Lịch #' + lich.lichHopId}</span>
-                  <span className="block truncate">{lich.thoiGianBatDau.slice(11, 16)} · {trangThaiLich(lich).ten}</span>
+                  <span className="block truncate tabular-nums font-semibold">{lich.thoiGianBatDau.slice(11,16)} – {lich.thoiGianKetThuc.slice(11,16)}</span>
+                  <span className="em-week-event-title block font-semibold">{lich.tieuDeCuocHop || 'Lịch #' + lich.lichHopId}</span>
+                  <span className="block truncate">{lich.tenPhongHop || trangThaiLich(lich).ten}</span>
                 </button>
               ))}
               {maNgay(ngay) === ngayHienTai && (
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-[2] border-t-2 border-emerald-500"
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-[2] border-t-2 border-red-500"
                   style={{ top: (bayGio.getHours() + bayGio.getMinutes() / 60) * CHIEU_CAO_GIO }}>
-                  <span className="absolute -left-0.5 -top-1 size-2 rounded-full bg-emerald-500" />
+                  <span className="absolute -left-0.5 -top-1 size-2 rounded-full bg-red-500" />
                 </div>
               )}
             </div>
@@ -135,27 +137,32 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
 }
 
 export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, onMoDeXuat, renderChiTiet }) {
-  const [boCuc, setBoCuc] = useState('ngang')
+  const [boCuc, setBoCuc] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 680px)').matches ? 'danh-sach' : 'cot-ngay')
   const [cheDo, setCheDo] = useState('tuan-lam-viec')
+  const [phongLoc, setPhongLoc] = useState('')
+  const [trangThaiLoc, setTrangThaiLoc] = useState('')
   const [tuKhoa, setTuKhoa] = useState('')
   const [moLichNho, setMoLichNho] = useState(false)
+  const [moLichTrongNgay, setMoLichTrongNgay] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1200px)').matches)
   const [lichDangXemId, setLichDangXemId] = useState(null)
   const [bayGio, setBayGio] = useState(() => new Date())
   const vungChiTiet = useRef(null)
-  const thu = (ngayChon.getDay() + 6) % 7
-  const dauTuan = congNgay(ngayChon, -thu)
-  const ngayHienThi = cheDo === 'ngay' ? [ngayChon]
-    : Array.from({ length: cheDo === 'ca-tuan' ? 7 : 6 }, (_, i) => congNgay(dauTuan, i))
-  const tuKhoaChuan = tuKhoa.trim().toLocaleLowerCase('vi-VN')
-  const danhSachLoc = (danhSach ?? []).filter((lich) =>
-    [lich.tieuDeCuocHop, lich.tenPhongHop].join(' ').toLocaleLowerCase('vi-VN').includes(tuKhoaChuan),
+  const ngayHienThi = danhSachNgayLich(ngayChon, cheDo)
+  const tuKhoaChuan = chuanHoaTimKiem(tuKhoa)
+  const cacPhong = [...new Set((danhSach ?? []).map(l => l.tenPhongHop).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'vi'))
+  const danhSachLoc = (danhSach ?? []).filter((lich) => (!phongLoc || lich.tenPhongHop === phongLoc) && (!trangThaiLoc || lich.trangThai === trangThaiLoc) &&
+    chuanHoaTimKiem([lich.tieuDeCuocHop, lich.tenPhongHop, lich.tenNguoiDeXuat].join(' ')).includes(tuKhoaChuan),
   )
-  const lichTungNgay = ngayHienThi.map((ngay) => xepLichTrongNgay(danhSachLoc, ngay))
-  const lichNgayChon = (lichTungNgay[cheDo === 'ngay' ? 0 : thu] ?? xepLichTrongNgay(danhSachLoc, ngayChon)).map(({ lich }) => lich)
+  const ngayCanHienThi = cheDo === 'thang' && boCuc === 'danh-sach' ? ngayHienThi.filter(n => n.getMonth() === ngayChon.getMonth()) : ngayHienThi
+  const lichTungNgay = ngayCanHienThi.map((ngay) => xepLichTrongNgay(danhSachLoc, ngay))
+  const lichNgayChon = xepLichTrongNgay(danhSachLoc, ngayChon).map(({ lich }) => lich)
   const lichDangXem = lichNgayChon.find(({ lichHopId }) => lichHopId === lichDangXemId)
   const laHomNay = maNgay(ngayChon) === maNgay(bayGio)
-  const khoangNgay = cheDo === 'ngay' ? NGAY_THANG.format(ngayChon)
-    : NGAY_THANG.format(ngayHienThi[0]) + ' – ' + NGAY_THANG.format(ngayHienThi.at(-1))
+  const khoangNgay = cheDo === 'thang' ? THANG_NAM.format(ngayChon)
+    : cheDo === 'ngay' ? ngayChon.toLocaleDateString('vi-VN')
+    : NGAY_THANG.format(ngayHienThi[0]) + ' – ' + ngayHienThi.at(-1).toLocaleDateString('vi-VN')
+  const soCuocHop = new Set(lichTungNgay.flatMap((ds,i) => cheDo === 'thang' && ngayCanHienThi[i].getMonth() !== ngayChon.getMonth() ? [] : ds.map(m => m.lich.lichHopId))).size
+  const coBoLoc = Boolean(tuKhoaChuan || phongLoc || trangThaiLoc)
 
   useEffect(() => {
     const timer = setInterval(() => setBayGio(new Date()), 60000)
@@ -169,6 +176,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   function chonNgay(ngay) {
     setLichDangXemId(null)
     onChonNgay(ngay)
+    if (cheDo === 'tuan-lam-viec' && ngay.getDay() === 0) setCheDo('ngay')
   }
 
   function moLich(ngay, id) {
@@ -177,16 +185,30 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   }
 
   function chuyenKhoang(huong) {
-    chonNgay(congNgay(ngayChon, huong * (cheDo === 'ngay' ? 1 : 7)))
+    chonNgay(chuyenKhoangLich(ngayChon, cheDo, huong))
   }
 
-  const LichTheoGio = boCuc === 'ngang' ? LichNgang : LuoiLich
+  const LichTheoGio = boCuc === 'danh-sach' ? LichDanhSach : cheDo === 'thang' ? LichThang : boCuc === 'ngang' ? LichNgang : LuoiLich
 
   return (
     <section aria-label="Lịch họp" className="em-calendar min-w-0">
-      <div className="em-page-title mb-4"><h1>Lịch họp</h1></div>
-      <div className={`bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white ${boCuc === 'ngang' ? 'bo-cuc-lich-ngang' : ''}`}>
-        <aside aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3">
+      <div className="em-calendar-title mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div><h1>Lịch họp cơ quan</h1><p className="text-sm text-slate-500">Theo dõi và quản lý lịch họp, phòng họp và trạng thái.</p></div>
+        {onMoDeXuat && <button type="button" className="em-action inline-flex items-center gap-2" onClick={() => onMoDeXuat(ngayChon, 8)}><Plus size={17} aria-hidden="true"/> Đề xuất lịch họp</button>}
+      </div>
+      <div className="em-calendar-filters flex flex-wrap items-end gap-3 mb-3">
+        <label className="text-xs font-semibold flex-[1.5] min-w-44">Tìm cuộc họp
+          <span className="em-field mt-1 flex items-center gap-2"><Search size={15} aria-hidden="true"/><input type="search" aria-label="Tìm cuộc họp hoặc phòng" placeholder="Tên họp, phòng, người đề xuất" value={tuKhoa} onChange={e => {setTuKhoa(e.target.value);setLichDangXemId(null)}} className="min-w-0 w-full outline-none"/></span>
+        </label>
+        <label className="text-xs font-semibold flex-1 min-w-36">Phòng họp<select className="em-field w-full block mt-1" value={phongLoc} onChange={e => {setPhongLoc(e.target.value);setLichDangXemId(null)}}><option value="">Tất cả phòng</option>{cacPhong.map(p => <option key={p}>{p}</option>)}</select></label>
+        <label className="text-xs font-semibold flex-1 min-w-36">Trạng thái<select className="em-field block w-full mt-1" value={trangThaiLoc} onChange={e => {setTrangThaiLoc(e.target.value);setLichDangXemId(null)}}><option value="">Tất cả trạng thái</option>{['DE_XUAT','DA_XAC_NHAN','TU_CHOI','DA_HUY','THAY_THE'].map(t => <option key={t} value={t}>{trangThaiLich({trangThai:t}).ten}</option>)}</select></label>
+        <button type="button" className="em-action" disabled={!coBoLoc} onClick={() => {setPhongLoc('');setTrangThaiLoc('');setTuKhoa('');setLichDangXemId(null)}}>Xóa bộ lọc</button>
+      </div>
+      {loiTai && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loiTai}</p>}
+      {danhSach === null && !loiTai && <p role="status" className="mb-3 text-sm text-slate-600">Đang tải lịch…</p>}
+      <div className="em-calendar-paper min-w-0 rounded-xl border border-slate-200 bg-white">
+        <div className={`bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white ${moLichTrongNgay ? 'em-calendar-day-open' : ''}`}>
+        {moLichTrongNgay && <aside id="em-calendar-day-panel" aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3">
           <div className="mb-3 flex items-center justify-between gap-2">
             <button type="button" aria-expanded={moLichNho} onClick={() => setMoLichNho(!moLichNho)} className={LOP_NUT + ' gap-2 px-2'}>
               <CalendarDays size={16} aria-hidden="true" /> Chọn ngày
@@ -220,7 +242,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
           <div className="mt-4 max-h-48 overflow-auto xl:max-h-[350px]">
             {loiTai ? <p role="alert" className="text-sm text-red-800">{loiTai}</p>
               : danhSach === null ? <p role="status" className="text-sm text-slate-600">Đang tải lịch…</p>
-                : !lichNgayChon.length && <p className="py-2 text-sm text-slate-500">{tuKhoaChuan ? 'Không có lịch khớp trong ngày.' : 'Ngày này chưa có lịch họp.'}</p>}
+                : !lichNgayChon.length && <p className="py-2 text-sm text-slate-500">{coBoLoc ? 'Không có lịch khớp trong ngày.' : 'Ngày này chưa có lịch họp.'}</p>}
             <ul className="space-y-1.5">
               {lichNgayChon.map((lich) => (
                 <li key={lich.lichHopId}>
@@ -235,41 +257,45 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
               ))}
             </ul>
           </div>
-        </aside>
+        </aside>}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 px-3 py-2">
-            <h2 className="mr-2 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900" aria-live="polite">{khoangNgay}</h2>
-            <button type="button" onClick={() => chonNgay(new Date())} className={LOP_NUT + ' bg-slate-100 px-3'}>Hôm nay</button>
-            <button type="button" aria-label={cheDo === 'ngay' ? 'Ngày trước' : 'Tuần trước'} onClick={() => chuyenKhoang(-1)} className={LOP_NUT + ' w-8'}><ChevronLeft size={18} /></button>
-            <button type="button" aria-label={cheDo === 'ngay' ? 'Ngày sau' : 'Tuần sau'} onClick={() => chuyenKhoang(1)} className={LOP_NUT + ' w-8'}><ChevronRight size={18} /></button>
-            <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-              <label className="flex h-9 min-w-32 flex-1 items-center gap-1.5 rounded-lg border border-slate-200 px-2 text-slate-500 sm:max-w-48">
-                <Search size={15} aria-hidden="true" />
-                <input type="search" aria-label="Tìm cuộc họp hoặc phòng" placeholder="Tìm cuộc họp, phòng" value={tuKhoa}
-                  onChange={(event) => { setTuKhoa(event.target.value); setLichDangXemId(null) }}
-                  className="min-w-0 flex-1 text-sm text-slate-900 outline-none" />
-              </label>
+          <div className="em-calendar-toolbar">
+            <div className="em-calendar-nav">
+            <button type="button" onClick={() => chonNgay(new Date())} className={LOP_NUT + ' em-cal-button px-3'}>Hôm nay</button>
+            <button type="button" aria-label={cheDo === 'thang' ? 'Tháng trước' : cheDo === 'ngay' ? 'Ngày trước' : 'Tuần trước'} onClick={() => chuyenKhoang(-1)} className={LOP_NUT + ' w-8'}><ChevronLeft size={18} /></button>
+            <button type="button" aria-label={cheDo === 'thang' ? 'Tháng sau' : cheDo === 'ngay' ? 'Ngày sau' : 'Tuần sau'} onClick={() => chuyenKhoang(1)} className={LOP_NUT + ' w-8'}><ChevronRight size={18} /></button>
+            </div>
+            <h2 className="em-calendar-range capitalize" aria-live="polite">{khoangNgay}</h2>
+            <div className="em-calendar-modes">
+              <button type="button" aria-expanded={moLichTrongNgay} aria-controls={moLichTrongNgay ? "em-calendar-day-panel" : undefined} onClick={() => setMoLichTrongNgay(v => !v)} className={LOP_NUT + ' em-cal-button gap-1 px-2'}><CalendarDays size={15} aria-hidden="true"/> Lịch trong ngày</button>
               <select aria-label="Bố cục lịch" value={boCuc} onChange={(event) => setBoCuc(event.target.value)}
                 className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700">
-                <option value="ngang">Trục giờ ngang</option>
-                <option value="cot-ngay">Cột ngày</option>
+                <option value="ngang" disabled={cheDo === 'thang'}>Trục giờ ngang</option>
+                <option value="cot-ngay">{cheDo === 'thang' ? 'Lưới tháng' : 'Cột ngày'}</option>
+                <option value="danh-sach">Danh sách</option>
               </select>
-              <select aria-label="Chế độ lịch" value={cheDo} onChange={(event) => setCheDo(event.target.value)}
+              <select aria-label="Chế độ lịch" value={cheDo} onChange={(event) => { const cd = event.target.value; setCheDo(cd); if (cd === 'thang' && boCuc === 'ngang') setBoCuc('cot-ngay'); if (cd === 'tuan-lam-viec' && ngayChon.getDay() === 0) chonNgay(congNgay(ngayChon, -1)) }}
                 className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus-visible:outline-blue-600">
                 <option value="tuan-lam-viec">Thứ Hai – Thứ Bảy</option>
                 <option value="ca-tuan">Cả tuần</option>
                 <option value="ngay">Ngày</option>
+                <option value="thang">Tháng</option>
               </select>
             </div>
           </div>
-          {boCuc === 'ngang' && onMoDeXuat && <p className="border-b border-slate-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+          {boCuc === 'ngang' && cheDo !== 'thang' && onMoDeXuat && <p className="border-b border-slate-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
             Kéo trên một hàng ngày để chọn giờ bắt đầu và kết thúc. Dùng nút Đề xuất lịch họp để nhập giờ bằng bàn phím.
           </p>}
-          <LichTheoGio ngayHienThi={ngayHienThi} lichTungNgay={lichTungNgay} ngayChon={ngayChon} bayGio={bayGio} cheDo={cheDo}
-            onChonNgay={chonNgay} onXemLich={moLich} onMoDeXuat={onMoDeXuat && ((ngay, gio, gioKetThuc) => {
+          <LichTheoGio ngayHienThi={ngayCanHienThi} lichTungNgay={lichTungNgay} ngayChon={ngayChon} bayGio={bayGio} cheDo={cheDo}
+            onChonNgay={chonNgay} onXemLich={moLich} onXemThem={ngay => { chonNgay(ngay); setCheDo('ngay'); setBoCuc('danh-sach') }} onMoDeXuat={onMoDeXuat && ((ngay, gio, gioKetThuc) => {
               chonNgay(ngay)
               onMoDeXuat(ngay, gio, gioKetThuc)
             })} />
+        </div>
+        </div>
+        <div className="em-calendar-legend">
+          <span aria-live="polite" className="font-semibold">{danhSach === null ? 'Đang tải…' : soCuocHop + ' lịch họp'}</span>
+          {['DA_XAC_NHAN','DE_XUAT','TU_CHOI','DA_HUY'].map(t => <span key={t}><i className={trangThaiLich({trangThai:t}).the} />{t === 'DA_HUY' ? 'Đã hủy / thay thế' : trangThaiLich({trangThai:t}).ten}</span>)}
         </div>
       </div>
       {lichDangXem && (

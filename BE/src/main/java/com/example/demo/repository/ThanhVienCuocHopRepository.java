@@ -21,6 +21,25 @@ public interface ThanhVienCuocHopRepository
         extends JpaRepository<ThanhVienCuocHop, ThanhVienCuocHopId>,
                 ThanhVienCuocHopThemMoiRepository {
 
+    @Query(value = """
+            SELECT DISTINCT nd.nguoi_dung_id
+            FROM nguoi_dung nd
+            JOIN cuoc_hop ch ON (ch.nguoi_chu_tri_id = nd.nguoi_dung_id
+                OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
+                OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv
+                    WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = nd.nguoi_dung_id
+                    AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI')))
+            JOIN lich_hop l ON l.cuoc_hop_id = ch.cuoc_hop_id
+            WHERE ch.cuoc_hop_id <> :cuocHopId
+              AND ch.trang_thai NOT IN ('DA_HUY', 'DA_KET_THUC')
+              AND l.trang_thai = 'DA_XAC_NHAN'
+              AND l.thoi_gian_bat_dau < :ketThuc
+              AND l.thoi_gian_ket_thuc > :batDau
+            """, nativeQuery = true)
+    List<Integer> timNguoiTrungLich(@Param("cuocHopId") Integer cuocHopId,
+            @Param("batDau") java.time.LocalDateTime batDau,
+            @Param("ketThuc") java.time.LocalDateTime ketThuc);
+
     boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
             Integer cuocHopId,
             Integer nguoiDungId,

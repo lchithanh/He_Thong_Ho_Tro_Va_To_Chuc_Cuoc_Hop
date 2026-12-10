@@ -127,12 +127,99 @@ class BieuQuyetPhuongAnServiceTest {
         verify(phieuRepository, never()).save(any());
     }
 
+    @Test
+    void suaPhieuKhiDuocPhepDungLaiBanGhiCu() {
+        var phien = moPhienChonMot();
+        phien.setChoPhepSuaPhieu(true);
+        var phieu = new PhieuBieuQuyet();
+        phieu.setPhieuBieuQuyetId(33);
+        phieu.setLuaChonId(8);
+        phieu.setNguoiDung(chuTri);
+        phieu.setLyDoKhongDongY("Lý do cũ");
+        when(phieuRepository.findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(5, 2))
+                .thenReturn(Optional.of(phieu));
+        var luaChon = new LuaChonBieuQuyet();
+        luaChon.setLuaChonId(9);
+        when(luaChonRepository.findByLuaChonIdAndBieuQuyet_BieuQuyetId(9, 5))
+                .thenReturn(Optional.of(luaChon));
+        service.guiPhieuBieuQuyet(1, 5, 9, null, 2);
+        verify(phieuRepository).save(phieu);
+        assertEquals(33, phieu.getPhieuBieuQuyetId());
+        assertEquals(9, phieu.getLuaChonId());
+        org.junit.jupiter.api.Assertions.assertNull(phieu.getLyDoKhongDongY());
+        phien.setTrangThai("DA_DONG");
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2)).getStatusCode());
+    }
+
+    @Test
+    void ketQuaCongKhaiHienTenVaLuaChonChoThanhVien() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("DA_DONG");
+        when(cuocHopRepository.findById(1)).thenReturn(Optional.of(cuocHop));
+        when(bieuQuyetRepository.findById(5)).thenReturn(Optional.of(phien));
+        when(thanhVienRepository.existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(1, 3, "DA_HUY"))
+                .thenReturn(true);
+        var phieu = mock(PhieuBieuQuyetRepository.PhieuCongKhai.class);
+        when(phieu.getHoTen()).thenReturn("Nguyễn Văn A");
+        when(phieu.getLuaChonId()).thenReturn(9);
+        when(phieuRepository.layPhieuCongKhai(5)).thenReturn(List.of(phieu));
+        var kq = service.layKetQuaBieuQuyet(1, 5, 3);
+        assertEquals("CONG_KHAI", kq.cheDoBieuQuyet());
+        assertEquals("Nguyễn Văn A", kq.danhSachPhieuCongKhai().get(0).hoTen());
+        assertEquals(9, kq.danhSachPhieuCongKhai().get(0).luaChonId());
+        assertEquals(List.of(), kq.lyDoKhongDongY());
+    }
+
+    @Test
+    void ketQuaAnDanhKhongTruyVanTenHayLyDoKeCaChuTri() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("DA_DONG");
+        phien.setCheDoBieuQuyet("AN_DANH");
+        phien.setNghiQuyetId(7);
+        when(cuocHopRepository.findById(1)).thenReturn(Optional.of(cuocHop));
+        when(bieuQuyetRepository.findById(5)).thenReturn(Optional.of(phien));
+        var kq = service.layKetQuaBieuQuyet(1, 5, 2);
+        assertEquals("AN_DANH", kq.cheDoBieuQuyet());
+        org.junit.jupiter.api.Assertions.assertNull(kq.danhSachPhieuCongKhai());
+        assertEquals(List.of(), kq.lyDoKhongDongY());
+        verify(phieuRepository, never()).layPhieuCongKhai(any());
+        verify(phieuRepository, never()).layLyDoKhongDongY(any());
+    }
+
+    @Test
+    void chuaCoKhoaKhongMoPhienKin() {
+        var phien = moPhienChonMot();
+        phien.setTrangThai("NHAP");
+        phien.setCheDoBieuQuyet("AN_DANH");
+        var loi = assertThrows(ResponseStatusException.class, () -> service.moBieuQuyet(1, 5, 2));
+        assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
+        assertEquals("NHAP", phien.getTrangThai());
+        verify(cuTriRepository, never()).chotDanhSachBieuQuyet(any());
+    }
+
+    @Test
+    void phienKinCuDangMoThieuKhoaKhongLamHongDanhSach() {
+        var kin = moPhienChonMot();
+        kin.setCheDoBieuQuyet("AN_DANH");
+        var congKhai = new BieuQuyet();
+        congKhai.setBieuQuyetId(6);
+        congKhai.setCuocHop(cuocHop);
+        congKhai.setCheDoBieuQuyet("CONG_KHAI");
+        when(bieuQuyetRepository.timBieuQuyetDangMoCuaThanhVien(org.mockito.ArgumentMatchers.eq(1),
+                org.mockito.ArgumentMatchers.eq(2), any())).thenReturn(List.of(kin, congKhai));
+        var ds = service.layDanhSachBieuQuyetThamDu(2, 1);
+        assertEquals(2, ds.size());
+        org.junit.jupiter.api.Assertions.assertNull(ds.getFirst().daBoPhieu());
+        assertEquals(false, ds.getLast().daBoPhieu());
+    }
+
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {
         return new TaoBieuQuyetRequest("Chọn cách triển khai", null, "CONG_KHAI",
                 null, batDau, ketThuc, List.of(2), null, "CHON_MOT", phuongAn);
     }
 
-    private void moPhienChonMot() {
+    private BieuQuyet moPhienChonMot() {
         var phien = new BieuQuyet();
         phien.setBieuQuyetId(5);
         phien.setCuocHop(cuocHop);
@@ -142,5 +229,6 @@ class BieuQuyetPhuongAnServiceTest {
         phien.setThoiGianKetThuc(ketThuc);
         when(bieuQuyetRepository.findByIdAndCuocHopIdForUpdate(5, 1)).thenReturn(Optional.of(phien));
         when(cuTriRepository.demThanhVienTrongLuot(5, 2)).thenReturn(1L);
+        return phien;
     }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CHIEU_CAO_GIO, maNgay, trangThaiLich } from './lichHopHienThi.js'
+import { CHIEU_CAO_GIO, maNgay, trangThaiLich, soHangLich } from './lichHopHienThi.js'
 
 const PHUT_MOI_NAC = 15
 const GIO = Array.from({ length: 24 }, (_, i) => i)
@@ -87,7 +87,7 @@ export default function LichNgang({ ngayHienThi, lichTungNgay, ngayChon, bayGio,
           const id = maNgay(ngay)
           const mucLich = lichTungNgay[i]
           const nhanNgay = DINH_DANG_THU.format(ngay)
-          const soHang = mucLich[0]?.soCot ?? 1
+          const soHang = soHangLich(mucLich)
           return (
             <div key={id} className={`flex border-b border-slate-200 ${i % 2 ? 'bg-slate-50/70' : 'bg-white'}`} style={{ minHeight: soHang * CAO_HANG }}>
               <button type="button" aria-current={id === homNay ? 'date' : undefined}

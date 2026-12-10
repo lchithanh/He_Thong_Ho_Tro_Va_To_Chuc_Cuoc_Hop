@@ -59,16 +59,20 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     window.scrollTo(0, 0)
   }
 
-  const veTongQuan = useCallback(() => {
+  const roiPhongHop = useCallback(() => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setPhongHopId(null)
+    window.scrollTo(0, 0)
+  }, [])
+
+  const veTongQuan = useCallback(() => {
+    roiPhongHop()
     setDichThongBao(null)
     setHoSoDangXem(null)
     setLichDangMoTuHoSo(null)
     setMucDangChon('tong-quan')
     setTuViecChoXuLy(false)
-    window.scrollTo(0, 0)
-  }, [])
+  }, [roiPhongHop])
 
   const sauKhiKetThuc = useCallback((hop) => {
     setHopVuaKetThuc(hop)
@@ -82,12 +86,9 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
 
   function moThongBao(muc) {
     if (phongHopId) veTongQuan()
-    const { nhomId, bauLaiYeuCauId, cuocHopId, loai } = muc
-    if (nhomId != null || loai?.startsWith('NHOM_')) {
-      chonMuc(bauLaiYeuCauId != null ? 'bau-chon' : 'nhom-lien-phong')
-      setDichThongBao({ id: muc.id, nhomId, bauLaiYeuCauId })
-      return
-    }
+    const { cuocHopId, loai } = muc
+    // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
+    if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
     if (loai === 'CUOC_HOP_BAT_DAU' || loai?.startsWith('BAU_CHON')) {
       moPhongHop(loai?.startsWith('BAU_CHON') ? `${cuocHopId}/bau-chon` : cuocHopId)
@@ -120,7 +121,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         'bau-chon': duLieu['bau-chon']?.hoSo?.filter((muc) => muc.cuocHopId === Number(id)).length,
       }}
       mucBanDau={mucHoSo === 'bau-chon' ? mucHoSo : undefined}
-      onQuayLai={veTongQuan} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} />
+      onQuayLai={roiPhongHop} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} />
   }
 
   const oTongQuan = !hoSoDangXem && !TrangHienTai
@@ -138,13 +139,14 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     >
       {oTongQuan && (
         <TieuDeTongQuanCuocHop
+          nguoiDung={nguoiDung}
           coDeXuat={cacMuc.some(({ id }) => id === 'de-xuat-cua-toi')}
           coLichHop={cacMuc.some(({ id }) => id === 'lich-hop')}
           thuKyMacDinh={laQuanLy ? nguoiDung.tenThuKyMacDinh ?? '' : undefined}
           onMoMuc={chonMuc}
         />
       )}
-      {mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan={oTongQuan} />}
+      {!oTongQuan && mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} />}
       {oTongQuan && hopVuaKetThuc && (
         <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
           <p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p>
@@ -219,6 +221,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         />
       ) : (
         <TongQuanCuocHop
+          cuocHopDangDienRa={<CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan />}
           token={token}
           coTheMoDanhSach={cacMuc.some((muc) => muc.id === 'de-xuat')}
           onMoDanhSach={() => chonMuc('de-xuat')}

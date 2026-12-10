@@ -11,8 +11,12 @@ public record KetQuaBieuQuyetResponse(
         boolean hoaPhieu,
         List<KetQuaLuaChon> luaChon,
         String ketQuaNghiQuyet,
-        List<String> lyDoKhongDongY
+        List<String> lyDoKhongDongY,
+        String cheDoBieuQuyet,
+        List<PhieuCongKhai> danhSachPhieuCongKhai
 ) {
+    public record PhieuCongKhai(String hoTen, Integer luaChonId) {}
+
     public record KetQuaLuaChon(
             Integer luaChonId,
             String noiDung,

@@ -1,23 +1,17 @@
-@theme {
-  --color-blue-50: #eaf4ff;
-  --color-blue-100: #d3e8ff;
-  --color-blue-200: #a7d1ff;
-  --color-blue-300: #79b9ff;
-  --color-blue-400: #3492ff;
-  --color-blue-700: #005bac;
-  --color-blue-800: #004c90;
-  --color-blue-900: #003e74;
-}
+
 
 :root {
-  --em-primary: #005bac;
-  --em-ink: #001f3a;
-  --em-navy: #002f58;
-  --em-border: #e2e8f0;
+  --em-primary: #245adb;
+  --em-primary-hover: #1948bd;
+  --em-selected: #edf4ff;
+  --em-muted: #475569;
+  --em-ink: #0f172a;
+  --em-navy: #0b3d78;
+  --em-border: #dce2ea;
   --em-surface: #fff;
-  --em-bg: #f8fafc;
-  --em-header-height: 72px;
-  --em-sidebar-width: 260px;
+  --em-bg: #f6f7f9;
+  --em-header-height: 60px;
+  --em-sidebar-width: clamp(192px, 16vw, 224px);
   --em-shadow: 0 1px 6px rgb(0 32 62 / 6%);
   --chieu-cao-khong-gian: 100dvh;
 }
@@ -35,16 +29,16 @@
   }
 
   :where(.em-main, .em-live main) tbody tr:hover {
-    background: #f8fafc;
+    background: #f5f7fa;
   }
 }
 
 .em-shell {
-  --em-sidebar-width: clamp(216px, 19vw, 248px);
-  --em-work-navy: #101c34;
-  --em-work-blue: #1959d2;
+
+
+
   min-height: var(--chieu-cao-khong-gian);
-  background: #f1f5fa;
+  background: #f5f7fa;
 }
 .em-header {
   position: sticky;
@@ -77,7 +71,7 @@
   height: 39px;
   border-radius: 10px;
 }
-.em-avatar { background: #eaf2ff; color: #1951ab; font-weight: 700; }
+.em-avatar { background: #e6f7f5; color: #0f766e; font-weight: 700; }
 .em-header-action { border: 1px solid #dfe8f4; color: #365374; }
 .em-header-action:hover { background: #edf4ff; }
 .em-nav-toggle { display: none; }
@@ -108,12 +102,13 @@
   box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
 }
 .em-search-results :is(button, p) { display: block; width: 100%; padding: 10px; text-align: left; }
-.em-search-results button:hover { background: #eaf4ff; }
+.em-search-results button:hover { background: #f0fdfa; }
 .em-sidebar {
   display: none;
   min-width: 0;
-  background: var(--em-work-navy);
-  color: #c4d0e1;
+  background: var(--em-surface);
+  border-inline-end: 1px solid var(--em-border);
+  color: var(--em-ink);
 }
 .em-sidebar-open { display: flex; flex-direction: column; }
 .em-brand {
@@ -180,17 +175,17 @@
 .em-nav-link:hover { background: #1b2d4d; }
 .em-nav-link[aria-current] { background: #234176; color: #fff; font-weight: 650; box-shadow: inset 3px 0 #7eacff; }
 .em-nav-link[aria-current] svg { color: #d1e4ff; }
-.em-sidebar button:focus-visible { outline-color: #a7caff; outline-offset: -2px; }
+.em-sidebar button:focus-visible { outline-color: var(--em-primary); outline-offset: -2px; }
 .em-main { width: 100%; max-width: 1792px; align-self: start; margin-inline: auto; padding: clamp(14px, 2.2vw, 32px); }
 .em-work-date { display: block; color: #526581; font-size: .8125rem; text-align: right; }
 .em-page-title { color: var(--em-ink); border-inline-start: 4px solid var(--em-primary); padding-inline-start: 12px; }
 .em-page-title h1 { font-size: clamp(24px, 2.1vw, 32px); font-weight: 700; line-height: 1.2; }
 .em-panel, .em-kpi { box-shadow: var(--em-shadow); }
-.em-kpi:hover, .em-kpi[aria-pressed='true'] { border-color: #005bac; background: #eaf4ff; }
-.em-meeting-title { color: var(--em-ink); background: linear-gradient(105deg, #eaf4ff, #fff 85%); border-bottom: 1px solid var(--em-border); }
+.em-kpi:hover, .em-kpi[aria-pressed='true'] { border-color: #0d9488; background: #f0fdfa; }
+.em-meeting-title { color: var(--em-ink); background: #fff; border-bottom: 1px solid var(--em-border); }
 .em-live { background: var(--em-bg); }
-.em-live > aside { background: var(--em-navy); }
-.em-live-header { background: linear-gradient(105deg, #eaf4ff, #fff); color: var(--em-ink); }
+
+.em-live-header { background: #fff; color: var(--em-ink); }
 
 @media (min-width: 768px) {
   .em-shell { display: grid; grid-template-columns: var(--em-sidebar-width) minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -211,7 +206,7 @@
   .em-shell-collapsed .em-brand { justify-content: center; padding-inline: 0; }
   .em-shell-collapsed :is(.em-brand-copy, .em-nav-group, .em-nav-link span) { display: none; }
   .em-shell-collapsed :is(.em-nav-home, .em-nav-groups) { padding-inline: 8px; }
-  .em-shell-collapsed .em-nav-section + .em-nav-section { border-top: 1px solid #273a57; padding-top: 5px; }
+  .em-shell-collapsed .em-nav-section + .em-nav-section { border-top: 1px solid var(--em-border); padding-top: 5px; }
   .em-shell-collapsed .em-nav-items[data-collapsed] { display: grid; }
   .em-shell-collapsed .em-nav-link { justify-content: center; padding-inline: 0; }
 }
@@ -252,7 +247,7 @@
 .em-presentation h2 { margin-bottom: 16px; font-size: clamp(20px, 1.75vw, 40px); font-weight: 650; }
 .em-presentation p {
   font-size: clamp(18px, 1.4vw, 40px);
-  color: #eaf4ff;
+  color: #f0fdfa;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -278,7 +273,7 @@
 .em-nav-groups { scrollbar-color: #799ab7 transparent; }
 .em-flow-title { color: var(--em-ink); }
 h2.em-flow-title { font-size: 1.125rem; }
-.em-flow-icon { border: 1px solid #d3e8ff; background: #eaf4ff; }
+.em-flow-icon { border: 1px solid #ccfbf1; background: #f0fdfa; }
 .em-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -298,7 +293,7 @@ h2.em-flow-title { font-size: 1.125rem; }
   font-weight: 600;
 }
 .em-filter-option:hover { background: #f1f5f9; }
-.em-filter-option[aria-pressed='true'] { color: #003e74; background: #eaf4ff; box-shadow: inset 0 -2px #005bac; }
+.em-filter-option[aria-pressed='true'] { color: #115e59; background: #f0fdfa; box-shadow: inset 0 -2px #0d9488; }
 .em-filter-option span { font-size: 12px; padding: 2px 7px; border-radius: 20px; background: #dce9f5; }
 .em-flow-card {
   min-width: 0;
@@ -307,12 +302,12 @@ h2.em-flow-title { font-size: 1.125rem; }
   border: 1px solid var(--em-border);
   border-radius: 12px;
 }
-.em-invitation, .em-ballot, .em-handover { border-inline-start: 3px solid #79b9ff; }
+.em-invitation, .em-ballot, .em-handover { border-inline-start: 3px solid #5eead4; }
 .em-flow-facts {
   padding: 12px;
   border: 1px solid var(--em-border);
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f5f7fa;
 }
 .em-flow-facts dt { color: #475569; font-size: 12px; }
 .em-flow-facts dd { color: var(--em-ink); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }
@@ -327,7 +322,7 @@ h2.em-flow-title { font-size: 1.125rem; }
   background: #e2e8f0;
   color: #334155;
 }
-[aria-current='step'] > .em-step-number { background: #005bac; color: #fff; }
+[aria-current='step'] > .em-step-number { background: #0d9488; color: #fff; }
 .em-ballot-legend { font-weight: 650; color: var(--em-ink); }
 .khong-gian-toi :is(.em-flow-title, .em-ballot-legend) { color: #f3f5f8; }
 .khong-gian-toi .em-flow-card { background: #1c1f23; border-color: #45658a; }
@@ -336,14 +331,8 @@ h2.em-flow-title { font-size: 1.125rem; }
 .khong-gian-toi .em-flow-facts :is(dt, dd) { color: #f3f5f8; }
 
 .em-calendar { container-type: inline-size; }
-@container (min-width: 900px) {
-  .bo-cuc-lich-hop { grid-template-columns: 245px minmax(0, 1fr); }
-  .bo-cuc-lich-hop > aside {
-    border-inline-end: 1px solid var(--em-border);
-    border-bottom: 0;
-  }
-}
-.em-record-row:hover, .em-record-row:focus-within { background: #f8fafc; }
+
+.em-record-row:hover, .em-record-row:focus-within { background: #f5f7fa; }
 .khong-gian-toi .em-record-row:hover, .khong-gian-toi .em-record-row:focus-within { background: #262a30; }
 
 .em-dashboard-hero {
@@ -362,8 +351,8 @@ h2.em-flow-title { font-size: 1.125rem; }
   margin-inline-start: auto;
   padding: 8px 12px;
   border-radius: 8px;
-  background: #eaf4ff;
-  color: #003e74;
+  background: #f0fdfa;
+  color: #115e59;
   font-weight: 650;
 }
 .em-dashboard-hero-action:hover { background: #dceaff; }
@@ -391,7 +380,7 @@ h2.em-flow-title { font-size: 1.125rem; }
   min-height: 54px;
   padding: 11px 15px;
 }
-.em-dashboard-card-head h2 { font-size: 1rem; font-weight: 740; color: #14243b; }
+.em-dashboard-card-head h2 { font-size: .875rem; font-weight: 700; color: var(--em-ink); }
 .em-dashboard-link, .em-dashboard-meeting { text-align: left; color: #1c53ae; font-weight: 650; }
 .em-dashboard-link:hover, .em-dashboard-meeting:hover { text-decoration: underline; }
 .em-dashboard-link { padding-block: 3px; font-size: .84rem; }
@@ -415,7 +404,7 @@ h2.em-flow-title { font-size: 1.125rem; }
 }
 .em-dashboard-status::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1080px) {
   .em-dashboard-grid { grid-template-columns: minmax(0, 1.9fr) minmax(245px, 1fr); }
 }
 @media (max-width: 640px) {
@@ -463,4 +452,472 @@ h2.em-flow-title { font-size: 1.125rem; }
 }
 @media (max-width: 520px) {
   .em-header-path .em-view-badge { display: none; }
+}
+
+/* Enterprise eMeeting: consistent dense controls across the existing workspaces. */
+
+:root { --em-shadow: 0 1px 3px rgb(15 23 42 / 6%); }
+.em-shell, .adm-shell, .em-live { font-size: 14px; }
+.em-field { border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; color: #1e293b; background: #fff; font-size: 13px; }
+.em-action { border: 1px solid #0f766e; background: #0f766e; color: white; font-size: 13px; padding: 7px 12px; border-radius: 5px; font-weight: 600; }
+.em-action:hover:not(:disabled) { background: #115e59; }
+.em-action:disabled { opacity: .55; cursor: not-allowed; }
+.em-assistant { background: var(--em-selected); border-color: var(--em-border); }
+.em-main :where(.rounded-xl, .rounded-2xl) { border-radius: 7px; }
+.em-main :where(.shadow-md, .shadow-lg, .shadow-sm) { box-shadow: var(--em-shadow); }
+.em-main :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { border-radius: 5px; }
+.em-main :where(table) { font-size: 13px; }
+.em-main :where(th,td) { vertical-align: top; }
+.em-main :where(th) { background: #edf3f4; }
+.em-page-title h1 { letter-spacing: -.02em; }
+
+
+/* Bố cục hành chính: nhận diện eMeeting riêng, cảm hứng từ lịch và dashboard Smart Meeting. */
+.em-shell { background: var(--em-bg); }
+.em-header { gap: 12px; border-color: #e5e7eb; padding: 10px clamp(12px, 2vw, 30px); }
+.em-header-location { flex: 1 1 auto; }
+.em-header-path { display: grid; gap: 3px; }
+.em-header-path .em-header-title { font-size: clamp(15px, 1.3vw, 19px); color: #0b3d78; line-height: 1.25; font-weight: 700; }
+.em-header-path .em-header-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #526581; }
+.em-header-path .em-work-date { text-align: left; font-size: 11px; line-height: 1.2; }
+.em-header-action { border-color: transparent; border-radius: 8px; color: #64748b; }
+.em-header-action:hover { background: #eff6ff; color: #0b3d78; }
+.em-avatar { border-radius: 50%; background: #e6eef9; color: #0b3d78; }
+.em-search { flex: 0 1 27%; width: auto; min-width: 120px; max-width: 320px; }
+.em-search form { min-height: 34px; background: #fff; border-color: var(--em-border); }
+.em-search form:focus-within { border-color: var(--em-primary); }
+.em-search input:focus-visible { outline: none; }
+.em-search-shortcut {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--em-border);
+  border-radius: 4px;
+  color: var(--em-muted);
+  font: inherit;
+  font-size: .69rem;
+}
+@media (max-width: 767px) { .em-search-shortcut { display: none; } }
+.em-search-results button:hover { background: #eff6ff; }
+.em-brand { min-height: var(--em-header-height); margin: 0 0 8px; padding: 8px 14px; color: var(--em-ink); border-bottom: 1px solid var(--em-border); }
+.em-brand-copy strong { font-size: 1.13rem; line-height: 1.3; letter-spacing: -.02em; }
+.em-brand-copy small { color: var(--em-muted); font-size: .68rem; }
+.em-mark { width: 34px; height: 34px; border-radius: 8px; background: var(--em-primary); color: white; box-shadow: none; }
+.em-nav-home { padding: 4px 12px 9px; border-bottom-color: var(--em-border); }
+.em-nav-groups { padding: 5px 12px 15px; }
+.em-nav-group { min-height: 30px; letter-spacing: .035em; color: var(--em-muted); text-transform: uppercase; font-size: .68rem; }
+.em-nav-group:hover, .em-nav-section[data-active] .em-nav-group { background: transparent; color: var(--em-ink); }
+.em-nav-link { min-height: 33px; padding: 7px 9px; color: var(--em-ink); border-radius: 6px; font-size: .8125rem; }
+.em-nav-link svg { color: var(--em-muted); }
+.em-nav-link:hover { background: #f3f6fa; }
+.em-nav-link[aria-current] { background: var(--em-selected); color: var(--em-primary-hover); box-shadow: inset 3px 0 var(--em-primary); }
+.em-nav-link[aria-current] svg { color: currentColor; }
+.em-nav-link .em-nav-badge { background: #fff; color: #0b3d78; }
+.em-main { max-width: 1792px; padding: clamp(14px, 1.65vw, 26px); }
+.em-page-title { border-inline-start: 0; padding-inline-start: 0; color: #0f172a; }
+.em-page-title h1, .em-calendar-title h1 { font-size: clamp(22px, 2vw, 27px); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+.em-calendar-title p { margin-top: 4px; }
+.em-main :where(.rounded-xl, .rounded-2xl) { border-radius: 10px; }
+.em-main :where(th) { background: #f8fafc; }
+
+/* Cùng ngôn ngữ giao diện cho đề xuất, hồ sơ, văn bản, tham dự và điều hành.
+   Các quy tắc này bám vào các khối dùng chung để đồng nhất toàn bộ 14 màn hình. */
+.em-main {
+  background: #f5f7f9;
+}
+.em-main :is(.em-panel, .em-flow-card, .em-dashboard-card) {
+  border-radius: 8px;
+  border-color: #dfe6ef;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+}
+.em-main :is(.em-panel, .em-flow-card) {
+  background: #fff;
+}
+.em-main :where(header).em-meeting-title,
+.em-main :where(.em-dashboard-card-head, .em-ho-so-van-ban-header) {
+  border-color: #e7edf4;
+}
+.em-main :where(.rounded-xl, .rounded-2xl) {
+  border-radius: 8px;
+}
+.em-main :where(.rounded-lg) {
+  border-radius: 6px;
+}
+.em-main :where(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  min-height: 38px;
+  border-color: #cbd5e1;
+  background: #fff;
+  font-size: 13px;
+  box-shadow: none;
+}
+.em-main :where(input:not([type=checkbox]):not([type=radio]), select, textarea):focus {
+  border-color: #245adb;
+  outline: 3px solid #dbeafe;
+  outline-offset: 0;
+}
+.em-main :where(textarea) {
+  line-height: 1.55;
+}
+.em-main :where(.min-h-11) {
+  min-height: 38px;
+}
+.em-main :where(.bg-blue-800) {
+  background: #245adb;
+}
+.em-main :where(.hover\:bg-blue-900):hover {
+  background: #1948bd;
+}
+.em-main :where(.bg-teal-700) {
+  background: #245adb;
+}
+.em-main :where(.text-teal-700) {
+  color: #245adb;
+}
+.em-main :where(.text-emerald-700, .text-emerald-800) {
+  color: #13806f;
+}
+.em-main :where(.bg-emerald-50) {
+  background: #ecfdf5;
+}
+
+/* Thanh tiêu đề và tiến trình của hồ sơ. */
+.em-meeting-title {
+  border-radius: 8px 8px 0 0;
+  background: #fff;
+  border-bottom: 1px solid #e3e9f1;
+  box-shadow: none;
+}
+.em-meeting-title h1 {
+  color: #0f172a;
+  font-size: 1.28rem;
+  letter-spacing: -.02em;
+}
+.em-timeline-steps {
+  border-radius: 7px;
+  border-color: #dfe6ef;
+  background: #f8fafc;
+}
+.em-timeline-steps button {
+  border-radius: 0;
+  font-size: 12px;
+}
+
+/* Hồ sơ đề xuất / danh sách hồ sơ. */
+.em-main [aria-label="Thông tin đề xuất"],
+.em-main [aria-label="Thời gian và địa điểm dự kiến"],
+.em-main [aria-label="Thành phần dự kiến"],
+.em-main [aria-label="Tài liệu chuẩn bị"] {
+  border-radius: 8px;
+  border-color: #dfe6ef;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 4%);
+}
+.em-main [aria-label="Thông tin đề xuất"] > :where(h2,h3),
+.em-main [aria-label="Thời gian và địa điểm dự kiến"] > :where(h2,h3),
+.em-main [aria-label="Thành phần dự kiến"] > :where(h2,h3),
+.em-main [aria-label="Tài liệu chuẩn bị"] > :where(h2,h3) {
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  font-size: 13px;
+}
+.em-main [aria-labelledby="danh-sach-de-xuat"] {
+  gap: 12px;
+}
+.em-main [aria-labelledby="danh-sach-de-xuat"] > header {
+  min-height: 72px;
+  border-radius: 8px;
+  border-color: #dfe6ef;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+/* Lời mời, dời lịch, điểm danh và biểu quyết. */
+.em-invitation,
+.em-ballot {
+  border-radius: 8px;
+  border-inline-start-width: 3px;
+}
+.em-invitation {
+  border-inline-start-color: #245adb;
+}
+.em-ballot {
+  border-inline-start-color: #0d9488;
+}
+.em-main [aria-label="Điều kiện bắt đầu cuộc họp"] {
+  border-radius: 8px;
+  border-color: #dfe6ef;
+  background: #f8fafc;
+  box-shadow: none;
+}
+.em-main [aria-label="Danh sách kiểm tra điều kiện"] {
+  background: #fff;
+}
+
+/* Bảng và vùng dữ liệu giống các màn hình mẫu. */
+.em-main table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+.em-main table thead th {
+  border-bottom: 1px solid #e3e9f1;
+  background: #f7f9fc;
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.em-main table tbody td,
+.em-main table tbody th {
+  border-bottom: 1px solid #edf1f5;
+  background: #fff;
+  color: #334155;
+}
+.em-main table tbody tr:last-child :is(td,th) {
+  border-bottom: 0;
+}
+.em-main table tbody tr:hover :is(td,th) {
+  background: #f8fafc;
+}
+
+/* Văn bản đã phát hành / soạn thảo. */
+.em-ho-so-van-ban {
+  min-width: 0;
+}
+.em-ho-so-van-ban-header {
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 8px;
+}
+.em-ho-so-van-ban nav[role="tablist"] {
+  border-radius: 7px;
+  background: #fff;
+  border: 1px solid #dfe6ef;
+  padding-inline: 7px;
+}
+.em-drafting {
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.em-drafting .em-workspace-toolbar {
+  min-height: 64px;
+  background: #fff;
+  border-bottom: 1px solid #dfe6ef;
+  border-radius: 0;
+}
+.em-drafting-layout {
+  background: #f5f7f9;
+  border: 0;
+}
+.em-drafting-nav {
+  background: #fff;
+  border-right: 1px solid #dfe6ef;
+}
+.em-drafting-pane,
+.em-drafting-preview {
+  border-radius: 7px;
+  border-color: #dfe6ef;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 4%);
+}
+.em-drafting-save {
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+}
+.em-drafting .em-document-tools {
+  border-color: #dfe6ef;
+  border-radius: 7px;
+  background: #fafbfc;
+}
+
+/* Trạng thái và nút hành động đồng nhất theo mẫu. */
+.em-main :where(.text-rose-800, .text-red-800) {
+  color: #b4232e;
+}
+.em-main :where(.bg-rose-50, .bg-red-50) {
+  background: #fff4f5;
+}
+.em-main :where(.bg-amber-50) {
+  background: #fffbeb;
+}
+.em-main :where(.bg-sky-50) {
+  background: #eff6ff;
+}
+.em-main :where(.bg-violet-50) {
+  background: #f4f3ff;
+}
+.em-main :where(.divide-slate-200) > :where(li,article) {
+  border-color: #edf1f5;
+}
+
+@media (max-width: 767px) {
+  .em-main :is(.em-meeting-title, .em-ho-so-van-ban-header) {
+    border-radius: 8px;
+  }
+  .em-drafting-nav {
+    border-right: 0;
+  }
+  .em-main table {
+    min-width: 620px;
+  }
+  .em-main [aria-label="Thời gian và địa điểm dự kiến"],
+  .em-main [aria-label="Thành phần dự kiến"] {
+    padding: 12px;
+  }
+}
+
+/* Đồng nhất khung làm việc với bộ mẫu doanh nghiệp: trắng, nén vừa, và dễ quét thông tin. */
+.em-header {
+  box-shadow: 0 1px 4px rgb(15 23 42 / 3%);
+}
+.em-sidebar {
+  background: #fff;
+  border-inline-end-color: #e5eaf1;
+}
+.em-brand {
+  border-bottom: 1px solid #e5eaf1;
+}
+.em-main {
+  background: #f5f7fa;
+}
+.em-main > :is(section, div) {
+  scroll-margin-top: calc(var(--em-header-height) + 16px);
+}
+.em-nav-groups {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.em-nav-group {
+  color: #64748b;
+  font-size: 0.69rem;
+  line-height: 1.2;
+}
+.em-nav-link {
+  color: #334155;
+  line-height: 1.28;
+}
+.em-nav-link[aria-current] {
+  background: #edf4ff;
+  color: #1949a6;
+  box-shadow: inset 3px 0 #245adb;
+}
+.em-dashboard-hero,
+.em-dashboard-stat,
+.em-dashboard-card,
+.em-main :is(.em-panel, .em-flow-card) {
+  border-color: #dde5ef;
+  box-shadow: 0 2px 7px rgb(15 23 42 / 5%);
+}
+.em-dashboard-stat {
+  min-height: 92px;
+}
+.em-dashboard-stat strong {
+  font-size: 1.55rem;
+  color: #1e3a5f;
+}
+.em-dashboard-stat-label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.em-dashboard-card-head {
+  border-bottom: 1px solid #edf1f5;
+  min-height: 48px;
+}
+.em-dashboard-card-head h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: #334155;
+  font-size: 0.78rem;
+}
+.em-dashboard-table th {
+  color: #64748b;
+  border-bottom: 1px solid #e4eaf2;
+  font-size: 0.75rem;
+  text-transform: none;
+}
+.em-dashboard-table td {
+  border-bottom-color: #edf1f5;
+}
+.em-dashboard-status {
+  border: 1px solid transparent;
+  padding: 3px 8px;
+}
+.em-dashboard-status::before {
+  display: none;
+}
+.em-main :where(.border-slate-200) {
+  border-color: #dde5ef;
+}
+.em-main :where(button, a, input, select, textarea) {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: 120ms;
+}
+.em-main :where(.divide-slate-100) > :where(*) {
+  border-color: #edf1f5;
+}
+
+@media (min-width: 768px) {
+  .em-header-location {
+    min-width: 210px;
+  }
+  .em-main {
+    min-height: calc(var(--chieu-cao-khong-gian) - var(--em-header-height));
+  }
+}
+@media (max-width: 767px) {
+  .em-main {
+    padding: 12px;
+  }
+  .em-dashboard-stats {
+    gap: 8px;
+  }
+  .em-dashboard-stat {
+    min-height: 82px;
+  }
+  .em-header {
+    padding-inline: 10px;
+  }
+  .em-header-path .em-header-title {
+    display: none;
+  }
+  .em-header-user > .hidden {
+    display: none;
+  }
+}
+.em-action { border-color: var(--em-primary); background: var(--em-primary); border-radius: 7px; }
+.em-action:hover:not(:disabled) { background: var(--em-primary-hover); }
+.em-kpi:hover, .em-kpi[aria-pressed='true'] { border-color: #93c5fd; background: #eff6ff; }
+.em-dashboard-hero { background: transparent; border: 0; padding: 2px 0 6px; border-radius: 0; }
+.em-dashboard-hero h1 { color: #0f172a; }
+.em-dashboard-hero-action { background: var(--em-primary); color: #fff; }
+.em-dashboard-hero-action:hover { background: var(--em-primary-hover); }
+.em-dashboard-card, .em-dashboard-stat { border-radius: 8px; border-color: var(--em-border); box-shadow: var(--em-shadow); }
+.em-dashboard-stat { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 14px 16px; }
+.em-dashboard-stat-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.em-dashboard-stat-label small { margin-top: 0; font-size: .88rem; }
+.em-dashboard-stat-label .em-dashboard-icon { width: 30px; height: 30px; border-radius: 7px; }
+.em-dashboard-stat strong { font-size: 1.55rem; color: var(--em-ink); font-variant-numeric: tabular-nums; }
+.em-dashboard-stat[aria-pressed=true] { border-color: #93b6dc; background: #f5f9ff; }
+.em-filter-option[aria-pressed=true] { color: var(--em-primary-hover); background: var(--em-selected); box-shadow: inset 0 -2px var(--em-primary); }
+.em-invitation, .em-ballot, .em-handover { border-inline-start-color: #93b6dc; }
+.em-shell-collapsed .em-brand { margin-inline: 6px; }
+@media (min-width: 768px) and (max-width: 1150px) {
+  .em-header-path .em-work-date { display: none; }
+  .em-header { flex-wrap: wrap; gap: 8px; }
+  .em-search { flex: 1 1 100%; order: 1; max-width: none; }
+  .em-dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .em-header-path .em-work-date { display: none; }
+  .em-header-path .em-header-title { font-size: 14px; }
+  .em-search { flex: 1 1 100%; max-width: none; }
+  .em-header-location { flex: 1 1 min(100%, 200px); }
+  .em-header-user { margin-inline-start: auto; }
+  .em-header { min-height: auto; }
+  .em-dashboard-stat { padding: 12px; gap: 8px; }
 }

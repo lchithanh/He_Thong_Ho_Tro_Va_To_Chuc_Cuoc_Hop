@@ -9,5 +9,6 @@ public record KhachNgoaiCuocHopResponse(
         String donViCongTac,
         String chucVu,
         String trangThaiMoi,
-        LocalDateTime ngayMoi) {
+        LocalDateTime ngayMoi,
+        String trangThaiThamDu, LocalDateTime thoiGianDiemDanh) {
 }

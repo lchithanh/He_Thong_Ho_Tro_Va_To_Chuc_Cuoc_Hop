@@ -3,6 +3,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
   batDauCuocHop,
   ketThucCuocHop,
+  layDieuKienKetThuc,
   layChiTietDeXuat,
   layKeHoachChoToiDuyet,
   layHoSoThuKyLanhDao,
@@ -12,7 +13,9 @@ import {
 import TaiLieuKeHoachThuKy from './TaiLieuKeHoachThuKy.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'
+import TheoDoiTyLeThamDu from './TheoDoiTyLeThamDu.jsx'
 import DiemDanhThuKy from './DiemDanhThuKy.jsx'
+import DieuKienBatDau from './DieuKienBatDau.jsx'
 import BienBanThuKy from './BienBanThuKy.jsx'
 import KetLuanThuKy from './KetLuanThuKy.jsx'
 import ThanhVienCuocHopThuKy from './ThanhVienCuocHopThuKy.jsx'
@@ -39,16 +42,16 @@ import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js
 import { FormDeXuatLich } from './LichHopThuKy.jsx'
 import TiepNhanDeXuatAction from './thaoTacKeHoach/TiepNhanDeXuatAction.jsx'
 const TABS = [
-  { id: 'thong-tin', ten: 'Đề xuất' },
-  { id: 'ke-hoach', ten: 'Lịch và kế hoạch' },
-  { id: 'loi-moi', ten: 'Lời mời và thành viên' },
-  { id: 'lich-su', ten: 'Lịch sử và phản hồi' },
+  { id: 'thong-tin', ten: 'Đề xuất & thông tin' },
+  { id: 'ke-hoach', ten: 'Lịch & kế hoạch' },
+  { id: 'loi-moi', ten: 'Lời mời & thành viên' },
   { id: 'diem-danh', ten: 'Điểm danh' },
   { id: 'bieu-quyet', ten: 'Biểu quyết' },
   { id: 'bau-chon', ten: 'Bầu chọn' },
   { id: 'nghi-quyet', ten: 'Nghị quyết' },
   { id: 'bien-ban', ten: 'Biên bản' },
   { id: 'ket-luan', ten: 'Kết luận' },
+  { id: 'lich-su', ten: 'Lịch sử xử lý' },
 ]
 
 export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, chiXem = false }) {
@@ -67,6 +70,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
   const [tabHienTai, setTabHienTai] = useState(tabBanDau)
+  const [moThongTinVanBan, setMoThongTinVanBan] = useState(false)
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
   const [moFormCapNhatKeHoach, setMoFormCapNhatKeHoach] = useState(false)
@@ -186,12 +190,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     }).catch((error) => setLoi(error.message))
   }
 
-  async function xuLyBatDau() {
+  async function xuLyBatDau(lyDoNgoaiLe) {
     if (!duocBatDau || dangBatDau) return
     setDangBatDau(true)
     setLoiBatDau('')
     try {
-      const ketQua = await batDauCuocHop(cuocHopId, token)
+      const ketQua = await batDauCuocHop(cuocHopId, token, lyDoNgoaiLe)
       setChiTiet((hienTai) => ({ ...hienTai, ...ketQua }))
       onDaTiepNhan?.(cuocHopId, ketQua)
       if (onMoPhongHop) onMoPhongHop(cuocHopId)
@@ -210,6 +214,14 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     setLoiKetThuc('')
 
     try {
+      const baoCao = await layDieuKienKetThuc(cuocHopId, token)
+      if (!baoCao.duocKetThuc) {
+        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
+        return
+      }
+      const tomTat = [`Có mặt: ${baoCao.coMat}/${baoCao.tongMoi}`, `Biểu quyết đã đóng: ${baoCao.soBieuQuyetDaDong}`,
+        ...(baoCao.canhBao ?? []), 'Xác nhận kết thúc cuộc họp?'].join('\n')
+      if (!window.confirm(tomTat)) return
       const ketQua = await ketThucCuocHop(cuocHopId, token)
       const thayDoi = {
         trangThai: ketQua.trangThai,
@@ -290,6 +302,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     ? tabHienTai
     : 'thong-tin'
 
+  const laTabVanBan = ['bien-ban', 'ket-luan'].includes(tabHienThi)
+
   const diemDenBuoc = {
     'de-xuat': 'thong-tin',
     'ke-hoach': 'ke-hoach',
@@ -311,7 +325,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   return (
-    <div className="space-y-5">
+    <div className={laTabVanBan ? "em-ho-so-van-ban min-w-0 space-y-2" : "space-y-5"}>
       <button
         type="button"
         onClick={onQuayLai}
@@ -326,7 +340,20 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
         <p role="status" className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">Đang tải chi tiết cuộc họp…</p>
       ) : (
         <>
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02]">
+            <section className="em-dossier min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02]">
+              {laTabVanBan && <div className="em-ho-so-van-ban-header">
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">Hồ sơ sau họp</p>
+                  <h1 className="break-words text-base font-bold sm:text-xl">{chiTiet.tieuDe}</h1>
+                </div>
+                <NhanTrangThai trangThai={layNhanTrangThaiHoSo(chiTiet)} />
+                <button type="button" aria-expanded={moThongTinVanBan} aria-controls="thong-tin-ho-so-van-ban"
+                  className="em-view-switch px-3 py-2 text-sm font-semibold"
+                  onClick={() => setMoThongTinVanBan(v => !v)}>
+                  {moThongTinVanBan ? 'Thu gọn thông tin họp' : 'Thông tin và tiến độ họp'}
+                </button>
+              </div>}
+              <div id="thong-tin-ho-so-van-ban" hidden={laTabVanBan && !moThongTinVanBan} className="em-ho-so-thong-tin">
               <div className="em-meeting-title p-5 sm:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -354,12 +381,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                   </div>
                   <div className="flex flex-col items-start gap-2 sm:items-end">
                     <NhanTrangThai trangThai={layNhanTrangThaiHoSo(chiTiet)} />
-                    {duocBatDau && (
-                      <button type="button" disabled={dangBatDau} onClick={xuLyBatDau}
-                        className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60">
-                        {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
-                      </button>
-                    )}
                     {coQuyenBatDau && !coLichXacNhan && (
                       <button type="button" onClick={() => moBuoc('ke-hoach')}
                         className="rounded-lg border border-[#bcccdc] px-3 py-2 text-sm font-semibold">
@@ -374,6 +395,13 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
               <div className="px-5 pt-4 sm:px-7">
                 <TienDoCuocHop chiTiet={chiTiet} onChonBuoc={moBuoc} diemDen={diemDenBuoc} />
               </div>
+
+              {coQuyenBatDau && (
+                <div className="px-5 pt-4 sm:px-7">
+                  <DieuKienBatDau key={cuocHopId} cuocHopId={cuocHopId} token={token}
+                    dangBatDau={dangBatDau} onBatDau={xuLyBatDau} />
+                </div>
+              )}
 
               {yeuCauDuyet?.cuocHopId === chiTiet.cuocHopId
                 && ['CHO_TRUONG_PHONG', 'CHO_TRUONG_NHOM', 'CHO_LANH_DAO'].includes(buocXuLy) && tabHienThi !== 'ke-hoach' && (
@@ -394,6 +422,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 <div className="px-5 pt-4 sm:px-7">
                   <TiepNhanDeXuatAction onClick={xuLyTiepNhan} disabled={dangTiepNhan} />
                   {loiTiepNhan && <p role="alert" className="mt-2 text-sm text-rose-800">{loiTiepNhan}</p>}
+                </div>
+              )}
+
+              {(dangDienRa || daKetThuc) && (laChuTri || laThuKy) && (
+                <div className="px-5 pt-4 sm:px-7">
+                  <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={daKetThuc} />
                 </div>
               )}
 
@@ -448,6 +482,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 </div>
               )}
 
+              </div>
               <nav
                 role="tablist"
                 aria-label="Chi tiết cuộc họp"
@@ -477,7 +512,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 role="tabpanel"
                 id={`panel-${tabHienThi}`}
                 aria-labelledby={`tab-${tabHienThi}`}
-                className="space-y-5 p-5 sm:p-6"
+                className={laTabVanBan ? "min-w-0 space-y-2 p-2 sm:p-3" : "space-y-5 p-5 sm:p-6"}
               >
                 {tabHienThi === 'thong-tin' && (
                   <>
@@ -561,7 +596,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     )}
                     {dangMoCapNhatKeHoach && (
                       <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-                        Chỉnh sửa kế hoạch và lưu bản cập nhật. Khi trình lại, hệ thống ưu tiên lịch đang có hiệu lực của cuộc họp.
+                        Chỉnh sửa kế hoạch và trình duyệt lại. Có thể giữ lịch đã xác nhận nếu không đổi hình thức họp hoặc khai báo khách ngoài. Nếu cần đổi các thông tin này, phải xử lý hủy lịch trước.
                       </p>
                     )}
                     {moFormCapNhatKeHoach && dangLapKeHoach && (
@@ -622,7 +657,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                             <FormKeHoachThuKy
                               luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
                               luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
-                              thuKyNhomCoDinh={luaChonKeHoach?.thuKyNhomCoDinh}
                               chiTiet={chiTiet}
                               token={token}
                               laBanCapNhat={moFormCapNhatKeHoach}
@@ -720,8 +754,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 )}
 
                 {tabHienThi === 'loi-moi' && (
-                  <div className="min-w-0 space-y-4">
-                    <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan />
+                  <div className="em-invite-grid">
+                    <aside><DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan /></aside>
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
                       <div className="mb-4">
                         <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Thành viên</p>
@@ -751,7 +785,13 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 )}
 
                 {tabHienThi === 'diem-danh' && (dangDienRa || daKetThuc) && (
-                  <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={daKetThuc || !laThuKy} />
+                  <div className="space-y-4">
+                    <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={daKetThuc || !laThuKy} />
+                    {(coKhachNgoai || chiTiet.phamViCuocHop === 'BEN_NGOAI') && (laThuKy || laChuTri) && (
+                      <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
+                        laThuKy={!daKetThuc && laThuKy && !chiXem} choPhepMoi={false} cheDoDiemDanh />
+                    )}
+                  </div>
                 )}
 
                 {tabHienThi === 'bau-chon' && <BauChonCuocHop cuocHopId={cuocHopId} token={token} chiXem={daKetThuc} />}
@@ -775,7 +815,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi) && (
                   <VanBanCuaHoSo key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
-                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
+                    tenChuTri={chiTiet.tenNguoiChuTri} choPhepDieuChinh={laChuTri && daKetThuc} choPhepXuLy={tabHienThi === 'ket-luan' && laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
                 )}
 
                 {!chiXem && laThuKy && tabHienThi === 'bien-ban' && daKetThuc && (

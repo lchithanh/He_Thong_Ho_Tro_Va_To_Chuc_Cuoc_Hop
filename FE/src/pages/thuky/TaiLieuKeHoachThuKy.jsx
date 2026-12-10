@@ -231,32 +231,12 @@ export default function TaiLieuKeHoachThuKy({
   <form onSubmit={xuLyTrinh} className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/55 p-4">
     <TieuDeHoSo Icon={Send} cap="h4">Trình duyệt kế hoạch và lịch</TieuDeHoSo>
     <p className="text-sm text-slate-600">
-      {luaChonKeHoach?.thuKyNhomCoDinh
-        ? luaChonKeHoach.capDuyetCuoiNhom === 'LANH_DAO'
-          ? 'Tổ trưởng xem xét trước. Sau khi Tổ trưởng đồng ý, thư ký nhóm gửi hồ sơ cho thư ký lãnh đạo rà soát và trình duyệt cuối.'
-          : 'Thư ký nhóm trình trực tiếp Tổ trưởng duyệt kế hoạch và lịch.'
-        : vaiTroNguoiDeXuat === 'LANH_DAO'
+      {vaiTroNguoiDeXuat === 'LANH_DAO'
         ? 'Hồ sơ gửi thẳng tới lãnh đạo đề xuất để duyệt kế hoạch và lịch.'
         : luaChonKeHoach?.canChonLanhDao
           ? 'Hồ sơ gửi trưởng phòng trước. Sau khi trưởng phòng đồng ý, thư ký ban đầu chuyển hồ sơ đến thư ký lãnh đạo để rà soát và trình duyệt cuối.'
           : 'Hồ sơ gửi trưởng phòng để duyệt kế hoạch và lịch.'}
     </p>
-    {luaChonKeHoach?.capDuyetCuoiNhom === 'LANH_DAO' && (
-      <label className="block text-sm font-medium">
-        Lãnh đạo duyệt sau Tổ trưởng
-        <select name="lanhDaoDuyetId" required className="mt-1 block w-full rounded-lg border border-slate-300 p-2"
-          key={luaChonKeHoach.nguoiDuyetNhomId}
-          defaultValue={luaChonKeHoach.lanhDaoDuyet.some((nguoi) => nguoi.nguoiDungId === luaChonKeHoach.nguoiDuyetNhomId)
-            ? luaChonKeHoach.nguoiDuyetNhomId
-            : luaChonKeHoach.lanhDaoDuyet.length === 1 ? luaChonKeHoach.lanhDaoDuyet[0].nguoiDungId : ''}>
-          <option value="">Chọn người duyệt</option>
-          {luaChonKeHoach.lanhDaoDuyet.map((nguoi) => <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>
-            {nguoi.hoTen} · {nguoi.chucVu}
-          </option>)}
-        </select>
-        {!luaChonKeHoach.lanhDaoDuyet.length && <span role="alert">Chưa có tài khoản đúng thẩm quyền.</span>}
-      </label>
-    )}
     <button
       type="button"
       disabled={dangTaiLich}

@@ -10,8 +10,8 @@ public record BieuQuyetThamDuResponse(
         LocalDateTime thoiGianBatDau,
         LocalDateTime thoiGianKetThuc,
         Integer nghiQuyetId,
-        boolean daBoPhieu,
+        Boolean daBoPhieu,
         Long soPhieuDaGui,
-        Integer soCuTri
+        Integer soCuTri, boolean choPhepSuaPhieu, String cheDoBieuQuyet
 ) {
 }

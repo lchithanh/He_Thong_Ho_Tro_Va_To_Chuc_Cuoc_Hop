@@ -91,6 +91,7 @@ export default function TongQuanCuocHop({
   duLieuViec,
   cacMucXuLy = [],
   onMoMuc,
+  cuocHopDangDienRa,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [xemTatCa, setXemTatCa] = useState(false)
@@ -145,81 +146,82 @@ export default function TongQuanCuocHop({
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
       )}
 
-      <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
-        onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
-
       <section className="em-dashboard-stats" aria-label="Thống kê trạng thái cuộc họp">
         {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
           <button key={ma} type="button" aria-pressed={locTrangThai === ma}
             className="em-dashboard-stat" onClick={() => chonTrangThai(ma)}>
-            <span className={`em-dashboard-icon ${mau}`}><BieuTuong size={19} aria-hidden="true" /></span>
-            <span>
-              <strong>{danhSach === null ? '—' : soLuong}</strong>
-              <small>{ten}</small>
-            </span>
+            <span className="em-dashboard-stat-label"><small>{ten}</small><span className={`em-dashboard-icon ${mau}`}><BieuTuong size={17} aria-hidden="true" /></span></span>
+            <strong>{danhSach === null ? '—' : soLuong}</strong>
           </button>
         ))}
       </section>
 
-      <div className={cacMucXuLy.length ? 'em-dashboard-grid' : undefined}>
-        <section className="em-dashboard-card">
-          <div className="em-dashboard-card-head">
-            <h2>{xemTatCa ? 'Danh sách cuộc họp' : 'Hồ sơ gần đây'}</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="text-sm text-slate-600">
-                <span className="sr-only">Trạng thái hồ sơ</span>
-                <select value={locTrangThai} onChange={(event) => chonTrangThai(event.target.value)}
-                  className="max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
-                  <option value="">Tất cả trạng thái</option>
-                  {Object.entries(TEN_TRANG_THAI).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
-                </select>
-              </label>
-              {danhSachDaLoc.length > 5 && (
-                <button type="button" onClick={() => setXemTatCa((hienTai) => !hienTai)} className="em-dashboard-link">
-                  {xemTatCa ? 'Chỉ xem gần đây' : 'Xem tất cả'}
-                </button>
-              )}
-              {coTheMoDanhSach && (
-                <button type="button" onClick={onMoDanhSach} className="em-dashboard-link">Đề xuất được giao</button>
-              )}
+      <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
+        <div className="min-w-0 space-y-4">
+          <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
+            onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
+          <section className="em-dashboard-card">
+            <div className="em-dashboard-card-head">
+              <h2>{xemTatCa ? 'Danh sách cuộc họp' : 'Hồ sơ gần đây'}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm text-slate-600">
+                  <span className="sr-only">Trạng thái hồ sơ</span>
+                  <select value={locTrangThai} onChange={(event) => chonTrangThai(event.target.value)}
+                    className="max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                    <option value="">Tất cả trạng thái</option>
+                    {Object.entries(TEN_TRANG_THAI).map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}
+                  </select>
+                </label>
+                {danhSachDaLoc.length > 5 && (
+                  <button type="button" onClick={() => setXemTatCa((hienTai) => !hienTai)} className="em-dashboard-link">
+                    {xemTatCa ? 'Chỉ xem gần đây' : 'Xem tất cả'}
+                  </button>
+                )}
+                {coTheMoDanhSach && (
+                  <button type="button" onClick={onMoDanhSach} className="em-dashboard-link">Đề xuất được giao</button>
+                )}
+              </div>
             </div>
-          </div>
-          {danhSach === null ? (
-            !loi && <p role="status" className="em-dashboard-empty">Đang tải dữ liệu cuộc họp…</p>
-          ) : ganDay.length === 0 ? (
-            <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
-          ) : (
-            <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
-              {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
-              <table>
-                <thead><tr><th scope="col">Hồ sơ cuộc họp</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
-                <tbody>
-                  {trang.map((cuocHop) => {
-                    const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
-                    const duocXuLy = cuocHop.duocLapKeHoach || cuocHop.duocToChuc || cuocHop.yeuCauChoGuiCapTrenId != null
-                    return (
-                      <tr key={cuocHop.cuocHopId}>
-                        <td>
-                          {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
-                            ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
-                            : <strong>{cuocHop.tieuDe}</strong>}
-                          <small>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}{cuocHop.ngayTao && ` · ${dinhDangNgayGio(cuocHop.ngayTao)}`}</small>
-                        </td>
-                        <td><span className={`em-dashboard-status ${THE_NHAN_TRANG_THAI[trangThai] || 'bg-slate-100 text-slate-700'}`}>
-                          {TEN_TRANG_THAI[layNhanTrangThaiHoSo(cuocHop)] || trangThai}
-                        </span></td>
-                        <td>{cuocHop.tenNguoiDangXuLy || '—'}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>}
-            </PhanTrangCuocHop>
-          )}
-        </section>
-        {cacMucXuLy.length > 0 && (
-          <div className="space-y-4">
+            {danhSach === null ? (
+              !loi && <p role="status" className="em-dashboard-empty">Đang tải dữ liệu cuộc họp…</p>
+            ) : ganDay.length === 0 ? (
+              <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
+            ) : (
+              <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
+                {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
+                <table>
+                  <thead><tr><th scope="col">Mã hồ sơ</th><th scope="col">Tên cuộc họp</th><th scope="col">Ngày tạo</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
+                  <tbody>
+                    {trang.map((cuocHop) => {
+                      const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
+                      const duocXuLy = cuocHop.duocLapKeHoach || cuocHop.duocToChuc || cuocHop.yeuCauChoGuiCapTrenId != null
+                      return (
+                        <tr key={cuocHop.cuocHopId}>
+                          <td>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}</td>
+                          <td>
+                            {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
+                              ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
+                              : <strong>{cuocHop.tieuDe}</strong>}
+
+                          </td>
+                          <td>{cuocHop.ngayTao ? dinhDangNgayGio(cuocHop.ngayTao) : "—"}</td>
+                          <td><span className={`em-dashboard-status ${THE_NHAN_TRANG_THAI[trangThai] || 'bg-slate-100 text-slate-700'}`}>
+                            {TEN_TRANG_THAI[layNhanTrangThaiHoSo(cuocHop)] || trangThai}
+                          </span></td>
+                          <td>{cuocHop.tenNguoiDangXuLy || '—'}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>}
+              </PhanTrangCuocHop>
+            )}
+          </section>
+        </div>
+        {(cuocHopDangDienRa || coLichHop) && (
+          <div className="min-w-0 space-y-4">
+            {cuocHopDangDienRa}
             {coLichHop && <LichSapToi token={token} phienDongBo={phienDongBo} onXemLich={() => onMoMuc('lich-hop')} />}
           </div>
         )}

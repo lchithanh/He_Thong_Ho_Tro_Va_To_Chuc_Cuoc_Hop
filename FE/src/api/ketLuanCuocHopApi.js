@@ -124,3 +124,12 @@ export async function layKetLuanDaPhatHanhCuaToi(token, signal) {
 
   return docPhanHoiKetLuan(response)
 }
+
+export async function doiChieuKetLuan(cuocHopId, token, noiDung, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-luan/doi-chieu`, {
+    token,
+    signal,
+    ...(noiDung === undefined ? {} : { method: 'POST', duLieu: { noiDung } }),
+  })
+  return docPhanHoiKetLuan(response)
+}

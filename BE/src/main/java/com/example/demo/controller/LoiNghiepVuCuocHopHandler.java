@@ -8,7 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice(assignableTypes = {
         BauChonController.class, NghiQuyetController.class, LoiMoiKhachController.class,
-        LichHopController.class, BieuQuyetController.class
+        LichHopController.class, BieuQuyetController.class, VanBanSauPhatHanhController.class
 })
 public class LoiNghiepVuCuocHopHandler {
     @ExceptionHandler(ResponseStatusException.class)

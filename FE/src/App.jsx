@@ -121,31 +121,33 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#f8fafc] p-4 sm:p-6 lg:grid lg:place-items-center">
-      <div className="mx-auto grid min-h-[min(760px,calc(100vh-3rem))] w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl shadow-slate-900/10 lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#001f3a] via-[#002f58] to-[#005bac] p-10 text-white lg:flex lg:flex-col lg:justify-between lg:gap-16 xl:p-14">
-          <div className="absolute -right-20 -top-20 size-96 rounded-full border border-white/10" />
-          <div className="absolute -bottom-36 -left-24 size-[30rem] rounded-full border border-white/10" />
+    <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#eef3f8] p-4 sm:p-6 lg:grid lg:place-items-center">
+      <div className="mx-auto grid min-h-[min(720px,calc(100vh-3rem))] w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.12)] lg:grid-cols-[1.08fr_0.92fr]">
+        <section className="relative hidden overflow-hidden bg-[#123d74] p-10 text-white lg:flex lg:flex-col lg:justify-between lg:gap-16 xl:p-14">
+          <div className="absolute -right-24 -top-24 size-96 rounded-full border border-white/10" />
+          <div className="absolute -bottom-44 -left-28 size-[30rem] rounded-full border border-white/10" />
+          <div className="absolute inset-0 bg-[linear-gradient(145deg,rgba(37,99,235,0.12),transparent_55%,rgba(15,118,110,0.12))]" />
           <div className="relative z-10 flex items-center gap-3">
-            <span className="grid size-12 place-items-center rounded-2xl bg-white/10 text-emerald-50">
+            <span className="grid size-12 place-items-center rounded-xl bg-white text-[#123d74] shadow-sm">
               <CalendarDays size={25} />
             </span>
             <span>
-              <span className="block text-sm font-bold tracking-[0.12em]">eMeeting</span>
-              <span className="mt-1 block text-xs text-emerald-100/70">Nền tảng điều phối cuộc họp</span>
+              <span className="block text-lg font-bold tracking-[0.08em]">eMeeting</span>
+              <span className="mt-1 block text-xs text-blue-100">Hệ thống quản lý cuộc họp</span>
             </span>
           </div>
 
           <div className="relative z-10 max-w-md">
-            <h1 className="text-4xl font-bold leading-tight tracking-tight">Điều phối cuộc họp hành chính</h1>
-            <p className="mt-4 text-base leading-7 text-blue-100">Đề xuất, lập lịch, xử lý hồ sơ và phát hành văn bản cuộc họp.</p>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Không gian làm việc chung</p>
+            <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">Điều phối cuộc họp hành chính</h1>
+            <p className="mt-5 max-w-sm text-base leading-7 text-blue-100">Quy trình đề xuất, tổ chức, tham dự, biểu quyết và phát hành văn bản được thống nhất trong một hệ thống.</p>
           </div>
         </section>
 
         <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
           <div className="w-full max-w-md">
             <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <span className="grid size-11 place-items-center rounded-2xl bg-emerald-900 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-blue-900 text-white">
                 <CalendarDays size={22} />
               </span>
               <span>
@@ -155,7 +157,7 @@ export default function App() {
             </div>
 
             <div className="mb-7">
-              <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-800">
+              <span className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-800">
                 <ShieldCheck size={24} />
               </span>
               <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">Đăng nhập</h2>
@@ -175,7 +177,7 @@ export default function App() {
                   name="taiKhoan"
                   autoComplete="username"
                   required
-                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-normal outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-normal outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
                   placeholder="Nhập tài khoản"
                 />
               </label>
@@ -187,7 +189,7 @@ export default function App() {
                   type="password"
                   autoComplete="current-password"
                   required
-                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-normal outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-normal outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
                   placeholder="Nhập mật khẩu"
                 />
               </label>
@@ -195,7 +197,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={dangGui}
-                className="mt-2 w-full rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {dangGui ? 'Đang đăng nhập…' : 'Đăng nhập'}
               </button>

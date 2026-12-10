@@ -5,9 +5,12 @@ public record NguoiCoTheMoiResponse(
         String hoTen,
         String tenPhongBan,
         String chucVu,
-        boolean thuocNhomThamDu
+        boolean thuocNhomThamDu, boolean trungLich
 ) {
+    public NguoiCoTheMoiResponse(Integer nguoiDungId, String hoTen, String tenPhongBan, String chucVu, boolean thuocNhomThamDu) {
+        this(nguoiDungId, hoTen, tenPhongBan, chucVu, thuocNhomThamDu, false);
+    }
     public NguoiCoTheMoiResponse(Integer nguoiDungId, String hoTen, String tenPhongBan, String chucVu) {
-        this(nguoiDungId, hoTen, tenPhongBan, chucVu, false);
+        this(nguoiDungId, hoTen, tenPhongBan, chucVu, false, false);
     }
 }

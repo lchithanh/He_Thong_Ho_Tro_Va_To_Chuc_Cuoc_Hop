@@ -56,14 +56,14 @@ function PhieuDangMo({ token, muc, onDaGui }) {
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
     <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
       <h5 className="font-bold">Phiếu biểu quyết</h5>
-      {daBoPhieu ? <p role="status"><NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo></p>
+      {daBoPhieu && !muc.choPhepSuaPhieu ? <p role="status"><NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo></p>
         : hetHan ? <p role="status">Đã hết thời gian nhận phiếu.</p>
           : loi ? <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
             <p>{loi}</p><button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại phương án</button>
           </div>
             : chiTiet ? (luaChon?.length > 0
                 ? <FormBoPhieu cuocHopId={muc.cuocHopId} chiTiet={chiTiet} luaChon={luaChon}
-                    token={token} hienTieuDe={false} onDaGui={onDaGui} />
+                    token={token} hienTieuDe={false} onDaGui={onDaGui} suaPhieu={daBoPhieu} />
                 : <p role="alert">Không tải được các phương án bỏ phiếu.</p>)
               : <p role="status">Đang tải phương án…</p>}
     </section>
@@ -188,15 +188,16 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
             {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
             {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
             {dangMo && <>
-              {muc.daBoPhieu
+              {muc.daBoPhieu == null ? <p role="alert" className="text-sm text-amber-800 phong-toi:text-phong-vang">Phiên kín chưa được cấu hình khóa hợp lệ. Liên hệ quản trị; không thể gửi phiếu lúc này.</p> : muc.daBoPhieu && !muc.choPhepSuaPhieu
                 ? <NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo>
                 : <button type="button" className={dangXem ? LOP_NUT_PHU : LOP_NUT_CHINH} aria-expanded={dangXem}
                     onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
-                    {dangXem ? 'Đóng phiếu' : 'Bỏ phiếu'}
+                    {dangXem ? 'Đóng phiếu' : muc.daBoPhieu ? 'Sửa phiếu đã gửi' : 'Bỏ phiếu'}
                   </button>}
-              {dangXem && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
+              {dangXem && muc.daBoPhieu != null && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
             </>}
             {!dangMo && <>
+              {muc.daBoPhieu == null && <p className={LOP_CHU_PHU}>Chưa thể xác minh trạng thái phiếu ẩn danh cá nhân.</p>}
               <button type="button" className={LOP_NUT_PHU} aria-expanded={dangXem}
                 onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
                 {dangXem ? 'Ẩn chi tiết' : 'Xem chi tiết'}

@@ -1,3 +1,5 @@
+import LockKeyhole from 'lucide-react/dist/esm/icons/lock-keyhole.mjs'
+import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { NhanHoSo, TieuDeHoSo } from './GiaoDienPhongHop.jsx'
 import { LOP_THE } from './giaoDienPhongHop.js'
@@ -16,6 +18,15 @@ export default function ThePhienBieuQuyet({ muc, trangThai = muc.trangThai, id, 
         thaoTac={<NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI_BIEU_QUYET[trangThai] ?? trangThai}</NhanHoSo>}>
         {muc.tieuDeBieuQuyet ?? muc.tieuDe}
       </TieuDeHoSo>
+      {['AN_DANH', 'CONG_KHAI'].includes(muc.cheDoBieuQuyet) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <NhanHoSo mau={muc.cheDoBieuQuyet === 'AN_DANH' ? 'vang' : 'xanh'}>
+            <span className="inline-flex items-center gap-1">
+              {muc.cheDoBieuQuyet === 'AN_DANH' ? <><LockKeyhole size={13} aria-hidden="true" /> Bỏ phiếu kín</> : <><Users size={13} aria-hidden="true" /> Công khai</>}
+            </span>
+          </NhanHoSo>
+        </div>
+      )}
       <div className="rounded-lg bg-slate-50 px-3 py-2 phong-toi:bg-phong-mat-noi">
         <KhungGioBieuQuyet muc={muc} />
       </div>

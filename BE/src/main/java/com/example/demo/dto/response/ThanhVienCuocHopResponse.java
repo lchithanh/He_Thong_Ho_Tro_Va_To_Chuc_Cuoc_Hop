@@ -14,6 +14,6 @@ public record ThanhVienCuocHopResponse(
         LocalDateTime thoiGianRoiCuocHop,
         LocalDateTime thoiGianTuDiemDanh,
         LocalDateTime thoiGianDoiChieuDiemDanh,
-        LocalDateTime ngayMoi
+        LocalDateTime ngayMoi, boolean trungLich
 ) {
 }

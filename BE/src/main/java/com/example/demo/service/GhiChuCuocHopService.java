@@ -26,7 +26,6 @@ public class GhiChuCuocHopService {
     private final QuyenBienBanService quyenBienBanService;
     private final BienBanCuocHopRepository bienBanRepository;
     private final ThanhVienCuocHopRepository thanhVienRepository;
-    private final BieuQuyetService bieuQuyetService;
     private final CapNhatHoSoRealtime realtime;
 
     public record GhiChu(Integer ghiChuId, String chuDe, String nguoiPhatBieu,
@@ -94,6 +93,11 @@ public class GhiChuCuocHopService {
 
     @Transactional(readOnly = true)
     public DuLieuBanNhap taoDuLieuBanNhap(Integer cuocHopId, Integer nguoiDungId) {
+        return taoDuLieuBanNhap(cuocHopId, nguoiDungId, true);
+    }
+
+    @Transactional(readOnly = true)
+    public DuLieuBanNhap taoDuLieuBanNhap(Integer cuocHopId, Integer nguoiDungId, boolean batBuocGhiChu) {
         CuocHop hop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
         quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
         if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
@@ -107,12 +111,14 @@ public class GhiChuCuocHopService {
         });
 
         List<GhiChu> cacGhiChu = danhSach(cuocHopId);
-        if (cacGhiChu.isEmpty()) {
+        if (cacGhiChu.isEmpty() && batBuocGhiChu) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa có ghi chú đã lưu");
         }
         StringBuilder ghiChu = new StringBuilder("GHI CHÚ CUỘC HỌP");
+        if (cacGhiChu.isEmpty()) ghiChu.append("\nChưa có ghi chú đã lưu.");
         for (GhiChu muc : cacGhiChu) {
             ghiChu.append("\n\n");
+            if (!batBuocGhiChu) ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
             if (muc.chuDe() != null && !muc.chuDe().isBlank()) ghiChu.append(muc.chuDe());
             themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
@@ -133,19 +139,6 @@ public class GhiChuCuocHopService {
             noiDung.append("\n- ").append(tv.getNguoiDung().getHoTen()).append(" — ").append(trangThai);
         }
 
-        noiDung.append("\n\nKẾT QUẢ BIỂU QUYẾT");
-        var cacKetQua = bieuQuyetService.layTongHopDaDong(cuocHopId);
-        if (cacKetQua.isEmpty()) {
-            noiDung.append("\nChưa có biểu quyết đã đóng.");
-        }
-        for (var muc : cacKetQua) {
-            var ketQua = muc.ketQua();
-            noiDung.append("\n- ").append(muc.tieuDe()).append(" — ").append(ketQua.tongSoPhieu())
-                    .append('/').append(ketQua.soNguoiDuocBieuQuyet()).append(" người đã bỏ phiếu");
-            for (var luaChon : ketQua.luaChon()) {
-                noiDung.append("\n  • ").append(luaChon.noiDung()).append(" — ").append(luaChon.soPhieu()).append(" phiếu");
-            }
-        }
         return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
     }
 

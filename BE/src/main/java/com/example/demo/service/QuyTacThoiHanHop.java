@@ -1,0 +1,28 @@
+package com.example.demo.service;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+public final class QuyTacThoiHanHop {
+    private QuyTacThoiHanHop() {}
+    public static LocalDateTime bayGio() {
+        return LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+    }
+    public static boolean hopLe(List<LocalDateTime> gio, LocalDateTime now) {
+        return gio != null && !gio.isEmpty() && gio.stream().allMatch(g -> g != null && !g.isBefore(now.plusDays(3)));
+    }
+    public static String kiemTraGui(List<LocalDateTime> gio, String lyDo) {
+        return kiemTraGui(gio, lyDo, bayGio());
+    }
+    static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime now) {
+        if (gio == null || gio.isEmpty() || gio.stream().anyMatch(g -> g == null || !g.isAfter(now)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn thời gian họp trong tương lai.");
+        if (hopLe(gio, now)) return null;
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Đề xuất dưới 72 giờ: nhập lý do (1–1000 ký tự).");
+        return lyDo.strip();
+    }
+}

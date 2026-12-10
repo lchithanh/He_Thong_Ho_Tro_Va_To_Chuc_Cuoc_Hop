@@ -1,0 +1,1 @@
+ALTER TABLE bieu_quyet ADD COLUMN cho_phep_sua_phieu BOOLEAN NOT NULL DEFAULT FALSE;

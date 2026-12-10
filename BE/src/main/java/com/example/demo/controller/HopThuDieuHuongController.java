@@ -25,7 +25,7 @@ public class HopThuDieuHuongController {
             CASE
                 WHEN LEFT(loai_thong_bao, 8) = 'KE_HOACH' OR LEFT(loai_thong_bao, 9) = 'PHE_DUYET'
                     OR LEFT(loai_thong_bao, 8) = 'BIEN_BAN' OR LEFT(loai_thong_bao, 8) = 'KET_LUAN' THEN 'phe-duyet'
-                WHEN cuoc_hop_id IS NOT NULL OR nhom_id IS NOT NULL THEN 'cuoc-hop'
+                WHEN cuoc_hop_id IS NOT NULL THEN 'cuoc-hop'
                 ELSE 'he-thong'
             END
             """;
@@ -59,11 +59,11 @@ public class HopThuDieuHuongController {
         if (tim.length() > 150) tim = tim.substring(0, 150);
         String nguon = """
                 FROM thong_bao WHERE nguoi_dung_id = :id
-                """ + (nhomId == null ? "" : " AND nhom_id = :nhom")
+                """ + (nhomId == null ? "" : " AND 1=0")
                 + (tim.isBlank() ? "" : " AND INSTR(CONCAT_WS(' ', tieu_de, noi_dung), :tim) > 0");
         String cte = """
                 WITH hop_thu AS (
-                    SELECT thong_bao_id AS id, cuoc_hop_id, nhom_id, bau_lai_yeu_cau_id, loai_thong_bao AS loai,
+                    SELECT thong_bao_id AS id, cuoc_hop_id, NULL AS nhom_id, NULL AS bau_lai_yeu_cau_id, loai_thong_bao AS loai,
                         tieu_de, noi_dung, da_doc, ngay_tao,
                 """ + LOAI + " AS nhom_loai " + nguon + ")";
         var dem = thamSoHopThu(jdbc.sql(cte + """
@@ -91,13 +91,12 @@ public class HopThuDieuHuongController {
         if (uiLoc.contains(":loc")) truyVan.param("loc", loc);
         long chuaDoc = tim.isBlank() ? dem.chuaDoc() : thamSoHopThu(
                 jdbc.sql("SELECT COUNT(*) FROM thong_bao WHERE nguoi_dung_id = :id AND da_doc = 0"
-                    + (nhomId == null ? "" : " AND nhom_id = :nhom")), id, nhomId, "").query(Long.class).single();
+                    + (nhomId == null ? "" : " AND 1=0")), id, nhomId, "").query(Long.class).single();
         return new Trang(truyVan.query(Muc.class).list(), chuaDoc, boQua + gioiHan < tong, tong, trangHienTai, dem);
     }
 
     private JdbcClient.StatementSpec thamSoHopThu(JdbcClient.StatementSpec lenh, Integer id, Integer nhomId, String tim) {
         lenh.param("id", id);
-        if (nhomId != null) lenh.param("nhom", nhomId);
         if (!tim.isBlank()) lenh.param("tim", tim);
         return lenh;
     }
@@ -117,8 +116,7 @@ public class HopThuDieuHuongController {
         var lenh = jdbc.sql("""
                 UPDATE thong_bao SET da_doc = 1, thoi_gian_doc = CURRENT_TIMESTAMP
                 WHERE nguoi_dung_id = :id AND da_doc = 0
-                """ + (nhomId == null ? "" : " AND nhom_id = :nhom")).param("id", nguoiDungId(auth));
-        if (nhomId != null) lenh.param("nhom", nhomId);
+                """ + (nhomId == null ? "" : " AND 1=0")).param("id", nguoiDungId(auth));
         lenh.update();
     }
 

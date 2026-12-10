@@ -30,6 +30,24 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CuocHop {
 
+    @jakarta.persistence.ElementCollection
+    @jakarta.persistence.CollectionTable(name = "lich_su_giam_ty_le_tham_du",
+            joinColumns = @JoinColumn(name = "cuoc_hop_id"))
+    @jakarta.persistence.OrderColumn(name = "thu_tu")
+    private List<LanGiamTyLeThamDu> lichSuGiamTyLeThamDu = new ArrayList<>();
+
+    @Column(name = "ty_le_tham_du_toi_thieu", nullable = false)
+    private int tyLeThamDuToiThieu = 0;
+
+    @Column(name = "tong_moi_khi_bat_dau")
+    private Integer tongMoiKhiBatDau;
+    @Column(name = "co_mat_khi_bat_dau")
+    private Integer coMatKhiBatDau;
+    @Column(name = "ly_do_bat_dau_thieu", length = 1000)
+    private String lyDoBatDauThieu;
+    @Column(name = "nguoi_bat_dau_id")
+    private Integer nguoiBatDauId;
+
     @Column(name = "co_khach_moi_ben_ngoai", nullable = false)
     private Boolean coKhachMoiBenNgoai;
 
@@ -125,10 +143,6 @@ public class CuocHop {
     // Danh sách biên bản
     @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
     private List<BienBanCuocHop> danhSachBienBan = new ArrayList<>();
-
-    // Danh sách nhiệm vụ
-    @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
-    private List<NhiemVu> danhSachNhiemVu = new ArrayList<>();
 
     // Kết quả xử lý AI
     @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)

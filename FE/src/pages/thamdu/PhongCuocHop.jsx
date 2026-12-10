@@ -1,5 +1,4 @@
 import HopThongBao from '../../components/HopThongBao.jsx'
-import { BauLaiTrongCuocHop } from '../nhom/BauLaiChucDanhNhom.jsx'
 import { useEffect, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
@@ -12,11 +11,13 @@ import MapPin from 'lucide-react/dist/esm/icons/map-pin.mjs'
 import Square from 'lucide-react/dist/esm/icons/square.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { ketThucCuocHop, layPhienCanDong } from '../../api/cuocHopApi.js'
+import { ketThucCuocHop, layDieuKienKetThuc } from '../../api/cuocHopApi.js'
 import { layPhongHop, layThanhVienCuocHop, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
+import TheoDoiTyLeThamDu from '../thuky/TheoDoiTyLeThamDu.jsx'
+import KhachNgoaiCuocHop from '../thuky/KhachNgoaiCuocHop.jsx'
 import DiemDanhThuKy from '../thuky/DiemDanhThuKy.jsx'
 import GhiChuCuocHop from '../thuky/GhiChuCuocHop.jsx'
 import BauChonCuocHop from './BauChonCuocHop.jsx'
@@ -37,7 +38,7 @@ const MAU_DIEM_DANH = {
 const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 const CAC_MUC = [
   { id: 'noi-dung', ten: 'Nội dung', Icon: CalendarDays },
-  { id: 'ghi-chu', ten: 'Ghi chú', Icon: NotebookPen },
+  { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
   { id: 'diem-danh', ten: 'Điểm danh', tacVuChuTri: 'Xem điểm danh', Icon: Users },
   { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
   { id: 'bau-chon', ten: 'Bầu chọn', tacVuChuTri: 'Quản lý bầu chọn', Icon: Award },
@@ -95,40 +96,40 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
 function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, tenQuayLai, thongKe, moDanhSach, soViec }) {
   const tyLe = thongKe?.tong ? Math.round(thongKe.coMat / thongKe.tong * 100) : 0
   return (
-    <aside className="flex min-w-0 flex-col [background-color:var(--color-phong-menu,#193875)] text-white md:sticky md:top-0 md:h-[var(--chieu-cao-khong-gian,100dvh)] md:self-start">
-      <div className="flex items-center gap-3 border-b border-white/15 px-4 py-4 sm:px-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10">
-          <Building2 size={23} className="text-amber-300" aria-hidden="true" />
+    <aside className="flex min-w-0 flex-col border-r border-slate-200 bg-white text-slate-900 md:sticky md:top-0 md:h-[var(--chieu-cao-khong-gian,100dvh)] md:self-start">
+      <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+        <span className="em-mark">
+          <Building2 size={19} aria-hidden="true" />
         </span>
         <div>
-          <p className="text-lg font-bold leading-tight">Họp hành chính</p>
-          <p className="mt-0.5 text-xs text-blue-100">Điều hành phiên họp</p>
+          <p className="text-base font-bold leading-tight">eMeeting</p>
+          <p className="mt-0.5 text-xs text-slate-600">Điều hành phiên họp</p>
         </div>
       </div>
       <div className="px-3 pt-3">
         <button type="button" onClick={onQuayLai}
-          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-blue-100 hover:bg-white/10 ${LOP_FOCUS}`}>
+          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-blue-50 ${LOP_FOCUS}`}>
           <ArrowLeft size={17} aria-hidden="true" /> {tenQuayLai}
         </button>
       </div>
       <nav aria-label="Công cụ cuộc họp" className="flex flex-wrap items-start gap-2 p-3 md:flex-1 md:flex-col md:items-stretch md:overflow-y-auto">
         {cacMuc.map(({ id, ten, Icon }) => (
           <button type="button" key={id} aria-current={id === mucHienTai ? 'page' : undefined} onClick={() => setMuc(id)}
-            className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-blue-50 hover:bg-white/10 aria-[current=page]:[background-color:var(--color-phong-menu-chon,#101e39)] aria-[current=page]:text-white md:py-3 ${LOP_FOCUS}`}>
+            className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-blue-50 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800 md:py-3 ${LOP_FOCUS}`}>
             <Icon size={18} className="shrink-0" aria-hidden="true" />{ten}
             {soViec[id] > 0 && <span className="em-view-badge ms-auto" title="Số lượt cần bỏ phiếu">{soViec[id]}</span>}
           </button>
         ))}
       </nav>
-      {thongKe && <div className="mx-3 mb-3 space-y-2 rounded-xl border border-white/15 bg-blue-950/60 p-3 text-sm">
+      {thongKe && <div className="mx-3 mb-3 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
         <div className="flex flex-wrap justify-between gap-1">
-          <span className="text-blue-100">Đang có mặt</span>
-          <span className="font-bold tabular-nums text-teal-200">{thongKe.coMat}/{thongKe.tong} ({tyLe}%)</span>
+          <span className="text-slate-600">Đang có mặt</span>
+          <span className="font-bold tabular-nums text-emerald-800">{thongKe.coMat}/{thongKe.tong} ({tyLe}%)</span>
         </div>
-        <div role="progressbar" aria-label="Tỷ lệ thành viên đang có mặt" aria-valuenow={tyLe} className="h-1.5 overflow-hidden rounded-full bg-blue-800 phong-toi:bg-phong-nut">
-          <div className="h-full rounded-full bg-teal-300" style={{ width: `${tyLe}%` }} />
+        <div role="progressbar" aria-label="Tỷ lệ thành viên đang có mặt" aria-valuenow={tyLe} className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+          <div className="h-full rounded-full bg-emerald-600" style={{ width: `${tyLe}%` }} />
         </div>
-        <button type="button" onClick={moDanhSach} className={`text-xs text-blue-100 underline ${LOP_FOCUS}`}>Xem điểm danh</button>
+        <button type="button" onClick={moDanhSach} className={`text-xs text-slate-600 underline ${LOP_FOCUS}`}>Xem điểm danh</button>
       </div>}
     </aside>
   )
@@ -139,9 +140,11 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
   const [trinhChieu, setTrinhChieu] = useState(false)
+  const [hienDieuHanh, setHienDieuHanh] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
-  const [phienCanDong, setPhienCanDong] = useState(null)
+  const [baoCaoKetThuc, setBaoCaoKetThuc] = useState(null)
+  const phienCanDong = baoCaoKetThuc?.phienCanDong
   const [loiTaiPhien, setLoiTaiPhien] = useState('')
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
@@ -230,6 +233,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const mucHienTai = cacMuc.find(({ id }) => id === muc)
     ?? CAC_MUC.find(({ id }) => id === (chiXemHoSo ? 'ke-hoach-tai-lieu' : laThuKy && dangHop ? 'diem-danh' : 'noi-dung'))
   const IconMuc = mucHienTai.Icon
+  const cheDoSoTay = mucHienTai.id === 'ghi-chu' && laThuKy && dangHop && !chiXemHoSo
   const hienThanhVien = thongKe && ['noi-dung', 'bieu-quyet', 'bau-chon'].includes(mucHienTai.id)
 
   function chonMuc(id) {
@@ -240,15 +244,15 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   useEffect(() => {
     if (!xacNhanKetThuc || !laNguoiDieuHanh || !dangHop) return undefined
     const controller = new AbortController()
-    layPhienCanDong(cuocHopId, token, controller.signal)
+    layDieuKienKetThuc(cuocHopId, token, controller.signal)
       .then((duLieu) => {
         if (!controller.signal.aborted) {
-          setPhienCanDong(duLieu)
+          setBaoCaoKetThuc(duLieu)
           setLoiTaiPhien('')
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setLoiTaiPhien(error.message)
+        if (!controller.signal.aborted) { setLoiTaiPhien(error.message); setBaoCaoKetThuc(null) }
       })
     return () => controller.abort()
   }, [xacNhanKetThuc, laNguoiDieuHanh, dangHop, cuocHopId, token, phienDongBo, lanTai])
@@ -292,19 +296,23 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }
 
   return (
-    <div className="em-live phong-hop grid min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]">
-      <ThanhBenPhongHop soViec={soViec} cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
-        onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />
-
+    <div className="em-live em-live-reference phong-hop min-h-[var(--chieu-cao-khong-gian,100dvh)]">
       <div className="min-w-0">
-        <header className="em-live-header border-b border-slate-200 bg-white md:sticky md:top-0 md:z-20">
-          <div className="mx-auto flex max-w-[124rem] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <div className="min-w-0 grow sm:basis-64">
+        {!cheDoSoTay && <div className="em-live-backbar">
+          <button type="button" className="em-live-back" onClick={onQuayLai}>
+            <ArrowLeft size={16} aria-hidden="true" /> {chiXemHoSo ? 'Quay lại hồ sơ' : 'Rời phòng họp'}
+          </button>
+          <span className="em-live-section-label">PHÒNG CUỘC HỌP · CH-{cuocHopId}</span>
+        </div>}
+        <header className={(cheDoSoTay?'bg-white phong-toi:bg-phong-mat text-slate-900 phong-toi:text-phong-chu border-slate-200 phong-toi:border-phong-vien':'em-live-header border-slate-200 bg-white')+' border-b md:sticky md:top-0 md:z-20'}>
+          <div className={'mx-auto flex flex-wrap items-center justify-between gap-3 px-4 '+(cheDoSoTay?'py-2.5':'max-w-[124rem] py-4 sm:px-6 lg:px-8')}>
+            {cheDoSoTay && onQuayLai && <button type="button" onClick={onQuayLai} className="flex shrink-0 items-center gap-2 border-r border-slate-200 phong-toi:border-phong-vien pr-3 text-sm font-medium text-slate-500 phong-toi:text-phong-chu-phu"><ArrowLeft size={18}/> Danh sách cuộc họp</button>}
+            <div className={'min-w-0 grow sm:basis-64 '+(cheDoSoTay?'flex flex-wrap items-center gap-x-3 gap-y-1':'')}>
               {hop && <p className={`${LOP_NHAN} ${dangHop ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700'}`}>
                 <span aria-hidden="true" className="size-2 rounded-full bg-current" />
                 {dangHop ? 'Đang diễn ra' : 'Đã kết thúc'}
               </p>}
-              <h1 className="mt-1 break-words text-xl font-bold leading-snug tracking-tight sm:text-2xl">{hop?.tieuDe || 'Phòng họp'}</h1>
+              <h1 className={'break-words font-bold leading-snug tracking-tight '+(cheDoSoTay?'order-first text-lg':'mt-1 text-xl sm:text-2xl')}>{hop?.tieuDe || 'Phòng họp'}</h1>
             </div>
             <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi px-3 py-2">
               <HopThongBao token={token} onMoLienQuan={onMoThongBao} />
@@ -318,12 +326,24 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
             </div>
           </div>
         </header>
+        <nav aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
+          {cacMuc.map(({ id, ten, Icon }) => (
+            <button key={id} type="button" role="tab" aria-selected={mucHienTai.id === id}
+              onClick={() => chonMuc(id)} className="em-live-tab">
+              <Icon size={15} aria-hidden="true" />
+              {ten}
+              {soViec[id] > 0 && <span className="em-view-badge">{soViec[id]}</span>}
+            </button>
+          ))}
+        </nav>
 
-        <main className="mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+        <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}
           {!hop && !loiTai && <p role="status" className={LOP_KHUNG + ' p-4'}>Đang mở phòng họp…</p>}
           {hop && <>
-            <section className={LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
+            <div className={cheDoSoTay?'border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat':'contents'}>
+            {cheDoSoTay && <button type="button" aria-expanded={hienDieuHanh || xacNhanKetThuc || !!loiLuu} onClick={()=>setHienDieuHanh(v=>!v)} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span>Thông tin & điều hành cuộc họp</span><span>{hienDieuHanh || xacNhanKetThuc || loiLuu?'−':'+'}</span></button>}
+            <section hidden={cheDoSoTay && !hienDieuHanh && !xacNhanKetThuc && !loiLuu} className={cheDoSoTay?'space-y-3 border-t border-slate-200 phong-toi:border-phong-vien p-3':LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
               {mucHienTai.id === 'noi-dung' && <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                   ['Chủ trì', hop.tenChuTri, Users],
@@ -370,7 +390,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
                   {dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
                     <button type="button" onClick={() => {
-                      setPhienCanDong(null)
+                      setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
                       setXacNhanKetThuc(true)
                     }}
@@ -383,6 +403,15 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               {loiLuu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiLuu}</p>}
               {dangHop && laNguoiDieuHanh && xacNhanKetThuc && (
                 <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-3">
+                  {baoCaoKetThuc && <div className="basis-full rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
+                    <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>
+                    <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
+                    <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
+                    <p>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
+                    {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
+                      {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
+                    </ul>}
+                  </div>}
                   {phienCanDong?.length > 0 ? (
                     <div className="basis-full space-y-2">
                       <p className="font-semibold text-rose-900 phong-toi:text-phong-do">Đóng các phiên sau trước khi kết thúc cuộc họp.</p>
@@ -404,13 +433,16 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                         : 'Đang kiểm tra các phiên biểu quyết và bầu chọn…')}</p>
                   )}
                   <button type="button" disabled={thaoTac !== null} onClick={() => setXacNhanKetThuc(false)} className="rounded-lg px-3 py-2 text-sm font-semibold">Quay lại</button>
-                  <button type="button" disabled={thaoTac !== null || phienCanDong?.length !== 0} onClick={() => xuLy('ket-thuc')}
+                  <button type="button" disabled={thaoTac !== null || !baoCaoKetThuc?.duocKetThuc || !!loiTaiPhien} onClick={() => xuLy('ket-thuc')}
                     className="rounded-lg bg-rose-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
                     {thaoTac === 'ket-thuc' ? 'Đang kết thúc…' : 'Xác nhận kết thúc'}
                   </button>
                 </div>
               )}
             </section>
+            </div>
+
+            {laNguoiDieuHanh && <TheoDoiTyLeThamDu key={cuocHopId} cuocHopId={cuocHopId} token={token} daKetThuc={!dangHop} gon={cheDoSoTay} />}
 
             {laChuTri && dangHop && mucHienTai.id === 'noi-dung' && (
               <section className={LOP_KHUNG + ' space-y-3 p-4 sm:p-5'} aria-labelledby="tac-vu-chu-tri">
@@ -430,12 +462,12 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
             )}
 
             <div className={hienThanhVien ? 'grid grid-cols-1 items-start gap-5 min-[1050px]:grid-cols-[minmax(0,1fr)_minmax(18rem,32%)]' : undefined}>
-              <section className={LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
-                <div className="flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6">
+              <section className={cheDoSoTay?'min-w-0':LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
+                <div className={cheDoSoTay?'sr-only':'flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3.5 text-slate-900 sm:px-6'}>
                   <IconMuc size={21} className="shrink-0 text-amber-300" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>
-                <div id="noi-dung-muc-phong-hop" className="min-w-0 p-4 sm:p-6">
+                <div id="noi-dung-muc-phong-hop" className={cheDoSoTay ? "min-w-0" : "min-w-0 p-4 sm:p-6"}>
                   {mucHienTai.id === 'noi-dung' && (
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                       <section className="min-w-0 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi p-4">
@@ -460,12 +492,21 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
-                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach} />
+                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach}
+                        hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
+                        congCu={{
+                          'bieu-quyet': coMat ? <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} /> : null,
+                          'bau-chon': laNguoiDieuHanh ? <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} /> : null,
+                          'nghi-quyet': laNguoiDieuHanh ? <NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false}/> : null,
+                        }} />
                     </div>
                   )}
-                  {mucHienTai.id === 'diem-danh' && <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop} />}
+                  {mucHienTai.id === 'diem-danh' && <div className="space-y-4">
+                    <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop} />
+                    {laNguoiDieuHanh && <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
+                      laThuKy={laThuKy && dangHop} choPhepMoi={false} cheDoDiemDanh />}
+                  </div>}
                   {mucHienTai.id === 'bau-chon' && <div className="space-y-4">
-                    <BauLaiTrongCuocHop cuocHopId={cuocHopId} token={token} />
                     <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />
                   </div>}
                   {mucHienTai.id === 'nghi-quyet' && <NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} />}
@@ -482,3 +523,4 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     </div>
   )
 }
+

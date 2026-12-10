@@ -280,10 +280,23 @@ export async function huyCuocHop(cuocHopId, lyDo, token) {
   return docPhanHoiJson(response, 'Không hủy được cuộc họp.')
 }
 
-export async function batDauCuocHop(cuocHopId, token) {
+export async function layDieuKienBatDau(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-bat-dau`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được điều kiện bắt đầu cuộc họp.')
+}
+
+export async function diemDanhKhachCuocHop(cuocHopId, khachId, coMat, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach/${khachId}/diem-danh`, {
+    method: 'PUT', token, duLieu: { coMat },
+  })
+  if (!response.ok) await docPhanHoiJson(response, 'Không điểm danh được khách mời.')
+}
+
+export async function batDauCuocHop(cuocHopId, token, lyDoNgoaiLe) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/bat-dau`, {
     method: 'POST',
     token,
+    duLieu: { lyDoNgoaiLe },
   })
 
   return docPhanHoiJson(response, 'Không bắt đầu được cuộc họp.')
@@ -292,6 +305,11 @@ export async function batDauCuocHop(cuocHopId, token) {
 export async function layPhienCanDong(cuocHopId, token, signal) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/phien-can-dong`, { token, signal })
   return docPhanHoiJson(response, 'Không tải được danh sách phiên đang mở.')
+}
+
+export async function layDieuKienKetThuc(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-ket-thuc`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được điều kiện kết thúc cuộc họp.')
 }
 
 export async function ketThucCuocHop(cuocHopId, token) {
@@ -335,11 +353,11 @@ export async function taoDeXuatCuocHop(duLieu, token, tep = []) {
   return docPhanHoiJson(response, 'Không tạo được đề xuất.')
 }
 
-export async function guiDeXuatCuocHop(cuocHopId, token) {
+export async function guiDeXuatCuocHop(cuocHopId, token, lyDoGuiMuon = null) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/gui-de-xuat`, {
     method: 'POST',
     token,
-    duLieu: {},
+    duLieu: { lyDoGuiMuon },
   })
 
   return docPhanHoiJson(response, 'Không gửi được đề xuất.')

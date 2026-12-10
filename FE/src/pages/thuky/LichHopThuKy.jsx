@@ -1,3 +1,4 @@
+import GoiYLich from '../../components/GoiYLich.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
@@ -43,6 +44,7 @@ function mocNhapLich(ngay) {
 export function FormDeXuatLich({
   cuocHopId, loaiHinh, token, ngayChon, khungGio, onDaTao, thongTinDeXuat, thoiLuongDuKienPhut,
 }) {
+  const [ngayMacDinh] = useState(() => maNgay(new Date()))
   const [loiLuu, setLoiLuu] = useState('')
   const [thongBao, setThongBao] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
@@ -146,6 +148,8 @@ export function FormDeXuatLich({
 
   return (
       <form ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+        <GoiYLich key={cuocHopId} cuocHopId={cuocHopId} token={token} ngay={gioBatDau?.slice(0,10) || (ngayChon instanceof Date ? maNgay(ngayChon) : ngayMacDinh)} thoiLuong={thoiLuongDuKienPhut}
+          onChon={m => { setGioBatDau(m.batDau.slice(0,16)); setGioKetThuc(m.ketThuc.slice(0,16)); setPhongHopId(m.phongHopId ? String(m.phongHopId) : ''); }} />
         {thongTinDeXuat?.khungGioDeXuat?.length > 0 && (
           <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-3">
             <p className="text-sm font-semibold text-blue-950">Khung giờ người đề xuất gợi ý</p>
@@ -407,10 +411,10 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
         return
       }
       if (thaoTac === 'bo-lich') {
-        if (!window.confirm('Bỏ lịch này khỏi hồ sơ?')) return
+        if (!window.confirm(lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch để đề xuất lịch mới?' : 'Hủy lịch này khỏi hồ sơ?')) return
         const ketQua = await huyLichHop(lichHopId, lyDo.trim(), token)
         onDaXuLy(ketQua)
-        setThongBao('Đã bỏ lịch đề xuất.')
+        setThongBao(lich.trangThai === 'DA_HUY' ? 'Đã mở lại kế hoạch.' : 'Đã hủy lịch.')
         return
       }
       const ketQua = thaoTac === 'xac-nhan'
@@ -468,18 +472,18 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
               ))}</ul>
             </div>
           )}
-          {(chiTiet.duocSuaLich || chiTiet.duocDoiLich || (chiTiet.duocHuyLich && lich.trangThai === 'TU_CHOI')) && (
+          {(chiTiet.duocSuaLich || chiTiet.duocDoiLich || chiTiet.duocHuyLich) && (
             <div className="space-y-2 border-t border-slate-200 pt-3">
               <div className="flex flex-wrap gap-2">
                 {chiTiet.duocSuaLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>Sửa lịch đề xuất</button>
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>{lich.trangThai === 'DA_HUY' ? 'Đề xuất lịch mới' : 'Sửa lịch đề xuất'}</button>
                 )}
                 {chiTiet.duocDoiLich && (
                   <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Dời lịch</button>
                 )}
-                {chiTiet.duocHuyLich && (chiTiet.duocSuaLich || lich.trangThai === 'TU_CHOI') && (
+                {chiTiet.duocHuyLich && (
                   <button type="button" className={LOP_NUT_PHU}
-                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>Hủy lịch đề xuất</button>
+                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>{lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch' : 'Hủy lịch'}</button>
                 )}
               </div>
               {formSua === 'bo' && (

@@ -1,5 +1,5 @@
 import HopThongBao from '../components/HopThongBao.jsx'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { khopTuKhoa } from '../components/giaoDienPhongHop.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -13,14 +13,14 @@ import PanelLeftOpen from 'lucide-react/dist/esm/icons/panel-left-open.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
 
 const NHOM_DIEU_HUONG = [
-  { id: 'dieu-hanh', ten: 'Điều hành', ids: ['lich-hop', 'nhom-lien-phong', 'xep-phong-nhom'] },
+  { id: 'dieu-hanh', ten: 'Điều hành', ids: ['lich-hop'] },
   { id: 'xu-ly', ten: 'Xử lý hồ sơ', ids: ['de-xuat-cua-toi', 'de-xuat', 'ho-so-ra-soat', 'ho-so-chuyen-cap', 'ho-so-cho-duyet', 'phan-hoi-ke-hoach'] },
   { id: 'tham-du', ten: 'Tổ chức và tham dự', ids: ['cuoc-hop-duoc-giao', 'loi-moi', 'phan-hoi-doi-lich'] },
   { id: 'sau-hop', ten: 'Trong và sau họp', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'ho-so-sau-hop', 'van-ban-da-phat-hanh'] },
-  { id: 'quan-tri', ten: 'Quản trị', ids: ['phong-ban', 'thiet-bi', 'phan-cong-thu-ky'] },
+  { id: 'quan-tri', ten: 'Quản trị hệ thống', ids: ['tai-khoan', 'phong-ban', 'phong-hop', 'thiet-bi', 'phan-cong-thu-ky'] },
 ]
 
-const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan', BieuTuong: LayoutDashboard }
+const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan hệ thống', BieuTuong: LayoutDashboard }
 
 function NutDieuHuong({ muc, dangChon, onChon, so }) {
   const { id, ten, BieuTuong = ChevronRight } = muc
@@ -57,6 +57,17 @@ export default function BoCucChung({
   const [tuKhoa, setTuKhoa] = useState('')
   const [nhomThuGon, setNhomThuGon] = useState({})
   const nutMenuDienThoai = useRef(null)
+  const oTimKiem = useRef(null)
+
+  useEffect(() => {
+    function moTimKiem(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      oTimKiem.current?.focus()
+    }
+    window.addEventListener('keydown', moTimKiem)
+    return () => window.removeEventListener('keydown', moTimKiem)
+  }, [])
 
   function dongDieuHuong() {
     setMoDieuHuong(false)
@@ -101,19 +112,20 @@ export default function BoCucChung({
             onClick={() => setMoDieuHuong((hienTai) => !hienTai)}>
             {moDieuHuong ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <button type="button" className="em-header-action em-nav-toggle"
-            aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            aria-controls="dieu-huong-chinh" aria-pressed={thuGon}
-            onClick={() => setThuGon((hienTai) => !hienTai)}>
-            {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          <button type="button" className="em-brand-home" aria-label="Về tổng quan" onClick={() => denMuc('tong-quan')}>
+            <CalendarDays size={20} aria-hidden="true" />
           </button>
           <div className="em-header-path">
-            <span>Không gian làm việc</span>
-            <ChevronRight size={14} aria-hidden="true" />
-            <strong>{tenTrang || tenMucDangChon}</strong>
-            {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
+            <strong className="em-header-title">eMeeting</strong>
+            <span className="em-header-subtitle">Hệ thống quản lý cuộc họp</span>
+            <time className="em-work-date capitalize">{ngayHienTai}</time>
           </div>
         </div>
+        <div className="em-header-center">
+          {mucDangChon !== 'tong-quan' && <div className="em-location" aria-label="Vị trí hiện tại">
+            <button type="button" onClick={() => denMuc('tong-quan')}>Tổng quan</button>
+            <ChevronRight size={12} /> <strong>{tenTrang || tenMucDangChon}</strong>
+          </div>}
         <div className="em-search">
           <form onSubmit={(event) => {
             event.preventDefault()
@@ -121,9 +133,11 @@ export default function BoCucChung({
             if (tuKhoa.trim() && ketQua) denMuc(ketQua.id)
           }}>
             <Search size={16} aria-hidden="true" />
-            <input type="search" aria-label="Tìm chức năng" placeholder="Tìm chức năng…" value={tuKhoa}
+            <input ref={oTimKiem} type="search" aria-label="Tìm chức năng" placeholder="Tìm chức năng…" value={tuKhoa}
+              aria-keyshortcuts="Control+K Meta+K"
               onChange={(event) => setTuKhoa(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Escape') setTuKhoa('') }} />
+            <kbd className="em-search-shortcut" aria-hidden="true">Ctrl K</kbd>
           </form>
           {tuKhoa.trim() && <div className="em-search-results">
             {cacMuc.filter(({ ten }) => khopTuKhoa(ten, tuKhoa)).map(({ id, ten }) =>
@@ -132,11 +146,13 @@ export default function BoCucChung({
             {!cacMuc.some(({ ten }) => khopTuKhoa(ten, tuKhoa)) && <p>Không tìm thấy chức năng.</p>}
           </div>}
         </div>
+        </div>
         <div className="em-header-user">
           <HopThongBao token={nguoiDung.token} onMoLienQuan={onMoThongBao} />
           <span className="em-avatar" aria-hidden="true">{chuCaiDau.toLocaleUpperCase('vi')}</span>
           <div className="hidden min-w-0 sm:block">
             <p className="max-w-40 truncate text-sm font-semibold">{nguoiDung.hoTen}</p>
+            {nguoiDung.tenPhongBan && <p className="max-w-40 truncate text-xs text-slate-600">{nguoiDung.tenPhongBan}</p>}
             <p className="text-xs text-slate-600">{vaiTro}</p>
           </div>
           <button type="button" className="em-header-action" aria-label="Đăng xuất" title="Đăng xuất"
@@ -144,15 +160,16 @@ export default function BoCucChung({
         </div>
       </header>
       <aside className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
-        <div className="em-brand">
-          <span className="em-mark"><CalendarDays size={22} aria-hidden="true" /></span>
-          <span className="em-brand-copy">
-            <strong>Điều hành cuộc họp</strong>
-            <small>eMeeting</small>
-          </span>
-        </div>
         <nav id="dieu-huong-chinh" aria-label="Điều hướng chính" onKeyDown={dongKhiNhanEscape}>
           <div className="em-nav-home">
+            <div className="em-nav-caption"><span>Tổng quan</span>
+          <button type="button" className="em-header-action em-nav-toggle"
+            aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            aria-controls="dieu-huong-chinh" aria-pressed={thuGon}
+            onClick={() => setThuGon((hienTai) => !hienTai)}>
+            {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          </button>
+            </div>
             <NutDieuHuong muc={MUC_TONG_QUAN} dangChon={mucDangChon === MUC_TONG_QUAN.id} onChon={denMuc} />
           </div>
           <div className="em-nav-groups">
@@ -186,7 +203,6 @@ export default function BoCucChung({
       </aside>
 
       <main className="em-main min-w-0 space-y-5">
-        <time className="em-work-date capitalize">{ngayHienTai}</time>
         {children}
       </main>
     </div>

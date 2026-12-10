@@ -33,7 +33,6 @@ public class PheDuyetKeHoachService {
 
     private final CuocHopRepository cuocHopRepository;
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
-    private final NhomThamDuCuocHopService nhomThamDu;
     private final PhanQuyenCuocHopService phanQuyenCuocHopService;
     private final YeuCauPheDuyetRepository yeuCauPheDuyetRepository;
     private final LichSuPheDuyetService lichSuPheDuyetService;
@@ -184,7 +183,7 @@ private ChiTietKeHoachPheDuyetResponse taoChiTietKeHoachResponse(
             yeuCau.getYeuCauTruoc() == null ? null
                     : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
             ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(),
-            nhomThamDu.layThanhPhanTrinh(yeuCau.getCuocHop().getCuocHopId()));
+            banChup.lyDoGuiMuon(), banChup.tyLeThamDuToiThieu(), null);
 }
 
 static ChiTietKeHoachPheDuyetResponse taoBanChup(YeuCauPheDuyet yeuCau) {
@@ -215,7 +214,7 @@ static ChiTietKeHoachPheDuyetResponse taoBanChup(YeuCauPheDuyet yeuCau) {
             yeuCau.getCapPheDuyet(),
             yeuCau.getYeuCauTruoc() == null ? null
                     : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
-            ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(), null);
+            ten(yeuCau.getNguoiDuyet()), yeuCau.getThoiGianTrinh(), cuocHop.getDeXuat() == null ? null : cuocHop.getDeXuat().getLyDoGuiMuon(), cuocHop.getTyLeThamDuToiThieu(), null);
 }
 
 private static String ten(NguoiDung nd) {
@@ -312,7 +311,7 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
     }
 
     private boolean laDuyetCapTrungGian(YeuCauPheDuyet yc) {
-        return quyTrinhKeHoachService.laDuyetNhomTrungGian(yc) || ("TRUONG_PHONG".equals(yc.getCapPheDuyet())
+        return ("TRUONG_PHONG".equals(yc.getCapPheDuyet())
                 && QuyTacDuyetKeHoach.canTrinhCapTren(
                         phanQuyenCuocHopService.coVaiTro(
                                 yc.getCuocHop().getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),

@@ -3,14 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
-import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ListChecks from 'lucide-react/dist/esm/icons/list-checks.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import { HopThoaiHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
-import { goiNhomLienPhong } from '../../api/nhomLienPhongApi.js'
 import ComboboxDeXuat from './ComboboxDeXuat.jsx'
 import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
@@ -89,22 +87,6 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const [loiTaiPhongBan, setLoiTaiPhongBan] = useState('')
   const [lanTaiPhongBan, setLanTaiPhongBan] = useState(0)
   const lanhDao = nguoiDung.maVaiTro === 'LANH_DAO'
-  const [nhomThamDu, setNhomThamDu] = useState(null)
-  const [loiNhomThamDu, setLoiNhomThamDu] = useState('')
-  useEffect(() => {
-    if (!lanhDao || !moForm) return undefined
-    const controller = new AbortController()
-    goiNhomLienPhong('', token, { signal: controller.signal })
-      .then((duLieu) => {
-        if (controller.signal.aborted) return
-        setNhomThamDu(duLieu.danhSach.filter((nhom) => nhom.trangThai === 'HOAT_DONG'))
-        setLoiNhomThamDu('')
-      })
-      .catch((loi) => {
-        if (!controller.signal.aborted) setLoiNhomThamDu(loi.message)
-      })
-    return () => controller.abort()
-  }, [lanhDao, moForm, token, phienDongBo])
   const coThuKy = Boolean(nguoiDung.tenThuKyMacDinh)
   const noiBo = phamVi === 'NOI_BO'
   const chuaCoPhongBan = noiBo && (lanhDao ? !danhSachPhongBan?.length : !nguoiDung.phongBanId)
@@ -294,7 +276,15 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     const duLieu = new FormData(form)
     const guiNgay = event.nativeEvent.submitter?.value === 'gui'
     if (chuaCoPhongBan || (guiNgay && !coThuKy)) return
+    const mocGio = duLieu.getAll('khungGioDeXuat').filter(Boolean)
+    if (guiNgay && (!mocGio.length || mocGio.some(g => new Date(g).getTime() <= Date.now()))) {
+      setLoi('Chọn thời gian họp trong tương lai.')
+      return
+    }
     const doc = (ten) => duLieu.get(ten)?.trim() || null
+    if (guiNgay && mocGio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000) && !doc('lyDoGuiMuon')) {
+      setLoi('Đề xuất dưới 72 giờ: vui lòng nhập lý do.'); return
+    }
     const thanhPhanBatBuoc = batBuoc.map((muc) => muc.giaTri).join('\n')
     const thanhPhanTuyChon = namThongTin.map((muc) => muc.giaTri).join('\n')
     if (thanhPhanBatBuoc.length > 4000 || thanhPhanTuyChon.length > 4000) {
@@ -307,6 +297,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         : phongHopChon === 'KHAC' ? doc('diaDiemKhac') : null
     xuLyDeXuat(async () => {
       const ketQua = await taoDeXuatCuocHop({
+        lyDoGuiMuon: doc('lyDoGuiMuon'),
         tieuDe: duLieu.get('tieuDe').trim(),
         mucTieu: duLieu.get('mucTieu').trim(),
         thoiLuongDuKienPhut: Number(duLieu.get('thoiLuongDuKienPhut')) || null,
@@ -328,7 +319,6 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           : null,
         coKhachMoiBenNgoai: phamVi === 'BEN_NGOAI' || duLieu.has('coKhachMoiBenNgoai'),
         thuKyCuocHopId: thuKyChon?.nguoiDungId ?? null,
-        nhomThamDuId: lanhDao ? Number(duLieu.get('nhomThamDuId')) || null : null,
         guiNgay,
       }, token, tepDeXuat)
       form.reset()
@@ -350,7 +340,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <div hidden={moForm}>
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}
@@ -361,7 +351,17 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               xuLyDeXuat(() => xoaBanNhapDeXuat(muc.cuocHopId, token))
             }
           }}
-          onGui={(id) => xuLyDeXuat(() => guiDeXuatCuocHop(id, token))} />
+          onGui={(id) => xuLyDeXuat(async () => {
+            const chiTiet = await layChiTietDeXuat(id, token)
+            const gio = chiTiet.thongTinDeXuat?.khungGioDeXuat || []
+            if (!gio.length || gio.some(g => new Date(g).getTime() <= Date.now())) throw new Error('Chọn thời gian họp trong tương lai.')
+            let lyDo = null
+            if (gio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000)) {
+              lyDo = window.prompt('Đề xuất dưới 72 giờ. Nhập lý do gửi muộn:')
+              if (!lyDo?.trim() || lyDo.trim().length > 1000) throw new Error('Chưa gửi: cần lý do từ 1–1000 ký tự.')
+            }
+            return guiDeXuatCuocHop(id, token, lyDo)
+          })} />
       </div>
       {banNhapSua && <HopThoaiHoSo tieuDe="Sửa bản nháp đề xuất" Icon={FileText}
         dangLuu={dangGui} onDong={() => { setBanNhapSua(null); setLoi('') }}>
@@ -397,7 +397,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           </div>
         </form>
       </HopThoaiHoSo>}
-      <form className="space-y-4" hidden={!moForm} onSubmit={taoDeXuat}>
+      <form className="em-proposal" hidden={!moForm} onSubmit={taoDeXuat}>
         <div className={LOP_KHOI}>
           <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => chuyenManHinh(false)}>
             <ArrowLeft size={16} aria-hidden="true" /> Về danh sách đề xuất
@@ -470,17 +470,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               <p className="font-semibold">{nguoiDung.tenPhongBan || 'Chưa có thông tin phòng ban'}</p>
             </div>
           ))}
-          {lanhDao && <div className="space-y-1">
-            <label className="block text-sm font-semibold">Nhóm tham gia
-              <select name="nhomThamDuId" defaultValue="" className={LOP_TRUONG} disabled={!nhomThamDu || Boolean(loiNhomThamDu)}>
-                <option value="">Không chỉ định nhóm</option>
-                {nhomThamDu?.map((nhom) => <option key={nhom.nhomId} value={nhom.nhomId}>{nhom.tenNhom}</option>)}
-              </select>
-            </label>
-            {loiNhomThamDu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">
-              Chưa tải được nhóm tham gia. {loiNhomThamDu}
-            </p>}
-          </div>}
+        </section>
+        <section className={LOP_NHOM} aria-label="Nội dung và thời gian dự kiến">
+          <TieuDeHoSo Icon={FileText} cap="h2">Nội dung và thời gian dự kiến</TieuDeHoSo>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">Mục đích tổ chức
               <textarea className={LOP_TRUONG} name="mucTieu" rows={2} placeholder="Nêu mục đích hoặc yêu cầu cần giải quyết" />
@@ -490,9 +482,8 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                 placeholder="Nội dung cần thống nhất hoặc quyết định" />
             </label>
           </div>
-        </section>
-        <section className={LOP_NHOM} aria-label="Thời gian và địa điểm dự kiến">
-          <TieuDeHoSo Icon={CalendarDays} cap="h2">Thời gian và địa điểm dự kiến</TieuDeHoSo>
+
+          <p className="text-sm text-slate-600">Khuyến nghị gửi trước ít nhất 72 giờ; nếu muộn hơn, nhập lý do. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: soKhungGio }, (_, i) => (
               <label key={i} className="block min-w-0 text-sm font-medium">
@@ -505,6 +496,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                 max="2147483647" placeholder="Ví dụ 60" />
             </label>
           </div>
+          <label className="block text-sm font-medium">Lý do gửi dưới 72 giờ (nếu có)
+            <textarea name="lyDoGuiMuon" className={LOP_TRUONG} maxLength={1000} rows={2} />
+          </label>
           <div className="flex flex-wrap gap-2">
             {soKhungGio < 3 && <button type="button"
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold"

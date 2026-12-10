@@ -56,6 +56,25 @@ class XacNhanLichHopService {
         thongBaoEmail.xacNhanLich(lich, lichCu != null);
     }
 
+    // Từ chối hồ sơ là kết thúc lần trình, không để lịch đã công bố còn chiếm phòng.
+    // Không sửa các quyết định phê duyệt cũ; ghi riêng sự kiện hủy lịch.
+    void dongLichKhiTuChoiKeHoach(CuocHop hop, YeuCauPheDuyet yeuCau,
+            NguoiDung nguoiThucHien, String lyDo) {
+        String lyDoLich = lyDo.strip();
+        if (lyDoLich.length() > 500) lyDoLich = lyDoLich.substring(0, 500);
+        LichHop lichTrinh = yeuCau.getLichHop();
+        if (lichTrinh != null && ThaoTacLichHop.dangDeXuat(lichTrinh)) {
+            ThaoTacLichHop.tuChoi(lichTrinh, nguoiThucHien, lyDoLich);
+        }
+        for (LichHop lich : hop.getDanhSachLichHop()) {
+            if (!ThaoTacLichHop.daXacNhan(lich)) continue;
+            ThaoTacLichHop.huyLich(lich, lyDoLich);
+            lichSuPheDuyetService.ghiNhan(hop.getCuocHopId(), lich.getLichHopId(), null,
+                    nguoiThucHien.getNguoiDungId(), "LICH_HOP", "HUY", lyDoLich, yeuCau);
+            thongBaoEmail.huyLich(lich, lyDoLich);
+        }
+    }
+
     void kiemTraLichCuaLanTrinh(CuocHop cuocHop, LichHop lich, LichHop lichDaDuyet, HttpStatus status) {
         if (lich == null || !ThaoTacLichHop.daXacNhan(lich)) {
             kiemTraLichTruocKhiTrinh(cuocHop, lich, status);

@@ -94,11 +94,7 @@ public class ChiTietLoiMoiCuocHopService {
                 thanhVien.getTrangThaiMoi(), thanhVien.getNgayMoi(), lich == null ? null : lich.getThoiGianBatDau(),
                 lich == null ? null : lich.getThoiGianKetThuc(),
                 lich == null || lich.getPhongHop() == null ? null : lich.getPhongHop().getTenPhongHop(),
-                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, jdbc.sql("""
-                    SELECT n.ten_nhom FROM nhom_lien_phong n WHERE n.nhom_id = COALESCE(
-                        (SELECT d.nhom_id FROM nhom_lien_phong_de_xuat d WHERE d.cuoc_hop_id = ?),
-                        (SELECT t.nhom_id FROM cuoc_hop_nhom_tham_du t WHERE t.cuoc_hop_id = ?))
-                    """).params(cuocHop.getCuocHopId(), cuocHop.getCuocHopId()).query(String.class).optional().orElse(null));
+                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, null);
     }
 
     private List<Tep> danhSachTep(Integer cuocHopId, String nhom, List<TaiLieuCuocHop> taiLieu) {

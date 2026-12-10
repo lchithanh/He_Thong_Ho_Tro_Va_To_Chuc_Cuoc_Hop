@@ -25,7 +25,7 @@ public class BauChonController {
     private final BauChonService bauChon;
     private final NguoiDungHienTaiService nguoiDung;
 
-    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonService.CauHinhVong> cacVong) {}
+    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonService.CauHinhVong> cacVong, BauChonService.CauHinhDeCu cauHinhDeCu) {}
     public record Mo(List<Integer> cuTriIds) {}
     public record Gui(List<Integer> ungVienIds) {}
 
@@ -43,7 +43,37 @@ public class BauChonController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Integer> tao(@PathVariable("cuocHopId") Integer cuocHopId, @RequestBody Tao request, Authentication auth) {
         return Map.of("cuocBauId", bauChon.tao(cuocHopId, nguoiDung.layNguoiDungId(auth),
-                request.tieuDe(), request.ungVienIds(), request.cacVong()));
+                request.tieuDe(), request.ungVienIds(), request.cacVong(), request.cauHinhDeCu()));
+    }
+
+    public record Duyet(boolean dongY, String lyDo) {}
+
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/{bauId}/de-cu")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deCu(@PathVariable("cuocHopId") int hopId, @PathVariable("bauId") int bauId,
+            @RequestBody BauChonService.NguoiDeCu request, Authentication auth) {
+        bauChon.guiDeCu(hopId,bauId,nguoiDung.layNguoiDungId(auth),request);
+    }
+
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/{bauId}/de-cu/{ungVienId}/duyet")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void duyet(@PathVariable("cuocHopId") int hopId, @PathVariable("bauId") int bauId,
+            @PathVariable("ungVienId") int ungVienId, @RequestBody Duyet request, Authentication auth) {
+        bauChon.duyetDeCu(hopId,bauId,ungVienId,nguoiDung.layNguoiDungId(auth),request.dongY(),request.lyDo());
+    }
+
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/{bauId}/chot-de-cu")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void chot(@PathVariable("cuocHopId") int hopId, @PathVariable("bauId") int bauId, Authentication auth) {
+        bauChon.chotDeCu(hopId,bauId,nguoiDung.layNguoiDungId(auth));
+    }
+
+    public record Huy(String lyDo) {}
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/{bauId}/huy-de-cu")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void huy(@PathVariable("cuocHopId") int hopId, @PathVariable("bauId") int bauId,
+            @RequestBody Huy request, Authentication auth) {
+        bauChon.huyDeCu(hopId,bauId,nguoiDung.layNguoiDungId(auth),request.lyDo());
     }
 
     @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/mo")

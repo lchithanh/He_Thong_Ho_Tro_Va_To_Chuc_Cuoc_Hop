@@ -141,14 +141,14 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
 
           const noiDung = (
             <>
-              <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-current opacity-70" />
+              <span aria-hidden="true" className="em-step-number">{daHoanTat ? "✓" : index + 1}</span>
               <span>{buoc.ten}</span>
               {daHoanTat && <span className="sr-only"> (hoàn thành)</span>}
             </>
           )
           const lop = `flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-left text-sm font-semibold ${mauSac}`
           return (
-            <li key={buoc.id} aria-current={dangThucHien ? 'step' : undefined}>
+            <li key={buoc.id} data-complete={daHoanTat || undefined} aria-current={dangThucHien ? 'step' : undefined}>
               {onChonBuoc && diemDen?.[buoc.id] ? (
                 <button type="button" onClick={() => onChonBuoc(buoc.id)}
                   className={lop + ' hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'}>

@@ -16,13 +16,13 @@ public class ThongTinBoSungDeXuat {
     @Column(name = "ket_qua_ky_vong", columnDefinition = "TEXT")
     private String ketQuaKyVong;
 
-    @Column(name = "bat_dau_de_xuat_1")
+    @jakarta.persistence.Transient
     private LocalDateTime batDauDeXuat1;
 
-    @Column(name = "bat_dau_de_xuat_2")
+    @jakarta.persistence.Transient
     private LocalDateTime batDauDeXuat2;
 
-    @Column(name = "bat_dau_de_xuat_3")
+    @jakarta.persistence.Transient
     private LocalDateTime batDauDeXuat3;
 
     @Column(name = "dia_diem_de_xuat", length = 255)
@@ -37,10 +37,10 @@ public class ThongTinBoSungDeXuat {
     @Column(name = "huong_dan_truc_tuyen_de_xuat", length = 500)
     private String huongDanTrucTuyen;
 
-    @Column(name = "thanh_phan_bat_buoc_de_xuat", columnDefinition = "TEXT")
+    @jakarta.persistence.Transient
     private String thanhPhanBatBuoc;
 
-    @Column(name = "thanh_phan_tuy_chon_de_xuat", columnDefinition = "TEXT")
+    @jakarta.persistence.Transient
     private String thanhPhanTuyChon;
 
     @Column(name = "yeu_cau_chuan_bi_de_xuat", columnDefinition = "TEXT")

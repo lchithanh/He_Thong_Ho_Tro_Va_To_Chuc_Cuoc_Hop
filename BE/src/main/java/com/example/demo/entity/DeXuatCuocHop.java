@@ -1,6 +1,17 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Embeddable;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,6 +36,10 @@ public class DeXuatCuocHop {
     @Column(name = "de_xuat_id")
     private Integer deXuatId;
 
+    @Setter
+    @Column(name = "ly_do_gui_muon", length = 1000)
+    private String lyDoGuiMuon;
+
     @Column(name = "tieu_de", nullable = false, length = 255)
     private String tieuDe;
 
@@ -38,9 +53,74 @@ public class DeXuatCuocHop {
     @Column(name = "thoi_luong_du_kien_phut")
     private Integer thoiLuongDuKienPhut;
 
-    @Setter
     @Embedded
     private ThongTinBoSungDeXuat thongTinBoSung;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "thoi_gian_de_xuat", joinColumns = @JoinColumn(name = "de_xuat_id"))
+    @MapKeyColumn(name = "thu_tu", columnDefinition = "tinyint unsigned")
+    @Column(name = "bat_dau", nullable = false)
+    private Map<Integer, LocalDateTime> thoiGianDeXuat = new HashMap<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "thanh_phan_de_xuat", joinColumns = @JoinColumn(name = "de_xuat_id"))
+    private List<ThanhPhan> thanhPhanDeXuat = new ArrayList<>();
+
+    @Embeddable
+    @NoArgsConstructor
+    public static class ThanhPhan {
+        @Column(name = "loai", nullable = false)
+        private String loai;
+        @Column(name = "thu_tu", nullable = false)
+        private Integer thuTu;
+        @Column(name = "noi_dung_chup", nullable = false, columnDefinition = "TEXT")
+        private String noiDung;
+        @Column(name = "nguoi_dung_id")
+        private Integer nguoiDungId;
+
+        ThanhPhan(String loai, int thuTu, String noiDung) {
+            this.loai = loai;
+            this.thuTu = thuTu;
+            this.noiDung = noiDung;
+        }
+    }
+
+    public ThongTinBoSungDeXuat getThongTinBoSung() {
+        var t = thongTinBoSung;
+        if (t == null && thoiGianDeXuat.isEmpty() && thanhPhanDeXuat.isEmpty()) return null;
+        if (t == null) t = new ThongTinBoSungDeXuat();
+        return new ThongTinBoSungDeXuat(t.getKetQuaKyVong(),
+                thoiGianDeXuat.get(1), thoiGianDeXuat.get(2), thoiGianDeXuat.get(3),
+                t.getDiaDiemDeXuat(), t.getNenTangTrucTuyen(), t.getLienKetTrucTuyen(),
+                t.getHuongDanTrucTuyen(), thanhPhan("BAT_BUOC"), thanhPhan("TUY_CHON"),
+                t.getYeuCauChuanBi(), t.getLienKetTaiLieu());
+    }
+
+    public void setThongTinBoSung(ThongTinBoSungDeXuat t) {
+        thongTinBoSung = t;
+        thoiGianDeXuat.clear();
+        thanhPhanDeXuat.clear();
+        if (t == null) return;
+        LocalDateTime[] moc = {t.getBatDauDeXuat1(), t.getBatDauDeXuat2(), t.getBatDauDeXuat3()};
+        for (int i = 0; i < moc.length; i++) if (moc[i] != null) thoiGianDeXuat.put(i + 1, moc[i]);
+        themThanhPhan("BAT_BUOC", t.getThanhPhanBatBuoc());
+        themThanhPhan("TUY_CHON", t.getThanhPhanTuyChon());
+    }
+
+    private void themThanhPhan(String loai, String text) {
+        if (text == null) return;
+        int thuTu = 1;
+        for (String dong : text.split("\\R")) {
+            if (!dong.isBlank()) thanhPhanDeXuat.add(new ThanhPhan(loai, thuTu++, dong.strip()));
+        }
+    }
+
+    private String thanhPhan(String loai) {
+        String text = thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu)).map(p -> p.noiDung)
+                .collect(Collectors.joining("\n"));
+        return text.isEmpty() ? null : text;
+    }
 
     @Column(name = "loai_hinh", nullable = false, length = 20)
     private String loaiHinh;

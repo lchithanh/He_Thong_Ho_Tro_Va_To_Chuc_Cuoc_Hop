@@ -176,6 +176,7 @@ public class BieuQuyetService {
             bieuQuyet.setTieuDe(nghiQuyet.tieuDe());
             bieuQuyet.setNoiDung(nghiQuyet.noiDung());
         }
+        bieuQuyet.setChoPhepSuaPhieu(Boolean.TRUE.equals(request.choPhepSuaPhieu()));
         bieuQuyet.setPhuongThuc(phuongThuc);
         bieuQuyet.setCheDoBieuQuyet(request.cheDoBieuQuyet());
         bieuQuyet.setChoPhepTrangThai("TAN_THANH".equals(phuongThuc));
@@ -242,6 +243,9 @@ public class BieuQuyetService {
     }
 
     private void moBanNhap(Integer cuocHopId, BieuQuyet bieuQuyet, Integer nguoiDangNhapId) {
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) {
+            throw loi(HttpStatus.CONFLICT, "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh; liên hệ quản trị trước khi mở phiên");
+        }
         Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
         LocalDateTime hienTai = LocalDateTime.now();
         if (bieuQuyet.getThoiLuongPhut() == null && (hienTai.isBefore(bieuQuyet.getThoiGianBatDau())
@@ -339,38 +343,43 @@ public class BieuQuyetService {
         if (laPhieuCoKhong && !List.of("Đồng ý", "Không đồng ý", "Phiếu trắng", "Không ý kiến").contains(luaChon.getNoiDungLuaChon())) {
             throw loi(HttpStatus.BAD_REQUEST, "Phiếu này chỉ nhận Đồng ý, Không đồng ý hoặc Phiếu trắng");
         }
-        PhieuBieuQuyet phieu = new PhieuBieuQuyet();
-        phieu.setBieuQuyet(bieuQuyet);
-        phieu.setLuaChonId(luaChon.getLuaChonId());
+        String lyDo = null;
         if (bieuQuyet.getNghiQuyetId() != null && laPhieuCoKhong
                 && "Không đồng ý".equals(luaChon.getNoiDungLuaChon())) {
             if (lyDoKhongDongY == null || lyDoKhongDongY.isBlank() || lyDoKhongDongY.strip().length() > 500) {
                 throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do không đồng ý tối đa 500 ký tự");
             }
-            phieu.setLyDoKhongDongY(lyDoKhongDongY.strip());
+            lyDo = lyDoKhongDongY.strip();
         }
-
+        PhieuBieuQuyet phieu;
         switch (bieuQuyet.getCheDoBieuQuyet()) {
             case "CONG_KHAI" -> {
-                if (phieuBieuQuyetRepository
-                        .findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(
-                                bieuQuyetId, nguoiDangNhapId)
-                        .isPresent()) {
-                    throw loi(HttpStatus.CONFLICT, "Bạn đã bỏ phiếu");
+                phieu = phieuBieuQuyetRepository
+                        .findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(bieuQuyetId, nguoiDangNhapId)
+                        .orElse(null);
+                if (phieu == null) {
+                    phieu = new PhieuBieuQuyet();
+                    phieu.setNguoiDung(nguoiBoPhieu);
+                } else if (!bieuQuyet.isChoPhepSuaPhieu()) {
+                    throw loi(HttpStatus.CONFLICT, "Bạn đã bỏ phiếu; phiên này không cho sửa phiếu");
                 }
-                phieu.setNguoiDung(nguoiBoPhieu);
             }
             case "AN_DANH" -> {
                 String maPhieu = taoMaPhieuAnDanh(bieuQuyetId, nguoiDangNhapId);
-                if (phieuBieuQuyetRepository
-                        .findFirstByBieuQuyet_BieuQuyetIdAndMaPhieu(bieuQuyetId, maPhieu)
-                        .isPresent()) {
-                    throw loi(HttpStatus.CONFLICT, "Bạn đã bỏ phiếu");
+                phieu = phieuBieuQuyetRepository.findFirstByBieuQuyet_BieuQuyetIdAndMaPhieu(bieuQuyetId, maPhieu)
+                        .orElse(null);
+                if (phieu == null) {
+                    phieu = new PhieuBieuQuyet();
+                    phieu.setMaPhieu(maPhieu);
+                } else if (!bieuQuyet.isChoPhepSuaPhieu()) {
+                    throw loi(HttpStatus.CONFLICT, "Bạn đã bỏ phiếu; phiên này không cho sửa phiếu");
                 }
-                phieu.setMaPhieu(maPhieu);
             }
             default -> throw loi(HttpStatus.CONFLICT, "Chế độ biểu quyết không hợp lệ");
         }
+        phieu.setBieuQuyet(bieuQuyet);
+        phieu.setLuaChonId(luaChon.getLuaChonId());
+        phieu.setLyDoKhongDongY(lyDo);
 
         phieuBieuQuyetRepository.save(phieu);
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
@@ -407,7 +416,7 @@ public class BieuQuyetService {
         }
 
         chotBieuQuyet(cuocHopId, bieuQuyet);
-        return taoKetQuaBieuQuyet(bieuQuyet, true);
+        return taoKetQuaBieuQuyet(bieuQuyet, true, true);
     }
     
     @Transactional
@@ -439,7 +448,7 @@ public class BieuQuyetService {
         bieuQuyet.setSoThanhVienCoMatKhiDong(soThanhVienCoMat);
         bieuQuyet.setTrangThai("DA_DONG");
         if (bieuQuyet.getNghiQuyetId() != null) {
-            var ketQua = taoKetQuaBieuQuyet(bieuQuyet, false);
+            var ketQua = taoKetQuaBieuQuyet(bieuQuyet, false, false);
             if ("TAN_THANH".equals(bieuQuyet.getPhuongThuc())) {
                 bieuQuyet.setKetQuaNghiQuyet(nghiQuyetService.chotBieuQuyet(bieuQuyet.getNghiQuyetId(),
                         ketQua.luaChon().get(0).soPhieu(), ketQua.luaChon().get(1).soPhieu(), soThanhVienCoMat));
@@ -478,7 +487,7 @@ public class BieuQuyetService {
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
                         bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
-                        daBoPhieuCuaToi(bq, nguoiDangNhapId), null, null
+                        trangThaiPhieuCuaToi(bq, nguoiDangNhapId), null, null, false, bq.getCheDoBieuQuyet()
                 ))
                 .toList();
     }
@@ -512,7 +521,7 @@ public class BieuQuyetService {
                         muc.getThoiGianKetThuc(),
                         muc.getNghiQuyetId(),
                         muc.getPhuongThuc(),
-                        muc.getThoiLuongPhut()))
+                        muc.getThoiLuongPhut(), muc.getCheDoBieuQuyet()))
                 .toList();
     }
     
@@ -549,7 +558,7 @@ public class BieuQuyetService {
                 bieuQuyet.getPhuongThuc(),
                 "NHAP".equals(bieuQuyet.getTrangThai())
                         ? thanhVienBieuQuyetRepository.timNguoiDuocBieuQuyet(bieuQuyetId) : List.of(),
-                bieuQuyet.getThoiLuongPhut()
+                bieuQuyet.getThoiLuongPhut(), bieuQuyet.isChoPhepSuaPhieu()
         );
     }
 
@@ -567,7 +576,7 @@ public class BieuQuyetService {
             throw loi(HttpStatus.CONFLICT, "Chỉ được xem kết quả sau khi đóng biểu quyết");
         }
 
-        return taoKetQuaBieuQuyet(bieuQuyet, ThaoTacCuocHop.laNguoiChuTri(bieuQuyet.getCuocHop(), nguoiDangNhapId));
+        return taoKetQuaBieuQuyet(bieuQuyet, ThaoTacCuocHop.laNguoiChuTri(bieuQuyet.getCuocHop(), nguoiDangNhapId), true);
     }
     
     @Transactional(readOnly = true)
@@ -588,11 +597,18 @@ public class BieuQuyetService {
                         bq.getCuocHop().getTieuDe(),
                         bq.getBieuQuyetId(),
                         bq.getTieuDe(), bq.getThoiGianBatDau(), bq.getThoiGianKetThuc(), bq.getNghiQuyetId(),
-                        daBoPhieuCuaToi(bq, nguoiDangNhapId),
+                        trangThaiPhieuCuaToi(bq, nguoiDangNhapId),
                         phieuBieuQuyetRepository.countByBieuQuyet_BieuQuyetId(bq.getBieuQuyetId()),
-                        Math.toIntExact(thanhVienBieuQuyetRepository.demDanhSachBieuQuyet(bq.getBieuQuyetId()))
+                        Math.toIntExact(thanhVienBieuQuyetRepository.demDanhSachBieuQuyet(bq.getBieuQuyetId())), bq.isChoPhepSuaPhieu(), bq.getCheDoBieuQuyet()
                 ))
                 .toList();
+    }
+
+    // Historical results remain readable even when the anonymous-vote key is unavailable.
+    // Null means unknown, not that the user did not vote. Voting still requires the key.
+    private Boolean trangThaiPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) return null;
+        return daBoPhieuCuaToi(bieuQuyet, nguoiDungId);
     }
 
     private boolean daBoPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {
@@ -696,7 +712,16 @@ public class BieuQuyetService {
         return new ResponseStatusException(status, message);
     }
 
+    private boolean khoaPhieuHopLe() {
+        try {
+            return khoaPhieuBase64 != null && Base64.getDecoder().decode(khoaPhieuBase64.strip()).length >= 32;
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
     private String taoMaPhieuAnDanh(Integer bieuQuyetId, Integer nguoiDungId) {
+        if (!khoaPhieuHopLe()) throw loi(HttpStatus.CONFLICT, "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh");
         byte[] khoa;
 
         try {
@@ -791,17 +816,17 @@ public class BieuQuyetService {
         return nghiQuyetService.docTep(cuocHopId, bieuQuyet.getTaiLieuNghiQuyetId());
     }
 
-    record TongHopDaDong(String tieuDe, KetQuaBieuQuyetResponse ketQua) {}
+    record TongHopDaDong(String tieuDe, String phuongThuc, KetQuaBieuQuyetResponse ketQua) {}
 
     // Chỉ dùng khi bên gọi đã kiểm tra quyền soạn biên bản.
     List<TongHopDaDong> layTongHopDaDong(Integer cuocHopId) {
         return bieuQuyetRepository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId).stream()
                 .filter(bieuQuyet -> "DA_DONG".equals(bieuQuyet.getTrangThai()))
-                .map(bieuQuyet -> new TongHopDaDong(bieuQuyet.getTieuDe(), taoKetQuaBieuQuyet(bieuQuyet, false)))
+                .map(bieuQuyet -> new TongHopDaDong(bieuQuyet.getTieuDe(), bieuQuyet.getPhuongThuc(), taoKetQuaBieuQuyet(bieuQuyet, false, false)))
                 .toList();
     }
 
-    private KetQuaBieuQuyetResponse taoKetQuaBieuQuyet(BieuQuyet bieuQuyet, boolean xemLyDo) {
+    private KetQuaBieuQuyetResponse taoKetQuaBieuQuyet(BieuQuyet bieuQuyet, boolean xemLyDo, boolean xemPhieuCongKhai) {
         Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
         Map<Integer, Long> soPhieuTheoLuaChon = new HashMap<>();
         for (var dong : phieuBieuQuyetRepository.demPhieuTheoLuaChon(bieuQuyetId)) {
@@ -838,6 +863,14 @@ public class BieuQuyetService {
                 .toList();
         Integer luaChonThangId = soPhieuCaoNhat == 0 || luaChonDatCaoNhat.size() != 1
                 ? null : luaChonDatCaoNhat.get(0).luaChonId();
+        boolean congKhai = "CONG_KHAI".equals(bieuQuyet.getCheDoBieuQuyet());
+        // Không đưa chi tiết định danh vào báo cáo/đối chiếu nội bộ hoặc kết quả kín.
+        List<KetQuaBieuQuyetResponse.PhieuCongKhai> phieuCongKhai =
+                congKhai && xemPhieuCongKhai && "DA_DONG".equals(bieuQuyet.getTrangThai())
+                        && !"CHON_NHIEU".equals(bieuQuyet.getPhuongThuc())
+                        ? phieuBieuQuyetRepository.layPhieuCongKhai(bieuQuyetId).stream()
+                                .map(p -> new KetQuaBieuQuyetResponse.PhieuCongKhai(p.getHoTen(), p.getLuaChonId()))
+                                .toList() : null;
         return new KetQuaBieuQuyetResponse(
                 bieuQuyetId,
                 bieuQuyet.getTrangThai(),
@@ -847,8 +880,9 @@ public class BieuQuyetService {
                 soPhieuCaoNhat > 0 && luaChonDatCaoNhat.size() > 1,
                 ketQuaLuaChon,
                 bieuQuyet.getKetQuaNghiQuyet(),
-                xemLyDo && bieuQuyet.getNghiQuyetId() != null
-                        ? phieuBieuQuyetRepository.layLyDoKhongDongY(bieuQuyetId) : List.of()
+                xemLyDo && congKhai && bieuQuyet.getNghiQuyetId() != null
+                        ? phieuBieuQuyetRepository.layLyDoKhongDongY(bieuQuyetId) : List.of(),
+                bieuQuyet.getCheDoBieuQuyet(), phieuCongKhai
         );
     }
 }

@@ -53,7 +53,7 @@ public class DanhMucDeXuatService {
     public DanhMucDeXuat layDanhMucDeXuat(Integer nguoiDungId) {
         phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDungId);
         var nhanSu = jdbc.sql("""
-                SELECT nd.nguoi_dung_id, nd.ho_ten, pb.phong_ban_id, pb.ten_phong_ban, nd.chuc_vu,
+                SELECT nd.nguoi_dung_id, nd.ho_ten, pb.phong_ban_id, pb.ten_phong_ban, nd.chuc_danh_hien_thi AS chuc_vu,
                     CASE WHEN vt.ma_vai_tro = 'LANH_DAO' THEN 'LANH_DAO'
                          WHEN pb.truong_phong_id = nd.nguoi_dung_id THEN 'TRUONG_PHONG'
                          ELSE 'CAN_BO' END AS cap_nhan_su

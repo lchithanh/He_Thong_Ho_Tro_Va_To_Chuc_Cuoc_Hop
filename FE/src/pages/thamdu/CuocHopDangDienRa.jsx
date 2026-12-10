@@ -40,10 +40,10 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   if (!oTongQuan && !danhSach?.length) return null
 
   return (
-    <section aria-labelledby="cuoc-hop-dang-dien-ra" className="rounded-2xl border border-emerald-200 phong-toi:border-phong-vien-xanh bg-emerald-50 phong-toi:bg-phong-nhan-xanh">
+    <section aria-labelledby="cuoc-hop-dang-dien-ra" className="em-dashboard-card">
       <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald-800 phong-toi:bg-phong-nut text-white">
-          <Radio size={19} aria-hidden="true" />
+        <span className="text-emerald-700">
+          <Radio size={17} aria-hidden="true" />
         </span>
         <h2 id="cuoc-hop-dang-dien-ra" className="font-bold text-emerald-950 phong-toi:text-phong-chu" aria-live="polite">
           {danhSach?.length ? `Cuộc họp đang diễn ra (${danhSach.length})` : 'Cuộc họp đang diễn ra'}
@@ -58,13 +58,13 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
         </p>
       )}
       {!!danhSach?.length && (
-        <ul className="divide-y divide-emerald-100 phong-toi:divide-phong-vien overflow-hidden rounded-b-2xl border-t border-emerald-100 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
+        <ul className="mx-4 mb-4 space-y-2">
           {danhSach.map((hop) => {
             const id = hop.cuocHopId
             const chiMo = Boolean(hop.thoiGianTuDiemDanh || hop.thoiGianRoiCuocHop || hop.laThuKyToChuc)
             const vaiTro = hop.laChuTri ? 'Bạn là chủ trì' : hop.laThuKyToChuc ? 'Bạn là thư ký tổ chức' : 'Bạn là thành viên'
             return (
-              <li key={id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+              <li key={id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 border-l-3 border-l-emerald-600 bg-emerald-50 px-3 py-3">
                 <div className="min-w-0">
                   <h3 className="break-words font-semibold text-slate-900 phong-toi:text-phong-chu">{hop.tieuDe}</h3>
                   <p className="mt-1 text-sm text-slate-700 phong-toi:text-phong-chu-phu">
@@ -79,7 +79,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
                 </div>
                 <button type="button" disabled={dangThamGiaId !== null}
                   onClick={() => chiMo ? onMoPhongHop(id) : xuLyThamGia(id)}
-                  className="rounded-lg bg-emerald-800 phong-toi:bg-phong-nut px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900 phong-toi:enabled:hover:bg-phong-nut-hover disabled:opacity-60">
+                  className={'em-action ' + (oTongQuan ? 'w-full' : '')}>
                   {dangThamGiaId === id ? 'Đang ghi nhận…' : chiMo ? 'Mở phòng họp' : 'Tham gia'}
                 </button>
               </li>

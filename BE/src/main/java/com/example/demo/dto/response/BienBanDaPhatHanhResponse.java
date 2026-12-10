@@ -14,7 +14,7 @@ public record BienBanDaPhatHanhResponse(
         LocalDateTime ngayPhatHanh,
         Integer soPhienBan,
         ThongTinCuocHop cuocHop,
-        List<TaiLieuBienBanResponse> taiLieu) {
+        List<TaiLieuBienBanResponse> taiLieu, com.example.demo.service.LichSuVanBanPhatHanh.HieuLuc hieuLuc) {
 
     public record ThongTinCuocHop(
             String maCuocHop,

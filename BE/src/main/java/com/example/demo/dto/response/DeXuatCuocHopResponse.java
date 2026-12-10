@@ -47,6 +47,9 @@ public record DeXuatCuocHopResponse(
         String lyDoHuyCuocHop,
         LocalDateTime thoiGianDongYChuyenCap,
         LocalDateTime thoiGianChuyenCap,
+        String lyDoGuiMuon,
+        Integer tyLeThamDuToiThieu, Integer tongMoiKhiBatDau, Integer coMatKhiBatDau,
+        String lyDoBatDauThieu, Integer nguoiBatDauId,
         ThongTinThuMoiDaDuyet.DuLieu thongTinThuMoi
 ) {
     public record PhanHoiKeHoach(
