@@ -42,16 +42,16 @@ import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js
 import { FormDeXuatLich } from './LichHopThuKy.jsx'
 import TiepNhanDeXuatAction from './thaoTacKeHoach/TiepNhanDeXuatAction.jsx'
 const TABS = [
-  { id: 'thong-tin', ten: 'Đề xuất' },
-  { id: 'ke-hoach', ten: 'Lịch và kế hoạch' },
-  { id: 'loi-moi', ten: 'Lời mời và thành viên' },
-  { id: 'lich-su', ten: 'Lịch sử và phản hồi' },
+  { id: 'thong-tin', ten: 'Đề xuất & thông tin' },
+  { id: 'ke-hoach', ten: 'Lịch & kế hoạch' },
+  { id: 'loi-moi', ten: 'Lời mời & thành viên' },
   { id: 'diem-danh', ten: 'Điểm danh' },
   { id: 'bieu-quyet', ten: 'Biểu quyết' },
   { id: 'bau-chon', ten: 'Bầu chọn' },
   { id: 'nghi-quyet', ten: 'Nghị quyết' },
   { id: 'bien-ban', ten: 'Biên bản' },
   { id: 'ket-luan', ten: 'Kết luận' },
+  { id: 'lich-su', ten: 'Lịch sử xử lý' },
 ]
 
 export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, chiXem = false }) {
