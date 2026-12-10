@@ -596,7 +596,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     )}
                     {dangMoCapNhatKeHoach && (
                       <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-                        Chỉnh sửa kế hoạch và lưu bản cập nhật. Khi trình lại, hệ thống ưu tiên lịch đang có hiệu lực của cuộc họp.
+                        Chỉnh sửa kế hoạch và trình duyệt lại. Có thể giữ lịch đã xác nhận nếu không đổi hình thức họp hoặc khai báo khách ngoài. Nếu cần đổi các thông tin này, phải xử lý hủy lịch trước.
                       </p>
                     )}
                     {moFormCapNhatKeHoach && dangLapKeHoach && (

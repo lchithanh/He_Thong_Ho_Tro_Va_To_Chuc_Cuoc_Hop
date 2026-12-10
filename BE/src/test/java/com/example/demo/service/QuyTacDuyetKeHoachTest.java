@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.LichHop;
 
 class QuyTacDuyetKeHoachTest {
 
@@ -79,6 +80,27 @@ class QuyTacDuyetKeHoachTest {
 
         assertEquals("DANG_CHUAN_BI", cuocHop.getTrangThai());
         assertEquals("LAP_KE_HOACH", cuocHop.getBuocXuLyHienTai());
+    }
+
+    @Test
+    void confirmedScheduleBlocksChangingFormatOrExternalGuestDeclaration() {
+        CuocHop hop = new CuocHop();
+        hop.setLoaiHinh("TRUC_TIEP");
+        hop.setCoKhachMoiBenNgoai(false);
+        LichHop lich = new LichHop();
+        lich.setLichHopId(1);
+        lich.setTrangThai("DA_XAC_NHAN");
+        hop.getDanhSachLichHop().add(lich);
+
+        assertThrows(IllegalStateException.class,
+                () -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TUYEN", false));
+        assertThrows(IllegalStateException.class,
+                () -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TIEP", true));
+
+        // Nội dung khác vẫn có thể trình duyệt lại và giữ lịch tương thích.
+        ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TIEP", false);
+        lich.setTrangThai("DA_HUY");
+        ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TUYEN", true);
     }
 
     @Test

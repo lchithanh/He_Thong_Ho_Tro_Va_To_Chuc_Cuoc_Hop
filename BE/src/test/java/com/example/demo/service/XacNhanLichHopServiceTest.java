@@ -95,6 +95,43 @@ class XacNhanLichHopServiceTest {
         verifyNoInteractions(lichSuPheDuyetService, thongBaoEmail);
     }
 
+    @Test
+    void rejectingUpdatedPlanCancelsPublishedScheduleAndNotifiesInvitees() {
+        CuocHop hop = new CuocHop();
+        hop.setCuocHopId(1);
+        LichHop lich = taoLichDeXuat(hop, LocalDateTime.now().plusDays(1));
+        lich.setTrangThai("DA_XAC_NHAN");
+        LocalDateTime daXacNhan = LocalDateTime.now().minusDays(1);
+        lich.setThoiGianXacNhan(daXacNhan);
+        hop.getDanhSachLichHop().add(lich);
+        NguoiDung nguoiDuyet = new NguoiDung();
+        nguoiDuyet.setNguoiDungId(7);
+        YeuCauPheDuyet yeuCau = new YeuCauPheDuyet();
+        yeuCau.setLichHop(lich);
+
+        service.dongLichKhiTuChoiKeHoach(hop, yeuCau, nguoiDuyet, "Không thông qua bản cập nhật");
+
+        assertEquals("DA_HUY", lich.getTrangThai());
+        assertEquals(daXacNhan, lich.getThoiGianXacNhan());
+        verify(lichSuPheDuyetService).ghiNhan(1, 11, null, 7, "LICH_HOP", "HUY",
+                "Không thông qua bản cập nhật", yeuCau);
+        verify(thongBaoEmail).huyLich(lich, "Không thông qua bản cập nhật");
+    }
+
+    @Test
+    void rejectingFirstPlanDoesNotSendCancellationForUnpublishedSchedule() {
+        CuocHop hop = new CuocHop();
+        hop.setCuocHopId(1);
+        LichHop lich = taoLichDeXuat(hop, LocalDateTime.now().plusDays(1));
+        hop.getDanhSachLichHop().add(lich);
+        NguoiDung nguoiDuyet = new NguoiDung();
+        YeuCauPheDuyet yeuCau = new YeuCauPheDuyet();
+        yeuCau.setLichHop(lich);
+        service.dongLichKhiTuChoiKeHoach(hop, yeuCau, nguoiDuyet, "Trả về");
+        assertEquals("TU_CHOI", lich.getTrangThai());
+        verifyNoInteractions(lichSuPheDuyetService, thongBaoEmail);
+    }
+
     private LichHop taoLichDeXuat(CuocHop cuocHop, LocalDateTime batDau) {
         LichHop lich = new LichHop();
         lich.setCuocHop(cuocHop);

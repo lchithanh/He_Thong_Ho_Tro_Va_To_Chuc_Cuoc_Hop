@@ -290,12 +290,8 @@ public class QuyTrinhKeHoachService {
                 ThaoTacYeuCauPheDuyet.traLai(yc);
             } else {
                 ThaoTacCuocHop.tuChoiKeHoach(ch);
-                if (yc.getLichHop() != null && ThaoTacLichHop.dangDeXuat(yc.getLichHop())) {
-                    String lyDoLich = lyDo.strip();
-                    ThaoTacLichHop.tuChoi(yc.getLichHop(), nguoiThucHien,
-                            lyDoLich.length() <= 500 ? lyDoLich : lyDoLich.substring(0, 500));
-                }
                 ThaoTacYeuCauPheDuyet.tuChoi(yc);
+                xacNhanLichHopService.dongLichKhiTuChoiKeHoach(ch, yc, nguoiThucHien, lyDo);
             }
         });
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiId, "KE_HOACH",
@@ -309,14 +305,37 @@ public class QuyTrinhKeHoachService {
     @Transactional(readOnly = true)
     public void kiemTraQuyenXacNhanLich(CuocHop ch, Integer nguoiId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
-        // Chỉ kiểm tra thẩm quyền ở đây: hàm này cũng được dùng khi hủy lịch.
-        // Điều kiện giai đoạn để XÁC NHẬN nằm ở LichHopService.xacNhanLichHop.
+        // Xác nhận lịch phải dựa vào lần duyệt mới nhất.
         YeuCauPheDuyet yc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(ch.getCuocHopId());
         if (yc == null || yc.getTrangThai() != TrangThai.DA_DUYET) {
             throw loi(HttpStatus.CONFLICT, "Không tìm thấy kế hoạch đã duyệt theo luồng mới");
         }
 
         phanQuyenPheDuyet.kiemTraDanhTinhVaCapDuyet(yc, nguoiId);
+    }
+
+    @Transactional(readOnly = true)
+    public void kiemTraQuyenHuyLichDaXacNhan(CuocHop ch, Integer nguoiId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
+        // Khi hồ sơ trình lại bị trả về, quyền hủy lịch vẫn thuộc người duyệt cuối
+        // đã công bố lịch, không phải người xử lý lần trình chưa được duyệt.
+        YeuCauPheDuyet yc = phanCongXuLyKeHoachService.layLanDuyetCoLichDaXacNhan(ch.getCuocHopId());
+        if (yc == null || yc.getTrangThai() != TrangThai.DA_DUYET) {
+            throw loi(HttpStatus.CONFLICT, "Không tìm thấy lần duyệt đã xác nhận lịch");
+        }
+        phanQuyenPheDuyet.kiemTraDanhTinhVaCapDuyet(yc, nguoiId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean coQuyenHuyLichDaXacNhan(CuocHop ch, Integer nguoiId) {
+        try {
+            kiemTraQuyenHuyLichDaXacNhan(ch, nguoiId);
+            return true;
+        } catch (ResponseStatusException ex) {
+            int status = ex.getStatusCode().value();
+            if (status == 403 || status == 409) return false;
+            throw ex;
+        }
     }
 
     @Transactional(readOnly = true)

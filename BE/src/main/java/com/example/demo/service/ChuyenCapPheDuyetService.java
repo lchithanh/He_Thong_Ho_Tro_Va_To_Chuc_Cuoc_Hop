@@ -176,7 +176,7 @@ public class ChuyenCapPheDuyetService {
     }
 
     public void tuChoiTiepNhan(Integer cuocHopId, Integer yeuCauId, Integer thuKyId, String lyDo) {
-        nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
+        NguoiDung thuKy = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
         CuocHop ch = hoSoPheDuyet.timVaKhoaCuocHop(cuocHopId);
         YeuCauPheDuyet yc = hoSoPheDuyet.timVaKhoaYeuCau(ch, yeuCauId);
         phanQuyenPheDuyet.kiemTraThuKyNhan(yc, thuKyId);
@@ -187,6 +187,7 @@ public class ChuyenCapPheDuyetService {
         ThaoTacYeuCauPheDuyet.tuChoi(yc);
         ch.setTrangThai("TU_CHOI");
         ch.setBuocXuLyHienTai("KET_THUC");
+        xacNhanLichHopService.dongLichKhiTuChoiKeHoach(ch, yc, thuKy, lyDo);
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, thuKyId, "KE_HOACH", "TU_CHOI", lyDo.trim(), yc);
         thongBaoService.gui(ch, thuKyId, "KE_HOACH_TU_CHOI_TIEP_NHAN",
                 "Người rà soát đã từ chối tiếp nhận hồ sơ",

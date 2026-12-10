@@ -411,10 +411,10 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
         return
       }
       if (thaoTac === 'bo-lich') {
-        if (!window.confirm('Bỏ lịch này khỏi hồ sơ?')) return
+        if (!window.confirm(lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch để đề xuất lịch mới?' : 'Hủy lịch này khỏi hồ sơ?')) return
         const ketQua = await huyLichHop(lichHopId, lyDo.trim(), token)
         onDaXuLy(ketQua)
-        setThongBao('Đã bỏ lịch đề xuất.')
+        setThongBao(lich.trangThai === 'DA_HUY' ? 'Đã mở lại kế hoạch.' : 'Đã hủy lịch.')
         return
       }
       const ketQua = thaoTac === 'xac-nhan'
@@ -472,18 +472,18 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
               ))}</ul>
             </div>
           )}
-          {(chiTiet.duocSuaLich || chiTiet.duocDoiLich || (chiTiet.duocHuyLich && lich.trangThai === 'TU_CHOI')) && (
+          {(chiTiet.duocSuaLich || chiTiet.duocDoiLich || chiTiet.duocHuyLich) && (
             <div className="space-y-2 border-t border-slate-200 pt-3">
               <div className="flex flex-wrap gap-2">
                 {chiTiet.duocSuaLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>Sửa lịch đề xuất</button>
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>{lich.trangThai === 'DA_HUY' ? 'Đề xuất lịch mới' : 'Sửa lịch đề xuất'}</button>
                 )}
                 {chiTiet.duocDoiLich && (
                   <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Dời lịch</button>
                 )}
-                {chiTiet.duocHuyLich && (chiTiet.duocSuaLich || lich.trangThai === 'TU_CHOI') && (
+                {chiTiet.duocHuyLich && (
                   <button type="button" className={LOP_NUT_PHU}
-                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>Hủy lịch đề xuất</button>
+                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>{lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch' : 'Hủy lịch'}</button>
                 )}
               </div>
               {formSua === 'bo' && (

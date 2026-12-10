@@ -262,7 +262,8 @@ public class LichHopService {
     boolean duocLamLaiLichBiTuChoi(LichHop lich, YeuCauPheDuyet yc, Integer nguoiDungId) {
         CuocHop ch = lich.getCuocHop();
         return "TU_CHOI".equals(ch.getTrangThai()) && !ThaoTacCuocHop.daBatDau(ch)
-                && !lich.isLaLichDoi() && (ThaoTacLichHop.daTuChoi(lich) || ThaoTacLichHop.dangDeXuat(lich))
+                && ((!lich.isLaLichDoi() && (ThaoTacLichHop.daTuChoi(lich) || ThaoTacLichHop.dangDeXuat(lich)))
+                        || (ThaoTacLichHop.daHuy(lich) && lich.getThoiGianXacNhan() != null))
                 && yc != null && yc.getTrangThai() == TrangThai.TU_CHOI && yc.getLichHop() != null
                 && yc.getLichHop().getLichHopId().equals(lich.getLichHopId())
                 && phanCong.laThuKyBanDau(ch.getCuocHopId(), nguoiDungId);
@@ -692,7 +693,9 @@ public LichHopResponse huyLichHop(
          throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập lý do bỏ lịch tối đa 500 ký tự");
      }
      kiemTraLichKhongChoDuyetKeHoach(lichHopId);
-     ThaoTacLichHop.boLichBiTuChoi(lichHop, lyDoHuy.strip());
+     if (!ThaoTacLichHop.daHuy(lichHop)) {
+         ThaoTacLichHop.boLichBiTuChoi(lichHop, lyDoHuy.strip());
+     }
      ThaoTacCuocHop.moLaiKeHoachBiTuChoi(cuocHop);
      lichSuPheDuyetService.ghiNhan(cuocHop.getCuocHopId(), lichHopId, null, nguoiDungId,
              "LICH_HOP", "HUY", lyDoHuy.strip());
@@ -727,11 +730,8 @@ public LichHopResponse huyLichHop(
              nguoiDungId
      );
  } else if ("DA_XAC_NHAN".equals(trangThai)) {
-     // Người duyệt kế hoạch mới nhất, đúng cấp duyệt, được hủy lịch xác nhận.
-     kiemTraQuyenXacNhanLich(
-             lichHop.getCuocHop(),
-             nguoiDungId
-     );
+     // Người phê duyệt cuối cùng đã xác nhận lịch được hủy lịch.
+     quyTrinhKeHoachService.kiemTraQuyenHuyLichDaXacNhan(cuocHop, nguoiDungId);
  } else {
      throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ có thể hủy lịch đang đề xuất hoặc đã xác nhận");
  }
@@ -986,7 +986,7 @@ LichHop saved = lichHopRepository.save(lichHop);
             return false;
         }
         if (ThaoTacLichHop.daXacNhan(lich)) {
-            return quyTrinhKeHoachService.coQuyenXacNhanLich(cuocHop, nguoiDungId);
+            return quyTrinhKeHoachService.coQuyenHuyLichDaXacNhan(cuocHop, nguoiDungId);
         }
         return lich.getNguoiDeXuat() != null && nguoiDungId.equals(lich.getNguoiDeXuat().getNguoiDungId())
                 && phanQuyenCuocHopService.laThuKyDuocPhanCong(cuocHop.getCuocHopId(), nguoiDungId);

@@ -35,6 +35,7 @@ public class CuocHopService {
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
     private final ThongBaoService thongBao;
     private final DieuKienBatDauService dieuKienBatDau;
+    private final LichSuPheDuyetService lichSuPheDuyetService;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -102,9 +103,6 @@ public class CuocHopService {
         if (!ThaoTacCuocHop.dangLapKeHoach(ch) && !moLaiKeHoach) {
             throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn ở bước lập kế hoạch");
         }
-        if (moLaiKeHoach) {
-            ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiDeCapNhatKeHoach(ch));
-        }
         if (request.getTieuDe() == null || request.getTieuDe().isBlank()
                 || request.getTieuDe().trim().length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Tiêu đề phải có từ 1 đến 255 ký tự");
@@ -116,6 +114,11 @@ public class CuocHopService {
                 "NOI_BO", "LIEN_PHONG_BAN", "TOAN_CO_QUAN", "BEN_NGOAI")
                 .contains(ch.getPhamViCuocHop())) {
             throw loi(HttpStatus.BAD_REQUEST, "Phạm vi cuộc họp không hợp lệ");
+        }
+        ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(
+                ch, request.getLoaiHinh(), request.isCoKhachMoiBenNgoai()));
+        if (moLaiKeHoach) {
+            ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiDeCapNhatKeHoach(ch));
         }
         NguoiDung nguoiChuTri = null;
         if (request.getNguoiChuTriId() != null) {
@@ -141,6 +144,11 @@ public class CuocHopService {
                 request.getTieuDe().trim(), request.getMucTieu(), request.getNoiDungDuKien(),
                 request.getLoaiHinh(), chuTriDaChon, request.isCoKhachMoiBenNgoai()));
         ch.setThuKyCuocHop(phanCongXuLyKeHoachService.chonThuKyCuocHop(ch, request.getThuKyCuocHopId()));
+        if (moLaiKeHoach) {
+            lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiDangNhapId, "KE_HOACH",
+                    "YEU_CAU_CHINH_SUA", "Thư ký mở lại kế hoạch đã duyệt để cập nhật",
+                    phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId));
+        }
         capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDangNhapId);
     }
     

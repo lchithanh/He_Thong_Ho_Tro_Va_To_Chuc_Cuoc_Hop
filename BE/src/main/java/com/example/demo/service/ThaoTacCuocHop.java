@@ -12,10 +12,6 @@ import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.YeuCauPheDuyet;
-import java.time.LocalDateTime;
-import java.util.Objects;
-import com.example.demo.entity.LichHop;
-import com.example.demo.entity.YeuCauPheDuyet;
 
 final class ThaoTacCuocHop {
     private ThaoTacCuocHop() { }
@@ -268,6 +264,16 @@ final class ThaoTacCuocHop {
         capNhatThongTin(cuocHop, tieuDe, mucTieu, noiDungDuKien, loaiHinh, cuocHop.getPhamViCuocHop());
         cuocHop.setNguoiChuTri(chuTri);
         cuocHop.setCoKhachMoiBenNgoai(coKhachNgoai);
+    }
+
+    // Giữ lịch đã công bố nếu nội dung thay đổi nhưng hình thức và khách ngoài không đổi.
+    static void kiemTraThayDoiKeHoachVoiLich(CuocHop cuocHop, String loaiHinh, boolean coKhachNgoai) {
+        boolean thayDoiHinhThuc = !Objects.equals(cuocHop.getLoaiHinh(), loaiHinh);
+        boolean thayDoiKhachNgoai = Boolean.TRUE.equals(cuocHop.getCoKhachMoiBenNgoai()) != coKhachNgoai;
+        if ((thayDoiHinhThuc || thayDoiKhachNgoai) && lichHienHanh(cuocHop) != null) {
+            throw new IllegalStateException(
+                    "Phải hủy lịch đã xác nhận và thông báo người được mời trước khi đổi hình thức họp hoặc khai báo khách ngoài");
+        }
     }
 
     static void moLaiDeCapNhatKeHoach(CuocHop cuocHop) {
