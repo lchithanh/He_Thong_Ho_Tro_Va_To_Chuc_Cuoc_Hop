@@ -296,11 +296,14 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }
 
   return (
-    <div className={'em-live phong-hop grid min-h-[var(--chieu-cao-khong-gian,100dvh)] grid-cols-1 '+(cheDoSoTay?'':'md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]')}>
-      {!cheDoSoTay && <ThanhBenPhongHop soViec={soViec} cacMuc={cacMuc} mucHienTai={mucHienTai.id} setMuc={chonMuc}
-        onQuayLai={onQuayLai} tenQuayLai={chiXemHoSo ? 'Quay lại' : 'Về Tổng quan'} thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />}
-
+    <div className="em-live em-live-reference phong-hop min-h-[var(--chieu-cao-khong-gian,100dvh)]">
       <div className="min-w-0">
+        {!cheDoSoTay && <div className="em-live-backbar">
+          <button type="button" className="em-live-back" onClick={onQuayLai}>
+            <ArrowLeft size={16} aria-hidden="true" /> {chiXemHoSo ? 'Quay lại hồ sơ' : 'Rời phòng họp'}
+          </button>
+          <span className="em-live-section-label">PHÒNG CUỘC HỌP · CH-{cuocHopId}</span>
+        </div>}
         <header className={(cheDoSoTay?'bg-white phong-toi:bg-phong-mat text-slate-900 phong-toi:text-phong-chu border-slate-200 phong-toi:border-phong-vien':'em-live-header border-slate-200 bg-white')+' border-b md:sticky md:top-0 md:z-20'}>
           <div className={'mx-auto flex flex-wrap items-center justify-between gap-3 px-4 '+(cheDoSoTay?'py-2.5':'max-w-[124rem] py-4 sm:px-6 lg:px-8')}>
             {cheDoSoTay && onQuayLai && <button type="button" onClick={onQuayLai} className="flex shrink-0 items-center gap-2 border-r border-slate-200 phong-toi:border-phong-vien pr-3 text-sm font-medium text-slate-500 phong-toi:text-phong-chu-phu"><ArrowLeft size={18}/> Danh sách cuộc họp</button>}
@@ -323,6 +326,16 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
             </div>
           </div>
         </header>
+        {!cheDoSoTay && <nav aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
+          {cacMuc.map(({ id, ten, Icon }) => (
+            <button key={id} type="button" role="tab" aria-selected={mucHienTai.id === id}
+              onClick={() => chonMuc(id)} className="em-live-tab">
+              <Icon size={15} aria-hidden="true" />
+              {ten}
+              {soViec[id] > 0 && <span className="em-view-badge">{soViec[id]}</span>}
+            </button>
+          ))}
+        </nav>}
 
         <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}
