@@ -1,5 +1,5 @@
 import HopThongBao from '../components/HopThongBao.jsx'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { khopTuKhoa } from '../components/giaoDienPhongHop.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -20,7 +20,7 @@ const NHOM_DIEU_HUONG = [
   { id: 'quan-tri', ten: 'Quản trị', ids: ['phong-ban', 'thiet-bi', 'phan-cong-thu-ky'] },
 ]
 
-const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan', BieuTuong: LayoutDashboard }
+const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan hệ thống', BieuTuong: LayoutDashboard }
 
 function NutDieuHuong({ muc, dangChon, onChon, so }) {
   const { id, ten, BieuTuong = ChevronRight } = muc
@@ -57,6 +57,17 @@ export default function BoCucChung({
   const [tuKhoa, setTuKhoa] = useState('')
   const [nhomThuGon, setNhomThuGon] = useState({})
   const nutMenuDienThoai = useRef(null)
+  const oTimKiem = useRef(null)
+
+  useEffect(() => {
+    function moTimKiem(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      oTimKiem.current?.focus()
+    }
+    window.addEventListener('keydown', moTimKiem)
+    return () => window.removeEventListener('keydown', moTimKiem)
+  }, [])
 
   function dongDieuHuong() {
     setMoDieuHuong(false)
@@ -122,9 +133,11 @@ export default function BoCucChung({
             if (tuKhoa.trim() && ketQua) denMuc(ketQua.id)
           }}>
             <Search size={16} aria-hidden="true" />
-            <input type="search" aria-label="Tìm chức năng" placeholder="Tìm chức năng…" value={tuKhoa}
+            <input ref={oTimKiem} type="search" aria-label="Tìm chức năng" placeholder="Tìm chức năng…" value={tuKhoa}
+              aria-keyshortcuts="Control+K Meta+K"
               onChange={(event) => setTuKhoa(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Escape') setTuKhoa('') }} />
+            <kbd className="em-search-shortcut" aria-hidden="true">Ctrl K</kbd>
           </form>
           {tuKhoa.trim() && <div className="em-search-results">
             {cacMuc.filter(({ ten }) => khopTuKhoa(ten, tuKhoa)).map(({ id, ten }) =>

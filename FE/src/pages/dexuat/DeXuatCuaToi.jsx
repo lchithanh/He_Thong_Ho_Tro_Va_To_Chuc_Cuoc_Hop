@@ -341,7 +341,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="w-full">
       <div hidden={moForm}>
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}

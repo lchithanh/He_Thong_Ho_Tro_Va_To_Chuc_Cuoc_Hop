@@ -87,10 +87,16 @@ export default function LoiMoiKhachNgoai() {
   }[loiMoi?.trangThaiLich]
 
   return (
-    <main translate="no" lang="vi" className="min-h-[var(--chieu-cao-khong-gian)] bg-slate-100 px-4 py-6 text-slate-950 sm:py-10">
-      <article className="w-full space-y-4">
-        <header className="space-y-3 rounded-xl bg-[#002f58] p-6 text-white sm:p-8">
-          <p className="text-sm font-medium text-slate-200">Hồ sơ dành cho khách mời{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
+    <main translate="no" lang="vi" className="min-h-[var(--chieu-cao-khong-gian)] bg-[var(--em-bg)] text-slate-950">
+      <div className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
+          <span className="text-lg font-bold text-blue-900">eMeeting</span>
+          <span className="text-sm text-slate-600">Cổng thông tin khách mời</span>
+        </div>
+      </div>
+      <article className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
+        <header className="em-panel space-y-2 rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-sm font-medium text-slate-600">Thư mời tham dự cuộc họp{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
           <h1 className="break-words text-2xl font-bold sm:text-3xl">{loiMoi?.tieuDe || 'Lời mời họp'}</h1>
           {loiMoi && <p>Khách mời · <strong>{loiMoi.hoTen}</strong></p>}
         </header>
@@ -116,7 +122,7 @@ export default function LoiMoiKhachNgoai() {
                 ['Hình thức', { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }[loiMoi.loaiHinh]],
                 ['Chủ trì', loiMoi.chuTri],
               ].filter(([, giaTri]) => giaTri).map(([nhan, giaTri]) => (
-                <div key={nhan} className="rounded-lg bg-slate-50 p-3">
+                <div key={nhan} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                   <dt className="text-xs text-slate-600">{nhan}</dt><dd className="font-semibold">{giaTri}</dd>
                 </div>
               ))}

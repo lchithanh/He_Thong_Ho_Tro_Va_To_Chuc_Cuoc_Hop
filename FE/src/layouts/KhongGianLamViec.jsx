@@ -142,7 +142,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           onMoMuc={chonMuc}
         />
       )}
-      {mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan={oTongQuan} />}
+      {!oTongQuan && mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} />}
       {oTongQuan && hopVuaKetThuc && (
         <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
           <p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p>
@@ -217,6 +217,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         />
       ) : (
         <TongQuanCuocHop
+          cuocHopDangDienRa={<CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan />}
           token={token}
           coTheMoDanhSach={cacMuc.some((muc) => muc.id === 'de-xuat')}
           onMoDanhSach={() => chonMuc('de-xuat')}

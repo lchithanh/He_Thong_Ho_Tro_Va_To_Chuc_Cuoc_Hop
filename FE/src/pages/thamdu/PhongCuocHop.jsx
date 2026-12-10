@@ -96,40 +96,40 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
 function ThanhBenPhongHop({ cacMuc, mucHienTai, setMuc, onQuayLai, tenQuayLai, thongKe, moDanhSach, soViec }) {
   const tyLe = thongKe?.tong ? Math.round(thongKe.coMat / thongKe.tong * 100) : 0
   return (
-    <aside className="flex min-w-0 flex-col [background-color:var(--color-phong-menu,#193875)] text-white md:sticky md:top-0 md:h-[var(--chieu-cao-khong-gian,100dvh)] md:self-start">
-      <div className="flex items-center gap-3 border-b border-white/15 px-4 py-4 sm:px-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10">
-          <Building2 size={23} className="text-amber-300" aria-hidden="true" />
+    <aside className="flex min-w-0 flex-col border-r border-slate-200 bg-white text-slate-900 md:sticky md:top-0 md:h-[var(--chieu-cao-khong-gian,100dvh)] md:self-start">
+      <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+        <span className="em-mark">
+          <Building2 size={19} aria-hidden="true" />
         </span>
         <div>
-          <p className="text-lg font-bold leading-tight">Họp hành chính</p>
-          <p className="mt-0.5 text-xs text-blue-100">Điều hành phiên họp</p>
+          <p className="text-base font-bold leading-tight">eMeeting</p>
+          <p className="mt-0.5 text-xs text-slate-600">Điều hành phiên họp</p>
         </div>
       </div>
       <div className="px-3 pt-3">
         <button type="button" onClick={onQuayLai}
-          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-blue-100 hover:bg-white/10 ${LOP_FOCUS}`}>
+          className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-blue-50 ${LOP_FOCUS}`}>
           <ArrowLeft size={17} aria-hidden="true" /> {tenQuayLai}
         </button>
       </div>
       <nav aria-label="Công cụ cuộc họp" className="flex flex-wrap items-start gap-2 p-3 md:flex-1 md:flex-col md:items-stretch md:overflow-y-auto">
         {cacMuc.map(({ id, ten, Icon }) => (
           <button type="button" key={id} aria-current={id === mucHienTai ? 'page' : undefined} onClick={() => setMuc(id)}
-            className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-blue-50 hover:bg-white/10 aria-[current=page]:[background-color:var(--color-phong-menu-chon,#101e39)] aria-[current=page]:text-white md:py-3 ${LOP_FOCUS}`}>
+            className={`flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-blue-50 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800 md:py-3 ${LOP_FOCUS}`}>
             <Icon size={18} className="shrink-0" aria-hidden="true" />{ten}
             {soViec[id] > 0 && <span className="em-view-badge ms-auto" title="Số lượt cần bỏ phiếu">{soViec[id]}</span>}
           </button>
         ))}
       </nav>
-      {thongKe && <div className="mx-3 mb-3 space-y-2 rounded-xl border border-white/15 bg-blue-950/60 p-3 text-sm">
+      {thongKe && <div className="mx-3 mb-3 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
         <div className="flex flex-wrap justify-between gap-1">
-          <span className="text-blue-100">Đang có mặt</span>
-          <span className="font-bold tabular-nums text-teal-200">{thongKe.coMat}/{thongKe.tong} ({tyLe}%)</span>
+          <span className="text-slate-600">Đang có mặt</span>
+          <span className="font-bold tabular-nums text-emerald-800">{thongKe.coMat}/{thongKe.tong} ({tyLe}%)</span>
         </div>
-        <div role="progressbar" aria-label="Tỷ lệ thành viên đang có mặt" aria-valuenow={tyLe} className="h-1.5 overflow-hidden rounded-full bg-blue-800 phong-toi:bg-phong-nut">
-          <div className="h-full rounded-full bg-teal-300" style={{ width: `${tyLe}%` }} />
+        <div role="progressbar" aria-label="Tỷ lệ thành viên đang có mặt" aria-valuenow={tyLe} className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+          <div className="h-full rounded-full bg-emerald-600" style={{ width: `${tyLe}%` }} />
         </div>
-        <button type="button" onClick={moDanhSach} className={`text-xs text-blue-100 underline ${LOP_FOCUS}`}>Xem điểm danh</button>
+        <button type="button" onClick={moDanhSach} className={`text-xs text-slate-600 underline ${LOP_FOCUS}`}>Xem điểm danh</button>
       </div>}
     </aside>
   )
@@ -450,7 +450,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
 
             <div className={hienThanhVien ? 'grid grid-cols-1 items-start gap-5 min-[1050px]:grid-cols-[minmax(0,1fr)_minmax(18rem,32%)]' : undefined}>
               <section className={cheDoSoTay?'min-w-0':LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
-                <div className={cheDoSoTay?'sr-only':'flex items-center gap-3 [background-color:var(--color-phong-tieu-de,#254b96)] px-4 py-3.5 text-white sm:px-6'}>
+                <div className={cheDoSoTay?'sr-only':'flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3.5 text-slate-900 sm:px-6'}>
                   <IconMuc size={21} className="shrink-0 text-amber-300" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>

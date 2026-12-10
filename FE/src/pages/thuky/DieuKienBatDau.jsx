@@ -115,7 +115,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
               {baoCao.duocBatDau ? 'Đã đủ điều kiện bắt đầu.' : baoCao.duocNgoaiLe ? 'Chủ trì có thể tiếp tục với lý do.' : 'Hoàn tất các điều kiện trên trước khi bắt đầu.'}
             </p>
             <button type="button" disabled={!duocTiepTuc || dangLuu || dangTai || dangBatDau} onClick={() => onBatDau(baoCao.datTyLe ? null : lyDo.trim())}
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-50">
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
               {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
             </button>
           </div>

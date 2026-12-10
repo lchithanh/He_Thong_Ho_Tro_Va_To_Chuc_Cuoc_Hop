@@ -1,4 +1,6 @@
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
+import Clock from 'lucide-react/dist/esm/icons/clock.mjs'
+import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 
 export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc, onMoDoiLich }) {
   const doiLich = duLieuViec['doi-lich-can-xu-ly']
@@ -26,7 +28,9 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
 
   return (
     <section aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
-      <div className="em-dashboard-card-head"><h2>Việc chờ bạn xử lý</h2></div>
+      <div className="em-dashboard-card-head">
+        <h2 className="flex items-center gap-2"><Clock size={16} aria-hidden="true" /> Việc chờ bạn xử lý</h2>
+      </div>
       {doiLich?.hoSo?.length > 0 && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-3">
           <h3 className="text-sm font-semibold text-amber-950">Cần xử lý dời lịch ({doiLich.hoSo.length})</h3>
@@ -44,15 +48,16 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
         </div>
       )}
       {doiLich?.loi && <p role="status" className="px-4 py-2 text-sm text-amber-900">Chưa tải được danh sách dời lịch cần xử lý.</p>}
-      <ul className="grid divide-y divide-slate-100 px-4 lg:grid-cols-2 lg:gap-x-5 lg:divide-y-0">
+      <ul className="divide-y divide-slate-100 px-4">
         {mucXuLy.map(({ id, tab, ten, ketQua }) => (
           <li key={tab ?? id} className="min-w-0">
             <button type="button" onClick={() => onMoMuc(id, true, tab)}
               className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm hover:bg-blue-50">
               <span className="font-semibold text-slate-800 phong-toi:text-phong-chu">{ten}</span>
-              <span className={ketQua?.loi ? 'text-xs text-amber-800 phong-toi:text-phong-vang' : 'font-semibold text-emerald-800 phong-toi:text-phong-xanh'}>
+              <span className={ketQua?.loi ? 'text-xs text-amber-800 phong-toi:text-phong-vang' : 'em-view-badge ms-auto'}>
                 {ketQua?.loi ? 'Chưa tải được' : ketQua?.hoSo?.length ?? '…'}
               </span>
+              <ChevronRight size={15} className="shrink-0 text-blue-700" aria-hidden="true" />
             </button>
           </li>
         ))}
