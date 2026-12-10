@@ -1,0 +1,113 @@
+/* eMeeting reference-layout v3. Exact shell proportions are derived from the 17 supplied screenshots. */
+:root {
+  --em-primary: #2563df;
+  --em-primary-hover: #194db8;
+  --em-selected: #edf4ff;
+  --em-muted: #64748b;
+  --em-ink: #172033;
+  --em-navy: #173b77;
+  --em-border: #e2e6ec;
+  --em-surface: #fff;
+  --em-bg: #f7f8fa;
+  --em-header-height: 70px;
+  --em-sidebar-width: 208px;
+  --em-shadow: 0 1px 3px rgba(15,23,42,.045);
+}
+.em-shell {
+  background: var(--em-bg);
+  color: var(--em-ink);
+}
+.em-shell .em-sidebar {
+  grid-area: 2 / 1;
+  position: sticky;
+  top: var(--em-header-height);
+  height: calc(100dvh - var(--em-header-height));
+  overflow: auto;
+  border-right: 1px solid #e9ecf1;
+  background: #fff;
+}
+.em-shell .em-header {
+  grid-area: 1 / 1 / 2 / -1;
+  position: sticky;
+  top: 0;
+  height: var(--em-header-height);
+  padding: 8px 17px;
+  border-bottom: 1px solid #e8ebef;
+  background: #fff;
+  display: grid;
+  grid-template-columns: minmax(190px, var(--em-sidebar-width)) minmax(230px, 1fr) auto;
+  column-gap: 18px;
+  box-shadow: none;
+}
+.em-header .em-header-location { gap: 10px; min-width: 0; }
+.em-header .em-header-path { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 12px; }
+.em-header .em-header-title { color: #16326a; font-size: 17px; line-height: 1.15; letter-spacing: -.03em; }
+.em-header .em-header-subtitle { color: #64748b; font-size: 10px; font-weight: 500; }
+.em-header .em-work-date { display: none; }
+.em-header .em-header-action { width: 31px; height: 31px; border-color: #e4e8ee; border-radius: 6px; }
+.em-header .em-nav-toggle { border: 0; }
+.em-header .em-search { width: min(100%, 340px); justify-self: start; }
+.em-header .em-search form { min-height: 33px; border: 1px solid #dfe3e8; border-radius: 7px; background: #fff; }
+.em-header .em-search input { background: none; outline: none; font-size: 12px; }
+.em-header .em-search-shortcut { font-size: 10px; }
+.em-header .em-header-user { justify-self: end; gap: 12px; }
+.em-header .em-header-user .em-avatar { width: 32px; height: 32px; border-radius: 50%; background: #e8eefb; color: #1f4ca4; }
+.em-header .em-header-user p { line-height: 1.25; }
+.em-header .em-header-user p:first-child { color: #1e293b; font-size: 12px; }
+.em-shell .em-brand { display: none; }
+.em-shell .em-nav-home { border-color: #edf0f3; padding: 9px 9px 10px; }
+.em-shell .em-nav-groups { padding: 3px 9px 16px; scrollbar-color: #c9d1da transparent; }
+.em-shell .em-nav-section + .em-nav-section { margin-top: 8px; }
+.em-shell .em-nav-group {
+  min-height: 30px; padding: 5px 7px; color: #7a8596; background: transparent;
+  font-size: 10px; font-weight: 650; letter-spacing: .035em; text-transform: uppercase;
+}
+.em-shell .em-nav-group:hover,.em-shell .em-nav-section[data-active] .em-nav-group { color: #334155; background: transparent; }
+.em-shell .em-nav-group svg { opacity: .5; }
+.em-shell .em-nav-link { min-height: 33px; padding: 7px 9px; gap: 10px; border-radius: 5px; color: #29364b; font-size: 12px; font-weight: 450; }
+.em-shell .em-nav-link svg { width: 15px; height: 15px; color: #526173; }
+.em-shell .em-nav-link:hover { background: #f1f5fb; }
+.em-shell .em-nav-link[aria-current] { background: #eef4fc; color: #20468f; box-shadow: inset 3px 0 #2d64cf; font-weight: 650; }
+.em-shell .em-nav-link[aria-current] svg { color: #2455ad; }
+.em-shell .em-nav-badge { margin-left: auto; color: #3250a2; font-size: 10px; font-weight: 700; }
+.em-shell .em-main { grid-area: 2 / 2; width: 100%; max-width: none; padding: 22px 22px 32px; }
+.em-shell .em-main > :first-child { margin-top: 0; }
+.em-shell .em-dashboard-hero { padding: 0 0 14px; background: none; border: 0; box-shadow: none; }
+.em-shell .em-dashboard-hero h1 { font-size: 22px; font-weight: 750; color: #172033; }
+.em-shell .em-dashboard-secretary { font-size: 12px; color: #6b7280; }
+.em-shell .em-dashboard-stats { gap: 15px; }
+.em-shell .em-dashboard-stat { background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; box-shadow: var(--em-shadow); min-height: 99px; }
+.em-shell .em-dashboard-stat strong { font-size: 23px; }
+.em-shell .em-dashboard-card, .em-shell .em-flow-card, .em-shell .em-panel {
+  background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; box-shadow: var(--em-shadow);
+}
+.em-shell .em-dashboard-card-head h2 { font-size: 13px; text-transform: uppercase; font-weight: 750; }
+.em-shell .em-dashboard-table th { font-size: 11px; background: #fafbfc; }
+.em-shell .em-dashboard-table td { font-size: 12px; }
+.em-shell button, .em-shell input, .em-shell select { accent-color: #2563df; }
+.em-shell :is(.em-filter-option,[role="tab"]) { transition: color .14s, background-color .14s, border-color .14s; }
+.em-shell [role="tab"][aria-selected="true"] { border-bottom-color: #2563df !important; color: #2456b5 !important; }
+.em-shell .em-ho-so-van-ban { border-radius: 0; }
+.em-shell .em-ho-so-van-ban .em-drafting .em-workspace-toolbar { background: #fff; }
+.em-shell .em-workspace-toolbar { border-radius: 7px; }
+.em-shell .em-document-tools { border-radius: 7px; }
+.em-shell .em-drafting-pane,.em-shell .em-drafting-preview { border-radius: 7px; }
+.em-shell .em-page-title { border-left-color: #2563df; }
+@media (min-width: 768px) {
+  .em-shell { display: grid; grid-template-columns: var(--em-sidebar-width) minmax(0,1fr); grid-template-rows: var(--em-header-height) minmax(0,1fr); }
+  .em-shell-collapsed { --em-sidebar-width: 64px; }
+  .em-shell-collapsed .em-nav-link span:not(.em-nav-badge) { display: none; }
+  .em-shell-collapsed .em-nav-group { display: none; }
+  .em-shell-collapsed .em-nav-items[data-collapsed] { display: grid; }
+  .em-shell-collapsed .em-nav-link { justify-content: center; }
+  .em-shell-collapsed .em-header { grid-template-columns: 190px minmax(230px,1fr) auto; }
+}
+@media (max-width: 767px) {
+  .em-shell .em-header { display: flex; flex-wrap: wrap; height: auto; min-height: 58px; padding: 8px 12px; }
+  .em-shell .em-sidebar { position: static; height: auto; grid-area: auto; }
+  .em-shell .em-sidebar:not(.em-sidebar-open) { display: none; }
+  .em-shell .em-search { order: 3; width: 100%; }
+  .em-shell .em-main { padding: 14px 12px 24px; }
+  .em-shell .em-header-user { margin-left: auto; }
+  .em-shell .em-header-title { font-size: 15px; }
+}
