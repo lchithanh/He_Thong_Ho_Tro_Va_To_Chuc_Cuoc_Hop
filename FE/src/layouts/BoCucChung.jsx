@@ -17,7 +17,7 @@ const NHOM_DIEU_HUONG = [
   { id: 'xu-ly', ten: 'Xử lý hồ sơ', ids: ['de-xuat-cua-toi', 'de-xuat', 'ho-so-ra-soat', 'ho-so-chuyen-cap', 'ho-so-cho-duyet', 'phan-hoi-ke-hoach'] },
   { id: 'tham-du', ten: 'Tổ chức và tham dự', ids: ['cuoc-hop-duoc-giao', 'loi-moi', 'phan-hoi-doi-lich'] },
   { id: 'sau-hop', ten: 'Trong và sau họp', ids: ['bau-chon', 'tao-bieu-quyet', 'tham-gia-bieu-quyet', 'van-ban-cho-phat-hanh', 'ho-so-sau-hop', 'van-ban-da-phat-hanh'] },
-  { id: 'quan-tri', ten: 'Quản trị', ids: ['phong-ban', 'thiet-bi', 'phan-cong-thu-ky'] },
+  { id: 'quan-tri', ten: 'Quản trị hệ thống', ids: ['tai-khoan', 'phong-ban', 'phong-hop', 'thiet-bi', 'phan-cong-thu-ky'] },
 ]
 
 const MUC_TONG_QUAN = { id: 'tong-quan', ten: 'Tổng quan hệ thống', BieuTuong: LayoutDashboard }
@@ -119,8 +119,8 @@ export default function BoCucChung({
             {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
           </button>
           <div className="em-header-path">
-            <strong className="em-header-title">Hệ thống quản lý cuộc họp</strong>
-            <span className="em-header-subtitle">{tenTrang || tenMucDangChon}
+            <strong className="em-header-title">eMeeting</strong>
+            <span className="em-header-subtitle">HỆ THỐNG QUẢN LÝ CUỘC HỌP · {tenTrang || tenMucDangChon}
               {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
             </span>
             <time className="em-work-date capitalize">{ngayHienTai}</time>
