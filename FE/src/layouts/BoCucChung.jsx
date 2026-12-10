@@ -112,20 +112,20 @@ export default function BoCucChung({
             onClick={() => setMoDieuHuong((hienTai) => !hienTai)}>
             {moDieuHuong ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <button type="button" className="em-header-action em-nav-toggle"
-            aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            aria-controls="dieu-huong-chinh" aria-pressed={thuGon}
-            onClick={() => setThuGon((hienTai) => !hienTai)}>
-            {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          <button type="button" className="em-brand-home" aria-label="Về tổng quan" onClick={() => denMuc('tong-quan')}>
+            <CalendarDays size={20} aria-hidden="true" />
           </button>
           <div className="em-header-path">
             <strong className="em-header-title">eMeeting</strong>
-            <span className="em-header-subtitle">HỆ THỐNG QUẢN LÝ CUỘC HỌP · {tenTrang || tenMucDangChon}
-              {!tenTrang && soMuc[mucDangChon] > 0 && <span className="em-view-badge">{soMuc[mucDangChon]} cần xử lý</span>}
-            </span>
+            <span className="em-header-subtitle">Hệ thống quản lý cuộc họp</span>
             <time className="em-work-date capitalize">{ngayHienTai}</time>
           </div>
         </div>
+        <div className="em-header-center">
+          {mucDangChon !== 'tong-quan' && <div className="em-location" aria-label="Vị trí hiện tại">
+            <button type="button" onClick={() => denMuc('tong-quan')}>Tổng quan</button>
+            <ChevronRight size={12} /> <strong>{tenTrang || tenMucDangChon}</strong>
+          </div>}
         <div className="em-search">
           <form onSubmit={(event) => {
             event.preventDefault()
@@ -146,6 +146,7 @@ export default function BoCucChung({
             {!cacMuc.some(({ ten }) => khopTuKhoa(ten, tuKhoa)) && <p>Không tìm thấy chức năng.</p>}
           </div>}
         </div>
+        </div>
         <div className="em-header-user">
           <HopThongBao token={nguoiDung.token} onMoLienQuan={onMoThongBao} />
           <span className="em-avatar" aria-hidden="true">{chuCaiDau.toLocaleUpperCase('vi')}</span>
@@ -159,15 +160,16 @@ export default function BoCucChung({
         </div>
       </header>
       <aside className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
-        <div className="em-brand">
-          <span className="em-mark"><CalendarDays size={22} aria-hidden="true" /></span>
-          <span className="em-brand-copy">
-            <strong>eMeeting</strong>
-            <small>Điều hành cuộc họp</small>
-          </span>
-        </div>
         <nav id="dieu-huong-chinh" aria-label="Điều hướng chính" onKeyDown={dongKhiNhanEscape}>
           <div className="em-nav-home">
+            <div className="em-nav-caption"><span>Tổng quan</span>
+          <button type="button" className="em-header-action em-nav-toggle"
+            aria-label={thuGon ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            aria-controls="dieu-huong-chinh" aria-pressed={thuGon}
+            onClick={() => setThuGon((hienTai) => !hienTai)}>
+            {thuGon ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          </button>
+            </div>
             <NutDieuHuong muc={MUC_TONG_QUAN} dangChon={mucDangChon === MUC_TONG_QUAN.id} onChon={denMuc} />
           </div>
           <div className="em-nav-groups">

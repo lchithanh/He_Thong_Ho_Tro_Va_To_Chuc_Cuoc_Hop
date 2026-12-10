@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
-import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ListChecks from 'lucide-react/dist/esm/icons/list-checks.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
@@ -398,7 +397,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           </div>
         </form>
       </HopThoaiHoSo>}
-      <form className="space-y-4" hidden={!moForm} onSubmit={taoDeXuat}>
+      <form className="em-proposal" hidden={!moForm} onSubmit={taoDeXuat}>
         <div className={LOP_KHOI}>
           <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => chuyenManHinh(false)}>
             <ArrowLeft size={16} aria-hidden="true" /> Về danh sách đề xuất
@@ -471,6 +470,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
               <p className="font-semibold">{nguoiDung.tenPhongBan || 'Chưa có thông tin phòng ban'}</p>
             </div>
           ))}
+        </section>
+        <section className={LOP_NHOM} aria-label="Nội dung và thời gian dự kiến">
+          <TieuDeHoSo Icon={FileText} cap="h2">Nội dung và thời gian dự kiến</TieuDeHoSo>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">Mục đích tổ chức
               <textarea className={LOP_TRUONG} name="mucTieu" rows={2} placeholder="Nêu mục đích hoặc yêu cầu cần giải quyết" />
@@ -480,9 +482,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                 placeholder="Nội dung cần thống nhất hoặc quyết định" />
             </label>
           </div>
-        </section>
-        <section className={LOP_NHOM} aria-label="Thời gian và địa điểm dự kiến">
-          <TieuDeHoSo Icon={CalendarDays} cap="h2">Thời gian và địa điểm dự kiến</TieuDeHoSo>
+
           <p className="text-sm text-slate-600">Khuyến nghị gửi trước ít nhất 72 giờ; nếu muộn hơn, nhập lý do. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: soKhungGio }, (_, i) => (

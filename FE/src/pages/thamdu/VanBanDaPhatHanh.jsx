@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -106,15 +107,18 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên văn bản hoặc cuộc họp"
         cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày phát hành" />}
       {danhSach?.length > 0 && !daLoc.length && <p>Không tìm thấy văn bản phù hợp.</p>}
-      {daLoc?.map((vanBan) => {
+      {daLoc?.length > 0 && <div className="em-registry"><table>
+        <thead><tr><th>Cuộc họp</th><th>Hiệu lực</th><th>Ngày phát hành</th><th>Thao tác</th></tr></thead>
+        <tbody>{daLoc.map((vanBan) => {
         const id = vanBan[truongId]
         const dangXem = idDangXem === id
 
         return (
-          <article key={id} className="rounded-lg border border-slate-200 p-4">
-            <h3 className="font-semibold">{vanBan.tieuDeCuocHop || `Cuộc họp #${vanBan.cuocHopId}`}</h3>
-            <p className="text-sm font-semibold">{nhanHieuLuc(vanBan)}</p>
-            <p className="text-sm text-slate-600">Phát hành · {dinhDangNgayGio(vanBan.ngayPhatHanh)}</p>
+          <Fragment key={id}><tr>
+            <th scope="row">{vanBan.tieuDeCuocHop || `Cuộc họp #${vanBan.cuocHopId}`}</th>
+            <td>{nhanHieuLuc(vanBan)}</td>
+            <td>{dinhDangNgayGio(vanBan.ngayPhatHanh)}</td>
+            <td>
             <button
               type="button"
               aria-expanded={dangXem}
@@ -130,7 +134,8 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
                 Hồ sơ và tài liệu
               </a>
             )}
-            {dangXem && (
+            </td></tr>
+            {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
                 <HieuLucVanBan vanBan={vanBan} />
                 {loai === 'bien-ban' ? (
@@ -144,10 +149,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
                   </>
                 )}
               </div>
-            )}
-          </article>
+            </td></tr>}
+          </Fragment>
         )
-      })}
+      })}</tbody></table></div>}
     </section>
   )
 }

@@ -4,9 +4,9 @@
 
 /* Lưới giờ chiếm hết bề rộng; mở cột ngày theo nhu cầu. */
 .bo-cuc-lich-hop { grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 1080px) {
-  .bo-cuc-lich-hop.em-calendar-day-open { grid-template-columns: 210px minmax(0, 1fr); }
-  .bo-cuc-lich-hop.em-calendar-day-open > aside { border-inline-end: 1px solid var(--em-border); border-bottom: 0; }
+@container (min-width: 900px) {
+  .bo-cuc-lich-hop.em-calendar-day-open { grid-template-columns: minmax(0, 1fr) minmax(210px, 26%); }
+  .bo-cuc-lich-hop.em-calendar-day-open > aside { order: 2; border-inline-start: 1px solid var(--em-border); border-bottom: 0; }
 }
 .em-calendar-filters { padding: 12px; background: white; border: 1px solid #dce4e9; border-radius: 6px; }
 .em-event { border-color: currentColor; border-left-width: 3px; }

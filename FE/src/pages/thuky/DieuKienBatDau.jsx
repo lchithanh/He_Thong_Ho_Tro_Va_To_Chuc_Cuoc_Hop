@@ -71,6 +71,8 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
       {!baoCao && !loi && <p role="status" className="text-sm text-slate-500">Đang kiểm tra điều kiện…</p>}
       {baoCao && (
         <>
+          <div className="em-readiness">
+            <div className="em-readiness-list">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold">{baoCao.coMat}/{baoCao.tongMoi} có mặt · {baoCao.tongMoi ? (100 * baoCao.coMat / baoCao.tongMoi).toFixed(1) : 0}% · Yêu cầu {baoCao.tyLeToiThieu}%</span>
             {baoCao.moDiemDanhLuc && <span className="text-slate-500">· Mở điểm danh từ {new Date(baoCao.moDiemDanhLuc).toLocaleString('vi-VN')}</span>}
@@ -95,6 +97,11 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
               </div>
             ))}
           </div>
+            </div>
+            <aside className="em-readiness-summary">
+              <h3>Tổng hợp điều kiện</h3>
+              <strong className="em-readiness-ring" data-ready={baoCao.duocBatDau}>{baoCao.coMat}/{baoCao.tongMoi}</strong>
+              <p>Thành viên có mặt</p>
           {baoCao.canXuLy.length > 0 && (
             <ul className="list-disc space-y-1 rounded-lg bg-amber-50 py-3 pl-7 pr-3 text-sm text-amber-900" aria-live="polite">
               {baoCao.canXuLy.map(muc => <li key={muc}>{muc}</li>)}
@@ -118,6 +125,8 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
               {dangBatDau ? 'Đang bắt đầu…' : 'Bắt đầu cuộc họp'}
             </button>
+          </div>
+            </aside>
           </div>
         </>
       )}

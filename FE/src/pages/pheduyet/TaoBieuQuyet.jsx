@@ -1,5 +1,5 @@
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { HopThoaiHoSo, NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -215,10 +215,10 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
   const coTheTao = !nghiQuyetGoc || (nghiQuyetGoc.ngayCongBo && nghiQuyetGoc.trangThai === 'NHAP')
   const hienForm = moForm && Boolean(coTheTao || banSua) && Boolean(cuocHop?.length)
   return (
-    <div className="space-y-5">
+    <div className={hienForm ? "em-vote-workbench" : "space-y-5"}>
       {coTheTao && (
         <div className={LOP_THE}>
-          <TieuDeHoSo Icon={Vote} thaoTac={<NutTaoHoSo disabled={dangLuu || !cuocHop?.length} onClick={() => setMoForm(true)}>
+          <TieuDeHoSo Icon={Vote} thaoTac={<NutTaoHoSo disabled={hienForm || dangLuu || !cuocHop?.length} onClick={() => setMoForm(true)}>
             Tạo biểu quyết
           </NutTaoHoSo>}>Điều hành biểu quyết</TieuDeHoSo>
         </div>
@@ -234,8 +234,8 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
       )}
 
       {hienForm && (
-        <HopThoaiHoSo Icon={Vote} tieuDe={banSua ? 'Cập nhật biểu quyết' : 'Tạo biểu quyết'}
-          dangLuu={dangLuu} onDong={dongForm}>
+        <section className="em-vote-editor" aria-labelledby="em-vote-heading">
+          <h2 id="em-vote-heading">{banSua ? 'Cập nhật biểu quyết' : 'Tạo phiếu biểu quyết'}</h2>
           <form key={banSua?.bieuQuyetId ?? 'tao'} onSubmit={xuLyTao} className="space-y-4">
             <fieldset disabled={dangLuu} className="space-y-4 text-sm">
               {cuocHopIdDuocChon ? (
@@ -454,7 +454,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
             </fieldset>
             <button className={LOP_NUT_PHU} type="button" onClick={dongForm} disabled={dangLuu}>Hủy</button>
           </form>
-        </HopThoaiHoSo>
+        </section>
       )}
 
       {ketQua && (

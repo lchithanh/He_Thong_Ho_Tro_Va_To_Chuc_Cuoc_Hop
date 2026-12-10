@@ -89,7 +89,8 @@ export default function ThongTinCuocHop({ chiTiet }) {
           ['Kết thúc thực tế', chiTiet.thoiGianKetThucThucTe && dinhDangNgayGio(chiTiet.thoiGianKetThucThucTe)],
         ]} />
       )}
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="em-dossier-columns">
+        <div className="em-dossier-stack">
         <NhomThongTin Icon={FileText} ten="Nội dung đề xuất" cacMuc={[
           ['Mục đích', chiTiet.mucTieu],
           ...(chiTiet.lyDoGuiMuon ? [['Lý do gửi dưới 72 giờ', chiTiet.lyDoGuiMuon]] : []),
@@ -107,6 +108,8 @@ export default function ThongTinCuocHop({ chiTiet }) {
           ]) : [['Khung giờ dự kiến', 'Chưa có khung giờ đề xuất']]),
           ...diaDiem,
         ]} />
+        </div>
+        <div className="em-dossier-stack">
         <NhomThongTin Icon={Users} ten="Thành phần và phụ trách" cacMuc={[
           ['Người đề xuất', chiTiet.tenNguoiDeXuat],
           ['Phòng ban chủ trì', chiTiet.tenPhongBanChuTri],
@@ -127,6 +130,7 @@ export default function ThongTinCuocHop({ chiTiet }) {
           ['Yêu cầu chuẩn bị trước', deXuat?.yeuCauChuanBi],
           ...(deXuat?.lienKetTaiLieu ? [['Liên kết tài liệu', deXuat.lienKetTaiLieu, true]] : []),
         ]} />
+        </div>
       </div>
     </div>
   )

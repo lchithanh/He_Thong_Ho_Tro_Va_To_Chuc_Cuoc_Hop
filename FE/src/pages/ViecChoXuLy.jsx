@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import Clock from 'lucide-react/dist/esm/icons/clock.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 
 export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc, onMoDoiLich }) {
+  const [xemTatCa, setXemTatCa] = useState(false)
   const doiLich = duLieuViec['doi-lich-can-xu-ly']
   const mucXuLy = [
     {
@@ -24,12 +26,17 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
     },
   ].filter((muc) => cacMucXuLy.includes(muc.id))
 
+  const dangCho = mucXuLy.filter(({ ketQua }) => ketQua?.hoSo?.length || !ketQua || ketQua.loi)
+  const hienThi = xemTatCa ? mucXuLy : dangCho
+
   if (!mucXuLy.length) return null
 
   return (
     <section aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
       <div className="em-dashboard-card-head">
         <h2 className="flex items-center gap-2"><Clock size={16} aria-hidden="true" /> Việc chờ bạn xử lý</h2>
+        {dangCho.length < mucXuLy.length && <button type="button" className="em-dashboard-link" aria-expanded={xemTatCa}
+          onClick={() => setXemTatCa(v => !v)}>{xemTatCa ? 'Chỉ việc đang chờ' : 'Tất cả đầu việc'}</button>}
       </div>
       {doiLich?.hoSo?.length > 0 && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-3">
@@ -49,11 +56,14 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
       )}
       {doiLich?.loi && <p role="status" className="px-4 py-2 text-sm text-amber-900">Chưa tải được danh sách dời lịch cần xử lý.</p>}
       <ul className="divide-y divide-slate-100 px-4">
-        {mucXuLy.map(({ id, tab, ten, ketQua }) => (
+        {!hienThi.length && !doiLich?.hoSo?.length && <li className="em-dashboard-empty">Bạn đã xử lý hết công việc đang chờ.</li>}
+        {hienThi.map(({ id, tab, ten, ketQua }) => (
           <li key={tab ?? id} className="min-w-0">
             <button type="button" onClick={() => onMoMuc(id, true, tab)}
               className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm hover:bg-blue-50">
-              <span className="font-semibold text-slate-800 phong-toi:text-phong-chu">{ten}</span>
+              <span className="font-semibold text-slate-800 phong-toi:text-phong-chu">{ten}
+                {ketQua?.hoSo?.[0]?.tieuDe && <small className="block font-normal text-slate-500">{ketQua.hoSo[0].tieuDe}</small>}
+              </span>
               <span className={ketQua?.loi ? 'text-xs text-amber-800 phong-toi:text-phong-vang' : 'em-view-badge ms-auto'}>
                 {ketQua?.loi ? 'Chưa tải được' : ketQua?.hoSo?.length ?? '…'}
               </span>

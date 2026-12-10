@@ -106,7 +106,17 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
       </header>
       <div className="so-tay-khong-gian flex-1 min-h-0">
         <nav aria-label="Không gian ghi chú và nguồn dữ liệu" className="so-tay-nguon border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-3 text-sm">
-          <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 phong-toi:text-phong-chu-phu">Không gian làm việc</p>
+          <h4 className="px-2 pb-2 text-xs font-bold uppercase">Thành viên dự họp ({ds.length})</h4>
+          <ul className="em-notebook-members">
+            {ds.map(member => <li key={member.nguoiDungId ?? member.hoTen}>
+              <button type="button" className="so-tay-lien-ket" disabled={!sanSang || chot}
+                aria-pressed={nguoiDangGhi === member.hoTen} onClick={() => { doiNguoi(member.hoTen); focusNhap() }}>
+                <Users size={14} /><span>{member.hoTen}</span>
+                <small>{member.trangThaiThamDu === 'CO_MAT' && !member.thoiGianRoiCuocHop ? 'Có mặt' : 'Vắng'}</small>
+              </button>
+            </li>)}
+          </ul>
+          <details><summary className="cursor-pointer px-2 py-2 font-semibold">Công cụ cuộc họp</summary>
           <button type="button" aria-pressed={xemTruoc} onClick={()=>{setMucCongCu('bien-ban');focusNhap()}} className="so-tay-lien-ket"><LayoutDashboard size={17}/> Tổng hợp ghi chú</button>
           <button type="button" onClick={()=>nhatKy.current?.scrollIntoView({block:'nearest',behavior:'instant'})} className="so-tay-lien-ket"><History size={17}/> Nhật ký ghi chú <span className="ml-auto text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'}</span></button>
           <button type="button" aria-pressed={congCuHienTai==='thong-tin'} className="so-tay-lien-ket" onClick={()=>setMucCongCu('thong-tin')}><FileText size={17}/> Thông tin họp</button>
@@ -121,6 +131,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             {onMoMuc && mucDuocMo.includes('tai-lieu') && <button type="button" className="so-tay-lien-ket" onClick={()=>{setTapTrung(false);onMoMuc('tai-lieu')}}><FileText size={17}/> Hồ sơ cuộc họp</button>}
             <p className="px-2 pt-3 text-xs leading-5 text-slate-500 phong-toi:text-phong-chu-phu">Dự thảo cập nhật từ ghi chú đã lưu.</p>
           </div>
+          </details>
         </nav>
       <div className={'so-tay-luoi min-h-0 flex-1 '+(congCuHienTai?'so-tay-hai-cot':'')}>
         <div className="so-tay-dau-vao flex min-w-0 min-h-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">

@@ -1,6 +1,5 @@
 import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
 import DoorOpen from 'lucide-react/dist/esm/icons/door-open.mjs'
-import LayoutDashboard from 'lucide-react/dist/esm/icons/layout-dashboard.mjs'
 import MonitorCog from 'lucide-react/dist/esm/icons/monitor-cog.mjs'
 import UserRoundCog from 'lucide-react/dist/esm/icons/user-round-cog.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
@@ -37,9 +36,15 @@ export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
       {mucDangChon === 'tong-quan' && (
         <TongQuanQuanTri token={nguoiDung.token} onChonMuc={(id) => chonMuc(id === 'phan-cong' ? 'phan-cong-thu-ky' : id)} />
       )}
+      {muc && <nav aria-label="Danh mục quản trị" className="em-admin-tabs">
+        {NHOM_MENU.map(({ id, ten, BieuTuong }) => <button key={id} type="button"
+          aria-current={mucDangChon === id ? 'page' : undefined} onClick={() => chonMuc(id)}>
+          <BieuTuong size={15} /> {ten.replace('Quản lý ', '')}
+        </button>)}
+      </nav>}
       {mucDangChon === 'phan-cong-thu-ky' && <PhanCongThuKy token={nguoiDung.token} />}
       {muc?.loai && (
-        <DanhMucQuanTri token={nguoiDung.token} loai={muc.loai} nguoiDungId={nguoiDung.nguoiDungId}
+        <DanhMucQuanTri key={muc.loai} token={nguoiDung.token} loai={muc.loai} nguoiDungId={nguoiDung.nguoiDungId}
           onXemThietBi={() => chonMuc('thiet-bi')} />
       )}
     </BoCucChung>

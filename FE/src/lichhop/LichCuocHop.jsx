@@ -138,12 +138,12 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
 
 export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, onMoDeXuat, renderChiTiet }) {
   const [boCuc, setBoCuc] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 680px)').matches ? 'danh-sach' : 'cot-ngay')
-  const [cheDo, setCheDo] = useState('ca-tuan')
+  const [cheDo, setCheDo] = useState('tuan-lam-viec')
   const [phongLoc, setPhongLoc] = useState('')
   const [trangThaiLoc, setTrangThaiLoc] = useState('')
   const [tuKhoa, setTuKhoa] = useState('')
   const [moLichNho, setMoLichNho] = useState(false)
-  const [moLichTrongNgay, setMoLichTrongNgay] = useState(false)
+  const [moLichTrongNgay, setMoLichTrongNgay] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1200px)').matches)
   const [lichDangXemId, setLichDangXemId] = useState(null)
   const [bayGio, setBayGio] = useState(() => new Date())
   const vungChiTiet = useRef(null)
@@ -193,7 +193,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   return (
     <section aria-label="Lịch họp" className="em-calendar min-w-0">
       <div className="em-calendar-title mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h1>Lịch họp</h1><p className="text-sm text-slate-500">Theo dõi và quản lý lịch họp, phòng họp và trạng thái.</p></div>
+        <div><h1>Lịch họp cơ quan</h1><p className="text-sm text-slate-500">Theo dõi và quản lý lịch họp, phòng họp và trạng thái.</p></div>
         {onMoDeXuat && <button type="button" className="em-action inline-flex items-center gap-2" onClick={() => onMoDeXuat(ngayChon, 8)}><Plus size={17} aria-hidden="true"/> Đề xuất lịch họp</button>}
       </div>
       <div className="em-calendar-filters flex flex-wrap items-end gap-3 mb-3">

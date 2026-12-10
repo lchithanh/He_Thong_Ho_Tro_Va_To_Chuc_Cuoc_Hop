@@ -340,7 +340,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
         <p role="status" className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">Đang tải chi tiết cuộc họp…</p>
       ) : (
         <>
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02]">
+            <section className="em-dossier min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02]">
               {laTabVanBan && <div className="em-ho-so-van-ban-header">
                 <div className="min-w-0">
                   <p className="text-xs text-slate-500">Hồ sơ sau họp</p>
@@ -754,8 +754,8 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 )}
 
                 {tabHienThi === 'loi-moi' && (
-                  <div className="min-w-0 space-y-4">
-                    <DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan />
+                  <div className="em-invite-grid">
+                    <aside><DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan /></aside>
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
                       <div className="mb-4">
                         <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Thành viên</p>

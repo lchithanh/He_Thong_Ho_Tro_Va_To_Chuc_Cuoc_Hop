@@ -423,7 +423,11 @@ export default function HoSoTaiLieuPhongHop({
       )}
       {hoSo && nhom === 'nghiQuyet' && <NhomNghiQuyet danhSach={hoSo.nghiQuyet} token={token} cuocHopId={cuocHopId} />}
       {hoSo && nhom === 'chiaSe' && (
-        <div className="space-y-4">
+        <div className="em-shared-files">
+          {hoSo.noiDungDuKien && <section className={LOP_KHUNG}>
+            <h3 className="flex items-center gap-2 font-bold"><ClipboardList size={18} /> Chương trình họp</h3>
+            <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm">{hoSo.noiDungDuKien}</p>
+          </section>}
           {hoSo.coTheTaiLen && (
             <section className={`${LOP_KHUNG} space-y-3`}>
               <div className="flex flex-wrap items-start justify-between gap-2">

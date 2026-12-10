@@ -326,7 +326,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
             </div>
           </div>
         </header>
-        {!cheDoSoTay && <nav aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
+        <nav aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
           {cacMuc.map(({ id, ten, Icon }) => (
             <button key={id} type="button" role="tab" aria-selected={mucHienTai.id === id}
               onClick={() => chonMuc(id)} className="em-live-tab">
@@ -335,7 +335,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               {soViec[id] > 0 && <span className="em-view-badge">{soViec[id]}</span>}
             </button>
           ))}
-        </nav>}
+        </nav>
 
         <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}

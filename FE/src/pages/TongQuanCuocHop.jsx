@@ -190,19 +190,21 @@ export default function TongQuanCuocHop({
               <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
                 {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
                 <table>
-                  <thead><tr><th scope="col">Hồ sơ cuộc họp</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
+                  <thead><tr><th scope="col">Mã hồ sơ</th><th scope="col">Tên cuộc họp</th><th scope="col">Ngày tạo</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
                   <tbody>
                     {trang.map((cuocHop) => {
                       const trangThai = layTrangThaiHienThiCuocHop(cuocHop)
                       const duocXuLy = cuocHop.duocLapKeHoach || cuocHop.duocToChuc || cuocHop.yeuCauChoGuiCapTrenId != null
                       return (
                         <tr key={cuocHop.cuocHopId}>
+                          <td>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}</td>
                           <td>
                             {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
                               ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
                               : <strong>{cuocHop.tieuDe}</strong>}
-                            <small>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}{cuocHop.ngayTao && ` · ${dinhDangNgayGio(cuocHop.ngayTao)}`}</small>
+
                           </td>
+                          <td>{cuocHop.ngayTao ? dinhDangNgayGio(cuocHop.ngayTao) : "—"}</td>
                           <td><span className={`em-dashboard-status ${THE_NHAN_TRANG_THAI[trangThai] || 'bg-slate-100 text-slate-700'}`}>
                             {TEN_TRANG_THAI[layNhanTrangThaiHoSo(cuocHop)] || trangThai}
                           </span></td>

@@ -129,11 +129,12 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
               : !dong.conHan ? ['Hết hạn phản hồi', 'vang']
                 : dong.dongY == null ? ['Chưa phản hồi', 'vang']
                   : dong.dongY ? ['Bạn đã đồng ý', 'luc'] : ['Bạn không đồng ý', 'do']
-            return <article key={dong.lichHopId} className="em-flow-card em-invitation space-y-3">
+            return <article key={dong.lichHopId} className="em-flow-card em-invitation em-schedule-response space-y-3">
               <header className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-bold">{dong.tieuDe}</h3><NhanHoSo mau={mau}>{nhan}</NhanHoSo>
               </header>
               <SoSanhLich muc={dong} />
+              <aside>
               {laNhatKy ? <>
                 <p className="text-sm">{[dinhDangNgayGio(dong.thoiDiemXuLy), dong.nguoiXuLy].filter(Boolean).join(' · ')}</p>
                 {dong.ghiChu && <p className="whitespace-pre-wrap wrap-anywhere text-sm">{dong.ghiChu}</p>}
@@ -147,6 +148,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                     onClick={() => gui(dong.lichHopId, false)}>Không đồng ý</button>
                 </div>}
               </>}
+              </aside>
             </article>
           })}
         </PhanTrangCuocHop>
