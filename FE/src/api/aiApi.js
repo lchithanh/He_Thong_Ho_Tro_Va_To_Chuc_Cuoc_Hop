@@ -8,6 +8,8 @@ async function request(id, token, path, options = {}) {
 }
 const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
 export const aiApi = {
+  summarize: (id,t,nguon) => request(id,t,'/tong-hop-ghi-chu',json('POST',{nguon,dongY:true})),
+  summaryHistory: (id,t) => request(id,t,'/tong-hop-ghi-chu'),
   recordings: (id,t) => request(id,t,'/ghi-am'),
   transcripts: (id,t) => request(id,t,'/phien-am'),
   upload: (id,t,file) => { const body = new FormData(); body.append('file',file); body.append('dongYGuiAi','true'); return request(id,t,'/ghi-am',{method:'POST',body}) },

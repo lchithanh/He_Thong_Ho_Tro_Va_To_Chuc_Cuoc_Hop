@@ -1,8 +1,11 @@
+import {useState} from 'react'
+import TongHopGemini from './TongHopGemini.jsx'
 import { nhomXemTruoc } from './soTay.js'
 import { buttons } from './styles.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 
-export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMoMuc, mucDuocMo = [], trongCongCu = false }) {
+export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMoMuc, mucDuocMo = [], trongCongCu = false, cuocHopId, token }) {
+  const [mode,M]=useState('goc')
   const nhom = nhomXemTruoc(danhSach ?? [])
   const soYKien = nhom.reduce((sum,n)=>sum+n.yKien.length,0)
   const soChot = nhom.reduce((sum,n)=>sum+n.chot.length,0)
@@ -13,7 +16,8 @@ export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMo
       <div><strong className="text-sm">Dự thảo biên bản</strong><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Tổng hợp tự động từ ghi chú đã lưu</p></div>
       {!trongCongCu && onDong && <button type="button" className={buttons.secondary+' !min-h-8 !py-1'} onClick={onDong}>Đóng</button>}
     </div>
-    <div className="space-y-4 border border-slate-200 phong-toi:border-phong-vien bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi sm:p-4">
+    {cuocHopId&&token&&<div className="flex flex-wrap gap-2 pb-3">{[['goc','Tổng hợp gốc'],['ai','✦ Tổng hợp Gemini']].map(([id,label])=><button key={id} type="button" aria-pressed={mode===id} className={mode===id?buttons.primary:buttons.secondary} onClick={()=>M(id)}>{label}</button>)}</div>}
+    {mode==='ai'&&cuocHopId&&token?<TongHopGemini key={cuocHopId} danhSach={danhSach} cuocHopId={cuocHopId} token={token}/>:<div className="space-y-4 border border-slate-200 phong-toi:border-phong-vien bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi sm:p-4">
       <p className="border-l-2 border-blue-500 pl-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Bản tham khảo, không phải kết quả AI và không thay thế biên bản chính thức.</p>
       <section aria-label="Tổng quan cuộc họp" className="space-y-2">
         <h4 className="text-xs font-bold uppercase tracking-wide">I. Tổng quan cuộc họp</h4>
@@ -46,7 +50,7 @@ export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMo
         <p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">Xem dữ liệu tại công cụ tương ứng. Kết quả chính thức được đối chiếu khi soạn biên bản sau họp.</p>
         {onMoMuc && <div className="flex flex-wrap gap-2">{congCu.map(([id,ten])=><button key={id} type="button" className={buttons.secondary} onClick={()=>onMoMuc(id)}>{ten}</button>)}</div>}
       </section>}
-    </div>
+    </div>}
     <p className="px-2 pt-3 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Chỉnh sửa trực tiếp trong nhật ký ghi chú. Việc lập và trình duyệt biên bản vẫn thực hiện theo quy trình sau họp.</p>
   </aside>
 }

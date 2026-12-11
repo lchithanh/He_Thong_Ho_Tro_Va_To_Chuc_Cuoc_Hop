@@ -127,7 +127,7 @@
 .so-tay-phang.khong-gian-toi .so-tay-ai-button { background: #164e63; color: #ccfbf1; }
 .so-tay-phang .em-notebook-members li { margin-bottom: 3px; }
 .so-tay-phang .em-notebook-members small { margin-left: auto; font-size: 10px; white-space: nowrap; }
-.so-tay-phang .so-tay-ket-qua header [role=group] { flex-wrap: nowrap; overflow-x: auto; }
+.so-tay-phang .so-tay-ket-qua header [role=group] { flex-wrap: wrap; overflow-x: visible; }
 .so-tay-phang .so-tay-ket-qua header [role=group] button { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding-inline: 9px; }
 .so-tay-phang .so-tay-dau-vao form button[aria-pressed] { border-radius: 999px; }
 
