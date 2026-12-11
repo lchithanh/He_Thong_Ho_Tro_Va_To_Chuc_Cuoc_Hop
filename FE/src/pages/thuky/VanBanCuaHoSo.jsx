@@ -25,8 +25,18 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
   const [loiXuLy, setLoiXuLy] = useState('')
   const [thongBao, setThongBao] = useState('')
   const laKetLuan = loai === 'ket-luan'
-  const coTheDuyet = choPhepXuLy && vanBan?.trangThai === 'CHO_DUYET'
-  const coThePhatHanh = choPhepXuLy
+  const [quyenDuyet, setQuyenDuyet] = useState(null)
+  const [loiQuyen, setLoiQuyen] = useState('')
+  const choDuyet = choPhepXuLy && vanBan?.trangThai === 'CHO_DUYET'
+  const coTheDuyet = choDuyet && (laKetLuan ? vanBan.yeuCauPheDuyetId != null : quyenDuyet?.bienBanId === vanBan.bienBanId && quyenDuyet?.cuocHopId === vanBan.cuocHopId)
+  useEffect(() => {
+    setQuyenDuyet(null); setLoiQuyen('')
+    if (!choDuyet || laKetLuan) return
+    const c = new AbortController()
+    layBienBanChoToiDuyet(token,c.signal).then(ds=>{if(!c.signal.aborted) setQuyenDuyet(ds.find(m=>m.bienBanId===vanBan.bienBanId && m.cuocHopId===vanBan.cuocHopId)||false)}).catch(e=>{if(!c.signal.aborted)setLoiQuyen(e.message)})
+    return ()=>c.abort()
+  },[choDuyet,laKetLuan,token,vanBan?.bienBanId,vanBan?.cuocHopId,phienDongBo])
+  const coThePhatHanh = choPhepXuLy && laKetLuan
     && vanBan?.trangThai === (laKetLuan ? 'DA_DUYET' : 'DA_PHE_DUYET')
 
   async function xuLyDuyet(event) {
@@ -112,8 +122,11 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       <TaiLieuKetLuan loai={loai} cuocHopId={cuocHopId} token={token} />
       {loiXuLy && <p role="alert" className="text-sm text-red-800">{loiXuLy}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
+      {choDuyet && !laKetLuan && !coTheDuyet && <p role="status" className="text-sm">{loiQuyen || (quyenDuyet===null ? 'Đang xác minh yêu cầu duyệt…' : 'Không có yêu cầu biên bản đang chờ bạn duyệt.')}</p>}
       {coTheDuyet && (
-        <form onSubmit={xuLyDuyet} className="space-y-3 border-t border-slate-200 pt-4">
+        <form onSubmit={xuLyDuyet} className="space-y-3 rounded-lg border border-slate-200 p-3">
+          <h3 className="font-semibold">Xử lý phê duyệt {laKetLuan ? 'kết luận' : 'biên bản'}</h3>
+          <p className="text-xs text-slate-500">Kiểm tra nội dung trước khi duyệt. Trả lại nếu cần chỉnh sửa.</p>
           <label className="block text-sm font-medium">
             Ý kiến xử lý
             <textarea name="yKien" rows={2} disabled={dangXuLy}

@@ -373,12 +373,13 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <div className="em-draft-sources">
             <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
-              {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Lấy ghi chú cuộc họp'}
+              {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Lấy ghi chú gốc và điểm danh'}
             </button>
             <button type="button" disabled={dangTaiGoiY || dangLuu} onClick={event=>{const el=event.currentTarget.form.querySelector('[data-vb-muc="ket-qua"]'); if(el) {el.open=true;el.scrollIntoView({block:'nearest'})};taiGoiY(event)}} className="border px-3 py-2 text-sm font-semibold">Lấy kết quả bỏ phiếu</button>
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
 
+          <p className="text-xs text-slate-500">Ghi chú thô được lưu riêng. Chọn nội dung thảo luận, kết luận và phân công từ Tổng hợp Gemini hoặc tự soạn; giữ nguyên kết quả bỏ phiếu đã đối chiếu.</p>
           <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
             defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={24} required onDinhDang={capNhatBanXemTruoc} />
 
@@ -422,7 +423,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
           <details data-vb-muc="tro-ly" className="em-document-tools">
             <summary>Trợ lý soạn văn bản (tùy chọn)</summary>
-            <p className="mb-2 text-sm text-slate-600">Dùng bản tổng hợp hoặc dự thảo AI thay cho nội dung chính thức hiện có. Không nối thêm toàn bộ nguồn để tránh lặp.</p>
+            <p className="mb-2 text-sm text-slate-600">Nguồn nội bộ gồm điểm danh và kết quả đã chốt, không tự đưa ghi chú thô vào nội dung chính thức. Chọn Tổng hợp Gemini để bổ sung thảo luận, kết luận và phân công. Nếu thay nội dung hiện có, cần kiểm tra lại các phần đã soạn.</p>
             <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu || dangNhapGhiChu}
               nhanChen="Dùng làm nội dung chính thức" onChen={thayNoiDungTroLy} />
           </details>

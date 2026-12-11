@@ -137,13 +137,13 @@ public class GhiChuCuocHopService {
         if (cacGhiChu.isEmpty()) ghiChu.append("\nChưa có ghi chú đã lưu.");
         for (GhiChu muc : cacGhiChu) {
             ghiChu.append("\n\n");
-            if (!batBuocGhiChu) ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
+            ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
             if (muc.chuDe() != null && !muc.chuDe().isBlank()) ghiChu.append(muc.chuDe());
             themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
         }
-        StringBuilder noiDung = new StringBuilder(ghiChu).append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
+        StringBuilder noiDung = new StringBuilder("ĐIỂM DANH THÀNH VIÊN NỘI BỘ");
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
                 .stream().filter(tv -> !List.of("TU_CHOI", "DA_HUY").contains(tv.getTrangThaiMoi())).toList();
         if (thanhVien.isEmpty()) {

@@ -44,7 +44,7 @@ public class TroLyVanBanService {
         var refs = new ArrayList<String>();
         if ("bien-ban".equals(loai)) {
             nguon = ghiChu.taoDuLieuBanNhap(hopId, nd, false).noiDungChinhThuc();
-            refs.add("Điểm danh và ghi chú nội bộ (nếu có)");
+            refs.add("Điểm danh nội bộ; nội dung thảo luận và kết luận cần chọn riêng từ Sổ thư ký");
             // Đã kiểm tra quyền soạn và tình trạng bản nháp trong service.
         } else if ("ket-luan".equals(loai)) {
             quyen.kiemTraThuKy(hop, nd);
