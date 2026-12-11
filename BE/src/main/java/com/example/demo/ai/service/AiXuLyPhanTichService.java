@@ -23,6 +23,8 @@ public class AiXuLyPhanTichService {
     private final AiGeminiConfig config;
     private final AiKiemTraKetQuaService validator;
     private final AiKetQuaPhanTichRepository repository;
+    private final AiKiemTraSoLieuService numbers;
+    private final AiDoiChieuService comparison;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Set<Integer> active = ConcurrentHashMap.newKeySet();
     private final Semaphore slots = new Semaphore(2);
@@ -32,9 +34,11 @@ public class AiXuLyPhanTichService {
     public AiXuLyPhanTichService(AiNguonPhienAmService source,
             AiNguCanhCuocHopService context, AiGeminiClient client,
             AiGeminiConfig config, AiKiemTraKetQuaService validator,
-            AiKetQuaPhanTichRepository repository) {
+            AiKetQuaPhanTichRepository repository, AiKiemTraSoLieuService numbers,
+            AiDoiChieuService comparison) {
         this.source = source; this.context = context; this.client = client;
         this.config = config; this.validator = validator; this.repository = repository;
+        this.numbers = numbers; this.comparison = comparison;
     }
 
     // No transaction is held across the external request.
@@ -51,12 +55,18 @@ public class AiXuLyPhanTichService {
                     "nguCanh", snapshot, "promptVersion", AiPhanTichPrompt.VERSION));
                 var result = client.generate(config.analysisModel(), List.of(
                     Map.of("text", AiPhanTichPrompt.TEXT), Map.of("text", input.noiDung())));
-                var validated = validator.kiemTra(result.text());
+                var envelope = mapper.readTree(result.text());
+                if (envelope == null || !envelope.isObject() || envelope.size() != 2
+                        || !envelope.has("duThao") || !envelope.has("soLieu"))
+                    throw new com.example.demo.ai.exception.AiGeminiException("Ket qua AI sai cau truc", 502);
+                var validated = validator.kiemTra(mapper.writeValueAsString(envelope.get("duThao")));
+                var extracted = numbers.kiemTra(mapper.writeValueAsString(envelope.get("soLieu")));
                 var output = new AiHoSoPhanTich(paId, version, AiPhanTichPrompt.VERSION,
-                    result.model(), result.promptTokens(), result.outputTokens(), result.totalTokens(), validated);
+                    result.model(), result.promptTokens(), result.outputTokens(), result.totalTokens(), validated, extracted, comparison.doiChieu(extracted, snapshot, validated));
                 if (!input.equals(source.lay(hopId, userId, paId, version)))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Phien am da thay doi");
-                context.lay(hopId, userId); // recheck editable minutes and permissions
+                if (!snapshot.equals(context.lay(hopId, userId)))
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Du lieu nghiep vu da thay doi");
                 int id = repository.luu(hopId, userId, inputJson, mapper.writeValueAsString(output));
                 return new KetQua(id, output);
             } finally { slots.release(); }
