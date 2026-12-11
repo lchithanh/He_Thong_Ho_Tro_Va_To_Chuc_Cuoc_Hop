@@ -104,3 +104,16 @@
 
 .so-tay-dau-vao > .relative { min-height: 15rem; }
 .so-tay-dau-vao textarea { line-height: 1.5; }
+
+/* Wide workspace: preserve the central writing area on laptop and desktop. */
+@container (min-width: 830px) {
+  .so-tay-luoi.so-tay-hai-cot { grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%); }
+  .so-tay-luoi { gap: .75rem; padding: .75rem; }
+}
+@container (min-width: 1100px) {
+  .so-tay-khong-gian { grid-template-columns: clamp(12rem, 17cqw, 16rem) minmax(0, 1fr); }
+  .so-tay-nguon { overflow-y: auto; max-height: max(40rem, calc(100dvh - 10rem)); }
+}
+.so-tay-phang :is(.so-tay-dau-vao, .so-tay-ket-qua) { border-radius: 8px !important; }
+.so-tay-phang .so-tay-lien-ket { border-radius: 5px !important; }
+.so-tay-tap-trung .so-tay-khong-gian { min-height: 0; }
