@@ -17,7 +17,7 @@ import {
   taoBienBanCuocHop,
   trinhDuyetBienBan,
 } from '../../api/bienBanApi.js'
-import { layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
+import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
 import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
@@ -32,6 +32,17 @@ const TEN_TRANG_THAI = {
 
 export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
   const phienDongBo = useDongBoDuLieu()
+  const [ghiChuGoc, setGhiChuGoc] = useState(null)
+  const [loiGhiChuGoc, setLoiGhiChuGoc] = useState('')
+  useEffect(() => {
+    const controller = new AbortController()
+    setGhiChuGoc(null)
+    setLoiGhiChuGoc('')
+    layGhiChuCuocHop(cuocHopId, token, controller.signal)
+      .then(ds => { if (!controller.signal.aborted) setGhiChuGoc(ds) })
+      .catch(e => { if (!controller.signal.aborted) setLoiGhiChuGoc(e.message) })
+    return () => controller.abort()
+  }, [cuocHopId, token])
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -306,6 +317,18 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
       )}>
+      <details className="em-document-tools">
+        <summary>Nhật ký ghi chú gốc · Chỉ đọc</summary>
+        <p className="text-xs text-slate-500">Dữ liệu ghi nhận trong cuộc họp, không chỉnh sửa từ biên bản.</p>
+        {loiGhiChuGoc && <p role="alert">{loiGhiChuGoc}</p>}
+        {!loiGhiChuGoc && ghiChuGoc === null && <p>Đang tải…</p>}
+        {ghiChuGoc?.length === 0 && <p>Chưa có ghi chú.</p>}
+        {ghiChuGoc?.map(g => <article key={g.ghiChuId} className="border-b py-2 text-sm">
+          <strong>{g.chuDe} · {g.nguoiPhatBieu}</strong>
+          <p className="whitespace-pre-wrap">{g.yKien}</p>
+          <p className="whitespace-pre-wrap">{g.ketLuanChuTri}</p>
+        </article>)}
+      </details>
       <HieuLucVanBan vanBan={bienBan} />
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {bienBan === undefined ? (
