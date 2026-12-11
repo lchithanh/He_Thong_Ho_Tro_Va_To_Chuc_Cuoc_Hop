@@ -30,8 +30,8 @@ public class AiNguCanhCuocHopService {
         permissions.kiemTra(hopId, userId);
         var hop = meetings.findById(hopId).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Khong tim thay cuoc hop"));
-        // Existing service enforces ended meeting and editable minutes.
-        var finalized = results.layGoiY(hopId, userId);
+        // Read-only source, independent of minutes publication.
+        var finalized = results.layNguonChoAi(hopId, userId);
         var counts = attendance.tongHopChoAi(hop, userId);
         return new AiNguCanhCuocHop(hopId, hop.getTieuDe(), hop.getTrangThai(),
             hop.getThoiGianBatDauThucTe(), hop.getThoiGianKetThucThucTe(),

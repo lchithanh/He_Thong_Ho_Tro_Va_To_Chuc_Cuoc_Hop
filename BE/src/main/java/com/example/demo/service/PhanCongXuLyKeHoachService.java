@@ -137,6 +137,10 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public boolean laThuKyToChuc(CuocHop cuocHop, Integer nguoiDungId) {
+        return laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId) && !daHoanTatHoSo(cuocHop);
+    }
+
+    public boolean laThuKyDuocBanGiaoHoSo(CuocHop cuocHop, Integer nguoiDungId) {
         if (!daDenGiaiDoanToChuc(cuocHop)) return false;
 
         YeuCauPheDuyet yeuCau = layLanTrinhMoiNhat(cuocHop.getCuocHopId());
@@ -146,7 +150,7 @@ public class PhanCongXuLyKeHoachService {
         boolean duocGiao = yeuCau.getThuKyBanGiao() != null
                 ? laThuKyDaNhanBanGiao(yeuCau, nguoiDungId)
                 : laThuKyBanDau(cuocHop.getCuocHopId(), nguoiDungId);
-        return duocGiao && !daHoanTatHoSo(cuocHop);
+        return duocGiao;
     }
 
     public boolean laThuKyBanDau(Integer cuocHopId, Integer nguoiDungId) {

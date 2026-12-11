@@ -38,6 +38,16 @@ public class GoiYKetQuaBienBanService {
         return tongHopKetQua(cuocHopId);
     }
 
+    @Transactional(readOnly = true)
+    public List<GoiY> layNguonChoAi(Integer cuocHopId, Integer nguoiDungId) {
+        var hop = cuocHopRepository.findById(cuocHopId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        quyenBienBanService.kiemTraQuyenHoSoAi(hop, nguoiDungId);
+        if (!"DA_KET_THUC".equals(hop.getTrangThai()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ phân tích sau khi cuộc họp kết thúc");
+        return tongHopKetQua(cuocHopId);
+    }
+
     // Chỉ gọi từ service đã kiểm tra quyền và trạng thái cuộc họp.
     List<GoiY> tongHopKetQua(Integer cuocHopId) {
         List<GoiY> ds = new ArrayList<>();

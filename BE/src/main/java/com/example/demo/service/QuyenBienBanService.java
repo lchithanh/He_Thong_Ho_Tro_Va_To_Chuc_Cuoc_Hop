@@ -30,6 +30,12 @@ public class QuyenBienBanService {
         }
     }
 
+    public void kiemTraQuyenHoSoAi(CuocHop cuocHop, Integer nguoiDungId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        if (!phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ thư ký được bàn giao mới được xử lý hồ sơ AI");
+    }
+
     public void kiemTraQuyenXem(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!laThuKyCuocHop(cuocHop, nguoiDungId)

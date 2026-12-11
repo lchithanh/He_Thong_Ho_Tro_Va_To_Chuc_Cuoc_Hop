@@ -17,7 +17,7 @@ public class AiQuyenCuocHopService {
     @Transactional(readOnly=true)
     public void kiemTra(int hop,int user) {
         var meeting=meetings.findById(hop).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy cuộc họp"));
-        permissions.kiemTraQuyenSoan(meeting,user);
+        permissions.kiemTraQuyenHoSoAi(meeting,user);
         if(!List.of("DANG_DIEN_RA","DA_KET_THUC").contains(meeting.getTrangThai()))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Cuộc họp chưa diễn ra hoặc đã hủy");
     }

@@ -40,7 +40,7 @@ public class AiHoSoPhienAmService {
     private void kiemTra(int hopId, int userId) {
         var hop = meetings.findById(hopId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        permissions.kiemTraQuyenSoan(hop, userId);
+        permissions.kiemTraQuyenHoSoAi(hop, userId);
         if (!List.of("DANG_DIEN_RA", "DA_KET_THUC").contains(hop.getTrangThai()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa diễn ra hoặc đã hủy");
     }
