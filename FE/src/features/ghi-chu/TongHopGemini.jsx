@@ -4,6 +4,8 @@ import {buttons} from './styles.js'
 export default function TongHopGemini({danhSach,cuocHopId,token}){
  const [chosen,S]=useState(null),[history,H]=useState([]),[result,R]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[consent,C]=useState(false),[tasks,T]=useState([])
  const lock=useRef(false)
+ const [elapsed,Elapsed]=useState(0)
+ useEffect(()=>{if(!busy){Elapsed(0);return}const start=Date.now();const timer=setInterval(()=>Elapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer)},[busy])
  const notes=danhSach||[], ids=chosen??notes.map(n=>n.ghiChuId)
  const selected=notes.filter(n=>ids.includes(n.ghiChuId))
  const load=r=>{R(r);T(r?.hoSo?.ketQua?.nhiemVu||[])}
@@ -17,6 +19,7 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
  <details className="rounded border border-slate-200 p-2 phong-toi:border-phong-vien"><summary className="cursor-pointer font-semibold">Chọn nguồn ({selected.length}/{notes.length})</summary><div className="flex gap-2 py-2"><button type="button" onClick={()=>S(null)} className={buttons.secondary}>Tất cả</button><button type="button" onClick={()=>S([])} className={buttons.secondary}>Bỏ chọn</button></div><div className="max-h-60 overflow-auto space-y-2">{notes.map(n=><label key={n.ghiChuId} className="flex gap-2"><input type="checkbox" checked={ids.includes(n.ghiChuId)} onChange={e=>S(e.target.checked?[...ids,n.ghiChuId]:ids.filter(id=>id!==n.ghiChuId))}/><span className="min-w-0 break-words">GC-{n.ghiChuId} · V{n.phienBan} · {(n.yKienChinh||n.noiDungChot||'').slice(0,100)}</span></label>)}</div></details>
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Đồng ý gửi các ghi chú đã chọn đến Gemini.</label>
  <button type="button" className={buttons.primary+' w-full'} disabled={busy||!consent||!selected.length||selected.length>100} onClick={run}>{busy?'Đang tổng hợp…':'✦ Tổng hợp Gemini'}</button>
+ {busy&&<div role="status" className="rounded border border-teal-300 p-2 text-xs space-y-2"><p>Đang tổng hợp ghi chú · {elapsed}s</p><div className="h-1 rounded bg-teal-200 motion-safe:animate-pulse"/><p>Gemini có thể thử lại hoặc chuyển model dự phòng. Vui lòng chờ.</p></div>}
  {error&&<p role="alert" className="text-rose-700">{error}</p>}
  {k&&<><p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">Bản tham khảo #{result.ketQuaAiId} · {result.hoSo.model}. Không thay thế kết luận chính thức.</p>{stale&&<p role="alert" className="text-amber-700">Nguồn ghi chú đã thay đổi hoặc bị xóa. Hãy tổng hợp lại.</p>}
  {section('I. Nội dung thảo luận',k.thaoLuan)}{section('II. Kết luận cần xác nhận',k.ketLuan)}
