@@ -68,7 +68,8 @@ public class AiXuLyPhanTichService {
                 var validated = validator.kiemTra(mapper.writeValueAsString(envelope.get("duThao")));
                 var extracted = numbers.kiemTra(mapper.writeValueAsString(envelope.get("soLieu")));
                 var output = new AiHoSoPhanTich(paId, version, AiPhanTichPrompt.VERSION,
-                    result.model(), result.promptTokens(), result.outputTokens(), result.totalTokens(), validated, extracted, comparison.doiChieu(extracted, snapshot, validated));
+                    result.model(), result.promptTokens(), result.outputTokens(), result.totalTokens(), validated, extracted, comparison.doiChieu(extracted, snapshot, validated),
+                    "DANG_DIEN_RA".equals(snapshot.trangThai()) ? "TAM_THOI" : "SAU_HOP");
                 if (!input.equals(source.lay(hopId, userId, paId, version)))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Phien am da thay doi");
                 if (!snapshot.equals(context.lay(hopId, userId)))
