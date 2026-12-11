@@ -27,7 +27,7 @@ export default function AiHoSoPanel({cuocHopId, token, hop, onChenGhiChu}) {
       <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border-2 border-teal-200 border-t-teal-600 motion-safe:animate-spin"/><strong className="flex-1">{busy}</strong><span className="tabular-nums text-xs">{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')}</span></div>
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-teal-100"><div className="h-full w-full bg-teal-500 motion-safe:animate-pulse"/></div>
       <p className="text-xs text-slate-500">{busy.includes('Gemini')?'Đang chờ phản hồi Gemini. Vui lòng không đóng panel.':'Đang xử lý yêu cầu, vui lòng chờ.'}</p>
-    </div>
+    </div>}
     <button type="button" className={buttons.secondary} disabled={!!busy} onClick={()=>run('Đang tải…',refresh)}>Tải lại hồ sơ</button>
     <section className="space-y-2 border-b pb-3"><h4 className="font-semibold">Bản ghi âm</h4>
       <GhiAmTrinhDuyet disabled={!!busy||hop?.trangThai!=='DANG_DIEN_RA'} onFile={f=>{F(f);C(false)}}/>
