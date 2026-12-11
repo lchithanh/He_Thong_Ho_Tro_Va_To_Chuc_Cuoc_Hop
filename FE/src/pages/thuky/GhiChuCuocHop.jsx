@@ -29,6 +29,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const [nguoi, setNguoi] = useState('')
   const [chuDe, setChuDe] = useState('')
   const [noiDung, setNoiDung] = useState('')
+  const [nguonAi,setNguonAi]=useState([])
   const [chot, setChot] = useState(false)
   const [mucCongCu, setMucCongCu] = useState('bien-ban')
   const [tapTrung, setTapTrung] = useState(false)
@@ -71,9 +72,9 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     e?.preventDefault()
     if (!sanSang || !kichHoat || dangGui.current || !noiDung.trim()) return
     dangGui.current = true
-    const duLieu = taoDuLieuGhiNhan(chuDe, nguoiDangGhi, noiDung, chot)
+    const duLieu = {...taoDuLieuGhiNhan(chuDe, nguoiDangGhi, noiDung, chot),nguonAi}
     try {
-      if (await luu(null,duLieu)) { setNoiDung(''); setChot(false); setCuonLan(n=>n+1) }
+      if (await luu(null,duLieu)) { setNoiDung(''); setNguonAi([]); setChot(false); setCuonLan(n=>n+1) }
     } finally { dangGui.current=false; requestAnimationFrame(focusNhap) }
   }
 
@@ -159,7 +160,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
             <div className={'border bg-white phong-toi:bg-phong-mat '+(chot?'border-emerald-500':'border-slate-300 phong-toi:border-phong-vien')}>
               <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={8} maxLength={4000} value={noiDung} disabled={!sanSang}
-                onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Nhập nội dung phát biểu hoặc kết luận cuộc họp…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
+                onChange={e=>{setNoiDung(e.target.value);if(!e.target.value.trim())setNguonAi([])}} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Nhập nội dung phát biểu hoặc kết luận cuộc họp…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
                 <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>setMucCongCu('ai')}><Mic size={16}/> Ghi âm &amp; phiên âm</button>
                 <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">Gemini · microphone trình duyệt</span>
@@ -167,6 +168,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
                 <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary+' !min-h-8 !px-3'}><Send size={15}/>{dangXuLy?'Đang xử lý…' :'Ghi nhận'}</button>
               </div>
             </div>
+            {nguonAi.length>0 && <div className="rounded border border-teal-300 p-2 text-xs space-y-1"><strong>Nguồn hỗ trợ AI ({nguonAi.length})</strong>{nguonAi.map((n,i)=><div key={i}>Phiên âm #{n.phienAmId} V{n.phienBan}{n.ketQuaAiId?' · Phân tích #'+n.ketQuaAiId:''} · {n.loai} <button type="button" className="underline" onClick={()=>setNguonAi(old=>old.filter((_,j)=>i!==j))}>Bỏ liên kết</button></div>)}<p>Nguồn tham khảo, không chứng minh nội dung ghi chú trùng khớp AI.</p></div>}
             {troGiup && <div className="space-y-1 border-l-2 border-teal-500 px-2 py-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">
               <p>Mở Ghi âm & AI để ghi âm bằng microphone, nghe lại và gửi Gemini phiên âm. Kiểm tra văn bản trước khi ghi nhận.</p>
               <p>Enter ghi · Shift+Enter xuống dòng · Alt+1–9 đổi người · Ctrl+Shift+D đổi loại ghi chú.</p>
@@ -181,7 +183,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
         {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
-          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} onChenGhiChu={sanSang?text=>{const next=[noiDung,text].filter(Boolean).join("\n\n");if(next.length>4000)return false;setNoiDung(next);setChot(false);return true}:undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
+          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} onChenGhiChu={sanSang?(text,source)=>{const next=[noiDung,text].filter(Boolean).join("\n\n");if(next.length>4000||!source||nguonAi.length>=20)return false;setNguonAi(old=>[...old,source]);setNoiDung(next);setChot(false);return true}:undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
           onMoTrang={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}
           duThao={<XemTruocBienBan danhSach={danhSach} hop={hop} thanhVien={thanhVien} trongCongCu
             onDong={()=>{setMucCongCu('');focusNhap()}} mucDuocMo={congCuDuocMo} onMoMuc={setMucCongCu}/>}/>}

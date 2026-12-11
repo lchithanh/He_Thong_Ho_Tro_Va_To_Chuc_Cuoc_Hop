@@ -71,6 +71,7 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
                 </>}
               </div>
             </div>
+            {!!n.nguonAi?.length && <details className="text-xs text-teal-700 phong-toi:text-phong-xanh"><summary className="cursor-pointer">✦ Nguồn hỗ trợ AI ({n.nguonAi.length})</summary>{n.nguonAi.map((s,i)=><p key={i}>Phiên âm #{s.phienAmId} V{s.phienBan}{s.ketQuaAiId?' · Phân tích #'+s.ketQuaAiId:''} · {s.loai}</p>)}<p>Nguồn khi tạo ghi chú; nội dung có thể đã được chỉnh sửa.</p></details>}
             {sua?.ghiChuId===n.ghiChuId ? <div className="space-y-2 rounded-lg border border-teal-300 p-2">
               <details className="text-xs">
                 <summary className="cursor-pointer font-semibold">Đổi người phát biểu hoặc chủ đề</summary>

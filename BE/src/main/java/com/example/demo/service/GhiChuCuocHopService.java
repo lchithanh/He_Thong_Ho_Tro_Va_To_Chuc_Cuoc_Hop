@@ -2,6 +2,8 @@ package com.example.demo.service;
 
 import java.util.List;
 import java.util.Objects;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -29,10 +31,21 @@ public class GhiChuCuocHopService {
     private final CapNhatHoSoRealtime realtime;
 
     public record GhiChu(Integer ghiChuId, String chuDe, String nguoiPhatBieu,
-            String yKienChinh, String noiDungChot, int phienBan) {}
+            String yKienChinh, String noiDungChot, int phienBan, List<NguonAi> nguonAi) {
+        public GhiChu(Integer id, String chuDe, String nguoi, String yKien, String chot, int version) {
+            this(id, chuDe, nguoi, yKien, chot, version, List.of());
+        }
+    }
+
+    public record NguonAi(Integer phienAmId, Integer phienBan, Integer ketQuaAiId, String loai) {}
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     public record LuuGhiChu(String chuDe, String nguoiPhatBieu, String yKienChinh,
-            String noiDungChot, Integer phienBan) {}
+            String noiDungChot, Integer phienBan, List<NguonAi> nguonAi) {
+        public LuuGhiChu(String chuDe, String nguoi, String yKien, String chot, Integer version) {
+            this(chuDe, nguoi, yKien, chot, version, null);
+        }
+    }
 
     public record DuLieuBanNhap(String noiDungGoc, String noiDungChinhThuc) {}
 
@@ -62,9 +75,11 @@ public class GhiChuCuocHopService {
                     "Nhập nội dung ghi chú hoặc nội dung chủ trì chốt");
         }
 
+        // Nguồn chỉ được thêm khi tạo; sửa ghi chú giữ dấu vết ban đầu.
+        String nguon = ghiChuId == null ? JSON.writeValueAsString(kiemTraNguon(cuocHopId, request.nguonAi())) : "[]";
         String sql = ghiChuId == null ? """
-                INSERT INTO ghi_chu_cuoc_hop (cuoc_hop_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot)
-                VALUES (:hop, :chuDe, NULLIF(:nguoiPhatBieu, ''), :yKien, :noiDungChot)
+                INSERT INTO ghi_chu_cuoc_hop (cuoc_hop_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, nguon_ai)
+                VALUES (:hop, :chuDe, NULLIF(:nguoiPhatBieu, ''), :yKien, :noiDungChot, :nguon)
                 """ : """
                 UPDATE ghi_chu_cuoc_hop
                 SET chu_de = :chuDe, nguoi_phat_bieu = NULLIF(:nguoiPhatBieu, ''),
@@ -76,6 +91,7 @@ public class GhiChuCuocHopService {
         if (ghiChuId != null) {
             lenh.param("id", ghiChuId).param("phienBan", request.phienBan());
         }
+        if (ghiChuId == null) lenh.param("nguon", nguon);
         kiemTraDaCapNhat(lenh.update());
         realtime.baoNguoiPhuTrach(hop, nguoiDungId);
         return danhSach(cuocHopId);
@@ -147,9 +163,48 @@ public class GhiChuCuocHopService {
 
     private List<GhiChu> danhSach(Integer cuocHopId) {
         return jdbc.sql("""
-                SELECT ghi_chu_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, phien_ban
+                SELECT ghi_chu_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, phien_ban, nguon_ai
                 FROM ghi_chu_cuoc_hop WHERE cuoc_hop_id = :hop ORDER BY ghi_chu_id
-                """).param("hop", cuocHopId).query(GhiChu.class).list();
+                """).param("hop", cuocHopId).query((rs, row) -> new GhiChu(rs.getInt("ghi_chu_id"), rs.getString("chu_de"),
+                    rs.getString("nguoi_phat_bieu"), rs.getString("y_kien_chinh"), rs.getString("noi_dung_chot"),
+                    rs.getInt("phien_ban"), docNguon(rs.getString("nguon_ai")))).list();
+    }
+
+    private List<NguonAi> docNguon(String raw) {
+        if (raw == null) return List.of();
+        return List.of(JSON.readValue(raw, NguonAi[].class));
+    }
+
+    private List<NguonAi> kiemTraNguon(Integer hop, List<NguonAi> sources) {
+        if (sources == null || sources.isEmpty()) return List.of();
+        if (sources.size() > 20) throw nguonSai();
+        for (NguonAi n : sources) {
+            if (n == null || n.phienAmId() == null || n.phienBan() == null || n.phienBan() < 1
+                    || n.loai() == null) throw nguonSai();
+            if (n.ketQuaAiId() == null) {
+                if (!List.of("BAN_GOC", "PHIEN_AM").contains(n.loai())) throw nguonSai();
+                int count = jdbc.sql("""
+                    SELECT COUNT(*) FROM ai_phien_am_cuoc_hop p JOIN ai_ghi_am_cuoc_hop g ON p.ghi_am_id=g.ghi_am_id
+                    WHERE g.cuoc_hop_id=:hop AND p.phien_am_id=:pa
+                      AND (:goc=1 OR p.phien_ban=:v)
+                    """).param("hop", hop).param("pa", n.phienAmId()).param("v", n.phienBan())
+                    .param("goc", "BAN_GOC".equals(n.loai()) && n.phienBan()==1 ? 1 : 0).query(Integer.class).single();
+                if (count != 1 || ("BAN_GOC".equals(n.loai()) && n.phienBan()!=1)) throw nguonSai();
+            } else {
+                if (!List.of("TOM_TAT","THAO_LUAN","KET_LUAN_DU_KIEN","NHIEM_VU").contains(n.loai())) throw nguonSai();
+                String raw = jdbc.sql("""
+                    SELECT ket_qua_dau_ra FROM ket_qua_xu_ly_ai WHERE cuoc_hop_id=:hop
+                    AND ket_qua_ai_id=:id AND loai_xu_ly='PHAN_TICH_PHIEN_AM' AND trang_thai='HOAN_THANH'
+                    """).param("hop", hop).param("id", n.ketQuaAiId()).query(String.class).optional().orElseThrow(this::nguonSai);
+                JsonNode json = JSON.readTree(raw);
+                if (json.path("phienAmId").asInt() != n.phienAmId() || json.path("phienBan").asInt() != n.phienBan()) throw nguonSai();
+            }
+        }
+        return sources.stream().distinct().toList();
+    }
+
+    private ResponseStatusException nguonSai() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nguồn AI không hợp lệ hoặc phiên âm đã thay đổi. Hãy chọn lại nguồn.");
     }
 
     private void kiemTraQuyenGhiChu(CuocHop hop, Integer nguoiDungId) {
