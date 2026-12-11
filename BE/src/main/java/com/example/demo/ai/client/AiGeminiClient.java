@@ -547,6 +547,22 @@ public class AiGeminiClient {
             );
         }
 
+        String finishReason = safeCode(candidate.get("finishReason"));
+        boolean hasContent = candidate.get("content") instanceof Map<?, ?>;
+        boolean hasSafetyRatings = candidate.get("safetyRatings") instanceof List<?>;
+        log.debug("Gemini candidate: model={}, finishReason={}, hasContent={}, hasSafetyRatings={}",
+                model, finishReason, hasContent, hasSafetyRatings);
+        boolean blocked = response.get("promptFeedback") instanceof Map<?, ?> feedback
+                && feedback.get("blockReason") != null
+                && !"BLOCK_REASON_UNSPECIFIED".equals(feedback.get("blockReason"));
+        if (candidate.get("safetyRatings") instanceof List<?> ratings) {
+            for (Object rating : ratings) {
+                if (rating instanceof Map<?, ?> r && Boolean.TRUE.equals(r.get("blocked"))) blocked = true;
+            }
+        }
+        if (blocked) {
+            throw new AiGeminiException("Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.", 0);
+        }
         if (!"STOP".equals(candidate.get("finishReason"))) {
 
             throw new AiGeminiException(
@@ -557,10 +573,11 @@ public class AiGeminiClient {
 
         if (!(candidate.get("content")
                 instanceof Map<?, ?> content)) {
+            log.warn("Gemini STOP without content: model={}", model);
 
             throw new AiGeminiException(
-                    "AI không trả về nội dung hợp lệ.",
-                    0
+                    "AI không trả về nội dung hợp lệ. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
+                    502
             );
         }
 
@@ -568,8 +585,8 @@ public class AiGeminiClient {
                 instanceof List<?> parts)) {
 
             throw new AiGeminiException(
-                    "Không tìm thấy nội dung phản hồi AI.",
-                    0
+                    "Không tìm thấy nội dung phản hồi AI. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
+                    502
             );
         }
 
@@ -618,8 +635,8 @@ public class AiGeminiClient {
         if (resultText.isBlank()) {
 
             throw new AiGeminiException(
-                    "AI trả về nội dung rỗng.",
-                    0
+                    "AI trả về nội dung rỗng. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
+                    502
             );
         }
 
