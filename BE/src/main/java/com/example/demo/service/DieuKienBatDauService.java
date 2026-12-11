@@ -140,6 +140,17 @@ public class DieuKienBatDauService {
                 List.copyOf(ds), tong, coMat, nguong, dat, ngoaiLe, List.copyOf(hop.getLichSuGiamTyLeThamDu()));
     }
 
+    /** Read-only aggregate for callers that have already checked meeting access. */
+    public record TongHopThamDu(int tongMoi, int coMatHienTai, int khachNgoai,
+            int khachNgoaiCoMat) {}
+
+    public TongHopThamDu tongHopChoAi(CuocHop hop, Integer actor) {
+        var bc = baoCao(hop, actor, LocalDateTime.now());
+        return new TongHopThamDu(bc.tongMoi(), bc.coMat(),
+                (int) bc.danhSachThamDu().stream().filter(NguoiThamDu::khachNgoai).count(),
+                (int) bc.danhSachThamDu().stream().filter(m -> m.khachNgoai() && m.daCoMat()).count());
+    }
+
     private NguoiDieuHanh muc(NguoiDung nd, String vaiTro, List<ThanhVienCuocHop> danhSach,
             LichHop lich, LocalDateTime now, boolean trongHoacSauHop) {
         if (nd == null) return new NguoiDieuHanh(null, null, vaiTro, false, false);
