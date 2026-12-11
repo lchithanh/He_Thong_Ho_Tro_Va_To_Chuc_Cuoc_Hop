@@ -1,0 +1,50 @@
+/* Shared enterprise visual layer. No workflow or authorization changes. */
+:root {
+ --em-primary:#0f766e; --em-primary-hover:#115e59; --em-selected:#e6f7f4;
+ --em-bg:#f5f7fa; --em-border:#e5e7eb; --em-shadow:0 1px 3px rgb(15 23 42 / 5%);
+}
+.em-shell:not(.khong-gian-toi),.adm-shell { font-size:14px; }
+.em-shell:not(.khong-gian-toi) .em-header .em-header-title { color:#134e4a; }
+.em-shell:not(.khong-gian-toi) .em-header .em-avatar { background:#ccfbf1;color:#115e59; }
+.em-shell:not(.khong-gian-toi) .em-header .em-search form { background:#f8fafc; border-radius:8px; }
+.em-shell:not(.khong-gian-toi) .em-nav-link { border-radius:8px; min-height:36px; }
+.em-shell:not(.khong-gian-toi) .em-nav-link:hover { background:#f0fdfa; }
+.em-shell:not(.khong-gian-toi) .em-nav-link[aria-current] { background:#e6f7f4;color:#115e59;box-shadow:inset 3px 0 #0d9488; }
+.em-shell:not(.khong-gian-toi) .em-nav-badge { color:#0f766e; }
+.em-shell:not(.khong-gian-toi) :is(.em-panel,.em-dashboard-card,.em-dashboard-stat,.em-flow-card,.em-meeting-title,.em-readiness-summary,.em-vote-editor) { border-radius:12px;border-color:var(--em-border); }
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat[aria-pressed=true] { background:#f0fdfa;border-color:#5eead4; }
+.em-shell:not(.khong-gian-toi) .em-dashboard-card-head h2 { text-transform:none;font-size:14px;letter-spacing:0; }
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat strong { font-size:26px; }
+.em-shell:not(.khong-gian-toi) .em-dossier nav[role=tablist] { border-radius:10px; overflow-x:auto; scrollbar-width:thin; }
+.em-shell:not(.khong-gian-toi) .em-dossier nav[role=tablist] > button { flex-shrink:0; }
+.em-shell:not(.khong-gian-toi) .em-record-row { padding:12px; border-radius:8px; }
+.em-shell:not(.khong-gian-toi) .em-record-row:hover { background:#f8fafc; }
+.em-shell:not(.khong-gian-toi) :is(.em-registry,.em-dashboard-table) th { background:#f8fafc; }
+.em-shell:not(.khong-gian-toi) .em-proposal > section { padding:16px; }
+.em-shell:not(.khong-gian-toi) .em-proposal > section:first-of-type { border-radius:12px 12px 0 0; }
+.em-shell:not(.khong-gian-toi) .em-proposal > section:last-of-type { border-radius:0 0 12px 12px; }
+.em-shell:not(.khong-gian-toi) .em-proposal > section:only-of-type { border-radius:12px; }
+.em-shell :where(button,input,select,textarea) { accent-color:#0f766e; }
+.em-shell :where(button,a):focus-visible,.adm-shell :where(button,a):focus-visible { outline-offset:2px; }
+.adm-shell { --adm-accent:#0f766e;--adm-accent-dark:#115e59;--adm-soft:#e6f7f4;--adm-line:#e5e7eb; }
+.adm-sidebar { background:#fff;color:#172033;border-right:1px solid var(--adm-line); }
+.adm-brand { border-color:var(--adm-line); }
+.adm-brand div > span,.adm-nav-group > p { color:#64748b; }
+.adm-brand-icon { background:#ccfbf1;color:#115e59; }
+.adm-nav-group > button { color:#334155;min-height:38px; }
+.adm-nav-group > button:hover { background:#f0fdfa; }
+.adm-nav-group > button[aria-current=page] { background:#e6f7f4;color:#115e59;box-shadow:inset 3px 0 #0d9488; }
+.adm-sidebar :focus-visible { outline-color:#0f766e; }
+.adm-menu-toggle { color:#115e59;background:#f0fdfa;border-color:#99f6e4; }
+.adm-menu-toggle:hover { color:#115e59;background:#ccfbf1; }
+.adm-overview-hero { background:#fff;color:#172033;border:1px solid var(--adm-line);border-radius:12px;padding:20px; }
+.adm-overview-hero h1 { font-size:clamp(22px,2vw,30px); }
+.adm-overview-hero p,.adm-date { color:#475569; }
+.adm-hero-action { color:#115e59;background:#e6f7f4;border-color:#99f6e4; }
+.adm-hero-action:hover { background:#ccfbf1; }
+.adm-surface,.adm-dialog { border-radius:12px; }
+.adm-main { padding:clamp(12px,2vw,28px); }
+@media (min-width:768px) { .em-shell .em-main { padding:clamp(12px,1.6vw,24px); } }
+@media (min-width:768px) and (max-width:1100px) { .em-shell .em-dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:767px) { .em-shell .em-main { padding:10px; } }
+@media (prefers-reduced-motion:reduce) { .em-shell *, .adm-shell * { transition-duration:0s!important;scroll-behavior:auto!important; } }

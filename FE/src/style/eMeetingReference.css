@@ -1,6 +1,6 @@
 /* eMeeting reference-layout v3. Exact shell proportions are derived from the 17 supplied screenshots. */
 :root {
-  --em-primary: #2563df;
+  --em-primary: #0f766e;
   --em-primary-hover: #194db8;
   --em-selected: #edf4ff;
   --em-muted: #64748b;
@@ -67,8 +67,8 @@
 .em-shell .em-nav-link { min-height: 33px; padding: 7px 9px; gap: 10px; border-radius: 5px; color: #29364b; font-size: 12px; font-weight: 450; }
 .em-shell .em-nav-link svg { width: 15px; height: 15px; color: #526173; }
 .em-shell .em-nav-link:hover { background: #f1f5fb; }
-.em-shell .em-nav-link[aria-current] { background: #eef4fc; color: #20468f; box-shadow: inset 3px 0 #2d64cf; font-weight: 650; }
-.em-shell .em-nav-link[aria-current] svg { color: #2455ad; }
+.em-shell .em-nav-link[aria-current] { background: #e6f7f4; color: #115e59; box-shadow: inset 3px 0 #0d9488; font-weight: 650; }
+.em-shell .em-nav-link[aria-current] svg { color: #0f766e; }
 .em-shell .em-nav-badge { margin-left: auto; color: #3250a2; font-size: 10px; font-weight: 700; }
 .em-shell .em-main { grid-area: 2 / 2; width: 100%; max-width: none; padding: 22px 22px 32px; }
 .em-shell .em-main > :first-child { margin-top: 0; }
@@ -84,15 +84,15 @@
 .em-shell .em-dashboard-card-head h2 { font-size: 13px; text-transform: uppercase; font-weight: 750; }
 .em-shell .em-dashboard-table th { font-size: 11px; background: #fafbfc; }
 .em-shell .em-dashboard-table td { font-size: 12px; }
-.em-shell button, .em-shell input, .em-shell select { accent-color: #2563df; }
+.em-shell button, .em-shell input, .em-shell select { accent-color: #0f766e; }
 .em-shell :is(.em-filter-option,[role="tab"]) { transition: color .14s, background-color .14s, border-color .14s; }
-.em-shell [role="tab"][aria-selected="true"] { border-bottom-color: #2563df !important; color: #2456b5 !important; }
+.em-shell [role="tab"][aria-selected="true"] { border-bottom-color: #0f766e !important; color: #0f766e !important; }
 .em-shell .em-ho-so-van-ban { border-radius: 0; }
 .em-shell .em-ho-so-van-ban .em-drafting .em-workspace-toolbar { background: #fff; }
 .em-shell .em-workspace-toolbar { border-radius: 7px; }
 .em-shell .em-document-tools { border-radius: 7px; }
 .em-shell .em-drafting-pane,.em-shell .em-drafting-preview { border-radius: 7px; }
-.em-shell .em-page-title { border-left-color: #2563df; }
+.em-shell .em-page-title { border-left-color: #0f766e; }
 @media (min-width: 768px) {
   .em-shell { display: grid; grid-template-columns: var(--em-sidebar-width) minmax(0,1fr); grid-template-rows: var(--em-header-height) minmax(0,1fr); }
   .em-shell-collapsed { --em-sidebar-width: 64px; }
@@ -250,7 +250,7 @@
 }
 .em-admin-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--em-border); background: white; }
 .em-admin-tabs button { display: flex; gap: 7px; align-items: center; flex: none; padding: 10px 13px; font-size: 13px; border-bottom: 2px solid transparent; }
-.em-admin-tabs button[aria-current] { color: #2054aa; border-color: #2563df; }
+.em-admin-tabs button[aria-current] { color: #2054aa; border-color: #0f766e; }
 .em-shared-files,.em-schedule-response { display: grid; align-items: start; gap: 12px; }
 .em-schedule-response > aside { display: grid; gap: 9px; border: 1px solid var(--em-border); padding: 12px; }
 @media (min-width: 1000px) {

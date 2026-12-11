@@ -128,3 +128,18 @@
   .em-ho-so-van-ban-header { padding:8px; }
   .em-drafting:fullscreen { padding:4px; }
 }
+
+/* Enterprise document workspace: editor first, preview second. */
+.em-drafting .em-drafting-layout { border-radius: 0 0 12px 12px; }
+.em-drafting .em-workspace-toolbar { border-radius: 12px 12px 0 0; }
+.em-drafting .em-drafting-nav { gap: 4px; padding: 8px; }
+.em-drafting .em-drafting-nav button { border-radius: 6px; }
+.em-drafting .em-drafting-pane,.em-drafting .em-drafting-preview { min-width:0; border-radius:10px; }
+.em-drafting :is(.em-document-tools,.em-assistant) { border-radius:10px; }
+.em-drafting .em-drafting-save { padding:12px 4px; }
+@container (min-width: 50rem) {
+ .em-drafting .em-workspace-song-song { grid-template-columns:minmax(0,1.65fr) minmax(18rem,1fr); }
+ .em-drafting .em-workspace-song-song .em-drafting-pane { grid-column:1; grid-row:1; }
+ .em-drafting .em-workspace-song-song .em-drafting-preview { grid-column:2; grid-row:1; }
+}
+@media print { .em-drafting .em-drafting-preview { position:static; max-height:none; overflow:visible; } }

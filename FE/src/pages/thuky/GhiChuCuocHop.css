@@ -147,3 +147,12 @@
  .so-tay-phang .so-tay-dau-vao, .so-tay-phang .so-tay-ket-qua { height: clamp(42rem,calc(100dvh - 8rem),85rem); }
  .so-tay-phang .so-tay-tap-trung :is(.so-tay-dau-vao,.so-tay-ket-qua) { height: auto; min-height: 40rem; }
 }
+
+/* Compact, readable notes and AI result panels. */
+.so-tay-phang :is(.so-tay-dau-vao,.so-tay-ket-qua) { min-width:0; scrollbar-width:thin; }
+.so-tay-phang .so-tay-ket-qua header [role=group] { gap:4px; }
+.so-tay-phang .so-tay-ket-qua header [role=group] button[aria-pressed=true] { box-shadow:inset 0 -2px #0d9488; }
+.so-tay-phang .so-tay-ket-qua :is(p,td,li) { overflow-wrap:anywhere; }
+.so-tay-phang .so-tay-ket-qua textarea { min-width:0; max-width:100%; line-height:1.5; }
+.so-tay-phang .so-tay-ket-qua table { width:100%; table-layout:fixed; }
+.so-tay-phang .so-tay-ket-qua :is(th,td) { vertical-align:top; overflow-wrap:anywhere; }
