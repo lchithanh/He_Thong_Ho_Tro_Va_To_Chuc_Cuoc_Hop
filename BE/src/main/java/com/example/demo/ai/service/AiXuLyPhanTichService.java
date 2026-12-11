@@ -55,7 +55,13 @@ public class AiXuLyPhanTichService {
                     "nguCanh", snapshot, "promptVersion", AiPhanTichPrompt.VERSION));
                 var result = client.generate(config.analysisModel(), List.of(
                     Map.of("text", AiPhanTichPrompt.TEXT), Map.of("text", input.noiDung())));
-                var envelope = mapper.readTree(result.text());
+                tools.jackson.databind.JsonNode envelope;
+                try {
+                    if (result.text() == null || result.text().length() > 200000) throw new IllegalArgumentException();
+                    envelope = mapper.readTree(result.text());
+                } catch (RuntimeException e) {
+                    throw new com.example.demo.ai.exception.AiGeminiException("Ket qua AI sai cau truc", 502);
+                }
                 if (envelope == null || !envelope.isObject() || envelope.size() != 2
                         || !envelope.has("duThao") || !envelope.has("soLieu"))
                     throw new com.example.demo.ai.exception.AiGeminiException("Ket qua AI sai cau truc", 502);
