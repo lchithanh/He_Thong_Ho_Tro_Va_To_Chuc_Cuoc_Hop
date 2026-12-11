@@ -7,10 +7,6 @@
   --ds-primary-soft: #ecfdf5;
 }
 
-.so-tay-phang,
-.so-tay-phang :where(*:not(input[type="radio"]):not(input[type="checkbox"])) {
-  border-radius: 0 !important;
-}
 
 .so-tay-phang :where([class*="shadow"], .em-panel):not(:focus-visible):not([aria-pressed="true"]):not(:has(:checked)) {
   box-shadow: none !important;
@@ -117,3 +113,20 @@
 .so-tay-phang :is(.so-tay-dau-vao, .so-tay-ket-qua) { border-radius: 8px !important; }
 .so-tay-phang .so-tay-lien-ket { border-radius: 5px !important; }
 .so-tay-tap-trung .so-tay-khong-gian { min-height: 0; }
+
+/* Notes workspace refresh: retain existing column ratios and gaps. */
+.so-tay-phang .so-tay-shell { border-radius: 12px; }
+.so-tay-phang .so-tay-title { font-size: clamp(1.25rem, 2cqw, 1.85rem); line-height: 1.25; font-weight: 700; margin-top: .45rem; overflow-wrap: anywhere; }
+.so-tay-phang :is(button, select, input:not([type=checkbox]):not([type=radio]), textarea) { border-radius: 7px; }
+.so-tay-phang .so-tay-dau-vao form > div:has(> textarea) { border-radius: 10px; overflow: hidden; }
+.so-tay-phang .so-tay-dau-vao textarea[aria-label="Nội dung ghi chú"], .so-tay-phang .so-tay-dau-vao textarea[aria-label="Nội dung chủ trì chốt"] { min-height: 240px; max-height: 65vh; padding: 14px; }
+.so-tay-phang .so-tay-dau-vao form > div:has(> textarea):focus-within { border-color: #0d9488; box-shadow: 0 0 0 2px #0d948822; }
+.so-tay-phang .so-tay-dau-vao textarea:focus-visible { outline: none; }
+.so-tay-phang .so-tay-ai-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 1px solid #0d9488; color: #0f766e; background: #f0fdfa; font-weight: 600; font-size: 13px; }
+.so-tay-phang .so-tay-ai-button[aria-pressed=true] { background: #0f766e; color: white; }
+.so-tay-phang.khong-gian-toi .so-tay-ai-button { background: #164e63; color: #ccfbf1; }
+.so-tay-phang .em-notebook-members li { margin-bottom: 3px; }
+.so-tay-phang .em-notebook-members small { margin-left: auto; font-size: 10px; white-space: nowrap; }
+.so-tay-phang .so-tay-ket-qua header [role=group] { flex-wrap: nowrap; overflow-x: auto; }
+.so-tay-phang .so-tay-ket-qua header [role=group] button { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding-inline: 9px; }
+.so-tay-phang .so-tay-dau-vao form button[aria-pressed] { border-radius: 999px; }
