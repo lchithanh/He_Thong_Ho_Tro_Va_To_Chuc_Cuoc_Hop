@@ -161,14 +161,14 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
               <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={8} maxLength={4000} value={noiDung} disabled={!sanSang}
                 onChange={e=>setNoiDung(e.target.value)} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Nhập nội dung phát biểu hoặc kết luận cuộc họp…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
-                <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>{setTroGiup(true);focusNhap()}}><Mic size={16}/> Nhập giọng nói</button>
-                <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">OpenWhispr · ứng dụng ngoài</span>
+                <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>setMucCongCu('ai')}><Mic size={16}/> Ghi âm &amp; phiên âm</button>
+                <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">Gemini · microphone trình duyệt</span>
                 <span className="text-[11px] tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{noiDung.length}/4000</span>
                 <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary+' !min-h-8 !px-3'}><Send size={15}/>{dangXuLy?'Đang xử lý…' :'Ghi nhận'}</button>
               </div>
             </div>
             {troGiup && <div className="space-y-1 border-l-2 border-teal-500 px-2 py-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">
-              <p>Đặt con trỏ trong ô nhập, dùng phím tắt đã cấu hình trong OpenWhispr để đọc nội dung. Kiểm tra văn bản rồi nhấn Ghi. Trang này không trực tiếp bật micro.</p>
+              <p>Mở Ghi âm & AI để ghi âm bằng microphone, nghe lại và gửi Gemini phiên âm. Kiểm tra văn bản trước khi ghi nhận.</p>
               <p>Enter ghi · Shift+Enter xuống dòng · Alt+1–9 đổi người · Ctrl+Shift+D đổi loại ghi chú.</p>
             </div>}
             {loiLuu && <p role="alert" className="text-xs text-rose-700 phong-toi:text-phong-do">{loiLuu}</p>}

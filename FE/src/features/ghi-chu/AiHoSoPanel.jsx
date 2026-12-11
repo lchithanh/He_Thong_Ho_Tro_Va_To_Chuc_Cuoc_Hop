@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { aiApi } from '../../api/aiApi.js'
+import GhiAmTrinhDuyet from './GhiAmTrinhDuyet.jsx'
 import { buttons, field } from './styles.js'
 
 export default function AiHoSoPanel({cuocHopId, token, hop}) {
@@ -20,6 +21,8 @@ export default function AiHoSoPanel({cuocHopId, token, hop}) {
     {error&&<p role="alert" className="text-rose-700">{error}</p>}{busy&&<p role="status">{busy}</p>}
     <button type="button" className={buttons.secondary} disabled={!!busy} onClick={()=>run('Đang tải…',refresh)}>Tải lại hồ sơ</button>
     <section className="space-y-2 border-b pb-3"><h4 className="font-semibold">Bản ghi âm</h4>
+      <GhiAmTrinhDuyet disabled={!!busy||hop?.trangThai!=='DANG_DIEN_RA'} onFile={f=>{F(f);C(false)}}/>
+      {file&&<p className="text-xs break-all">Tệp đã chọn: {file.name}</p>}
       <input type="file" accept="audio/*,.m4a,.webm" disabled={!!busy} onChange={e=>{F(e.target.files?.[0]??null);C(false)}}/>
       <label className="flex gap-2"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Tôi xác nhận có quyền và đồng ý gửi âm thanh đến Gemini.</label>
       <button type="button" className={buttons.primary} disabled={!!busy||!file||!consent||file.size>10485760} onClick={()=>run('Đang tải âm thanh…',async()=>{await aiApi.upload(cuocHopId,token,file);F(null);C(false);await refresh()})}>Tải bản ghi (tối đa 10 MB)</button>
