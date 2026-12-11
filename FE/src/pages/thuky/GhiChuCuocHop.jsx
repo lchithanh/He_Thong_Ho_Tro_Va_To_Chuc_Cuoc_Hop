@@ -33,6 +33,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const [chot, setChot] = useState(false)
   const [mucCongCu, setMucCongCu] = useState('bien-ban')
   const [tapTrung, setTapTrung] = useState(false)
+  const [anThanhVien,setAnThanhVien]=useState(false)
   const [toi, setToi] = useState(false)
   const [cuonLan, setCuonLan] = useState(0)
   const [troGiup, setTroGiup] = useState(false)
@@ -101,15 +102,17 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 phong-toi:border-phong-vien sm:px-4">
         <NotebookPen size={21} className="text-teal-700 phong-toi:text-phong-xanh" aria-hidden="true"/>
         <div className="min-w-0 flex-1"><h3 className="font-bold">Ghi chú cuộc họp</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
+        <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={!anThanhVien} onClick={()=>setAnThanhVien(v=>!v)}><Users size={16}/>{anThanhVien?"Hiện thành viên":"Ẩn thành viên"}</button>
         <button type="button" className="so-tay-ai-button" aria-pressed={congCuHienTai==='ai'} onClick={()=>setMucCongCu(v=>v==='ai'?'bien-ban':'ai')}>✦ Gemini AI</button>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">{xemTruoc?'Ẩn dự thảo':'Xem dự thảo'}</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
         {congCuDuocMo.length>0 && <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={moBieuQuyet} onClick={()=>setMucCongCu(moBieuQuyet?'':congCuDuocMo[0])}>{congCuDuocMo.length===2 ? "Biểu quyết & bầu chọn" : congCuDuocMo[0]==="bieu-quyet" ? "Biểu quyết" : "Bầu chọn"}</button>}
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-pressed={tapTrung} onClick={()=>{setTapTrung(v=>!v);focusNhap()}}>{tapTrung?<Minimize size={16}/>:<Maximize size={16}/>}<span>{tapTrung?'Thoát tập trung':'Tập trung'}</span></button>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-label="Đổi giao diện sáng tối" aria-pressed={toi} onClick={()=>setToi(v=>!v)}>{toi?'☀ Sáng':'☾ Tối'}</button>
       </header>
-      <div className="so-tay-khong-gian flex-1 min-h-0">
+      <div className={"so-tay-khong-gian flex-1 min-h-0 "+(anThanhVien?"so-tay-an-thanh-vien":"")}>
         <nav aria-label="Không gian ghi chú và nguồn dữ liệu" className="so-tay-nguon border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-3 text-sm">
           <h4 className="px-2 pb-2 text-xs font-bold uppercase">Thành viên dự họp ({ds.length})</h4>
+          <p className="px-2 pb-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Đang có mặt: {ds.filter(n=>n.trangThaiThamDu==='CO_MAT'&&!n.thoiGianRoiCuocHop).length}/{ds.length} thành viên nội bộ</p>
           <ul className="em-notebook-members">
             {ds.map(member => <li key={member.nguoiDungId ?? member.hoTen}>
               <button type="button" className="so-tay-lien-ket" disabled={!sanSang || chot}
@@ -139,7 +142,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
         </nav>
       <div className={'so-tay-luoi min-h-0 flex-1 '+(congCuHienTai?'so-tay-hai-cot':'')}>
         <div className="so-tay-dau-vao flex min-w-0 min-h-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
-          <div className="shrink-0 px-4 pt-5 pb-3 sm:px-5">
+          <div className="shrink-0 px-3 pt-3 pb-2 sm:px-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-sm">GHI CHÚ TRỰC TIẾP</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length ?? '—'} đã lưu</span></div>
             <h2 className="so-tay-title">{hop?.tieuDe || 'Cuộc họp'}</h2><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Chọn người, nhập nội dung và nhấn Enter để ghi.</p>
           </div>
@@ -159,7 +162,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             </div>
             <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
             <div className={'border bg-white phong-toi:bg-phong-mat '+(chot?'border-emerald-500':'border-slate-300 phong-toi:border-phong-vien')}>
-              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={8} maxLength={4000} value={noiDung} disabled={!sanSang}
+              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={5} maxLength={4000} value={noiDung} disabled={!sanSang}
                 onChange={e=>{setNoiDung(e.target.value);if(!e.target.value.trim())setNguonAi([])}} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Nhập nội dung phát biểu hoặc kết luận cuộc họp…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
                 <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>setMucCongCu('ai')}><Mic size={16}/> Ghi âm &amp; phiên âm</button>

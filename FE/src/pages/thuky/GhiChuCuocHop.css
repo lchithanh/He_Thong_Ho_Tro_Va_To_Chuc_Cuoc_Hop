@@ -130,3 +130,20 @@
 .so-tay-phang .so-tay-ket-qua header [role=group] { flex-wrap: nowrap; overflow-x: auto; }
 .so-tay-phang .so-tay-ket-qua header [role=group] button { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding-inline: 9px; }
 .so-tay-phang .so-tay-dau-vao form button[aria-pressed] { border-radius: 999px; }
+
+/* Compact meeting workspace */
+.so-tay-phang .so-tay-khong-gian { gap: .625rem; padding: .625rem; }
+.so-tay-phang .so-tay-nguon { border: 1px solid var(--ds-border); border-radius: 10px; }
+.so-tay-phang .so-tay-luoi { padding: 0; gap: .625rem; }
+.so-tay-phang .so-tay-title { font-size: clamp(1rem, 1.35cqw, 1.35rem); }
+.so-tay-phang .so-tay-dau-vao textarea[aria-label="Nội dung ghi chú"], .so-tay-phang .so-tay-dau-vao textarea[aria-label="Nội dung chủ trì chốt"] { min-height: 150px; max-height: 55vh; }
+@container (min-width: 1100px) {
+ .so-tay-phang .so-tay-khong-gian { grid-template-columns: clamp(11rem,16cqw,15rem) minmax(0,1fr); }
+ .so-tay-phang .so-tay-khong-gian.so-tay-an-thanh-vien { grid-template-columns: minmax(0,1fr); }
+ .so-tay-phang .so-tay-luoi.so-tay-hai-cot { grid-template-columns: minmax(0,1fr) minmax(18rem,36%); }
+}
+.so-tay-phang .so-tay-an-thanh-vien > .so-tay-nguon { display: none; }
+@container (min-width: 830px) {
+ .so-tay-phang .so-tay-dau-vao, .so-tay-phang .so-tay-ket-qua { height: clamp(42rem,calc(100dvh - 8rem),85rem); }
+ .so-tay-phang .so-tay-tap-trung :is(.so-tay-dau-vao,.so-tay-ket-qua) { height: auto; min-height: 40rem; }
+}
