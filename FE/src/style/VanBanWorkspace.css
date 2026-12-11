@@ -143,3 +143,16 @@
  .em-drafting .em-workspace-song-song .em-drafting-preview { grid-column:2; grid-row:1; }
 }
 @media print { .em-drafting .em-drafting-preview { position:static; max-height:none; overflow:visible; } }
+
+/* Không gian duyệt: đọc trước, xử lý bên cạnh; không đổi quyền nghiệp vụ. */
+.em-review-workspace .em-drafting-preview { grid-row:1; }
+.em-review-workspace .em-drafting-pane { grid-row:2; }
+.em-review-workspace .em-drafting-pane form { background:var(--vb-background); padding:16px; border-radius:10px; }
+@container (min-width: 50rem) {
+ .em-review-workspace .em-workspace-song-song { grid-template-columns:minmax(0,1.8fr) minmax(17rem,1fr); }
+ .em-review-workspace .em-workspace-song-song .em-drafting-preview { grid-column:1; grid-row:1; position:static; max-height:none; overflow:visible; }
+ .em-review-workspace .em-workspace-song-song .em-drafting-pane { grid-column:2; grid-row:1; position:sticky; top:85px; }
+ .em-review-workspace .em-workspace-song-song .vung-giay-a4 { max-height:none; overflow:visible; }
+}
+.em-review-workspace .em-workspace-xem .em-drafting-preview { grid-row:auto; }
+.em-review-workspace .em-workspace-soan .em-drafting-pane { grid-row:auto; }

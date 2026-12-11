@@ -100,7 +100,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
   if (vanBan === undefined) return <p role="status" className="text-sm">Đang tải văn bản…</p>
   if (!vanBan) return <p className="text-sm">Chưa có văn bản cho cuộc họp này.</p>
   return (
-    <KhongGianVanBan banXem={(
+    <KhongGianVanBan coCheDo cheDoDoc chiDoc={!choPhepXuLy && !choPhepDieuChinh} tenLoai={laKetLuan ? 'Kết luận' : 'Biên bản'} trangThai={TEN_TRANG_THAI[vanBan.trangThai]} banXem={(
       <BanXemTruocVanBan cheDoDoc
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
         tieuDe={vanBan.tieuDe}

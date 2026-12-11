@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../style/VanBanWorkspace.css'
 
-export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [] }) {
-  const [boCuc, setBoCuc] = useState('song-song')
+export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false }) {
+  const [boCuc, setBoCuc] = useState(chiDoc ? 'xem' : 'song-song')
   const [muc, setMuc] = useState('noi-dung')
   const [diDen, setDiDen] = useState(null)
   const [toanManHinh, setToanManHinh] = useState(false)
@@ -52,15 +52,15 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
     </div>
   )
 
-  const cacMuc = [['noi-dung', 'Nội dung văn bản'], ...mucNguon, ...(banXem ? [['xem-truoc', 'Xem trước văn bản']] : [])]
-  return <div ref={khung} className="em-document-workspace em-drafting">
+  const cacMuc = [['noi-dung', cheDoDoc ? 'Thông tin và xử lý' : 'Nội dung văn bản'], ...mucNguon, ...(banXem ? [['xem-truoc', 'Xem trước văn bản']] : [])]
+  return <div ref={khung} className={"em-document-workspace em-drafting" + (cheDoDoc ? " em-review-workspace" : "")}>
     <header className="em-workspace-toolbar">
       <div className="min-w-0"><strong>{tenLoai} cuộc họp</strong>
         <p>{trangThai || 'Soạn thảo'} · Nguồn dữ liệu và nội dung được đối chiếu trước khi trình.</p>
       </div>
       <div className="em-workspace-toolbar-actions">
       {banXem && <div className="em-view-switch" role="group" aria-label={'Bố cục ' + tenLoai.toLowerCase()}>
-        {[['song-song','Hai cột'],['soan','Soạn rộng'],['xem','Đọc rộng']].map(([id,ten])=>
+        {[['song-song','Hai cột'],['soan',cheDoDoc ? 'Xử lý rộng' : 'Soạn rộng'],['xem','Đọc rộng']].map(([id,ten])=>
           <button key={id} type="button" aria-pressed={boCuc===id} onClick={()=>setBoCuc(id)}>{ten}</button>)}
       </div>}
       {document.fullscreenEnabled && <button type="button" className="em-fullscreen-button" aria-pressed={toanManHinh} onClick={doiToanManHinh}>
@@ -74,7 +74,7 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
         {cacMuc.map(([id, ten])=><button key={id} type="button" aria-pressed={muc===id} onClick={()=>moMuc(id)}>{ten}</button>)}
       </nav>
       <div className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}>
-        <div className="em-drafting-pane min-w-0 space-y-3" hidden={Boolean(banXem) && boCuc==='xem'}>{children}</div>
+        <div className="em-drafting-pane min-w-0 space-y-3" hidden={Boolean(banXem) && boCuc==='xem'}><div data-vb-muc="noi-dung">{children}</div></div>
         {banXem && <div className="em-drafting-preview min-w-0" data-vb-muc="xem-truoc" hidden={boCuc==='soan'}>{banXem}</div>}
       </div>
     </div>

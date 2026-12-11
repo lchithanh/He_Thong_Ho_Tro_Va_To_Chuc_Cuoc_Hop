@@ -132,8 +132,11 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
   const canLoc = (id) => (duLieu[id]?.ds ?? [])
     .filter((phien) => (cuocHopId == null || phien.cuocHopId === cuocHopId) && (nghiQuyetId == null || phien.nghiQuyetId === nghiQuyetId))
     .map((phien) => ({ ...phien, trangThai: id }))
-  const mo = canLoc('DANG_MO')
-  const dong = chiPhienDangMo ? [] : canLoc('DA_DONG')
+  // Hai API có thể trả cùng phiên khi trạng thái vừa chuyển sang đã đóng.
+  const duyNhat = ds => [...new Map(ds.map(m => [m.bieuQuyetId, m])).values()]
+  const dong = chiPhienDangMo ? [] : duyNhat(canLoc('DA_DONG'))
+  const idDaDong = new Set(dong.map(m => m.bieuQuyetId))
+  const mo = duyNhat(canLoc('DANG_MO')).filter(m => !idDaDong.has(m.bieuQuyetId))
   const danhSach = [...mo, ...dong]
   const locNen = danhSach.filter((muc) =>
     khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)

@@ -100,7 +100,7 @@ export default function BienBanChoDuyet({ token }) {
             <span className="ml-3 text-sm font-normal text-slate-600">Trình duyệt · {dinhDangNgayGio(bienBan.thoiGianTrinh)}</span>
           </summary>
 
-          <KhongGianVanBan banXem={dangMo[bienBan.yeuCauPheDuyetId] && (
+          <KhongGianVanBan coCheDo cheDoDoc trangThai="Chờ duyệt" banXem={dangMo[bienBan.yeuCauPheDuyetId] && (
             <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tieuDe={bienBan.tieuDe}
               noiDung={bienBan.noiDung} trangThai="Chờ chủ trì duyệt"
               thongTin={bienBan.soPhienBan == null ? [] : [['Phiên bản trình', bienBan.soPhienBan]]} />
