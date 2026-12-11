@@ -1,0 +1,480 @@
+
+package com.example.demo.ai.client;
+
+import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.exception.AiGeminiException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
+
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class AiGeminiClientTest {
+
+    private static final String PRIMARY =
+            "gemini-transcribe-1";
+
+    private static final String FALLBACK =
+            "gemini-3.5-transcribe";
+
+    private static final List<Map<String, Object>> PARTS =
+            List.of(Map.of("text", "Test"));
+
+    private static final String SUCCESS_JSON = """
+        {
+          "candidates": [
+            {
+              "finishReason": "STOP",
+              "content": {
+                "parts": [
+                  {"text": "Nội dung kiểm thử"}
+                ]
+              }
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 100,
+            "candidatesTokenCount": 20,
+            "totalTokenCount": 120
+          }
+        }
+        """;
+
+    private AiGeminiConfig config;
+    private HttpClient http;
+    private AiGeminiClient client;
+
+    // ==================================================
+    // 1. KHOI TAO DU LIEU KIEM THU
+    // ==================================================
+
+    @BeforeEach
+    void setUp() {
+
+        config = mock(AiGeminiConfig.class);
+        http = mock(HttpClient.class);
+
+        when(config.enabled())
+                .thenReturn(true);
+
+        when(config.apiKey())
+                .thenReturn("fake-test-key");
+
+        when(config.transcriptionModel())
+                .thenReturn(PRIMARY);
+
+        when(config.analysisModel())
+                .thenReturn("gemini-3.8-flash");
+
+        when(config.fallbackModelFor(PRIMARY))
+                .thenReturn(FALLBACK);
+
+        client = new AiGeminiClient(config, http);
+    }
+
+    // ==================================================
+    // 2. TAO HTTP RESPONSE GIA LAP
+    // ==================================================
+
+    @SuppressWarnings("unchecked")
+    private HttpResponse<String> response(
+            int status,
+            String body
+    ) {
+
+        HttpResponse<String> result =
+                mock(HttpResponse.class);
+
+        when(result.statusCode())
+                .thenReturn(status);
+
+        when(result.body())
+                .thenReturn(body);
+
+        when(result.version())
+                .thenReturn(HttpClient.Version.HTTP_1_1);
+
+        return result;
+    }
+
+    // ==================================================
+    // 3. KIEM THU PHAN HOI THANH CONG
+    // ==================================================
+
+    @Test
+    void shouldReturnSuccessfulResult() throws Exception {
+
+        // Tao response truoc khi thuc hien stubbing.
+        var success = response(200, SUCCESS_JSON);
+
+        when(http.send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        )).thenReturn(success);
+
+        var result = client.generate(PRIMARY, PARTS);
+
+        assertEquals(PRIMARY, result.model());
+
+        assertEquals(
+                "Nội dung kiểm thử",
+                result.text()
+        );
+
+        assertEquals(100, result.promptTokens());
+        assertEquals(20, result.outputTokens());
+        assertEquals(120, result.totalTokens());
+
+        verify(http, times(1)).send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        );
+    }
+
+    // ==================================================
+    // 4. KHONG RETRY CAC LOI KHONG TAM THOI
+    // ==================================================
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 401, 403, 404, 429})
+    void shouldNotRetryPermanentErrors(int status)
+            throws Exception {
+
+        var errorResponse = response(status, "{}");
+
+        when(http.send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        )).thenReturn(errorResponse);
+
+        var error = assertThrows(
+                AiGeminiException.class,
+                () -> client.generate(PRIMARY, PARTS)
+        );
+
+        assertEquals(
+                status,
+                error.providerStatus()
+        );
+
+        verify(http, times(1)).send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        );
+    }
+
+    // ==================================================
+    // 5. RETRY MODEL CHINH
+    // ==================================================
+
+    @Test
+    void shouldRetryPrimaryModel() throws Exception {
+
+        var temporaryError = response(503, "{}");
+
+        var success = response(200, SUCCESS_JSON);
+
+        when(http.send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        )).thenReturn(
+                temporaryError,
+                success
+        );
+
+        try (MockedStatic<AiGeminiRetryPolicy> policy =
+                     mockStatic(
+                             AiGeminiRetryPolicy.class,
+                             CALLS_REAL_METHODS
+                     )) {
+
+            policy.when(
+                    AiGeminiRetryPolicy::pauseBeforeRetry
+            ).thenAnswer(invocation -> null);
+
+            var result = client.generate(
+                    PRIMARY,
+                    PARTS
+            );
+
+            assertEquals(
+                    PRIMARY,
+                    result.model()
+            );
+
+            verify(http, times(2)).send(
+                    any(HttpRequest.class),
+                    any(HttpResponse.BodyHandler.class)
+            );
+
+            policy.verify(
+                    AiGeminiRetryPolicy::pauseBeforeRetry,
+                    times(1)
+            );
+
+            policy.verify(
+                    AiGeminiRetryPolicy::pauseBeforeFallback,
+                    never()
+            );
+        }
+    }
+
+    // ==================================================
+    // 6. CHUYEN SANG MODEL DU PHONG
+    // ==================================================
+
+    @Test
+    void shouldSwitchToFallbackModel() throws Exception {
+
+        var firstError = response(503, "{}");
+
+        var secondError = response(503, "{}");
+
+        var success = response(200, SUCCESS_JSON);
+
+        when(http.send(
+                any(HttpRequest.class),
+                any(HttpResponse.BodyHandler.class)
+        )).thenReturn(
+                firstError,
+                secondError,
+                success
+        );
+
+        try (MockedStatic<AiGeminiRetryPolicy> policy =
+                     mockStatic(
+                             AiGeminiRetryPolicy.class,
+                             CALLS_REAL_METHODS
+                     )) {
+
+            policy.when(
+                    AiGeminiRetryPolicy::pauseBeforeRetry
+            ).thenAnswer(invocation -> null);
+
+            policy.when(
+                    AiGeminiRetryPolicy::pauseBeforeFallback
+            ).thenAnswer(invocation -> null);
+
+            var result = client.generate(
+                    PRIMARY,
+                    PARTS
+            );
+
+            assertEquals(
+                    FALLBACK,
+                    result.model()
+            );
+
+            ArgumentCaptor<HttpRequest> requests =
+                    ArgumentCaptor.forClass(
+                            HttpRequest.class
+                    );
+
+            verify(http, times(3)).send(
+                    requests.capture(),
+                    any(HttpResponse.BodyHandler.class)
+            );
+
+            var calls = requests.getAllValues();
+
+            assertTrue(
+                    calls.get(0).uri().toString()
+                            .contains(
+                                    PRIMARY + ":generateContent"
+                            )
+            );
+
+            assertTrue(
+                    calls.get(1).uri().toString()
+                            .contains(
+                                    PRIMARY + ":generateContent"
+                            )
+            );
+
+            assertTrue(
+                    calls.get(2).uri().toString()
+                            .contains(
+                                    FALLBACK + ":generateContent"
+                            )
+            );
+
+            policy.verify(
+                    AiGeminiRetryPolicy::pauseBeforeRetry,
+                    times(1)
+            );
+
+            policy.verify(
+                    AiGeminiRetryPolicy::pauseBeforeFallback,
+                    times(1)
+            );
+        }
+    }
+
+    // ==================================================
+    // 7. KHONG GOI GEMINI KHI AI BI TAT
+    // ==================================================
+
+    @Test
+    void shouldNotSendRequestWhenDisabled() {
+
+        when(config.enabled())
+                .thenReturn(false);
+
+        assertThrows(
+                AiGeminiException.class,
+                () -> client.generate(PRIMARY, PARTS)
+        );
+
+        verifyNoInteractions(http);
+    }
+
+    // ==================================================
+    // 8. KHONG GOI GEMINI KHI THIEU API KEY
+    // ==================================================
+
+    @Test
+    void shouldNotSendRequestWithoutApiKey() {
+
+        when(config.apiKey())
+                .thenReturn("");
+
+        assertThrows(
+                AiGeminiException.class,
+                () -> client.generate(PRIMARY, PARTS)
+        );
+
+        verifyNoInteractions(http);
+    }
+
+    // ==================================================
+    // 9. TU CHOI KET QUA KHONG HOAN CHINH
+    // ==================================================
+
+    @Test
+    void shouldRejectIncompleteResponse() {
+
+        Map<String, Object> data = Map.of(
+                "candidates",
+                List.of(
+                        Map.of(
+                                "finishReason",
+                                "MAX_TOKENS"
+                        )
+                )
+        );
+
+        assertThrows(
+                AiGeminiException.class,
+                () -> AiGeminiClient.parse(
+                        PRIMARY,
+                        data
+                )
+        );
+    }
+
+    // ==================================================
+    // 10. TU CHOI PHAN HOI RONG
+    // ==================================================
+
+    @Test
+    void shouldRejectEmptyResponse() {
+
+        assertThrows(
+                AiGeminiException.class,
+                () -> AiGeminiClient.parse(
+                        PRIMARY,
+                        Map.of()
+                )
+        );
+    }
+
+    // ==================================================
+    // 11. BO QUA NOI DUNG THOUGHT
+    // ==================================================
+
+    @Test
+    void shouldIgnoreThoughtContent() {
+
+        Map<String, Object> data = Map.of(
+                "candidates",
+                List.of(
+                        Map.of(
+                                "finishReason", "STOP",
+                                "content", Map.of(
+                                        "parts", List.of(
+                                                Map.of(
+                                                        "thought", true,
+                                                        "text",
+                                                        "Internal reasoning"
+                                                ),
+                                                Map.of(
+                                                        "text",
+                                                        "Nội dung chính thức"
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
+
+        var result = AiGeminiClient.parse(
+                PRIMARY,
+                data
+        );
+
+        assertEquals(
+                "Nội dung chính thức",
+                result.text()
+        );
+    }
+
+    // ==================================================
+    // 12. DOC NOI DUNG AUDIO TRANSCRIPTION
+    // ==================================================
+
+    @Test
+    void shouldParseAudioTranscription() {
+
+        Map<String, Object> data = Map.of(
+                "candidates",
+                List.of(
+                        Map.of(
+                                "finishReason", "STOP",
+                                "content", Map.of(
+                                        "parts", List.of(
+                                                Map.of(
+                                                        "audioTranscription",
+                                                        Map.of(
+                                                                "text",
+                                                                "Phiên âm tiếng Việt"
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+        );
+
+        var result = AiGeminiClient.parse(
+                PRIMARY,
+                data
+        );
+
+        assertEquals(
+                "Phiên âm tiếng Việt",
+                result.text()
+        );
+    }
+}
