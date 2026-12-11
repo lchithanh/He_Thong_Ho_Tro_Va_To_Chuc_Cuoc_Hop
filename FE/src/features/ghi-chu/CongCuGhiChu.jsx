@@ -1,6 +1,6 @@
 import { buttons } from './styles.js'
 
-const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'nghi-quyet':'Nghị quyết', 'bien-ban':'Tổng hợp' }
+const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'nghi-quyet':'Nghị quyết', 'bien-ban':'Tổng hợp', 'ai':'Trợ lý AI' }
 
 export default function CongCuGhiChu({ muc, mucDuocMo, onChon, onDong, congCu, duThao, onMoTrang }) {
   return <aside aria-label="Công cụ cuộc họp bên cạnh ghi chú"

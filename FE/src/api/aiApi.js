@@ -1,0 +1,19 @@
+import { docPhanHoiJson } from './apiClient.js'
+
+// AI requests are scoped to a meeting; avoid global refresh while taking notes.
+async function request(id, token, path, options = {}) {
+  const headers = new Headers(options.headers)
+  headers.set('Authorization', 'Bearer ' + token)
+  return docPhanHoiJson(await fetch('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {...options, headers}), 'Không thể xử lý hồ sơ AI')
+}
+const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
+export const aiApi = {
+  recordings: (id,t) => request(id,t,'/ghi-am'),
+  transcripts: (id,t) => request(id,t,'/phien-am'),
+  upload: (id,t,file) => { const body = new FormData(); body.append('file',file); body.append('dongYGuiAi','true'); return request(id,t,'/ghi-am',{method:'POST',body}) },
+  transcribe: (id,t,g) => request(id,t,'/ghi-am/'+g+'/phien-am',{method:'POST'}),
+  edit: (id,t,p,version,text) => request(id,t,'/phien-am/'+p,json('PUT',{phienBan:version,noiDungHieuChinh:text})),
+  analyze: (id,t,p,version) => request(id,t,'/phan-tich',json('POST',{phienAmId:p,phienBan:version,dongYPhanTich:true})),
+  history: (id,t,page=0) => request(id,t,'/phan-tich?page='+page),
+  detail: (id,t,k) => request(id,t,'/phan-tich/'+k),
+}

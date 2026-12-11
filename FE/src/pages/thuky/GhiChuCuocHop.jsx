@@ -1,4 +1,5 @@
 import './GhiChuCuocHop.css'
+import AiHoSoPanel from '../../features/ghi-chu/AiHoSoPanel.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons, field } from '../../features/ghi-chu/styles.js'
 import { useGhiChuCuocHop } from '../../features/ghi-chu/useGhiChuCuocHop.js'
@@ -45,7 +46,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
   const dangTapTrung = kichHoat && tapTrung
   const congCuDuocMo = ['bieu-quyet','bau-chon'].filter(muc=>mucDuocMo.includes(muc) && congCu[muc])
   const coNghiQuyet = mucDuocMo.includes('nghi-quyet') && !!congCu['nghi-quyet']
-  const cacCongCu = ['thong-tin',...congCuDuocMo,...(coNghiQuyet ? ['nghi-quyet'] : []),'bien-ban']
+  const cacCongCu = ['thong-tin',...congCuDuocMo,...(coNghiQuyet ? ['nghi-quyet'] : []),'bien-ban','ai']
   const congCuHienTai = kichHoat && cacCongCu.includes(mucCongCu) ? mucCongCu : null
   const xemTruoc = congCuHienTai === 'bien-ban'
   const moBieuQuyet = congCuDuocMo.includes(congCuHienTai)
@@ -116,6 +117,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
               </button>
             </li>)}
           </ul>
+          <button type="button" className="so-tay-lien-ket" aria-pressed={congCuHienTai==='ai'} onClick={()=>setMucCongCu('ai')}><Mic size={17}/> Ghi âm &amp; AI</button>
           <details><summary className="cursor-pointer px-2 py-2 font-semibold">Công cụ cuộc họp</summary>
           <button type="button" aria-pressed={xemTruoc} onClick={()=>{setMucCongCu('bien-ban');focusNhap()}} className="so-tay-lien-ket"><LayoutDashboard size={17}/> Tổng hợp ghi chú</button>
           <button type="button" onClick={()=>nhatKy.current?.scrollIntoView({block:'nearest',behavior:'instant'})} className="so-tay-lien-ket"><History size={17}/> Nhật ký ghi chú <span className="ml-auto text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'}</span></button>
@@ -178,7 +180,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
         {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
-          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
+          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
           onMoTrang={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}
           duThao={<XemTruocBienBan danhSach={danhSach} hop={hop} thanhVien={thanhVien} trongCongCu
             onDong={()=>{setMucCongCu('');focusNhap()}} mucDuocMo={congCuDuocMo} onMoMuc={setMucCongCu}/>}/>}
