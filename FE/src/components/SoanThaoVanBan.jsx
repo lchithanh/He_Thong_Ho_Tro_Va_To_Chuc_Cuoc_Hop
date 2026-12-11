@@ -24,14 +24,30 @@ function hienThiChu(dong) {
 
 export function NoiDungSoanThao({ noiDung, className = '' }) {
   const khoi = []
-  for (const dong of (noiDung ?? '').split(/\r?\n/)) {
+  const lines=(noiDung ?? '').split(/\r?\n/)
+  const cells=line=>line.trim().slice(1,-1).split('|').map(v=>v.trim())
+  const isRow=line=>typeof line==='string'&&/^\s*\|.*\|\s*$/.test(line)
+  for(let i=0;i<lines.length;i++){
+    const dong=lines[i]
+    if(isRow(dong)&&isRow(lines[i+1])){
+      const header=cells(dong), separator=cells(lines[i+1])
+      if(header.length===separator.length&&separator.every(v=>/^:?-{3,}:?$/.test(v))){
+        const rows=[]
+        i+=2
+        while(isRow(lines[i])&&cells(lines[i]).length===header.length){rows.push(cells(lines[i]));i++}
+        i--
+        khoi.push({loai:'table',dong:header,rows})
+        continue
+      }
+    }
     const ds = /^(- |\d+\. )(.*)$/.exec(dong)
     const loai = ds ? (ds[1] === '- ' ? 'ul' : 'ol') : dong.startsWith('## ') ? 'h6' : dong.startsWith('> ') ? 'blockquote' : 'p'
     if (ds && khoi.at(-1)?.loai === loai) khoi.at(-1).dong.push(ds[2])
     else khoi.push({ loai, dong: [ds ? ds[2] : dong.replace(/^(?:## |> )/, '')] })
   }
   return <div className={'whitespace-pre-wrap wrap-anywhere ' + className}>
-    {khoi.map(({ loai: Loai, dong }, index) => {
+    {khoi.map(({ loai: Loai, dong, rows }, index) => {
+      if(Loai==='table')return <table key={index} className="my-2 w-full table-fixed border-collapse text-sm"><thead><tr>{dong.map((v,i)=><th key={i} className="border border-slate-400 p-1.5 text-left break-words">{v}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j} className="border border-slate-400 p-1.5 align-top break-words">{v}</td>)}</tr>)}</tbody></table>
       if (Loai === 'ul' || Loai === 'ol') {
         return <Loai key={index} className={(Loai === 'ul' ? 'list-disc' : 'list-decimal') + ' my-1 pl-6'}>
           {dong.map((muc, i) => <li key={i}>{hienThiChu(muc)}</li>)}

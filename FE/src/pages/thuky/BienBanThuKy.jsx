@@ -1,4 +1,5 @@
 import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
+import NguonTongHopGemini from '../../components/NguonTongHopGemini.jsx'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
@@ -172,6 +173,21 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     setLoiGoiY('')
   }
 
+  function chenTongHopGemini(form,noiDung,id) {
+    if (dangLuu || dangTrinh || !(bienBan === null || (dangSua && coTheSua))) return false
+    const truong=form.elements.namedItem('noiDungChinhThuc')
+    if (!truong || !noiDung.trim()) return false
+    const hienTai=truong.value.trimEnd()
+    if (hienTai.includes(noiDung.trim())) {setLoiLuu('Nội dung này đã có trong bản nháp.');return false}
+    if (!window.confirm('Chèn nội dung tham khảo từ bản Gemini #'+id+' vào cuối biên bản? Nội dung hiện tại được giữ nguyên.')) return false
+    truong.value=[hienTai,noiDung.trim()].filter(Boolean).join('\n\n')
+    truong.dispatchEvent(new Event('input',{bubbles:true}))
+    capNhatBanXemTruoc(form)
+    setLoiLuu('')
+    setThongBaoGhiChu('Đã chèn bản tổng hợp Gemini #'+id+'. Kiểm tra rồi lưu.')
+    return true
+  }
+
   // Trợ lý là một nguồn thay thế tùy chọn, không nối toàn bộ dữ liệu vào bản nháp đã có.
   function thayNoiDungTroLy(event, noiDung) {
     const form = event.currentTarget.form
@@ -308,7 +324,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp'}
         mucNguon={bienBan === null || (dangSua && coTheSua)
-          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['tro-ly','Trợ lý soạn thảo'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
+          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['gemini','Tổng hợp Gemini'],['tro-ly','Trợ lý soạn thảo'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
           : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
         banXem={bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
@@ -397,6 +413,11 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
             </div>)}
             </section>
+          </details>
+
+          <details data-vb-muc="gemini" className="em-document-tools">
+            <summary>Tổng hợp Gemini và phân công nhiệm vụ</summary>
+            <NguonTongHopGemini key={cuocHopId} cuocHopId={cuocHopId} token={token} disabled={dangLuu || dangTrinh || dangNhapGhiChu} onChen={chenTongHopGemini}/>
           </details>
 
           <details data-vb-muc="tro-ly" className="em-document-tools">
