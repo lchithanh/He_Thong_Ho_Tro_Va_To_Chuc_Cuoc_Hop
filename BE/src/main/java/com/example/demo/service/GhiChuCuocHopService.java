@@ -39,7 +39,10 @@ public class GhiChuCuocHopService {
     @Transactional(readOnly = true)
     public List<GhiChu> xem(Integer cuocHopId, Integer nguoiDungId) {
         CuocHop hop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
-        kiemTraQuyenGhiChu(hop, nguoiDungId);
+        quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
+        if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
+            kiemTraQuyenGhiChu(hop, nguoiDungId);
+        }
         return danhSach(cuocHopId);
     }
 
