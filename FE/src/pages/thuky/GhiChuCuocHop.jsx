@@ -181,7 +181,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
         {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
-          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
+          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} onChenGhiChu={sanSang?text=>setNoiDung(old=>[old,text].filter(Boolean).join("\n\n")):undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
           onMoTrang={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}
           duThao={<XemTruocBienBan danhSach={danhSach} hop={hop} thanhVien={thanhVien} trongCongCu
             onDong={()=>{setMucCongCu('');focusNhap()}} mucDuocMo={congCuDuocMo} onMoMuc={setMucCongCu}/>}/>}

@@ -43,8 +43,8 @@ public class GoiYKetQuaBienBanService {
         var hop = cuocHopRepository.findById(cuocHopId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         quyenBienBanService.kiemTraQuyenHoSoAi(hop, nguoiDungId);
-        if (!"DA_KET_THUC".equals(hop.getTrangThai()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ phân tích sau khi cuộc họp kết thúc");
+        if (!"DA_KET_THUC".equals(hop.getTrangThai()) && !"DANG_DIEN_RA".equals(hop.getTrangThai()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ phân tích trong hoặc sau cuộc họp");
         return tongHopKetQua(cuocHopId);
     }
 
