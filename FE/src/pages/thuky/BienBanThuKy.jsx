@@ -424,7 +424,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <details data-vb-muc="tro-ly" className="em-document-tools">
             <summary>Trợ lý soạn văn bản (tùy chọn)</summary>
             <p className="mb-2 text-sm text-slate-600">Nguồn nội bộ gồm điểm danh và kết quả đã chốt, không tự đưa ghi chú thô vào nội dung chính thức. Chọn Tổng hợp Gemini để bổ sung thảo luận, kết luận và phân công. Nếu thay nội dung hiện có, cần kiểm tra lại các phần đã soạn.</p>
-            <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu || dangNhapGhiChu}
+            <TroLyVanBan noiDungDangSoan={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc} cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu || dangNhapGhiChu}
               nhanChen="Dùng làm nội dung chính thức" onChen={thayNoiDungTroLy} />
           </details>
 

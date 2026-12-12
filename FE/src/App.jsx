@@ -1,3 +1,4 @@
+import { xoaNhapKhiThoat } from './features/ghi-chu/nhapSoTay.js'
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
@@ -46,6 +47,7 @@ export default function App() {
         if (controller.signal.aborted) return
 
         if ([401, 403].includes(loiKiemTra.status)) {
+          xoaNhapKhiThoat()
           sessionStorage.removeItem(KHOA_PHIEN)
           setNguoiDung(null)
           setLoi('Phiên không còn hợp lệ. Vui lòng đăng nhập lại.')
@@ -105,6 +107,7 @@ export default function App() {
   }
 
   function dangXuat() {
+    xoaNhapKhiThoat()
     sessionStorage.removeItem(KHOA_PHIEN)
     setNguoiDung(null)
     setLoi('')

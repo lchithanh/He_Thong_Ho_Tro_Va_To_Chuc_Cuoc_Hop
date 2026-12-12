@@ -194,7 +194,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
           <details data-vb-muc="tro-ly" className="em-document-tools">
             <summary>Trợ lý soạn thảo · Tổng hợp nguồn và AI tùy chọn</summary>
-            <TroLyVanBan cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} nhanChen="Dùng làm nội dung kết luận" onChen={dungBanGoiY} />
+            <TroLyVanBan noiDungDangSoan={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung} cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} nhanChen="Dùng làm nội dung kết luận" onChen={dungBanGoiY} />
           </details>
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
           {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

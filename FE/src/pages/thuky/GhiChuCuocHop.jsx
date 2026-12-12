@@ -1,3 +1,4 @@
+import { khoaNhap, docNhap, luuNhap } from '../../features/ghi-chu/nhapSoTay.js'
 import './GhiChuCuocHop.css'
 import AiHoSoPanel from '../../features/ghi-chu/AiHoSoPanel.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -24,13 +25,20 @@ import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 
-export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {} }) {
+export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {} }) {
   const { danhSach, loiTai, loiLuu, thongBao, banXoa, dangXuLy, luu, yeuCauXoa, hoanTac, taiLai } = useGhiChuCuocHop(cuocHopId, token, kichHoat)
-  const [nguoi, setNguoi] = useState('')
-  const [chuDe, setChuDe] = useState('')
-  const [noiDung, setNoiDung] = useState('')
-  const [nguonAi,setNguonAi]=useState([])
-  const [chot, setChot] = useState(false)
+  const keyNhap = khoaNhap(nguoiDungId, cuocHopId)
+  const [nhap] = useState(() => docNhap(keyNhap))
+  const [nguoi, setNguoi] = useState(nhap?.nguoi ?? '')
+  const [chuDe, setChuDe] = useState(nhap?.chuDe ?? '')
+  const [noiDung, setNoiDung] = useState(nhap?.noiDung ?? '')
+  const [nguonAi,setNguonAi]=useState(nhap?.nguonAi ?? [])
+  const [chot, setChot] = useState(nhap?.chot === true)
+  const [loiNhap, setLoiNhap] = useState(false)
+  useEffect(() => {
+    const loi = !luuNhap(keyNhap, {nguoi,chuDe,noiDung,nguonAi,chot})
+    if (loi !== loiNhap) setLoiNhap(loi)
+  }, [keyNhap,nguoi,chuDe,noiDung,nguonAi,chot,loiNhap])
   const [mucCongCu, setMucCongCu] = useState('bien-ban')
   const [tapTrung, setTapTrung] = useState(false)
   const [anThanhVien,setAnThanhVien]=useState(false)
@@ -67,6 +75,16 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     return () => { document.body.style.overflow = cu }
   }, [dangTapTrung])
 
+  function chenTuAi(text, source, ten) {
+    const next = [noiDung, text].filter(Boolean).join('\n\n')
+    if (next.length > 4000 || !source || nguonAi.length >= 20) return false
+    if (ten) setNguoi(ten)
+    setNguonAi(old => [...old, source])
+    setNoiDung(next)
+    setChot(false)
+    return true
+  }
+
   function doiNguoi(ten) { setNguoi(ten); focusNhap() }
   function doiChot(giaTri = !chot) { setChot(giaTri); focusNhap() }
   async function ghi(e) {
@@ -75,7 +93,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
     dangGui.current = true
     const duLieu = {...taoDuLieuGhiNhan(chuDe, nguoiDangGhi, noiDung, chot),nguonAi}
     try {
-      if (await luu(null,duLieu)) { setNoiDung(''); setNguonAi([]); setChot(false); setCuonLan(n=>n+1) }
+      if (await luu(null,duLieu)) { luuNhap(keyNhap,{noiDung:''}); setNoiDung(''); setNguonAi([]); setChot(false); setCuonLan(n=>n+1) }
     } finally { dangGui.current=false; requestAnimationFrame(focusNhap) }
   }
 
@@ -172,6 +190,14 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
                 <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary+' !min-h-8 !px-3'}><Send size={15}/>{dangXuLy?'Đang xử lý…' :'Ghi nhận'}</button>
               </div>
             </div>
+            {noiDung.trim() && <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className={loiNhap?'text-amber-700':'text-teal-700'}>{loiNhap?'Không lưu được nháp trên trình duyệt':nhap?.noiDung===noiDung?'Đã khôi phục nháp trong tab này':'Đã lưu nháp trong tab này'} · Chưa ghi vào sổ</span>
+              <button type="button" disabled={!sanSang} className="underline" onClick={()=>{
+                if(window.confirm('Xóa nội dung chưa ghi nhận trong ô nhập?')) {
+                  setNoiDung(''); setNguonAi([]); setChot(false); focusNhap()
+                }
+              }}>Bỏ nháp</button>
+            </div>}
             {nguonAi.length>0 && <div className="rounded border border-teal-300 p-2 text-xs space-y-1"><strong>Nguồn hỗ trợ AI ({nguonAi.length})</strong>{nguonAi.map((n,i)=><div key={i}>Phiên âm #{n.phienAmId} V{n.phienBan}{n.ketQuaAiId?' · Phân tích #'+n.ketQuaAiId:''} · {n.loai} <button type="button" className="underline" onClick={()=>setNguonAi(old=>old.filter((_,j)=>i!==j))}>Bỏ liên kết</button></div>)}<p>Nguồn tham khảo, không chứng minh nội dung ghi chú trùng khớp AI.</p></div>}
             {troGiup && <div className="space-y-1 border-l-2 border-teal-500 px-2 py-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">
               <p>Mở Ghi âm & AI để ghi âm bằng microphone, nghe lại và gửi Gemini phiên âm. Kiểm tra văn bản trước khi ghi nhận.</p>
@@ -187,7 +213,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
         {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
-          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} onChenGhiChu={sanSang?(text,source)=>{const next=[noiDung,text].filter(Boolean).join("\n\n");if(next.length>4000||!source||nguonAi.length>=20)return false;setNguonAi(old=>[...old,source]);setNoiDung(next);setChot(false);return true}:undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
+          onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} thanhVien={ds} onChenGhiChu={sanSang ? chenTuAi : undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}
           onMoTrang={onMoMuc && (muc=>{setTapTrung(false);onMoMuc(muc)})}
           duThao={<XemTruocBienBan cuocHopId={cuocHopId} token={token} danhSach={danhSach} hop={hop} thanhVien={thanhVien} trongCongCu
             onDong={()=>{setMucCongCu('');focusNhap()}} mucDuocMo={congCuDuocMo} onMoMuc={setMucCongCu}/>}/>}

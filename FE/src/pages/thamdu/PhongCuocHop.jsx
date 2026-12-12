@@ -491,7 +491,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   )}
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
-                      <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
+                      <GhiChuCuocHop key={[cuocHopId, nguoiDung.nguoiDungId].join(':')} nguoiDungId={nguoiDung.nguoiDungId} cuocHopId={cuocHopId} token={token}
                         kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach}
                         hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
                         congCu={{

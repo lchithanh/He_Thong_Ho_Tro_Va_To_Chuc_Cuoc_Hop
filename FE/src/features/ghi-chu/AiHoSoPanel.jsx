@@ -4,12 +4,15 @@ import PhienAmHieuChinh from './PhienAmHieuChinh.jsx'
 import GhiAmTrinhDuyet from './GhiAmTrinhDuyet.jsx'
 import { buttons, field } from './styles.js'
 
-export default function AiHoSoPanel({cuocHopId, token, hop, onChenGhiChu}) {
+export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onChenGhiChu}) {
   const [recordings,R]=useState([]), [transcripts,T]=useState([]), [history,H]=useState([])
   const [selected,S]=useState(null), [result,K]=useState(null), [draft,D]=useState('')
   const [file,F]=useState(null), [consent,C]=useState(false), [busy,B]=useState(''), [error,E]=useState('')
   const [notice,N]=useState('')
   const [insert,I]=useState(null)
+  const nhan = new Set((insert?.text ?? '').split(/\r?\n/).filter(d=>d.includes(':'))
+    .map(d=>d.split(':',1)[0].trim().toLocaleLowerCase('vi')))
+  const goiYTen = [...new Set(thanhVien.map(n=>n.hoTen).filter(ten=>ten && nhan.has(ten.toLocaleLowerCase('vi'))))]
   const openInsert=(text,source,metadata)=>I({text,source,metadata})
   const [elapsed,Elapsed]=useState(0)
   useEffect(()=>{if(!busy){Elapsed(0);return}const start=Date.now();Elapsed(0);const timer=setInterval(()=>Elapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer)},[busy])
@@ -60,8 +63,14 @@ export default function AiHoSoPanel({cuocHopId, token, hop, onChenGhiChu}) {
       <h4 className="font-semibold">Chọn nội dung chèn vào ghi chú</h4><p className="text-xs">{insert.source}</p>
       <p className="text-xs text-amber-700">Kiểm tra và xóa phần không liên quan. Nội dung AI không tự động trở thành kết luận của chủ trì.</p>
       <textarea className={field} rows={6} value={insert.text} onChange={e=>I(old=>({...old,text:e.target.value}))}/>
+      {!!goiYTen.length && <label className="block text-xs">Người phát biểu theo nhãn trong văn bản
+        <select className={field} value={goiYTen.includes(insert.ten)?insert.ten:''} onChange={e=>I(old=>({...old,ten:e.target.value}))}>
+          <option value="">Giữ người đang chọn</option>
+          {goiYTen.map(ten=><option key={ten}>{ten}</option>)}
+        </select>
+      </label>}
       <p className="text-xs">{insert.text.length}/4000 ký tự tối đa mỗi ghi chú</p>
-      <div className="flex flex-wrap gap-2"><button type="button" className={buttons.primary} disabled={!!busy||!insert.text.trim()||insert.text.length>4000||!onChenGhiChu} onClick={()=>{if(onChenGhiChu(insert.text.trim(),insert.metadata)===false){E('Nội dung sau khi chèn vượt 4000 ký tự. Hãy rút gọn hoặc lưu ghi chú đang soạn trước.');return}I(null);E('');N('Đã chèn vào ô ghi chú. Kiểm tra trước khi lưu.')}}>Xác nhận chèn</button><button type="button" className={buttons.secondary} onClick={()=>I(null)}>Hủy</button></div>
+      <div className="flex flex-wrap gap-2"><button type="button" className={buttons.primary} disabled={!!busy||!insert.text.trim()||insert.text.length>4000||!onChenGhiChu} onClick={()=>{if(onChenGhiChu(insert.text.trim(),insert.metadata,goiYTen.includes(insert.ten)?insert.ten:'')===false){E('Nội dung sau khi chèn vượt 4000 ký tự. Hãy rút gọn hoặc lưu ghi chú đang soạn trước.');return}I(null);E('');N('Đã chèn vào ô ghi chú. Kiểm tra trước khi lưu.')}}>Xác nhận chèn</button><button type="button" className={buttons.secondary} onClick={()=>I(null)}>Hủy</button></div>
     </div>}
     <section className="space-y-2"><h4 className="font-semibold">Lịch sử phân tích (20 gần nhất)</h4>{history.map(h=><button type="button" key={h.ketQuaAiId} className={buttons.secondary+' w-full'} disabled={!!busy} onClick={()=>run('Đang đọc hồ sơ…',async()=>K(await aiApi.detail(cuocHopId,token,h.ketQuaAiId)))}>#{h.ketQuaAiId} · {h.thoiGianKetThuc}</button>)}</section>
   </div>
