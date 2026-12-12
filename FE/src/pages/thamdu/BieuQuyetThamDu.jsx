@@ -186,9 +186,13 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
           const dangMo = muc.trangThai === 'DANG_MO'
           const dangXem = phienDangXem === muc.bieuQuyetId
           const thoiLuong = soPhutGiuaHaiMoc(muc.thoiGianBatDau, muc.thoiGianKetThuc)
-          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc}
+          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} hienDongHo={!dangXem || muc.daBoPhieu == null}
             benPhai={!dangMo && <KetQuaBieuQuyetThamDu token={token} cuocHopId={muc.cuocHopId} bieuQuyetId={muc.bieuQuyetId} />}>
             {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
+            {dangMo && !dangXem && muc.soPhieuDaGui != null && muc.soCuTri > 0 && <div className="flex items-center gap-3 text-sm">
+              <progress aria-label="Tiến độ biểu quyết" value={muc.soPhieuDaGui} max={muc.soCuTri} className="h-2 flex-1 accent-teal-600"/>
+              <strong>{muc.soPhieuDaGui}/{muc.soCuTri} đã gửi phiếu</strong>
+            </div>}
             {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
             {dangMo && <>
               {muc.daBoPhieu == null ? <p role="alert" className="text-sm text-amber-800 phong-toi:text-phong-vang">Phiên kín chưa được cấu hình khóa hợp lệ. Liên hệ quản trị; không thể gửi phiếu lúc này.</p> : muc.daBoPhieu && !muc.choPhepSuaPhieu

@@ -1,3 +1,4 @@
+import { NhacVongBau } from './DieuHanhTrucTiep.jsx'
 import { useEffect, useState } from 'react'
 import TienDoBoPhieu from '../../components/TienDoBoPhieu.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
@@ -57,6 +58,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         <h4 className="font-semibold">{lanBauPhu ? `Bầu phụ vòng ${soVong} · Lượt ${lanBauPhu}` : `Vòng ${soVong}`}</h4>
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
       </div>
+      {laChuTri && !chiXem && trangThai==='DANG_MO' && <NhacVongBau/>}
       <dl className="em-flow-facts grid grid-cols-2 gap-3">
         <div><dt>Số suất</dt><dd>{soNguoiDuocChon}</dd></div>
         <div><dt>Lựa chọn mỗi phiếu</dt><dd>{vong.kieuLuaChon === "FREE" ? "Tự do" : vong.kieuLuaChon === "MAX_N" ? "Tối đa " + gioiHan : "Đúng " + gioiHan}</dd></div>
