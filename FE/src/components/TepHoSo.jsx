@@ -1,3 +1,4 @@
+import { baoKetQua } from '../services/thongBaoThaoTac.js'
 import { useCallback, useState } from 'react'
 import { NoiDungXemTruoc } from '../pages/thuky/XemTruocTepKeHoach.jsx'
 import Eye from 'lucide-react/dist/esm/icons/eye.mjs'
@@ -36,9 +37,11 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
       lienKet.download = ten
       document.body.appendChild(lienKet)
       lienKet.click()
+      baoKetQua('Đã bắt đầu tải ' + ten)
       lienKet.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
+      baoKetQua('Không tải được tệp.', false)
       setLoiTai(error.message)
     } finally {
       setDangTai(false)
@@ -58,7 +61,7 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
             <Eye className="mr-1 inline-block" size={14} aria-hidden="true" />
             {mo ? 'Đóng xem trước' : 'Xem trước'}
           </button>}
-          {!file && <button type="button" disabled={dangTai} onClick={taiTep} className={lopNut}>
+          {!file && <button type="button" disabled={dangTai} aria-busy={dangTai} onClick={taiTep} className={lopNut}>
             <Download className="mr-1 inline-block" size={14} aria-hidden="true" />
             {dangTai ? 'Đang tải tệp…' : 'Tải xuống'}
           </button>}

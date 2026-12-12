@@ -1,3 +1,5 @@
+import { baoKetQua } from '../../services/thongBaoThaoTac.js'
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -21,9 +23,9 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
   const daLoc = uuTienCuocHop(danhSach, dichThongBao?.cuocHopId)?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.thoiGianTrinh, khoangNgay))
   const [dangMo, setDangMo] = useState({})
-  const [dangXuLy, setDangXuLy] = useState(false)
+  const [nutDangXuLy, setNutDangXuLy] = useState(null)
+  const dangXuLy = nutDangXuLy !== null
   const [loi, setLoi] = useState('')
-  const [thongBao, setThongBao] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -51,14 +53,13 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
 
     const yKien = new FormData(event.currentTarget).get('yKien').trim()
     setLoi('')
-    setThongBao('')
 
     if (thaoTac === 'tra-lai' && !yKien) {
       setLoi('Vui lòng nhập lý do trả lại biên bản.')
       return
     }
 
-    setDangXuLy(true)
+    setNutDangXuLy({ id: bienBan.yeuCauPheDuyetId, thaoTac })
 
     try {
       const ketQua = await xuLyDuyetBienBan(bienBan, thaoTac, yKien || null, token)
@@ -66,11 +67,12 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
       setDanhSach((hienTai) =>
         hienTai.filter((muc) => muc.yeuCauPheDuyetId !== bienBan.yeuCauPheDuyetId),
       )
-      setThongBao(ketQua.message)
+      baoKetQua(ketQua.message)
     } catch (loiXuLy) {
+      baoKetQua('Chưa xử lý được yêu cầu duyệt.', false)
       setLoi(loiXuLy.message)
     } finally {
-      setDangXuLy(false)
+      setNutDangXuLy(null)
     }
   }
 
@@ -79,9 +81,8 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
       <h2 className="text-lg font-bold">Biên bản chờ tôi duyệt</h2>
 
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
-      {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
 
-      {!loi && danhSach === null && <p role="status">Đang tải biên bản…</p>}
+      {!loi && danhSach === null && <ChoDuLieu>Đang tải biên bản…</ChoDuLieu>}
       {danhSach?.length === 0 && <p>Hiện chưa có biên bản chờ bạn duyệt.</p>}
 
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biên bản hoặc tên cuộc họp"
@@ -134,6 +135,7 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
               <button
                 type="submit"
                 value="phe-duyet"
+                aria-busy={nutDangXuLy?.id === bienBan.yeuCauPheDuyetId && nutDangXuLy?.thaoTac === 'phe-duyet'}
                 disabled={dangXuLy}
                 className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
@@ -142,6 +144,7 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
               <button
                 type="submit"
                 value="tra-lai"
+                aria-busy={nutDangXuLy?.id === bienBan.yeuCauPheDuyetId && nutDangXuLy?.thaoTac === 'tra-lai'}
                 disabled={dangXuLy}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
               >

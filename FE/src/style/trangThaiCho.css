@@ -37,3 +37,17 @@ html[data-em-loading]::before { position:fixed; inset:0 auto auto 0; height:3px;
 @keyframes em-shine { from{background-position:100% 0} to{background-position:0 0} }
 @keyframes em-arrive { from{opacity:.65;translate:0 4px} to{opacity:1;translate:0 0} }
 @keyframes em-pop { 0%{scale:.75} 55%{scale:1.16} 100%{scale:1} }
+
+.em-feedback { overflow-wrap:anywhere; border-left-width:4px }
+.em-feedback[role="alert"] { border-left-color:#dc2626 }
+.em-feedback[role="status"] { border-left-color:#0d9488 }
+button[aria-busy="true"]:disabled { cursor:progress }
+button[aria-busy="true"]:disabled::before {
+  content:''; display:inline-block; width:1em; height:1em; margin-right:.45em;
+  vertical-align:-.15em; border:2px solid currentColor; border-right-color:transparent; border-radius:50%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  button[aria-busy="true"]:disabled::before { animation:em-spin .8s linear infinite }
+  .em-feedback { animation:em-arrive .18s ease-out }
+}
+@keyframes em-spin { to { transform:rotate(360deg) } }

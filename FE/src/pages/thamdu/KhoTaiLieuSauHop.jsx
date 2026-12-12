@@ -1,3 +1,4 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../../api/apiClient.js'
 import { layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
@@ -67,7 +68,7 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
         : !lichSu.length ? <p>Chưa có lượt xem hoặc tải.</p> : lichSu.map((m, i) =>
           <p key={i} className="break-all">{dinhDangNgayGio(m.luc)} · {m.loai === 'XEM_TRUOC' ? 'Xem trước' : 'Tải xuống'} · {m.ten}</p>)}
     </div>}
-    {!kho && <p role="status">Đang tải tài liệu…</p>}
+    {!kho && <ChoDuLieu>Đang tải tài liệu…</ChoDuLieu>}
     {kho?.loi && <p role="alert" className="text-red-700">Không mở được kho tài liệu. Hãy kiểm tra quyền truy cập hoặc thử lại.</p>}
     {kho?.thieu && <p role="alert" className="text-red-700">Chưa tải đủ danh sách PDF chính thức.</p>}
     {ds?.length === 0 && <p>Không có tệp phù hợp.</p>}

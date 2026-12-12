@@ -1,3 +1,5 @@
+import { baoKetQua } from '../../services/thongBaoThaoTac.js'
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
 import NguonTongHopGemini from '../../components/NguonTongHopGemini.jsx'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
@@ -48,7 +50,8 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
-  const [dangLuu, setDangLuu] = useState(false)
+  const [nutDangLuu, setNutDangLuu] = useState(null)
+  const dangLuu = Boolean(nutDangLuu)
   const [dangPhatHanh, setDangPhatHanh] = useState(false)
   const [loiPhatHanh, setLoiPhatHanh] = useState('')
   const [dangNhapGhiChu, setDangNhapGhiChu] = useState(false)
@@ -134,6 +137,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       capNhatBanXemTruoc(form)
       setThongBaoGhiChu(daChen ? 'Đã đưa ghi chú vào trường chưa có dữ liệu. ' + (daCo ? 'Giữ nguyên trường đã có ghi chú/điểm danh để tránh trùng. ' : '') + 'Kiểm tra rồi lưu biên bản.' : 'Bản nháp đã có ghi chú hoặc điểm danh. Không chèn lại; bạn có thể sửa trực tiếp nội dung.')
     } catch (loi) {
+      baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
       setLoiLuu(loi.message)
     } finally {
       setDangNhapGhiChu(false)
@@ -227,7 +231,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       ghiChuThayDoi: form.get('ghiChuThayDoi')?.trim() || null,
     }
 
-    setDangLuu(true)
+    setNutDangLuu(trinhSauLuu ? 'trinh' : 'luu')
 
     try {
       const bienBanMoi = bienBanId
@@ -239,11 +243,13 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       setThongBaoGhiChu('')
       setDangSua(false)
       setLanLuu((hienTai) => hienTai + 1)
+      if (!trinhSauLuu) baoKetQua('Đã lưu biên bản.')
       if (trinhSauLuu) await trinhBanDaLuu(bienBanMoi.bienBanId, form.get('ghiChuTrinh')?.trim() || null)
     } catch (loi) {
+      baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
       setLoiLuu(loi.message)
     } finally {
-      setDangLuu(false)
+      setNutDangLuu(null)
     }
   }
 
@@ -258,6 +264,7 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
       setBaoCaoDoiChieu(await doiChieuBienBan(bienBanId, token))
     } catch (loi) {
       setBaoCaoDoiChieu(null)
+      baoKetQua('Không thể đối chiếu biên bản.', false)
       setLoiTrinh(loi.message)
     } finally {
       setDangDoiChieu(false)
@@ -281,6 +288,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
     const baoCao = await doiChieuBienBan(id, token)
     setBaoCaoDoiChieu(baoCao)
     if (!baoCao.duocTrinh) {
+      baoKetQua('Chưa thể trình. Hãy kiểm tra kết quả đối chiếu.', false)
       setLoiTrinh('Hãy sửa các mục chưa khớp và lưu lại biên bản trước khi trình.')
       return
     }
@@ -290,9 +298,11 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
       ...hienTai,
       trangThai: ketQua.trangThai,
     }))
+    baoKetQua('Đã trình biên bản. Đang chờ chủ trì duyệt.')
     setYeuCauPheDuyetId(ketQua.yeuCauPheDuyetId)
     setLanTai((lan) => lan + 1)
   } catch (loi) {
+    baoKetQua('Chưa trình được biên bản.', false)
     setLoiTrinh(loi.message)
   } finally {
     setDangTrinh(false)
@@ -306,8 +316,10 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
     setLoiPhatHanh('')
     try {
       setBienBan(await phatHanhBienBan(cuocHopId, token))
+      baoKetQua('Đã phát hành biên bản.')
       onPhatHanh?.()
     } catch (error) {
+      baoKetQua('Chưa phát hành được biên bản.', false)
       setLoiPhatHanh(error.message)
     } finally {
       setDangPhatHanh(false)
@@ -348,7 +360,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
       <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" />
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {bienBan === undefined ? (
-        !loiTai && <p role="status" className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Đang tải biên bản…</p>
+        !loiTai && <ChoDuLieu>Đang tải biên bản…</ChoDuLieu>
       ) : bienBan === null || (dangSua && coTheSua) ? (
         <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
           {bienBan?.trangThai === 'BI_TRA_LAI' && bienBan.yKienPhanHoi && (
@@ -440,16 +452,16 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
             <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
           </details>
-          <div className="em-drafting-save"><button value="luu"
+          <div className="em-drafting-save"><button value="luu" aria-busy={nutDangLuu === 'luu'}
             type="submit"
             disabled={dangLuu || dangTrinh || dangNhapGhiChu}
             className="border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            {dangLuu ? 'Đang lưu…' : dangSua ? 'Lưu chỉnh sửa' : 'Lưu nháp biên bản'}
+            {nutDangLuu === 'luu' ? 'Đang lưu…' : dangSua ? 'Lưu chỉnh sửa' : 'Lưu nháp biên bản'}
           </button>
-          <button type="submit" value="trinh" disabled={dangLuu || dangTrinh || dangNhapGhiChu || coTepChuaLuu}
+          <button type="submit" value="trinh" aria-busy={nutDangLuu === 'trinh'} disabled={dangLuu || dangTrinh || dangNhapGhiChu || coTepChuaLuu}
             className="border border-teal-700 bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {dangTrinh ? 'Đang trình…' : 'Lưu và trình duyệt'}
+            {dangTrinh ? 'Đang trình…' : nutDangLuu === 'trinh' ? 'Đang lưu và trình…' : 'Lưu và trình duyệt'}
           </button>
           {dangSua && <button type="button" className="em-action" disabled={dangLuu || dangNhapGhiChu}
             onClick={()=>{if(window.confirm('Hủy chỉnh sửa biên bản chưa lưu?')) {setDangSua(false);setBanNhapXemTruoc(null);setLoiLuu('');setThongBaoGhiChu('');setGoiY(null);setLoiGoiY('')}}}>Hủy chỉnh sửa</button>}
@@ -461,8 +473,8 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">
               Biên bản #{bienBan.bienBanId} ·{' '}
               {TEN_TRANG_THAI[bienBan.trangThai] ?? bienBan.trangThai}
-              {bienBan.trangThai === 'CHO_DUYET' && bienBan.tenNguoiDuyet
-                ? ` · Đang chờ ${bienBan.tenNguoiDuyet}`
+              {bienBan.trangThai === 'CHO_DUYET'
+                ? ` · Đang chờ ${bienBan.tenNguoiDuyet || 'chủ trì'} duyệt`
                 : ''}
             </p>
           </div>
@@ -555,7 +567,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       {bienBan?.trangThai === 'DA_PHE_DUYET' && (
         <div className="space-y-2">
-          <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh}
+          <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh} aria-busy={dangPhatHanh}
             className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {dangPhatHanh ? 'Đang phát hành…' : 'Phát hành biên bản'}
           </button>

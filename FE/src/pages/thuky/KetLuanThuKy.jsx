@@ -1,3 +1,5 @@
+import { baoKetQua } from '../../services/thongBaoThaoTac.js'
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { daCoKetQua } from '../../utils/chenNguonVanBan.js'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import LichSuKetLuan from '../../components/LichSuKetLuan.jsx'
@@ -34,10 +36,10 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
-  const [dangLuu, setDangLuu] = useState(false)
+  const [nutDangLuu, setNutDangLuu] = useState(null)
+  const dangLuu = Boolean(nutDangLuu)
   const [lanTai, setLanTai] = useState(0)
   const [lanDoiChieu, setLanDoiChieu] = useState(0)
-  const [thongBao, setThongBao] = useState('')
   const [coTepChuaLuu, setCoTepChuaLuu] = useState(false)
   const coTheSua = ketLuan === null
     || ['NHAP', 'BI_TRA_LAI'].includes(ketLuan?.trangThai)
@@ -94,14 +96,13 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     if (coTepChuaLuu) return
 
     setLoiLuu('')
-    setThongBao('')
 
     if (!tieuDe) {
       setLoiLuu('Vui lòng nhập tiêu đề kết luận.')
       return
     }
 
-    setDangLuu(true)
+    setNutDangLuu(thaoTac === 'trinh' ? 'trinh' : 'luu')
 
     try {
       const duLieu = { tieuDe, noiDung: noiDung || null }
@@ -115,6 +116,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         const baoCao = await doiChieuKetLuan(cuocHopId, token, ketLuanMoi.noiDung ?? noiDung)
         if (!baoCao.duocTrinh) {
           const maLoi = baoCao.cacMuc.filter(m => m.chan).map(m => m.ma)
+          baoKetQua('Đã lưu nháp. Kiểm tra đối chiếu trước khi trình.', false)
           setLoiLuu('Đã lưu nháp. Chưa thể trình. ' + (maLoi.length
             ? 'Kiểm tra lại kết quả ' + maLoi.join(', ')
             : 'Cần biên bản đã duyệt và còn hiệu lực.'))
@@ -127,15 +129,16 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           yeuCauPheDuyetId: ketQuaTrinh.yeuCauPheDuyetId,
           capPheDuyet: 'CHU_TRI',
         }))
-        setThongBao(ketQuaTrinh.message)
+        baoKetQua(ketQuaTrinh.message)
         setLanTai((lan) => lan + 1)
       } else {
-        setThongBao('Đã lưu kết luận.')
+        baoKetQua('Đã lưu kết luận.')
       }
     } catch (loi) {
+      baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
       setLoiLuu(loi.message)
     } finally {
-      setDangLuu(false)
+      setNutDangLuu(null)
     }
 
   }
@@ -168,7 +171,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
-        !loiTai && <p role="status" className="text-sm text-slate-600">Đang tải kết luận…</p>
+        !loiTai && <ChoDuLieu>Đang tải kết luận…</ChoDuLieu>
       ) : coTheSua ? (
         <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
           {ketLuan?.trangThai === 'BI_TRA_LAI' && ketLuan.ghiChuPhanHoi && (
@@ -197,7 +200,6 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             <TroLyVanBan noiDungDangSoan={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung} cuocHopId={cuocHopId} token={token} loai="ket-luan" disabled={dangLuu} nhanChen="Dùng làm nội dung kết luận" onChen={dungBanGoiY} />
           </details>
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
-          {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
 
           <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
             <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
@@ -205,19 +207,19 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
           <div className="em-drafting-save"><button
             type="submit"
-            value="luu"
+            value="luu" aria-busy={nutDangLuu === 'luu'}
             disabled={dangLuu || coTepChuaLuu}
             className="border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            {dangLuu ? 'Đang lưu…' : ketLuan ? 'Lưu chỉnh sửa' : 'Lưu nháp kết luận'}
+            {nutDangLuu === 'luu' ? 'Đang lưu…' : ketLuan ? 'Lưu chỉnh sửa' : 'Lưu nháp kết luận'}
           </button>
           <button
               type="submit"
-              value="trinh"
+              value="trinh" aria-busy={nutDangLuu === 'trinh'}
               disabled={dangLuu || coTepChuaLuu}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
-              {dangLuu ? 'Đang lưu và trình…' : 'Lưu và trình duyệt'}
+              {nutDangLuu === 'trinh' ? 'Đang lưu và trình…' : 'Lưu và trình duyệt'}
             </button>{coTepChuaLuu && <p role="status" className="text-xs">Tải tệp đã chọn lên hoặc bỏ chọn trước khi lưu và trình.</p>}</div>
         </form>
       ) : (
@@ -225,7 +227,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           <p className="text-sm text-slate-600">
             Kết luận #{ketLuan.ketLuanId} ·{' '}
             {TEN_TRANG_THAI[ketLuan.trangThai] ?? ketLuan.trangThai}
-            {ketLuan.capPheDuyet && ketLuan.trangThai === 'CHO_DUYET'
+            {ketLuan.trangThai === 'CHO_DUYET'
               ? ` · Chờ chủ trì${ketLuan.tenNguoiDuyet ? ` ${ketLuan.tenNguoiDuyet}` : ''}`
               : ''}
           </p>
@@ -242,7 +244,6 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
               {ketLuan.quaHanPhatHanh && ' · Quá hạn'}
             </p>
           )}
-          {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
           {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -31,7 +32,7 @@ export default function BienBanChoPhatHanh({ dichThongBao, token }) {
       <h2 className="text-lg font-semibold">Biên bản chờ phát hành</h2>
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
-      {danhSach === null && !loi && <p role="status">Đang tải danh sách biên bản…</p>}
+      {danhSach === null && !loi && <ChoDuLieu>Đang tải danh sách biên bản…</ChoDuLieu>}
       {danhSach?.length === 0 && <p className="text-sm text-slate-600">Chưa có biên bản chờ bạn phát hành.</p>}
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biên bản hoặc tên cuộc họp"
         cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày duyệt biên bản" />}

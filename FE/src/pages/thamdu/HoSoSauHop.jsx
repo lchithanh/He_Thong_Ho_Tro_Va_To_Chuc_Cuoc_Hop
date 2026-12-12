@@ -1,3 +1,4 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import KhoTaiLieuSauHop from './KhoTaiLieuSauHop.jsx'
 import { useEffect, useState } from 'react'
@@ -9,11 +10,13 @@ import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
-function moTaVanBan(trangThai, loai) {
+function moTaVanBan(trangThai, loai, hop) {
   if (!trangThai) return null
   if (['DA_DUYET', 'DA_PHE_DUYET'].includes(trangThai)) {
-    return loai === 'Biên bản' ? 'Chờ thư ký phát hành' : 'Chờ chủ trì phát hành'
+    const nguoi = loai === 'Biên bản' ? hop.thuKy || 'thư ký' : hop.chuTri || 'chủ trì'
+    return 'Chờ ' + nguoi + ' phát hành'
   }
+  if (trangThai === 'CHO_DUYET' && hop.chuTri) return 'Chờ ' + hop.chuTri + ' duyệt'
   return { DA_THU_HOI: 'Đã thu hồi', CHUA_SOAN: 'Chưa soạn', NHAP: 'Đang soạn', CHO_DUYET: 'Chờ chủ trì duyệt',
     TRA_LAI: 'Cần chỉnh sửa', DA_PHAT_HANH: 'Đã phát hành' }[trangThai] ?? trangThai
 }
@@ -44,7 +47,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
         if (hop.trangThai === 'DA_KET_THUC' &&
             (hop.nguoiChuTriId === nguoiDungId || hop.duocToChuc)) {
           danhSach.set(hop.cuocHopId, {
-            id: hop.cuocHopId, dieuHanh: true, chuTri: hop.tenNguoiChuTri ?? hop.tenChuTri,
+            id: hop.cuocHopId, dieuHanh: true, thuKy: hop.tenThuKyCuocHop, chuTri: hop.tenNguoiChuTri ?? hop.tenChuTri,
             tieuDe: hop.tieuDe,
             ma: hop.maCuocHop,
             ketThuc: hop.thoiGianKetThucThucTe,
@@ -85,7 +88,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
   return (
     <section className={LOP_THE + ' space-y-4'}>
       <div className="em-page-title"><h1>Hồ sơ sau họp</h1></div>
-      {!ketQua && <p role="status">Đang tải hồ sơ sau họp…</p>}
+      {!ketQua && <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu>}
       {ketQua?.loi > 0 && <p role="alert" className="text-sm">Một phần danh sách chưa tải được.</p>}
       {ketQua?.danhSach.length === 0 && ketQua.loi === 0 && <p>Chưa có hồ sơ sau họp.</p>}
       {ketQua?.danhSach.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm cuộc họp, mã, chủ trì hoặc văn bản"
@@ -110,8 +113,8 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
                     <li key={tab}>
                       {hop.dieuHanh && onMoVanBan && trangThai !== 'DA_PHAT_HANH'
                         ? <button type="button" className="rounded py-1 text-left text-blue-900 hover:underline"
-                            onClick={() => onMoVanBan(hop.id, tab)}><strong>{ten}</strong> · {moTaVanBan(trangThai, ten)}</button>
-                        : <span><strong>{ten}</strong> · {moTaVanBan(trangThai, ten)}</span>}
+                            onClick={() => onMoVanBan(hop.id, tab)}><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</button>
+                        : <span><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</span>}
                     </li>
                   ))}
                 </ul>

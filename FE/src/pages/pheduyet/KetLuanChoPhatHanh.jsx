@@ -1,3 +1,5 @@
+import { baoKetQua } from '../../services/thongBaoThaoTac.js'
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -22,8 +24,8 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
   const [khoangNgay, setKhoangNgay] = useState({})
   const [dangMo, setDangMo] = useState({})
   const [loi, setLoi] = useState('')
-  const [thongBao, setThongBao] = useState('')
-  const [dangPhatHanhId, setDangPhatHanhId] = useState(null)
+  const [nutDangXuLy, setNutDangXuLy] = useState(null)
+  const dangPhatHanhId = nutDangXuLy?.id ?? null
   const [lanTai, setLanTai] = useState(0)
 
   useEffect(() => {
@@ -46,20 +48,20 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
   async function xuLyPhatHanh(ketLuan) {
     if (dangPhatHanhId !== null) return
 
-    setDangPhatHanhId(ketLuan.ketLuanId)
+    setNutDangXuLy({ id: ketLuan.ketLuanId, thaoTac: 'phat-hanh' })
     setLoi('')
-    setThongBao('')
 
     try {
       await phatHanhKetLuan(ketLuan.cuocHopId, token)
       setDanhSach((hienTai) =>
         hienTai.filter((muc) => muc.ketLuanId !== ketLuan.ketLuanId),
       )
-      setThongBao('Đã phát hành kết luận cuộc họp.')
+      baoKetQua('Đã phát hành kết luận cuộc họp.')
     } catch (loiPhatHanh) {
+      baoKetQua('Chưa phát hành được kết luận.', false)
       setLoi(loiPhatHanh.message)
     } finally {
-      setDangPhatHanhId(null)
+      setNutDangXuLy(null)
     }
   }
 
@@ -75,12 +77,11 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
       return
     }
 
-    setDangPhatHanhId(ketLuan.ketLuanId)
+    setNutDangXuLy({ id: ketLuan.ketLuanId, thaoTac })
     setLoi('')
-    setThongBao('')
     try {
       const ketQua = await xuLyDuyetKetLuan(ketLuan, thaoTac, yKien || null, token)
-      setThongBao(ketQua.message)
+      baoKetQua(ketQua.message)
       if (thaoTac === 'tra-lai') {
         setDanhSach((hienTai) =>
           hienTai.filter((muc) => muc.ketLuanId !== ketLuan.ketLuanId),
@@ -89,9 +90,10 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
         setLanTai((hienTai) => hienTai + 1)
       }
     } catch (loiXuLy) {
+      baoKetQua('Chưa xử lý được yêu cầu duyệt.', false)
       setLoi(loiXuLy.message)
     } finally {
-      setDangPhatHanhId(null)
+      setNutDangXuLy(null)
     }
   }
 
@@ -104,8 +106,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
       <h2 className="text-lg font-bold">{cheDo === 'duyet' ? 'Kết luận chờ duyệt' : 'Kết luận chờ phát hành'}</h2>
 
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
-      {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
-      {!loi && danhSach === null && <p role="status">Đang tải kết luận…</p>}
+      {!loi && danhSach === null && <ChoDuLieu>Đang tải kết luận…</ChoDuLieu>}
       {danhSachHienThi?.length === 0 && (
         <p className="text-sm text-slate-600">{cheDo === 'duyet' ? 'Chưa có kết luận chờ bạn duyệt.' : 'Chưa có kết luận chờ bạn phát hành.'}</p>
       )}
@@ -160,14 +161,16 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
                   <button
                     type="submit"
                     value="phe-duyet"
+                    aria-busy={dangPhatHanhId === ketLuan.ketLuanId && nutDangXuLy?.thaoTac === 'phe-duyet'}
                     disabled={dangPhatHanhId !== null}
                     className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
                   >
-                    {dangPhatHanhId === ketLuan.ketLuanId ? 'Đang xử lý…' : 'Phê duyệt'}
+                    {dangPhatHanhId === ketLuan.ketLuanId && nutDangXuLy?.thaoTac === 'phe-duyet' ? 'Đang xử lý…' : 'Phê duyệt'}
                   </button>
                   <button
                     type="submit"
                     value="tra-lai"
+                    aria-busy={dangPhatHanhId === ketLuan.ketLuanId && nutDangXuLy?.thaoTac === 'tra-lai'}
                     disabled={dangPhatHanhId !== null}
                     className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
                   >
@@ -180,6 +183,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
               <button
                 type="button"
                 disabled={dangPhatHanhId !== null}
+                aria-busy={dangPhatHanhId === ketLuan.ketLuanId}
                 onClick={() => xuLyPhatHanh(ketLuan)}
                 className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >

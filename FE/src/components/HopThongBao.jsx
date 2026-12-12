@@ -1,5 +1,5 @@
 import { ChoDuLieu } from './TrangThaiCho.jsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
@@ -67,7 +67,17 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const [sapXep, setSapXep] = useState('moi')
   const [hopThu, setHopThu] = useState(null)
-  const [soChuaDoc, setSoChuaDoc] = useState(0)
+  const [soChuaDoc, setSoChuaDoc] = useState(null)
+  const chuong = useRef(null)
+  const truoc = useRef(null)
+  useEffect(() => {
+    const cu = truoc.current
+    truoc.current = { token, nhomId, soChuaDoc }
+    if (cu?.token !== token || cu.nhomId !== nhomId || cu.soChuaDoc == null || soChuaDoc <= cu.soChuaDoc) return
+    if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      chuong.current?.animate?.([0, -16, 13, -9, 6, 0].map(goc => ({ transform: 'rotate(' + goc + 'deg)' })), { duration: 520 })
+    }
+  }, [soChuaDoc, token, nhomId])
   const [loiTai, setLoiTai] = useState('')
   const [loi, setLoi] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
@@ -87,7 +97,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   }, [mo, token, nhomId, phien])
 
   useEffect(() => {
-    if (!mo || !token) return
+    if (!mo || !token || dangLuu) return
     const controller = new AbortController()
     async function taiHopThu() {
       try {
@@ -111,7 +121,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
     }
     taiHopThu()
     return () => controller.abort()
-  }, [mo, token, nhomId, lanTai])
+  }, [mo, token, nhomId, lanTai, phien, dangLuu])
 
   const { soLuong, ketQua } = useMemo(() => {
     const dem = Object.fromEntries(NHOM.map(([ma]) => [ma, 0]))
@@ -131,6 +141,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   const danhSachHienThi = ketQua.slice(trangHienTai * coTrang, (trangHienTai + 1) * coTrang)
 
   async function doc(id) {
+    if (dangLuu) return false
     setDangLuu(true)
     setLoi('')
     try {
@@ -163,7 +174,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   return <>
     <button type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
       aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : tieuDe} title={tieuDe}>
-      <Bell size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
+      <Bell ref={chuong} style={{ transformOrigin: "50% 15%" }} size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
       {chuaDoc > 0 && <span key={chuaDoc} aria-hidden="true" className="em-unread-count em-bell-count absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
         {chuaDoc > 99 ? '99+' : chuaDoc}
       </span>}
