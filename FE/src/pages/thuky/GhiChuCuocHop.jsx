@@ -92,7 +92,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
       if (dsNut.length && !e.shiftKey && document.activeElement===dsNut.at(-1)) { e.preventDefault();dsNut[0].focus() }
     }
     if (!sanSang || e.target!==oNhap.current) return
-    if (phimGhi(e)) { e.preventDefault(); ghi(); return }
+    if (phimGhi(e)) { e.preventDefault(); if (!e.repeat) ghi(); return }
     if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key) && ds[Number(e.key)-1] && !chot) { e.preventDefault();doiNguoi(ds[Number(e.key)-1].hoTen) }
     if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='d') { e.preventDefault();doiChot() }
   }
@@ -144,7 +144,7 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
         <div className="so-tay-dau-vao flex min-w-0 min-h-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
           <div className="shrink-0 px-3 pt-3 pb-2 sm:px-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-sm">GHI CHÚ TRỰC TIẾP</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length ?? '—'} đã lưu</span></div>
-            <h2 className="so-tay-title">{hop?.tieuDe || 'Cuộc họp'}</h2><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Chọn người, nhập nội dung và nhấn Enter để ghi.</p>
+            <h2 className="so-tay-title">{hop?.tieuDe || 'Cuộc họp'}</h2><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Enter để ghi · Shift + Enter xuống dòng</p>
           </div>
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
 
@@ -162,9 +162,10 @@ export default function GhiChuCuocHop({ cuocHopId, token, kichHoat, thanhVien, h
             </div>
             <ThanhChonNguoi thanhVien={ds} nguoi={nguoiDangGhi} onChange={doiNguoi} disabled={!sanSang} chot={chot}/>
             <div className={'border bg-white phong-toi:bg-phong-mat '+(chot?'border-emerald-500':'border-slate-300 phong-toi:border-phong-vien')}>
-              <textarea ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={5} maxLength={4000} value={noiDung} disabled={!sanSang}
+              <textarea aria-keyshortcuts="Enter Control+Enter Meta+Enter" ref={oNhap} aria-label={chot?'Nội dung chủ trì chốt':'Nội dung ghi chú'} rows={5} maxLength={4000} value={noiDung} disabled={!sanSang}
                 onChange={e=>{setNoiDung(e.target.value);if(!e.target.value.trim())setNguonAi([])}} placeholder={chot?'Ghi quyết định thực tế của chủ trì…':'Nhập nội dung phát biểu hoặc kết luận cuộc họp…'} className={field+' !border-0 !bg-transparent !shadow-none !text-base min-w-0 min-h-24 max-h-60 resize-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600'}/>
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
+                <span className={'text-xs tabular-nums '+(noiDung.length>=3800?'text-amber-700':'text-slate-500')}>{noiDung.length}/4000</span>
                 <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>setMucCongCu('ai')}><Mic size={16}/> Ghi âm &amp; phiên âm</button>
                 <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">Gemini · microphone trình duyệt</span>
                 <span className="text-[11px] tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{noiDung.length}/4000</span>

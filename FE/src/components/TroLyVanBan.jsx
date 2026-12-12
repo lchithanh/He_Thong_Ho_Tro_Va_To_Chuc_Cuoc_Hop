@@ -18,7 +18,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, 
         token, method: 'POST', duLieu: { loai, dungAi, maNguon: dungAi ? banNguon.maNguon : null },
       }), 'Không thể tạo bản gợi ý.')
       if (dungAi) setGoiY({id,k}); else setNguon({id,k})
-    } catch (e) { setLoi(e.message); if(dungAi && e.status===409) {setNguon(null);setGoiY(null)} }
+    } catch (e) { setLoi(e.status >= 500 || /PreparedStatement|bad SQL|JDBC|SQLException/i.test(e.message) ? 'Không thể tổng hợp nguồn hoặc tạo gợi ý. Hãy thử lại hoặc báo quản trị viên.' : e.message); if(dungAi && e.status===409) {setNguon(null);setGoiY(null)} }
     finally { setDangTai(false) }
   }
   return <section className="em-assistant space-y-3 rounded-lg border p-3">

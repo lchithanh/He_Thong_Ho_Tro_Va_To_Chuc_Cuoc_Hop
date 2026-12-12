@@ -5,6 +5,25 @@ export default function BanXemTruocVanBan({
   tenLoai, tieuDe, noiDung, trangThai, thongTin = [],
   tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN, tenNguoiKy, ngayPhatHanh, cheDoDoc = false,
 }) {
+  const [dangXuat, setDangXuat] = useState(false)
+  const [loiXuat, setLoiXuat] = useState(false)
+  async function xuat(kieu) {
+    setDangXuat(true)
+    setLoiXuat(false)
+    try {
+      const { taoBanSao } = await import('./xuatVanBan.js')
+      const blob = await taoBanSao({tenLoai, tieuDe, noiDung, trangThai}, kieu)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = 'Ban-sao-' + tenLoai + '.' + kieu
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+    } catch {
+      setLoiXuat(true)
+    } finally {
+      setDangXuat(false)
+    }
+  }
   const [hienViTriDau, setHienViTriDau] = useState(false)
   const [xemA4, setXemA4] = useState(!cheDoDoc)
   const tieuDeVanBan = tieuDe?.trim() || 'Chưa có tiêu đề'
@@ -29,6 +48,13 @@ export default function BanXemTruocVanBan({
           className="rounded-md border border-slate-300 phong-toi:border-phong-vien px-2 py-1 text-xs font-semibold text-slate-700 phong-toi:text-phong-chu-phu aria-pressed:border-red-300 aria-pressed:bg-red-50 aria-pressed:text-red-800">
           Vị trí con dấu
         </button>}
+        {noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
+          <span>{dangXuat ? 'Đang xuất…' : 'Tải bản sao'}</span>
+          {['docx','pdf'].map(kieu => <button key={kieu} type="button" disabled={dangXuat}
+            className="rounded border px-2 py-1 font-semibold hover:border-teal-600"
+            onClick={()=>xuat(kieu)}>{kieu === 'docx' ? 'Word' : 'PDF'}</button>)}
+        </div>}
+        {loiXuat && <p role="alert">Không thể xuất văn bản. Hãy thử lại.</p>}
       </header>
       {!xemA4 ? <article className="em-reading-view bg-white px-4 py-4 text-sm leading-relaxed phong-toi:bg-phong-mat">
         <p className="text-xs font-medium uppercase text-slate-500 phong-toi:text-phong-chu-phu">{tenLoai}</p>

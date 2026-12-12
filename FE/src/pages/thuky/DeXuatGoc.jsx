@@ -1,3 +1,4 @@
+import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { layNoiDungDeXuatGoc } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -57,7 +58,7 @@ export default function DeXuatGoc({ cuocHopId, token, chiThanhPhan = false }) {
               {cacMuc.map(([nhan, giaTri]) => (
                 <div key={nhan} className="border-b border-amber-200/70 pb-2 phong-toi:border-phong-vien">
                   <dt className={LOP_CHU_PHU + ' font-semibold'}>{nhan}</dt>
-                  <dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">{giaTri}</dd>
+                  <dd className="mt-0.5 whitespace-pre-wrap wrap-anywhere">{nhan === 'Nội dung cuộc họp' ? <NoiDungSoanThao noiDung={giaTri} /> : giaTri}</dd>
                 </div>
               ))}
             </dl>

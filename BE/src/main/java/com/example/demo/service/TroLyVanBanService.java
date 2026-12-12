@@ -26,7 +26,6 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class TroLyVanBanService {
     private final CuocHopRepository hopRepository;
-    private final org.springframework.jdbc.core.simple.JdbcClient jdbc;
     private final KetLuanCuocHopRepository ketLuanRepository;
     private final QuyenKetLuanService quyen;
     private final GhiChuCuocHopService ghiChu;
@@ -52,7 +51,7 @@ public class TroLyVanBanService {
                 if (!List.of("NHAP", "BI_TRA_LAI").contains(kl.getTrangThai()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Kết luận không còn được sửa");
             });
-            var cacGhiChu = jdbc.sql("SELECT ghi_chu_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, phien_ban FROM ghi_chu_cuoc_hop WHERE cuoc_hop_id = :id ORDER BY ghi_chu_id").param("id", hopId).query(GhiChuCuocHopService.GhiChu.class).list();
+            var cacGhiChu = ghiChu.xem(hopId, nd);
             nguon = cacGhiChu.stream().filter(m -> m.noiDungChot() != null && !m.noiDungChot().isBlank())
                     .map(m -> "[GC-" + m.ghiChuId() + "] " + m.noiDungChot()).reduce("", (a,b) -> a + "\n" + b);
         } else throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");

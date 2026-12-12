@@ -1,3 +1,5 @@
+import { daCoKetQua } from '../../utils/chenNguonVanBan.js'
+import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { doiChieuKetLuan } from '../../api/ketLuanCuocHopApi.js'
 
@@ -37,7 +39,7 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
 
   useEffect(() => {
     setBaoCao(null)
-    kiemTra(undefined)
+    kiemTra(layNoiDung ? noiDung : undefined)
     return () => yeuCau.current?.abort()
     // Tải nguồn theo cuộc họp; không gửi bản nháp tự động mỗi lần gõ.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,7 +65,7 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
         </div>
         {bbDaDuyet && bb.noiDung && <details className="rounded-md border p-2">
           <summary className="cursor-pointer font-medium">Nội dung biên bản chính thức</summary>
-          <p className="mt-2 whitespace-pre-wrap break-words">{bb.noiDung}</p>
+          <NoiDungSoanThao className="mt-2 break-words" noiDung={bb.noiDung} />
         </details>}
         <p role="status" className={daThayDoi ? 'text-amber-800' : baoCao.duocTrinh ? 'text-emerald-800' : 'text-red-800'}>
           {daThayDoi ? 'Nội dung đã thay đổi; hãy đối chiếu lại.' : baoCao.duocTrinh
@@ -84,10 +86,10 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
           <p className="text-xs text-slate-500">{muc.ma}</p>
           <p className="whitespace-pre-wrap break-words">{muc.noiDungNguon}</p>
           {muc.canhBao.map((canhBao) => <p key={canhBao} className="text-xs text-amber-800">{canhBao}</p>)}
-          {chenNoiDung && muc.noiDungNguon && !muc.chan && <button type="button"
+          {chenNoiDung && muc.noiDungNguon && !muc.chan && (daCoKetQua(noiDung, muc.noiDungNguon) ? <span className="text-teal-700">Đã có trong kết luận</span> : <button type="button"
             className="rounded-md border px-2 py-1 text-blue-800" onClick={() => chenNoiDung(muc.noiDungNguon)}>
             Chèn vào kết luận
-          </button>}
+          </button>)}
           </div>
         </details>)}
       </>}

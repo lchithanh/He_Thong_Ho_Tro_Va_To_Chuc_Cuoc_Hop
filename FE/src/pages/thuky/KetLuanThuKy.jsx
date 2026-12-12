@@ -1,3 +1,4 @@
+import { daCoKetQua } from '../../utils/chenNguonVanBan.js'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import LichSuKetLuan from '../../components/LichSuKetLuan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
@@ -5,6 +6,7 @@ import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
+  doiChieuKetLuan,
   capNhatKetLuanNhap,
   layKetLuanTheoCuocHop,
   trinhDuyetKetLuan,
@@ -63,7 +65,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
   function chenNoiDung(noiDung) {
     const o = oNoiDung.current
-    if (!o || dangLuu || o.value.includes(noiDung)) return
+    if (!o || dangLuu || daCoKetQua(o.value, noiDung)) return
     o.setRangeText((o.value.trim() ? '\n\n' : '') + noiDung, o.value.length, o.value.length, 'end')
     o.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(o.form)
@@ -110,6 +112,14 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       setLanDoiChieu((lan) => lan + 1)
       setBanNhapXemTruoc(null)
       if (thaoTac === 'trinh') {
+        const baoCao = await doiChieuKetLuan(cuocHopId, token, ketLuanMoi.noiDung ?? noiDung)
+        if (!baoCao.duocTrinh) {
+          const maLoi = baoCao.cacMuc.filter(m => m.chan).map(m => m.ma)
+          setLoiLuu('Đã lưu nháp. Chưa thể trình. ' + (maLoi.length
+            ? 'Kiểm tra lại kết quả ' + maLoi.join(', ')
+            : 'Cần biên bản đã duyệt và còn hiệu lực.'))
+          return
+        }
         const ketQuaTrinh = await trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token)
         setKetLuan((hienTai) => ({
           ...hienTai,
@@ -149,7 +159,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={ketLuan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? ketLuan?.ngayPhatHanh} />
         <div data-vb-muc="doi-chieu"><DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
-          noiDung={banNhapXemTruoc?.noiDung}
+          noiDung={banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
           layNoiDung={coTheSua ? () => oNoiDung.current?.value : undefined}
           chenNoiDung={coTheSua ? chenNoiDung : undefined} /></div>
         </div>
