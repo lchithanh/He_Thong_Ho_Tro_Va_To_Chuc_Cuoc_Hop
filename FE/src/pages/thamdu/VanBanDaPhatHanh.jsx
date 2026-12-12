@@ -2,7 +2,6 @@ import { Fragment } from 'react'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -63,17 +62,24 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
   )
 }
 
-export function DanhSachVanBanDaPhatHanh({ token, loai }) {
+export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   const phienDongBo = useDongBoDuLieu()
   const { ten, layDanhSach, truongId } = LOAI_VAN_BAN[loai]
   const tenVietThuong = ten.toLocaleLowerCase('vi')
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
-  const [idDangXem, setIdDangXem] = useState(null)
+  const [idDaChon, setIdDangXem] = useState(undefined)
+  const dich = cuocHopDich == null ? null : danhSach?.find(vb => String(vb.cuocHopId) === String(cuocHopDich))
+  const idDangXem = idDaChon === undefined ? dich?.[truongId] : idDaChon
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
   const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.ngayPhatHanh, khoangNgay))
+
+  if (dich && daLoc.includes(dich)) {
+    daLoc.splice(daLoc.indexOf(dich), 1)
+    daLoc.unshift(dich)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -86,7 +92,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
         }
       })
       .catch((loiTai) => {
-        if (!controller.signal.aborted) setLoi(loiTai.message)
+        if (!controller.signal.aborted) {
+          setDanhSach(null)
+          setLoi(loiTai.message)
+        }
       })
 
     return () => controller.abort()
@@ -100,7 +109,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
       {!loi && danhSach === null && (
         <p role="status" className="text-sm text-slate-600">Đang tải {tenVietThuong}…</p>
       )}
-      {danhSach?.length === 0 && (
+      {cuocHopDich != null && danhSach && !dich && (
+        <p role="status">Văn bản trong thông báo không còn trong danh sách bạn được phép xem.</p>
+      )}
+      {cuocHopDich == null && danhSach?.length === 0 && (
         <p className="text-sm text-slate-600">Bạn chưa có {tenVietThuong} đã phát hành.</p>
       )}
 
@@ -138,13 +150,16 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
             {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
                 <HieuLucVanBan vanBan={vanBan} />
-                {loai === 'bien-ban' ? (
+                {vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? <p>Văn bản đã thu hồi.</p> : loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (
                   <>
-                    <h4 className="text-lg font-bold">{vanBan.tieuDe}</h4>
-                    <NoiDungSoanThao className="text-sm leading-7"
-                      noiDung={vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? 'Văn bản đã thu hồi.' : vanBan.noiDung || 'Xem nội dung trong tệp đính kèm.'} />
+                    <BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp"
+                      tieuDe={vanBan.tieuDe} noiDung={vanBan.noiDung}
+                      trangThai={nhanHieuLuc(vanBan)}
+                      ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
+                      thongTin={[['Cuộc họp', vanBan.tieuDeCuocHop]]} />
+                    {!vanBan.noiDung && <p>Xem nội dung trong tệp đính kèm.</p>}
                     <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
                   </>
                 )}
@@ -157,8 +172,8 @@ export function DanhSachVanBanDaPhatHanh({ token, loai }) {
   )
 }
 
-export default function VanBanDaPhatHanh({ token }) {
-  const [loai, setLoai] = useState('ket-luan')
+export default function VanBanDaPhatHanh({ token, dichThongBao }) {
+  const [loai, setLoai] = useState(dichThongBao?.loai === 'bien-ban' ? 'bien-ban' : 'ket-luan')
 
   return (
     <div className="space-y-4">
@@ -180,7 +195,7 @@ export default function VanBanDaPhatHanh({ token }) {
           ))}
         </nav>
       </header>
-      <DanhSachVanBanDaPhatHanh key={`${loai}:${token}`} token={token} loai={loai} />
+      <DanhSachVanBanDaPhatHanh key={`${loai}:${token}`} token={token} loai={loai} cuocHopDich={loai === dichThongBao?.loai ? dichThongBao.cuocHopId : undefined} />
     </div>
   )
 }

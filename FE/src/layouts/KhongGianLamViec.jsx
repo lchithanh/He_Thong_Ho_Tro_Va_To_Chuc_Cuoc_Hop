@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import PhongCuocHop from '../pages/thamdu/PhongCuocHop.jsx'
@@ -23,6 +23,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const [mucDangChon, setMucDangChon] = useState('tong-quan')
   const [lichDangMoTuHoSo, setLichDangMoTuHoSo] = useState(null)
   const [hoSoDangXem, setHoSoDangXem] = useState(null)
+  const lanMoVanBan = useRef(0)
   const [dichThongBao, setDichThongBao] = useState(null)
   const [hopVuaKetThuc, setHopVuaKetThuc] = useState(null)
   const [phongHopId, setPhongHopId] = useState(docPhongHopTuHash)
@@ -90,6 +91,13 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
+    // Người nhận văn bản có thể không được xem đề xuất gốc.
+    if (loai === 'BIEN_BAN_DA_PHAT_HANH' || loai === 'KET_LUAN_DA_PHAT_HANH') {
+      chonMuc('van-ban-da-phat-hanh')
+      setDichThongBao({ id: muc.id, lanMo: ++lanMoVanBan.current, cuocHopId, loai: loai === 'BIEN_BAN_DA_PHAT_HANH' ? 'bien-ban' : 'ket-luan' })
+      window.scrollTo(0, 0)
+      return
+    }
     if (loai === 'CUOC_HOP_BAT_DAU' || loai?.startsWith('BAU_CHON')) {
       moPhongHop(loai?.startsWith('BAU_CHON') ? `${cuocHopId}/bau-chon` : cuocHopId)
       return
@@ -185,7 +193,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           }} />
       ) : TrangHienTai ? (
         <TrangHienTai
-          key={`${mucDangChon}:${tuViecChoXuLy}:${mucVanBanBanDau ?? ''}:${dichThongBao?.id ?? ''}`}
+          key={`${mucDangChon}:${tuViecChoXuLy}:${mucVanBanBanDau ?? ''}:${dichThongBao?.id ?? ''}:${dichThongBao?.lanMo ?? ''}`}
           tuViecChoXuLy={tuViecChoXuLy}
           soViecCho={soMuc[mucDangChon]}
           soTab={soTab}
