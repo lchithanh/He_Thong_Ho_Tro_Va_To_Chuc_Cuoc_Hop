@@ -150,7 +150,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
             </td></tr>
             {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
-                <HieuLucVanBan vanBan={vanBan} />
+                <HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={vanBan.cuocHopId} loai={loai} />
                 {vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? <p>Văn bản đã thu hồi.</p> : loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (

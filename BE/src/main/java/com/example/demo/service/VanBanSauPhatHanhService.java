@@ -70,6 +70,7 @@ public class VanBanSauPhatHanhService {
         String hanhDong = switch (yc.thaoTac()) { case "DINH_CHINH" -> "đính chính"; case "THU_HOI" -> "thu hồi"; default -> "thay thế"; };
         thongBao.gui(hop, nguoiId, "bien-ban".equals(loai) ? "BIEN_BAN_DA_PHAT_HANH" : "KET_LUAN_DA_PHAT_HANH",
                 ten + " đã được " + hanhDong, kq.tieuDe(), realtime.nguoiDocVanBan(hop));
+        realtime.baoCuocHop(hop, nguoiId);
         return kq;
     }
 

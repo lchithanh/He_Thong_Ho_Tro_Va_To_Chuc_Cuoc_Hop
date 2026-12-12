@@ -322,14 +322,14 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           disabled={dangLuu || dangTrinh} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới trạng thái</button>}
       </div>
 
-      <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp'}
+      <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
         mucNguon={bienBan === null || (dangSua && coTheSua)
           ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['gemini','Tổng hợp Gemini'],['tro-ly','Trợ lý soạn thảo'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
           : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
         banXem={bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
-          tieuDe={banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
-          noiDung={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
+          tieuDe={bienBan?.hieuLuc?.tieuDe ?? banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
+          noiDung={bienBan?.hieuLuc ? bienBan.hieuLuc.noiDung : banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
           trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
       )}>
@@ -345,7 +345,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <p className="whitespace-pre-wrap">{g.ketLuanChuTri}</p>
         </article>)}
       </details>
-      <HieuLucVanBan vanBan={bienBan} />
+      <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" />
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {bienBan === undefined ? (
         !loiTai && <p role="status" className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">Đang tải biên bản…</p>
