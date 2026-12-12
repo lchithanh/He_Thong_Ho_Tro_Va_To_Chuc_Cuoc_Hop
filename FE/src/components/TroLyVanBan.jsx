@@ -1,3 +1,4 @@
+import { ChoSoanThao } from './TrangThaiCho.jsx'
 import { useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 
@@ -25,7 +26,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, 
     <h4 className="font-semibold">Trợ lý soạn văn bản</h4>
     <p className="text-xs text-slate-600">Xem nguồn nội bộ trước khi chọn gửi AI. Không tự lưu hay phát hành văn bản.</p>
     <button type="button" disabled={disabled || dangTai} className="em-action" onClick={() => tao(false)}>1. Tổng hợp và xem nguồn</button>
-    {dangTai && <p role="status">Đang tổng hợp…</p>}
+    {dangTai && <ChoSoanThao dungAi={Boolean(banNguon)} />}
     {loi && <p role="alert" className="text-rose-700">{loi}</p>}
     {banNguon && <div className="space-y-2">
       <strong>Dữ liệu nguồn được phép xem</strong>

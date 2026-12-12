@@ -1,0 +1,39 @@
+/* Số chưa đọc và số hồ sơ chờ xử lý */
+.em-shell .em-nav-link .em-nav-badge,
+.em-shell .em-view-badge, body .em-unread-count {
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; min-width:19px; min-height:19px; padding:1px 6px;
+  background:#dc2626 !important; color:white !important; border:none;
+  font-size:11px; font-weight:700; line-height:1.3; font-variant-numeric:tabular-nums;
+}
+body .em-unread-dot { background:#dc2626 !important }
+body .em-bell-count { box-shadow:0 0 0 2px white }
+.em-wait-draft { padding:14px; background:rgba(13,148,136,.065); border:1px solid #0d948841; border-radius:10px; font-size:13px }
+.em-wait-draft p { font-size:12px; opacity:.82 }
+.em-signal { display:inline-flex; align-items:center; height:22px; gap:3px }
+.em-signal i { width:3px; height:18px; background:#0d9488; border-radius:3px }
+.em-signal i:nth-child(2n) { animation-delay:-.28s; height:13px }
+.em-signal i:nth-child(3n) { animation-delay:-.55s }
+.em-wait-data { padding:16px 0; font-size:13px }
+.em-wait-data i { display:block; margin-top:12px; height:12px; width:96%; border-radius:5px;
+  background:linear-gradient(105deg,#94a3b822 35%,#0d948826 50%,#94a3b822 65%); background-size:240% 100% }
+.em-wait-data i:first-child { width:48% }
+.em-wait-data i:last-child { width:72% }
+.em-wait-track { margin:10px 0; height:4px; border-radius:8px; overflow:hidden; background:#0d948824 }
+.em-wait-track::after,html[data-em-loading]::before {
+  content:''; display:block; width:42%; height:100%; background:linear-gradient(90deg,transparent,#0d9488,#2dd4bf,transparent)
+}
+html[data-em-loading]::before { position:fixed; inset:0 auto auto 0; height:3px; z-index:2147483646; pointer-events:none }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-em-loading]::before { animation:em-sweep 1.3s .25s infinite backwards }
+  .em-wait-track::after { animation:em-sweep 1.45s infinite }
+  .em-signal i { animation:em-wave .72s ease-in-out infinite alternate }
+  .em-wait-data i { animation:em-shine 1.6s linear infinite }
+  .em-main > :not(dialog) { animation:em-arrive .19s ease-out }
+  .em-bell-count { animation:em-pop .32s ease-out }
+}
+@keyframes em-sweep { from{transform:translateX(-100%)} to{transform:translateX(240%)} }
+@keyframes em-wave { from{transform:scaleY(.25)} to{transform:scaleY(1)} }
+@keyframes em-shine { from{background-position:100% 0} to{background-position:0 0} }
+@keyframes em-arrive { from{opacity:.65;translate:0 4px} to{opacity:1;translate:0 0} }
+@keyframes em-pop { 0%{scale:.75} 55%{scale:1.16} 100%{scale:1} }

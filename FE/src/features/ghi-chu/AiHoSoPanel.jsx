@@ -29,7 +29,7 @@ export default function AiHoSoPanel({cuocHopId, token, hop, onChenGhiChu}) {
     {notice&&<div role="status" className="fixed right-5 top-20 z-50 max-w-sm rounded-lg border border-teal-200 bg-white p-4 text-teal-800 shadow-lg"><strong>{notice}</strong><button type="button" className="ml-3" aria-label="Đóng thông báo" onClick={()=>N('')}>×</button></div>}
     {error&&<p role="alert" className="text-rose-700">{error}</p>}{busy&&<div role="status" className="sticky top-0 z-10 rounded-lg border border-teal-300 bg-white phong-toi:bg-phong-nen p-3 shadow-sm space-y-2">
       <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border-2 border-teal-200 border-t-teal-600 motion-safe:animate-spin"/><strong className="flex-1">{busy}</strong><span className="tabular-nums text-xs">{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')}</span></div>
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-teal-100"><div className="h-full w-full bg-teal-500 motion-safe:animate-pulse"/></div>
+      <div aria-hidden="true" className="em-wait-track"/>
       <p className="text-xs text-slate-500">{busy.includes('Gemini')?'Đang chờ phản hồi Gemini. Vui lòng không đóng panel.':'Đang xử lý yêu cầu, vui lòng chờ.'}</p>
     </div>}
     <button type="button" className={buttons.secondary} disabled={!!busy} onClick={()=>run('Đang tải…',refresh)}>Tải lại hồ sơ</button>

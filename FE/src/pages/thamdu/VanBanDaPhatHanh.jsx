@@ -1,3 +1,4 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { Fragment } from 'react'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -107,7 +108,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
 
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {!loi && danhSach === null && (
-        <p role="status" className="text-sm text-slate-600">Đang tải {tenVietThuong}…</p>
+        <ChoDuLieu>Đang tải {tenVietThuong}…</ChoDuLieu>
       )}
       {cuocHopDich != null && danhSach && !dich && (
         <p role="status">Văn bản trong thông báo không còn trong danh sách bạn được phép xem.</p>

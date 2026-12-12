@@ -1,3 +1,4 @@
+import { ChoDuLieu } from './TrangThaiCho.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
@@ -163,7 +164,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
     <button type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
       aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : tieuDe} title={tieuDe}>
       <Bell size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
-      {chuaDoc > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
+      {chuaDoc > 0 && <span key={chuaDoc} aria-hidden="true" className="em-unread-count em-bell-count absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
         {chuaDoc > 99 ? '99+' : chuaDoc}
       </span>}
     </button>
@@ -193,7 +194,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
               <button type="button" key={ma} aria-pressed={ma === loc}
                 className={`rounded-lg px-3 py-2 font-semibold ${ma === loc ? 'bg-blue-800 text-white' : 'hover:bg-blue-50 phong-toi:hover:bg-phong-mat-noi'}`}
                 onClick={() => { setLoc(ma); setTrang(0) }}>
-                {ten} <span className={`ms-1 rounded-full px-2 py-0.5 tabular-nums ${ma === 'chua-doc' ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-800'}`}>
+                {ten} <span className={`ms-1 rounded-full px-2 py-0.5 tabular-nums ${ma === 'chua-doc' ? 'em-unread-count' : 'bg-slate-100 text-slate-800'}`}>
                   {danhSach ? soLuong[ma] : '…'}
                 </span>
               </button>
@@ -211,7 +212,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
               <option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option>
             </select>
           </div>
-          {!danhSach && !loiTai && <p role="status">Đang tải thông báo…</p>}
+          {!danhSach && !loiTai && <ChoDuLieu>Đang tải thông báo…</ChoDuLieu>}
           {danhSach && danhSachHienThi.length === 0 && <p className={LOP_CHU_PHU}>Không có thông báo phù hợp.</p>}
           {danhSach && <>
             <ul className="space-y-2">
@@ -221,7 +222,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
                   : 'border-blue-200 bg-blue-50 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh'}`}>
                 <div className="min-w-0">
                   <div className="flex items-start gap-2">
-                    {!muc.daDoc && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-700" aria-label="Chưa đọc" role="img" />}
+                    {!muc.daDoc && <span className="mt-1.5 size-2 shrink-0 rounded-full em-unread-dot" aria-label="Chưa đọc" role="img" />}
                     <h3 className="wrap-anywhere font-bold">{muc.tieuDe}</h3>
                   </div>
                   <p className="mt-1 line-clamp-2 wrap-anywhere">{muc.noiDung}</p>
