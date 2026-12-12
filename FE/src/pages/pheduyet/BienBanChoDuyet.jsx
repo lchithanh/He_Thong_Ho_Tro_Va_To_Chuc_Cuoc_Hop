@@ -1,3 +1,4 @@
+import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
@@ -12,12 +13,12 @@ import {
   xuLyDuyetBienBan,
 } from '../../api/bienBanApi.js'
 
-export default function BienBanChoDuyet({ token }) {
+export default function BienBanChoDuyet({ dichThongBao, token }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
-  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+  const daLoc = uuTienCuocHop(danhSach, dichThongBao?.cuocHopId)?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.thoiGianTrinh, khoangNgay))
   const [dangMo, setDangMo] = useState({})
   const [dangXuLy, setDangXuLy] = useState(false)

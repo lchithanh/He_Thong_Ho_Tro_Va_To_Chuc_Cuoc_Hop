@@ -1,3 +1,4 @@
+import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
@@ -14,7 +15,7 @@ import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from '../thuky/DoiChieuKetLuan.jsx'
 import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
 
-export default function KetLuanChoPhatHanh({ token, cheDo }) {
+export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
@@ -94,7 +95,7 @@ export default function KetLuanChoPhatHanh({ token, cheDo }) {
     }
   }
 
-  const danhSachHienThi = danhSach?.filter((ketLuan) => cheDo === 'duyet'
+  const danhSachHienThi = uuTienCuocHop(danhSach, dichThongBao?.cuocHopId)?.filter((ketLuan) => cheDo === 'duyet'
     ? ketLuan.trangThai === 'CHO_DUYET'
     : ketLuan.trangThai === 'DA_DUYET')
 

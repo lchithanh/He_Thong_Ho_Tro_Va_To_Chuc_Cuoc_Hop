@@ -1,3 +1,4 @@
+import { dichXuLy, menuCanBo } from './dieuHuongTheoViec.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
@@ -11,7 +12,7 @@ import { useSoViecChoXuLy } from './useSoViecChoXuLy.js'
 import { layMenuKhongGianLamViec } from './menuKhongGianLamViec.js'
 
 function docPhongHopTuHash() {
-  return /^#cuoc-hop\/([1-9]\d{0,9}(?:\/(?:tai-lieu|bau-chon))?)$/.exec(window.location.hash)?.[1] ?? null
+  return /^#cuoc-hop\/([1-9]\d{0,9}(?:\/(?:tai-lieu|bau-chon|bieu-quyet))?)$/.exec(window.location.hash)?.[1] ?? null
 }
 
 export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
@@ -34,9 +35,12 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   }, [])
 
   const laTruongVanPhong = nguoiDung.truongPhong && nguoiDung.tenPhongBan?.trim().toLocaleLowerCase('vi') === 'văn phòng'
-  const cacMuc = layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong)
+  const mucTheoVaiTro = layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong)
 
-  const { duLieu, soMuc, soTab } = useSoViecChoXuLy(token, cacMuc)
+  const { duLieu, soMuc, soTab, hoSoDuocXem } = useSoViecChoXuLy(token, mucTheoVaiTro)
+  const cacMuc = maVaiTro === 'CAN_BO' && !laQuanLy
+    ? menuCanBo(mucTheoVaiTro, hoSoDuocXem, soMuc, nguoiDung.nguoiDungId, mucDangChon)
+    : mucTheoVaiTro
   const mucHienTai = cacMuc.find((muc) => muc.id === mucDangChon)
   const TrangHienTai = mucHienTai?.Trang
 
@@ -98,6 +102,17 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       window.scrollTo(0, 0)
       return
     }
+    const dich = dichXuLy(loai)
+    if (dich) {
+      chonMuc(dich[0], false, dich[1])
+      setDichThongBao({ id: muc.id, cuocHopId, lanMo: ++lanMoVanBan.current })
+      window.scrollTo(0, 0)
+      return
+    }
+    if (loai === 'BIEU_QUYET_MO') {
+      moPhongHop(`${cuocHopId}/bieu-quyet`)
+      return
+    }
     if (loai === 'CUOC_HOP_BAT_DAU' || loai?.startsWith('BAU_CHON')) {
       moPhongHop(loai?.startsWith('BAU_CHON') ? `${cuocHopId}/bau-chon` : cuocHopId)
       return
@@ -128,7 +143,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         'bieu-quyet': duLieu['bieu-quyet']?.hoSo?.filter((muc) => muc.cuocHopId === Number(id)).length,
         'bau-chon': duLieu['bau-chon']?.hoSo?.filter((muc) => muc.cuocHopId === Number(id)).length,
       }}
-      mucBanDau={mucHoSo === 'bau-chon' ? mucHoSo : undefined}
+      mucBanDau={['bau-chon', 'bieu-quyet'].includes(mucHoSo) ? mucHoSo : undefined}
       onQuayLai={roiPhongHop} onDaKetThuc={sauKhiKetThuc} onMoHoSo={moHoSoTuPhongHop} onMoThongBao={moThongBao} />
   }
 
