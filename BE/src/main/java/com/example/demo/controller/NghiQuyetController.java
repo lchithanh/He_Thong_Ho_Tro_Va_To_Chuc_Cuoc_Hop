@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.service.KhoHoSoService;
+
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/cuoc-hop")
 public class NghiQuyetController {
+    private final KhoHoSoService kho;
     private static final String NGHI_QUYET = "/{cuocHopId}/nghi-quyet";
     private final NghiQuyetService nghiQuyet;
     private final NguoiDungHienTaiService nguoiDung;
@@ -76,8 +79,9 @@ public class NghiQuyetController {
     }
 
     @GetMapping(NGHI_QUYET + "/{id}/tep")
-    public ResponseEntity<byte[]> tep(@PathVariable Integer cuocHopId, @PathVariable Integer id, Authentication auth) {
+    public ResponseEntity<byte[]> tep(@PathVariable Integer cuocHopId, @PathVariable Integer id, @RequestParam(defaultValue="false") boolean xemTruoc, Authentication auth) {
         var tep = nghiQuyet.taiTep(cuocHopId, id, nguoiDung.layNguoiDungId(auth));
+        kho.ghi(cuocHopId, nguoiDung.layNguoiDungId(auth), tep.tenFile(), xemTruoc);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
                 .body(tep.noiDung());
     }

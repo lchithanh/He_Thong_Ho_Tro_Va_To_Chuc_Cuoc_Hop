@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.service.KhoHoSoService;
+
 import com.example.demo.service.NguoiDungHienTaiService;
 import com.example.demo.service.TepPhatHanhService;
 import java.io.IOException;
@@ -13,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @RequestMapping("/api/cuoc-hop/{hop}/van-ban/{loai}/tep-chinh-thuc")
 public class TepPhatHanhController {
+    private final KhoHoSoService kho;
     private final TepPhatHanhService service;
     private final NguoiDungHienTaiService nguoi;
 
@@ -30,8 +33,9 @@ public class TepPhatHanhController {
 
     @GetMapping("/{v}")
     public ResponseEntity<byte[]> tai(@PathVariable("hop") int hop, @PathVariable("loai") String loai,
-                                      @PathVariable("v") int v, Authentication auth) {
+                                      @PathVariable("v") int v, @RequestParam(defaultValue="false") boolean xemTruoc, Authentication auth) {
         var data = service.tai(hop, loai, nguoi.layNguoiDungId(auth), v);
+        kho.ghi(hop, nguoi.layNguoiDungId(auth), loai+"-"+hop+"-v"+v+".pdf", xemTruoc);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+loai+"-"+hop+"-v"+v+".pdf")
                 .body(data);

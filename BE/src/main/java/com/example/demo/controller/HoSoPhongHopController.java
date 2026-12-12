@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.service.KhoHoSoService;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/api/cuoc-hop/{cuocHopId}/ho-so-phong-hop")
 public class HoSoPhongHopController {
+    private final KhoHoSoService kho;
     private final HoSoPhongHopService hoSoPhongHop;
     private final NguoiDungHienTaiService nguoiDungHienTai;
 
@@ -44,10 +47,17 @@ public class HoSoPhongHopController {
         return Map.of("taiLieuId", hoSoPhongHop.taiLen(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), file, ghiChu));
     }
 
+    @GetMapping("/lich-su-tai")
+    public java.util.List<KhoHoSoService.LanTai> lichSu(@PathVariable Integer cuocHopId, Authentication auth) {
+        return kho.lichSu(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth));
+    }
+
+
     @GetMapping("/{nhom}/tep/{taiLieuId}")
     public ResponseEntity<byte[]> docTep(@PathVariable Integer cuocHopId, @PathVariable String nhom,
-            @PathVariable Integer taiLieuId, Authentication auth) {
+            @PathVariable Integer taiLieuId, @RequestParam(defaultValue="false") boolean xemTruoc, Authentication auth) {
         var tep = hoSoPhongHop.docTep(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), nhom, taiLieuId);
+        kho.ghi(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), tep.tenFile(), xemTruoc);
         boolean pdf = tep.tenFile().toLowerCase(Locale.ROOT).endsWith(".pdf");
         var cachHienThi = pdf ? ContentDisposition.inline() : ContentDisposition.attachment();
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
