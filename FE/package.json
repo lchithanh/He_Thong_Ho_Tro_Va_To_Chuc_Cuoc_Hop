@@ -15,6 +15,7 @@
     "axios": "^1.21.0",
     "docx": "9.5.1",
     "docx-preview": "0.4.1",
+    "jszip": "3.10.2",
     "lucide-react": "^1.66.0",
     "pdfmake": "0.2.20",
     "react": "^19.3.1",

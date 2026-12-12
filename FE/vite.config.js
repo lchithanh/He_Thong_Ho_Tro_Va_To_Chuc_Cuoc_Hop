@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  optimizeDeps: { include: ['jszip', 'pdfmake/build/pdfmake.js', 'pdfmake/build/vfs_fonts.js'] },
   server: {
     proxy: {
       '/ws': {

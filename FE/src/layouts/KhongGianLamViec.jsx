@@ -244,6 +244,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         />
       ) : (
         <TongQuanCuocHop
+          key={nguoiDung.nguoiDungId} nguoiDung={nguoiDung}
           cuocHopDangDienRa={<CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan />}
           token={token}
           coTheMoDanhSach={cacMuc.some((muc) => muc.id === 'de-xuat')}
