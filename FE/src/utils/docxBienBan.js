@@ -56,16 +56,20 @@ export function soSanhNoiDungVanBan(cu, moi) {
 }
 
 export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
-  const paragraphs = (noiDung || '').replace(/\r\n?/g, '\n').split('\n').map((line, index) => {
-    const text = line.trim()
-    if (!text) return new Paragraph({ children: [] })
-    const isTitle = index === 0
-    return new Paragraph({
-      heading: isTitle ? HeadingLevel.HEADING_1 : undefined,
-      spacing: { after: 120, line: 360 },
-      children: [new TextRun({ text, bold: isTitle })],
-    })
-  })
+  const paragraphs = [
+    new Paragraph({
+      heading: HeadingLevel.HEADING_1,
+      spacing: { after: 240 },
+      children: [new TextRun({ text: tieuDe || 'Biên bản cuộc họp', bold: true })],
+    }),
+    ...(noiDung || '').replace(/\r\n?/g, '\n').split('\n').map(line => {
+      const text = line.trim()
+      return new Paragraph({
+        spacing: { after: 120, line: 360 },
+        children: text ? [new TextRun({ text })] : [],
+      })
+    }),
+  ]
   const doc = new Document({
     creator: 'eMeeting',
     title: tieuDe || 'Biên bản cuộc họp',
