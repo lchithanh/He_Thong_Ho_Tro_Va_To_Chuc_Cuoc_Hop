@@ -29,7 +29,7 @@ public class QuanLyDuongDanTepService {
             if (!fileThat.startsWith(rootThat) || !Files.isRegularFile(fileThat)) {
                 throw loi(HttpStatus.CONFLICT, "Đường dẫn tệp không hợp lệ");
             }
-            return root.relativize(file).toString().replace('\\\\', '/');
+            return root.relativize(file).toString().replace(java.io.File.separatorChar, '/');
         } catch (IOException ex) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR, "Không thể xác minh tệp vừa lưu", ex);
@@ -43,7 +43,7 @@ public class QuanLyDuongDanTepService {
 
         Path root = thuMucGoc.toAbsolutePath().normalize();
         try {
-            Path luu = Path.of(duongDanLuu.replace('\\\\', '/'));
+            Path luu = Path.of(duongDanLuu);
             Path file = (luu.isAbsolute() ? luu : root.resolve(luu)).normalize();
 
             if (!file.startsWith(root)) {
