@@ -38,6 +38,14 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void vanGiuDuocKhoiNguonKhiTrinhSoanTaoChenDongTrong() {
+        var noiDung = BQ.replace("\n", "\n\n");
+        var muc = DoiChieuKetLuanService.soSanh(noiDung, List.of(bq(false))).getFirst();
+        assertEquals("KHOP", muc.trangThai());
+        assertFalse(muc.chan());
+    }
+
+    @Test
     void nhanKhoiCoMaNguonTroLy() {
         var ds = DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ + "\n\n[BC-8] " + BC,
                 List.of(bq(false), bc()));
