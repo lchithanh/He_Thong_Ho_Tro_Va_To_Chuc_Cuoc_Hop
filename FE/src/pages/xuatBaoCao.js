@@ -9,12 +9,21 @@ function xml(x) {
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
-// Văn bản luôn là inlineStr để Excel không diễn giải tiêu đề do người dùng nhập như công thức.
+// Dùng inlineStr để Excel không diễn giải nội dung người dùng nhập thành công thức.
 function trang(ds, rong) {
-  const cot = rong.map((w, i) => '<col min="' + (i+1) + '" max="' + (i+1) + '" width="' + w + '" customWidth="1"/>')
+  const cot = rong.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>')
   const dong = ds.map(row => '<row>' + row.map(x => typeof x === 'number'
     ? '<c><v>' + x + '</v></c>' : '<c t="inlineStr"><is><t xml:space="preserve">' + xml(x) + '</t></is></c>').join('') + '</row>')
   return '<worksheet xmlns="' + bang + '"><cols>' + cot.join('') + '</cols><sheetData>' + dong.join('') + '</sheetData></worksheet>'
+}
+
+function cacBang(bc) {
+  return [
+    ['Trạng thái', 'Số hồ sơ', ...bc.trangThai],
+    ['Phòng ban', 'Số hồ sơ', ...bc.phongBan],
+    ['Phạm vi', 'Số hồ sơ', ...bc.phamVi],
+    ['Hình thức', 'Số hồ sơ', ...bc.loaiHinh],
+  ]
 }
 
 export async function excel(bc, nhan) {
@@ -34,9 +43,10 @@ export async function excel(bc, nhan) {
   file.file('xl/_rels/workbook.xml.rels', `<Relationships xmlns="${rel}">
     <Relationship Id="r1" Type="${ns}/worksheet" Target="worksheets/sheet1.xml"/>
     <Relationship Id="r2" Type="${ns}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`)
-  file.file('xl/worksheets/sheet1.xml', trang([[tieuDe], [nhan], [bc.ghiChu], [], ...bc.so,
-    [], ['Trạng thái', 'Hồ sơ'], ...bc.trangThai, [], ['Phòng ban', 'Hồ sơ'], ...bc.phongBan], [46, 16]))
-  file.file('xl/worksheets/sheet2.xml', trang([bc.cot, ...bc.dong], [26, 55, 16, 32, 26, 12, 10, 12]))
+  const tongHop = [[tieuDe], [nhan], [bc.ghiChu], [], ['Chỉ tiêu', 'Giá trị'], ...bc.so, [],
+    ...cacBang(bc).flatMap(([ten, cot, ds]) => [[ten, cot], ...ds, []])]
+  file.file('xl/worksheets/sheet1.xml', trang(tongHop, [42, 22]))
+  file.file('xl/worksheets/sheet2.xml', trang([bc.cot, ...bc.dong], [20, 42, 18, 28, 20, 18, 25, 12, 12, 15]))
   return file.generateAsync({ type: 'blob', mimeType: mime + 'sheet', compression: 'DEFLATE' })
 }
 
@@ -46,21 +56,34 @@ async function pdf(bc, nhan) {
   ])
   maker.addVirtualFileSystem(fonts)
   const table = (head, data, widths) => ({
-    margin: [0, 10, 0, 8], layout: 'lightHorizontalLines',
+    margin: [0, 8, 0, 8], layout: 'lightHorizontalLines',
     table: { widths, headerRows: 1, body: [
       head.map(text => ({ text, bold: true, color: '#ffffff', fillColor: '#0f766e' })),
       ...data.map(row => row.map(x => String(x ?? ''))),
     ] },
   })
+  const tongHop = table(['Chỉ tiêu', 'Giá trị'], bc.so, ['*', 90])
+  const bangNhom = [
+    { text: 'Thống kê theo trạng thái', bold: true, margin: [0, 8, 0, 2] },
+    table(['Trạng thái', 'Số hồ sơ'], bc.trangThai, ['*', 55]),
+    { text: 'Thống kê theo phòng ban', bold: true, margin: [0, 8, 0, 2] },
+    table(['Phòng ban', 'Số hồ sơ'], bc.phongBan, ['*', 55]),
+    { text: 'Thống kê theo phạm vi', bold: true, margin: [0, 8, 0, 2] },
+    table(['Phạm vi', 'Số hồ sơ'], bc.phamVi, ['*', 55]),
+    { text: 'Thống kê theo hình thức', bold: true, margin: [0, 8, 0, 2] },
+    table(['Hình thức', 'Số hồ sơ'], bc.loaiHinh, ['*', 55]),
+  ]
   return new Promise(resolve => maker.createPdf({
-    pageSize: 'A4', pageOrientation: 'landscape', defaultStyle: { fontSize: 9 },
+    pageSize: 'A4', pageOrientation: 'landscape', defaultStyle: { fontSize: 8 },
     footer: (i, n) => ({ text: i + ' / ' + n, alignment: 'center' }),
     content: [
-      { text: tieuDe, fontSize: 18, bold: true, margin: [0, 0, 0, 6] }, nhan,
-      table(bc.so.map(s => s[0]), [bc.so.map(s => s[1])], bc.so.map(() => '*')), bc.ghiChu,
-      { columns: [table(['Trạng thái', 'Hồ sơ'], bc.trangThai, ['*', 48]),
-        table(['Phòng ban', 'Hồ sơ'], bc.phongBan, ['*', 48])], columnGap: 24 },
-      table(bc.cot, bc.dong, [95, '*', 58, 100, 85, 38, 26, 40]),
+      { text: tieuDe, fontSize: 18, bold: true, margin: [0, 0, 0, 6] },
+      { text: nhan, fontSize: 9, margin: [0, 0, 0, 6] },
+      tongHop,
+      { text: bc.ghiChu, fontSize: 8, color: '#475569', margin: [0, 2, 0, 8] },
+      ...bangNhom,
+      { text: 'Danh sách chi tiết hồ sơ', bold: true, fontSize: 11, margin: [0, 12, 0, 2] },
+      table(bc.cot, bc.dong, [48, '*', 54, 75, 58, 48, 68, 34, 34, 48]),
     ],
   }).getBlob(resolve))
 }
@@ -69,8 +92,9 @@ export async function taiBaoCao(bc, nhan, kieu) {
   const laExcel = kieu === 'Excel'
   const blob = await (laExcel ? excel(bc, nhan) : pdf(bc, nhan))
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
+  const url = URL.createObjectURL(blob)
+  a.href = url
   a.download = 'eMeeting-bao-cao.' + (laExcel ? 'xlsx' : 'pdf')
   a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
