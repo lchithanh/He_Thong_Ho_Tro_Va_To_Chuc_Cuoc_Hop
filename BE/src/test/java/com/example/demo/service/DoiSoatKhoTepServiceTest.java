@@ -44,6 +44,9 @@ class DoiSoatKhoTepServiceTest {
         ReflectionTestUtils.setField(service, "thuMucKeHoach", thuMucTam.resolve("ke-hoach").toString());
         ReflectionTestUtils.setField(service, "thuMucBienBan", thuMucTam.resolve("bien-ban").toString());
         ReflectionTestUtils.setField(service, "thuMucKetLuan", thuMucTam.resolve("ket-luan").toString());
+        ReflectionTestUtils.setField(service, "thuMucNghiQuyet", thuMucTam.resolve("nghi-quyet").toString());
+        ReflectionTestUtils.setField(service, "thuMucChiaSeKhachNgoai", thuMucTam.resolve("chia-se-khach-ngoai").toString());
+        ReflectionTestUtils.setField(service, "thuMucTaiLieuTrongCuocHop", thuMucTam.resolve("tai-lieu-trong-cuoc-hop").toString());
     }
 
     @Test
@@ -84,6 +87,35 @@ class DoiSoatKhoTepServiceTest {
 
         assertEquals(1, baoCao.canKiemTra());
         assertEquals(1L, baoCao.thongKeVanDe().get("KHONG_RO_NHOM_TEP"));
+    }
+
+
+    @Test
+    void baoCaoNhanDienDuocTaiLieuChiaSeKhachNgoai() throws Exception {
+        Path root = Files.createDirectories(thuMucTam.resolve("chia-se-khach-ngoai"));
+        Files.writeString(root.resolve("khach.pdf"), "guest-file");
+        TaiLieuCuocHop tl = taiLieu("CHIA_SE_KHACH_NGOAI", "khach.pdf", 10L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.hopLe());
+        assertEquals(0, baoCao.canKiemTra());
+    }
+
+    @Test
+    void baoCaoNhanDienDuocTaiLieuTrongCuocHop() throws Exception {
+        Path root = Files.createDirectories(thuMucTam.resolve("tai-lieu-trong-cuoc-hop"));
+        Files.writeString(root.resolve("trong-hop.pdf"), "meeting-file");
+        TaiLieuCuocHop tl = taiLieu("TAI_LIEU_TRONG_CUOC_HOP", "trong-hop.pdf", 11L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.hopLe());
+        assertEquals(0, baoCao.canKiemTra());
     }
 
     @Test
