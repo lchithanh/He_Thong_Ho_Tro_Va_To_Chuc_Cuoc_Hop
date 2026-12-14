@@ -45,6 +45,7 @@ public class TaiLieuCuocHopService {
     private final PhanQuyenCuocHopService phanQuyenCuocHopService;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final LuuTaiLieuCuocHopService luuTaiLieuCuocHopService;
+    private final QuanLyDuongDanTepService duongDanTep;
     
     @Value("${app.upload.de-xuat-dir:uploads/de-xuat-cuoc-hop}")
     private String thuMucUpload;
@@ -346,26 +347,8 @@ public class TaiLieuCuocHopService {
     }
 
     private Path layDuongDanFile(TaiLieuCuocHop taiLieu) {
-        if (taiLieu.getDuongDanFile() == null
-                || taiLieu.getDuongDanFile().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Tài liệu chưa có file đính kèm"
-            );
-        }
-
-        Path file = Path.of(taiLieu.getDuongDanFile())
-                .toAbsolutePath()
-                .normalize();
-
-        if (!file.startsWith(layThuMucUpload())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Đường dẫn tài liệu không hợp lệ"
-            );
-        }
-
-        return file;
+        return duongDanTep.resolve(
+                layThuMucUpload(), taiLieu.getDuongDanFile(), false);
     }
 
     private void kiemTraFileTrongThuMuc(Path file)
