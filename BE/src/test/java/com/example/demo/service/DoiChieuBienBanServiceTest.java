@@ -43,7 +43,7 @@ class DoiChieuBienBanServiceTest {
 
     @Test
     void chapNhanDienGiaiSoPhieuNhungVanKiemTraDungPhuongAn() {
-        String dienGiai = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "Có 4 phiếu Đồng ý");
+        String dienGiai = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "+ Đồng ý: 4 phiếu");
         assertTrue(DoiChieuBienBanService.soSanh(dienGiai, List.of(nguon(false))).duocTrinh());
 
         String saiSoLieu = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "Có 5 phiếu Đồng ý");
