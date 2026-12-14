@@ -42,5 +42,5 @@ test('Dữ liệu Excel được ghi dạng văn bản an toàn và loại ký t
   assert.match(sheet, /t="inlineStr"/)
   assert.match(sheet, /=HYPERLINK\("https:\/\/example\.com","Mở"\) &amp; ghi chú/)
   assert.doesNotMatch(sheet, /<f[ >]/)
-  assert.doesNotMatch(sheet, /\u0001/)
+  assert.equal(sheet.includes('\u0001'), false)
 })
