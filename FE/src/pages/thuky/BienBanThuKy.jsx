@@ -237,14 +237,15 @@ const [loiDocx, setLoiDocx] = useState('')
   }
 
   async function docxDuocChon(event) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
+    const input = event.currentTarget
+    const form = input.form
+    const file = input.files?.[0]
+    input.value = ''
     if (!file) return
     setDangDocx(true)
     setLoiDocx('')
     try {
       const noiDung = await docNoiDungDocx(file)
-      const form = event.currentTarget?.form || document.querySelector('form[data-vb-muc="noi-dung"]')
       const hienTai = form?.elements.namedItem('noiDungChinhThuc')?.value ?? bienBan?.noiDungChinhThuc ?? ''
       setDocxDoiChieu({ tenFile: file.name, noiDung, thayDoi: soSanhNoiDungVanBan(hienTai, noiDung) })
     } catch (loi) {
