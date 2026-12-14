@@ -86,6 +86,31 @@ class DoiSoatKhoTepServiceTest {
         assertEquals(1L, baoCao.thongKeVanDe().get("KHONG_RO_NHOM_TEP"));
     }
 
+    @Test
+    void baoCaoPhatHienSaiKichThuocMetadata() throws Exception {
+        Files.writeString(thuMucDeXuat.resolve("van-ban.pdf"), "actual-content");
+        TaiLieuCuocHop tl = taiLieu("DE_XUAT_CUOC_HOP", "van-ban.pdf", 1L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.canKiemTra());
+        assertEquals(1L, baoCao.thongKeVanDe().get("SAI_KICH_THUOC"));
+    }
+
+    @Test
+    void baoCaoTuChoiDuongDanVuotKho() {
+        TaiLieuCuocHop tl = taiLieu("DE_XUAT_CUOC_HOP", "../tep-ben-ngoai.pdf", 10L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.canKiemTra());
+        assertEquals(1L, baoCao.thongKeVanDe().get("DUONG_DAN_KHONG_HOP_LE"));
+    }
+
     private TaiLieuCuocHop taiLieu(String loai, String duongDan, Long kichThuoc) {
         CuocHop hop = new CuocHop();
         hop.setCuocHopId(111);
