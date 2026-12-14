@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
+import java.text.Normalizer;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.example.demo.repository.BienBanCuocHopRepository;
@@ -14,6 +17,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 public class DoiChieuBienBanService {
+    private static final Pattern SO_NGUOI_BO_PHIEU = Pattern.compile(
+            "^(?:(?:Số người (?:tham gia bỏ phiếu|đã bỏ phiếu|bỏ phiếu))\\s*:?\\s*)?(\\d+)\\s*/\\s*(\\d+)\\s*(?:người|cử tri)?(?:\\s+đã bỏ phiếu)?\\.?$",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern PHUONG_AN_CO_DAU_HAI_CHAM = Pattern.compile(
+            "^(.+?):\\s*(\\d+)\\s+(phiếu|lượt chọn)(?:\\b.*)?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PHUONG_AN_DIEN_GIAI = Pattern.compile(
+            "^(?:có|ghi nhận)\\s+(\\d+)\\s+(phiếu|lượt chọn)\\s+(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PHUONG_AN_DAO_CAU = Pattern.compile(
+            "^(.+?)\\s+(?:có|đạt)\\s+(\\d+)\\s+(phiếu|lượt chọn)$", Pattern.CASE_INSENSITIVE);
+
     private final BienBanCuocHopRepository bienBanRepository;
     private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
 
@@ -65,10 +78,10 @@ public class DoiChieuBienBanService {
                         List.of("Không có kết quả đã chốt tương ứng trong cuộc họp này.")));
             }
         }
-        return new BaoCao("DOI_CHIEU_KHOI_KET_QUA_V1", ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())), List.copyOf(ds));
+        return new BaoCao("DOI_CHIEU_KHOI_KET_QUA_V2", ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())), List.copyOf(ds));
     }
 
-    // Câu dẫn và diễn giải tự do được phép; các dòng số liệu/kết quả phải giữ nguyên.
+    // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.
     private static boolean coDuDuLieuCoCauTruc(String vanBan, String chuan, String tienTo) {
         var dauKhoi = Pattern.compile("(?m)^" + Pattern.quote(tienTo) + ".*$").matcher(vanBan);
         if (!dauKhoi.find()) return false;
@@ -76,23 +89,58 @@ public class DoiChieuBienBanService {
         int ketThuc = vanBan.length();
         var dauKhoiKeTiep = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #[0-9]+:").matcher(vanBan);
         if (dauKhoiKeTiep.find(batDau + 1)) ketThuc = dauKhoiKeTiep.start();
-        List<String> dongChuan = chuan.lines().map(String::strip)
-                .filter(DoiChieuBienBanService::laDongDuLieuCoCauTruc).toList();
-        List<String> dongThucTe = vanBan.substring(batDau, ketThuc).lines().map(String::strip)
-                .filter(DoiChieuBienBanService::laDongDuLieuCoCauTruc).toList();
-        return !dongChuan.isEmpty() && dongChuan.equals(dongThucTe);
+
+        List<String> duLieuNguon = layDuLieuCoCauTruc(chuan);
+        List<String> duLieuThucTe = layDuLieuCoCauTruc(vanBan.substring(batDau, ketThuc));
+        return !duLieuNguon.isEmpty() && duLieuNguon.equals(duLieuThucTe);
     }
 
-    private static boolean laDongDuLieuCoCauTruc(String dong) {
-        String s = dong == null ? "" : dong.strip();
-        return Pattern.matches("^\\d+\\s*/\\s*\\d+\\s+(người|cử tri) đã bỏ phiếu$", s)
-                || Pattern.matches("^.+:\\s*\\d+\\s+(phiếu|lượt chọn)(.*)$", s)
-                || s.startsWith("Phương án dẫn đầu: ")
-                || s.startsWith("Kết quả nghị quyết: ")
-                || s.equals("Đồng phiếu")
-                || s.equals("Kết quả cuối đã chốt")
-                || s.startsWith("Kết quả vòng đã chốt")
-                || s.equals("Vòng phân định đã chốt");
+    private static List<String> layDuLieuCoCauTruc(String noiDung) {
+        return noiDung.lines()
+                .map(DoiChieuBienBanService::chuanHoaDongDuLieu)
+                .filter(java.util.Objects::nonNull)
+                .sorted()
+                .toList();
+    }
+
+    private static String chuanHoaDongDuLieu(String dong) {
+        String s = dong == null ? "" : dong.strip().replaceFirst("^[-•*]\\s*", "").strip();
+        if (s.isEmpty()) return null;
+
+        Matcher thamGia = SO_NGUOI_BO_PHIEU.matcher(s);
+        if (thamGia.matches()) return "THAM_GIA:" + thamGia.group(1) + "/" + thamGia.group(2);
+
+        Matcher phuongAn = PHUONG_AN_CO_DAU_HAI_CHAM.matcher(s);
+        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(1)) + ":" + phuongAn.group(2) + ":" + donVi(phuongAn.group(3));
+
+        phuongAn = PHUONG_AN_DIEN_GIAI.matcher(s);
+        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(3)) + ":" + phuongAn.group(1) + ":" + donVi(phuongAn.group(2));
+
+        phuongAn = PHUONG_AN_DAO_CAU.matcher(s);
+        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(1)) + ":" + phuongAn.group(2) + ":" + donVi(phuongAn.group(3));
+
+        String ketQua = chuanHoaChu(s);
+        if (ketQua.startsWith("phương án dẫn đầu:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("kết quả nghị quyết:")) return "NGHI_QUYET:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("phương án được chọn:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("đồng phiếu")) return "DONG_PHIEU";
+        if (ketQua.equals("kết quả cuối đã chốt")) return "KET_QUA_CUOI_DA_CHOT";
+        if (ketQua.startsWith("kết quả vòng đã chốt")) return "KET_QUA_VONG_DA_CHOT";
+        if (ketQua.equals("vòng phân định đã chốt")) return "VONG_PHAN_DINH_DA_CHOT";
+        return null;
+    }
+
+    private static String donVi(String s) {
+        return chuanHoaChu(s).startsWith("lượt") ? "LUOT_CHON" : "PHIEU";
+    }
+
+    private static String khoaPhuongAn(String s) {
+        return chuanHoaChu(s).replaceAll("[.!;,:]+$", "").replaceAll("\\s+", " ").strip();
+    }
+
+    private static String chuanHoaChu(String s) {
+        return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFC)
+                .toLowerCase(Locale.ROOT).strip();
     }
 
     // Tương thích với nguồn trợ lý đợt 2: chỉ bỏ mã nếu đúng loại và đúng ID.
@@ -103,6 +151,6 @@ public class DoiChieuBienBanService {
     }
 
     private static String chuanHoa(String s) {
-        return s == null ? "" : s.replace("\r\n", "\n").replace('\r', '\n').strip();
+        return s == null ? "" : s.replace("\\r\\n", "\\n").replace('\\r', '\\n').strip();
     }
 }
