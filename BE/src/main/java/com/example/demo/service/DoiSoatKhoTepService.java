@@ -116,7 +116,7 @@ public class DoiSoatKhoTepService {
             }
             return null;
         } catch (ResponseStatusException ex) {
-            String ma = ex.getStatusCode() == HttpStatus.NOT_FOUND
+            String ma = ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()
                     ? "THIEU_TEP" : "DUONG_DAN_KHONG_HOP_LE";
             return vanDe(taiLieu, ten, ma, ex.getReason(), null);
         } catch (IOException ex) {
