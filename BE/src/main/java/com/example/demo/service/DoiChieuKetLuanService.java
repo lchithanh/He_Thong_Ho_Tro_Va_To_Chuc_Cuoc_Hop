@@ -38,7 +38,7 @@ public class DoiChieuKetLuanService {
     private static final Pattern DAU_KHOI = Pattern.compile("^(Biểu quyết|Bầu chọn) #(\\d+):.*$");
     private static final Pattern SO_PHIEU = Pattern.compile("^(.+:)\\s*(\\d+)\\s+(phiếu|lượt chọn)(.*)$");
     private static final Pattern THAM_GIA = Pattern.compile("^(\\d+)\\s*/\\s*(\\d+)\\s+(người|cử tri) đã bỏ phiếu$");
-    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\\\1{7,}");
+    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\1{7,}");
 
     @Transactional(readOnly = true)
     public BaoCao kiemTra(Integer cuocHopId, Integer nguoiDungId, String noiDung, boolean dungBanDaLuu) {
