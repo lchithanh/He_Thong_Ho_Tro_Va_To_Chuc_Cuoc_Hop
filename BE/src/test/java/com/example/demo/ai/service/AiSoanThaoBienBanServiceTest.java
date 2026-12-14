@@ -2,6 +2,7 @@ package com.example.demo.ai.service;
 
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiNguCanhCuocHop;
 import com.example.demo.service.GhiChuCuocHopService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
