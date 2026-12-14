@@ -1,0 +1,141 @@
+package com.example.demo.service;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.entity.TaiLieuCuocHop;
+import com.example.demo.repository.TaiLieuCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Đối soát chỉ đọc metadata và filesystem. Không sửa database, không xóa/di chuyển tệp.
+ */
+@Service
+@RequiredArgsConstructor
+public class DoiSoatKhoTepService {
+    private static final int KICH_THUOC_TRANG = 500;
+
+    private final TaiLieuCuocHopRepository taiLieuRepository;
+    private final QuanLyDuongDanTepService duongDanTep;
+
+    @Value("${app.upload.de-xuat-dir:uploads/de-xuat-cuoc-hop}")
+    private String thuMucDeXuat;
+    @Value("${app.upload.ke-hoach-dir:uploads/ke-hoach-cuoc-hop}")
+    private String thuMucKeHoach;
+    @Value("${app.upload.bien-ban-dir:uploads/bien-ban-cuoc-hop}")
+    private String thuMucBienBan;
+    @Value("${app.upload.ket-luan-dir:uploads/ket-luan-cuoc-hop}")
+    private String thuMucKetLuan;
+
+    public record MucDoiSoat(
+            Integer taiLieuId,
+            Integer cuocHopId,
+            String loaiTaiLieu,
+            String tenFile,
+            String duongDanLuu,
+            Long kichThuocDatabase,
+            Long kichThuocThucTe,
+            String maVanDe,
+            String moTa) {}
+
+    public record BaoCaoDoiSoat(
+            long tongSoBanGhi,
+            long hopLe,
+            long canKiemTra,
+            Map<String, Long> thongKeVanDe,
+            List<MucDoiSoat> chiTiet,
+            boolean chiDoc) {}
+
+    @Transactional(readOnly = true)
+    public BaoCaoDoiSoat doiSoat() {
+        List<MucDoiSoat> chiTiet = new ArrayList<>();
+        long tong = 0;
+        long hopLe = 0;
+        var thongKe = new java.util.LinkedHashMap<String, Long>();
+
+        int trang = 0;
+        Page<TaiLieuCuocHop> ketQua;
+        do {
+            ketQua = taiLieuRepository.findAll(PageRequest.of(
+                    trang++, KICH_THUOC_TRANG, Sort.by(Sort.Direction.ASC, "taiLieuId")));
+            for (TaiLieuCuocHop taiLieu : ketQua.getContent()) {
+                tong++;
+                MucDoiSoat muc = kiemTra(taiLieu);
+                if (muc == null) {
+                    hopLe++;
+                } else {
+                    chiTiet.add(muc);
+                    thongKe.merge(muc.maVanDe(), 1L, Long::sum);
+                }
+            }
+        } while (ketQua.hasNext());
+
+        return new BaoCaoDoiSoat(tong, hopLe, chiTiet.size(), Map.copyOf(thongKe),
+                List.copyOf(chiTiet), true);
+    }
+
+    private MucDoiSoat kiemTra(TaiLieuCuocHop taiLieu) {
+        String loai = taiLieu.getLoaiTaiLieu();
+        Path root = thuMucTheoLoai(loai);
+        String duongDan = taiLieu.getDuongDanFile();
+        String ten = taiLieu.getTenFileGoc() == null ? taiLieu.getTenTaiLieu() : taiLieu.getTenFileGoc();
+
+        if (root == null) {
+            return vanDe(taiLieu, ten, "KHONG_RO_NHOM_TEP",
+                    "Chưa có cấu hình thư mục đối soát cho loại tài liệu: " + loai, null);
+        }
+        if (duongDan == null || duongDan.isBlank()) {
+            return vanDe(taiLieu, ten, "THIEU_DUONG_DAN",
+                    "Bản ghi database chưa có đường dẫn tệp.", null);
+        }
+
+        try {
+            Path file = duongDanTep.resolve(root, duongDan, true);
+            long kichThuoc = Files.size(file);
+            Long kichThuocDb = taiLieu.getDungLuongByte();
+            if (kichThuocDb != null && kichThuocDb.longValue() != kichThuoc) {
+                return vanDe(taiLieu, ten, "SAI_KICH_THUOC",
+                        "Dung lượng trong database khác dung lượng tệp thực tế.",
+                        kichThuoc);
+            }
+            return null;
+        } catch (ResponseStatusException ex) {
+            String ma = ex.getStatusCode() == HttpStatus.NOT_FOUND
+                    ? "THIEU_TEP" : "DUONG_DAN_KHONG_HOP_LE";
+            return vanDe(taiLieu, ten, ma, ex.getReason(), null);
+        } catch (IOException ex) {
+            return vanDe(taiLieu, ten, "KHONG_DOC_DUOC",
+                    "Không thể đọc metadata của tệp trên máy chủ.", null);
+        }
+    }
+
+    private Path thuMucTheoLoai(String loai) {
+        if ("DE_XUAT_CUOC_HOP".equals(loai)) return Path.of(thuMucDeXuat);
+        if ("KE_HOACH_CUOC_HOP".equals(loai)) return Path.of(thuMucKeHoach);
+        if ("BIEN_BAN_CUOC_HOP".equals(loai)) return Path.of(thuMucBienBan);
+        if ("KET_LUAN_CUOC_HOP".equals(loai)) return Path.of(thuMucKetLuan);
+        return null;
+    }
+
+    private MucDoiSoat vanDe(TaiLieuCuocHop tl, String ten, String ma, String moTa, Long kichThuoc) {
+        return new MucDoiSoat(tl.getTaiLieuId(),
+                tl.getCuocHop() == null ? null : tl.getCuocHop().getCuocHopId(),
+                tl.getLoaiTaiLieu(), ten, tl.getDuongDanFile(),
+                tl.getDungLuongByte(), kichThuoc, ma,
+                moTa == null ? "Không xác định được nguyên nhân." : moTa);
+    }
+}
