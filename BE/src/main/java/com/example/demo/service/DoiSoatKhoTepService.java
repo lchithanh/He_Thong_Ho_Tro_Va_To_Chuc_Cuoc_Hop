@@ -40,6 +40,8 @@ public class DoiSoatKhoTepService {
     private String thuMucBienBan;
     @Value("${app.upload.ket-luan-dir:uploads/ket-luan-cuoc-hop}")
     private String thuMucKetLuan;
+    @Value("${app.upload.nghi-quyet-dir:uploads/nghi-quyet}")
+    private String thuMucNghiQuyet;
 
     public record MucDoiSoat(
             Integer taiLieuId,
@@ -128,6 +130,7 @@ public class DoiSoatKhoTepService {
         if ("KE_HOACH_CUOC_HOP".equals(loai)) return Path.of(thuMucKeHoach);
         if ("BIEN_BAN_CUOC_HOP".equals(loai)) return Path.of(thuMucBienBan);
         if ("KET_LUAN_CUOC_HOP".equals(loai)) return Path.of(thuMucKetLuan);
+        if ("NGHI_QUYET".equals(loai)) return Path.of(thuMucNghiQuyet);
         return null;
     }
 
