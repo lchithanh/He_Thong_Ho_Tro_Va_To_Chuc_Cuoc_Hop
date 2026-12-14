@@ -20,6 +20,11 @@ function dem(ds) {
 export const phong = h => h.tenPhongBanChuTri || 'Chưa xác định'
 const tenPhamVi = ma => TEN_PHAM_VI[ma] || ma || 'Chưa xác định'
 const tenLoaiHinh = ma => ({ TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }[ma] || ma || 'Chưa xác định')
+const truongVaiTro = {
+  nguoiDeXuatId: 'Tôi đề xuất',
+  nguoiChuTriId: 'Tôi chủ trì',
+  thuKyCuocHopId: 'Tôi làm thư ký',
+}
 
 export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {}) {
   const doi = new Set(lich?.filter(l => l.laLichDoi && l.trangThai === 'DA_XAC_NHAN').map(l => l.cuocHopId))
@@ -29,7 +34,7 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
     return (!tu || (ngay >= tu && ngay <= den))
       && (!pb || phong(h) === pb)
       && (!truong || (id != null && h[truong] === id))
-      && (!boLoc.trangThai || trangThai === boLoc.trangThai || h.trangThai === boLoc.trangThai)
+      && (!boLoc.trangThai || trangThai === boLoc.trangThai)
       && (!boLoc.phamVi || h.phamViCuocHop === boLoc.phamVi)
       && (!boLoc.loaiHinh || h.loaiHinh === boLoc.loaiHinh)
   })
@@ -55,18 +60,16 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
   const tyLe = moi ? (co / moi).toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 }) : '—'
   const so = [
     ['Tổng hồ sơ', dong.length],
-    ['Đã kết thúc', chon.filter(h => h.trangThai === 'DA_KET_THUC').length],
-    ['Đang diễn ra', chon.filter(h => h.trangThai === 'DANG_DIEN_RA').length],
-    ['Đã hủy', chon.filter(h => h.trangThai === 'DA_HUY').length],
+    ['Đã kết thúc', chon.filter(h => layNhanTrangThaiHoSo(h) === 'DA_KET_THUC').length],
+    ['Đang diễn ra', chon.filter(h => layNhanTrangThaiHoSo(h) === 'DANG_DIEN_RA').length],
+    ['Đã hủy', chon.filter(h => layNhanTrangThaiHoSo(h) === 'DA_HUY').length],
     ['Đã dời lịch', lich ? dong.filter(d => d[9] === 'Có').length : '—'],
     ['Lượt có mặt', moi ? co : '—'],
     ['Lượt được mời khi bắt đầu', moi || '—'],
     ['Tỷ lệ tham dự', tyLe],
   ]
-  if (id != null) {
-    const [ten, truongVaiTro] = vaiTro === 'THU_KY' ? ['Tôi làm thư ký', 'thuKyCuocHopId']
-      : vaiTro === 'LANH_DAO' ? ['Tôi chủ trì', 'nguoiChuTriId'] : ['Tôi đề xuất', 'nguoiDeXuatId']
-    so.push([ten, chon.filter(h => h[truongVaiTro] === id).length])
+  if (truong && id != null) {
+    so.push([truongVaiTro[truong] || 'Theo vai trò đã chọn', chon.length])
   }
   return {
     so, dong,
