@@ -104,7 +104,7 @@ public class DoiChieuBienBanService {
     }
 
     private static String chuanHoaDongDuLieu(String dong) {
-        String s = dong == null ? "" : dong.strip().replaceFirst("^[-•*]\\s*", "").strip();
+        String s = dong == null ? "" : dong.strip().replaceFirst("^[-+•*]\\s*", "").strip();
         if (s.isEmpty()) return null;
 
         Matcher thamGia = SO_NGUOI_BO_PHIEU.matcher(s);
