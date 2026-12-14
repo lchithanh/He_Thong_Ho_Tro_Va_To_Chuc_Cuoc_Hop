@@ -109,7 +109,7 @@ public class NghiQuyetService {
         var taiLieu = taiLieuRepository.findById(taiLieuId)
                 .filter(tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId()) && "NGHI_QUYET".equals(tl.getLoaiTaiLieu()))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy tệp nghị quyết"));
-        return luuTaiLieu.docTep(taiLieu, THU_MUC);
+        return luuTaiLieu.docTep(taiLieu, Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
