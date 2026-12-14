@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ public class TroLyVanBanService {
     @Value("${EMEETING_AI_URL:}") private String url;
     @Value("${EMEETING_AI_KEY:}") private String key;
     @Value("${EMEETING_AI_MODEL:}") private String model;
+    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\\\1{7,}");
 
     public record GoiY(String cheDo, String noiDung, List<String> nguon, String canhBao, String maNguon, boolean aiSanSang, String bienBanThamChieu, String dichVu, List<LichSuTroLyService.Lan> lichSu) {}
     @Transactional
@@ -68,6 +70,10 @@ public class TroLyVanBanService {
                 .reduce("", (a,b) -> a + "\n\n" + b);
         String goc = ("NỘI DUNG CÓ CĂN CỨ\n" + nguon + "\n\nKẾT QUẢ ĐÃ CHỐT\n" + kq).strip();
         boolean ketLuan = "ket-luan".equals(loai);
+        boolean ghiChuBatThuong = ketLuan && ghiChu.xem(hopId, nd).stream()
+                .filter(m -> m.noiDungChot() != null && !m.noiDungChot().isBlank())
+                .anyMatch(m -> NOI_DUNG_LAP_BAT_THUONG.matcher(m.noiDungChot().strip()).find());
+        if (ghiChuBatThuong) refs.add("Có ghi chú chứa chuỗi ký tự lặp bất thường; cần chỉnh sửa trước khi gửi AI");
         if (ketLuan && !nguon.isBlank()) refs.add("Ghi chú kết luận đã chốt (mã GC trong nội dung)");
         String bb = ketLuan ? bienBanHienHanh(hopId) : "";
         if (nguon.isBlank() && kq.isBlank() && bb.isBlank())
@@ -77,7 +83,8 @@ public class TroLyVanBanService {
         String dichVu = aiSanSang() ? "AI của đơn vị" :
                 cauHinh.enabled() && !cauHinh.apiKey().isBlank() ? "Gemini" : "";
         String ma = maNguon(hopId + "|" + nd + "|" + loai + "|" + dichVu + "\n" + duLieu);
-        String chan = ketLuan && bb.isBlank() ? "Cần biên bản đã duyệt, còn hiệu lực và có nội dung để AI soạn kết luận."
+        String chan = ketLuan && ghiChuBatThuong ? "Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."
+                : ketLuan && bb.isBlank() ? "Cần biên bản đã duyệt, còn hiệu lực và có nội dung để AI soạn kết luận."
                 : duLieu.length() > 24000 ? "Nguồn vượt 24.000 ký tự. Hãy dùng tổng hợp nội bộ."
                 : dichVu.isEmpty() ? "Chưa cấu hình dịch vụ AI. Có thể dùng tổng hợp nội bộ." : "";
         String canhBao = chan.isEmpty() ? "Cần đối chiếu nguồn trước khi trình duyệt." : chan;
