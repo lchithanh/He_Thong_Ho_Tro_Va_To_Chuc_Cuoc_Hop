@@ -8,7 +8,8 @@ test('Giới hạn kỳ báo cáo theo lịch, kể cả năm nhuận', () => {
   assert.deepEqual(khoang('2026-01-01', 'nam'), ['2026-01-01', '2026-12-31'])
 })
 
-const hs = { cuocHopId: 1, ngayTao: '2026-12-31T23:59:59', nguoiChuTriId: 2, tenPhongBanChuTri: 'A',
+const hs = { cuocHopId: 1, maCuocHop: 'CH-001', tieuDe: 'Họp thử', ngayTao: '2026-12-31T23:59:59',
+  nguoiChuTriId: 2, tenPhongBanChuTri: 'A', phamViCuocHop: 'NOI_BO', loaiHinh: 'TRUC_TIEP',
   trangThai: 'DA_KET_THUC', coMatKhiBatDau: 3, tongMoiKhiBatDau: 4 }
 
 test('Cộng lượt mời và có mặt, bỏ mẫu thiếu, giữ số 0, mỗi cuộc chỉ tính dời lịch một lần', () => {
@@ -17,15 +18,29 @@ test('Cộng lượt mời và có mặt, bỏ mẫu thiếu, giữ số 0, mỗ
     { ...hs, cuocHopId: 3, coMatKhiBatDau: null }], [lich, lich, { ...lich, cuocHopId: 2, trangThai: 'DE_XUAT' }], ['', ''])
   const so = Object.fromEntries(bc.so)
   assert.equal(so['Tỷ lệ tham dự'], '50%')
-  assert.equal(so['Vắng mặt'], 3)
+  assert.equal(so['Lượt có mặt'], 3)
+  assert.equal(so['Lượt được mời khi bắt đầu'], 6)
   assert.equal(so['Đã dời lịch'], 1)
+  assert.equal(bc.dong[0].length, 10)
 })
 
-test('Giao của ngày tạo, phòng ban và vai trò, thiếu lịch không báo 0', () => {
+test('Giao của ngày tạo, phòng ban và vai trò; thiếu lịch không báo 0', () => {
   const bc = tongHop([hs, { ...hs, nguoiChuTriId: 3 }, { ...hs, tenPhongBanChuTri: 'B' },
     { ...hs, ngayTao: '2027-01-01' }], null, khoang('2026-12-31', 'ngay'), 'A', 'nguoiChuTriId', 2, 'LANH_DAO')
   assert.equal(bc.dong.length, 1)
   assert.equal(Object.fromEntries(bc.so)['Tôi chủ trì'], 1)
-  assert.equal(bc.dong[0][7], '—')
+  assert.equal(bc.dong[0][9], '—')
   assert.equal(Object.fromEntries(tongHop([], null, ['', '']).so)['Tỷ lệ tham dự'], '—')
+})
+
+test('Áp dụng đồng thời bộ lọc trạng thái, phạm vi và hình thức', () => {
+  const ds = [
+    hs,
+    { ...hs, cuocHopId: 2, trangThai: 'DA_HUY' },
+    { ...hs, cuocHopId: 3, phamViCuocHop: 'LIEN_PHONG_BAN' },
+    { ...hs, cuocHopId: 4, loaiHinh: 'TRUC_TUYEN' },
+  ]
+  const bc = tongHop(ds, [], ['', ''], '', '', null, null,
+    { trangThai: 'DA_KET_THUC', phamVi: 'NOI_BO', loaiHinh: 'TRUC_TIEP' })
+  assert.deepEqual(bc.dong.map(d => d[0]), ['CH-001'])
 })
