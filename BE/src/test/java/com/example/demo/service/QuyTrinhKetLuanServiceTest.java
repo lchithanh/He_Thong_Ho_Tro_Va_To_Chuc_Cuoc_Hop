@@ -81,6 +81,18 @@ class QuyTrinhKetLuanServiceTest {
     }
 
     @Test
+    void chuTriTrucTiepPhatHanhKetLuanDaDuyet() {
+        kl.setTrangThai("DA_DUYET");
+
+        var ketQua = service.phatHanhKetLuan(1, 2);
+
+        assertSame(kl, ketQua);
+        assertEquals("DA_PHAT_HANH", kl.getTrangThai());
+        assertNotNull(kl.getNgayPhatHanh());
+        verify(doiChieu).kiemTraBatBuoc(hop, "Nội dung");
+    }
+
+    @Test
     void nguoiKhongPhaiChuTriKhongDuocDuyetHoacPhatHanh() {
         kl.setTrangThai("CHO_DUYET");
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
