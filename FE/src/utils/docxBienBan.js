@@ -1,5 +1,4 @@
 import JSZip from 'jszip'
-import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx'
 
 const NS_WORD = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 
@@ -56,6 +55,8 @@ export function soSanhNoiDungVanBan(cu, moi) {
 }
 
 export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
+  // Chỉ tải bộ tạo DOCX khi người dùng thực sự xuất biên bản.
+  const { Document, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx')
   const paragraphs = [
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
