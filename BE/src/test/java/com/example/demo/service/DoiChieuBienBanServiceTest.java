@@ -19,6 +19,15 @@ class DoiChieuBienBanServiceTest {
     }
 
     @Test
+    void chapNhanCauDanVaDienGiaiThemTrongBienBan() {
+        String boSung = "Thư ký ghi nhận thêm diễn biến và câu chuyển ý.\\n";
+        String noiDung = "Mở đầu\\n\\n" + NOI_DUNG.replace(
+                "4/5 người đã bỏ phiếu", boSung + "4/5 người đã bỏ phiếu")
+                + "\\nCác ý kiến được tổng hợp theo trình tự thảo luận.\\n\\nKết luận";
+        assertTrue(DoiChieuBienBanService.soSanh(noiDung, List.of(nguon(false))).duocTrinh());
+    }
+
+    @Test
     void chanThieuSaiTrungVaNguonBatThuong() {
         assertEquals("THIEU", trangThai("Không có kết quả", false));
         assertEquals("KHONG_KHOP", trangThai(NOI_DUNG.replace("4 phiếu", "5 phiếu"), false));
