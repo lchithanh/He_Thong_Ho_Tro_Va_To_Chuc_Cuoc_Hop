@@ -135,6 +135,16 @@ public class AiSoanThaoBienBanService {
                 """;
             var result = client.generate(config.analysisModel(), List.of(
                     Map.of("text", prompt), Map.of("text", input)));
+
+            // Do not save a draft based on a source snapshot that changed while AI was running.
+            permissions.kiemTra(hopId, userId);
+            if (!noteRows.equals(notes.xem(hopId, userId))
+                    || !transcriptRows.equals(transcripts.danhSach(hopId, userId))
+                    || !meeting.equals(context.lay(hopId, userId))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Dữ liệu cuộc họp đã thay đổi trong lúc AI xử lý. Hãy tạo lại dự thảo.");
+            }
+
             String draft = Objects.toString(result.text(), "").strip();
             if (draft.isBlank() || draft.length() > 100_000)
                 throw new AiGeminiException("AI không trả về dự thảo hợp lệ.", 502);
