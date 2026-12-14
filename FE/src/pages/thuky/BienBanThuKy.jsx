@@ -1,8 +1,6 @@
 import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
-import NguonTongHopGemini from '../../components/NguonTongHopGemini.jsx'
-import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
@@ -188,49 +186,29 @@ const [loiDocx, setLoiDocx] = useState('')
     setLoiGoiY('')
   }
 
-  function chenTongHopGemini(form,noiDung,id) {
-    if (dangLuu || dangTrinh || !(bienBan === null || (dangSua && coTheSua))) return false
-    const truong=form.elements.namedItem('noiDungChinhThuc')
-    if (!truong || !noiDung.trim()) return false
-    const hienTai=truong.value.trimEnd()
-    if (hienTai.includes(noiDung.trim())) {setLoiLuu('Nội dung này đã có trong bản nháp.');return false}
-    if (!window.confirm('Chèn nội dung tham khảo từ bản Gemini #'+id+' vào cuối biên bản? Nội dung hiện tại được giữ nguyên.')) return false
-    truong.value=[hienTai,noiDung.trim()].filter(Boolean).join('\n\n')
-    truong.dispatchEvent(new Event('input',{bubbles:true}))
-    capNhatBanXemTruoc(form)
-    setLoiLuu('')
-    setThongBaoGhiChu('Đã chèn bản tổng hợp Gemini #'+id+'. Kiểm tra rồi lưu.')
-    return true
-  }
-
-  // Trợ lý là một nguồn thay thế tùy chọn, không nối toàn bộ dữ liệu vào bản nháp đã có.
-  function thayNoiDungTroLy(event, noiDung) {
-    const form = event.currentTarget.form
-    const truong = form?.elements.namedItem('noiDungChinhThuc')
-    if (!truong || !noiDung?.trim() || truong.value.trim() === noiDung.trim()) return
-    if (truong.value.trim() && !window.confirm('Thay toàn bộ nội dung chính thức đang soạn bằng bản gợi ý? Ghi chú gốc vẫn được giữ nguyên. Chưa lưu vào hệ thống cho đến khi bạn nhấn Lưu.')) return
-    truong.value = noiDung.trim()
-    truong.dispatchEvent(new Event('input', { bubbles: true }))
-    capNhatBanXemTruoc(form)
-    setThongBaoGhiChu('Đã thay nội dung chính thức bằng bản gợi ý. Kiểm tra và chỉnh sửa trước khi lưu.')
-    setLoiGoiY('')
-    truong.focus()
-  }
-
   async function taoDuThaoAI(event) {
     const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
     if (!truong || dangTaoDuThaoAI || !xacNhanGuiAI) return
     if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI mới? Nội dung hiện tại chưa lưu sẽ bị thay thế.')) return
+    const noiDungTruocKhiGui = truong.value
     setDangTaoDuThaoAI(true)
     setLoiDuThaoAI('')
+    setDuThaoAI(null)
     try {
       const ketQua = await aiApi.createMinutesDraft(cuocHopId, token)
-      truong.value = ketQua.noiDung
-      truong.dispatchEvent(new Event('input', { bubbles: true }))
-      capNhatBanXemTruoc(form)
+      const noiDungBiThayDoiTrongLucCho = truong.value !== noiDungTruocKhiGui
+      const duocThayThe = !noiDungBiThayDoiTrongLucCho
+        || window.confirm('Trong lúc AI xử lý, nội dung biên bản đã được chỉnh sửa. Bạn có muốn thay nội dung hiện tại bằng dự thảo AI mới không?')
+      if (duocThayThe) {
+        truong.value = ketQua.noiDung
+        truong.dispatchEvent(new Event('input', { bubbles: true }))
+        capNhatBanXemTruoc(form)
+        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + '. Hãy kiểm tra và biên tập trước khi lưu.')
+      } else {
+        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + ', nhưng nội dung bạn vừa chỉnh sửa được giữ nguyên. Có thể khôi phục dự thảo từ lịch sử sau khi kiểm tra.')
+      }
       setDuThaoAI(ketQua)
-      setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + '. Hãy kiểm tra và biên tập trước khi lưu.')
     } catch (loi) {
       setLoiDuThaoAI(loi.message)
     } finally {
@@ -468,7 +446,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
         mucNguon={bienBan === null || (dangSua && coTheSua)
-          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['gemini','Tổng hợp Gemini'],['tro-ly','Trợ lý soạn thảo'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
+          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
           : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
         banXem={bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
@@ -533,9 +511,14 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               <span>Tôi xác nhận có quyền và đồng ý gửi dữ liệu cuộc họp (ghi chú, phiên âm và kết quả liên quan) đến nhà cung cấp AI để tạo dự thảo.</span>
             </label>
             <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangLuu || dangTrinh}
+              aria-busy={dangTaoDuThaoAI}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-              {dangTaoDuThaoAI ? 'AI đang phân tích và soạn dự thảo…' : 'Tạo dự thảo biên bản bằng AI'}
+              {dangTaoDuThaoAI ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}
             </button>
+            {dangTaoDuThaoAI && <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-teal-200 bg-white/80 p-3 text-sm text-teal-900 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-xanh">
+              <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
+              <span><strong>Đang gửi dữ liệu và chờ phản hồi từ AI.</strong><br />Yêu cầu đang được xử lý. Không đóng trang hoặc bấm tạo lại; nội dung bạn đang chỉnh sửa vẫn được giữ nguyên trong lúc chờ.</span>
+            </div>}
             {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
             {duThaoAI && <p role="status" className="text-xs text-teal-800 phong-toi:text-phong-xanh">Dự thảo AI #{duThaoAI.ketQuaAiId} · {duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Đã đưa nội dung vào ô biên bản, chưa lưu thành biên bản chính thức.</p>}
             <details className="text-sm">
@@ -613,18 +596,6 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
             </div>)}
             </section>
-          </details>
-
-          <details data-vb-muc="gemini" className="em-document-tools">
-            <summary>Tổng hợp Gemini và phân công nhiệm vụ</summary>
-            <NguonTongHopGemini key={cuocHopId} cuocHopId={cuocHopId} token={token} disabled={dangLuu || dangTrinh || dangNhapGhiChu} onChen={chenTongHopGemini}/>
-          </details>
-
-          <details data-vb-muc="tro-ly" className="em-document-tools">
-            <summary>Trợ lý soạn văn bản (tùy chọn)</summary>
-            <p className="mb-2 text-sm text-slate-600">Nguồn nội bộ gồm điểm danh và kết quả đã chốt, không tự đưa ghi chú thô vào nội dung chính thức. Chọn Tổng hợp Gemini để bổ sung thảo luận, kết luận và phân công. Nếu thay nội dung hiện có, cần kiểm tra lại các phần đã soạn.</p>
-            <TroLyVanBan noiDungDangSoan={banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc} cuocHopId={cuocHopId} token={token} loai="bien-ban" disabled={dangLuu || dangNhapGhiChu}
-              nhanChen="Dùng làm nội dung chính thức" onChen={thayNoiDungTroLy} />
           </details>
 
           {dangSua && (
