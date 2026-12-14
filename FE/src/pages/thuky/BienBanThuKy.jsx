@@ -23,6 +23,7 @@ import {
 import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
 import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
 import { aiApi } from '../../api/aiApi.js'
+import { docNoiDungDocx, soSanhNoiDungVanBan, taiXuongDocx } from '../../utils/docxBienBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
 
@@ -80,6 +81,9 @@ const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
 const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
 const [duThaoAI, setDuThaoAI] = useState(null)
 const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
+const [docxDoiChieu, setDocxDoiChieu] = useState(null)
+const [dangDocx, setDangDocx] = useState(false)
+const [loiDocx, setLoiDocx] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -229,6 +233,76 @@ const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
       setLoiDuThaoAI(loi.message)
     } finally {
       setDangTaoDuThaoAI(false)
+    }
+  }
+
+  async function docxDuocChon(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setDangDocx(true)
+    setLoiDocx('')
+    try {
+      const noiDung = await docNoiDungDocx(file)
+      const form = event.currentTarget?.form || document.querySelector('form[data-vb-muc="noi-dung"]')
+      const hienTai = form?.elements.namedItem('noiDungChinhThuc')?.value ?? bienBan?.noiDungChinhThuc ?? ''
+      setDocxDoiChieu({ tenFile: file.name, noiDung, thayDoi: soSanhNoiDungVanBan(hienTai, noiDung) })
+    } catch (loi) {
+      setLoiDocx(loi.message)
+      setDocxDoiChieu(null)
+    } finally {
+      setDangDocx(false)
+    }
+  }
+
+  async function xacNhanNhapDocx() {
+    if (!docxDoiChieu || dangLuu || dangTrinh) return
+    const form = document.querySelector('form[data-vb-muc="noi-dung"]')
+    if (!form) return
+    const tieuDe = form.elements.namedItem('tieuDe')?.value?.trim()
+    const noiDungGoc = form.elements.namedItem('noiDungGoc')?.value?.trim() || null
+    if (!tieuDe) {
+      setLoiDocx('Vui lòng nhập tiêu đề biên bản trước khi cập nhật DOCX.')
+      return
+    }
+    setNutDangLuu('docx')
+    setLoiDocx('')
+    try {
+      const payload = {
+        tieuDe,
+        noiDungGoc,
+        noiDungChinhThuc: docxDoiChieu.noiDung,
+        ghiChuThayDoi: 'Thư ký xác nhận nhập DOCX: ' + docxDoiChieu.tenFile,
+      }
+      const saved = bienBanId
+        ? await capNhatBienBan(bienBanId, payload, token)
+        : await taoBienBanCuocHop(cuocHopId, payload, token)
+      setBienBan(saved)
+      setBanNhapXemTruoc(null)
+      setDangSua(false)
+      setDocxDoiChieu(null)
+      setLanLuu(n => n + 1)
+      baoKetQua('Đã xác nhận đối chiếu và lưu DOCX thành phiên bản biên bản mới.')
+    } catch (loi) {
+      setLoiDocx(loi.message)
+    } finally {
+      setNutDangLuu(null)
+    }
+  }
+
+  async function xuatDocxDangSoan() {
+    const form = document.querySelector('form[data-vb-muc="noi-dung"]')
+    const tieuDe = form?.elements.namedItem('tieuDe')?.value || bienBan?.tieuDe || tieuDeCuocHop
+    const noiDung = form?.elements.namedItem('noiDungChinhThuc')?.value || bienBan?.noiDungChinhThuc || ''
+    if (!noiDung.trim()) {
+      setLoiDocx('Chưa có nội dung để xuất DOCX.')
+      return
+    }
+    try {
+      await taiXuongDocx(tieuDe, noiDung, 'Bien-ban-' + cuocHopId)
+      setLoiDocx('')
+    } catch (loi) {
+      setLoiDocx('Không thể xuất DOCX: ' + loi.message)
     }
   }
 
@@ -432,6 +506,33 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             </button>
             {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
             {duThaoAI && <p role="status" className="text-xs text-teal-800 phong-toi:text-phong-xanh">Dự thảo AI #{duThaoAI.ketQuaAiId} · {duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Đã đưa nội dung vào ô biên bản, chưa lưu thành biên bản chính thức.</p>}
+          </section>
+          <section className="space-y-3 rounded-lg border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">Nhập / xuất DOCX và đối chiếu phiên bản</h3>
+              <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu || dangTaoDuThaoAI}
+                className="rounded-lg border px-3 py-2 text-sm font-semibold">Xuất bản đang soạn (.docx)</button>
+            </div>
+            <label className="block text-sm">
+              Chọn DOCX thư ký đã biên tập
+              <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={docxDuocChon} disabled={dangDocx || dangLuu || dangTrinh}
+                className="mt-1 block w-full text-sm"/>
+            </label>
+            {dangDocx && <p role="status" className="text-sm text-slate-500">Đang đọc DOCX và đối chiếu nội dung…</p>}
+            {loiDocx && <p role="alert" className="text-sm text-red-700">{loiDocx}</p>}
+            {docxDoiChieu && <div className="space-y-2 rounded-md bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi">
+              <strong>Đối chiếu file: {docxDoiChieu.tenFile}</strong>
+              <p>{docxDoiChieu.thayDoi.khongDoi ? 'Không phát hiện khác biệt văn bản.' : 'Phát hiện ' + docxDoiChieu.thayDoi.them.length + ' dòng bổ sung và ' + docxDoiChieu.thayDoi.xoa.length + ' dòng bị xóa/thay thế.'}</p>
+              {!!docxDoiChieu.thayDoi.them.length && <div><p className="font-semibold text-emerald-700">Nội dung bổ sung</p>{docxDoiChieu.thayDoi.them.slice(0,20).map((line,i)=><p key={i} className="whitespace-pre-wrap">+ {line}</p>)}</div>}
+              {!!docxDoiChieu.thayDoi.xoa.length && <div><p className="font-semibold text-rose-700">Nội dung bị xóa/thay thế</p>{docxDoiChieu.thayDoi.xoa.slice(0,20).map((line,i)=><p key={i} className="whitespace-pre-wrap">− {line}</p>)}</div>}
+              <p className="text-xs text-amber-700">Đây là đối chiếu văn bản theo dòng, không phải xác nhận tính đúng đắn của dữ kiện. Hệ thống vẫn kiểm tra riêng các khối BQ/BC khi trình duyệt.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={xacNhanNhapDocx} disabled={dangLuu || dangTrinh}
+                  className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{nutDangLuu === 'docx' ? 'Đang lưu phiên bản…' : 'Xác nhận cập nhật thành phiên bản mới'}</button>
+                <button type="button" onClick={()=>setDocxDoiChieu(null)} disabled={dangLuu} className="rounded-lg border px-3 py-2 text-sm">Hủy file này</button>
+              </div>
+            </div>}
           </section>
           <p className="text-xs text-slate-500">Thư ký được tự do diễn đạt, bổ sung câu dẫn và giải thích; không được làm sai lệch dữ kiện, kết quả BQ/BC hoặc kết luận đã xác nhận.</p>
           <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
