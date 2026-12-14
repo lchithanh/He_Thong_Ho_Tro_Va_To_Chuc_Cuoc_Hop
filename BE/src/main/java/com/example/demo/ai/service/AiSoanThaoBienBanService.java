@@ -129,8 +129,9 @@ public class AiSoanThaoBienBanService {
                 - Kết quả BQ/BC đã chốt là nguồn sự thật nghiệp vụ; giữ nguyên mã, số liệu và trạng thái kết quả.
                 - Phân biệt điểm danh với số người có quyền biểu quyết và số phiếu thực tế.
                 - Công việc nhận diện chỉ là danh sách dự kiến, không phải nhiệm vụ đã giao chính thức.
-                - Nếu thiếu thông tin, ghi rõ "[CẦN THƯ KÝ BỔ SUNG: ...]" thay vì tự điền.
-                - Không đưa nội dung vô nghĩa, ngoài cuộc họp hoặc mâu thuẫn vào phần chính; ghi chú ở cuối mục "Nội dung cần thư ký rà soát".
+                - Nếu thiếu thông tin thiết yếu, dùng dấu nhắc ngắn gọn "[CẦN THƯ KÝ BỔ SUNG: ...]" tại đúng vị trí cần bổ sung; không tự điền.
+                - Không đưa cảnh báo, nhận xét của AI, danh sách lỗi nguồn hoặc mục "Nội dung cần thư ký rà soát" vào văn bản biên bản. Các cảnh báo kiểm tra phải nằm ngoài nội dung văn bản; nếu không có kênh cảnh báo riêng thì bỏ khỏi đầu ra.
+                - Không tạo mục phân công nhiệm vụ chính thức. Nếu nguồn có đề cập việc cần làm nhưng chưa được chủ trì giao, chỉ ghi nhận là nội dung dự kiến và giữ nguyên mức độ chưa xác nhận.
                 - Chỉ trả về nội dung dự thảo thuần, không mở đầu bằng lời giới thiệu của AI, không bọc Markdown code fence.
                 """;
             var result = client.generate(config.analysisModel(), List.of(
