@@ -49,6 +49,17 @@ class TroLyVanBanServiceTest {
         assertFalse(kq.aiSanSang());
     }
 
+    @Test void ghiChuLapBatThuongChanGuiDuLieuChoAi() {
+        hopDaKetThuc();
+        when(so.xem(1, 6)).thenReturn(List.of(
+                new GhiChuCuocHopService.GhiChu(79, "Ghi chú", "Lan", "", "aaaaaaaaaaaaaaaaaa", 1)));
+        var kq = service.tao(1, 6, "ket-luan", false, null);
+        assertFalse(kq.aiSanSang());
+        assertTrue(kq.canhBao().contains("Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."));
+        assertTrue(kq.noiDung().contains("[GC-79] aaaaaaaaaaaaaaaaaa"));
+        verifyNoInteractions(gemini);
+    }
+
     @Test void khongDocGhiChuKhiThieuQuyen() {
         var hop = hopDaKetThuc();
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN)).when(quyen).kiemTraThuKy(hop, 9);
