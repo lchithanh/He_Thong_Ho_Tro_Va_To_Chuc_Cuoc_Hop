@@ -93,10 +93,10 @@ public class DoiChieuKetLuanService {
                 String ma = ("Biểu quyết".equals(dau.group(1)) ? "BQ-" : "BC-") + dau.group(2);
                 hienTai = new ArrayList<>();
                 khoi.computeIfAbsent(ma, k -> new ArrayList<>()).add(hienTai);
-            } else if (dong.isBlank()) {
-                hienTai = null;
             }
-            if (hienTai != null) hienTai.add(dong);
+            // Trình soạn thảo có thể tạo dòng trống giữa các dòng/đoạn.
+            // Không kết thúc khối nguồn chỉ vì xuống đoạn; khối tiếp theo bắt đầu bằng mã BQ/BC mới.
+            if (hienTai != null && !dong.isBlank()) hienTai.add(dong);
         }
         List<Muc> ds = new ArrayList<>();
         Set<String> maNguon = new HashSet<>();
@@ -117,7 +117,8 @@ public class DoiChieuKetLuanService {
                 if (chan) {
                     trangThai = "KHONG_KHOP";
                     canhBao.add("Số liệu hoặc kết quả ghi trong khối tham chiếu khác dữ liệu đã chốt.");
-                } else if (cacKhoi.size() == 1 && cacKhoi.getFirst().equals(chuan)) {
+                } else if (cacKhoi.size() == 1
+                        && chuan.stream().filter(s -> !s.isBlank()).allMatch(khoi.get(muc.ma()).getFirst()::contains)) {
                     trangThai = "KHOP";
                 } else {
                     trangThai = "CAN_XAC_MINH";
