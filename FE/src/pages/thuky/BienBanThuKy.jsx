@@ -245,7 +245,12 @@ const [loiDocx, setLoiDocx] = useState('')
     setDangDocx(true)
     setLoiDocx('')
     try {
-      const noiDung = await docNoiDungDocx(file)
+      let noiDung = await docNoiDungDocx(file)
+      const tieuDeHienTai = form?.elements.namedItem('tieuDe')?.value?.trim()
+      const dongDau = noiDung.split('\n', 1)[0]?.trim()
+      if (tieuDeHienTai && dongDau === tieuDeHienTai) {
+        noiDung = noiDung.slice(noiDung.indexOf('\n') + 1).trimStart()
+      }
       const hienTai = form?.elements.namedItem('noiDungChinhThuc')?.value ?? bienBan?.noiDungChinhThuc ?? ''
       setDocxDoiChieu({ tenFile: file.name, noiDung, thayDoi: soSanhNoiDungVanBan(hienTai, noiDung) })
     } catch (loi) {
