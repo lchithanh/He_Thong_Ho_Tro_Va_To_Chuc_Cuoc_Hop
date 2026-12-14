@@ -103,6 +103,23 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void chanTrinhKetLuanCoChuoiKyTuLapBatThuong() {
+        var hop = new CuocHop();
+        hop.setCuocHopId(1);
+        var bb = new BienBanCuocHop();
+        bb.setTrangThai("DA_PHE_DUYET");
+        var repo = mock(BienBanCuocHopRepository.class);
+        var goiY = mock(GoiYKetQuaBienBanService.class);
+        when(repo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
+        when(goiY.tongHopKetQua(1)).thenReturn(List.of());
+        var service = new DoiChieuKetLuanService(mock(CuocHopRepository.class), repo,
+                mock(KetLuanCuocHopRepository.class), mock(QuyenKetLuanService.class), goiY);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraBatBuoc(hop, "[GC-79] aaaaaaaaaaaaaaaaaa"));
+    }
+
+    @Test
     void batBuocBienBanDaPheDuyetHoacPhatHanh() {
         var hop = new CuocHop();
         hop.setCuocHopId(1);
