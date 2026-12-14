@@ -51,7 +51,7 @@ class GoiYKetQuaBienBanServiceTest {
         when(hopRepo.findById(2)).thenReturn(Optional.of(hop));
         when(bbRepo.findByCuocHop_CuocHopId(2)).thenReturn(Optional.empty());
 
-        var ketQua = new KetQuaBieuQuyetResponse(8, "DA_DONG", 0, 4, 0, false,
+        var ketQua = new KetQuaBieuQuyetResponse(8, "DA_DONG", 4, 0, null, false,
                 List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1, "Đồng ý", 0)),
                 null, List.of(), "CONG_KHAI", null);
         when(bq.layTongHopDaDong(2)).thenReturn(List.of(
