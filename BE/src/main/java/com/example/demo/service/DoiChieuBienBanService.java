@@ -151,6 +151,6 @@ public class DoiChieuBienBanService {
     }
 
     private static String chuanHoa(String s) {
-        return s == null ? "" : s.replace("\\r\\n", "\\n").replace('\\r', '\\n').strip();
+        return s == null ? "" : s.replace("\r\n", "\n").replace('\r', '\n').strip();
     }
 }
