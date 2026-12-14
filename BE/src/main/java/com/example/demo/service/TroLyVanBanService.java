@@ -49,6 +49,7 @@ public class TroLyVanBanService {
         var hop = hopRepository.findById(hopId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!"DA_KET_THUC".equals(hop.getTrangThai())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa kết thúc");
         String nguon;
+        List<GhiChuCuocHopService.GhiChu> ghiChuKetLuan = List.of();
         var refs = new ArrayList<String>();
         if ("bien-ban".equals(loai)) {
             nguon = ghiChu.taoDuLieuBanNhap(hopId, nd, false).noiDungChinhThuc();
@@ -60,8 +61,8 @@ public class TroLyVanBanService {
                 if (!List.of("NHAP", "BI_TRA_LAI").contains(kl.getTrangThai()))
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Kết luận không còn được sửa");
             });
-            var cacGhiChu = ghiChu.xem(hopId, nd);
-            nguon = cacGhiChu.stream().filter(m -> m.noiDungChot() != null && !m.noiDungChot().isBlank())
+            ghiChuKetLuan = ghiChu.xem(hopId, nd);
+            nguon = ghiChuKetLuan.stream().filter(m -> m.noiDungChot() != null && !m.noiDungChot().isBlank())
                     .map(m -> "[GC-" + m.ghiChuId() + "] " + m.noiDungChot()).reduce("", (a,b) -> a + "\n" + b);
         } else throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
         var ds = ketQua.tongHopKetQua(hopId);
@@ -70,7 +71,7 @@ public class TroLyVanBanService {
                 .reduce("", (a,b) -> a + "\n\n" + b);
         String goc = ("NỘI DUNG CÓ CĂN CỨ\n" + nguon + "\n\nKẾT QUẢ ĐÃ CHỐT\n" + kq).strip();
         boolean ketLuan = "ket-luan".equals(loai);
-        boolean ghiChuBatThuong = ketLuan && ghiChu.xem(hopId, nd).stream()
+        boolean ghiChuBatThuong = ketLuan && ghiChuKetLuan.stream()
                 .filter(m -> m.noiDungChot() != null && !m.noiDungChot().isBlank())
                 .anyMatch(m -> NOI_DUNG_LAP_BAT_THUONG.matcher(m.noiDungChot().strip()).find());
         if (ghiChuBatThuong) refs.add("Có ghi chú chứa chuỗi ký tự lặp bất thường; cần chỉnh sửa trước khi gửi AI");
