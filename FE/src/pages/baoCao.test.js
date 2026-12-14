@@ -9,8 +9,9 @@ test('Giới hạn kỳ báo cáo theo lịch, kể cả năm nhuận', () => {
 })
 
 const hs = { cuocHopId: 1, maCuocHop: 'CH-001', tieuDe: 'Họp thử', ngayTao: '2026-12-31T23:59:59',
-  nguoiChuTriId: 2, tenPhongBanChuTri: 'A', phamViCuocHop: 'NOI_BO', loaiHinh: 'TRUC_TIEP',
-  trangThai: 'DA_KET_THUC', coMatKhiBatDau: 3, tongMoiKhiBatDau: 4 }
+  nguoiChuTriId: 2, nguoiDeXuatId: 4, thuKyCuocHopId: 5, tenPhongBanChuTri: 'A',
+  phamViCuocHop: 'NOI_BO', loaiHinh: 'TRUC_TIEP', trangThai: 'DA_KET_THUC',
+  coMatKhiBatDau: 3, tongMoiKhiBatDau: 4 }
 
 test('Cộng lượt mời và có mặt, bỏ mẫu thiếu, giữ số 0, mỗi cuộc chỉ tính dời lịch một lần', () => {
   const lich = { cuocHopId: 1, laLichDoi: true, trangThai: 'DA_XAC_NHAN' }
@@ -43,4 +44,25 @@ test('Áp dụng đồng thời bộ lọc trạng thái, phạm vi và hình th
   const bc = tongHop(ds, [], ['', ''], '', '', null, null,
     { trangThai: 'DA_KET_THUC', phamVi: 'NOI_BO', loaiHinh: 'TRUC_TIEP' })
   assert.deepEqual(bc.dong.map(d => d[0]), ['CH-001'])
+})
+
+test('KPI theo trạng thái dùng đúng trạng thái nghiệp vụ đang hiển thị', () => {
+  const choDuyet = { ...hs, trangThai: 'DANG_CHUAN_BI', buocXuLyHienTai: 'CHO_LANH_DAO' }
+  const bc = tongHop([choDuyet], [], ['', ''], '', '', null, null)
+  assert.equal(bc.dong[0][6], 'Chờ duyệt')
+  assert.equal(Object.fromEntries(bc.so)['Đã kết thúc'], 0)
+  assert.equal(bc.trangThai[0][0], 'Chờ duyệt')
+  assert.equal(tongHop([choDuyet], [], ['', ''], '', '', null, null,
+    { trangThai: 'DA_KET_THUC' }).dong.length, 0)
+})
+
+test('Chỉ hiện KPI vai trò khi người dùng bật bộ lọc, nhãn khớp trường đã chọn', () => {
+  const tatCa = tongHop([hs], [], ['', ''], '', '', 5, 'THU_KY')
+  assert.equal(tatCa.so.some(([ten]) => ten === 'Tôi làm thư ký'), false)
+
+  const chuTri = tongHop([hs], [], ['', ''], '', 'nguoiChuTriId', 2, 'THU_KY')
+  assert.equal(Object.fromEntries(chuTri.so)['Tôi chủ trì'], 1)
+
+  const thuKy = tongHop([hs], [], ['', ''], '', 'thuKyCuocHopId', 5, 'LANH_DAO')
+  assert.equal(Object.fromEntries(thuKy.so)['Tôi làm thư ký'], 1)
 })
