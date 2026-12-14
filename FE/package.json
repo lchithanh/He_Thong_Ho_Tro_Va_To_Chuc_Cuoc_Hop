@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:report": "node --test src/pages/baoCao.test.js"
+    "test:report": "node --test src/pages/baoCao.test.js src/pages/xuatBaoCao.test.js"
   },
   "dependencies": {
     "@stomp/stompjs": "^7.5.0",
