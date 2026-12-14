@@ -60,7 +60,7 @@ class GoiYKetQuaBienBanServiceTest {
         when(bc.layTongHopDaChot(2)).thenReturn(List.of(
                 new BauChonService.TongHopVong("Bầu đại diện", vong,
                         List.of(new BauChonService.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),
-                        new BauChonService.ThongKeVong(0, 4), false, false)));
+                        new BauChonService.ThongKeVong(4, 0), false, false)));
 
         var ds = new GoiYKetQuaBienBanService(hopRepo, bbRepo, quyen, bq, bc).layGoiY(2, 3);
 
