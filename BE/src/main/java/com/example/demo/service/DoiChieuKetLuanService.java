@@ -38,6 +38,7 @@ public class DoiChieuKetLuanService {
     private static final Pattern DAU_KHOI = Pattern.compile("^(Biểu quyết|Bầu chọn) #(\\d+):.*$");
     private static final Pattern SO_PHIEU = Pattern.compile("^(.+:)\\s*(\\d+)\\s+(phiếu|lượt chọn)(.*)$");
     private static final Pattern THAM_GIA = Pattern.compile("^(\\d+)\\s*/\\s*(\\d+)\\s+(người|cử tri) đã bỏ phiếu$");
+    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\\\1{7,}");
 
     @Transactional(readOnly = true)
     public BaoCao kiemTra(Integer cuocHopId, Integer nguoiDungId, String noiDung, boolean dungBanDaLuu) {
@@ -60,7 +61,7 @@ public class DoiChieuKetLuanService {
             String lyDo = baoCao.bienBan() == null
                     || !daDuyet(baoCao.bienBan().trangThai())
                     ? "Biên bản phải được duyệt trước khi xử lý kết luận."
-                    : "Kết luận có kết quả sai lệch hoặc tham chiếu chưa được chốt. Vui lòng đối chiếu lại.";
+                    : "Kết luận có nội dung bất thường, kết quả sai lệch hoặc tham chiếu chưa được xác minh. Vui lòng kiểm tra lại.";
             throw new ResponseStatusException(HttpStatus.CONFLICT, lyDo);
         }
     }
@@ -75,7 +76,10 @@ public class DoiChieuKetLuanService {
         List<String> canhBao = new ArrayList<>();
         if (!bienBanDaDuyet) canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
         canhBao.add("Nội dung tự do và tệp đính kèm chưa được phân tích tự động. Chủ trì cần kiểm tra ngữ nghĩa trước khi phát hành.");
-        return new BaoCao("DOI_CHIEU_KET_LUAN_V2", bienBanDaDuyet && cacMuc.stream().allMatch(m -> "KHOP".equals(m.trangThai()) && !m.chan()),
+        boolean noiDungLapBatThuong = NOI_DUNG_LAP_BAT_THUONG.matcher(chuanHoa(noiDung)).find();
+        if (noiDungLapBatThuong) canhBao.add("Nội dung kết luận chứa chuỗi ký tự lặp bất thường; hãy kiểm tra hoặc sửa ghi chú trước khi trình.");
+        return new BaoCao("DOI_CHIEU_KET_LUAN_V3", bienBanDaDuyet && !noiDungLapBatThuong
+                && cacMuc.stream().allMatch(m -> "KHOP".equals(m.trangThai()) && !m.chan()),
                 nguon, cacMuc, List.copyOf(canhBao));
     }
 
