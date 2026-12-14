@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { aiApi } from '../../api/aiApi.js'
 import PhienAmHieuChinh from './PhienAmHieuChinh.jsx'
 import GhiAmTrinhDuyet from './GhiAmTrinhDuyet.jsx'
@@ -21,8 +21,23 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
   const lock=useRef(false), alive=useRef(true)
   const p=transcripts.find(x=>x.phienAmId===selected)
   const run=async(label,fn)=>{if(lock.current)return;lock.current=true;B(label);E('');N('');try{await fn()}catch(e){if(alive.current)E(e.message)}finally{lock.current=false;if(alive.current)B('')}}
-  async function refresh(){const [r,t,h]=await Promise.all([aiApi.recordings(cuocHopId,token),aiApi.transcripts(cuocHopId,token),aiApi.history(cuocHopId,token)]);if(!alive.current)return;R(r);T(t);H(h);S(old=>t.some(x=>x.phienAmId===old)?old:t.at(-1)?.phienAmId??null)}
-  useEffect(()=>{alive.current=true;run('Đang tải…',refresh);return()=>{alive.current=false}},[cuocHopId,token])
+  const refresh = useCallback(async () => {
+    const [r, t, h] = await Promise.all([
+      aiApi.recordings(cuocHopId, token),
+      aiApi.transcripts(cuocHopId, token),
+      aiApi.history(cuocHopId, token),
+    ])
+    if (!alive.current) return
+    R(r)
+    T(t)
+    H(h)
+    S(old => t.some(x => x.phienAmId === old) ? old : t.at(-1)?.phienAmId ?? null)
+  }, [cuocHopId, token])
+  useEffect(() => {
+    alive.current = true
+    run('Đang tải…', refresh)
+    return () => { alive.current = false }
+  }, [cuocHopId, token, refresh])
   const choose=id=>{S(id);Edit(false);O(false)}
   const section=(title,items)=> <section className="space-y-1"><h4 className="font-semibold">{title}</h4>{items?.length?items.map((x,i)=><p key={i} className="whitespace-pre-wrap text-sm">{x}</p>):<p className="text-xs text-slate-500">Không có nội dung</p>}</section>
   const hoSo=result?.hoSo, k=hoSo?.ketQua
