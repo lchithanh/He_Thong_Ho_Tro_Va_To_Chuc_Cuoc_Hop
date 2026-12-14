@@ -61,14 +61,14 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
       {baoCao && <>
         <div className={'rounded-md p-2 ' + (bbDaDuyet ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950')}>
           <strong>{bbDaDuyet ? 'Biên bản đã được duyệt' : 'Biên bản chưa được duyệt'}</strong>
-          {bb && <p>#{bb.bienBanId} · {bb.tieuDe}</p>}
+          {bb && <p>#{bb.bienBanId} · Bản {bb.phienBan} · {bb.tieuDe}</p>}
         </div>
         {bbDaDuyet && bb.noiDung && <details className="rounded-md border p-2">
           <summary className="cursor-pointer font-medium">Nội dung biên bản chính thức</summary>
           <NoiDungSoanThao className="mt-2 break-words" noiDung={bb.noiDung} />
         </details>}
         <p role="status" className={daThayDoi ? 'text-amber-800' : baoCao.duocTrinh ? 'text-emerald-800' : 'text-red-800'}>
-          {daThayDoi ? 'Nội dung đã thay đổi; hãy đối chiếu lại.' : baoCao.duocTrinh
+          {daThayDoi ? 'Bản kết luận đã thay đổi kể từ lần đối chiếu gần nhất; hãy kiểm tra lại.' : baoCao.duocTrinh
             ? 'Không phát hiện lỗi chặn trong dữ liệu có cấu trúc.' : 'Chưa đủ điều kiện trình duyệt hoặc phát hành.'}
         </p>
         {baoCao.canhBao.map((muc) => <p key={muc} className="text-xs text-slate-600">{muc}</p>)}
