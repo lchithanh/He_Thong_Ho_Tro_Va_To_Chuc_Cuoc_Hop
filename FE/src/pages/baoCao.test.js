@@ -46,13 +46,30 @@ test('Áp dụng đồng thời bộ lọc trạng thái, phạm vi và hình th
   assert.deepEqual(bc.dong.map(d => d[0]), ['CH-001'])
 })
 
-test('KPI theo trạng thái dùng đúng trạng thái nghiệp vụ đang hiển thị', () => {
-  const choDuyet = { ...hs, trangThai: 'DANG_CHUAN_BI', buocXuLyHienTai: 'CHO_LANH_DAO' }
-  const bc = tongHop([choDuyet], [], ['', ''], '', '', null, null)
-  assert.equal(bc.dong[0][6], 'Chờ duyệt')
+test('Phân biệt đúng hai bước chờ Trưởng phòng và lãnh đạo duyệt', () => {
+  const choTruongPhong = {
+    ...hs, cuocHopId: 10, trangThai: 'DANG_CHUAN_BI', buocXuLyHienTai: 'CHO_TRUONG_PHONG',
+  }
+  const choLanhDao = {
+    ...hs, cuocHopId: 11, trangThai: 'DANG_CHUAN_BI', buocXuLyHienTai: 'CHO_LANH_DAO',
+  }
+
+  const bc = tongHop([choTruongPhong, choLanhDao], [], ['', ''], '', '', null, null)
+  assert.deepEqual(bc.dong.map(d => d[6]), [
+    'Chờ Trưởng phòng duyệt',
+    'Chờ lãnh đạo duyệt',
+  ])
+  assert.deepEqual(bc.trangThai, [
+    ['Chờ lãnh đạo duyệt', 1],
+    ['Chờ Trưởng phòng duyệt', 1],
+  ])
   assert.equal(Object.fromEntries(bc.so)['Đã kết thúc'], 0)
-  assert.equal(bc.trangThai[0][0], 'Chờ duyệt')
-  assert.equal(tongHop([choDuyet], [], ['', ''], '', '', null, null,
+
+  assert.equal(tongHop([choTruongPhong, choLanhDao], [], ['', ''], '', '', null, null,
+    { trangThai: 'CHO_TRUONG_PHONG' }).dong.length, 1)
+  assert.equal(tongHop([choTruongPhong, choLanhDao], [], ['', ''], '', '', null, null,
+    { trangThai: 'CHO_LANH_DAO' }).dong.length, 1)
+  assert.equal(tongHop([choTruongPhong, choLanhDao], [], ['', ''], '', '', null, null,
     { trangThai: 'DA_KET_THUC' }).dong.length, 0)
 })
 
