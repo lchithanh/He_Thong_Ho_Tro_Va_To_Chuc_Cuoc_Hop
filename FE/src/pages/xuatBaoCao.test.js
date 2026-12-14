@@ -40,7 +40,7 @@ test('Dữ liệu Excel được ghi dạng văn bản an toàn và loại ký t
   const sheet = await zip.file('xl/worksheets/sheet2.xml').async('string')
 
   assert.match(sheet, /t="inlineStr"/)
-  assert.match(sheet, /=HYPERLINK\(&quot;https:\/\/example\.com&quot;,&quot;Mở&quot;\) &amp; ghi chú/)
+  assert.match(sheet, /=HYPERLINK\("https:\/\/example\.com","Mở"\) &amp; ghi chú/)
   assert.doesNotMatch(sheet, /<f[ >]/)
   assert.doesNotMatch(sheet, /\u0001/)
 })
