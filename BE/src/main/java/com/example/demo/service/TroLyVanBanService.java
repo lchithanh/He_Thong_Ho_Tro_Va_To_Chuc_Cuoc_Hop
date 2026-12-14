@@ -41,7 +41,7 @@ public class TroLyVanBanService {
     @Value("${EMEETING_AI_URL:}") private String url;
     @Value("${EMEETING_AI_KEY:}") private String key;
     @Value("${EMEETING_AI_MODEL:}") private String model;
-    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\\\1{7,}");
+    private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\1{7,}");
 
     public record GoiY(String cheDo, String noiDung, List<String> nguon, String canhBao, String maNguon, boolean aiSanSang, String bienBanThamChieu, String dichVu, List<LichSuTroLyService.Lan> lichSu) {}
     @Transactional
