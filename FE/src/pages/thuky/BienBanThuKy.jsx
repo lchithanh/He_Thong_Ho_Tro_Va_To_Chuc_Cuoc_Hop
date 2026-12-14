@@ -22,6 +22,7 @@ import {
 } from '../../api/bienBanApi.js'
 import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
 import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
+import { aiApi } from '../../api/aiApi.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
 
@@ -75,6 +76,10 @@ const [loiTrinh, setLoiTrinh] = useState('')
 const [baoCaoDoiChieu, setBaoCaoDoiChieu] = useState(null)
 const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
+const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
+const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
+const [duThaoAI, setDuThaoAI] = useState(null)
+const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -204,6 +209,27 @@ const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
     setThongBaoGhiChu('Đã thay nội dung chính thức bằng bản gợi ý. Kiểm tra và chỉnh sửa trước khi lưu.')
     setLoiGoiY('')
     truong.focus()
+  }
+
+  async function taoDuThaoAI(event) {
+    const form = event.currentTarget.form
+    const truong = form?.elements.namedItem('noiDungChinhThuc')
+    if (!truong || dangTaoDuThaoAI || !xacNhanGuiAI) return
+    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI mới? Nội dung hiện tại chưa lưu sẽ bị thay thế.')) return
+    setDangTaoDuThaoAI(true)
+    setLoiDuThaoAI('')
+    try {
+      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token)
+      truong.value = ketQua.noiDung
+      truong.dispatchEvent(new Event('input', { bubbles: true }))
+      capNhatBanXemTruoc(form)
+      setDuThaoAI(ketQua)
+      setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + '. Hãy kiểm tra và biên tập trước khi lưu.')
+    } catch (loi) {
+      setLoiDuThaoAI(loi.message)
+    } finally {
+      setDangTaoDuThaoAI(false)
+    }
   }
 
   async function xuLyLuu(event) {
@@ -391,7 +417,23 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
 
-          <p className="text-xs text-slate-500">Ghi chú thô được lưu riêng. Chọn nội dung thảo luận, kết luận và phân công từ Tổng hợp Gemini hoặc tự soạn; giữ nguyên kết quả bỏ phiếu đã đối chiếu.</p>
+          <section className="space-y-3 rounded-lg border border-teal-200 bg-teal-50/60 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
+            <div>
+              <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ AI soạn thảo biên bản từ toàn bộ dữ liệu</h3>
+              <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">AI kết hợp ghi chú đã lưu, phiên âm đã có, điểm danh và kết quả biểu quyết/bầu chọn đã chốt. Nội dung trả về chỉ là dự thảo để thư ký kiểm tra.</p>
+            </div>
+            <label className="flex items-start gap-2 text-xs">
+              <input type="checkbox" checked={xacNhanGuiAI} onChange={e=>setXacNhanGuiAI(e.target.checked)} disabled={dangTaoDuThaoAI} />
+              <span>Tôi xác nhận có quyền và đồng ý gửi dữ liệu cuộc họp (ghi chú, phiên âm và kết quả liên quan) đến nhà cung cấp AI để tạo dự thảo.</span>
+            </label>
+            <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangLuu || dangTrinh}
+              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {dangTaoDuThaoAI ? 'AI đang phân tích và soạn dự thảo…' : 'Tạo dự thảo biên bản bằng AI'}
+            </button>
+            {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
+            {duThaoAI && <p role="status" className="text-xs text-teal-800 phong-toi:text-phong-xanh">Dự thảo AI #{duThaoAI.ketQuaAiId} · {duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Đã đưa nội dung vào ô biên bản, chưa lưu thành biên bản chính thức.</p>}
+          </section>
+          <p className="text-xs text-slate-500">Thư ký được tự do diễn đạt, bổ sung câu dẫn và giải thích; không được làm sai lệch dữ kiện, kết quả BQ/BC hoặc kết luận đã xác nhận.</p>
           <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
             defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={24} required onDinhDang={capNhatBanXemTruoc} />
 
