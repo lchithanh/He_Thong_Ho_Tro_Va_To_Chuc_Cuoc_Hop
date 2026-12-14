@@ -338,3 +338,25 @@
   .adm-form-grid { grid-template-columns: 1fr; }
   .adm-subform { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Đối soát kho tệp */
+.adm-feedback-info { color: #164b72; background: #edf7ff; border-color: #d4e9f8; }
+.adm-feedback-info > svg { flex: none; }
+.adm-file-scope { margin-top: 3px; font-size: 1.55rem; line-height: 1.2; font-weight: 750; letter-spacing: -.03em; color: #4338a6; }
+.adm-file-issue-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 17px; }
+.adm-file-issue { display: inline-flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid var(--adm-line); border-radius: 8px; color: var(--adm-muted); background: #fff; font-size: .78rem; }
+.adm-file-issue:hover, .adm-file-issue[aria-pressed=true] { color: var(--adm-accent-dark); border-color: #86b8b0; background: #f0f8f6; }
+.adm-file-issue strong { color: var(--adm-ink); font-variant-numeric: tabular-nums; }
+.adm-file-table-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-file-table-heading p { margin-top: 4px; font-size: .76rem; }
+.adm-file-table { min-width: 1050px; }
+.adm-file-table td { vertical-align: top; }
+.adm-file-table td > strong, .adm-file-table td > small { display: block; }
+.adm-file-table td > strong { color: var(--adm-ink); font-weight: 650; overflow-wrap: anywhere; }
+.adm-file-table td > small { margin-top: 4px; color: var(--adm-muted); font-size: .72rem; overflow-wrap: anywhere; }
+.adm-file-table .adm-file-path { max-width: 310px; overflow-wrap: anywhere; font-size: .75rem; }
+.adm-file-footnote { display: flex; align-items: flex-start; gap: 7px; font-size: .75rem; }
+.adm-file-footnote svg { flex: none; margin-top: 2px; }
+.adm-spin { animation: adm-spin .9s linear infinite; }
+@keyframes adm-spin { to { transform: rotate(360deg); } }
