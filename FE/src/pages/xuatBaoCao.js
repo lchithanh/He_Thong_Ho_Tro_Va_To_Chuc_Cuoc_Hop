@@ -19,10 +19,10 @@ function trang(ds, rong) {
 
 function cacBang(bc) {
   return [
-    ['Trạng thái', 'Số hồ sơ', ...bc.trangThai],
-    ['Phòng ban', 'Số hồ sơ', ...bc.phongBan],
-    ['Phạm vi', 'Số hồ sơ', ...bc.phamVi],
-    ['Hình thức', 'Số hồ sơ', ...bc.loaiHinh],
+    ['Trạng thái', bc.trangThai],
+    ['Phòng ban', bc.phongBan],
+    ['Phạm vi', bc.phamVi],
+    ['Hình thức', bc.loaiHinh],
   ]
 }
 
@@ -44,7 +44,7 @@ export async function excel(bc, nhan) {
     <Relationship Id="r1" Type="${ns}/worksheet" Target="worksheets/sheet1.xml"/>
     <Relationship Id="r2" Type="${ns}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`)
   const tongHop = [[tieuDe], [nhan], [bc.ghiChu], [], ['Chỉ tiêu', 'Giá trị'], ...bc.so, [],
-    ...cacBang(bc).flatMap(([ten, cot, ds]) => [[ten, cot], ...ds, []])]
+    ...cacBang(bc).flatMap(([ten, duLieu]) => [[ten, 'Số hồ sơ'], ...duLieu, []])]
   file.file('xl/worksheets/sheet1.xml', trang(tongHop, [42, 22]))
   file.file('xl/worksheets/sheet2.xml', trang([bc.cot, ...bc.dong], [20, 42, 18, 28, 20, 18, 25, 12, 12, 15]))
   return file.generateAsync({ type: 'blob', mimeType: mime + 'sheet', compression: 'DEFLATE' })
