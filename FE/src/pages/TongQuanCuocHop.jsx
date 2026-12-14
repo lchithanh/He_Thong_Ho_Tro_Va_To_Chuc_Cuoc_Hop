@@ -1,3 +1,4 @@
+import BaoCaoCuocHop from './BaoCaoCuocHop.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { useEffect, useMemo, useState } from 'react'
 import PhanTrangCuocHop from '../components/PhanTrangCuocHop.jsx'
@@ -30,27 +31,35 @@ const THE_NHAN_TRANG_THAI = {
   DA_HUY: 'bg-red-50 phong-toi:bg-phong-nhan-do text-red-800 phong-toi:text-phong-do',
 }
 
-function LichSapToi({ token, phienDongBo, onXemLich }) {
+function useLich(token, phienDongBo, coLichHop) {
   const [lich, setLich] = useState(null)
+  const [hienTai, setHienTai] = useState(0)
   const [loi, setLoi] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
+    if (!coLichHop) return
     layDanhSachLichHop(token, controller.signal)
       .then((duLieu) => {
         if (controller.signal.aborted) return
-        const hienTai = Date.now()
-        setLich(duLieu
-          .filter((muc) => muc.trangThai === 'DA_XAC_NHAN' && new Date(muc.thoiGianBatDau).getTime() >= hienTai)
-          .sort((a, b) => new Date(a.thoiGianBatDau) - new Date(b.thoiGianBatDau))
-          .slice(0, 3))
+        setHienTai(Date.now())
+        setLich(duLieu)
         setLoi('')
       })
       .catch((error) => {
         if (!controller.signal.aborted) setLoi(error.message)
       })
     return () => controller.abort()
-  }, [token, phienDongBo])
+  }, [token, phienDongBo, coLichHop])
+  return { lich, loi, hienTai }
+}
+
+function LichSapToi({ duLieu, onXemLich }) {
+  const { loi, hienTai } = duLieu
+  const lich = useMemo(() => {
+    return duLieu.lich?.filter(m => m.trangThai === 'DA_XAC_NHAN' && Date.parse(m.thoiGianBatDau) >= hienTai)
+      .sort((a, b) => Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau)).slice(0, 3)
+  }, [duLieu.lich, hienTai])
 
   return (
     <section className="em-dashboard-card">
@@ -82,6 +91,7 @@ function LichSapToi({ token, phienDongBo, onXemLich }) {
 
 export default function TongQuanCuocHop({
   token,
+  nguoiDung,
   coTheMoDanhSach,
   onSoanVanBan,
   onMoDanhSach,
@@ -140,6 +150,7 @@ export default function TongQuanCuocHop({
   }
 
   const coLichHop = cacMucXuLy.includes('lich-hop')
+  const duLieuLich = useLich(token, phienDongBo, coLichHop)
   return (
     <div className="space-y-4">
       {loi && (
@@ -155,6 +166,9 @@ export default function TongQuanCuocHop({
           </button>
         ))}
       </section>
+
+      {danhSach && !loi && <BaoCaoCuocHop danhSach={danhSach} nguoiDung={nguoiDung}
+        lich={duLieuLich.loi || !coLichHop ? null : duLieuLich.lich} />}
 
       <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
         <div className="min-w-0 space-y-4">
@@ -222,7 +236,7 @@ export default function TongQuanCuocHop({
         {(cuocHopDangDienRa || coLichHop) && (
           <div className="min-w-0 space-y-4">
             {cuocHopDangDienRa}
-            {coLichHop && <LichSapToi token={token} phienDongBo={phienDongBo} onXemLich={() => onMoMuc('lich-hop')} />}
+            {coLichHop && <LichSapToi duLieu={duLieuLich} onXemLich={() => onMoMuc('lich-hop')} />}
           </div>
         )}
       </div>

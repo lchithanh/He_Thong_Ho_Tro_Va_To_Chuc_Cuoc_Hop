@@ -19,6 +19,41 @@ class DoiChieuBienBanServiceTest {
     }
 
     @Test
+    void chapNhanCauDanVaDienGiaiThemTrongBienBan() {
+        String boSung = "Thư ký ghi nhận thêm diễn biến và câu chuyển ý.\n";
+        String noiDung = "Mở đầu\n\n" + NOI_DUNG.replace(
+                "4/5 người đã bỏ phiếu", boSung + "4/5 người đã bỏ phiếu")
+                + "\nCác ý kiến được tổng hợp theo trình tự thảo luận.\n\nKết luận";
+        assertTrue(DoiChieuBienBanService.soSanh(noiDung, List.of(nguon(false))).duocTrinh());
+    }
+
+    @Test
+    void chapNhanCachDienDatKhacNhauChoSoNguoiThamGia() {
+        String dienGiai = NOI_DUNG.replace(
+                "4/5 người đã bỏ phiếu", "Số người tham gia bỏ phiếu: 4/5 người.");
+        assertTrue(DoiChieuBienBanService.soSanh(dienGiai, List.of(nguon(false))).duocTrinh());
+    }
+
+    @Test
+    void chanKhiSoNguoiThamGiaBiThayDoiDuCauChuKhacNhau() {
+        String saiSoLieu = NOI_DUNG.replace(
+                "4/5 người đã bỏ phiếu", "Số người tham gia bỏ phiếu: 5/5 người.");
+        assertEquals("KHONG_KHOP", trangThai(saiSoLieu, false));
+    }
+
+    @Test
+    void chapNhanDienGiaiSoPhieuNhungVanKiemTraDungPhuongAn() {
+        String coDauCong = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "+ Đồng ý: 4 phiếu");
+        assertTrue(DoiChieuBienBanService.soSanh(coDauCong, List.of(nguon(false))).duocTrinh());
+
+        String dienGiai = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "Có 4 phiếu Đồng ý");
+        assertTrue(DoiChieuBienBanService.soSanh(dienGiai, List.of(nguon(false))).duocTrinh());
+
+        String saiSoLieu = NOI_DUNG.replace("- Đồng ý: 4 phiếu", "Có 5 phiếu Đồng ý");
+        assertEquals("KHONG_KHOP", trangThai(saiSoLieu, false));
+    }
+
+    @Test
     void chanThieuSaiTrungVaNguonBatThuong() {
         assertEquals("THIEU", trangThai("Không có kết quả", false));
         assertEquals("KHONG_KHOP", trangThai(NOI_DUNG.replace("4 phiếu", "5 phiếu"), false));

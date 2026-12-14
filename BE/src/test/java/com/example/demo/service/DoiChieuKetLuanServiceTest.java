@@ -38,6 +38,14 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void vanGiuDuocKhoiNguonKhiTrinhSoanTaoChenDongTrong() {
+        var noiDung = BQ.replace("\n", "\n\n");
+        var muc = DoiChieuKetLuanService.soSanh(noiDung, List.of(bq(false))).getFirst();
+        assertEquals("KHOP", muc.trangThai());
+        assertFalse(muc.chan());
+    }
+
+    @Test
     void nhanKhoiCoMaNguonTroLy() {
         var ds = DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ + "\n\n[BC-8] " + BC,
                 List.of(bq(false), bc()));
@@ -63,10 +71,22 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void chapNhanBoSungCauDanVaDienGiaiTrongKhoiKetQua() {
+        String boSung = "Các thành viên đã trao đổi và thống nhất cách thức triển khai.\n";
+        String noiDung = BQ.replace("4/5 người đã bỏ phiếu", boSung + "4/5 người đã bỏ phiếu")
+                + "\nThư ký bổ sung câu chuyển ý theo văn phong hành chính.\n\n" + BC
+                + "\nNội dung diễn giải không làm thay đổi số liệu đã chốt.";
+        var ds = DoiChieuKetLuanService.soSanh(noiDung, List.of(bq(false), bc()));
+        assertEquals(List.of("KHOP", "KHOP"),
+                ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
+        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanService.Muc::chan));
+    }
+
+    @Test
     void vanBanTuDoKhongBiChanChiViKhacCauChu() {
         var muc = DoiChieuKetLuanService.soSanh("Thống nhất triển khai kế hoạch.", List.of(bq(false))).getFirst();
         assertEquals("CAN_XAC_MINH", muc.trangThai());
-        assertFalse(muc.chan());
+        assertTrue(muc.chan(), "Nguồn chưa đối chiếu chính xác phải chặn trình duyệt");
         assertTrue(DoiChieuKetLuanService.soSanh("Nội dung khác", List.of()).isEmpty());
     }
 
@@ -74,6 +94,41 @@ class DoiChieuKetLuanServiceTest {
     void chanNguonBatThuongHoacChuaChot() {
         assertTrue(DoiChieuKetLuanService.soSanh(BQ, List.of(bq(true))).getFirst().chan());
         assertTrue(DoiChieuKetLuanService.soSanh("Bầu chọn #99: Chưa chốt", List.of()).getFirst().chan());
+    }
+
+    @Test
+    void khongChoTrinhNeuNguonChuaDuocDoiChieuChinhXac() {
+        var hop = new CuocHop();
+        hop.setCuocHopId(1);
+        var bb = new BienBanCuocHop();
+        bb.setTrangThai("DA_PHE_DUYET");
+        var repo = mock(BienBanCuocHopRepository.class);
+        var goiY = mock(GoiYKetQuaBienBanService.class);
+        when(repo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
+        when(goiY.tongHopKetQua(1)).thenReturn(List.of(bq(false)));
+        var service = new DoiChieuKetLuanService(mock(CuocHopRepository.class), repo,
+                mock(KetLuanCuocHopRepository.class), mock(QuyenKetLuanService.class), goiY);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraBatBuoc(hop, "Thống nhất triển khai kế hoạch."));
+        assertDoesNotThrow(() -> service.kiemTraBatBuoc(hop, BQ));
+    }
+
+    @Test
+    void chanTrinhKetLuanCoChuoiKyTuLapBatThuong() {
+        var hop = new CuocHop();
+        hop.setCuocHopId(1);
+        var bb = new BienBanCuocHop();
+        bb.setTrangThai("DA_PHE_DUYET");
+        var repo = mock(BienBanCuocHopRepository.class);
+        var goiY = mock(GoiYKetQuaBienBanService.class);
+        when(repo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
+        when(goiY.tongHopKetQua(1)).thenReturn(List.of());
+        var service = new DoiChieuKetLuanService(mock(CuocHopRepository.class), repo,
+                mock(KetLuanCuocHopRepository.class), mock(QuyenKetLuanService.class), goiY);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraBatBuoc(hop, "[GC-79] aaaaaaaaaaaaaaaaaa"));
     }
 
     @Test

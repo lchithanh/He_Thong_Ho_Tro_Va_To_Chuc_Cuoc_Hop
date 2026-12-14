@@ -18,4 +18,6 @@ export const aiApi = {
   analyze: (id,t,p,version) => request(id,t,'/phan-tich',json('POST',{phienAmId:p,phienBan:version,dongYPhanTich:true})),
   history: (id,t,page=0) => request(id,t,'/phan-tich?page='+page),
   detail: (id,t,k) => request(id,t,'/phan-tich/'+k),
+  createMinutesDraft: (id,t) => request(id,t,'/bien-ban/du-thao',json('POST',{dongYGuiAI:true})),
+  minutesDraftHistory: (id,t) => request(id,t,'/bien-ban/du-thao'),
 }

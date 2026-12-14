@@ -1,3 +1,4 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -70,7 +71,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
         <p role="alert" className="text-sm text-rose-900">{loi}</p>
         <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại hồ sơ</button>
       </div>}
-      {!loi && danhSach == null && <p role="status" className="text-sm text-slate-600">Đang tải kế hoạch…</p>}
+      {!loi && danhSach == null && <ChoDuLieu>Đang tải kế hoạch…</ChoDuLieu>}
       {Boolean(danhSach?.length) && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm theo tên cuộc họp"
         boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_CAP}
         khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày trình duyệt" />}

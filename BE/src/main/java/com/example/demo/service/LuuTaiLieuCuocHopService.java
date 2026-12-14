@@ -36,6 +36,7 @@ public class LuuTaiLieuCuocHopService {
 
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final TaiLieuCuocHopRepository taiLieuCuocHopRepository;
+    private final QuanLyDuongDanTepService duongDanTep;
 
     @Transactional(propagation = Propagation.MANDATORY)
     public Integer luuTaiLieu(
@@ -85,6 +86,11 @@ public class LuuTaiLieuCuocHopService {
             try (InputStream input = file.getInputStream()) {
                 Files.copy(input, fileMoi, StandardCopyOption.REPLACE_EXISTING);
             }
+            long kichThuocThucTe = Files.size(fileMoi);
+            if (kichThuocThucTe > DUNG_LUONG_TOI_DA) {
+                throw new ResponseStatusException(
+                        HttpStatus.PAYLOAD_TOO_LARGE, "File không được vượt quá 10 MB");
+            }
 
             TaiLieuCuocHop taiLieu = new TaiLieuCuocHop();
             taiLieu.setCuocHop(cuocHop);
@@ -95,14 +101,19 @@ public class LuuTaiLieuCuocHopService {
             taiLieu.setTenTaiLieu(tenGoc);
             taiLieu.setTenFileGoc(tenGoc);
             taiLieu.setLoaiTaiLieu(loaiTaiLieu);
-            taiLieu.setDuongDanFile(fileMoi.toString());
+            taiLieu.setDuongDanFile(duongDanTep.taoDuongDanLuu(thuMuc, fileMoi));
             taiLieu.setDinhDangFile(dinhDang);
-            taiLieu.setDungLuongByte(file.getSize());
+            taiLieu.setDungLuongByte(kichThuocThucTe);
             taiLieu.setTrangThaiXuLy("CHUA_XU_LY");
 
             Integer taiLieuId = taiLieuCuocHopRepository.saveAndFlush(taiLieu).getTaiLieuId();
             capNhatRealtime.baoCho(nguoiTaiLen.getNguoiDungId());
             return taiLieuId;
+        } catch (ResponseStatusException ex) {
+            if (duongDan != null) {
+                xoaFileVaGhiLog(duongDan);
+            }
+            throw ex;
         } catch (IOException | RuntimeException ex) {
             if (duongDan != null) {
                 xoaFileVaGhiLog(duongDan);
@@ -117,14 +128,11 @@ public class LuuTaiLieuCuocHopService {
     public record TepTaiLieu(String tenFile, byte[] noiDung) {}
 
     TepTaiLieu docTep(TaiLieuCuocHop taiLieu, Path thuMucUpload) {
-        if (taiLieu.getDuongDanFile() == null || taiLieu.getDuongDanFile().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tài liệu chưa có tệp");
-        }
+        Path file = duongDanTep.resolve(thuMucUpload, taiLieu.getDuongDanFile(), true);
         try {
-            Path thuMuc = thuMucUpload.toRealPath();
-            Path file = Path.of(taiLieu.getDuongDanFile()).toRealPath();
-            if (!file.startsWith(thuMuc) || !Files.isRegularFile(file)) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tệp tài liệu");
+            long kichThuoc = Files.size(file);
+            if (kichThuoc > DUNG_LUONG_TOI_DA) {
+                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp vượt quá 10 MB");
             }
             byte[] duLieu;
             try (InputStream input = Files.newInputStream(file)) {
@@ -136,8 +144,6 @@ public class LuuTaiLieuCuocHopService {
             String ten = taiLieu.getTenFileGoc();
             return new TepTaiLieu(ten == null || ten.isBlank() ? "tai-lieu" : ten.replaceAll("[\\p{Cntrl}]", ""),
                     duLieu);
-        } catch (NoSuchFileException ex) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tệp không còn trên máy chủ");
         } catch (IOException ex) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể đọc tệp tài liệu", ex);
         }

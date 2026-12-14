@@ -60,6 +60,7 @@ export function useSoViecChoXuLy(token, cacMuc) {
   const dem = (muc) => duLieu[muc]?.hoSo?.length
   const tong = (...muc) => muc.some((id) => dem(id) == null) ? undefined : muc.reduce((so, id) => so + dem(id), 0)
   return {
+    hoSoDuocXem: nguon['de-xuat']?.hoSo ?? [],
     duLieu,
     soMuc: {
       'de-xuat': dem('de-xuat'),

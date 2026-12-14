@@ -1,3 +1,4 @@
+import { baoKetQua } from '../services/thongBaoThaoTac.js'
 import { useCallback, useState } from 'react'
 import { NoiDungXemTruoc } from '../pages/thuky/XemTruocTepKeHoach.jsx'
 import Eye from 'lucide-react/dist/esm/icons/eye.mjs'
@@ -12,12 +13,15 @@ async function docTepHoSo(duongDan, token, maMoi, signal) {
   return response.blob()
 }
 
-export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, tomTat }) {
+export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, tomTat, choXem = true }) {
   const [mo, setMo] = useState(false)
   const [dangTai, setDangTai] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const layTepXemTruoc = useCallback(
-    (_hoSo, _taiLieuId, _token, signal) => file ? Promise.resolve(file) : docTepHoSo(duongDan, token, maMoi, signal),
+    (_hoSo, _taiLieuId, _token, signal) => file ? Promise.resolve(file) : docTepHoSo(
+      /\/(ho-so-phong-hop|nghi-quyet|tep-chinh-thuc)\//.test(duongDan)
+        ? duongDan + (duongDan.includes('?') ? '&' : '?') + 'xemTruoc=true'
+        : duongDan, token, maMoi, signal),
     [duongDan, token, maMoi, file],
   )
 
@@ -26,16 +30,18 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
     setDangTai(true)
     setLoiTai('')
     try {
-      const blob = await layTepXemTruoc()
+      const blob = file ?? await docTepHoSo(duongDan, token, maMoi)
       const url = URL.createObjectURL(blob)
       const lienKet = document.createElement('a')
       lienKet.href = url
       lienKet.download = ten
       document.body.appendChild(lienKet)
       lienKet.click()
+      baoKetQua('Đã bắt đầu tải ' + ten)
       lienKet.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
+      baoKetQua('Không tải được tệp.', false)
       setLoiTai(error.message)
     } finally {
       setDangTai(false)
@@ -51,11 +57,11 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
       <div className="flex flex-wrap items-start justify-between gap-3">
         {tomTat}
         <div className="flex shrink-0 flex-wrap gap-2">
-          <button type="button" className={lopNut} aria-expanded={mo} onClick={() => setMo(!mo)}>
+          {choXem && <button type="button" className={lopNut} aria-expanded={mo} onClick={() => setMo(!mo)}>
             <Eye className="mr-1 inline-block" size={14} aria-hidden="true" />
             {mo ? 'Đóng xem trước' : 'Xem trước'}
-          </button>
-          {!file && <button type="button" disabled={dangTai} onClick={taiTep} className={lopNut}>
+          </button>}
+          {!file && <button type="button" disabled={dangTai} aria-busy={dangTai} onClick={taiTep} className={lopNut}>
             <Download className="mr-1 inline-block" size={14} aria-hidden="true" />
             {dangTai ? 'Đang tải tệp…' : 'Tải xuống'}
           </button>}

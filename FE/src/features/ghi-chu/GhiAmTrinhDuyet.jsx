@@ -1,8 +1,10 @@
+import SongGhiAm from './SongGhiAm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons } from './styles.js'
 const LIMIT=10*1024*1024
 export default function GhiAmTrinhDuyet({disabled,onFile}){
  const [status,S]=useState('idle'),[consent,C]=useState(false),[error,E]=useState(''),[preview,P]=useState('')
+ const [mic,setMic]=useState(null)
  const rec=useRef(null),stream=useRef(null),alive=useRef(true),url=useRef(''),timer=useRef(null)
  const release=()=>{clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());stream.current=null}
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;const r=rec.current;if(r&&r.state!=='inactive'){r.onstop=null;r.stop()}release();if(url.current)URL.revokeObjectURL(url.current)}},[])
@@ -27,7 +29,7 @@ export default function GhiAmTrinhDuyet({disabled,onFile}){
     if(url.current)URL.revokeObjectURL(url.current)
     url.current=URL.createObjectURL(file);P(url.current);onFile(file)
    }
-   r.start(1000);S('recording');timer.current=setTimeout(()=>{if(r.state!=='inactive')r.stop()},600000)
+   r.start(1000);setMic(s);S('recording');timer.current=setTimeout(()=>{if(r.state!=='inactive')r.stop()},600000)
   }catch(e){release();if(alive.current){E(e.message);S('idle')}}
  }
  return <div className="space-y-2 rounded-lg border p-3">
@@ -35,11 +37,12 @@ export default function GhiAmTrinhDuyet({disabled,onFile}){
   <label className="flex gap-2"><input type="checkbox" checked={consent} disabled={status!=='idle'} onChange={e=>C(e.target.checked)}/> Tôi có quyền ghi âm và đã thông báo cho người tham dự.</label>
   <div className="flex flex-wrap gap-2">
    {status==='idle'?<button type="button" className={buttons.primary} disabled={disabled||!consent} onClick={start}>Bắt đầu ghi âm</button>:status==='requesting'?<span>Đang xin quyền microphone…</span>:<>
+   <SongGhiAm stream={mic} tamDung={status==='paused'}/>
    <span role="status">{status==='paused'?'Tạm dừng':'● Đang ghi âm'}</span>
    <button type="button" className={buttons.secondary} onClick={()=>{const r=rec.current;if(r?.state==='recording'){r.pause();S('paused')}else if(r?.state==='paused'){r.resume();S('recording')}}}>{status==='paused'?'Tiếp tục':'Tạm dừng'}</button>
    <button type="button" className={buttons.secondary} onClick={()=>{if(rec.current&&rec.current.state!=='inactive')rec.current.stop()}}>Kết thúc</button></>}
   </div>
-  <p className="text-xs text-slate-500">Tối đa 10 phút mỗi đoạn và 10 MB. Không đóng panel khi đang ghi hoặc trước khi tải bản ghi. Nghe lại và xác nhận gửi Gemini sau khi dừng.</p>
+  <p className="text-xs text-slate-500">Tự dừng sau 10 phút kể cả thời gian tạm dừng, tối đa 10 MB. Không đóng panel khi đang ghi hoặc trước khi tải bản ghi. Nghe lại và xác nhận gửi Gemini sau khi dừng.</p>
   {preview&&<audio controls src={preview} className="w-full"/>}
   {error&&<p role="alert" className="text-rose-700">{error}</p>}
  </div>

@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Chỉ prebundle JSZip; pdfmake và bộ font được tải động khi người dùng xuất PDF.
+  optimizeDeps: { include: ['jszip'] },
   server: {
     proxy: {
       '/ws': {

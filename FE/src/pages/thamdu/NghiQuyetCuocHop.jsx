@@ -1,3 +1,4 @@
+import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
 import { HopThoaiHoSo, LocHoSo, NhanHoSo, NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -30,7 +31,7 @@ function CayNghiQuyet({ danhSach, chaId = null, children }) {
             </NhanHoSo>}>
             {muc.tieuDe}
           </TieuDeHoSo>
-          {muc.noiDung && <p className="whitespace-pre-wrap wrap-anywhere">{muc.noiDung}</p>}
+          {muc.noiDung && <NoiDungSoanThao className="wrap-anywhere" noiDung={muc.noiDung} />}
           {muc.lyDo && <p className="text-amber-950 phong-toi:text-phong-vang">Lý do chỉnh sửa · {muc.lyDo}</p>}
           {children(muc)}
           {danhSach.some((con) => con.nghiQuyetChaId === muc.nghiQuyetId) &&

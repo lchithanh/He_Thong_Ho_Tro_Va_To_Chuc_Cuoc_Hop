@@ -38,4 +38,37 @@ class GoiYKetQuaBienBanServiceTest {
         assertTrue(ds.get(1).noiDung().contains("được chọn"));
         assertTrue(ds.get(0).canhBao().isEmpty());
     }
+
+    @Test
+    void khongChoChenKetQuaKhiBieuQuyetVaBauChonChuaCoPhieu() {
+        var hopRepo = mock(CuocHopRepository.class);
+        var bbRepo = mock(BienBanCuocHopRepository.class);
+        var quyen = mock(QuyenBienBanService.class);
+        var bq = mock(BieuQuyetService.class);
+        var bc = mock(BauChonService.class);
+        var hop = new CuocHop();
+        hop.setTrangThai("DA_KET_THUC");
+        when(hopRepo.findById(2)).thenReturn(Optional.of(hop));
+        when(bbRepo.findByCuocHop_CuocHopId(2)).thenReturn(Optional.empty());
+
+        var ketQua = new KetQuaBieuQuyetResponse(8, "DA_DONG", 4, 0, null, false,
+                List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1, "Đồng ý", 0)),
+                null, List.of(), "CONG_KHAI", null);
+        when(bq.layTongHopDaDong(2)).thenReturn(List.of(
+                new BieuQuyetService.TongHopDaDong("Thông qua kế hoạch", "TAN_THANH", ketQua)));
+        var vong = new BauChonService.Vong(9, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N");
+        when(bc.layTongHopDaChot(2)).thenReturn(List.of(
+                new BauChonService.TongHopVong("Bầu đại diện", vong,
+                        List.of(new BauChonService.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),
+                        new BauChonService.ThongKeVong(4, 0), false, false)));
+
+        var ds = new GoiYKetQuaBienBanService(hopRepo, bbRepo, quyen, bq, bc).layGoiY(2, 3);
+
+        assertEquals(2, ds.size());
+        assertTrue(ds.get(0).batThuong());
+        assertTrue(ds.get(0).canhBao().stream().anyMatch(s -> s.contains("Chưa ghi nhận phiếu nào")));
+        assertTrue(ds.get(1).batThuong());
+        assertTrue(ds.get(1).canhBao().stream().anyMatch(s -> s.contains("Chưa ghi nhận lượt chọn nào")));
+    }
+
 }

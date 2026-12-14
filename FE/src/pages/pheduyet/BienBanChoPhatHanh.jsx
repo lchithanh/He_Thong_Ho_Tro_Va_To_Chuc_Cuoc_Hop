@@ -1,3 +1,5 @@
+import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
+import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
@@ -6,12 +8,12 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layBienBanChoToiPhatHanh } from '../../api/bienBanApi.js'
 import VanBanCuaHoSo from '../thuky/VanBanCuaHoSo.jsx'
 
-export default function BienBanChoPhatHanh({ token }) {
+export default function BienBanChoPhatHanh({ dichThongBao, token }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
-  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+  const daLoc = uuTienCuocHop(danhSach, dichThongBao?.cuocHopId)?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.ngayDuyet, khoangNgay))
   const [dangMo, setDangMo] = useState({})
   const [loi, setLoi] = useState('')
@@ -30,7 +32,7 @@ export default function BienBanChoPhatHanh({ token }) {
       <h2 className="text-lg font-semibold">Biên bản chờ phát hành</h2>
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
-      {danhSach === null && !loi && <p role="status">Đang tải danh sách biên bản…</p>}
+      {danhSach === null && !loi && <ChoDuLieu>Đang tải danh sách biên bản…</ChoDuLieu>}
       {danhSach?.length === 0 && <p className="text-sm text-slate-600">Chưa có biên bản chờ bạn phát hành.</p>}
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biên bản hoặc tên cuộc họp"
         cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày duyệt biên bản" />}

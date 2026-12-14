@@ -59,6 +59,8 @@ public class GoiYKetQuaBienBanService {
                     : k.luaChon().stream().filter(l -> l.luaChonId().equals(k.luaChonThangId()))
                             .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Không có phương án dẫn đầu");
             List<String> canhBao = new ArrayList<>();
+            if (k.tongSoPhieu() == 0) canhBao.add("Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
+            if (k.soNguoiDuocBieuQuyet() == 0) canhBao.add("Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) canhBao.add("Số người bỏ phiếu vượt số người có quyền.");
             if (!"CHON_NHIEU".equals(muc.phuongThuc()) && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu())
                 canhBao.add("Tổng số phiếu theo phương án không khớp số phiếu đã ghi nhận.");
@@ -76,6 +78,8 @@ public class GoiYKetQuaBienBanService {
             String ketQua = muc.ketQuaCuoi() ? "Kết quả cuối đã chốt"
                     : muc.phanDinh() ? "Vòng phân định đã chốt" : "Kết quả vòng đã chốt (không khẳng định kết quả cuối)";
             List<String> canhBao = new ArrayList<>();
+            if (t.soDaBoPhieu() == 0) canhBao.add("Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
+            if (t.soCuTri() == 0) canhBao.add("Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
             if (t.soDaBoPhieu() > t.soCuTri()) canhBao.add("Số người bỏ phiếu vượt số cử tri.");
             if (muc.ungVien().stream().anyMatch(u -> u.soLuotChon() == null || u.soLuotChon() > t.soDaBoPhieu()))
                 canhBao.add("Có số lượt chọn ứng viên bất thường.");

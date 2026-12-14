@@ -217,7 +217,7 @@ function NhomNghiQuyet({ danhSach, token, cuocHopId }) {
   )
 }
 
-function NhomVanBan({ vanBan, token, ten }) {
+function NhomVanBan({ vanBan, token, ten, loai, cuocHopId }) {
   const tenThuong = ten.toLocaleLowerCase('vi')
 
   return (
@@ -238,7 +238,7 @@ function NhomVanBan({ vanBan, token, ten }) {
           Thành viên có thể xem nội dung và tệp sau khi văn bản được phát hành.
         </p>}
       </section>
-      {vanBan?.coTheXem && <HieuLucVanBan vanBan={vanBan} />}
+      {vanBan?.coTheXem && <HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={cuocHopId} loai={loai} />}
       {vanBan?.coTheXem && <KhoTaiLieu ten={`Tệp ${vanBan.hieuLuc?.phienBan > 1 ? "bản gốc (lịch sử)" : "đính kèm"} ${tenThuong}`} danhSach={vanBan.taiLieu} token={token} />}
     </div>
   )
@@ -486,8 +486,8 @@ export default function HoSoTaiLieuPhongHop({
             rong="Chưa có tệp nào được chia sẻ trong cuộc họp." />
         </div>
       )}
-      {hoSo && nhom === 'bienBan' && <NhomVanBan vanBan={hoSo.bienBan} token={token} ten="Biên bản cuộc họp" />}
-      {hoSo && nhom === 'ketLuan' && <NhomVanBan vanBan={hoSo.ketLuan} token={token} ten="Kết luận cuộc họp" />}
+      {hoSo && nhom === 'bienBan' && <NhomVanBan loai="bien-ban" cuocHopId={cuocHopId} vanBan={hoSo.bienBan} token={token} ten="Biên bản cuộc họp" />}
+      {hoSo && nhom === 'ketLuan' && <NhomVanBan loai="ket-luan" cuocHopId={cuocHopId} vanBan={hoSo.ketLuan} token={token} ten="Kết luận cuộc họp" />}
     </div>
   )
 }

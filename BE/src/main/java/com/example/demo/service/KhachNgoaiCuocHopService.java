@@ -48,7 +48,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class KhachNgoaiCuocHopService {
     private static final String TAI_LIEU_BO_SUNG = "CHIA_SE_KHACH_NGOAI";
-    private static final Path THU_MUC_KHACH = Path.of("uploads", "chia-se-khach-ngoai");
+    @Value("${app.upload.root:uploads}")
+    private String thuMucUploadRoot;
+
+    private Path thuMucKhach() {
+        return Path.of(thuMucUploadRoot, "chia-se-khach-ngoai").toAbsolutePath().normalize();
+    }
     private final LienKetLoiMoiKhachService lienKet;
     private final JdbcClient jdbc;
     private final NoiDungLoiMoiKhachService noiDungLoiMoi;
@@ -289,7 +294,7 @@ public class KhachNgoaiCuocHopService {
                 .filter(muc -> taiLieuId.equals(muc.getTaiLieuId()))
                 .findFirst().orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
         Path thuMuc = switch (tl.getLoaiTaiLieu()) {
-            case TAI_LIEU_BO_SUNG -> THU_MUC_KHACH;
+            case TAI_LIEU_BO_SUNG -> thuMucKhach();
             case "KE_HOACH_CUOC_HOP" -> Path.of(thuMucKeHoach);
             default -> Path.of(thuMucDeXuat);
         };
@@ -346,7 +351,7 @@ public class KhachNgoaiCuocHopService {
         var nguoiTaiLen = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
         var hop = cuocHopRepository.findByIdForUpdate(cuocHopId).orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
         var loiMoi = kiemTraChiaSe(hop, thuKyId, khachId);
-        Integer taiLieuId = luuTaiLieu.luuTaiLieu(hop, nguoiTaiLen, tep, TAI_LIEU_BO_SUNG, THU_MUC_KHACH);
+        Integer taiLieuId = luuTaiLieu.luuTaiLieu(hop, nguoiTaiLen, tep, TAI_LIEU_BO_SUNG, thuMucKhach());
         capQuyenTaiLieu(loiMoi, taiLieuId);
     }
 

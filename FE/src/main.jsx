@@ -5,11 +5,14 @@ import './style/eMeeting.css'
 import './style/eMeetingReference.css'
 import './layouts/quanTri.css'
 import './style/eMeetingEnterprise.css'
+import './style/trangThaiCho.css'
+import ThongBaoThaoTac from './components/ThongBaoThaoTac.jsx'
 import App from './App.jsx'
 import LoiMoiKhachNgoai from './pages/thamdu/LoiMoiKhachNgoai.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {window.location.pathname === '/loi-moi-khach' ? <LoiMoiKhachNgoai /> : <App />}
+    <ThongBaoThaoTac />
   </StrictMode>,
 )

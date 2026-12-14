@@ -55,6 +55,7 @@ public class TaiLieuKeHoachService {
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final PhanQuyenCuocHopService phanQuyenCuocHopService;
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
+    private final QuanLyDuongDanTepService duongDanTep;
 
     @Value("${app.upload.ke-hoach-dir:uploads/ke-hoach-cuoc-hop}")
     private String thuMucUpload;
@@ -92,7 +93,7 @@ public class TaiLieuKeHoachService {
             TaiLieuCuocHop tl = new TaiLieuCuocHop();
             tl.setCuocHop(ch); tl.setNguoiTaiLen(nguoi);
             tl.setTenTaiLieu(ten); tl.setTenFileGoc(ten); tl.setLoaiTaiLieu(LOAI_KE_HOACH);
-            tl.setDuongDanFile(fileMoi.toString()); tl.setDinhDangFile(duoi);
+            tl.setDuongDanFile(duongDanTep.taoDuongDanLuu(root, fileMoi)); tl.setDinhDangFile(duoi);
             tl.setDungLuongByte(Files.size(fileMoi)); tl.setTrangThaiXuLy("CHUA_XU_LY");
             Integer taiLieuId = taiLieuCuocHopRepository.saveAndFlush(tl).getTaiLieuId();
             capNhatRealtime.baoCho(nguoiId);
@@ -333,24 +334,9 @@ public class TaiLieuKeHoachService {
     }
     private Path thuMuc() { return Path.of(thuMucUpload).toAbsolutePath().normalize(); }
     private Path duongDanTrongThuMuc(TaiLieuCuocHop tl, boolean batBuocTonTai) {
-        if (tl.getDuongDanFile() == null || tl.getDuongDanFile().isBlank()) {
-            throw loi(HttpStatus.NOT_FOUND, "Tài liệu chưa có tệp");
-        }
-        Path path = Path.of(tl.getDuongDanFile()).toAbsolutePath().normalize();
-        if (!path.startsWith(thuMuc())) throw loi(HttpStatus.CONFLICT, "Đường dẫn tài liệu không hợp lệ");
-        try {
-            if (!Files.exists(path)) {
-                if (batBuocTonTai) throw loi(HttpStatus.NOT_FOUND, "Tệp tài liệu không còn trên máy chủ");
-                return path;
-            }
-            if (!Files.isRegularFile(path) || !path.toRealPath().startsWith(thuMuc().toRealPath())) {
-                throw loi(HttpStatus.CONFLICT, "Đường dẫn tài liệu không hợp lệ");
-            }
-            return path;
-        } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể kiểm tra đường dẫn tệp", ex);
-        }
+        return duongDanTep.resolve(thuMuc(), tl.getDuongDanFile(), batBuocTonTai);
     }
+
     private TepTaiXuong docTep(TaiLieuCuocHop tl) {
         Path path = duongDanTrongThuMuc(tl, true);
         try {

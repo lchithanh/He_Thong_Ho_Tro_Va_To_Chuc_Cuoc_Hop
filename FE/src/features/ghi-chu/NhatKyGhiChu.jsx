@@ -11,10 +11,13 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
   const [noiDung, setNoiDung] = useState(null)
   const [hienCuoi, setHienCuoi] = useState(false)
   const [tuKhoa, setTuKhoa] = useState('')
+  const [nguoiLoc,setNguoiLoc] = useState('')
   const [loai, setLoai] = useState('tat-ca')
   const dangSua = sua !== null
   const tatCa = dongNhatKy(danhSach ?? [])
-  const dong = tatCa.filter(n => (loai==='tat-ca' || (loai==='chot'?n.noiDungChot?.trim():n.yKienChinh?.trim())) && chuanHoaTimKiem([n.nguoiPhatBieu,n.chuDe,n.yKienChinh,n.noiDungChot].filter(Boolean).join(' ')).includes(chuanHoaTimKiem(tuKhoa))).map((n,i,ds) => {
+  const ten = [...new Set(tatCa.map(n=>n.nguoiPhatBieu).filter(Boolean))]
+  const loc = ten.includes(nguoiLoc) ? nguoiLoc : ''
+  const dong = tatCa.filter(n => (!loc || n.nguoiPhatBieu===loc) && (loai==='tat-ca' || (loai==='chot'?n.noiDungChot?.trim():n.yKienChinh?.trim())) && chuanHoaTimKiem([n.nguoiPhatBieu,n.chuDe,n.yKienChinh,n.noiDungChot].filter(Boolean).join(' ')).includes(chuanHoaTimKiem(tuKhoa))).map((n,i,ds) => {
     const gianDoan = i===0 || ds[i-1].thuTu !== n.thuTu-1
     return gianDoan ? {...n,doiChuDe:true,hienNguoi:true} : n
   })
@@ -45,11 +48,15 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
   return <div className="relative flex min-h-0 flex-1 flex-col">
     <div className="flex flex-wrap items-center gap-1 px-3 pt-2 text-xs">
       {[['tat-ca','Tất cả'],['y-kien','Ý kiến'],['chot','Chủ trì chốt']].map(([id,ten])=><button type="button" key={id} aria-pressed={loai===id} onClick={()=>setLoai(id)} className={'border px-2 py-1 '+(loai===id?'border-teal-600 text-teal-700 phong-toi:text-phong-xanh':'border-slate-200 phong-toi:border-phong-vien')}>{ten}</button>)}
+      <select aria-label="Lọc người phát biểu" className="max-w-48 rounded border px-2 py-1" value={loc} onChange={e=>setNguoiLoc(e.target.value)}>
+        <option value="">Tất cả người phát biểu</option>
+        {ten.map(t=><option key={t} value={t}>{t}</option>)}
+      </select>
       {onTaiLai && <button type="button" onClick={onTaiLai} disabled={dangXuLy} className="ml-auto px-2 py-1 text-teal-700 phong-toi:text-phong-xanh">Tải lại</button>}
     </div>
     <div className="shrink-0 flex items-center gap-2 px-3 py-2 text-xs">
         <input type="search" aria-label="Tìm ghi chú" className={field+' !min-h-8 !py-1 flex-1'} value={tuKhoa} onChange={e=>setTuKhoa(e.target.value)} placeholder="Tìm theo tên, nội dung, chủ đề…"/>
-        {(tuKhoa || loai!=='tat-ca') && <span className="shrink-0 text-slate-500">{dong.length}/{tatCa.length}</span>}
+        {(tuKhoa || loc || loai!=='tat-ca') && <span className="shrink-0 text-slate-500">{dong.length}/{tatCa.length}</span>}
     </div>
     <div ref={khung} onScroll={e => { const el=e.currentTarget; ganCuoi.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; setHienCuoi(!ganCuoi.current) }}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1 sm:px-4 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">

@@ -1,3 +1,5 @@
+import { useTyLeHop } from './useTyLeHop.js'
+import { ThoiLuong, TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
 import HopThongBao from '../../components/HopThongBao.jsx'
 import { useEffect, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
@@ -60,7 +62,7 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
       <div className="flex items-start gap-3 border-b border-slate-200 phong-toi:border-phong-vien p-4">
         <Users size={21} className="mt-0.5 shrink-0 text-blue-800 phong-toi:text-phong-xanh" aria-hidden="true" />
         <div className="grow">
-          <h3 id="trang-thai-thanh-vien" className="font-bold">Trạng thái thành viên</h3>
+          <h3 id="trang-thai-thanh-vien" className="font-bold">Thành viên nội bộ</h3>
           <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">{thongKe.coMat}/{thongKe.tong} đang có mặt</p>
         </div>
         <button type="button" onClick={moDanhSach}
@@ -244,6 +246,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   useEffect(() => {
     if (!xacNhanKetThuc || !laNguoiDieuHanh || !dangHop) return undefined
     const controller = new AbortController()
+    setBaoCaoKetThuc(null)
     layDieuKienKetThuc(cuocHopId, token, controller.signal)
       .then((duLieu) => {
         if (!controller.signal.aborted) {
@@ -282,21 +285,12 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     setPhienDangMo(`${phien.loai}-${phien.id}`)
   }
 
-  if (trinhChieu && dangHop) {
-    return (
-      <main className="em-presentation">
-        <button type="button" autoFocus className={LOP_NUT} onClick={() => setTrinhChieu(false)}>Thoát trình chiếu</button>
-        <h1>{hop.tieuDe}</h1>
-        <section aria-labelledby="trinh-chieu-noi-dung">
-          <h2 id="trinh-chieu-noi-dung">Nội dung dự kiến</h2>
-          <p>{hop.noiDungDuKien || 'Chưa có nội dung dự kiến.'}</p>
-        </section>
-      </main>
-    )
-  }
+  const theoDoi = dangHop && laNguoiDieuHanh && !chiXemHoSo
+  const tyLe = useTyLeHop(cuocHopId, token, theoDoi, phienDongBo, lanTai)
 
   return (
     <div className="em-live em-live-reference phong-hop min-h-[var(--chieu-cao-khong-gian,100dvh)]">
+      {trinhChieu && dangHop && <TrinhChieu hop={hop} bc={tyLe} dong={()=>setTrinhChieu(false)}/>}
       <div className="min-w-0">
         {!cheDoSoTay && <div className="em-live-backbar">
           <button type="button" className="em-live-back" onClick={onQuayLai}>
@@ -314,6 +308,9 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               </p>}
               <h1 className={'break-words font-bold leading-snug tracking-tight '+(cheDoSoTay?'order-first text-lg':'mt-1 text-xl sm:text-2xl')}>{hop?.tieuDe || 'Phòng họp'}</h1>
             </div>
+            {dangHop && !chiXemHoSo && <div className="flex items-center gap-2 text-sm">
+              <span className="text-xs">Đã họp</span><ThoiLuong batDau={hop.thoiGianBatDau}/>
+            </div>}
             <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi px-3 py-2">
               <HopThongBao token={token} onMoLienQuan={onMoThongBao} />
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-100 phong-toi:bg-phong-nhan-xanh text-sm font-bold text-blue-900 phong-toi:text-phong-xanh" aria-hidden="true">
@@ -338,6 +335,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
         </nav>
 
         <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
+          {theoDoi && <TyLeTrucTiep bc={tyLe} danhSach={thongKe?.danhSach} taiLai={()=>setLanTai(n=>n+1)}/>}
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}
           {!hop && !loiTai && <p role="status" className={LOP_KHUNG + ' p-4'}>Đang mở phòng họp…</p>}
           {hop && <>
@@ -407,7 +405,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>
                     <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
                     <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
-                    <p>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
+                    <p role="status" className={phienCanDong?.length ? 'mt-2 font-bold text-red-700' : ''}>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
                     {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
                       {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
                     </ul>}
@@ -491,7 +489,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   )}
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
-                      <GhiChuCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
+                      <GhiChuCuocHop key={[cuocHopId, nguoiDung.nguoiDungId].join(':')} nguoiDungId={nguoiDung.nguoiDungId} cuocHopId={cuocHopId} token={token}
                         kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach}
                         hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
                         congCu={{
