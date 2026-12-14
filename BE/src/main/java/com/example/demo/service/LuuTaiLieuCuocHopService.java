@@ -86,6 +86,11 @@ public class LuuTaiLieuCuocHopService {
             try (InputStream input = file.getInputStream()) {
                 Files.copy(input, fileMoi, StandardCopyOption.REPLACE_EXISTING);
             }
+            long kichThuocThucTe = Files.size(fileMoi);
+            if (kichThuocThucTe > DUNG_LUONG_TOI_DA) {
+                throw new ResponseStatusException(
+                        HttpStatus.PAYLOAD_TOO_LARGE, "File không được vượt quá 10 MB");
+            }
 
             TaiLieuCuocHop taiLieu = new TaiLieuCuocHop();
             taiLieu.setCuocHop(cuocHop);
@@ -98,12 +103,17 @@ public class LuuTaiLieuCuocHopService {
             taiLieu.setLoaiTaiLieu(loaiTaiLieu);
             taiLieu.setDuongDanFile(duongDanTep.taoDuongDanLuu(thuMuc, fileMoi));
             taiLieu.setDinhDangFile(dinhDang);
-            taiLieu.setDungLuongByte(file.getSize());
+            taiLieu.setDungLuongByte(kichThuocThucTe);
             taiLieu.setTrangThaiXuLy("CHUA_XU_LY");
 
             Integer taiLieuId = taiLieuCuocHopRepository.saveAndFlush(taiLieu).getTaiLieuId();
             capNhatRealtime.baoCho(nguoiTaiLen.getNguoiDungId());
             return taiLieuId;
+        } catch (ResponseStatusException ex) {
+            if (duongDan != null) {
+                xoaFileVaGhiLog(duongDan);
+            }
+            throw ex;
         } catch (IOException | RuntimeException ex) {
             if (duongDan != null) {
                 xoaFileVaGhiLog(duongDan);
