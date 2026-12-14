@@ -16,7 +16,7 @@ const bc = {
 
 test('Xuất Excel tạo được workbook ZIP có đủ hai trang tính', async () => {
   const blob = await excel(bc, 'Tháng 12/2026 · Phòng A')
-  assert.equal(blob.type, 'application/vnd.openxmlformats-officedocument.spreadsheet.sheet')
+  assert.equal(blob.type, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
   const zip = await JSZip.loadAsync(new Uint8Array(await blob.arrayBuffer()))
   const tenTep = Object.keys(zip.files)
