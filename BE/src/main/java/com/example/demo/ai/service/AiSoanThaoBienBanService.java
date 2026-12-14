@@ -3,7 +3,6 @@ package com.example.demo.ai.service;
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.ai.exception.AiGeminiException;
-import com.example.demo.ai.repository.AiPhienAmRepository;
 import com.example.demo.service.GhiChuCuocHopService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
