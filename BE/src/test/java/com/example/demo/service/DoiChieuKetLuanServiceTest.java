@@ -66,7 +66,7 @@ class DoiChieuKetLuanServiceTest {
     void vanBanTuDoKhongBiChanChiViKhacCauChu() {
         var muc = DoiChieuKetLuanService.soSanh("Thống nhất triển khai kế hoạch.", List.of(bq(false))).getFirst();
         assertEquals("CAN_XAC_MINH", muc.trangThai());
-        assertFalse(muc.chan());
+        assertTrue(muc.chan(), "Nguồn chưa đối chiếu chính xác phải chặn trình duyệt");
         assertTrue(DoiChieuKetLuanService.soSanh("Nội dung khác", List.of()).isEmpty());
     }
 
