@@ -71,6 +71,18 @@ class DoiChieuKetLuanServiceTest {
     }
 
     @Test
+    void chapNhanBoSungCauDanVaDienGiaiTrongKhoiKetQua() {
+        String boSung = "Các thành viên đã trao đổi và thống nhất cách thức triển khai.\\n";
+        String noiDung = BQ.replace("4/5 người đã bỏ phiếu", boSung + "4/5 người đã bỏ phiếu")
+                + "\\nThư ký bổ sung câu chuyển ý theo văn phong hành chính.\\n\\n" + BC
+                + "\\nNội dung diễn giải không làm thay đổi số liệu đã chốt.";
+        var ds = DoiChieuKetLuanService.soSanh(noiDung, List.of(bq(false), bc()));
+        assertEquals(List.of("KHOP", "KHOP"),
+                ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
+        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanService.Muc::chan));
+    }
+
+    @Test
     void vanBanTuDoKhongBiChanChiViKhacCauChu() {
         var muc = DoiChieuKetLuanService.soSanh("Thống nhất triển khai kế hoạch.", List.of(bq(false))).getFirst();
         assertEquals("CAN_XAC_MINH", muc.trangThai());
