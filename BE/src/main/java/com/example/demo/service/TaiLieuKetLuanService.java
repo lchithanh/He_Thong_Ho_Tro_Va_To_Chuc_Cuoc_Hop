@@ -124,42 +124,7 @@ public class TaiLieuKetLuanService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Không tìm thấy tài liệu kết luận"));
 
-        if (taiLieu.getDuongDanFile() == null || taiLieu.getDuongDanFile().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Tài liệu kết luận chưa có file");
-        }
-
-        try {
-            Path thuMuc = Path.of(thuMucTaiLieuKetLuan).toRealPath();
-            Path file = Path.of(taiLieu.getDuongDanFile()).toRealPath();
-
-            if (!file.startsWith(thuMuc) || !Files.isRegularFile(file)) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy file kết luận");
-            }
-
-            byte[] noiDung;
-            try (InputStream input = Files.newInputStream(file)) {
-                noiDung = input.readNBytes(DUNG_LUONG_TOI_DA + 1);
-            }
-            if (noiDung.length > DUNG_LUONG_TOI_DA) {
-                throw new ResponseStatusException(
-                        HttpStatus.PAYLOAD_TOO_LARGE, "File vượt quá 10 MB");
-            }
-
-            String tenFile = taiLieu.getTenFileGoc();
-            tenFile = tenFile == null ? "" : tenFile.replaceAll("[\\p{Cntrl}]", "");
-            
-            return new TepKetLuanTaiXuong(
-                    tenFile.isBlank() ? "tai-lieu-ket-luan" : tenFile,
-                    noiDung);
-
-        } catch (NoSuchFileException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "File kết luận không còn trên máy chủ");
-        } catch (IOException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Không thể đọc file kết luận", ex);
-        }
+        var tep = luuTaiLieuCuocHopService.docTep(taiLieu, Path.of(thuMucTaiLieuKetLuan));
+        return new TepKetLuanTaiXuong(tep.tenFile(), tep.noiDung());
     }
 }
