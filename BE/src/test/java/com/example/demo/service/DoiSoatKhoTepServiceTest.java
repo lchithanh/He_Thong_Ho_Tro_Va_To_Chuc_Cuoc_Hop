@@ -3,6 +3,7 @@ package com.example.demo.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,9 +12,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,9 +21,7 @@ import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 
-@ExtendWith(MockitoExtension.class)
 class DoiSoatKhoTepServiceTest {
-    @Mock
     private TaiLieuCuocHopRepository taiLieuRepository;
 
     private DoiSoatKhoTepService service;
@@ -37,6 +33,7 @@ class DoiSoatKhoTepServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        taiLieuRepository = mock(TaiLieuCuocHopRepository.class);
         service = new DoiSoatKhoTepService(taiLieuRepository, new QuanLyDuongDanTepService());
         thuMucDeXuat = Files.createDirectories(thuMucTam.resolve("de-xuat"));
         ReflectionTestUtils.setField(service, "thuMucDeXuat", thuMucDeXuat.toString());
