@@ -117,12 +117,21 @@ public class DoiChieuKetLuanService {
                 canhBao.add("Chưa có khối tham chiếu chuẩn. Cần bổ sung hoặc đối chiếu chính xác với nguồn đã chốt trước khi trình.");
             } else {
                 List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
-                chan = cacKhoi.stream().anyMatch(k -> saiDuLieu(k, chuan));
+                List<String> dongCauTrucChuan = chuan.stream()
+                        .filter(DoiChieuKetLuanService::laDongDuLieuCoCauTruc).toList();
+                chan = cacKhoi.stream().anyMatch(k -> saiDuLieu(k, chuan)
+                        || !dongCauTrucChuan.equals(k.stream()
+                                .map(String::strip)
+                                .filter(DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
+                                .toList()));
                 if (chan) {
                     trangThai = "KHONG_KHOP";
                     canhBao.add("Số liệu hoặc kết quả ghi trong khối tham chiếu khác dữ liệu đã chốt.");
-                } else if (cacKhoi.size() == 1
-                        && chuan.stream().filter(s -> !s.isBlank()).allMatch(khoi.get(muc.ma()).getFirst()::contains)) {
+                } else if (cacKhoi.size() == 1 && !dongCauTrucChuan.isEmpty()
+                        && dongCauTrucChuan.equals(khoi.get(muc.ma()).getFirst().stream()
+                                .map(String::strip)
+                                .filter(DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
+                                .toList())) {
                     trangThai = "KHOP";
                 } else {
                     trangThai = "CAN_XAC_MINH";
@@ -136,6 +145,19 @@ public class DoiChieuKetLuanService {
                 ds.add(new Muc(ma, ma.startsWith("BQ-") ? "BIEU_QUYET" : "BAU_CHON", ma, "",
                         "KHONG_CO_NGUON", true, List.of("Không có kết quả đã chốt mang mã này trong cuộc họp."))));
         return List.copyOf(ds);
+    }
+
+    // Chỉ đối chiếu các dòng dữ liệu có cấu trúc; câu dẫn/diễn giải do thư ký bổ sung được phép.
+    private static boolean laDongDuLieuCoCauTruc(String dong) {
+        String s = dong == null ? "" : dong.strip();
+        return THAM_GIA.matcher(s).matches()
+                || SO_PHIEU.matcher(s).matches()
+                || s.startsWith("Phương án dẫn đầu: ")
+                || s.startsWith("Kết quả nghị quyết: ")
+                || s.equals("Đồng phiếu")
+                || s.equals("Kết quả cuối đã chốt")
+                || s.startsWith("Kết quả vòng đã chốt")
+                || s.equals("Vòng phân định đã chốt");
     }
 
     private static boolean saiDuLieu(List<String> khoi, List<String> chuan) {
