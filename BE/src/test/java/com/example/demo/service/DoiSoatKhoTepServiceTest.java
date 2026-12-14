@@ -1,0 +1,102 @@
+package com.example.demo.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.TaiLieuCuocHop;
+import com.example.demo.repository.TaiLieuCuocHopRepository;
+
+@ExtendWith(MockitoExtension.class)
+class DoiSoatKhoTepServiceTest {
+    @Mock
+    private TaiLieuCuocHopRepository taiLieuRepository;
+
+    @InjectMocks
+    private DoiSoatKhoTepService service;
+
+    @TempDir
+    Path thuMucTam;
+
+    private Path thuMucDeXuat;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        thuMucDeXuat = Files.createDirectories(thuMucTam.resolve("de-xuat"));
+        ReflectionTestUtils.setField(service, "thuMucDeXuat", thuMucDeXuat.toString());
+        ReflectionTestUtils.setField(service, "thuMucKeHoach", thuMucTam.resolve("ke-hoach").toString());
+        ReflectionTestUtils.setField(service, "thuMucBienBan", thuMucTam.resolve("bien-ban").toString());
+        ReflectionTestUtils.setField(service, "thuMucKetLuan", thuMucTam.resolve("ket-luan").toString());
+    }
+
+    @Test
+    void baoCaoNhanDienTepHopLeVaDuongDanTuongDoi() throws Exception {
+        Path file = thuMucDeXuat.resolve("van-ban.pdf");
+        Files.writeString(file, "pdf-content");
+        TaiLieuCuocHop tl = taiLieu("DE_XUAT_CUOC_HOP", "van-ban.pdf", 11L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.tongSoBanGhi());
+        assertEquals(1, baoCao.hopLe());
+        assertEquals(0, baoCao.canKiemTra());
+        assertTrue(baoCao.chiDoc());
+    }
+
+    @Test
+    void baoCaoPhatHienTepBiThieu() {
+        TaiLieuCuocHop tl = taiLieu("DE_XUAT_CUOC_HOP", "khong-ton-tai.pdf", 10L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.canKiemTra());
+        assertEquals(1L, baoCao.thongKeVanDe().get("THIEU_TEP"));
+    }
+
+    @Test
+    void baoCaoDanhDauLoaiTaiLieuChuaDuocCauHinh() {
+        TaiLieuCuocHop tl = taiLieu("LOAI_CHUA_RO", "file.pdf", 10L);
+        when(taiLieuRepository.findAll(org.mockito.ArgumentMatchers.<Pageable>any()))
+                .thenReturn(new PageImpl<>(List.of(tl), PageRequest.of(0, 500), 1));
+
+        var baoCao = service.doiSoat();
+
+        assertEquals(1, baoCao.canKiemTra());
+        assertEquals(1L, baoCao.thongKeVanDe().get("KHONG_RO_NHOM_TEP"));
+    }
+
+    private TaiLieuCuocHop taiLieu(String loai, String duongDan, Long kichThuoc) {
+        CuocHop hop = new CuocHop();
+        hop.setCuocHopId(111);
+        TaiLieuCuocHop tl = new TaiLieuCuocHop();
+        tl.setTaiLieuId(1004);
+        tl.setCuocHop(hop);
+        tl.setLoaiTaiLieu(loai);
+        tl.setTenTaiLieu("Văn bản");
+        tl.setTenFileGoc("van-ban.pdf");
+        tl.setDuongDanFile(duongDan);
+        tl.setDungLuongByte(kichThuoc);
+        return tl;
+    }
+}
