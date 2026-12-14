@@ -29,7 +29,7 @@ public class DoiChieuKetLuanService {
     private final QuyenKetLuanService quyenKetLuanService;
     private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
 
-    public record NguonBienBan(Integer bienBanId, String tieuDe, String trangThai, String noiDung) {}
+    public record NguonBienBan(Integer bienBanId, String tieuDe, String trangThai, int phienBan, String noiDung) {}
     public record Muc(String ma, String loai, String tieuDe, String noiDungNguon,
             String trangThai, boolean chan, List<String> canhBao) {}
     public record BaoCao(String phuongPhap, boolean duocTrinh, NguonBienBan bienBan,
@@ -70,12 +70,12 @@ public class DoiChieuKetLuanService {
         var hieuLuc = bb == null ? null : LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
         boolean bienBanDaDuyet = bb != null && daDuyet(bb.getTrangThai()) && !"DA_THU_HOI".equals(hieuLuc.trangThai());
         NguonBienBan nguon = bb == null ? null : new NguonBienBan(bb.getBienBanId(), hieuLuc.tieuDe(),
-                "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bb.getTrangThai(), bienBanDaDuyet ? hieuLuc.noiDung() : null);
+                "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bb.getTrangThai(), hieuLuc.phienBan(), bienBanDaDuyet ? hieuLuc.noiDung() : null);
         var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(hop.getCuocHopId()));
         List<String> canhBao = new ArrayList<>();
         if (!bienBanDaDuyet) canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
         canhBao.add("Nội dung tự do và tệp đính kèm chưa được phân tích tự động. Chủ trì cần kiểm tra ngữ nghĩa trước khi phát hành.");
-        return new BaoCao("DOI_CHIEU_KET_LUAN_V1", bienBanDaDuyet && cacMuc.stream().noneMatch(Muc::chan),
+        return new BaoCao("DOI_CHIEU_KET_LUAN_V2", bienBanDaDuyet && cacMuc.stream().allMatch(m -> "KHOP".equals(m.trangThai()) && !m.chan()),
                 nguon, cacMuc, List.copyOf(canhBao));
     }
 
@@ -109,7 +109,8 @@ public class DoiChieuKetLuanService {
             if (chan) trangThai = "NGUON_BAT_THUONG";
             else if (cacKhoi.isEmpty()) {
                 trangThai = "CAN_XAC_MINH";
-                canhBao.add("Chưa có khối tham chiếu chuẩn; có thể đã diễn đạt bằng văn bản tự do.");
+                chan = true;
+                canhBao.add("Chưa có khối tham chiếu chuẩn. Cần bổ sung hoặc đối chiếu chính xác với nguồn đã chốt trước khi trình.");
             } else {
                 List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
                 chan = cacKhoi.stream().anyMatch(k -> saiDuLieu(k, chuan));
@@ -120,7 +121,8 @@ public class DoiChieuKetLuanService {
                     trangThai = "KHOP";
                 } else {
                     trangThai = "CAN_XAC_MINH";
-                    canhBao.add("Khối kết quả được diễn đạt khác, thiếu dòng hoặc lặp; cần kiểm tra thủ công.");
+                    chan = true;
+                    canhBao.add("Khối kết quả được diễn đạt khác, thiếu dòng hoặc lặp. Cần chuẩn hóa theo nguồn đã chốt trước khi trình.");
                 }
             }
             ds.add(new Muc(muc.ma(), muc.loai(), muc.tieuDe(), muc.noiDung(), trangThai, chan, List.copyOf(canhBao)));
