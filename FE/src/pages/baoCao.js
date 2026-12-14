@@ -1,4 +1,4 @@
-import { layNhanTrangThaiHoSo, TEN_TRANG_THAI } from './thuky/hienThiDeXuat.js'
+import { layNhanTrangThaiHoSo, TEN_PHAM_VI, TEN_TRANG_THAI } from './thuky/hienThiDeXuat.js'
 
 export function khoang(ngay, ky) {
   if (ky === 'tat') return ['', '']
@@ -13,18 +13,25 @@ export function khoang(ngay, ky) {
 
 function dem(ds) {
   const bang = new Map()
-  for (const k of ds) bang.set(k, (bang.get(k) ?? 0) + 1)
-  return [...bang].sort((a, b) => b[1] - a[1])
+  for (const k of ds) bang.set(k || 'Chưa xác định', (bang.get(k || 'Chưa xác định') ?? 0) + 1)
+  return [...bang].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi'))
 }
 
 export const phong = h => h.tenPhongBanChuTri || 'Chưa xác định'
+const tenPhamVi = ma => TEN_PHAM_VI[ma] || ma || 'Chưa xác định'
+const tenLoaiHinh = ma => ({ TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }[ma] || ma || 'Chưa xác định')
 
-export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro) {
+export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {}) {
   const doi = new Set(lich?.filter(l => l.laLichDoi && l.trangThai === 'DA_XAC_NHAN').map(l => l.cuocHopId))
-  const chon = ds.filter(h => {
+  const chon = (ds || []).filter(h => {
     const ngay = h.ngayTao?.slice(0, 10)
-    return (!tu || (ngay >= tu && ngay <= den)) && (!pb || phong(h) === pb)
+    const trangThai = layNhanTrangThaiHoSo(h)
+    return (!tu || (ngay >= tu && ngay <= den))
+      && (!pb || phong(h) === pb)
       && (!truong || (id != null && h[truong] === id))
+      && (!boLoc.trangThai || trangThai === boLoc.trangThai || h.trangThai === boLoc.trangThai)
+      && (!boLoc.phamVi || h.phamViCuocHop === boLoc.phamVi)
+      && (!boLoc.loaiHinh || h.loaiHinh === boLoc.loaiHinh)
   })
   let moi = 0, co = 0, mau = 0
   const dong = chon.map(h => {
@@ -32,24 +39,44 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro) {
     const du = Number.isInteger(n) && n > 0 && Number.isInteger(c) && c >= 0 && c <= n
     if (du) { moi += n; co += c; mau++ }
     const ma = layNhanTrangThaiHoSo(h)
-    return [h.maCuocHop || '#' + h.cuocHopId, h.tieuDe, h.ngayTao?.slice(0, 10) || '—',
-      phong(h), TEN_TRANG_THAI[ma] || ma || 'Chưa xác định', du ? c : '—', du ? n : '—',
-      !lich ? '—' : doi.has(h.cuocHopId) ? 'Có' : 'Không']
+    return [
+      h.maCuocHop || '#' + h.cuocHopId,
+      h.tieuDe || 'Chưa có tiêu đề',
+      h.ngayTao?.slice(0, 10) || '—',
+      phong(h),
+      tenPhamVi(h.phamViCuocHop),
+      tenLoaiHinh(h.loaiHinh),
+      TEN_TRANG_THAI[ma] || ma || 'Chưa xác định',
+      du ? c : '—',
+      du ? n : '—',
+      !lich ? '—' : doi.has(h.cuocHopId) ? 'Có' : 'Không',
+    ]
   })
   const tyLe = moi ? (co / moi).toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 }) : '—'
   const so = [
-    ['Hồ sơ', dong.length], ['Đã kết thúc', chon.filter(h => h.trangThai === 'DA_KET_THUC').length],
+    ['Tổng hồ sơ', dong.length],
+    ['Đã kết thúc', chon.filter(h => h.trangThai === 'DA_KET_THUC').length],
+    ['Đang diễn ra', chon.filter(h => h.trangThai === 'DANG_DIEN_RA').length],
     ['Đã hủy', chon.filter(h => h.trangThai === 'DA_HUY').length],
-    ['Đã dời lịch', lich ? dong.filter(d => d[7] === 'Có').length : '—'],
-    ['Có mặt', moi ? co : '—'], ['Vắng mặt', moi ? moi - co : '—'], ['Tỷ lệ tham dự', tyLe],
+    ['Đã dời lịch', lich ? dong.filter(d => d[9] === 'Có').length : '—'],
+    ['Lượt có mặt', moi ? co : '—'],
+    ['Lượt được mời khi bắt đầu', moi || '—'],
+    ['Tỷ lệ tham dự', tyLe],
   ]
   if (id != null) {
     const [ten, truongVaiTro] = vaiTro === 'THU_KY' ? ['Tôi làm thư ký', 'thuKyCuocHopId']
       : vaiTro === 'LANH_DAO' ? ['Tôi chủ trì', 'nguoiChuTriId'] : ['Tôi đề xuất', 'nguoiDeXuatId']
     so.push([ten, chon.filter(h => h[truongVaiTro] === id).length])
   }
-  return { so, dong, trangThai: dem(dong.map(d => d[4])), phongBan: dem(chon.map(phong)),
-    cot: ['Mã', 'Cuộc họp', 'Ngày tạo', 'Phòng chủ trì', 'Trạng thái', 'Có mặt', 'Mời', 'Dời lịch'],
-    ghiChu: 'Điểm danh lúc bắt đầu của ' + mau + '/' + dong.length + ' hồ sơ đủ dữ liệu. ' +
-      (lich ? 'Dời lịch tính một lần mỗi cuộc họp có lịch dời đã xác nhận.' : 'Chưa có dữ liệu lịch.') }
+  return {
+    so, dong,
+    trangThai: dem(chon.map(h => TEN_TRANG_THAI[layNhanTrangThaiHoSo(h)] || layNhanTrangThaiHoSo(h))),
+    phongBan: dem(chon.map(phong)),
+    phamVi: dem(chon.map(h => tenPhamVi(h.phamViCuocHop))),
+    loaiHinh: dem(chon.map(h => tenLoaiHinh(h.loaiHinh))),
+    cot: ['Mã hồ sơ', 'Cuộc họp', 'Ngày tạo hồ sơ', 'Phòng chủ trì', 'Phạm vi', 'Hình thức', 'Trạng thái', 'Có mặt', 'Được mời', 'Đã dời lịch'],
+    ghiChu: 'Thống kê theo ngày tạo hồ sơ, không phải ngày diễn ra cuộc họp. Điểm danh lúc bắt đầu có dữ liệu ở ' +
+      mau + '/' + dong.length + ' hồ sơ. Chưa điểm danh không được tính là vắng mặt. ' +
+      (lich ? 'Mỗi cuộc họp có ít nhất một lịch dời đã xác nhận chỉ được tính một lần.' : 'Chưa tải được dữ liệu lịch nên chưa xác định số cuộc họp đã dời lịch.'),
+  }
 }
