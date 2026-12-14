@@ -38,6 +38,30 @@ class QuanLyDuongDanTepServiceTest {
         assertEquals(file.toRealPath(), service.resolve(root, file.toString(), true));
     }
 
+
+    @Test
+    void vanDocDuocDuongDanTuongDoiCuTinhTuThuMucChayBackend() throws Exception {
+        Path thuMucChay = Path.of("").toAbsolutePath().normalize();
+        Path thuMucTamTrongDuAn = Files.createTempDirectory(thuMucChay, "kiem-tra-duong-dan-cu-");
+        try {
+            Path root = Files.createDirectories(thuMucTamTrongDuAn.resolve("uploads/nghi-quyet"));
+            Path file = Files.writeString(root.resolve("nghi-quyet.pdf"), "pdf-cu");
+            String duongDanCu = thuMucChay.relativize(file).toString();
+
+            assertEquals(file.toRealPath(), service.resolve(root, duongDanCu, true));
+        } finally {
+            try (var paths = Files.walk(thuMucTamTrongDuAn)) {
+                paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+                    try {
+                        Files.deleteIfExists(path);
+                    } catch (java.io.IOException ex) {
+                        throw new java.io.UncheckedIOException(ex);
+                    }
+                });
+            }
+        }
+    }
+
     @Test
     void tuChoiDuongDanVuotRaNgoaiThuMuc() throws Exception {
         Path root = Files.createDirectories(thuMucTam.resolve("bien-ban"));
