@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,7 +26,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class NghiQuyetService {
-    private static final Path THU_MUC = Path.of("uploads", "nghi-quyet");
+    @Value("${app.upload.nghi-quyet-dir:uploads/nghi-quyet}")
+    private String thuMucNghiQuyet;
     private final JdbcClient jdbc;
     private final PhanCongXuLyKeHoachService phanCong;
     private final LuuTaiLieuCuocHopService luuTaiLieu;
@@ -258,7 +260,7 @@ public class NghiQuyetService {
             throw loi(HttpStatus.BAD_REQUEST, "Không thể đọc tệp nghị quyết");
         }
         return luuTaiLieu.luuTaiLieu(hop, nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId),
-                tep, "NGHI_QUYET", THU_MUC);
+                tep, "NGHI_QUYET", Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
     }
 
     private void kiemTraNoiDung(NoiDung request) {
