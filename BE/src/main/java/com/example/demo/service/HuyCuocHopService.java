@@ -51,8 +51,8 @@ public class HuyCuocHopService {
     @Transactional
     public void huy(Integer cuocHopId, Integer nguoiDungId, String lyDo) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        if (lyDo == null || lyDo.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do hủy cuộc họp.");
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do hủy cuộc họp tối đa 500 ký tự.");
         }
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp."));
@@ -93,8 +93,9 @@ public class HuyCuocHopService {
         }
         ThaoTacCuocHop.huyCuocHop(cuocHop);
         lichSuService.ghiNhan(cuocHopId, null, null, nguoiDungId, "CUOC_HOP", "HUY", lyDoHuy);
-        thongBao.gui(cuocHop, nguoiDungId, "CUOC_HOP_HUY", "Cuộc họp đã bị hủy",
-                cuocHop.getTieuDe() + " · " + lyDoHuy, capNhatRealtime.nguoiDocVanBan(cuocHop));
+        thongBao.guiTheoId(cuocHop, nguoiDungId, "CUOC_HOP_HUY", "Cuộc họp đã bị hủy",
+                cuocHop.getTieuDe() + "\nLý do: " + lyDoHuy + "\nKhông tiếp tục tham dự hoặc phản hồi lời mời cuộc họp này.",
+                capNhatRealtime.nguoiNhanCapNhatLich(cuocHop, lichDaCongBo, lichDaCongBo != null));
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDungId);
         if (lichDaCongBo != null) {
             thongBaoEmail.huyCuocHop(lichDaCongBo, lyDoHuy);

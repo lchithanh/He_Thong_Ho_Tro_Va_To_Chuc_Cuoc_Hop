@@ -79,6 +79,15 @@ public class PhanHoiDoiLichService {
                 """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
     }
 
+    List<PhanHoiDoiLich> layNguoiChiThongBao(Integer lichHopId) {
+        return jdbc.sql("""
+                SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
+                FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
+                WHERE p.lich_hop_id = :lich AND p.bat_buoc = 0
+                ORDER BY nd.ho_ten
+                """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+    }
+
     TienDoDoiLich demPhanHoiDoiLich(Integer lichHopId) {
         return jdbc.sql("""
                 SELECT COUNT(*) AS tong, COUNT(CASE WHEN dong_y = 1 THEN 1 END) AS dong_y,

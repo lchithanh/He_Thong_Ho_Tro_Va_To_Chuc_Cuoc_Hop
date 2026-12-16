@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canPhanHoiDoiLich, trangThaiHienThi } from '../utils/trangThaiLichMoi.js'
 import { layDanhSachDeXuat, layHoSoThuKyLanhDao, layKeHoachChoToiDuyet } from '../api/cuocHopApi.js'
 import { layBienBanChoToiDuyet, layBienBanChoToiPhatHanh } from '../api/bienBanApi.js'
 import { layKetLuanChoToiPhatHanh } from '../api/ketLuanCuocHopApi.js'
@@ -50,9 +51,9 @@ export function useSoViecChoXuLy(token, cacMuc) {
     'cuoc-hop-duoc-giao': loc('de-xuat', canChuanBiCuocHopDuocGiao),
     'phan-hoi-ke-hoach': loc('de-xuat', canChinhSuaKeHoach),
     'de-xuat': loc('de-xuat', (muc) => muc.trangThai === 'CHO_TIEP_NHAN' && muc.duocLapKeHoach),
-    'loi-moi': loc('loi-moi', (muc) => muc.trangThaiMoi === 'CHO_PHAN_HOI'),
-    'phan-hoi-doi-lich': loc('phan-hoi-doi-lich', (muc) => muc.conHan && muc.dongY == null),
-    'bieu-quyet': loc('bieu-quyet', (muc) => !muc.daBoPhieu),
+    'loi-moi': loc('loi-moi', (muc) => trangThaiHienThi(muc) === 'CHO_PHAN_HOI'),
+    'phan-hoi-doi-lich': loc('phan-hoi-doi-lich', canPhanHoiDoiLich),
+    'bieu-quyet': loc('bieu-quyet', (muc) => muc.daBoPhieu === false),
     'ho-so-ra-soat': nguon['ra-soat'],
     'ket-luan-duyet': loc('ket-luan', (muc) => muc.trangThai === 'CHO_DUYET'),
     'ket-luan-phat-hanh': loc('ket-luan', (muc) => muc.trangThai === 'DA_DUYET'),

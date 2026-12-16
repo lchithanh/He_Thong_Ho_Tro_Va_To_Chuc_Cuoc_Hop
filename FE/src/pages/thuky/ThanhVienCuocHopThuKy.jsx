@@ -132,8 +132,12 @@ export default function ThanhVienCuocHopThuKy({
       })
       .then((tienDo) => {
         if (!controller.signal.aborted) setPhanHoiDoiLich({
-          cuocHopId, theoNguoi: new Map((tienDo?.phanHoiBatBuoc ?? tienDo?.phanHoiNoiBo ?? [])
-            .filter(({ nguoiDungId }) => nguoiDungId != null).map(({ nguoiDungId, dongY }) => [nguoiDungId, dongY])),
+          cuocHopId, theoNguoi: new Map([
+            ...(tienDo?.phanHoiBatBuoc ?? tienDo?.phanHoiNoiBo ?? []).filter(muc => muc.nguoiDungId != null)
+              .map(muc => [muc.nguoiDungId, { batBuoc: true, dongY: muc.dongY }]),
+            ...(tienDo?.chiThongBao ?? []).filter(muc => muc.nguoiDungId != null)
+              .map(muc => [muc.nguoiDungId, { batBuoc: false, dongY: null }]),
+          ]),
         })
       })
       .catch(() => { if (!controller.signal.aborted) setPhanHoiDoiLich(null) })
@@ -425,8 +429,9 @@ export default function ThanhVienCuocHopThuKy({
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     {phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) ? (
                       <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-900">
-                        {phanHoiTheoNguoi.get(thanhVien.nguoiDungId) === true ? 'Đã đồng ý lịch mới'
-                          : phanHoiTheoNguoi.get(thanhVien.nguoiDungId) === false ? 'Không đồng ý lịch mới' : 'Chờ phản hồi lịch mới'}
+                        {phanHoiTheoNguoi.get(thanhVien.nguoiDungId).batBuoc === false ? 'Chỉ nắm bắt thông tin'
+                          : phanHoiTheoNguoi.get(thanhVien.nguoiDungId).dongY === true ? 'Bắt buộc · Đã đồng ý'
+                            : phanHoiTheoNguoi.get(thanhVien.nguoiDungId).dongY === false ? 'Bắt buộc · Không đồng ý' : 'Bắt buộc · Chờ phản hồi'}
                       </span>
                     ) : (
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${mauTrangThaiMoi(thanhVien.trangThaiMoi)}`}>

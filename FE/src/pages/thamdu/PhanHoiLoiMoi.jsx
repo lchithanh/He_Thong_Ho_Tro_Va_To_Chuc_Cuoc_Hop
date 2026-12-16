@@ -15,6 +15,7 @@ import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_X
 import { layChiTietLoiMoi, layDanhSachLoiMoi, phanHoiLoiMoiCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { layCuocHopCoNghiQuyet } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { trangThaiHienThi, khopLocLoiMoi } from '../../utils/trangThaiLichMoi.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { TheTepHoSo } from './HoSoTaiLieuPhongHop.jsx'
 import NghiQuyetCuocHop from './NghiQuyetCuocHop.jsx'
@@ -24,13 +25,25 @@ const TRANG_THAI = {
   DA_XAC_NHAN: { ten: 'Đã xác nhận', mau: 'luc' },
   TU_CHOI: { ten: 'Đã từ chối', mau: 'do' },
   DA_HUY: { ten: 'Đã thu hồi', mau: 'do' },
+  LICH_DA_HUY: { ten: 'Lịch đã hủy · Chờ lịch mới', mau: 'do' },
+  CUOC_HOP_DA_HUY: { ten: 'Cuộc họp đã hủy', mau: 'do' },
+  TAM_DUNG: { ten: 'Tạm dừng phản hồi', mau: 'vang' },
 }
 const HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến', KET_HOP: 'Kết hợp' }
 const PHAM_VI = { NOI_BO: 'Nội bộ', LIEN_PHONG_BAN: 'Liên phòng ban', TOAN_CO_QUAN: 'Toàn cơ quan', BEN_NGOAI: 'Có khách bên ngoài' }
 const LOP_LOI = 'rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900'
 const LOP_THAO_TAC = 'flex flex-wrap items-center gap-2'
-const CAC_LOC = ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_HUY', 'tat-ca']
+const CAC_LOC = ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI', 'TAM_DUNG', 'DA_HUY', 'tat-ca']
 const DINH_DANG_GIO = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
+function CanhBaoHuyLich({ loiMoi }) {
+  if (loiMoi.trangThaiCuocHop !== 'DA_HUY' && loiMoi.trangThaiLich !== 'DA_HUY') return null
+  return <div className="em-cancelled-notice" role="status">
+    <strong>{loiMoi.trangThaiCuocHop === 'DA_HUY' ? 'Cuộc họp đã bị hủy.' : 'Lịch họp đã bị hủy. Vui lòng chờ lịch mới.'}</strong>
+    {loiMoi.lyDoHuyLich && <p className="whitespace-pre-wrap wrap-anywhere">Lý do: {loiMoi.lyDoHuyLich}</p>}
+    {loiMoi.thoiGianBatDau && <p>Lịch đã hủy: {moTaLich(loiMoi)}</p>}
+  </div>
+}
 
 function NhanLoiMoi({ trangThai }) {
   const nhan = TRANG_THAI[trangThai]
@@ -99,7 +112,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   }, [cuocHopId, token, phienDongBo, lanTai])
 
   async function gui(thamDu) {
-    if (dangGui || chiTiet?.loiMoi.trangThaiMoi !== 'CHO_PHAN_HOI') return
+    if (dangGui || chiTiet?.loiMoi.trangThaiMoi !== 'CHO_PHAN_HOI' || chiTiet.loiMoi.coThePhanHoi === false) return
     setDangGui(true)
     setLoiGui('')
     try {
@@ -119,7 +132,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   }
 
   const loiMoi = chiTiet?.loiMoi ?? loiMoiBanDau
-  const choPhanHoi = chiTiet?.loiMoi.trangThaiMoi === 'CHO_PHAN_HOI'
+  const choPhanHoi = chiTiet?.loiMoi.trangThaiMoi === 'CHO_PHAN_HOI' && chiTiet.loiMoi.coThePhanHoi !== false
 
   return (
     <div className="space-y-4">
@@ -127,10 +140,11 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
       </button>
       <section className={LOP_THE + ' space-y-4'}>
-        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={loiMoi.trangThaiMoi} />}>
+        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(loiMoi)} />}>
           {loiMoi.tieuDe}
         </TieuDeHoSo>
         {loiMoi.ngayMoi && <p className={LOP_CHU_PHU}>Được mời lúc {dinhDangNgayGio(loiMoi.ngayMoi)}</p>}
+        <CanhBaoHuyLich loiMoi={loiMoi} />
       </section>
       {loi && <div role="alert" className={LOP_LOI}>
         <p>{loi}</p>
@@ -226,9 +240,10 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
       setLoi('')
       if (!daMoDichThongBao.current && dichThongBao?.cuocHopId != null) {
         daMoDichThongBao.current = true
-        const muc = duLieu.find((item) => item.cuocHopId === dichThongBao.cuocHopId && item.coTheXemChiTiet)
-        if (muc) setDangXem({ loai: 'loi-moi', muc })
-        else setThongBao('Lời mời này không còn hiệu lực hoặc không dành cho tài khoản của bạn.')
+        const muc = duLieu.find((item) => String(item.cuocHopId) === String(dichThongBao.cuocHopId))
+        if (muc?.coTheXemChiTiet && !dichThongBao.daHuy) setDangXem({ loai: 'loi-moi', muc })
+        else if (muc) setBoLoc('tat-ca')
+        else if (!dichThongBao.daHuy) setThongBao('Lời mời này không còn hiệu lực hoặc không dành cho tài khoản của bạn.')
       }
     }).catch((error) => {
       if (!controller.signal.aborted) setLoi(error.message)
@@ -263,7 +278,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   if (dangXem?.loai === 'loi-moi') {
     return <div className="space-y-4">
       {thongBaoPhanHoi}
-      <ChiTietLoiMoi key={dangXem.muc.cuocHopId} loiMoiBanDau={dangXem.muc} token={token}
+      <ChiTietLoiMoi key={dangXem.muc.cuocHopId} loiMoiBanDau={danhSach?.find(muc => muc.cuocHopId === dangXem.muc.cuocHopId) ?? dangXem.muc} token={token}
         phienDongBo={phienDongBo} onPhanHoi={daPhanHoi} onQuayLai={() => moTrang(null)} />
     </div>
   }
@@ -277,12 +292,13 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     </div>
   }
 
-  const daLoc = danhSach?.filter((muc) => (boLoc === 'tat-ca' || muc.trangThaiMoi === boLoc)
+  const daLoc = danhSach?.filter((muc) => khopLocLoiMoi(muc, boLoc)
     && khopTuKhoa(muc.tieuDe, tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   return (
     <div className="space-y-4">
       {thongBaoPhanHoi}
+      {dichThongBao?.daHuy && <div role="status" className="em-cancelled-notice whitespace-pre-wrap wrap-anywhere"><strong>Thông báo thay đổi lịch</strong><p>{dichThongBao.noiDung}</p></div>}
       <PhanHoiDoiLich token={token} />
       <section className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>}>
@@ -292,9 +308,9 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           {CAC_LOC.map((ma) => (
             <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => setBoLoc(ma)}
               className="em-filter-option">
-              {TRANG_THAI[ma]?.ten ?? 'Tất cả'}
+              {ma === 'DA_HUY' ? 'Đã hủy / thu hồi' : TRANG_THAI[ma]?.ten ?? 'Tất cả'}
               {danhSach && <span aria-hidden="true" className="tabular-nums">
-                {ma === 'tat-ca' ? danhSach.length : danhSach.filter((muc) => muc.trangThaiMoi === ma).length}
+                {ma === 'tat-ca' ? danhSach.length : danhSach.filter((muc) => khopLocLoiMoi(muc, ma)).length}
               </span>}
             </button>
           ))}
@@ -316,18 +332,20 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           {(ds) => (
         <ul className="space-y-3">
           {ds.map((muc) => (
-            <li key={muc.cuocHopId} className="em-flow-card em-invitation space-y-3">
+            <li key={muc.cuocHopId} className={'em-flow-card em-invitation space-y-3' + (String(muc.cuocHopId) === String(dichThongBao?.cuocHopId) ? ' em-invitation-target' : '')}>
               <TieuDeHoSo Icon={CalendarDays} phu={'Họp theo lời mời'}
-                thaoTac={<NhanLoiMoi trangThai={muc.trangThaiMoi} />}>{muc.tieuDe}</TieuDeHoSo>
+                thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(muc)} />}>{muc.tieuDe}</TieuDeHoSo>
+              <CanhBaoHuyLich loiMoi={muc} />
+              {trangThaiHienThi(muc) === 'TAM_DUNG' && <p className="em-reschedule-info">Chưa thể phản hồi lời mời. Hãy theo dõi lịch đang được cập nhật.</p>}
               <ul className="em-flow-facts flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
-                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" />{moTaLich(muc)}</li>
+                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden="true" />{muc.trangThaiLich === 'DA_HUY' || muc.trangThaiCuocHop === 'DA_HUY' ? 'Không còn lịch có hiệu lực' : moTaLich(muc)}</li>
                 {(muc.tenPhongHop || HINH_THUC[muc.loaiHinh]) && <li className="flex items-center gap-2">
                   <MapPin size={16} aria-hidden="true" />{muc.tenPhongHop || HINH_THUC[muc.loaiHinh]}
                 </li>}
                 {muc.tenNguoiChuTri && <li className="flex items-center gap-2"><Users size={16} aria-hidden="true" />{muc.tenNguoiChuTri}</li>}
               </ul>
               {muc.coTheXemChiTiet && <button type="button" className={LOP_NUT_CHINH} onClick={() => moTrang({ loai: 'loi-moi', muc })}>
-                {muc.trangThaiMoi === 'CHO_PHAN_HOI' ? 'Mở và phản hồi' : 'Xem lời mời'}
+                {muc.trangThaiMoi === 'CHO_PHAN_HOI' && muc.coThePhanHoi !== false ? 'Mở và phản hồi' : 'Xem lời mời'}
               </button>}
             </li>
           ))}

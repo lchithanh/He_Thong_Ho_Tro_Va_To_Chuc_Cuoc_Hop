@@ -52,7 +52,7 @@ class ThongBaoEmailCuocHop {
 
     void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao, boolean guiLai) {
         String tieuDe = "Cuộc họp đang chờ dời lịch";
-        String huongDan = "Mở mục Phản hồi dời lịch để xác nhận. Khách ngoài dùng liên kết lời mời. Lý do: "
+        String huongDan = "Bạn thuộc nhóm bắt buộc phản hồi. Mở mục Dời lịch họp để xác nhận; khách ngoài dùng liên kết lời mời. Lý do: "
                 + lich.getLyDoThayDoi() + "\nHạn phản hồi: " + gio(ThaoTacLichHop.hanPhanHoiDoiLich(lich));
         String noiDung = noiDungLich(lich, tieuDe, huongDan);
         lienKet.baoDeXuatDoiLich(lich, tieuDe, noiDung, guiLai);
@@ -61,7 +61,7 @@ class ThongBaoEmailCuocHop {
             trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
                     "[Họp hành chính] " + tieuDe, noiDung, guiLai);
         }
-        String thongBao = noiDungLich(lich, "Có đề xuất dời lịch", "Bạn sẽ nhận thông báo khi lịch được chốt.");
+        String thongBao = noiDungLich(lich, "Có đề xuất dời lịch", "Bạn thuộc nhóm chỉ nắm bắt thông tin, không cần phản hồi. Lịch cũ vẫn có hiệu lực cho tới khi có quyết định; bạn sẽ nhận thông báo kết quả. Lý do: " + lich.getLyDoThayDoi());
         for (NguoiDung nd : chiThongBao) {
             trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
                     "[Họp hành chính] Có đề xuất dời lịch", thongBao, guiLai);

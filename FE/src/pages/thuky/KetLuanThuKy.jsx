@@ -154,7 +154,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
 
       <KhongGianVanBan coCheDo tenLoai="Kết luận" trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
-        mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
+        mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo'],['trinh','Lưu / trình duyệt']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
         banXem={ketLuan !== undefined && (
         <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={ketLuan?.hieuLuc?.tieuDe ?? banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
@@ -205,7 +205,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
           </details>
 
-          <div className="em-drafting-save"><button
+          <div className="em-drafting-save" data-vb-muc="trinh"><span className="em-document-action-hint">Lưu nháp để bổ sung, hoặc lưu và trình duyệt sau khi đối chiếu nguồn.</span><button
             type="submit"
             value="luu" aria-busy={nutDangLuu === 'luu'}
             disabled={dangLuu || coTepChuaLuu}

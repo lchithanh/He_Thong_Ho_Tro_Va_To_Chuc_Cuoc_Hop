@@ -56,7 +56,7 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
     </div>
     <div className="shrink-0 flex items-center gap-2 px-3 py-2 text-xs">
         <input type="search" aria-label="Tìm ghi chú" className={field+' !min-h-8 !py-1 flex-1'} value={tuKhoa} onChange={e=>setTuKhoa(e.target.value)} placeholder="Tìm theo tên, nội dung, chủ đề…"/>
-        {(tuKhoa || loc || loai!=='tat-ca') && <span className="shrink-0 text-slate-500">{dong.length}/{tatCa.length}</span>}
+        {(tuKhoa || loc || loai!=='tat-ca') && <><span role="status" className="shrink-0 text-slate-500 phong-toi:text-phong-chu-phu">{dong.length}/{tatCa.length}</span><button type="button" className={buttons.secondary + ' !min-h-8 !px-2'} onClick={() => { setTuKhoa(''); setNguoiLoc(''); setLoai('tat-ca') }}>Xóa lọc</button></>}
     </div>
     <div ref={khung} onScroll={e => { const el=e.currentTarget; ganCuoi.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; setHienCuoi(!ganCuoi.current) }}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1 sm:px-4 [scrollbar-gutter:stable]" aria-label="Nhật ký ghi chú">
@@ -64,7 +64,7 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
       {tatCa.length>0 && dong.length===0 && <p className="py-8 text-center text-sm text-slate-500 phong-toi:text-phong-chu-phu">Không tìm thấy ghi chú phù hợp.</p>}
       {dong.map(n => <div key={n.ghiChuId}>
         {n.doiChuDe && <div className="my-2 flex items-center gap-3 text-xs font-semibold text-slate-500 phong-toi:text-phong-chu-phu"><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/><span className="max-w-[80%] break-words px-1 py-1 text-center phong-toi:bg-phong-mat-noi">{n.chuDe || 'Nội dung chung'}</span><span className="h-px flex-1 bg-slate-200 phong-toi:bg-phong-vien"/></div>}
-        <article className={'group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 border-b border-slate-100 phong-toi:border-phong-vien px-1 py-1.5 sm:gap-2 '+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
+        <article className={'em-note-entry group grid grid-cols-[2rem_2rem_minmax(0,1fr)] items-start gap-2 border-b border-slate-100 phong-toi:border-phong-vien px-1 py-1.5 sm:gap-2 '+(banXoa?.ghiChuId===n.ghiChuId?'opacity-60 bg-slate-100 phong-toi:bg-phong-mat-noi':'')}>
           <span title="Thứ tự ghi chú" className="pt-1 text-xs tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">#{n.thuTu}</span>
           {n.hienNguoi ? <span aria-hidden="true" className={'flex size-8 items-center justify-center rounded-full text-xs font-bold '+(n.noiDungChot?'bg-emerald-100 text-emerald-800 phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc':'bg-blue-100 text-blue-800 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh')}>{n.nguoiPhatBieu?.trim().split(/\s+/).slice(-2).map(s=>s[0]).join('').toUpperCase() || '—'}</span> : <span/>}
           <div className="min-w-0 space-y-0.5">

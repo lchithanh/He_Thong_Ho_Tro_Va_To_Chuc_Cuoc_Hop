@@ -446,7 +446,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
         mucNguon={bienBan === null || (dangSua && coTheSua)
-          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
+          ? [['ghi-chu-goc','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['trinh','Lưu / trình duyệt'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
           : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
         banXem={bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
@@ -455,7 +455,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
       )}>
-      <details className="em-document-tools">
+      <details data-vb-muc="ghi-chu-goc" className="em-document-tools">
         <summary>Nhật ký ghi chú gốc · Chỉ đọc</summary>
         <p className="text-xs text-slate-500">Dữ liệu ghi nhận trong cuộc họp, không chỉnh sửa từ biên bản.</p>
         {loiGhiChuGoc && <p role="alert">{loiGhiChuGoc}</p>}
@@ -610,7 +610,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
             <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
           </details>
-          <div className="em-drafting-save"><button value="luu" aria-busy={nutDangLuu === 'luu'}
+          <div className="em-drafting-save" data-vb-muc="trinh"><span className="em-document-action-hint">Lưu nháp để tiếp tục chỉnh sửa; chỉ trình duyệt khi nội dung đã được kiểm tra.</span><button value="luu" aria-busy={nutDangLuu === 'luu'}
             type="submit"
             disabled={dangLuu || dangTrinh || dangNhapGhiChu}
             className="border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"

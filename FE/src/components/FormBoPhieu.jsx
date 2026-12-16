@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
 import { NhanHoSo } from './GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_TRUONG } from './giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 const MAU_PHIEU = {
   'Đồng ý': 'text-emerald-800 phong-toi:text-phong-luc',
   'Không đồng ý': 'text-rose-800 phong-toi:text-phong-do',
@@ -17,6 +17,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
   const [daGui, setDaGui] = useState(false)
   const [loi, setLoi] = useState('')
   const [lyDo, setLyDo] = useState('')
+  const [xacNhan, setXacNhan] = useState(false)
   const laPhieuCoKhong = !chiTiet.phuongThuc || chiTiet.phuongThuc === 'TAN_THANH'
   const luaChonHienThi = laPhieuCoKhong
     ? luaChon.filter((muc) => ['Đồng ý', 'Không đồng ý', 'Phiếu trắng', 'Không ý kiến'].includes(muc.noiDung))
@@ -26,7 +27,8 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
 
   async function xuLyGuiPhieu(event) {
     event.preventDefault()
-    if (luaChonId === null || dangGui || daGui) return
+    if (luaChonId === null || dangGui || daGui || (canLyDo && !lyDo.trim())) return
+    if (!xacNhan) { setXacNhan(true); return }
 
     setDangGui(true)
     setLoi('')
@@ -42,7 +44,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     }
   }
 
-  if (daGui) return <div className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => setDaGui(false)}>Sửa phiếu</button>}</div>
+  if (daGui) return <div className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</button>}</div>
   if (chiTiet.trangThai !== 'DANG_MO') {
     return <p>Biểu quyết hiện không nhận phiếu.</p>
   }
@@ -66,7 +68,7 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
                 type="radio"
                 name={`bieu-quyet-${chiTiet.bieuQuyetId}`}
                 checked={luaChonId === phuongAn.luaChonId}
-                onChange={() => setLuaChonId(phuongAn.luaChonId)}
+                onChange={() => { setLuaChonId(phuongAn.luaChonId); setXacNhan(false) }}
               />
               <span className="wrap-anywhere">{laPhieuCoKhong && phuongAn.noiDung === 'Không ý kiến' ? 'Phiếu trắng' : phuongAn.noiDung}</span>
             </label>
@@ -74,12 +76,21 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
         </div>
         {canLyDo && <label className="my-2 block">Lý do không đồng ý
           <textarea required maxLength={500} className={LOP_TRUONG + ' mt-1'} value={lyDo}
-            onChange={(event) => setLyDo(event.target.value)} />
+            onChange={(event) => { setLyDo(event.target.value); setXacNhan(false) }} />
         </label>}
-        <p aria-live="polite" className="my-2 font-semibold text-blue-900 phong-toi:text-phong-xanh">Đã chọn {luaChonId == null ? 0 : 1}/1</p>
-        <button type="submit" className={LOP_NUT_CHINH} disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
-          {dangGui ? 'Đang gửi…' : suaPhieu ? 'Lưu phiếu thay thế' : 'Gửi phiếu'}
-        </button>
+        <div className="em-ballot-confirm space-y-2">
+          <p aria-live="polite" className="font-semibold text-blue-900 phong-toi:text-phong-xanh">Đã chọn {luaChonId == null ? 0 : 1}/1</p>
+          {xacNhan && <div className="space-y-1"><strong>Kiểm tra trước khi gửi</strong>
+            <p>Phương án của bạn: <strong>{luaChonHienThi.find(muc => muc.luaChonId === luaChonId)?.noiDung}</strong></p>
+            <p className={LOP_CHU_PHU}>{chiTiet.choPhepSuaPhieu ? 'Bạn có thể sửa phiếu trong thời gian hệ thống cho phép.' : 'Phiếu đã gửi không thể chỉnh sửa.'}</p>
+          </div>}
+          <div className="flex flex-wrap gap-2">
+            {xacNhan && <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => setXacNhan(false)}>Kiểm tra lại</button>}
+            <button type="submit" className={LOP_NUT_CHINH} disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
+              {dangGui ? 'Đang gửi…' : xacNhan ? (suaPhieu ? 'Xác nhận thay thế phiếu' : 'Xác nhận gửi phiếu') : 'Kiểm tra phiếu'}
+            </button>
+          </div>
+        </div>
       </fieldset>
       {loi && <p role="alert">{loi}</p>}
     </form>

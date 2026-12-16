@@ -123,6 +123,22 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       setDichThongBao({ id: muc.id, cuocHopId, nhatKy: true })
       return
     }
+    if (loai === 'DOI_LICH_NAM_THONG_TIN' || (loai === 'DOI_LICH_CAP_NHAT'
+      && !hoSoDuocXem.some(hoSo => String(hoSo.cuocHopId) === String(cuocHopId)))) {
+      chonMuc('phan-hoi-doi-lich')
+      setDichThongBao({ id: muc.id, cuocHopId })
+      return
+    }
+    if (loai === 'LICH_HOP_HUY' || loai === 'CUOC_HOP_HUY') {
+      if (hoSoDuocXem.some(hoSo => String(hoSo.cuocHopId) === String(cuocHopId))) {
+        setHoSoDangXem({ id: cuocHopId, tab: 'ke-hoach', chiXem: true })
+      } else {
+        chonMuc('loi-moi')
+        setDichThongBao({ id: muc.id, cuocHopId, daHuy: true, noiDung: muc.noiDung })
+      }
+      window.scrollTo(0, 0)
+      return
+    }
     if (loai === 'DOI_LICH_CAN_XU_LY' || loai === 'DOI_LICH_CAP_NHAT') {
       setHoSoDangXem({ id: cuocHopId, tab: 'ke-hoach', chiXem: false })
       return

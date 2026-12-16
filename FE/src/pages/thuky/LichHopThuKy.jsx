@@ -393,18 +393,18 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
     setDangLuu(true)
     try {
       if (thaoTac === 'huy-cuoc-hop') {
-        if (!window.confirm('Hủy cuộc họp và các lịch liên quan?')) return
+        if (!window.confirm('Hủy toàn bộ cuộc họp và các lịch liên quan? Người liên quan sẽ nhận thông báo hủy.')) return
         await huyCuocHop(lich.cuocHopId, lyDo.trim(), token)
         setDaHuyCuocHop(true)
         onDaXuLy({ ...lich, trangThai: 'DA_HUY' })
-        setThongBao('Đã hủy cuộc họp.')
+        setThongBao('Đã hủy cuộc họp và tạo thông báo cho người liên quan.')
         return
       }
       if (thaoTac === 'bo-lich') {
-        if (!window.confirm(lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch để đề xuất lịch mới?' : 'Hủy lịch này khỏi hồ sơ?')) return
+        if (!window.confirm(lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch để đề xuất lịch mới?' : lich.trangThai === 'DA_XAC_NHAN' ? 'Hủy lịch đã xác nhận? Người liên quan sẽ nhận thông báo và chờ lịch mới. Cuộc họp không bị hủy.' : 'Hủy lịch đề xuất? Người phụ trách sẽ nhận thông báo.')) return
         const ketQua = await huyLichHop(lichHopId, lyDo.trim(), token)
         onDaXuLy(ketQua)
-        setThongBao(lich.trangThai === 'DA_HUY' ? 'Đã mở lại kế hoạch.' : 'Đã hủy lịch.')
+        setThongBao(lich.trangThai === 'DA_HUY' ? 'Đã mở lại kế hoạch.' : 'Đã hủy lịch và tạo thông báo cho người liên quan.')
         return
       }
       const ketQua = thaoTac === 'xac-nhan'
@@ -478,7 +478,8 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
               </div>
               {formSua === 'bo' && (
                 <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); xuLy('bo-lich') }}>
-                  <label className="block font-medium">Lý do bỏ lịch
+                  {lich.trangThai !== 'DA_HUY' && <p className="em-cancelled-notice">Thông báo sẽ được tạo cho {lich.trangThai === 'DA_XAC_NHAN' ? 'người được mời còn hiệu lực, người tổ chức và người phụ trách. Cuộc họp vẫn còn và cần lịch mới.' : 'người phụ trách lịch đề xuất.'}</p>}
+                  <label className="block font-medium">Lý do hủy lịch
                     <textarea className={LOP_TRUONG} value={lyDo} onChange={(event) => setLyDo(event.target.value)}
                       rows={2} maxLength={500} required />
                   </label>
@@ -508,7 +509,7 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
           {!daHuyCuocHop && (chiTiet.duocXacNhan || (lich.laLichDoi && (chiTiet.duocHuyCuocHop || chiTiet.duocGiuLichCu))) && lich.trangThai === 'DE_XUAT' && (
             <div className="space-y-3 border-t border-slate-100 pt-3">
               <label className="block font-semibold">Lý do xử lý
-                <textarea className={LOP_TRUONG} rows={2} value={lyDo} onChange={(event) => setLyDo(event.target.value)} />
+                <textarea className={LOP_TRUONG} rows={2} maxLength={500} value={lyDo} onChange={(event) => setLyDo(event.target.value)} />
               </label>
               <div className="flex flex-wrap gap-2">
                 {(lich.laLichDoi

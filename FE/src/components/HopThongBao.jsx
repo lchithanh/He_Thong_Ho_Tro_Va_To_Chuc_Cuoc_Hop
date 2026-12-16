@@ -7,7 +7,7 @@ import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
-import { HopThoaiHoSo } from './GiaoDienPhongHop.jsx'
+import { HopThoaiHoSo, NhanHoSo } from './GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
 
 const URL_HOP_THU = '/api/hop-thu'
@@ -18,6 +18,13 @@ const NHOM = [
   ['phe-duyet', 'Phê duyệt'],
   ['he-thong', 'Hệ thống'],
 ]
+
+function NhanLoaiThongBao({ muc }) {
+  if (['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY'].includes(muc.loai)) return <NhanHoSo mau="do">Đã hủy</NhanHoSo>
+  if (muc.loai === 'DOI_LICH') return <NhanHoSo mau="vang">Bắt buộc phản hồi</NhanHoSo>
+  if (muc.loai === 'DOI_LICH_NAM_THONG_TIN') return <NhanHoSo mau="xanh">Chỉ nắm bắt thông tin</NhanHoSo>
+  return null
+}
 
 function nhomThongBao(muc) {
   if (/^(KE_HOACH|PHE_DUYET|BIEN_BAN|KET_LUAN)/.test(muc.loai)) return 'phe-duyet'
@@ -163,7 +170,8 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   const coDich = (muc) => onMoLienQuan && (muc.nhomId != null || muc.cuocHopId != null || muc.loai?.startsWith('NHOM_'))
   async function xem(muc) {
     if (!muc.daDoc && !await doc(muc.id)) return
-    if (coDich(muc)) {
+    // Giữ đường tắt hiện có cho các tác vụ khác; thay đổi lịch cần đọc rõ lý do trước.
+    if (coDich(muc) && !['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY', 'DOI_LICH', 'DOI_LICH_NAM_THONG_TIN'].includes(muc.loai)) {
       setMo(false)
       onMoLienQuan(muc)
     } else {
@@ -195,9 +203,10 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
         {dangXem ? (
           <article className="space-y-3 rounded-xl border border-slate-200 p-4 phong-toi:border-phong-vien">
             <button type="button" className={LOP_NUT_PHU} onClick={() => setDangXem(null)}>Về danh sách</button>
-            <h3 className="text-base font-bold">{dangXem.tieuDe}</h3>
+            <div className="flex flex-wrap items-center gap-2"><h3 className="text-base font-bold wrap-anywhere">{dangXem.tieuDe}</h3><NhanLoaiThongBao muc={dangXem} /></div>
             <time className={LOP_CHU_PHU}>{dinhDangNgayGio(dangXem.ngayTao)}</time>
             <p className="whitespace-pre-wrap wrap-anywhere">{dangXem.noiDung}</p>
+            {coDich(dangXem) && <button type="button" className={LOP_NUT_PHU} onClick={() => { setMo(false); onMoLienQuan(dangXem) }}>Mở nội dung liên quan <ChevronRight size={16} aria-hidden="true" /></button>}
           </article>
         ) : <>
           <nav aria-label="Lọc hộp thông báo" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien">
@@ -234,7 +243,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
                 <div className="min-w-0">
                   <div className="flex items-start gap-2">
                     {!muc.daDoc && <span className="mt-1.5 size-2 shrink-0 rounded-full em-unread-dot" aria-label="Chưa đọc" role="img" />}
-                    <h3 className="wrap-anywhere font-bold">{muc.tieuDe}</h3>
+                    <div className="flex flex-1 flex-wrap gap-2 items-center"><h3 className="wrap-anywhere font-bold">{muc.tieuDe}</h3><NhanLoaiThongBao muc={muc} /></div>
                   </div>
                   <p className="mt-1 line-clamp-2 wrap-anywhere">{muc.noiDung}</p>
                   <button type="button" className="mt-1 inline-flex min-h-8 items-center gap-1 font-semibold text-blue-800 hover:underline phong-toi:text-phong-xanh"

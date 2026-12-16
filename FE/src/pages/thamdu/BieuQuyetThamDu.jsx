@@ -10,7 +10,9 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layChiTietBieuQuyet, layDanhSachBieuQuyetDaDongCuaToi, layDanhSachBieuQuyetThamDu } from '../../api/bieuQuyetApi.js'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
-const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]
+const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['CAN_BO_PHIEU', 'Cần bỏ phiếu', 'vang'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]
+const canBoPhieu = muc => muc.trangThai === 'DANG_MO' && muc.daBoPhieu === false
+const khopLocPhien = (muc, loc) => !loc || (loc === 'CAN_BO_PHIEU' ? canBoPhieu(muc) : muc.trangThai === loc)
 const MAU_THE = {
   xanh: 'border-blue-200 bg-blue-50 text-blue-950 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh',
   vang: 'border-amber-200 bg-amber-50 text-amber-950 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang',
@@ -141,7 +143,8 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
   const locNen = danhSach.filter((muc) =>
     khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
-  const daLoc = locNen.filter((muc) => !boLoc || muc.trangThai === boLoc).sort((a, b) =>
+  const daLoc = locNen.filter((muc) => khopLocPhien(muc, boLoc)).sort((a, b) =>
+    Number(canBoPhieu(b)) - Number(canBoPhieu(a)) ||
     (sapXep === 'cu' ? 1 : -1) * (Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau) || a.bieuQuyetId - b.bieuQuyetId))
   const loi = [duLieu.DANG_MO?.loi, !chiPhienDangMo && duLieu.DA_DONG?.loi].filter(Boolean)
   const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
@@ -152,9 +155,10 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
       {chiPhienDangMo ? 'Phiên biểu quyết đang mở' : 'Biểu quyết và kết quả'}
     </TieuDeHoSo>
     {!chiPhienDangMo && <>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['', 'Tổng số phiên', dangTai || loi.length ? null : danhSach.length, 'xanh'],
+          ['CAN_BO_PHIEU', 'Cần bỏ phiếu', duLieu.DANG_MO?.ds ? mo.filter(canBoPhieu).length : null, 'vang'],
           ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? mo.length : null, 'vang'],
           ['DA_DONG', 'Đã đóng', duLieu.DA_DONG?.ds ? dong.length : null, 'luc'],
         ].map(([ma, ten, so, mau]) => (
@@ -166,12 +170,12 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
         ))}
       </div>
       <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm phiên hoặc cuộc họp" boLoc={boLoc} onBoLoc={setBoLoc}
-        cacMuc={LOC_PHIEN.map(([ma, ten]) => [ma, ten, locNen.filter((muc) => !ma || muc.trangThai === ma).length])}
+        cacMuc={LOC_PHIEN.map(([ma, ten]) => [ma, ten, locNen.filter((muc) => khopLocPhien(muc, ma)).length])}
         khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">Danh sách phiên biểu quyết ({daLoc.length})</h3>
         <select className={LOP_TRUONG + ' w-auto'} aria-label="Sắp xếp phiên biểu quyết" value={sapXep} onChange={(event) => setSapXep(event.target.value)}>
-          <option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option>
+          <option value="moi">Mới nhất trước (ưu tiên chưa bỏ phiếu)</option><option value="cu">Cũ nhất trước (ưu tiên chưa bỏ phiếu)</option>
         </select>
       </div>
     </>}

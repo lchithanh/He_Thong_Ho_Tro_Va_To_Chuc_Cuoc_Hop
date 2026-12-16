@@ -846,9 +846,7 @@ body:has(#root > .loi-moi-khach) { background: #f4f7fb; }
 
 /* Minutes and conclusions: make document actions and draft status explicit. */
 .em-shell:not(.khong-gian-toi) .em-document-tools {
-  position: sticky;
-  top: 8px;
-  z-index: 10;
+  position: static;
   border: 1px solid #e0e7f0;
   border-radius: 11px;
   background: rgb(255 255 255 / 96%);
@@ -1212,3 +1210,112 @@ body:has(#root > .loi-moi-khach) { background: #f4f7fb; }
   .em-live-attendance-actions > :last-child { width: 100%; }
   .em-live-attendance-actions > :last-child > button { flex: 1 1 140px; }
 }
+
+/* Workflow UX: cancellation, rescheduling, private ballot review and drafting. */
+.em-cancelled-notice {
+  display: grid;
+  gap: 5px;
+  border: 1px solid #f2c8cc;
+  border-inline-start: 4px solid #b42318;
+  background: #fff5f5;
+  color: #8e2525;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.em-invitation-target { outline: 2px solid #175cd3; outline-offset: 2px; }
+.em-reschedule-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.em-reschedule-summary > div {
+  background: #f5f8fc;
+  border: 1px solid #e0e7f1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.em-reschedule-summary > div > span { font-size: 12px; font-weight: 650; }
+.em-reschedule-summary strong { font-size: 23px; font-variant-numeric: tabular-nums; color: #174ea6; }
+.em-reschedule-summary > div:first-child strong { color: #92400e; }
+.em-reschedule-required, .em-reschedule-info {
+  margin-block: 8px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.em-reschedule-required { background: #fff5e6; color: #854d0e; }
+.em-reschedule-info { background: #edf5ff; color: #254f86; }
+.em-reschedule-audience { display: grid; gap: 8px; min-width: 0; padding: 10px 0; }
+.em-reschedule-audience label {
+  padding: 12px;
+  border: 1px solid #d7e2ef;
+  border-radius: 9px;
+  background: #fff;
+}
+.em-reschedule-audience label:has(input:checked) {
+  background: #edf5ff;
+  border-color: #5694e5;
+  box-shadow: 0 0 0 1px #5694e5;
+}
+.em-reschedule-audience input { margin-top: 3px; }
+.em-reschedule-audience small { display: block; margin-top: 4px; color: #52657e; line-height: 1.5; }
+.em-ballot-confirm {
+  border: 1px solid #dce6f1;
+  border-radius: 10px;
+  background: #f5f8fc;
+  padding: 12px;
+}
+.em-ballot-receipt {
+  border: 1px solid #b9e1c8;
+  background: #ebf8ef;
+  color: #166534;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.em-note-entry { border-radius: 8px; padding-block: 9px; }
+.em-note-entry:focus-within { outline: 1px solid #759cce; outline-offset: -1px; }
+.em-document-status {
+  display: inline-block;
+  border-radius: 999px;
+  background: #edf5ff;
+  color: #174ea6;
+  padding: 3px 8px;
+  font-weight: 650;
+}
+.em-drafting .em-document-tools { position: static; }
+.em-document-action-hint { flex-basis: 100%; color: #52657e; font-size: 12px; line-height: 1.5; }
+.em-drafting .em-drafting-save button { min-height: 42px; border-radius: 8px; }
+.em-drafting [data-vb-muc] { scroll-margin-top: 120px; }
+.khong-gian-toi .em-cancelled-notice { background: #391f25; color: #ffc2c2; border-color: #85434d; }
+.khong-gian-toi :is(.em-reschedule-info, .em-document-status) { background: #213956; color: #b9d4fd; }
+.khong-gian-toi .em-reschedule-required { background: #40301e; color: #fcd34d; }
+.khong-gian-toi :is(.em-reschedule-summary > div, .em-ballot-confirm, .em-reschedule-audience label) {
+  color: #f3f5f8; background: #262a30; border-color: #3a4049;
+}
+.khong-gian-toi .em-reschedule-summary strong { color: #b9d4fd; }
+.khong-gian-toi .em-reschedule-summary > div:first-child strong { color: #fcd34d; }
+.khong-gian-toi .em-reschedule-audience label:has(input:checked) { border-color: #6595d3; background: #213956; box-shadow: 0 0 0 1px #6595d3; }
+.khong-gian-toi :is(.em-reschedule-audience small, .em-document-action-hint) { color: #c3cedb; }
+.khong-gian-toi .em-ballot-receipt { background: #183829; border-color: #3d7658; color: #a7f3c6; }
+@media (max-width: 560px) {
+  .em-reschedule-summary > div { flex-direction: column; align-items: flex-start; padding: 10px; }
+  .em-ballot-confirm button { flex: 1 1 130px; }
+  .em-drafting .em-drafting-save button { flex: 1 1 130px; }
+}
+
+/* Report preview and administrator data quality. */
+.em-report-export,.em-report-filter-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.em-report-export { padding:12px 14px; border:1px solid #dce6f1; border-radius:10px; background:#f4f8fd; }
+.em-report-export > div:first-child { flex:1 1 260px; }
+.em-report-bar { height:5px; overflow:hidden; background:#e4ebf4; border-radius:999px; margin-top:5px; }
+.em-report-bar > span { display:block; height:100%; background:#275fba; border-radius:999px; }
+.em-admin-stale { color:#92400e; font-size:12px; font-weight:650; }
+.khong-gian-toi .em-report-export { background:#262a30; border-color:#3a4049; color:#f3f5f8; }
+.khong-gian-toi .em-report-export p { color:#c3cedb; }

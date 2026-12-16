@@ -278,7 +278,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
       const duLieu = {
         thoiGianBatDau: batDau, thoiGianKetThuc: ketThuc, lyDoThayDoi: lyDo || null,
         phongHopId: coPhong ? Number(phongId) : null,
-        ...(!laSuaLich && { chiThongBaoThanhVien: form.has('chiThongBaoThanhVien'), hanPhanHoi: hanPhanHoi || null }),
+        ...(!laSuaLich && { chiThongBaoThanhVien: form.get('chiThongBaoThanhVien') === 'true', hanPhanHoi: hanPhanHoi || null }),
       }
       const lichMoi = laSuaLich
         ? await capNhatLichHop(lich.lichHopId, duLieu, token)
@@ -351,10 +351,17 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
             </label>
           )}
           {!laSuaLich && (
-            <label className="flex items-start gap-2 sm:col-span-2">
-              <input type="checkbox" name="chiThongBaoThanhVien" />
-              <span>Chỉ thông báo cho thành viên thường. Chủ trì, thư ký phụ trách và khách ngoài vẫn cần phản hồi.</span>
-            </label>
+            <fieldset className="em-reschedule-audience sm:col-span-2">
+              <legend className="font-semibold text-sm">Ai cần xác nhận lịch mới?</legend>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="radio" name="chiThongBaoThanhVien" value="false" defaultChecked />
+                <span><strong>Tất cả người liên quan cần phản hồi</strong><small>Người tham dự đang có lời mời hiệu lực, người tổ chức và khách ngoài đều phải phản hồi.</small></span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="radio" name="chiThongBaoThanhVien" value="true" />
+                <span><strong>Thành viên thường chỉ nắm bắt thông tin</strong><small>Chủ trì, thư ký phụ trách, người đề xuất dời lịch và khách ngoài vẫn cần phản hồi. Thành viên thường chỉ nhận cập nhật, không chặn chốt lịch.</small></span>
+              </label>
+            </fieldset>
           )}
           <label className="space-y-1 font-medium sm:col-span-2">
             <span>{laSuaLich ? 'Ghi chú cập nhật' : 'Lý do dời lịch'}</span>
@@ -381,7 +388,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
 const THAO_TAC_DOI_LICH = {
   chot: { ten: 'Chốt lịch mới', thongBao: 'Đã chốt lịch mới.' },
   giu: { ten: 'Giữ lịch cũ', thongBao: 'Đã giữ lịch cũ.' },
-  huy: { ten: 'Hủy cuộc họp', thongBao: 'Đã hủy cuộc họp.' },
+  huy: { ten: 'Hủy cuộc họp', thongBao: 'Đã hủy cuộc họp và tạo thông báo cho người liên quan.' },
 }
 
 const NHAN_EMAIL_DOI_LICH = { CHO_GUI: 'Chờ gửi', DA_GUI: 'Đã gửi', LOI: 'Chưa gửi được' }
@@ -532,6 +539,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
               <NhanHoSo mau="luc">{tienDo.dongY}/{tienDo.tong} đồng ý</NhanHoSo>
               <NhanHoSo mau="do">{tienDo.tuChoi} không đồng ý</NhanHoSo>
               <NhanHoSo>{tienDo.tong - tienDo.dongY - tienDo.tuChoi} chưa phản hồi</NhanHoSo>
+              {!!tienDo.chiThongBao?.length && <NhanHoSo mau="xanh">{tienDo.chiThongBao.length} chỉ nắm thông tin</NhanHoSo>}
             </div>
           ) : <p className={LOP_CHU_PHU}>Không có người cần phản hồi.</p>}
           <p className={LOP_CHU_PHU}>Hạn phản hồi {dinhDangThoiGian(tienDo.hanPhanHoi)}.</p>
@@ -547,6 +555,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
                   : 'Lịch mới đã qua giờ bắt đầu.'}
             </p>
           )}
+          {!!tienDo.chiThongBao?.length && <details className="rounded-lg border border-slate-200 p-3 phong-toi:border-phong-vien"><summary className="cursor-pointer font-semibold">Người chỉ nắm bắt thông tin ({tienDo.chiThongBao.length})</summary><ul className="mt-2 divide-y divide-slate-200 text-sm phong-toi:divide-phong-vien">{tienDo.chiThongBao.map(muc => <li key={muc.nguoiDungId} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{muc.hoTen}</span><NhanHoSo mau="xanh">Không cần phản hồi</NhanHoSo></li>)}</ul></details>}
           {tienDo.phanHoiBatBuoc?.length > 0 && (
             <details className="rounded-lg border border-slate-200 p-3">
               <summary className="cursor-pointer font-semibold">Người bắt buộc xác nhận</summary>
@@ -602,7 +611,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
             {thaoTac === 'chot' ? <KhungGio nhan="Lịch sẽ áp dụng" lich={lich} loaiHinh={loaiHinh} /> : (
               <>
                 <p className={LOP_CHU_PHU}>
-                  {thaoTac === 'giu' ? 'Lịch hiện tại tiếp tục có hiệu lực.' : 'Cuộc họp và các lịch liên quan sẽ bị hủy.'}
+                  {thaoTac === 'giu' ? 'Lịch hiện tại tiếp tục có hiệu lực.' : 'Cuộc họp và các lịch liên quan sẽ bị hủy. Người liên quan sẽ nhận thông báo kèm lý do.'}
                 </p>
                 <label className="block space-y-1 font-medium">
                   <span>Lý do</span>

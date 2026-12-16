@@ -41,13 +41,15 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
 
 function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) {
   const [daChon, setDaChon] = useState([])
+  const [xacNhan, setXacNhan] = useState(false)
+  const [daGuiTaiCho, setDaGuiTaiCho] = useState(false)
   const [cuTriIds, setCuTriIds] = useState([])
   const cuTriConCoMat = cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
   const { vong, ungVien, duocBoPhieu, daBoPhieu } = muc
   const { vongBauId, soVong, soNguoiDuocChon, soLuaChonMoiPhieu, trangThai } = vong
   const gioiHan = vong.kieuLuaChon === "FREE" ? ungVien.length : soLuaChonMoiPhieu
   const phieuHopLe = daChon.length > 0 && daChon.length <= gioiHan && (vong.kieuLuaChon === "FREE" || vong.kieuLuaChon === "MAX_N" || daChon.length === gioiHan)
-  const coTheBoPhieu = !chiXem && trangThai === 'DANG_MO' && duocBoPhieu && !daBoPhieu
+  const coTheBoPhieu = !chiXem && trangThai === 'DANG_MO' && duocBoPhieu && !daBoPhieu && !daGuiTaiCho
   const hienKetQua = ['DA_CHOT', 'CHO_PHAN_DINH'].includes(trangThai)
   const soCuTri = muc.thongKe?.soCuTri
   const soDaBoPhieu = muc.thongKe?.soDaBoPhieu
@@ -67,13 +69,19 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(14rem,1fr)]">
           {coTheBoPhieu && <form className="space-y-3" onSubmit={(event) => {
             event.preventDefault()
-            if (phieuHopLe) gui(`/vong/${vongBauId}/phieu`, { ungVienIds: daChon })
+            if (!phieuHopLe || dangGui) return
+            if (!xacNhan) { setXacNhan(true); return }
+            gui(`/vong/${vongBauId}/phieu`, { ungVienIds: daChon }).then(ok => { if (ok) setDaGuiTaiCho(true) })
           }}>
             <fieldset disabled={dangGui} className="space-y-3">
               <legend className="mb-2 font-bold">Danh sách ứng viên</legend>
-              {vong.kieuLuaChon === "FREE" && <button type="button" className="underline" onClick={() => setDaChon(daChon.length === ungVien.length ? [] : ungVien.map(u => u.ungVienId))}>{daChon.length === ungVien.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>}
-              <DanhSachChon danhSach={ungVien.map(u => ({ ...u, nguoiDungId: u.ungVienId }))} gioiHan={gioiHan} daChon={daChon} setDaChon={setDaChon} theUngVien />
-              <button className={NUT} disabled={!phieuHopLe}>Gửi phiếu</button>
+              {vong.kieuLuaChon === "FREE" && <button type="button" className="underline" onClick={() => { setDaChon(daChon.length === ungVien.length ? [] : ungVien.map(u => u.ungVienId)); setXacNhan(false) }}>{daChon.length === ungVien.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button>}
+              <DanhSachChon danhSach={ungVien.map(u => ({ ...u, nguoiDungId: u.ungVienId }))} gioiHan={gioiHan} daChon={daChon} setDaChon={ids => { setDaChon(ids); setXacNhan(false) }} theUngVien />
+              <div className="em-ballot-confirm space-y-2">
+                <p aria-live="polite" className="font-semibold">Đã chọn {daChon.length}/{gioiHan} ứng viên</p>
+                {xacNhan && <><p>Kiểm tra danh sách ứng viên bạn chọn trước khi gửi:</p><ul className="list-disc ps-5">{ungVien.filter(u => daChon.includes(u.ungVienId)).map(u => <li key={u.ungVienId}>{u.hoTen}</li>)}</ul><p className={LOP_CHU_PHU}>Không thể thay đổi phiếu sau khi gửi.</p></>}
+                <div className="flex flex-wrap gap-2">{xacNhan && <button type="button" className={LOP_NUT_PHU} onClick={() => setXacNhan(false)}>Kiểm tra lại</button>}<button type="submit" className={NUT} disabled={!phieuHopLe || dangGui}>{dangGui ? 'Đang gửi…' : xacNhan ? 'Xác nhận gửi phiếu' : 'Kiểm tra phiếu'}</button></div>
+              </div>
             </fieldset>
           </form>}
           {hienKetQua && <section aria-label="Kết quả vòng bầu" className="min-w-0 space-y-3">
@@ -103,7 +111,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
           </aside>
         </div>
       )}
-      {daBoPhieu && trangThai === 'DANG_MO' && <p role="status">Đã gửi phiếu.</p>}
+      {(daBoPhieu || daGuiTaiCho) && trangThai === 'DANG_MO' && <p role="status" className="em-ballot-receipt">Đã gửi phiếu. Chờ kết quả sau khi đóng vòng.</p>}
       {!chiXem && laChuTri && trangThai === 'NHAP' && (
         <fieldset className="space-y-2" disabled={dangGui}>
           <legend>Cử tri được bỏ phiếu ({cuTriConCoMat.length})</legend>
@@ -119,7 +127,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         </fieldset>
       )}
       {!chiXem && laChuTri && trangThai === 'DANG_MO' && <button type="button" className={LOP_NUT_PHU}
-        disabled={dangGui} onClick={() => gui(`/vong/${vongBauId}/dong`)}>Đóng vòng và kiểm phiếu</button>}
+        disabled={dangGui} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</button>}
     </section>
   )
 }

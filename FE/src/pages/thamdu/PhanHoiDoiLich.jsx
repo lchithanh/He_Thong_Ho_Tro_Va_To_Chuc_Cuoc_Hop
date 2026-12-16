@@ -5,21 +5,17 @@ import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layLoiMoiDoiLich, layNhatKyDoiLich, phanHoiDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { khopPhanHoi } from '../../utils/trangThaiLichMoi.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 
 const KET_QUA = {
   DA_CHOT: ['Đã chốt lịch mới', 'luc'],
   GIU_LICH_CU: ['Đã giữ lịch cũ', 'vang'],
   DA_HUY: ['Cuộc họp đã hủy', 'do'],
+  LICH_DA_HUY: ['Lịch đã bị hủy', 'do'],
 }
-const LOC_PHAN_HOI = [['', 'Tất cả'], ['cho', 'Chưa phản hồi'], ['dong-y', 'Đã đồng ý'], ['tu-choi', 'Không đồng ý'], ['het-han', 'Hết hạn']]
+const LOC_PHAN_HOI = [['', 'Tất cả'], ['cho', 'Cần phản hồi'], ['nam-thong-tin', 'Chỉ nắm thông tin'], ['dong-y', 'Đã đồng ý'], ['tu-choi', 'Không đồng ý'], ['het-han', 'Hết hạn']]
 const LOC_NHAT_KY = [['', 'Tất cả'], ...Object.entries(KET_QUA).map(([ma, [ten]]) => [ma, ten])]
-
-function khopPhanHoi(muc, loc) {
-  if (loc === 'het-han') return !muc.conHan
-  if (loc === 'cho') return muc.conHan && muc.dongY == null
-  return !loc || muc.dongY === (loc === 'dong-y')
-}
 
 function SoSanhLich({ muc }) {
   return (
@@ -50,7 +46,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   const [boLoc, setBoLoc] = useState(tuViecChoXuLy ? 'cho' : '')
   const [khoangNgay, setKhoangNgay] = useState({})
   const [muc, setMuc] = useState(dichThongBao?.nhatKy ? 'nhat-ky' : 'phan-hoi')
-  const [hoSoId, setHoSoId] = useState(dichThongBao?.nhatKy ? dichThongBao.cuocHopId : null)
+  const [hoSoId, setHoSoId] = useState(dichThongBao?.cuocHopId ?? null)
   const [lanTai, setLanTai] = useState(0)
   const laNhatKy = muc === 'nhat-ky'
 
@@ -66,6 +62,8 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   }, [token, phien, hienTrangTrong, lanTai])
 
   async function gui(id, dongY) {
+    const loiMoi = duLieu['phan-hoi']?.ds?.find(dong => dong.lichHopId === id)
+    if (dangGui != null || !loiMoi?.conHan || loiMoi.batBuoc === false) return
     setDangGui(id)
     setLoiGui('')
     try {
@@ -81,14 +79,16 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
 
   const { ds, loi } = duLieu[muc] ?? {}
   const canPhanHoi = duLieu['phan-hoi']?.ds?.filter((dong) => khopPhanHoi(dong, 'cho')).length
+  const chiThongBao = duLieu['phan-hoi']?.ds?.filter(dong => dong.batBuoc === false).length
   const khopLoc = (dong, loc) => laNhatKy ? !loc || dong.ketQua === loc : khopPhanHoi(dong, loc)
-  const locNen = ds?.filter((dong) => (hoSoId == null || dong.cuocHopId === hoSoId)
+  const locNen = ds?.filter((dong) => (hoSoId == null || String(dong.cuocHopId) === String(hoSoId))
     && khopTuKhoa(dong.tieuDe, tuKhoa) && khopKhoangNgay(laNhatKy ? dong.thoiDiemXuLy : dong.batDauMoi, khoangNgay))
   const daLoc = locNen?.filter((dong) => khopLoc(dong, boLoc))
   if (!hienTrangTrong && !ds?.length && !loi) return null
   return (
     <section className={LOP_THE + ' space-y-4'}>
-      <TieuDeHoSo Icon={CalendarDays} cap="h2">Phản hồi dời lịch</TieuDeHoSo>
+      <TieuDeHoSo Icon={CalendarDays} cap="h2" phu="Theo dõi đề xuất thay đổi lịch và phản hồi khi được yêu cầu.">Dời lịch họp</TieuDeHoSo>
+      {!laNhatKy && ds && <div className="em-reschedule-summary"><div><span>Cần bạn phản hồi</span><strong>{canPhanHoi ?? 0}</strong></div><div><span>Chỉ nắm bắt thông tin</span><strong>{chiThongBao ?? 0}</strong></div></div>}
       {hienTrangTrong && <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien" aria-label="Dời lịch">
         {[
           ['phan-hoi', 'Phản hồi', canPhanHoi],
@@ -113,7 +113,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
           </ul>
         </section>
       )}
-      {hoSoId != null && <button type="button" className={LOP_NUT_PHU} onClick={() => setHoSoId(null)}>Xem nhật ký mọi cuộc họp của tôi</button>}
+      {hoSoId != null && <button type="button" className={LOP_NUT_PHU} onClick={() => setHoSoId(null)}>Xem tất cả cuộc họp của tôi</button>}
       {(loi || loiGui) && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-rose-800 phong-toi:text-phong-do">
         {loi || loiGui}<button type="button" className={LOP_NUT_PHU} onClick={() => { setLoiGui(''); setLanTai((lan) => lan + 1) }}>Tải lại</button>
       </div>}
@@ -122,16 +122,17 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
         <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên cuộc họp" boLoc={boLoc} onBoLoc={setBoLoc}
           cacMuc={(laNhatKy ? LOC_NHAT_KY : LOC_PHAN_HOI).map(([ma, ten]) => [ma, ten, locNen.filter((dong) => khopLoc(dong, ma)).length])}
           khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay={laNhatKy ? 'Ngày xử lý' : 'Ngày họp mới'} />
-        {!daLoc.length && <p>{ds.length ? 'Không tìm thấy yêu cầu phù hợp.' : laNhatKy ? 'Chưa có kết quả dời lịch.' : 'Hiện chưa có lịch mới cần phản hồi.'}</p>}
+        {!daLoc.length && <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm phong-toi:border-phong-vien"><p>{ds.length ? 'Không tìm thấy yêu cầu phù hợp.' : laNhatKy ? 'Chưa có kết quả dời lịch.' : 'Hiện chưa có đề xuất dời lịch đang chờ.'}</p>{!laNhatKy && hoSoId != null && duLieu['nhat-ky']?.ds?.some(dong => String(dong.cuocHopId) === String(hoSoId)) && <button type="button" className={LOP_NUT_PHU + ' mt-2'} onClick={() => { setMuc('nhat-ky'); setBoLoc(''); setKhoangNgay({}) }}>Xem kết quả dời lịch của cuộc họp này</button>}</div>}
         <PhanTrangCuocHop key={JSON.stringify([muc, tuKhoa, boLoc, khoangNgay, hoSoId])} danhSach={daLoc}>
           {(trang) => trang.map((dong) => {
+            const chiNamThongTin = dong.batBuoc === false
             const [nhan, mau] = laNhatKy ? KET_QUA[dong.ketQua] ?? ['Đã xử lý', 'xanh']
-              : !dong.conHan ? ['Hết hạn phản hồi', 'vang']
-                : dong.dongY == null ? ['Chưa phản hồi', 'vang']
-                  : dong.dongY ? ['Bạn đã đồng ý', 'luc'] : ['Bạn không đồng ý', 'do']
+              : chiNamThongTin ? ['Chờ quyết định lịch', 'xanh']
+                : dong.dongY != null ? (dong.dongY ? ['Bạn đã đồng ý', 'luc'] : ['Bạn không đồng ý', 'do'])
+                  : !dong.conHan ? ['Hết hạn phản hồi', 'vang'] : ['Chưa phản hồi', 'vang']
             return <article key={dong.lichHopId} className="em-flow-card em-invitation em-schedule-response space-y-3">
               <header className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold">{dong.tieuDe}</h3><NhanHoSo mau={mau}>{nhan}</NhanHoSo>
+                <h3 className="font-bold wrap-anywhere">{dong.tieuDe}</h3><div className="flex flex-wrap gap-2">{dong.batBuoc != null && <NhanHoSo mau={chiNamThongTin ? 'xanh' : 'vang'}>{chiNamThongTin ? 'Chỉ nắm bắt thông tin' : 'Bắt buộc phản hồi'}</NhanHoSo>}<NhanHoSo mau={mau}>{nhan}</NhanHoSo></div>
               </header>
               <SoSanhLich muc={dong} />
               <aside>
@@ -140,8 +141,8 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                 {dong.ghiChu && <p className="whitespace-pre-wrap wrap-anywhere text-sm">{dong.ghiChu}</p>}
               </> : <>
                 {dong.lyDo && <p className="whitespace-pre-wrap wrap-anywhere text-sm"><strong>Lý do dời lịch</strong> · {dong.lyDo}</p>}
-                {dong.hanPhanHoi && <p className="text-sm font-medium">Hạn phản hồi {dinhDangNgayGio(dong.hanPhanHoi)}</p>}
-                {dong.conHan && <div className="flex flex-wrap gap-2">
+                {chiNamThongTin ? <p className="em-reschedule-info">Bạn chỉ nhận thông tin, không cần đồng ý hoặc từ chối. Lịch cũ vẫn có hiệu lực cho đến khi lịch mới được chốt hoặc có thông báo hủy.</p> : <p className="em-reschedule-required">{dong.hanPhanHoi ? 'Hạn phản hồi: ' + dinhDangNgayGio(dong.hanPhanHoi) : 'Bạn thuộc nhóm bắt buộc phản hồi.'}</p>}
+                {!chiNamThongTin && dong.conHan && <div className="flex flex-wrap gap-2">
                   <button type="button" className={LOP_NUT_CHINH} disabled={dangGui != null || dong.dongY === true}
                     onClick={() => gui(dong.lichHopId, true)}>Đồng ý lịch mới</button>
                   <button type="button" className={LOP_NUT_XOA} disabled={dangGui != null || dong.dongY === false}

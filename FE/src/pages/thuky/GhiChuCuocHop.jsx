@@ -136,7 +136,7 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
               <button type="button" className="so-tay-lien-ket" disabled={!sanSang || chot}
                 aria-pressed={nguoiDangGhi === member.hoTen} onClick={() => { doiNguoi(member.hoTen); focusNhap() }}>
                 <Users size={14} /><span>{member.hoTen}</span>
-                <small>{member.trangThaiThamDu === 'CO_MAT' && !member.thoiGianRoiCuocHop ? 'Có mặt' : 'Vắng'}</small>
+                <small>{member.thoiGianRoiCuocHop ? 'Đã rời' : member.trangThaiThamDu === 'CO_MAT' ? 'Có mặt' : member.trangThaiThamDu === 'VANG_MAT' ? 'Vắng mặt' : 'Chưa điểm danh'}</small>
               </button>
             </li>)}
           </ul>
@@ -185,13 +185,12 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-2 py-1.5 phong-toi:border-phong-vien">
                 <span className={'text-xs tabular-nums '+(noiDung.length>=3800?'text-amber-700':'text-slate-500')}>{noiDung.length}/4000</span>
                 <button type="button" disabled={!sanSang} className={buttons.secondary+' !min-h-8 !px-2 !text-xs'} onClick={()=>setMucCongCu('ai')}><Mic size={16}/> Ghi âm &amp; phiên âm</button>
-                <span className="flex-1 text-[11px] text-slate-500 phong-toi:text-phong-chu-phu">Gemini · microphone trình duyệt</span>
-                <span className="text-[11px] tabular-nums text-slate-500 phong-toi:text-phong-chu-phu">{noiDung.length}/4000</span>
+                <span className="flex-1" />
                 <button type="submit" disabled={!sanSang||!noiDung.trim()} className={buttons.primary+' !min-h-8 !px-3'}><Send size={15}/>{dangXuLy?'Đang xử lý…' :'Ghi nhận'}</button>
               </div>
             </div>
             {noiDung.trim() && <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className={loiNhap?'text-amber-700':'text-teal-700'}>{loiNhap?'Không lưu được nháp trên trình duyệt':nhap?.noiDung===noiDung?'Đã khôi phục nháp trong tab này':'Đã lưu nháp trong tab này'} · Chưa ghi vào sổ</span>
+              <span role="status" className={loiNhap?'text-amber-700 phong-toi:text-phong-vang':'text-teal-700 phong-toi:text-phong-luc'}>{loiNhap?'Không lưu được nháp trên trình duyệt':nhap?.noiDung===noiDung?'Đã khôi phục nháp trong tab này':'Đã lưu nháp trong tab này'} · Chưa ghi vào sổ</span>
               <button type="button" disabled={!sanSang} className="underline" onClick={()=>{
                 if(window.confirm('Xóa nội dung chưa ghi nhận trong ô nhập?')) {
                   setNoiDung(''); setNguonAi([]); setChot(false); focusNhap()
@@ -208,7 +207,7 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
             {!banXoa && thongBao && <p role="status" className="text-xs text-emerald-700 phong-toi:text-phong-luc">{thongBao}</p>}
           </form>
           <div ref={nhatKy} className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 phong-toi:border-phong-vien px-3 py-3 sm:px-4">
-            <h4 className="text-sm font-semibold">Nhật ký ghi chú</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length??'—'} ghi chú</span>
+            <h4 className="text-sm font-semibold">Nhật ký ghi chú</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length ?? '—'} ghi chú đã lưu</span>
           </div>
           <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
