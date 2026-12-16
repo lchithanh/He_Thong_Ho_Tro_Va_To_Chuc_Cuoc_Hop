@@ -111,6 +111,16 @@ class ThanhVienCuocHopServiceTest {
     }
 
     @Test
+    void thuKyKhongDiemDanhLoiMoiDaTuChoiHoacThuHoi() {
+        thanhVien.setTrangThaiMoi("TU_CHOI");
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
+        thanhVien.setTrangThaiMoi("DA_HUY");
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
+    }
+
+    @Test
     void bamThamGiaXacNhanLoiMoiVaChiGhiGioMotLan() {
         LocalDateTime lanDau = service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID);
 

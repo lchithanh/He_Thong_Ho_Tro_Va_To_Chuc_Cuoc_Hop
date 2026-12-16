@@ -269,8 +269,8 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
       && ketThuc === lich.thoiGianKetThuc?.slice(0, 16)) return setLoi('Đổi giờ hoặc chọn một phòng khác.')
     if (!laSuaLich && !lyDo) return setLoi('Nhập lý do dời lịch.')
     if (!laSuaLich && hanPhanHoi && !(Date.parse(hanPhanHoi) > Date.now()
-      && Date.parse(hanPhanHoi) < Math.min(Date.parse(batDau), Date.parse(lich.thoiGianBatDau)))) {
-      return setLoi('Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của cả hai lịch.')
+      && Date.parse(hanPhanHoi) < Math.min(Date.parse(batDau), Date.parse(lich.thoiGianBatDau) > Date.now() ? Date.parse(lich.thoiGianBatDau) : Infinity))) {
+      return setLoi('Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.')
     }
     setLoi('')
     setDangGui(true)
@@ -346,20 +346,20 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
               <span>Hạn phản hồi</span>
               <input type="datetime-local" name="hanPhanHoi" className={LOP_TRUONG} />
               <span className="block text-sm font-normal text-slate-600">
-                Bỏ trống để hệ thống chọn hạn trước giờ bắt đầu của cả hai lịch.
+                Bỏ trống để hệ thống tự chọn hạn. Nếu giờ cũ đã qua, hạn được tính theo lịch mới.
               </span>
             </label>
           )}
           {!laSuaLich && (
             <fieldset className="em-reschedule-audience sm:col-span-2">
-              <legend className="font-semibold text-sm">Ai cần xác nhận lịch mới?</legend>
+              <legend className="font-semibold text-sm">Phản hồi lịch mới theo loại tham dự</legend>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="false" defaultChecked />
-                <span><strong>Tất cả người liên quan cần phản hồi</strong><small>Người tham dự đang có lời mời hiệu lực, người tổ chức và khách ngoài đều phải phản hồi.</small></span>
+                <span><strong>Người chưa phân loại cũng cần phản hồi</strong><small>Người bắt buộc, chủ trì, thư ký và khách ngoài phải phản hồi; người nắm thông tin chỉ nhận thông báo.</small></span>
               </label>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="true" />
-                <span><strong>Thành viên thường chỉ nắm bắt thông tin</strong><small>Chủ trì, thư ký phụ trách, người đề xuất dời lịch và khách ngoài vẫn cần phản hồi. Thành viên thường chỉ nhận cập nhật, không chặn chốt lịch.</small></span>
+                <span><strong>Người chưa phân loại chỉ nhận thông báo</strong><small>Chỉ áp dụng với lời mời cũ chưa phân loại; người bắt buộc, người tổ chức và khách ngoài vẫn phải phản hồi.</small></span>
               </label>
             </fieldset>
           )}

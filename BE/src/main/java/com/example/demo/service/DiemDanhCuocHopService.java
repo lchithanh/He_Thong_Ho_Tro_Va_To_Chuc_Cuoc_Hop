@@ -55,7 +55,7 @@ public class DiemDanhCuocHopService {
         }
 
         LocalDateTime bayGio = LocalDateTime.now();
-        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+        xacNhanKhiCoMat(thanhVien, bayGio);
         thanhVien.setThoiGianTuDiemDanh(bayGio);
         if (thanhVien.getThoiGianDoiChieuDiemDanh() == null
                 && !"VANG_MAT".equals(thanhVien.getTrangThaiThamDu())) {
@@ -78,15 +78,15 @@ public class DiemDanhCuocHopService {
         LocalDateTime bayGio = LocalDateTime.now();
         if (truocHop && (!ThaoTacCuocHop.coTheLapLich(ch)
                 || !ThaoTacCuocHop.coLichDaXacNhan(ch)
-                || !DieuKienBatDauService.trongGioDiemDanh(ThaoTacCuocHop.lichHienHanh(ch), bayGio)
+                || !DieuKienBatDauService.trongGioDiemDanhTruocHop(ThaoTacCuocHop.lichHienHanh(ch), bayGio)
                 || !phanCongXuLyKeHoachService.laThuKyToChuc(ch, thuKyId))) {
             throw loi(HttpStatus.CONFLICT, "Chỉ điểm danh trước họp từ 30 phút trước giờ họp đã xác nhận");
         }
         var id = taoId(cuocHopId, nguoiDuocDiemDanhId);
         ThanhVienCuocHop tv = thanhVienCuocHopRepository.findByIdForUpdate(id).orElse(null);
         boolean themMoi = tv == null;
-        if (truocHop && !dieuKienBatDau.laNguoiDieuHanh(ch, nguoiDuocDiemDanhId)
-                && !DieuKienBatDauService.laLoiMoiThanhVien(tv)) {
+        if (!dieuKienBatDau.laNguoiDieuHanh(ch, nguoiDuocDiemDanhId)
+                && !coLoiMoiHopLe(tv)) {
             throw loi(HttpStatus.FORBIDDEN, "Người này không có lời mời còn hiệu lực");
         }
         if (themMoi) {
@@ -99,6 +99,10 @@ public class DiemDanhCuocHopService {
         }
 
         var truoc = dieuKienBatDau.truocThayDoiThamDu(ch, thuKyId);
+        if (coMat && tv.getThoiGianRoiCuocHop() != null) {
+            throw loi(HttpStatus.CONFLICT, "Thành viên đã rời cuộc họp; không ghi đè lượt tham dự");
+        }
+        if (coMat) xacNhanKhiCoMat(tv, bayGio);
         String trangThai = coMat ? "CO_MAT" : "VANG_MAT";
         if (!coMat && tv.getThoiGianRoiCuocHop() != null) {
             throw loi(HttpStatus.CONFLICT,
@@ -146,8 +150,18 @@ public class DiemDanhCuocHopService {
     }
 
 
+    private static void xacNhanKhiCoMat(ThanhVienCuocHop tv, LocalDateTime now) {
+        if ("THAM_DU".equals(tv.getVaiTroTaiCuocHop()) && "CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())) {
+            tv.setLoaiPhanHoi("XAC_NHAN");
+            tv.setLyDoPhanHoi(null);
+            tv.setThoiGianPhanHoi(now);
+            tv.setPhienBanLoiMoi(tv.getPhienBanLoiMoi() + 1);
+        }
+        tv.setTrangThaiMoi("DA_XAC_NHAN");
+    }
+
     private static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {
-        return thanhVien != null && ("DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
+        return thanhVien != null && "THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop()) && ("DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
                 || "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi()));
     }
 

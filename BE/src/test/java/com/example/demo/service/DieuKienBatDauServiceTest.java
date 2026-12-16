@@ -42,6 +42,7 @@ class DieuKienBatDauServiceTest {
         lich.setLichHopId(20);
         lich.setTrangThai("DA_XAC_NHAN");
         lich.setThoiGianBatDau(gioHop);
+        lich.setThoiGianKetThuc(gioHop.plusHours(1));
         lich.setThoiGianXacNhan(gioHop.minusDays(1));
         hop.getDanhSachLichHop().add(lich);
         var yeuCau = new YeuCauPheDuyet();
@@ -55,18 +56,18 @@ class DieuKienBatDauServiceTest {
         assertFalse(service.baoCao(hop, 2, gioHop.minusMinutes(30).minusSeconds(1)).duocDiemDanh());
         assertTrue(service.baoCao(hop, 2, gioHop.minusMinutes(30)).duocDiemDanh());
         assertFalse(service.baoCao(hop, 1, gioHop).duocDiemDanh());
-        assertTrue(service.baoCao(hop, 2, gioHop).duocBatDau());
+        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
 
     @Test
-    void chuaDiemDanhDuChiCanhBao() {
+    void chuaDiemDanhDieuHanhChanBatDau() {
         var tvChuTri = coMat(chuTri);
         var tvThuKy = coMat(thuKy);
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
                 .thenReturn(List.of(tvChuTri), List.of(tvChuTri, tvThuKy));
         var baoCao = service.baoCao(hop, 1, gioHop);
-        assertTrue(baoCao.duocBatDau());
-        assertFalse(baoCao.canhBao().isEmpty());
+        assertFalse(baoCao.duocBatDau());
+        assertFalse(baoCao.canXuLy().isEmpty());
         assertTrue(service.baoCao(hop, 1, gioHop).duocBatDau());
     }
 
@@ -125,7 +126,7 @@ class DieuKienBatDauServiceTest {
 
     @Test
     void tinhCaKhachNgoaiVaNguoiTuChoiTruLoiMoiHuy() {
-        hop.setTyLeThamDuToiThieu(60);
+        hop.setTyLeThamDuToiThieu(80);
         var tv = coMat(nguoi(3));
         tv.setTrangThaiMoi("TU_CHOI");
         tv.setTrangThaiThamDu("CHUA_DIEM_DANH");
@@ -139,12 +140,12 @@ class DieuKienBatDauServiceTest {
         khach.setTrangThaiThamDu("CO_MAT");
         khach.setThoiGianDiemDanh(gioHop.minusMinutes(5));
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
-                .thenReturn(List.of(coMat(chuTri), tv, huy));
+                .thenReturn(List.of(coMat(chuTri), coMat(thuKy), tv, huy));
         when(khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(10))
                 .thenReturn(List.of(khach));
         var baoCao = service.baoCao(hop, 1, gioHop);
         assertEquals(4, baoCao.tongMoi());
-        assertEquals(2, baoCao.coMat());
+        assertEquals(3, baoCao.coMat());
         assertFalse(baoCao.datTyLe());
         assertTrue(baoCao.duocNgoaiLe());
         assertFalse(service.baoCao(hop, 2, gioHop).duocNgoaiLe());
@@ -154,9 +155,26 @@ class DieuKienBatDauServiceTest {
                 () -> service.kiemTraBatDau(hop, 1, gioHop, " ")).getStatusCode());
         service.kiemTraBatDau(hop, 1, gioHop, "Khẩn");
         assertEquals(4, hop.getTongMoiKhiBatDau());
-        assertEquals(2, hop.getCoMatKhiBatDau());
+        assertEquals(3, hop.getCoMatKhiBatDau());
         assertEquals(1, hop.getNguoiBatDauId());
         assertEquals("Khẩn", hop.getLyDoBatDauThieu());
+    }
+
+    @Test
+    void nguoiNamThongTinKhongTinhTyLeVaKhongBatDauSomHoacQuaGio() {
+        hop.setTyLeThamDuToiThieu(100);
+        var tv = coMat(nguoi(3));
+        tv.setLoaiThamDu("NAM_THONG_TIN");
+        tv.setTrangThaiThamDu("CHUA_DIEM_DANH");
+        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(List.of(coMat(chuTri), coMat(thuKy), tv));
+        var bc = service.baoCao(hop, 2, gioHop);
+        assertEquals(3, bc.tongMoi());
+        assertEquals(2, bc.tongTinhTyLe());
+        assertTrue(bc.duocBatDau());
+        assertFalse(service.baoCao(hop, 2, gioHop.minusMinutes(1)).duocBatDau());
+        assertFalse(service.baoCao(hop, 2, gioHop.plusHours(1)).duocBatDau());
+        assertFalse(service.baoCao(hop, 2, gioHop.plusHours(1)).duocDiemDanh());
     }
 
     @Test

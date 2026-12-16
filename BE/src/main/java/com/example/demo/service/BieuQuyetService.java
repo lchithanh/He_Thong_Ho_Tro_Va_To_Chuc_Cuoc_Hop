@@ -180,7 +180,13 @@ public class BieuQuyetService {
         bieuQuyet.setPhuongThuc(phuongThuc);
         bieuQuyet.setCheDoBieuQuyet(request.cheDoBieuQuyet());
         bieuQuyet.setChoPhepTrangThai("TAN_THANH".equals(phuongThuc));
-        bieuQuyet.setTyLeThamGiaToiThieu(null);
+        var nguongThamGia = request.tyLeThamGiaToiThieu();
+        if (nguongThamGia != null && (nguongThamGia.signum() < 0
+                || nguongThamGia.compareTo(java.math.BigDecimal.valueOf(100)) > 0
+                || nguongThamGia.stripTrailingZeros().scale() > 2)) {
+            throw loi(HttpStatus.BAD_REQUEST, "Tỷ lệ tham gia tối thiểu phải từ 0 đến 100%, tối đa 2 chữ số thập phân");
+        }
+        bieuQuyet.setTyLeThamGiaToiThieu(nguongThamGia);
         bieuQuyet.setThoiLuongPhut(request.thoiLuongPhut());
         if (request.thoiLuongPhut() == null) {
             bieuQuyet.setThoiGianBatDau(request.thoiGianBatDau());
@@ -447,9 +453,15 @@ public class BieuQuyetService {
 
         bieuQuyet.setSoThanhVienCoMatKhiDong(soThanhVienCoMat);
         bieuQuyet.setTrangThai("DA_DONG");
+        long soPhieu = phieuBieuQuyetRepository.countByBieuQuyet_BieuQuyetId(bieuQuyet.getBieuQuyetId());
+        bieuQuyet.setDatTyLeThamGiaKhiDong(datNguongThamGia(soPhieu, soThanhVienCoMat, bieuQuyet.getTyLeThamGiaToiThieu()));
         if (bieuQuyet.getNghiQuyetId() != null) {
             var ketQua = taoKetQuaBieuQuyet(bieuQuyet, false, false);
-            if ("TAN_THANH".equals(bieuQuyet.getPhuongThuc())) {
+            if (Boolean.FALSE.equals(bieuQuyet.getDatTyLeThamGiaKhiDong())) {
+                // Phiên này được lưu nguyên vẹn. Trả nghị quyết về trạng thái cho phép tạo phiên mới.
+                bieuQuyet.setKetQuaNghiQuyet("KHONG_DU_DIEU_KIEN");
+                nghiQuyetService.goGanBieuQuyetNhap(cuocHopId, bieuQuyet.getNghiQuyetId());
+            } else if ("TAN_THANH".equals(bieuQuyet.getPhuongThuc())) {
                 bieuQuyet.setKetQuaNghiQuyet(nghiQuyetService.chotBieuQuyet(bieuQuyet.getNghiQuyetId(),
                         ketQua.luaChon().get(0).soPhieu(), ketQua.luaChon().get(1).soPhieu(), soThanhVienCoMat));
             } else {
@@ -558,7 +570,7 @@ public class BieuQuyetService {
                 bieuQuyet.getPhuongThuc(),
                 "NHAP".equals(bieuQuyet.getTrangThai())
                         ? thanhVienBieuQuyetRepository.timNguoiDuocBieuQuyet(bieuQuyetId) : List.of(),
-                bieuQuyet.getThoiLuongPhut(), bieuQuyet.isChoPhepSuaPhieu()
+                bieuQuyet.getThoiLuongPhut(), bieuQuyet.isChoPhepSuaPhieu(), bieuQuyet.getTyLeThamGiaToiThieu()
         );
     }
 
@@ -826,6 +838,12 @@ public class BieuQuyetService {
                 .toList();
     }
 
+    static boolean datNguongThamGia(long soPhieu, long soCuTri, java.math.BigDecimal nguong) {
+        return nguong == null || nguong.signum() == 0 || (soCuTri > 0
+                && java.math.BigDecimal.valueOf(soPhieu).multiply(java.math.BigDecimal.valueOf(100))
+                    .compareTo(nguong.multiply(java.math.BigDecimal.valueOf(soCuTri))) >= 0);
+    }
+
     private KetQuaBieuQuyetResponse taoKetQuaBieuQuyet(BieuQuyet bieuQuyet, boolean xemLyDo, boolean xemPhieuCongKhai) {
         Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
         Map<Integer, Long> soPhieuTheoLuaChon = new HashMap<>();
@@ -876,13 +894,18 @@ public class BieuQuyetService {
                 bieuQuyet.getTrangThai(),
                 soNguoiDuocBieuQuyet,
                 tongSoPhieu,
-                luaChonThangId,
-                soPhieuCaoNhat > 0 && luaChonDatCaoNhat.size() > 1,
+                Boolean.FALSE.equals(bieuQuyet.getDatTyLeThamGiaKhiDong()) ? null : luaChonThangId,
+                !Boolean.FALSE.equals(bieuQuyet.getDatTyLeThamGiaKhiDong()) && soPhieuCaoNhat > 0 && luaChonDatCaoNhat.size() > 1,
                 ketQuaLuaChon,
                 bieuQuyet.getKetQuaNghiQuyet(),
                 xemLyDo && congKhai && bieuQuyet.getNghiQuyetId() != null
                         ? phieuBieuQuyetRepository.layLyDoKhongDongY(bieuQuyetId) : List.of(),
-                bieuQuyet.getCheDoBieuQuyet(), phieuCongKhai
+                bieuQuyet.getCheDoBieuQuyet(), phieuCongKhai,
+                "DA_DONG".equals(bieuQuyet.getTrangThai()) && bieuQuyet.getDatTyLeThamGiaKhiDong() == null
+                    ? null : bieuQuyet.getTyLeThamGiaToiThieu(),
+                "DA_DONG".equals(bieuQuyet.getTrangThai())
+                    ? !Boolean.FALSE.equals(bieuQuyet.getDatTyLeThamGiaKhiDong())
+                    : datNguongThamGia(tongSoPhieu, soNguoiDuocBieuQuyet, bieuQuyet.getTyLeThamGiaToiThieu())
         );
     }
 }

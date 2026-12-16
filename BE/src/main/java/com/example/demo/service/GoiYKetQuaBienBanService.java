@@ -54,11 +54,13 @@ public class GoiYKetQuaBienBanService {
         for (var muc : bieuQuyetService.layTongHopDaDong(cuocHopId)) {
             var k = muc.ketQua();
             String thamGia = k.tongSoPhieu() + "/" + k.soNguoiDuocBieuQuyet() + " người đã bỏ phiếu";
-            String ketQua = k.ketQuaNghiQuyet() != null ? "Kết quả nghị quyết: " + k.ketQuaNghiQuyet()
+            String ketQua = !k.datTyLeThamGia() ? "Không đủ tỷ lệ tham gia; không có kết quả có hiệu lực"
+                    : k.ketQuaNghiQuyet() != null ? "Kết quả nghị quyết: " + k.ketQuaNghiQuyet()
                     : k.hoaPhieu() ? "Đồng phiếu"
                     : k.luaChon().stream().filter(l -> l.luaChonId().equals(k.luaChonThangId()))
                             .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Không có phương án dẫn đầu");
             List<String> canhBao = new ArrayList<>();
+            if (!k.datTyLeThamGia()) canhBao.add("Không đủ tỷ lệ cử tri gửi phiếu; cần tổ chức phiên mới nếu muốn thông qua.");
             if (k.tongSoPhieu() == 0) canhBao.add("Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
             if (k.soNguoiDuocBieuQuyet() == 0) canhBao.add("Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) canhBao.add("Số người bỏ phiếu vượt số người có quyền.");

@@ -13,7 +13,7 @@ const MAU_TRANG_THAI = { DANG_MO: 'vang', DA_CHOT: 'luc', CHO_PHAN_DINH: 'vang',
 const MAU_KET_QUA = { DUOC_CHON: 'luc', DONG_PHIEU: 'vang' }
 const BO_LOC = [['', 'Tất cả'], ['DANG_DE_CU', 'Đang đề cử'], ['DANG_MO', 'Đang nhận phiếu'], ['NHAP', 'Chưa mở'], ['CHO_PHAN_DINH', 'Chờ bầu phụ'], ['da-chot', 'Đã kết thúc']]
 const KET_QUA = { DUOC_CHON: 'Được chọn', DONG_PHIEU: 'Đồng phiếu', LOAI: 'Dừng ở vòng này' }
-const TRANG_THAI = { NHAP: 'Chưa mở', DANG_MO: 'Đang nhận phiếu', DA_CHOT: 'Đã chốt', CHO_PHAN_DINH: 'Chờ bầu phụ', DA_HUY: 'Đã đóng vì chưa có phiếu' }
+const TRANG_THAI = { NHAP: 'Chưa mở', DANG_MO: 'Đang nhận phiếu', DA_CHOT: 'Đã chốt', CHO_PHAN_DINH: 'Chờ bầu phụ', DA_HUY: 'Đã dừng chưa hoàn tất' }
 
 function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false }) {
   return (
@@ -44,6 +44,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
   const [xacNhan, setXacNhan] = useState(false)
   const [daGuiTaiCho, setDaGuiTaiCho] = useState(false)
   const [cuTriIds, setCuTriIds] = useState([])
+  const [lyDoDung, setLyDoDung] = useState('')
   const cuTriConCoMat = cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
   const { vong, ungVien, duocBoPhieu, daBoPhieu } = muc
   const { vongBauId, soVong, soNguoiDuocChon, soLuaChonMoiPhieu, trangThai } = vong
@@ -60,6 +61,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         <h4 className="font-semibold">{lanBauPhu ? `Bầu phụ vòng ${soVong} · Lượt ${lanBauPhu}` : `Vòng ${soVong}`}</h4>
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
       </div>
+      {vong.lyDoDung && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Dừng khi chưa hoàn tất · Lý do: {vong.lyDoDung}</p>}
       {laChuTri && !chiXem && trangThai==='DANG_MO' && <NhacVongBau/>}
       <dl className="em-flow-facts grid grid-cols-2 gap-3">
         <div><dt>Số suất</dt><dd>{soNguoiDuocChon}</dd></div>
@@ -125,6 +127,16 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
           <button type="button" className={NUT} disabled={cuTriConCoMat.length === 0}
             onClick={() => gui(`/vong/${vongBauId}/mo`, { cuTriIds: cuTriConCoMat })}>Mở vòng bầu</button>
         </fieldset>
+      )}
+      {!chiXem && laChuTri && ['NHAP', 'DANG_MO', 'CHO_PHAN_DINH'].includes(trangThai) && (
+        <details className="rounded-lg border border-amber-200 p-3">
+          <summary className="cursor-pointer text-sm font-semibold text-amber-800">Dừng cuộc bầu chưa hoàn tất</summary>
+          <p className={LOP_CHU_PHU}>Dừng các vòng còn dang dở. Phiếu và vòng đã chốt vẫn được lưu; không công bố người thắng chung cuộc.</p>
+          <textarea aria-label="Lý do dừng cuộc bầu" className={LOP_TRUONG} maxLength={500} rows={2} value={lyDoDung} onChange={e => setLyDoDung(e.target.value)} />
+          <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDoDung.trim()} onClick={() => {
+            if (window.confirm('Dừng cuộc bầu này? Không thể mở lại các vòng đã dừng.')) gui(`/vong/${vongBauId}/dung`, { lyDo: lyDoDung.trim() })
+          }}>Xác nhận dừng cuộc bầu</button>
+        </details>
       )}
       {!chiXem && laChuTri && trangThai === 'DANG_MO' && <button type="button" className={LOP_NUT_PHU}
         disabled={dangGui} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</button>}

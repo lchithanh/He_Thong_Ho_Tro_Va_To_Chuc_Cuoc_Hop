@@ -118,7 +118,11 @@ public class LichHopService {
                     ch.nguoi_chu_tri_id = nd.nguoi_dung_id OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
                     OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv
                         WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = nd.nguoi_dung_id
-                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI')))
+                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI'))
+                    OR EXISTS (SELECT 1 FROM thanh_phan_de_xuat tp
+                        WHERE tp.de_xuat_id = ch.de_xuat_id AND tp.nguoi_dung_id = nd.nguoi_dung_id
+                        AND NOT EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv0
+                            WHERE tv0.cuoc_hop_id = ch.cuoc_hop_id AND tv0.nguoi_dung_id = nd.nguoi_dung_id)))
                 WHERE ch.cuoc_hop_id = :hop
                 """).param("hop", hop).query(Integer.class).list();
         int soKhach = jdbc.sql("""
@@ -133,7 +137,11 @@ public class LichHopService {
                     ch.nguoi_chu_tri_id = nd.nguoi_dung_id OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
                     OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv
                         WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = nd.nguoi_dung_id
-                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI')))
+                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI'))
+                    OR EXISTS (SELECT 1 FROM thanh_phan_de_xuat tp
+                        WHERE tp.de_xuat_id = ch.de_xuat_id AND tp.nguoi_dung_id = nd.nguoi_dung_id
+                        AND NOT EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv0
+                            WHERE tv0.cuoc_hop_id = ch.cuoc_hop_id AND tv0.nguoi_dung_id = nd.nguoi_dung_id)))
                 JOIN lich_hop l ON l.cuoc_hop_id = ch.cuoc_hop_id
                 WHERE nd.nguoi_dung_id IN (:nguoi) AND ch.cuoc_hop_id <> :hop
                     AND ch.trang_thai NOT IN ('DA_HUY','DA_KET_THUC')
@@ -324,6 +332,16 @@ public class LichHopService {
         xacNhanLichHopService.kiemTraLichTruocKhiTrinh(hop, lichMoi, HttpStatus.CONFLICT);
         lichSuPheDuyetService.ghiNhan(hop.getCuocHopId(), lichMoi.getLichHopId(), null,
                 nguoiDungId, "LICH_HOP", "DOI_LICH", lichMoi.getLyDoThayDoi());
+        // Lời mời cũ có thể được nhận diện chính xác từ đề xuất nhưng chưa có loại đã lưu.
+        for (var tv : thanhVienCuocHopRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hop.getCuocHopId())) {
+            if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop()) || tv.getLoaiThamDu() != null) continue;
+            String loai = QuyTacLoiMoiHop.loaiThamDu(hop, tv);
+            if (QuyTacLoiMoiHop.loaiHopLe(loai)) {
+                tv.setLoaiThamDu(loai);
+                tv.setPhienBanLoiMoi(tv.getPhienBanLoiMoi() + 1);
+            }
+        }
+        thanhVienCuocHopRepository.flush();
         var nhomNhan = phanHoiService.taoDanhSach(lichMoi.getLichHopId(), hop.getCuocHopId(), nguoiDungId,
                 Boolean.TRUE.equals(request.chiThongBaoThanhVien()));
         var batBuocIds = nhomNhan.stream().filter(NguoiNhanDoiLich::batBuoc)

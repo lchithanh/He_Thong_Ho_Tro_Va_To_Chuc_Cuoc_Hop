@@ -152,6 +152,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
         phuongThuc,
         phuongAn,
         thoiLuongPhut,
+        tyLeThamGiaToiThieu: Number(duLieuForm.get('tyLeThamGiaToiThieu')),
         moNgay,
         choPhepSuaPhieu: duLieuForm.get("choPhepSuaPhieu") === "on",
         nguoiDuocBieuQuyetIds,
@@ -363,6 +364,10 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
                 </div>
               </div>
 
+              <label className="block font-medium">Tỷ lệ cử tri gửi phiếu tối thiểu (%)
+                <input type="number" required min="0" max="100" step="0.01" name="tyLeThamGiaToiThieu" defaultValue={banSua ? (banSua.tyLeThamGiaToiThieu ?? 0) : 50} className={LOP_TRUONG} />
+                <span className="mt-1 block text-xs text-slate-600">Tính trên danh sách cử tri đã chốt khi mở. 0% là không đặt ngưỡng; ngưỡng này khác tỷ lệ đồng ý thông qua.</span>
+              </label>
               <label className="flex items-center gap-2 text-sm font-medium">
                 <input type="checkbox" name="choPhepSuaPhieu" defaultChecked={Boolean(banSua?.choPhepSuaPhieu)} />
                 Cho phép thành viên sửa phiếu của chính mình khi phiên đang mở

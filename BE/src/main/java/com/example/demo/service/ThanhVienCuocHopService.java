@@ -220,10 +220,7 @@ public class ThanhVienCuocHopService {
     }
 
     String loaiThamDu(ThanhVienCuocHop tv) {
-        if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop())) return null;
-        if (QuyTacLoiMoiHop.loaiHopLe(tv.getLoaiThamDu())) return tv.getLoaiThamDu();
-        String loai = loaiDeXuat(tv.getCuocHop(), tv.getNguoiDung());
-        return loai == null ? QuyTacLoiMoiHop.CHUA_PHAN_LOAI : loai;
+        return QuyTacLoiMoiHop.loaiThamDu(tv.getCuocHop(), tv);
     }
 
     private String loaiDeXuat(CuocHop hop, NguoiDung nd) {

@@ -3,7 +3,7 @@ package com.example.demo.service;
 import java.util.Set;
 import com.example.demo.entity.ThanhVienCuocHop;
 
-/** Quy tắc chung cho lời mời nội bộ. Không thay đổi quyền bỏ phiếu hay điều kiện bắt đầu họp. */
+/** Quy tắc chung cho lời mời nội bộ. Phân loại tham dự dùng chung; không tự cấp quyền bỏ phiếu. */
 final class QuyTacLoiMoiHop {
     static final String BAT_BUOC = "BAT_BUOC";
     static final String NAM_THONG_TIN = "NAM_THONG_TIN";
@@ -40,6 +40,15 @@ final class QuyTacLoiMoiHop {
         return java.util.stream.Stream.of(nd.getHoTen(),
                 nd.getPhongBan() == null ? null : nd.getPhongBan().getTenPhongBan(), nd.getChucVu())
                 .filter(v -> v != null && !v.isBlank()).collect(java.util.stream.Collectors.joining(" · "));
+    }
+
+    static String loaiThamDu(com.example.demo.entity.CuocHop hop, ThanhVienCuocHop tv) {
+        if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop())) return null;
+        if (loaiHopLe(tv.getLoaiThamDu())) return tv.getLoaiThamDu();
+        var nd = tv.getNguoiDung();
+        String loai = hop == null || hop.getDeXuat() == null || nd == null ? null
+                : hop.getDeXuat().loaiThamDuDeXuat(nd.getNguoiDungId(), banChupNguoiDung(nd));
+        return loai == null ? CHUA_PHAN_LOAI : loai;
     }
 
     static String nhan(String loai) {

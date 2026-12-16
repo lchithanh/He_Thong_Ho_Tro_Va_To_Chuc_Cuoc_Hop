@@ -26,7 +26,7 @@ class GoiYKetQuaBienBanServiceTest {
                 List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1,"Đồng ý",3),
                         new KetQuaBieuQuyetResponse.KetQuaLuaChon(2,"Không đồng ý",1)), null, List.of("Riêng tư"), "CONG_KHAI", null);
         when(bq.layTongHopDaDong(1)).thenReturn(List.of(new BieuQuyetService.TongHopDaDong("Kế hoạch","TAN_THANH",k)));
-        var v = new BauChonService.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N");
+        var v = new BauChonService.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
         when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện",v,
                 List.of(new BauChonService.UngVien(1,"Nguyễn A",3,"DUOC_CHON")),
                 new BauChonService.ThongKeVong(5,4),true,false)));
@@ -56,7 +56,7 @@ class GoiYKetQuaBienBanServiceTest {
                 null, List.of(), "CONG_KHAI", null);
         when(bq.layTongHopDaDong(2)).thenReturn(List.of(
                 new BieuQuyetService.TongHopDaDong("Thông qua kế hoạch", "TAN_THANH", ketQua)));
-        var vong = new BauChonService.Vong(9, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N");
+        var vong = new BauChonService.Vong(9, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
         when(bc.layTongHopDaChot(2)).thenReturn(List.of(
                 new BauChonService.TongHopVong("Bầu đại diện", vong,
                         List.of(new BauChonService.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),

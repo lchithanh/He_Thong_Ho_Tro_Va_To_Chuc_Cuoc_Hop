@@ -32,8 +32,11 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
   }, [cuocHopId, token, phienDongBo, lanTai])
 
   useEffect(() => {
-    if (!baoCao?.moDiemDanhLuc) return
-    const conLai = new Date(baoCao.moDiemDanhLuc).getTime() - Date.now()
+    if (!baoCao) return
+    const conLai = [baoCao.moDiemDanhLuc, baoCao.batDauDuKien, baoCao.ketThucDuKien]
+      .filter(Boolean).map(moc => new Date(moc).getTime() - Date.now())
+      .filter(ms => ms > 0).sort((a, b) => a - b)[0]
+    if (conLai === undefined) return
     if (conLai <= 0) return
     const timer = setTimeout(() => setLanTai(x => x + 1), Math.min(conLai + 1000, 2147483647))
     return () => clearTimeout(timer)
@@ -61,7 +64,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
         <div>
           <h2 className="text-base font-bold text-slate-900">Kiểm tra trước khi bắt đầu</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Thư ký có thể điểm danh toàn bộ người được mời từ 30 phút trước giờ họp, gồm khách ngoài.
+            Điểm danh từ 30 phút trước giờ họp. Bắt đầu đúng khung giờ khi chủ trì và thư ký có mặt; người nắm thông tin không tính vào tỷ lệ yêu cầu.
           </p>
         </div>
         <button type="button" disabled={dangLuu || dangTai || dangBatDau} onClick={() => setLanTai(x => x + 1)}
@@ -74,7 +77,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
           <div className="em-readiness">
             <div className="em-readiness-list">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold">{baoCao.coMat}/{baoCao.tongMoi} có mặt · {baoCao.tongMoi ? (100 * baoCao.coMat / baoCao.tongMoi).toFixed(1) : 0}% · Yêu cầu {baoCao.tyLeToiThieu}%</span>
+            <span className="font-semibold">{baoCao.coMat}/{baoCao.tongMoi} có mặt · Tỷ lệ yêu cầu: {baoCao.coMatTinhTyLe}/{baoCao.tongTinhTyLe} ({baoCao.tongTinhTyLe ? (100 * baoCao.coMatTinhTyLe / baoCao.tongTinhTyLe).toFixed(1) : 0}%) · Ngưỡng {baoCao.tyLeToiThieu}%</span>
             {baoCao.moDiemDanhLuc && <span className="text-slate-500">· Mở điểm danh từ {new Date(baoCao.moDiemDanhLuc).toLocaleString('vi-VN')}</span>}
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -83,11 +86,13 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
                 <div>
                   <p className="text-xs font-medium text-slate-500">{muc.vaiTro} · {({TU_CHOI: "Từ chối", DA_XAC_NHAN: "Đã nhận lời", DONG_Y: "Đã nhận lời", CHO_PHAN_HOI: "Chưa phản hồi", PHAN_CONG: "Được phân công"})[muc.trangThaiMoi] || muc.trangThaiMoi}</p>
                   <p className="font-semibold">{muc.hoTen || 'Chưa phân công'}</p>
+                  {muc.loaiThamDu && muc.trangThaiMoi !== 'PHAN_CONG' && <p className="text-xs text-slate-600">{{BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Nắm thông tin · không tính tỷ lệ', CHUA_PHAN_LOAI: 'Chưa phân loại · tính tỷ lệ'}[muc.loaiThamDu]}</p>}
+                  {muc.trangThaiMoi === 'TU_CHOI' && <p className="text-xs text-amber-700">Cần xác nhận lại lời mời trước khi điểm danh.</p>}
                   <span className={muc.daCoMat ? 'text-sm text-emerald-700' : 'text-sm text-amber-700'}>
                     {muc.daCoMat ? 'Đã xác nhận có mặt' : muc.hoatDong ? 'Chưa xác nhận có mặt' : 'Chưa có người hợp lệ'}
                   </span>
                 </div>
-                {baoCao.duocDiemDanh && muc.id != null && muc.hoatDong && (
+                {baoCao.duocDiemDanh && muc.id != null && muc.hoatDong && muc.coTheDiemDanh && (
                   <button type="button" disabled={dangLuu || dangTai || dangBatDau}
                     onClick={() => diemDanh(muc, !muc.daCoMat)}
                     className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50">
@@ -100,8 +105,8 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau 
             </div>
             <aside className="em-readiness-summary">
               <h3>Tổng hợp điều kiện</h3>
-              <strong className="em-readiness-ring" data-ready={baoCao.duocBatDau}>{baoCao.coMat}/{baoCao.tongMoi}</strong>
-              <p>Thành viên có mặt</p>
+              <strong className="em-readiness-ring" data-ready={baoCao.duocBatDau}>{baoCao.coMatTinhTyLe}/{baoCao.tongTinhTyLe}</strong>
+              <p>Có mặt trong diện tính tỷ lệ</p>
           {baoCao.canXuLy.length > 0 && (
             <ul className="list-disc space-y-1 rounded-lg bg-amber-50 py-3 pl-7 pr-3 text-sm text-amber-900" aria-live="polite">
               {baoCao.canXuLy.map(muc => <li key={muc}>{muc}</li>)}

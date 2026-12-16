@@ -50,7 +50,7 @@ public class BauChonService {
     public record NguoiDeCu(Integer nguoiDungId, String hoTen, String donVi, String chucVu) {}
     record UngVienVong(Integer ungVienId, String hoTen) {}
     public record Vong(Integer vongBauId, Integer cuocBauId, Integer vongTruocId,
-            int soVong, int soLuaChonMoiPhieu, int soNguoiDuocChon, String trangThai, String kieuLuaChon) {}
+            int soVong, int soLuaChonMoiPhieu, int soNguoiDuocChon, String trangThai, String kieuLuaChon, String lyDoDung) {}
     public record ThongKeVong(int soCuTri, int soDaBoPhieu) {}
     public record ChiTietVong(Vong vong, List<UngVien> ungVien, boolean duocBoPhieu, boolean daBoPhieu, ThongKeVong thongKe) {}
     public record ChiTietCuocBau(CuocBau cuocBau, List<ChiTietVong> cacVong, List<DeCu> deCu, boolean duocDeCu, List<Integer> cuTriDeCuIds) {}
@@ -329,6 +329,28 @@ public class BauChonService {
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
+    /** Dừng cả cuộc bầu chưa hoàn tất; không xóa phiếu hay vòng đã chốt. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void dungChuaHoanTat(Integer cuocHopId, Integer vongId, Integer nguoiDungId, String lyDo) {
+        CuocHop hop = khoaHop(cuocHopId, nguoiDungId, true);
+        var vong = vongService.timVong(cuocHopId, vongId);
+        if (!List.of("NHAP", "DANG_MO", "CHO_PHAN_DINH").contains(vong.trangThai())) {
+            throw loi(HttpStatus.CONFLICT, "Vòng đã hoàn tất hoặc đã dừng");
+        }
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500)
+            throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do dừng cuộc bầu (tối đa 500 ký tự)");
+        jdbc.sql("""
+                UPDATE vong_bau SET trang_thai = 'DA_HUY', ly_do_dung = :lyDo
+                WHERE cuoc_bau_id = :bau AND trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH')
+                """).param("lyDo", lyDo.strip()).param("bau", vong.cuocBauId()).update();
+        thongBao.guiTheoId(hop, nguoiDungId, "BAU_CHON_MO", "Cuộc bầu dừng khi chưa hoàn tất",
+                hop.getTieuDe() + " · Lý do: " + lyDo.strip(),
+                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId).stream()
+                    .filter(tv -> !"DA_HUY".equals(tv.getTrangThaiMoi()) && !"TU_CHOI".equals(tv.getTrangThaiMoi()))
+                    .map(tv -> tv.getId().getNguoiDungId()).toList());
+        realtime.baoCuocHop(hop, nguoiDungId);
+    }
+
     record VongDangMo(Integer vongBauId, String tieuDe, Integer soVong) {}
 
     List<VongDangMo> layVongDangMo(Integer cuocHopId) {
@@ -344,7 +366,7 @@ public class BauChonService {
         return jdbc.sql("""
                 SELECT v.vong_bau_id, b.tieu_de, v.so_vong
                 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.trang_thai = 'CHO_PHAN_DINH' AND b.cuoc_hop_id = :hop
+                WHERE v.trang_thai IN ('CHO_PHAN_DINH', 'NHAP') AND b.cuoc_hop_id = :hop
                 ORDER BY v.vong_bau_id
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }

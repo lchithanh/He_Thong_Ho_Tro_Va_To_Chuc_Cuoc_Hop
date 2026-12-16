@@ -5,6 +5,7 @@ const KET_QUA_NGHI_QUYET = {
   THONG_QUA: 'Nghị quyết được thông qua',
   KHONG_THONG_QUA: 'Nghị quyết không được thông qua',
   CHUA_DAT_DA_SO: 'Nghị quyết chưa đạt đa số',
+  KHONG_DU_DIEU_KIEN: 'Nghị quyết chưa đủ tỷ lệ tham gia; cần tạo phiên biểu quyết mới',
 }
 
 const MAU_LUA_CHON = {
@@ -40,9 +41,11 @@ export default function BangKetQuaBieuQuyet({ ketQua, hienLyDo = false }) {
       )}
       <p className="font-medium">Tổng số phiếu · {tongSoPhieu}{soNguoiDuocBieuQuyet > 0 && `/${soNguoiDuocBieuQuyet} cử tri`}</p>
       {tongSoPhieu === 0 && <p>Chưa có phiếu để xác định kết quả.</p>}
+      {ketQua.tyLeThamGiaToiThieu != null && <p className="text-sm">Tỷ lệ gửi phiếu yêu cầu: {ketQua.tyLeThamGiaToiThieu}%</p>}
+      {ketQua.trangThai === 'DA_DONG' && ketQua.datTyLeThamGia === false && <p role="status" className="rounded-lg bg-amber-50 p-3 font-semibold text-amber-900">Không đủ tỷ lệ tham gia. Kết quả phiếu chỉ để đối chiếu; không có kết quả có hiệu lực.</p>}
       {ketQuaNghiQuyet && <p className="font-semibold">{KET_QUA_NGHI_QUYET[ketQuaNghiQuyet]}</p>}
-      {!ketQuaNghiQuyet && hoaPhieu && <p>Hòa phiếu. Chưa xác định phương án thắng.</p>}
-      {luaChonThang && <p>Nhiều phiếu nhất · {luaChonThang.noiDung}</p>}
+      {ketQua.datTyLeThamGia !== false && !ketQuaNghiQuyet && hoaPhieu && <p>Hòa phiếu. Chưa xác định phương án thắng.</p>}
+      {ketQua.datTyLeThamGia !== false && luaChonThang && <p>Nhiều phiếu nhất · {luaChonThang.noiDung}</p>}
 
       <ul className="space-y-3">
         {luaChon.map((muc) => {

@@ -90,6 +90,13 @@ public class BauChonController {
         bauChon.boPhieu(cuocHopId, vongId, nguoiDung.layNguoiDungId(auth), request.ungVienIds());
     }
 
+    @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/dung")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void dung(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("vongId") Integer vongId,
+            @RequestBody Huy request, Authentication auth) {
+        bauChon.dungChuaHoanTat(cuocHopId, vongId, nguoiDung.layNguoiDungId(auth), request.lyDo());
+    }
+
     @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/vong/{vongId}/dong")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void dong(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("vongId") Integer vongId, Authentication auth) {

@@ -71,6 +71,13 @@ class BieuQuyetPhuongAnServiceTest {
     }
 
     @Test
+    void nguongThamGiaTinhTheoSoCuTriKhongLamTron() {
+        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("67")));
+        org.junit.jupiter.api.Assertions.assertTrue(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("66.66")));
+        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(0, 0, new java.math.BigDecimal("50")));
+    }
+
+    @Test
     void luuCacPhuongAnTheoThuTuDaNhap() {
         when(bieuQuyetRepository.save(any(BieuQuyet.class))).thenAnswer(yeuCau -> {
             BieuQuyet banNhap = yeuCau.getArgument(0);
