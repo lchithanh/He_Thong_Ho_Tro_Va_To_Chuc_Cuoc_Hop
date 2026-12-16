@@ -143,6 +143,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       setHoSoDangXem({ id: cuocHopId, tab: 'ke-hoach', chiXem: false })
       return
     }
+    if (loai === 'PHAN_HOI_LOI_MOI') {
+      setHoSoDangXem({ id: cuocHopId, tab: 'loi-moi', chiXem: false })
+      window.scrollTo(0, 0)
+      return
+    }
     if (loai === 'DOI_LICH' || loai?.includes('LOI_MOI') || loai === 'MOI_HOP') {
       chonMuc(loai === 'DOI_LICH' ? 'phan-hoi-doi-lich' : 'loi-moi')
       setDichThongBao({ id: muc.id, cuocHopId })

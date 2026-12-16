@@ -43,10 +43,15 @@ class ThongBaoEmailCuocHop {
     }
 
     boolean moiHop(YeuCauPheDuyet keHoach, List<NguoiDung> nguoiDuocMoi, NoiDungThuMoi thuMoi) {
+        return moiHop(keHoach, nguoiDuocMoi, thuMoi, null);
+    }
+
+    boolean moiHop(YeuCauPheDuyet keHoach, List<NguoiDung> nguoiDuocMoi, NoiDungThuMoi thuMoi, String loaiThamDu) {
         var thongTin = thongTinThuMoi.doc(keHoach);
         var tep = TepThuMoi.doc(thuMoi.tepDinhKem(), thongTin.lichHopId());
         return gui(thongTin.lichHopId(), nguoiDuocMoi, thongTin.chuDe(thuMoi),
                 thongTin.noiDungEmail(thuMoi, "anh/chị", thongTin.diaDiem())
+                        + (loaiThamDu == null ? "" : "\nLoại tham dự: " + loaiThamDu)
                         + "\nMở mục Lời mời họp trong hệ thống để phản hồi.", tep);
     }
 

@@ -1,5 +1,19 @@
 import { docPhanHoiJson, goiApi } from './apiClient.js'
 
+export async function moiLaiThanhVienCuocHop(cuocHopId, nguoiDungId, thuMoi, loaiThamDu, phienBanLoiMoi, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/moi-lai`, {
+    method: 'POST', token, duLieu: { thuMoi, loaiThamDu, phienBanLoiMoi },
+  })
+  return docPhanHoiJson(response, 'Không mời lại được thành viên.')
+}
+
+export async function phanLoaiLoiMoiCu(cuocHopId, nguoiDungId, loaiThamDu, phienBanLoiMoi, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/phan-loai`, {
+    method: 'PUT', token, duLieu: { loaiThamDu, phienBanLoiMoi },
+  })
+  return docPhanHoiJson(response, 'Không cập nhật được loại tham dự.')
+}
+
 export async function guiLaiEmailLoiMoi(cuocHopId, nguoiDungId, thuMoi, token) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/gui-lai-email`, {
     method: 'POST', token, duLieu: thuMoi,
@@ -42,11 +56,11 @@ export async function moiThanhVienCuocHop(cuocHopId, nguoiDuocMoiId, thuMoi, tok
   }
 }
 
-export async function phanHoiLoiMoiCuocHop(cuocHopId, thamDu, token) {
+export async function phanHoiLoiMoiCuocHop(cuocHopId, thamDu, token, lyDo = null, phienBanLoiMoi = null) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/phan-hoi`, {
     method: 'PUT',
     token,
-    duLieu: { thamDu },
+    duLieu: { thamDu, lyDo, phienBanLoiMoi },
   })
 
   if (!response.ok) {
@@ -55,7 +69,7 @@ export async function phanHoiLoiMoiCuocHop(cuocHopId, thamDu, token) {
       401: 'Phiên đăng nhập không còn hợp lệ.',
       403: 'Tài khoản này không có quyền phản hồi lời mời.',
       404: 'Không tìm thấy cuộc họp hoặc lời mời của bạn.',
-      409: 'Lời mời đã được phản hồi hoặc cuộc họp đã ngừng nhận phản hồi.',
+      409: 'Lời mời đã thay đổi hoặc cuộc họp đã ngừng nhận phản hồi.',
     }
 
     throw new Error(
@@ -142,9 +156,9 @@ export async function ghiNhanRoiSom(cuocHopId, nguoiDungId, token) {
   }
 }
 
-export async function moiDanhSachThanhVienCuocHop(cuocHopId, nguoiDuocMoiIds, thuMoi, token) {
+export async function moiDanhSachThanhVienCuocHop(cuocHopId, nguoiDuocMoiIds, thuMoi, token, loaiThamDuTheoNguoi = {}) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/moi-nhieu`, {
-    method: 'POST', token, duLieu: { nguoiDuocMoiIds, thuMoi },
+    method: 'POST', token, duLieu: { nguoiDuocMoiIds, thuMoi, loaiThamDuTheoNguoi },
   })
   return docPhanHoiJson(response, `Không gửi được lời mời (HTTP ${response.status}).`)
 }

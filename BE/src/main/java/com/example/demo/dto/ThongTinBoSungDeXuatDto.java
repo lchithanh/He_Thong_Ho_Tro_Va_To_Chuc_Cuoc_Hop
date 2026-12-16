@@ -20,8 +20,18 @@ public record ThongTinBoSungDeXuatDto(
         @Size(max = 4000) String thanhPhanBatBuoc,
         @Size(max = 4000) String thanhPhanTuyChon,
         @Size(max = 4000) String yeuCauChuanBi,
-        @Size(max = 4000) String lienKetTaiLieu
+        @Size(max = 4000) String lienKetTaiLieu,
+        @Size(max = 1000) List<@jakarta.validation.constraints.Positive Integer> idsBatBuoc,
+        @Size(max = 1000) List<@jakarta.validation.constraints.Positive Integer> idsNamThongTin
 ) {
+    public ThongTinBoSungDeXuatDto(String ketQuaKyVong, List<LocalDateTime> khungGioDeXuat,
+            String diaDiemDeXuat, String nenTangTrucTuyen, String lienKetTrucTuyen,
+            String huongDanTrucTuyen, String thanhPhanBatBuoc, String thanhPhanTuyChon,
+            String yeuCauChuanBi, String lienKetTaiLieu) {
+        this(ketQuaKyVong, khungGioDeXuat, diaDiemDeXuat, nenTangTrucTuyen, lienKetTrucTuyen,
+                huongDanTrucTuyen, thanhPhanBatBuoc, thanhPhanTuyChon, yeuCauChuanBi, lienKetTaiLieu, null, null);
+    }
+
     public static ThongTinBoSungDeXuatDto tu(ThongTinBoSungDeXuat muc) {
         if (muc == null) return null;
         var gio = Stream.of(muc.getBatDauDeXuat1(), muc.getBatDauDeXuat2(), muc.getBatDauDeXuat3())

@@ -33,7 +33,9 @@ public class ChiTietLoiMoiCuocHopService {
     public record TomTat(Integer cuocHopId, String maCuocHop, String tieuDe, String trangThaiMoi,
             LocalDateTime ngayMoi, LocalDateTime thoiGianBatDau, LocalDateTime thoiGianKetThuc,
             String tenPhongHop, String loaiHinh, String tenNguoiChuTri, boolean coTheXemChiTiet, String tenNhom,
-            String trangThaiCuocHop, String trangThaiLich, String lyDoHuyLich, boolean coThePhanHoi) {}
+            String trangThaiCuocHop, String trangThaiLich, String lyDoHuyLich, boolean coThePhanHoi,
+            String loaiThamDu, String loaiPhanHoi, String lyDoPhanHoi, LocalDateTime thoiGianPhanHoi,
+            int phienBanLoiMoi) {}
 
     public record Tep(Integer taiLieuId, String ten, String dinhDang, String duongDan) {}
 
@@ -96,7 +98,7 @@ public class ChiTietLoiMoiCuocHopService {
         LichHop lich = ThaoTacCuocHop.lichHienHanh(cuocHop);
         if (lich == null) lich = lichDaCongBoBiHuy(thanhVien);
         boolean hopDaHuy = "DA_HUY".equals(cuocHop.getTrangThai());
-        boolean coThePhanHoi = coTheXem && !hopDaHuy && "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
+        boolean coThePhanHoi = !hopDaHuy && QuyTacLoiMoiHop.coThePhanHoi(thanhVien)
                 && thanhVienService.coLichKeHoachDaDuyet(cuocHop);
         return new TomTat(cuocHop.getCuocHopId(), cuocHop.getMaCuocHop(), cuocHop.getTieuDe(),
                 thanhVien.getTrangThaiMoi(), thanhVien.getNgayMoi(), lich == null ? null : lich.getThoiGianBatDau(),
@@ -104,7 +106,9 @@ public class ChiTietLoiMoiCuocHopService {
                 lich == null || lich.getPhongHop() == null ? null : lich.getPhongHop().getTenPhongHop(),
                 cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, null,
                 cuocHop.getTrangThai(), lich == null ? null : lich.getTrangThai(),
-                lich != null && ThaoTacLichHop.daHuy(lich) ? lich.getLyDoThayDoi() : null, coThePhanHoi);
+                lich != null && ThaoTacLichHop.daHuy(lich) ? lich.getLyDoThayDoi() : null, coThePhanHoi,
+                thanhVienService.loaiThamDu(thanhVien), thanhVien.getLoaiPhanHoi(), thanhVien.getLyDoPhanHoi(),
+                thanhVien.getThoiGianPhanHoi(), thanhVien.getPhienBanLoiMoi());
     }
 
     private LichHop lichDaCongBoBiHuy(ThanhVienCuocHop tv) {

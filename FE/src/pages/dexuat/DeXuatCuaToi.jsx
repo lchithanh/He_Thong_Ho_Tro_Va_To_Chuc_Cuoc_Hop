@@ -311,6 +311,8 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           huongDanTrucTuyen: doc('huongDanTrucTuyen'),
           thanhPhanBatBuoc: thanhPhanBatBuoc || null,
           thanhPhanTuyChon: thanhPhanTuyChon || null,
+          idsBatBuoc: batBuoc.map(muc => muc.nguoiDungId ?? null),
+          idsNamThongTin: namThongTin.map(muc => muc.nguoiDungId ?? null),
           yeuCauChuanBi: doc('yeuCauChuanBi'),
         },
         phamViCuocHop: phamVi,

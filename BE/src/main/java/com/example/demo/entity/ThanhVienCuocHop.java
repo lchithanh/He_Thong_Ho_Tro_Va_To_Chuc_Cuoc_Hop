@@ -59,6 +59,21 @@ public class ThanhVienCuocHop {
     )
     private String trangThaiThamDu = "CHUA_DIEM_DANH";
 
+    @Column(name = "loai_tham_du", length = 25)
+    private String loaiThamDu;
+
+    @Column(name = "loai_phan_hoi", length = 20)
+    private String loaiPhanHoi;
+
+    @Column(name = "ly_do_phan_hoi", length = 500)
+    private String lyDoPhanHoi;
+
+    @Column(name = "thoi_gian_phan_hoi")
+    private LocalDateTime thoiGianPhanHoi;
+
+    @Column(name = "phien_ban_loi_moi", nullable = false)
+    private int phienBanLoiMoi;
+
     @Column(name = "ngay_moi")
     private LocalDateTime ngayMoi;
 

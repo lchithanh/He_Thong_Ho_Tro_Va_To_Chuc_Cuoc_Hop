@@ -1,5 +1,4 @@
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import PhanHoiDoiLich from './PhanHoiDoiLich.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
 import { useEffect, useRef, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
@@ -13,17 +12,16 @@ import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { LocKhoangNgay, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layChiTietLoiMoi, layDanhSachLoiMoi, phanHoiLoiMoiCuocHop } from '../../api/thanhVienCuocHopApi.js'
-import { layCuocHopCoNghiQuyet } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { trangThaiHienThi, khopLocLoiMoi } from '../../utils/trangThaiLichMoi.js'
+import { trangThaiHienThi, khopLocLoiMoi, tenLoaiThamDu, coTheDoiPhanHoiLoiMoi } from '../../utils/trangThaiLichMoi.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { TheTepHoSo } from './HoSoTaiLieuPhongHop.jsx'
-import NghiQuyetCuocHop from './NghiQuyetCuocHop.jsx'
 
 const TRANG_THAI = {
   CHO_PHAN_HOI: { ten: 'Chờ phản hồi', mau: 'vang' },
   DA_XAC_NHAN: { ten: 'Đã xác nhận', mau: 'luc' },
   TU_CHOI: { ten: 'Đã từ chối', mau: 'do' },
+  XIN_VANG: { ten: 'Đã báo xin vắng', mau: 'vang' },
   DA_HUY: { ten: 'Đã thu hồi', mau: 'do' },
   LICH_DA_HUY: { ten: 'Lịch đã hủy · Chờ lịch mới', mau: 'do' },
   CUOC_HOP_DA_HUY: { ten: 'Cuộc họp đã hủy', mau: 'do' },
@@ -45,9 +43,27 @@ function CanhBaoHuyLich({ loiMoi }) {
   </div>
 }
 
-function NhanLoiMoi({ trangThai }) {
-  const nhan = TRANG_THAI[trangThai]
+function NhanLoiMoi({ trangThai, loaiPhanHoi }) {
+  const nhan = TRANG_THAI[trangThai === 'TU_CHOI' && loaiPhanHoi === 'XIN_VANG' ? 'XIN_VANG' : trangThai]
   return nhan && <NhanHoSo mau={nhan.mau}>{nhan.ten}</NhanHoSo>
+}
+
+function NhanLoaiThamDu({ loai, chiTiet = false }) {
+  const batBuoc = loai === 'BAT_BUOC'
+  const namThongTin = loai === 'NAM_THONG_TIN'
+  const ten = tenLoaiThamDu(loai)
+  return <div className={chiTiet ? 'rounded-xl border border-slate-200 p-3' : ''}>
+    <NhanHoSo mau={batBuoc ? 'vang' : namThongTin ? 'xanh' : undefined}>{ten}</NhanHoSo>
+    {chiTiet && <p className={LOP_CHU_PHU + ' mt-2'}>{batBuoc ? 'Bạn là thành phần bắt buộc của cuộc họp. Nếu không thể tham dự, cần báo lý do cho thư ký và chủ trì.' : namThongTin ? 'Bạn được mời để nắm thông tin. Vui lòng xác nhận khả năng tham dự để thư ký chuẩn bị.' : 'Lời mời cũ chưa xác định được loại tham dự. Hãy liên hệ thư ký nếu cần làm rõ.'}</p>}
+  </div>
+}
+
+function LichSuPhanHoi({ loiMoi }) {
+  if (!loiMoi.thoiGianPhanHoi && !loiMoi.lyDoPhanHoi) return null
+  return <div className="rounded-lg bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi">
+    {loiMoi.thoiGianPhanHoi && <p className={LOP_CHU_PHU}>Phản hồi gần nhất: {dinhDangNgayGio(loiMoi.thoiGianPhanHoi)}</p>}
+    {loiMoi.lyDoPhanHoi && <p className="mt-1 whitespace-pre-wrap wrap-anywhere"><strong>Lý do {loiMoi.loaiPhanHoi === 'XIN_VANG' ? 'xin vắng' : 'từ chối'}:</strong> {loiMoi.lyDoPhanHoi}</p>}
+  </div>
 }
 
 function moTaLich(loiMoi) {
@@ -93,6 +109,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   const [lanTai, setLanTai] = useState(0)
   const [dangGui, setDangGui] = useState(false)
   const [xacNhanTuChoi, setXacNhanTuChoi] = useState(false)
+  const [lyDo, setLyDo] = useState('')
   const { cuocHopId } = loiMoiBanDau
 
   useEffect(() => {
@@ -112,17 +129,21 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   }, [cuocHopId, token, phienDongBo, lanTai])
 
   async function gui(thamDu) {
-    if (dangGui || chiTiet?.loiMoi.trangThaiMoi !== 'CHO_PHAN_HOI' || chiTiet.loiMoi.coThePhanHoi === false) return
+    if (dangGui || !coTheDoiPhanHoiLoiMoi(chiTiet?.loiMoi) || (!thamDu && !lyDo.trim())) return
     setDangGui(true)
     setLoiGui('')
     try {
-      await phanHoiLoiMoiCuocHop(cuocHopId, thamDu, token)
+      await phanHoiLoiMoiCuocHop(cuocHopId, thamDu, token, thamDu ? null : lyDo.trim(), chiTiet.loiMoi.phienBanLoiMoi)
       if (thamDu) {
         setChiTiet((duLieu) => duLieu && ({
-          ...duLieu, loiMoi: { ...duLieu.loiMoi, trangThaiMoi: 'DA_XAC_NHAN' },
+          ...duLieu, loiMoi: { ...duLieu.loiMoi, trangThaiMoi: 'DA_XAC_NHAN', loaiPhanHoi: 'XAC_NHAN', lyDoPhanHoi: null,
+            phienBanLoiMoi: (duLieu.loiMoi.phienBanLoiMoi ?? 0) + 1 },
         }))
       }
-      onPhanHoi(cuocHopId, thamDu)
+      setXacNhanTuChoi(false)
+      setLyDo('')
+      setLanTai(lan => lan + 1)
+      onPhanHoi(cuocHopId, thamDu, chiTiet.loiMoi.trangThaiMoi)
     } catch (error) {
       setLoiGui(error.message)
       setLanTai((lan) => lan + 1)
@@ -132,7 +153,8 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   }
 
   const loiMoi = chiTiet?.loiMoi ?? loiMoiBanDau
-  const choPhanHoi = chiTiet?.loiMoi.trangThaiMoi === 'CHO_PHAN_HOI' && chiTiet.loiMoi.coThePhanHoi !== false
+  const choPhanHoi = coTheDoiPhanHoiLoiMoi(chiTiet?.loiMoi)
+  const daXacNhan = loiMoi.trangThaiMoi === 'DA_XAC_NHAN'
 
   return (
     <div className="space-y-4">
@@ -140,10 +162,12 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
       </button>
       <section className={LOP_THE + ' space-y-4'}>
-        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(loiMoi)} />}>
+        <TieuDeHoSo Icon={Mail} cap="h2" phu={[loiMoi.tieuDe ? 'Họp theo lời mời' : null, loiMoi.maCuocHop].filter(Boolean).join(' · ')} thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(loiMoi)} loaiPhanHoi={loiMoi.loaiPhanHoi} />}>
           {loiMoi.tieuDe}
         </TieuDeHoSo>
         {loiMoi.ngayMoi && <p className={LOP_CHU_PHU}>Được mời lúc {dinhDangNgayGio(loiMoi.ngayMoi)}</p>}
+        <NhanLoaiThamDu loai={loiMoi.loaiThamDu} chiTiet />
+        <LichSuPhanHoi loiMoi={loiMoi} />
         <CanhBaoHuyLich loiMoi={loiMoi} />
       </section>
       {loi && <div role="alert" className={LOP_LOI}>
@@ -197,19 +221,24 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
       </>}
       {loiGui && <p role="alert" className={LOP_LOI}>{loiGui}</p>}
       {choPhanHoi && <section className={LOP_THE + ' space-y-3'}>
-        <TieuDeHoSo Icon={Mail}>Phản hồi lời mời</TieuDeHoSo>
+        <TieuDeHoSo Icon={Mail}>{daXacNhan ? 'Thay đổi phản hồi' : 'Phản hồi lời mời'}</TieuDeHoSo>
         {xacNhanTuChoi ? <>
-          <p className={LOP_CHU_PHU}>Bạn xác nhận từ chối tham gia cuộc họp này?</p>
+          <p className={LOP_CHU_PHU}>{daXacNhan ? 'Báo xin vắng sẽ thay đổi xác nhận tham dự thành không tham dự.' : 'Bạn xác nhận không thể tham dự cuộc họp?'} Thư ký và chủ trì sẽ nhận được thông báo cùng lý do.</p>
+          {loiMoi.loaiThamDu === 'BAT_BUOC' && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Bạn thuộc thành phần bắt buộc. Hãy cung cấp lý do rõ ràng để người tổ chức xử lý.</p>}
+          <label className="grid gap-1 text-sm font-medium">Lý do {daXacNhan ? 'xin vắng' : 'từ chối'} <span className="text-rose-700">(bắt buộc)</span>
+            <textarea rows={3} maxLength={500} value={lyDo} onChange={e => setLyDo(e.target.value)} disabled={dangGui} className="rounded-lg border border-slate-300 p-3" placeholder="Ví dụ: Trùng lịch công tác đã được phân công…" />
+            <span className={LOP_CHU_PHU + ' text-right'}>{lyDo.length}/500</span>
+          </label>
           <div className={LOP_THAO_TAC}>
-            <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => setXacNhanTuChoi(false)}>Quay lại</button>
-            <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => gui(false)}>Xác nhận từ chối</button>
+            <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => {setXacNhanTuChoi(false);setLyDo('')}}>Quay lại</button>
+            <button type="button" className={LOP_NUT_XOA} disabled={dangGui || !lyDo.trim()} onClick={() => gui(false)}>{daXacNhan ? 'Gửi báo xin vắng' : 'Xác nhận từ chối'}</button>
           </div>
         </> : <div className={LOP_THAO_TAC}>
-          <button type="button" className={LOP_NUT_CHINH} disabled={dangGui} onClick={() => gui(true)}>
+          {!daXacNhan && <button type="button" className={LOP_NUT_CHINH} disabled={dangGui} onClick={() => gui(true)}>
             <Check size={16} aria-hidden="true" /> Đồng ý tham gia
-          </button>
+          </button>}
           <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => setXacNhanTuChoi(true)}>
-            <X size={16} aria-hidden="true" /> Từ chối
+            <X size={16} aria-hidden="true" /> {daXacNhan ? 'Báo xin vắng' : 'Từ chối'}
           </button>
         </div>}
         {dangGui && <p role="status" className={LOP_CHU_PHU}>Đang gửi phản hồi…</p>}
@@ -221,8 +250,9 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
 export default function PhanHoiLoiMoi({ token, dichThongBao }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
-  const [nghiQuyet, setNghiQuyet] = useState([])
-  const [loiNghiQuyet, setLoiNghiQuyet] = useState('')
+  const [dangDoi, setDangDoi] = useState(null)
+  const [loiDoi, setLoiDoi] = useState('')
+  const [locLoai, setLocLoai] = useState('')
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
   const [boLoc, setBoLoc] = useState(dichThongBao?.cuocHopId != null ? 'tat-ca' : 'CHO_PHAN_HOI')
@@ -248,13 +278,6 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     }).catch((error) => {
       if (!controller.signal.aborted) setLoi(error.message)
     })
-    layCuocHopCoNghiQuyet(token, controller.signal).then((duLieu) => {
-      if (controller.signal.aborted) return
-      setNghiQuyet(duLieu)
-      setLoiNghiQuyet('')
-    }).catch((error) => {
-      if (!controller.signal.aborted) setLoiNghiQuyet(error.message)
-    })
     return () => controller.abort()
   }, [token, phienDongBo, lanTai, dichThongBao?.cuocHopId])
 
@@ -264,14 +287,29 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  function daPhanHoi(cuocHopId, thamDu) {
+  function daPhanHoi(cuocHopId, thamDu, truoc) {
     const trangThaiMoi = thamDu ? 'DA_XAC_NHAN' : 'TU_CHOI'
     setDanhSach((ds) => ds?.map((muc) => muc.cuocHopId === cuocHopId ? { ...muc, trangThaiMoi, coTheXemChiTiet: thamDu } : muc))
     setBoLoc(trangThaiMoi)
-    setThongBao(thamDu ? 'Đã xác nhận tham gia cuộc họp.' : 'Đã từ chối lời mời.')
+    setThongBao(thamDu ? 'Đã xác nhận tham gia cuộc họp.' : truoc === 'DA_XAC_NHAN' ? 'Đã báo xin vắng cho thư ký và chủ trì.' : 'Đã từ chối lời mời và gửi lý do.')
     if (!thamDu) setDangXem(null)
     window.scrollTo({ top: 0, behavior: 'instant' })
     setLanTai((lan) => lan + 1)
+  }
+
+  async function xacNhanLai(muc) {
+    if (dangDoi != null || !window.confirm('Xác nhận bạn có thể tham dự cuộc họp này?')) return
+    setDangDoi(muc.cuocHopId)
+    setLoiDoi('')
+    try {
+      await phanHoiLoiMoiCuocHop(muc.cuocHopId, true, token, null, muc.phienBanLoiMoi)
+      daPhanHoi(muc.cuocHopId, true, 'TU_CHOI')
+    } catch (err) {
+      setLoiDoi(err.message)
+      setLanTai(lan => lan + 1)
+    } finally {
+      setDangDoi(null)
+    }
   }
 
   const thongBaoPhanHoi = thongBao && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-900">{thongBao}</p>
@@ -282,24 +320,14 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
         phienDongBo={phienDongBo} onPhanHoi={daPhanHoi} onQuayLai={() => moTrang(null)} />
     </div>
   }
-  if (dangXem?.loai === 'nghi-quyet') {
-    return <div className={LOP_THE + ' space-y-4'}>
-      <button type="button" className={LOP_NUT_PHU} onClick={() => moTrang(null)}>
-        <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
-      </button>
-      <h2 className="text-lg font-bold">{dangXem.muc.tieuDe}</h2>
-      <NghiQuyetCuocHop cuocHopId={dangXem.muc.cuocHopId} token={token} />
-    </div>
-  }
-
   const daLoc = danhSach?.filter((muc) => khopLocLoiMoi(muc, boLoc)
+    && (!locLoai || (muc.loaiThamDu ?? 'CHUA_PHAN_LOAI') === locLoai)
     && khopTuKhoa(muc.tieuDe, tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   return (
     <div className="space-y-4">
       {thongBaoPhanHoi}
       {dichThongBao?.daHuy && <div role="status" className="em-cancelled-notice whitespace-pre-wrap wrap-anywhere"><strong>Thông báo thay đổi lịch</strong><p>{dichThongBao.noiDung}</p></div>}
-      <PhanHoiDoiLich token={token} />
       <section className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>}>
           Lời mời họp của tôi
@@ -308,7 +336,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           {CAC_LOC.map((ma) => (
             <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => setBoLoc(ma)}
               className="em-filter-option">
-              {ma === 'DA_HUY' ? 'Đã hủy / thu hồi' : TRANG_THAI[ma]?.ten ?? 'Tất cả'}
+              {ma === 'DA_HUY' ? 'Đã hủy / thu hồi' : ma === 'TU_CHOI' ? 'Từ chối / xin vắng' : TRANG_THAI[ma]?.ten ?? 'Tất cả'}
               {danhSach && <span aria-hidden="true" className="tabular-nums">
                 {ma === 'tat-ca' ? danhSach.length : danhSach.filter((muc) => khopLocLoiMoi(muc, ma)).length}
               </span>}
@@ -321,20 +349,24 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           <input type="search" className={LOP_NUT_PHU} value={tuKhoa} placeholder="Tên cuộc họp"
             onChange={(event) => setTuKhoa(event.target.value)} />
         </label>
+        <label className="grid gap-1 text-xs font-medium">Loại tham dự<select className={LOP_NUT_PHU} value={locLoai} onChange={e => setLocLoai(e.target.value)}><option value="">Tất cả</option><option value="BAT_BUOC">Bắt buộc tham dự</option><option value="NAM_THONG_TIN">Nắm thông tin</option><option value="CHUA_PHAN_LOAI">Chưa phân loại</option></select></label>
         <LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} ten="Ngày họp" />
         </div>
         {loi && <p role="alert" className={LOP_LOI}>{loi}</p>}
+        {loiDoi && <p role="alert" className={LOP_LOI}>{loiDoi}</p>}
         {!loi && !danhSach && <p role="status" className={LOP_CHU_PHU}>Đang tải lời mời…</p>}
         {!loi && daLoc?.length === 0 && <p className={LOP_CHU_PHU}>
           {boLoc === 'CHO_PHAN_HOI' ? 'Bạn chưa có lời mời chờ phản hồi.' : 'Chưa có lời mời trong mục này.'}
         </p>}
-        <PhanTrangCuocHop key={JSON.stringify([boLoc, tuKhoa, khoangNgay])} danhSach={daLoc}>
+        <PhanTrangCuocHop key={JSON.stringify([boLoc, tuKhoa, khoangNgay, locLoai])} danhSach={daLoc}>
           {(ds) => (
         <ul className="space-y-3">
           {ds.map((muc) => (
             <li key={muc.cuocHopId} className={'em-flow-card em-invitation space-y-3' + (String(muc.cuocHopId) === String(dichThongBao?.cuocHopId) ? ' em-invitation-target' : '')}>
               <TieuDeHoSo Icon={CalendarDays} phu={'Họp theo lời mời'}
-                thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(muc)} />}>{muc.tieuDe}</TieuDeHoSo>
+                thaoTac={<NhanLoiMoi trangThai={trangThaiHienThi(muc)} loaiPhanHoi={muc.loaiPhanHoi} />}>{muc.tieuDe}</TieuDeHoSo>
+              <NhanLoaiThamDu loai={muc.loaiThamDu} />
+              <LichSuPhanHoi loiMoi={muc} />
               <CanhBaoHuyLich loiMoi={muc} />
               {trangThaiHienThi(muc) === 'TAM_DUNG' && <p className="em-reschedule-info">Chưa thể phản hồi lời mời. Hãy theo dõi lịch đang được cập nhật.</p>}
               <ul className="em-flow-facts flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
@@ -344,6 +376,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
                 </li>}
                 {muc.tenNguoiChuTri && <li className="flex items-center gap-2"><Users size={16} aria-hidden="true" />{muc.tenNguoiChuTri}</li>}
               </ul>
+              {muc.trangThaiMoi === 'TU_CHOI' && coTheDoiPhanHoiLoiMoi(muc) && <button type="button" className={LOP_NUT_CHINH} disabled={dangDoi != null} onClick={() => xacNhanLai(muc)}>{dangDoi === muc.cuocHopId ? 'Đang gửi…' : 'Xác nhận tham dự lại'}</button>}
               {muc.coTheXemChiTiet && <button type="button" className={LOP_NUT_CHINH} onClick={() => moTrang({ loai: 'loi-moi', muc })}>
                 {muc.trangThaiMoi === 'CHO_PHAN_HOI' && muc.coThePhanHoi !== false ? 'Mở và phản hồi' : 'Xem lời mời'}
               </button>}
@@ -353,18 +386,6 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
           )}
         </PhanTrangCuocHop>
       </section>
-      {loiNghiQuyet && <p role="alert" className={LOP_LOI}>{loiNghiQuyet}</p>}
-      {nghiQuyet.length > 0 && <section className={LOP_THE + ' space-y-3'}>
-        <TieuDeHoSo Icon={FileText} cap="h2">Nghị quyết đã công bố</TieuDeHoSo>
-        <ul className="divide-y divide-slate-200">
-          {nghiQuyet.map((muc) => (
-            <li key={muc.cuocHopId} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <p className="wrap-anywhere text-sm font-semibold">{muc.tieuDe}</p>
-              <button type="button" className={LOP_NUT_PHU} onClick={() => moTrang({ loai: 'nghi-quyet', muc })}>Xem nghị quyết</button>
-            </li>
-          ))}
-        </ul>
-      </section>}
     </div>
   )
 }

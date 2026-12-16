@@ -115,6 +115,28 @@ public class DeXuatCuocHop {
         }
     }
 
+    /** Gắn định danh của thành phần cá nhân; các dòng phòng ban vẫn chỉ là mô tả. */
+    public void ganDinhDanhThanhPhan(String loai, List<Integer> ids) {
+        if (ids == null) return;
+        var cacDong = thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu)).toList();
+        if (cacDong.size() != ids.size()) throw new IllegalArgumentException("Danh sách định danh không khớp thành phần đề xuất");
+        for (int i = 0; i < ids.size(); i++) cacDong.get(i).nguoiDungId = ids.get(i);
+    }
+
+    /** Ưu tiên ID; hồ sơ cũ chỉ đối chiếu toàn bộ chuỗi họ tên · đơn vị · chức vụ. */
+    public String loaiThamDuDeXuat(Integer nguoiDungId, String banChup) {
+        if (nguoiDungId == null) return null;
+        var theoId = thanhPhanDeXuat.stream()
+                .filter(p -> nguoiDungId.equals(p.nguoiDungId)).toList();
+        var khop = theoId.isEmpty() ? thanhPhanDeXuat.stream()
+                .filter(p -> p.nguoiDungId == null && banChup != null && banChup.equals(p.noiDung))
+                .toList() : theoId;
+        if (khop.isEmpty()) return null;
+        if (khop.stream().anyMatch(p -> "BAT_BUOC".equals(p.loai))) return "BAT_BUOC";
+        return khop.stream().anyMatch(p -> "TUY_CHON".equals(p.loai)) ? "NAM_THONG_TIN" : null;
+    }
+
     private String thanhPhan(String loai) {
         String text = thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
                 .sorted(Comparator.comparingInt(p -> p.thuTu)).map(p -> p.noiDung)
