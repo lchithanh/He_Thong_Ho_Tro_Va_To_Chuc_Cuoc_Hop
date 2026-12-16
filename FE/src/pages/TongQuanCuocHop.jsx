@@ -157,6 +157,9 @@ export default function TongQuanCuocHop({
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
       )}
 
+      <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
+        onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
+
       <section className="em-dashboard-stats" aria-label="Thống kê trạng thái cuộc họp">
         {thongKe.map(({ ten, ma, soLuong, BieuTuong, mau }) => (
           <button key={ma} type="button" aria-pressed={locTrangThai === ma}
@@ -172,8 +175,6 @@ export default function TongQuanCuocHop({
 
       <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
         <div className="min-w-0 space-y-4">
-          <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
-            onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
           <section className="em-dashboard-card">
             <div className="em-dashboard-card-head">
               <h2>{xemTatCa ? 'Danh sách cuộc họp' : 'Hồ sơ gần đây'}</h2>
