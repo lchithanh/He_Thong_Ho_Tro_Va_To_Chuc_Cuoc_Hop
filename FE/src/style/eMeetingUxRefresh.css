@@ -1012,3 +1012,203 @@ body:has(#root > .loi-moi-khach) { background: #f4f7fb; }
   .em-shell:not(.khong-gian-toi) .em-dashboard-stat { min-height: 88px; }
   .em-shell:not(.khong-gian-toi) .em-dashboard-record-id { max-width: 11rem; }
 }
+
+/* Phase 2: calendar, review queue and active meeting. */
+.em-calendar-unified-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+.em-calendar-unified-filters > label { min-width: 0; }
+.em-calendar-date-filter {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--ux-line);
+}
+.em-calendar-date-filter fieldset { gap: 12px; }
+.em-calendar-reset:disabled { opacity: .5; }
+.em-calendar-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.em-calendar-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ux-line);
+  border-radius: 10px;
+  background: #fff;
+  color: #475b75;
+  font-size: 12px;
+  font-weight: 600;
+}
+.em-calendar-summary strong {
+  flex-shrink: 0;
+  font-size: 22px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #173d70;
+}
+.em-calendar-summary .em-calendar-confirmed-count { color: #166534; }
+.em-calendar-summary .em-calendar-proposed-count { color: #92400e; }
+.em-calendar-detail-status {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.em-approval-filters {
+  border: 1px solid var(--ux-line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #f8fafd;
+}
+.em-approval-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--ux-line);
+  margin-top: 12px;
+  padding-top: 12px;
+  color: #52657e;
+  font-size: 13px;
+}
+.em-approval-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.em-approval-record {
+  border: 1px solid var(--ux-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.em-approval-record-icon {
+  display: grid;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #edf5ff;
+  color: #235cb1;
+}
+.em-approval-detail {
+  border-inline-start: 4px solid #175cd3;
+  box-shadow: var(--ux-shadow);
+}
+.em-approval-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+}
+.em-approval-detail-facts > div {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f4f7fb;
+}
+.em-approval-detail-facts dt { color: #52657e; font-size: 12px; }
+.em-approval-detail-facts dd {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+  font-size: 14px;
+}
+.khong-gian-toi :is(.em-approval-filters, .em-approval-record, .em-approval-detail-facts > div, .em-calendar-summary > div) {
+  background: #262a30;
+  border-color: #3a4049;
+  color: #f3f5f8;
+}
+.khong-gian-toi :is(.em-approval-results, .em-calendar-date-filter) {
+  border-color: #3a4049;
+  color: #c3cedb;
+}
+.khong-gian-toi .em-approval-detail-facts dt { color: #c3cedb; }
+.khong-gian-toi .em-approval-record-icon { color: #b9d4fd; background: #213956; }
+.khong-gian-toi .em-calendar-summary strong { color: #e3edff; }
+.khong-gian-toi .em-calendar-summary .em-calendar-confirmed-count { color: #86efac; }
+.khong-gian-toi .em-calendar-summary .em-calendar-proposed-count { color: #fcd34d; }
+
+/* One sticky header/navigation region, rather than two competing sticky bars. */
+.em-live-standard .em-live-backbar,
+.em-shell:not(.khong-gian-toi) .em-live-standard .em-live-backbar {
+  position: static;
+}
+.em-live-navigation { min-width: 0; }
+.em-live-standard .em-live-navigation {
+  background: #fff;
+  border-bottom: 1px solid var(--ux-line);
+  box-shadow: 0 4px 12px rgb(20 40 70 / 5%);
+}
+.em-live-standard .em-live-header { position: static; }
+.em-live-standard .em-live-tabs,
+.em-live-compact .em-live-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 6px 12px;
+  scrollbar-width: thin;
+}
+.em-live-standard .em-live-tab,
+.em-live-compact .em-live-tab {
+  flex: 0 0 auto;
+  min-height: 42px;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.em-live-standard .em-live-tab[aria-selected="true"],
+.em-live-compact .em-live-tab[aria-selected="true"] {
+  font-weight: 750;
+}
+.em-live-elapsed {
+  border-radius: 9px;
+  border: 1px solid #dce6f1;
+  background: #f4f8fd;
+  padding: 8px 10px;
+  color: #315477;
+  font-variant-numeric: tabular-nums;
+}
+.em-live-content-heading { min-height: 58px; }
+.em-live-attendance-actions > :first-child { flex: 1 1 190px; min-width: 0; }
+.em-live-attendance-actions > :last-child { min-width: 0; }
+.khong-gian-toi .em-live-standard .em-live-navigation,
+.khong-gian-toi .em-live-standard .em-live-header,
+.khong-gian-toi .em-live-tabs { background: #1c1f23; color: #f3f5f8; border-color: #3a4049; }
+.khong-gian-toi .em-live-tab { color: #c3cedb; }
+.khong-gian-toi .em-live-tab:hover,
+.khong-gian-toi .em-live-tab[aria-selected="true"] { background: #213956; color: #b9d4fd; border-color: #45658a; }
+.khong-gian-toi .em-live-elapsed { color: #b9d4fd; background: #213956; border-color: #45658a; }
+@media (min-width: 768px) {
+  .em-live-standard .em-live-navigation {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+@media (max-width: 950px) {
+  .em-calendar-unified-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .em-calendar-unified-filters { grid-template-columns: minmax(0, 1fr); }
+  .em-calendar-summary { gap: 6px; }
+  .em-calendar-summary > div { flex-direction: column; align-items: flex-start; padding: 9px; gap: 5px; }
+  .em-calendar-summary strong { font-size: 19px; }
+  .em-approval-record-icon { display: none; }
+  .em-approval-open { width: 100%; }
+  .em-live-attendance-actions > :last-child { width: 100%; }
+  .em-live-attendance-actions > :last-child > button { flex: 1 1 140px; }
+}

@@ -47,7 +47,7 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
                 <button type="button" className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 py-2 text-left text-sm"
                   onClick={() => onMoDoiLich(muc.cuocHopId)}>
                   <span className="font-semibold text-blue-900">{muc.tieuDe}</span>
-                  <span className="text-amber-950">Hết hạn {dinhDangNgayGio(muc.hanPhanHoi)}</span>
+                  <span className="text-amber-950">{muc.hanPhanHoi ? `Hạn phản hồi: ${dinhDangNgayGio(muc.hanPhanHoi)}` : 'Chưa có hạn phản hồi'}</span>
                 </button>
               </li>
             ))}
@@ -56,7 +56,7 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
       )}
       {doiLich?.loi && <p role="status" className="px-4 py-2 text-sm text-amber-900">Chưa tải được danh sách dời lịch cần xử lý.</p>}
       <ul className="divide-y divide-slate-100 px-4">
-        {!hienThi.length && !doiLich?.hoSo?.length && <li className="em-dashboard-empty">Bạn đã xử lý hết công việc đang chờ.</li>}
+        {!hienThi.length && !doiLich?.hoSo?.length && !doiLich?.loi && <li className="em-dashboard-empty">Bạn đã xử lý hết công việc đang chờ.</li>}
         {hienThi.map(({ id, tab, ten, ketQua }) => (
           <li key={tab ?? id} className="min-w-0">
             <button type="button" onClick={() => onMoMuc(id, true, tab)}
