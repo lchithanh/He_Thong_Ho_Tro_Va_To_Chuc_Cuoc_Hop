@@ -937,3 +937,78 @@ body:has(#root > .loi-moi-khach) { background: #f4f7fb; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Phase 3A — dashboard data readability and compact record identifiers. */
+.em-shell:not(.khong-gian-toi) .em-dashboard-record-id {
+  display: inline-block;
+  max-width: 15rem;
+  overflow: hidden;
+  color: #52677f;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid #e1e8f0;
+  background: #f7f9fc;
+  color: #718198;
+  font-size: .74rem;
+  font-weight: 750;
+  letter-spacing: .015em;
+  white-space: nowrap;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody td {
+  padding-block: 13px;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody tr:hover {
+  background: #f1f6fd;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-card-head select {
+  min-height: 38px;
+  border-color: #d7e0eb;
+  border-radius: 9px;
+  color: #405570;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-card-head select:focus {
+  border-color: #82aeea;
+  outline: 3px solid rgb(47 111 206 / 11%);
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-hero {
+  gap: 14px;
+  box-shadow: var(--ux-shadow);
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-hero h1 {
+  letter-spacing: -.025em;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat {
+  min-height: 104px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ux-shadow-hover);
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat strong {
+  margin-top: 7px;
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-stat[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #a8c7f7, 0 4px 14px rgb(23 92 211 / 7%);
+}
+@media (max-width: 767px) {
+  .em-shell:not(.khong-gian-toi) .em-dashboard-stat { min-height: 88px; }
+  .em-shell:not(.khong-gian-toi) .em-dashboard-record-id { max-width: 11rem; }
+}
