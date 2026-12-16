@@ -582,3 +582,358 @@ body:has(#root > .loi-moi-khach) { background: #f4f7fb; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* --------------------------------------------------------------------------
+   eMeeting UX refresh - Phase 2
+   Page-level polish for the real dashboard, approval, live meeting,
+   secretary notebook, document and ballot components.
+   Presentation only: no workflow, API, data or authorization changes.
+   -------------------------------------------------------------------------- */
+
+/* Dashboard: make action queues and data hierarchy easier to scan. */
+.em-shell:not(.khong-gian-toi) .em-dashboard-card {
+  overflow: hidden;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-card-head {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-card-head > :first-child {
+  min-width: 0;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-empty {
+  margin: 14px 16px;
+  padding: 16px;
+  border: 1px dashed #d8e2ef;
+  border-radius: 10px;
+  background: #f8fafd;
+  color: #64748b;
+  text-align: center;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table {
+  max-width: 100%;
+  overflow: auto;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody tr {
+  transition: background-color .14s ease;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody tr:hover {
+  background: #f7faff;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-table tbody td {
+  vertical-align: middle;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-meeting {
+  color: #174ea6;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+}
+.em-shell:not(.khong-gian-toi) .em-dashboard-meeting:hover {
+  color: #123b7a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.em-shell:not(.khong-gian-toi) [aria-label="Việc chờ bạn xử lý"] > ul > li > button {
+  min-height: 54px;
+  border-radius: 8px;
+  padding-inline: 8px;
+  transition: background-color .14s ease;
+}
+.em-shell:not(.khong-gian-toi) [aria-label="Việc chờ bạn xử lý"] > ul > li > button:hover {
+  background: #f3f7fd;
+}
+.em-shell:not(.khong-gian-toi) [aria-label="Việc chờ bạn xử lý"] .em-view-badge {
+  min-width: 28px;
+  border: 1px solid #dce7f5;
+  border-radius: 999px;
+  background: #f4f8fe;
+  padding: 3px 8px;
+  color: #2459a6;
+  text-align: center;
+  font-weight: 750;
+}
+
+/* Proposal and approval: clearer document sections and decision controls. */
+.em-shell:not(.khong-gian-toi) .em-proposal > section {
+  border-color: #e2e9f2;
+  background: #fff;
+}
+.em-shell:not(.khong-gian-toi) .em-proposal > section + section {
+  border-top-color: #e8edf4;
+}
+.em-shell:not(.khong-gian-toi) .em-record-row {
+  gap: 14px;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+.em-shell:not(.khong-gian-toi) .em-record-row:hover {
+  border-color: #d8e5f5;
+  background: #f8fbff;
+}
+.em-shell:not(.khong-gian-toi) .em-proposal :where(input:not([type=checkbox]):not([type=radio]), select, textarea),
+.em-shell:not(.khong-gian-toi) .em-vote-editor :where(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  width: 100%;
+  max-width: 100%;
+}
+.em-shell:not(.khong-gian-toi) .em-proposal :where(label) {
+  color: #405570;
+  font-weight: 650;
+}
+.em-shell:not(.khong-gian-toi) .em-proposal :where(button):disabled {
+  opacity: .48;
+  filter: saturate(.65);
+}
+.em-shell:not(.khong-gian-toi) .em-proposal :where(button:not(:disabled)):active,
+.em-shell:not(.khong-gian-toi) .em-vote-editor :where(button:not(:disabled)):active {
+  transform: translateY(1px);
+}
+
+/* Live meeting: persistent navigation, readable status and action hierarchy. */
+.em-shell:not(.khong-gian-toi) .em-live {
+  color: #1e3048;
+  background: #f4f7fb;
+}
+.em-shell:not(.khong-gian-toi) .em-live-backbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid #dfe7f1;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 3px 12px rgb(20 40 70 / 4%);
+  backdrop-filter: blur(10px);
+}
+.em-shell:not(.khong-gian-toi) .em-live-back {
+  border-radius: 8px;
+  color: #315477;
+}
+.em-shell:not(.khong-gian-toi) .em-live-back:hover {
+  background: #edf4fd;
+  color: #174ea6;
+}
+.em-shell:not(.khong-gian-toi) .em-live-tabs {
+  gap: 5px;
+  border-bottom: 1px solid #dfe7f1;
+  padding: 7px;
+  background: #fff;
+}
+.em-shell:not(.khong-gian-toi) .em-live-tab {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: #60738c;
+  font-weight: 650;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+}
+.em-shell:not(.khong-gian-toi) .em-live-tab:hover {
+  border-color: #e4ebf4;
+  background: #f7faff;
+  color: #24558f;
+}
+.em-shell:not(.khong-gian-toi) .em-live-tab[aria-current="page"],
+.em-shell:not(.khong-gian-toi) .em-live-tab[aria-selected="true"] {
+  border-color: #d7e6fb;
+  background: #edf5ff;
+  color: #174ea6;
+  box-shadow: inset 0 -2px #3476d2;
+}
+.em-shell:not(.khong-gian-toi) .em-live-section-label {
+  color: #8291a5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+.em-shell:not(.khong-gian-toi) .em-live .em-view-badge {
+  border: 1px solid #dce7f5;
+  border-radius: 999px;
+  background: #f3f7fd;
+  padding: 3px 8px;
+  color: #315b91;
+  font-size: 11px;
+  font-weight: 750;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(button:not(:disabled)) {
+  transition: background-color .14s ease, border-color .14s ease, transform .14s ease;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(button):disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(progress) {
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #e8edf4;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(progress)::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #e8edf4;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(progress)::-webkit-progress-value {
+  border-radius: 999px;
+  background: #25856f;
+}
+.em-shell:not(.khong-gian-toi) .em-live :where(progress)::-moz-progress-bar {
+  border-radius: 999px;
+  background: #25856f;
+}
+.em-shell:not(.khong-gian-toi) .em-ballot,
+.em-shell:not(.khong-gian-toi) .em-vote-editor {
+  border-color: #e1e8f1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: var(--ux-shadow);
+}
+.em-shell:not(.khong-gian-toi) .em-flow-facts {
+  gap: 9px;
+}
+.em-shell:not(.khong-gian-toi) .em-flow-facts > * {
+  min-width: 0;
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+  background: #f8fafd;
+  padding: 10px;
+}
+
+/* Secretary notebook: support focused capture without crowding the editor. */
+.em-shell:not(.khong-gian-toi) .so-tay-dau-vao {
+  border-color: #dce5ef;
+  border-radius: 13px;
+  box-shadow: var(--ux-shadow);
+}
+.em-shell:not(.khong-gian-toi) .so-tay-dau-vao :where(textarea) {
+  min-height: 150px;
+  line-height: 1.7;
+  resize: vertical;
+}
+.em-shell:not(.khong-gian-toi) .so-tay-dau-vao :where(input, select, textarea) {
+  border-color: #d5dfeb;
+  border-radius: 9px;
+}
+.em-shell:not(.khong-gian-toi) .so-tay-dau-vao :where(input, select, textarea):focus {
+  border-color: #82aeea;
+  box-shadow: 0 0 0 3px rgb(47 111 206 / 11%);
+}
+.em-shell:not(.khong-gian-toi) .so-tay-nguon {
+  border-color: #e1e8f1;
+  border-radius: 11px;
+}
+.em-shell:not(.khong-gian-toi) .so-tay-title {
+  color: #294766;
+  font-weight: 750;
+}
+.em-shell:not(.khong-gian-toi) .em-notebook-members {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd7e5 transparent;
+}
+.em-shell:not(.khong-gian-toi) .so-tay-ai-button {
+  border: 1px solid #d9e6f7;
+  border-radius: 8px;
+  background: #f1f6fe;
+  color: #24558f;
+  font-weight: 700;
+}
+.em-shell:not(.khong-gian-toi) .so-tay-ai-button:hover {
+  border-color: #b9d1f1;
+  background: #e8f1fd;
+}
+
+/* Minutes and conclusions: make document actions and draft status explicit. */
+.em-shell:not(.khong-gian-toi) .em-document-tools {
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+  border: 1px solid #e0e7f0;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 96%);
+  padding: 10px;
+  box-shadow: 0 5px 16px rgb(20 40 70 / 6%);
+  backdrop-filter: blur(8px);
+}
+.em-shell:not(.khong-gian-toi) .em-document-tools :where(button) {
+  min-height: 36px;
+  border-radius: 8px;
+}
+.em-shell:not(.khong-gian-toi) .em-drafting-save {
+  border-radius: 10px;
+  background: #f3f7fc;
+  padding: 12px;
+}
+.em-shell:not(.khong-gian-toi) .em-draft-sources {
+  border: 1px solid #e1e8f1;
+  border-radius: 11px;
+  background: #f8fafd;
+  padding: 13px;
+}
+.em-shell:not(.khong-gian-toi) .em-action {
+  border-radius: 9px;
+}
+.em-shell:not(.khong-gian-toi) .em-dossier nav[role="tablist"] {
+  border: 1px solid #e0e7f0;
+  background: #f8fafd;
+  padding: 5px;
+}
+.em-shell:not(.khong-gian-toi) .em-dossier nav[role="tablist"] > button[aria-selected="true"],
+.em-shell:not(.khong-gian-toi) .em-dossier nav[role="tablist"] > button[aria-current="page"] {
+  border-radius: 7px;
+  background: #fff;
+  color: #174ea6;
+  box-shadow: 0 1px 4px rgb(20 40 70 / 10%);
+}
+
+/* Admin surfaces: consistent density and predictable table/form behavior. */
+.adm-shell .adm-surface {
+  min-width: 0;
+}
+.adm-shell :where(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.adm-shell :where(tbody tr:hover) {
+  background: #f7faff;
+}
+.adm-shell :where(input, select, textarea) {
+  max-width: 100%;
+}
+.adm-shell :where(button):disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+@media (max-width: 767px) {
+  .em-shell:not(.khong-gian-toi) .em-live-backbar {
+    position: sticky;
+    top: 0;
+  }
+  .em-shell:not(.khong-gian-toi) .em-live-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+  .em-shell:not(.khong-gian-toi) .em-live-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .em-shell:not(.khong-gian-toi) .em-document-tools {
+    position: static;
+  }
+  .em-shell:not(.khong-gian-toi) .em-dashboard-card-head {
+    align-items: flex-start;
+  }
+  .em-shell:not(.khong-gian-toi) .em-dashboard-table table {
+    min-width: 680px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-shell:not(.khong-gian-toi) .em-live *,
+  .em-shell:not(.khong-gian-toi) .em-dashboard-card * {
+    transition-duration: .01ms !important;
+  }
+}
