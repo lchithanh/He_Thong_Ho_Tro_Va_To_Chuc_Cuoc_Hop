@@ -615,6 +615,15 @@ public class DeXuatCuocHopService {
                 && yeuCau.getTrangThai() != TrangThai.TU_CHOI)) {
             return null;
         }
+        if (yeuCau.getTrangThai() == TrangThai.TU_CHOI && ThaoTacCuocHop.dangLapKeHoach(ch)) {
+            var moLai = lichSuPheDuyetRepository
+                    .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                            yeuCau.getYeuCauPheDuyetId(), "KE_HOACH", QuyTacMoLaiKeHoach.DONG_Y).orElse(null);
+            if (moLai != null) {
+                return new PhanHoiKeHoach(yeuCau.getYeuCauPheDuyetId(), "MO_LAI", moLai.getYKien(),
+                        moLai.getNguoiPheDuyet().getHoTen(), moLai.getThoiGianPheDuyet());
+            }
+        }
         String hanhDong = yeuCau.getTrangThai() == TrangThai.TRA_LAI ? "YEU_CAU_CHINH_SUA" : "TU_CHOI";
         var lichSu = lichSuPheDuyetRepository
                 .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(

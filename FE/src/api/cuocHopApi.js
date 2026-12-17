@@ -110,6 +110,30 @@ export async function layDoiChieuLanTrinh(cuocHopId, yeuCauId, token, signal) {
   return docPhanHoiJson(response, 'Không tải được đối chiếu lần trình.')
 }
 
+export async function layTrangThaiMoLaiKeHoach(cuocHopId, yeuCauId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/mo-lai`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được tình trạng đề nghị mở lại.')
+}
+
+export async function layDeNghiMoLaiChoToi(token, signal) {
+  const response = await goiApi('/api/quy-trinh-ke-hoach/mo-lai/cho-toi', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị mở lại chờ xử lý.')
+}
+
+export async function deNghiMoLaiKeHoach(cuocHopId, yeuCauId, yKien, token) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/de-nghi-mo-lai`, {
+    method: 'POST', token, duLieu: { yKien },
+  })
+  return docPhanHoiJson(response, 'Không gửi được đề nghị mở lại.')
+}
+
+export async function xuLyMoLaiKeHoach(cuocHopId, yeuCauId, duLieu, token) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/xu-ly-mo-lai`, {
+    method: 'POST', token, duLieu,
+  })
+  return docPhanHoiJson(response, 'Không xử lý được đề nghị mở lại.')
+}
+
 export async function trinhKeHoach(cuocHopId, duLieu, token) {
   const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, {
     method: 'POST',
@@ -166,7 +190,7 @@ export function layTrangThaiHienThiCuocHop(cuocHop) {
   if (
     cuocHop.trangThai === 'DANG_CHUAN_BI'
     && cuocHop.buocXuLyHienTai === 'LAP_KE_HOACH'
-    && cuocHop.phanHoiKeHoach?.trangThai === 'TRA_LAI'
+    && ['TRA_LAI', 'MO_LAI'].includes(cuocHop.phanHoiKeHoach?.trangThai)
   ) {
     return 'TRA_LAI'
   }

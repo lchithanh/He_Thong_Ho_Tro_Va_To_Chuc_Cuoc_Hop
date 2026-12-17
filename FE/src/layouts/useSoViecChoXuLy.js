@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { canPhanHoiDoiLich, trangThaiHienThi } from '../utils/trangThaiLichMoi.js'
-import { layDanhSachDeXuat, layHoSoThuKyLanhDao, layKeHoachChoToiDuyet } from '../api/cuocHopApi.js'
+import { layDanhSachDeXuat, layHoSoThuKyLanhDao, layKeHoachChoToiDuyet, layDeNghiMoLaiChoToi } from '../api/cuocHopApi.js'
 import { layBienBanChoToiDuyet, layBienBanChoToiPhatHanh } from '../api/bienBanApi.js'
 import { layKetLuanChoToiPhatHanh } from '../api/ketLuanCuocHopApi.js'
 import { layDanhSachLoiMoi } from '../api/thanhVienCuocHopApi.js'
@@ -13,6 +13,7 @@ const NGUON = [
   ['de-xuat', layDanhSachDeXuat, ['de-xuat', 'ho-so-chuyen-cap', 'cuoc-hop-duoc-giao', 'phan-hoi-ke-hoach']],
   ['ra-soat', layHoSoThuKyLanhDao, ['ho-so-ra-soat']],
   ['ke-hoach', layKeHoachChoToiDuyet, ['ho-so-cho-duyet']],
+  ['mo-lai', layDeNghiMoLaiChoToi, ['ho-so-cho-duyet']],
   ['bien-ban-duyet', layBienBanChoToiDuyet, ['ho-so-cho-duyet']],
   ['bien-ban-phat-hanh', layBienBanChoToiPhatHanh, ['van-ban-cho-phat-hanh']],
   ['ket-luan', layKetLuanChoToiPhatHanh, ['ho-so-cho-duyet', 'van-ban-cho-phat-hanh']],
@@ -78,14 +79,14 @@ export function useSoViecChoXuLy(token, cacMuc) {
       'ho-so-chuyen-cap': dem('ho-so-chuyen-cap'),
       'phan-hoi-ke-hoach': dem('phan-hoi-ke-hoach'),
       'cuoc-hop-duoc-giao': dem('cuoc-hop-duoc-giao'),
-      'ho-so-cho-duyet': tong('ke-hoach', 'bien-ban-duyet', 'ket-luan-duyet'),
+      'ho-so-cho-duyet': tong('ke-hoach', 'mo-lai', 'bien-ban-duyet', 'ket-luan-duyet'),
       'van-ban-cho-phat-hanh': tong('bien-ban-phat-hanh', 'ket-luan-phat-hanh'),
       'loi-moi': dem('loi-moi'),
       'phan-hoi-doi-lich': tong('phan-hoi-doi-lich', 'doi-lich-can-xu-ly'),
       'tham-gia-bieu-quyet': dem('bieu-quyet'),
       'bau-chon': dem('bau-chon'),
     },
-    soTab: Object.fromEntries(['ke-hoach', 'bien-ban-duyet', 'bien-ban-phat-hanh', 'ket-luan-duyet', 'ket-luan-phat-hanh']
+    soTab: Object.fromEntries(['ke-hoach', 'mo-lai', 'bien-ban-duyet', 'bien-ban-phat-hanh', 'ket-luan-duyet', 'ket-luan-phat-hanh']
       .map((id) => [id, dem(id)])),
   }
 }

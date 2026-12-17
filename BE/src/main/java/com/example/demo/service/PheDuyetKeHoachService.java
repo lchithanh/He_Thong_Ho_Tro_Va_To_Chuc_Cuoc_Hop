@@ -312,7 +312,9 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
         // Sau khi chuyển cấp, lần chỉnh sửa là yêu cầu ngay sau lần bị trả lại.
         YeuCauPheDuyet lanSua = hienTai;
         YeuCauPheDuyet truoc = lanSua.getYeuCauTruoc();
-        while (truoc != null && truoc.getTrangThai() != TrangThai.TRA_LAI) {
+        while (truoc != null && truoc.getTrangThai() != TrangThai.TRA_LAI
+                && !(truoc.getTrangThai() == TrangThai.TU_CHOI
+                        && lichSuPheDuyetService.daChoPhepMoLai(truoc.getYeuCauPheDuyetId()))) {
             if (!Objects.equals(cuocHopId, truoc.getCuocHop().getCuocHopId())
                     || truoc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
                     || truoc.getYeuCauPheDuyetId() >= lanSua.getYeuCauPheDuyetId()) {
@@ -333,7 +335,8 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
         }
         LichSuPheDuyet phanHoi = lichSuPheDuyetRepository
                 .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
-                        truoc.getYeuCauPheDuyetId(), "KE_HOACH", "YEU_CAU_CHINH_SUA").orElse(null);
+                        truoc.getYeuCauPheDuyetId(), "KE_HOACH",
+                        truoc.getTrangThai() == TrangThai.TU_CHOI ? "TU_CHOI" : "YEU_CAU_CHINH_SUA").orElse(null);
         // Ghi chú trình thuộc lịch sử hồ sơ mà người xem lần hiện tại đã được phép xem.
         return new DoiChieuLanTrinh("CO_DOI_CHIEU", taoChiTietKeHoachResponse(truoc, null),
                 taoChiTietKeHoachResponse(hienTai, null), phanHoi == null ? null : phanHoi.getYKien(),

@@ -124,6 +124,35 @@ public interface YeuCauPheDuyetRepository
     );
     
     
+    @Query("""
+            select yc from YeuCauPheDuyet yc
+            join fetch yc.cuocHop ch
+            where yc.loaiYeuCau = :loai and yc.trangThai = :trangThai
+              and ch.trangThai = 'TU_CHOI' and ch.buocXuLyHienTai = 'KET_THUC'
+              and yc.yeuCauPheDuyetId = (
+                  select max(moi.yeuCauPheDuyetId) from YeuCauPheDuyet moi
+                  where moi.cuocHop = ch and moi.loaiYeuCau = :loai
+              )
+              and exists (
+                  select ls from LichSuPheDuyet ls where ls.yeuCauPheDuyet = yc
+                    and ls.loaiPheDuyet = 'KE_HOACH' and ls.hanhDong = 'TU_CHOI'
+                    and ls.nguoiPheDuyet.nguoiDungId = :nguoiId
+              )
+              and exists (
+                  select ls from LichSuPheDuyet ls where ls.yeuCauPheDuyet = yc
+                    and ls.loaiPheDuyet = 'KE_HOACH' and ls.hanhDong = 'DE_NGHI_MO_LAI'
+              )
+              and not exists (
+                  select ls from LichSuPheDuyet ls where ls.yeuCauPheDuyet = yc
+                    and ls.loaiPheDuyet = 'KE_HOACH'
+                    and ls.hanhDong in ('CHO_PHEP_MO_LAI', 'KHONG_DONG_Y_MO_LAI')
+              )
+            order by yc.yeuCauPheDuyetId desc
+            """)
+    List<YeuCauPheDuyet> timDeNghiMoLaiChoXuLy(
+            @Param("loai") LoaiYeuCau loai, @Param("trangThai") TrangThai trangThai,
+            @Param("nguoiId") Integer nguoiId);
+
     List<YeuCauPheDuyet> findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
             Integer nguoiDungId, LoaiYeuCau loaiYeuCau, TrangThai trangThai);
 }

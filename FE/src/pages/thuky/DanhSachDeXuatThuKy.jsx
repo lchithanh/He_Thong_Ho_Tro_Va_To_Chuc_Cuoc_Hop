@@ -132,7 +132,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
           : phanHoi == null ? <p role="status">Đang tải phản hồi…</p>
             : !phanHoi.length && <p className="text-sm text-slate-600">{tuViecChoXuLy ? 'Chưa có kế hoạch cần chỉnh sửa.' : 'Chưa có kế hoạch bị trả lại hoặc từ chối.'}</p>}
         {!!phanHoi?.length && boLocHoSo('Ngày phản hồi',
-          [['', 'Tất cả'], ['TRA_LAI', 'Trả lại'], ['TU_CHOI', 'Từ chối']])}
+          [['', 'Tất cả'], ['TRA_LAI', 'Trả lại'], ['MO_LAI', 'Đã mở lại'], ['TU_CHOI', 'Từ chối']])}
         {phanHoi?.filter((muc) => locHoSo(muc, muc.phanHoiKeHoach.thoiGian, muc.phanHoiKeHoach.trangThai)).map((muc) => (
           <article key={muc.cuocHopId} className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -142,7 +142,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
             <NoiDungPhanHoi phanHoi={muc.phanHoiKeHoach} />
             <button type="button" onClick={() => setCuocHopDangXem(muc.cuocHopId)}
               className="text-sm font-semibold text-emerald-800 underline">
-              {muc.phanHoiKeHoach.trangThai === 'TRA_LAI' ? 'Chỉnh sửa và trình lại' : 'Xem hồ sơ'}
+              {canChinhSuaKeHoach(muc) ? 'Chỉnh sửa và trình lại' : 'Xem hồ sơ'}
             </button>
           </article>
         ))}

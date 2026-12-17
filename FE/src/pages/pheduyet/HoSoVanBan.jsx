@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import KeHoachChoDuyet from './KeHoachChoDuyet.jsx'
+import HoSoMoLaiChoDuyet from './HoSoMoLaiChoDuyet.jsx'
 import BienBanChoDuyet from './BienBanChoDuyet.jsx'
 import BienBanChoPhatHanh from './BienBanChoPhatHanh.jsx'
 import KetLuanChoPhatHanh from './KetLuanChoPhatHanh.jsx'
 
 const MUC = {
   'ke-hoach': { ten: 'Cuộc họp và lịch', Trang: KeHoachChoDuyet },
+  'mo-lai': { ten: 'Đề nghị mở lại', Trang: HoSoMoLaiChoDuyet },
   'bien-ban-duyet': { ten: 'Biên bản', Trang: BienBanChoDuyet },
   'bien-ban-phat-hanh': { ten: 'Biên bản', Trang: BienBanChoPhatHanh },
   'ket-luan': { ten: 'Kết luận', Trang: KetLuanChoPhatHanh },
@@ -13,7 +15,7 @@ const MUC = {
 
 function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, soTab = {}, ...props }) {
   const cacMuc = cheDo === 'duyet'
-    ? ['ke-hoach', 'bien-ban-duyet', 'ket-luan']
+    ? ['ke-hoach', 'mo-lai', 'bien-ban-duyet', 'ket-luan']
     : ['bien-ban-phat-hanh', 'ket-luan']
   const [mucHienTai, setMucHienTai] = useState(() => cacMuc.includes(mucVanBanBanDau) ? mucVanBanBanDau : cacMuc[0])
   const Trang = MUC[mucHienTai].Trang

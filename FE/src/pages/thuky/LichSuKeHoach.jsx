@@ -10,7 +10,10 @@ const TEN_CAP = {
 const TEN_HANH_DONG = {
   TIEP_NHAN: 'Tiếp nhận hồ sơ',
   PHE_DUYET: 'Đồng ý',
-  TU_CHOI: 'Từ chối',
+  TU_CHOI: 'Từ chối và đóng hồ sơ',
+  DE_NGHI_MO_LAI: 'Đề nghị mở lại hồ sơ',
+  CHO_PHEP_MO_LAI: 'Cho phép mở lại hồ sơ',
+  KHONG_DONG_Y_MO_LAI: 'Không đồng ý mở lại hồ sơ',
   YEU_CAU_CHINH_SUA: 'Yêu cầu chỉnh sửa',
   TU_CHOI_TIEP_NHAN: 'Từ chối tiếp nhận',
   TRINH_LANH_DAO: 'Chuyển lãnh đạo duyệt',

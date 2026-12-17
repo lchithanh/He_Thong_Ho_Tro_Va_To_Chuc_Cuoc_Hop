@@ -42,7 +42,8 @@ export default function TaiLieuKeHoachThuKy({
   const [loiChuanBi, setLoiChuanBi] = useState('')
   const [lanTaiChuanBi, setLanTaiChuanBi] = useState(0)
   const chuanBi = duLieuChuanBi?.cuocHopId === cuocHopId && duLieuChuanBi?.token === token ? duLieuChuanBi.duLieu : null
-  const biTraLai = chuanBi?.trangThaiLanTrinh === 'TRA_LAI'
+  const daMoLai = chuanBi?.trangThaiLanTrinh === 'MO_LAI'
+  const biTraLai = ['TRA_LAI', 'MO_LAI'].includes(chuanBi?.trangThaiLanTrinh)
   const idLanTruoc = chuanBi?.yeuCauTruocId ?? null
   const tepLanTruoc = chuanBi?.taiLieuIds ?? []
   const chuaDongBoPhanHoi = biTraLai && phanHoiKeHoach?.yeuCauPheDuyetId !== idLanTruoc
@@ -276,7 +277,8 @@ export default function TaiLieuKeHoachThuKy({
   <form key={cuocHopId + '/' + (idLanTruoc ?? 'lan-dau')} onSubmit={xuLyTrinh} className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/55 p-4">
     <TieuDeHoSo Icon={Send} cap="h4">{biTraLai ? 'Trình lại kế hoạch sau chỉnh sửa' : 'Trình duyệt kế hoạch và lịch'}</TieuDeHoSo>
     {biTraLai && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-      <p className="font-semibold">Hồ sơ đã được trả lại</p>
+      <p className="font-semibold">{daMoLai ? 'Hồ sơ đã được cho phép mở lại' : 'Hồ sơ đã được trả lại'}</p>
+      {daMoLai && <p className="mt-1">Lịch đã bị từ chối hoặc hủy không được khôi phục. Hãy tạo hoặc chọn lịch đề xuất còn hợp lệ.</p>}
       <p className="mt-1">Kiểm tra yêu cầu chỉnh sửa, lưu kế hoạch, rà soát lịch và tài liệu trước khi trình lại. Tệp của lần trình gần nhất được chọn sẵn; bỏ chọn nếu không còn sử dụng.</p>
     </div>}
     <p className="text-sm text-slate-600">

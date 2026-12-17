@@ -26,6 +26,7 @@ import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
 import { layNhanTrangThaiHoSo } from './hienThiDeXuat.js'
 import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
+import DeNghiMoLaiKeHoach from './DeNghiMoLaiKeHoach.jsx'
 import ThongTinCuocHop from './ThongTinCuocHop.jsx'
 import TaiLieuTongQuanCuocHop from './TaiLieuTongQuanCuocHop.jsx'
 import LichCuaHoSo from './LichCuaHoSo.jsx'
@@ -65,6 +66,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [moLichTaiHoSo, setMoLichTaiHoSo] = useState(false)
   const [lichMoiTao, setLichMoiTao] = useState(null)
   const tieuDeFormLich = useRef(null)
+  const formKeHoachRef = useRef(null)
   const [thongBaoTiepNhan, setThongBaoTiepNhan] = useState('')
   const [dangBatDau, setDangBatDau] = useState(false)
   const [loiBatDau, setLoiBatDau] = useState('')
@@ -471,9 +473,23 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
               )}
 
               {chiTiet.phanHoiKeHoach && (
-                <div className="px-5 pt-3"><NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach}
-                  onChinhSua={!chiXem && chiTiet.duocLapKeHoach && tabHienThi !== 'ke-hoach'
-                    ? () => setTabHienTai('ke-hoach') : undefined} /></div>
+                <div className="space-y-3 px-5 pt-3">
+                  <NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach}
+                    onChinhSua={!chiXem && dangLapKeHoach
+                      ? () => { setTabHienTai('ke-hoach'); requestAnimationFrame(() => formKeHoachRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+                      : undefined} />
+                  {chiTiet.trangThai === 'TU_CHOI' && chiTiet.phanHoiKeHoach.yeuCauPheDuyetId != null && (
+                    <DeNghiMoLaiKeHoach key={chiTiet.phanHoiKeHoach.yeuCauPheDuyetId} cuocHopId={cuocHopId}
+                      yeuCauId={chiTiet.phanHoiKeHoach.yeuCauPheDuyetId} token={token} chiXem={chiXem}
+                      onDaXuLy={async (thongBao) => {
+                        const moi = await layChiTietDeXuat(cuocHopId, token)
+                        setChiTiet(moi)
+                        setThongBaoTiepNhan(thongBao)
+                        onDaTiepNhan?.(cuocHopId, moi)
+                        setTabHienTai('ke-hoach')
+                      }} />
+                  )}
+                </div>
               )}
 
               {dangToChuc && hienThanhVien && laThuKy && !chiXem && tabHienThi !== 'loi-moi' && (
@@ -546,7 +562,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     )}
 
                     {!coTheTiepNhan && loiTiepNhan && <p role="alert" className="text-sm text-red-800">{loiTiepNhan}</p>}
-                    {thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
+                    {chiTiet.trangThai !== 'TU_CHOI' && thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
                   </>
                 )}
 
@@ -657,6 +673,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         {hienFormKeHoach ? (
                           <>
                             {loiLuaChon && <p role="alert" className="text-sm text-red-800">{loiLuaChon}</p>}
+                            <div ref={formKeHoachRef}>
                             <FormKeHoachThuKy
                               luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
                               luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
@@ -680,6 +697,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                                 onDaTiepNhan?.(cuocHopId, thayDoi)
                               }}
                             />
+                            </div>
                             <TaiLieuKeHoachThuKy
                               luaChonKeHoach={luaChonKeHoach}
                               lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}

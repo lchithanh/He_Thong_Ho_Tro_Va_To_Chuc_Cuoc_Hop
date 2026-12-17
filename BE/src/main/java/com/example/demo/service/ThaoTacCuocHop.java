@@ -356,7 +356,8 @@ final class ThaoTacCuocHop {
     }
 
     static void moLaiKeHoachBiTuChoi(CuocHop cuocHop) {
-        if (!"TU_CHOI".equals(cuocHop.getTrangThai()) || daBatDau(cuocHop)) {
+        if (!"TU_CHOI".equals(cuocHop.getTrangThai()) || !"KET_THUC".equals(cuocHop.getBuocXuLyHienTai())
+                || daBatDau(cuocHop) || daKetThuc(cuocHop)) {
             throw new IllegalStateException("Chỉ mở lại kế hoạch bị từ chối và chưa bắt đầu");
         }
         cuocHop.setTrangThai("DANG_CHUAN_BI");

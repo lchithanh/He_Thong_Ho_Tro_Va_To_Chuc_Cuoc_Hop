@@ -34,6 +34,10 @@ public interface LichSuPheDuyetRepository
             Integer yeuCauPheDuyetId,
             String loaiPheDuyet,
             String hanhDong);
+    Optional<LichSuPheDuyet>
+    findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+            Integer yeuCauId, String loaiPheDuyet, java.util.Collection<String> cacHanhDong);
+
     @Query("""
             select ls
             from LichSuPheDuyet ls

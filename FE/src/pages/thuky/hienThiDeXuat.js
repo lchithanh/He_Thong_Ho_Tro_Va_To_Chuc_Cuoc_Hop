@@ -20,6 +20,7 @@ export const TEN_TRANG_THAI = {
   THU_KY_LANH_DAO_XU_LY: 'Đang rà soát',
   CHO_GUI_CAP_TREN: 'Chờ chuyển cấp',
   TRA_LAI: 'Đã trả lại',
+  MO_LAI: 'Đã mở lại để chỉnh sửa',
   TU_CHOI: 'Đã từ chối',
   DANG_DIEN_RA: 'Đang diễn ra',
   DA_KET_THUC: 'Đã kết thúc',
@@ -27,7 +28,7 @@ export const TEN_TRANG_THAI = {
 }
 
 export function canChinhSuaKeHoach(hoSo) {
-  return hoSo.duocLapKeHoach && hoSo.phanHoiKeHoach?.trangThai === 'TRA_LAI'
+  return hoSo.duocLapKeHoach && ['TRA_LAI', 'MO_LAI'].includes(hoSo.phanHoiKeHoach?.trangThai)
 }
 
 const BUOC_PHE_DUYET = new Set([
@@ -40,6 +41,7 @@ export function dangPheDuyetKeHoach(hoSo) {
 }
 
 export function layNhanTrangThaiHoSo(hoSo) {
+  if (hoSo.phanHoiKeHoach?.trangThai === 'MO_LAI' && layTrangThaiHienThiCuocHop(hoSo) === 'TRA_LAI') return 'MO_LAI'
   return dangPheDuyetKeHoach(hoSo) ? hoSo.buocXuLyHienTai : layTrangThaiHienThiCuocHop(hoSo)
 }
 

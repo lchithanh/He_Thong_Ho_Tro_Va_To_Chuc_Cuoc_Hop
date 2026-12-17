@@ -56,9 +56,20 @@ public class QuyTrinhKeHoachService {
         }
         YeuCauPheDuyet truoc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
         return truoc == null ? new ChuanBiTrinh(null, null, null, List.of())
-                : new ChuanBiTrinh(truoc.getYeuCauPheDuyetId(), truoc.getTrangThai().name(),
+                : new ChuanBiTrinh(truoc.getYeuCauPheDuyetId(), trangThaiChuanBiTrinh(truoc),
                         truoc.getLichHop() == null ? null : truoc.getLichHop().getLichHopId(),
                         taiLieuKeHoachService.layIdTepLanTrinh(truoc));
+    }
+
+    // Trạng thái lịch sử của yêu cầu bị từ chối không bị sửa khi có quyết định mở lại.
+    private String trangThaiChuanBiTrinh(YeuCauPheDuyet truoc) {
+        if (truoc.getTrangThai() == TrangThai.TU_CHOI) {
+            if (!lichSuPheDuyetService.daChoPhepMoLai(truoc.getYeuCauPheDuyetId())) {
+                throw loi(HttpStatus.CONFLICT, "Hồ sơ bị từ chối chưa được cho phép mở lại");
+            }
+            return "MO_LAI";
+        }
+        return truoc.getTrangThai().name();
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -107,7 +118,8 @@ public class QuyTrinhKeHoachService {
         }
         YeuCauPheDuyet lanTrinhTruoc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
         Integer idMoiNhat = lanTrinhTruoc == null ? null : lanTrinhTruoc.getYeuCauPheDuyetId();
-        boolean laLanChinhSua = lanTrinhTruoc != null && lanTrinhTruoc.getTrangThai() == TrangThai.TRA_LAI;
+        String trangThaiTruoc = lanTrinhTruoc == null ? null : trangThaiChuanBiTrinh(lanTrinhTruoc);
+        boolean laLanChinhSua = "TRA_LAI".equals(trangThaiTruoc) || "MO_LAI".equals(trangThaiTruoc);
         switch (QuyTacTrinhLaiKeHoach.kiemTra(idMoiNhat, yeuCauTruocId, laLanChinhSua, ghiChuTrinh)) {
             case SAI_LAN_TRINH -> throw loi(HttpStatus.CONFLICT,
                     "Lần trình đã thay đổi. Hãy tải lại hồ sơ và xem yêu cầu chỉnh sửa mới nhất");
@@ -238,7 +250,8 @@ public class QuyTrinhKeHoachService {
         }
         List<Integer> taiLieuIds = taiLieuKeHoachService.layIdTepLanTrinh(lanDaDuyet);
         YeuCauPheDuyet lanMoiNhat = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
-        if (lanMoiNhat != null && lanMoiNhat.getTrangThai() == TrangThai.TRA_LAI) {
+        if (lanMoiNhat != null && (lanMoiNhat.getTrangThai() == TrangThai.TRA_LAI
+                || lanMoiNhat.getTrangThai() == TrangThai.TU_CHOI)) {
             throw loi(HttpStatus.CONFLICT, "Hồ sơ có yêu cầu chỉnh sửa. Mở hồ sơ kế hoạch để giải trình và trình lại");
         }
         Integer yeuCauId = trinhKeHoachCuocHop(cuocHopId, lichHopMoiId, nguoiDungId, lyDo.trim(), null, taiLieuIds,
@@ -348,8 +361,8 @@ public class QuyTrinhKeHoachService {
                 traLai ? "KE_HOACH_YEU_CAU_CHINH_SUA" : "KE_HOACH_TU_CHOI",
                 traLai ? "Kế hoạch cần được chỉnh sửa" : "Kế hoạch đã bị từ chối",
                 lyDo.trim(), yc.getNguoiTrinh(), ch.getNguoiDeXuat(),
-                traLai ? phanCongXuLyKeHoachService.layThuKyBanDau(cuocHopId) : null,
-                traLai ? yc.getThuKyBanGiao() : null);
+                phanCongXuLyKeHoachService.layThuKyBanDau(cuocHopId),
+                yc.getThuKyBanGiao());
     }
 
     @Transactional(readOnly = true)

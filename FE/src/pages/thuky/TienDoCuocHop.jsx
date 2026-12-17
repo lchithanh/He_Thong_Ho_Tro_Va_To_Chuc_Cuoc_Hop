@@ -99,7 +99,9 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
   const daHoanTatHoSo = chiTiet.daHoanTatHoSo === true
   const noiDungBuoc = daHoanTatHoSo
     ? 'Hồ sơ đã hoàn tất. Biên bản và kết luận đã được phát hành.'
-    : NOI_DUNG_KHI_DUNG[trangThai] || NOI_DUNG_BUOC[chiTiet.buocXuLyHienTai]
+    : chiTiet.phanHoiKeHoach?.trangThai === 'MO_LAI'
+      ? 'Hồ sơ đã được mở lại; thư ký cần hoàn thiện kế hoạch và trình duyệt lại.'
+      : NOI_DUNG_KHI_DUNG[trangThai] || NOI_DUNG_BUOC[chiTiet.buocXuLyHienTai]
   const nguoiDangXuLy = chiTiet.tenNguoiDangXuLy
     || TEN_VAI_TRO_XU_LY[chiTiet.buocXuLyHienTai]
   const daDung = trangThai === 'TU_CHOI' || trangThai === 'DA_HUY'

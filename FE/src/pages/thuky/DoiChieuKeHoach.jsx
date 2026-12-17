@@ -56,9 +56,9 @@ export default function DoiChieuKeHoach({ cuocHopId, yeuCauId, token }) {
   const thayDoi = layThayDoiKeHoach(duLieu.truoc, duLieu.sau)
   return (
     <section className="space-y-3 rounded-xl border border-amber-200 bg-white p-4">
-      <h4 className="font-semibold text-slate-900">Đối chiếu với lần bị trả lại</h4>
+      <h4 className="font-semibold text-slate-900">{duLieu.truoc.trangThai === 'TU_CHOI' ? 'Đối chiếu với lần bị từ chối' : 'Đối chiếu với lần bị trả lại'}</h4>
       <div className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-        <p className="font-semibold">Yêu cầu chỉnh sửa{duLieu.nguoiTraLai ? ' của ' + duLieu.nguoiTraLai : ''}</p>
+        <p className="font-semibold">{duLieu.truoc.trangThai === 'TU_CHOI' ? 'Lý do từ chối' : 'Yêu cầu chỉnh sửa'}{duLieu.nguoiTraLai ? ' của ' + duLieu.nguoiTraLai : ''}</p>
         <p className="whitespace-pre-wrap break-words">{duLieu.lyDoTraLai || 'Không có ý kiến được ghi nhận.'}</p>
       </div>
       <div className="space-y-1 rounded-lg bg-blue-50 p-3 text-sm text-blue-950">

@@ -7,6 +7,7 @@ const MAU_TRANG_THAI = {
   DA_DUYET: 'bg-green-50 text-green-800',
   DANG_DIEN_RA: 'bg-green-50 text-green-800',
   TRA_LAI: 'bg-amber-50 text-amber-900',
+  MO_LAI: 'bg-amber-50 text-amber-900',
   TU_CHOI: 'bg-red-50 text-red-800',
   DA_HUY: 'bg-red-50 text-red-800',
 }
