@@ -28,8 +28,17 @@ const truongVaiTro = {
 
 export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {}) {
   const doi = new Set(lich?.filter(l => l.laLichDoi && l.trangThai === 'DA_XAC_NHAN').map(l => l.cuocHopId))
+  const theoLich = boLoc.mocNgay === 'lich'
+  const lichTheoHop = new Map()
+  for (const l of lich ?? []) {
+    if (l.trangThai !== 'DA_XAC_NHAN' || !l.thoiGianBatDau) continue
+    const cu = lichTheoHop.get(l.cuocHopId)
+    if (!cu || (l.lichHopId ?? 0) > (cu.lichHopId ?? 0)) lichTheoHop.set(l.cuocHopId, l)
+  }
+  const ngayBaoCao = h => (theoLich ? lichTheoHop.get(h.cuocHopId)?.thoiGianBatDau : h.ngayTao)?.slice(0, 10)
   const chon = (ds || []).filter(h => {
-    const ngay = h.ngayTao?.slice(0, 10)
+    const ngay = ngayBaoCao(h)
+    if (theoLich && !ngay) return false
     const trangThai = layNhanTrangThaiHoSo(h)
     return (!tu || (ngay >= tu && ngay <= den))
       && (!pb || phong(h) === pb)
@@ -47,7 +56,7 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
     return [
       h.maCuocHop || '#' + h.cuocHopId,
       h.tieuDe || 'Chưa có tiêu đề',
-      h.ngayTao?.slice(0, 10) || '—',
+      ngayBaoCao(h) || '—',
       phong(h),
       tenPhamVi(h.phamViCuocHop),
       tenLoaiHinh(h.loaiHinh),
@@ -77,8 +86,8 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
     phongBan: dem(chon.map(phong)),
     phamVi: dem(chon.map(h => tenPhamVi(h.phamViCuocHop))),
     loaiHinh: dem(chon.map(h => tenLoaiHinh(h.loaiHinh))),
-    cot: ['Mã hồ sơ', 'Cuộc họp', 'Ngày tạo hồ sơ', 'Phòng chủ trì', 'Phạm vi', 'Hình thức', 'Trạng thái', 'Có mặt', 'Được mời', 'Đã dời lịch'],
-    ghiChu: 'Thống kê theo ngày tạo hồ sơ, không phải ngày diễn ra cuộc họp. Điểm danh lúc bắt đầu có dữ liệu ở ' +
+    cot: ['Mã hồ sơ', 'Cuộc họp', theoLich ? 'Ngày họp theo lịch' : 'Ngày tạo hồ sơ', 'Phòng chủ trì', 'Phạm vi', 'Hình thức', 'Trạng thái', 'Có mặt', 'Được mời', 'Đã dời lịch'],
+    ghiChu: (theoLich ? 'Thống kê theo ngày bắt đầu của lịch đã xác nhận hiện hành; bỏ qua hồ sơ chưa có lịch xác nhận. ' : 'Thống kê theo ngày tạo hồ sơ, không phải ngày diễn ra cuộc họp. ') + 'Điểm danh lúc bắt đầu có dữ liệu ở ' +
       mau + '/' + dong.length + ' hồ sơ. Chưa điểm danh không được tính là vắng mặt. ' +
       (lich ? 'Mỗi cuộc họp có ít nhất một lịch dời đã xác nhận chỉ được tính một lần.' : 'Chưa tải được dữ liệu lịch nên chưa xác định số cuộc họp đã dời lịch.'),
   }

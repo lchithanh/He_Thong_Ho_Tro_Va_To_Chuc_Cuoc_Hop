@@ -39,13 +39,13 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
   )
 }
 
-function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) {
+function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui, chiXem }) {
   const [daChon, setDaChon] = useState([])
   const [xacNhan, setXacNhan] = useState(false)
   const [daGuiTaiCho, setDaGuiTaiCho] = useState(false)
   const [cuTriIds, setCuTriIds] = useState([])
   const [lyDoDung, setLyDoDung] = useState('')
-  const cuTriConCoMat = cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
+  const cuTriConCoMat = lanBauPhu ? (muc.cuTriBauPhu ?? []) : cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
   const { vong, ungVien, duocBoPhieu, daBoPhieu } = muc
   const { vongBauId, soVong, soNguoiDuocChon, soLuaChonMoiPhieu, trangThai } = vong
   const gioiHan = vong.kieuLuaChon === "FREE" ? ungVien.length : soLuaChonMoiPhieu
@@ -62,6 +62,11 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
       </div>
       {vong.lyDoDung && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Dừng khi chưa hoàn tất · Lý do: {vong.lyDoDung}</p>}
+      {trangThai === 'CHO_PHAN_DINH' && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <strong>Cần bầu phụ · {Math.max(0,soNguoiDuocChon-ungVien.filter(u=>u.ketQua==='DUOC_CHON').length)} suất còn lại</strong>
+        <p>Chỉ các ứng viên đồng phiếu ở vị trí quyết định: {ungVien.filter(u=>u.ketQua==='DONG_PHIEU').map(u=>u.hoTen).join(', ')}</p>
+        {vongPhuId && <button type="button" className="mt-1 underline" onClick={()=>{const el=document.getElementById('bau-chon-'+vongPhuId);el?.scrollIntoView({block:'start'});el?.focus()}}>Đến vòng bầu phụ</button>}
+      </div>}
       {laChuTri && !chiXem && trangThai==='DANG_MO' && <NhacVongBau/>}
       <dl className="em-flow-facts grid grid-cols-2 gap-3">
         <div><dt>Số suất</dt><dd>{soNguoiDuocChon}</dd></div>
@@ -117,7 +122,10 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
       {!chiXem && laChuTri && trangThai === 'NHAP' && (
         <fieldset className="space-y-2" disabled={dangGui}>
           <legend>Cử tri được bỏ phiếu ({cuTriConCoMat.length})</legend>
-          {thanhVien.length > 0 ? (
+          {lanBauPhu ? <div className="space-y-1">
+            <p className={LOP_CHU_PHU}>Bầu phụ dùng toàn bộ cử tri vòng trước còn có mặt, không bổ sung người mới.</p>
+            {cuTriConCoMat.length ? <ul className="list-disc ps-5">{thanhVien.filter(n=>cuTriConCoMat.includes(n.nguoiDungId)).map(n=><li key={n.nguoiDungId}>{n.hoTen}</li>)}</ul> : <p>Không còn cử tri hợp lệ. Chờ cử tri trở lại hoặc dừng có lý do.</p>}
+          </div> : thanhVien.length > 0 ? (
             <>
               <button type="button" className="underline"
                 onClick={() => setCuTriIds(thanhVien.map((nguoi) => nguoi.nguoiDungId))}>Chọn tất cả người có mặt</button>
@@ -138,8 +146,9 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, dangGui, gui, chiXem }) 
           }}>Xác nhận dừng cuộc bầu</button>
         </details>
       )}
+      {!chiXem && laChuTri && trangThai === 'DANG_MO' && soDaBoPhieu === 0 && <p role="status" className="text-sm text-amber-800">Chưa có phiếu — tiếp tục nhận phiếu hoặc dừng cuộc bầu có lý do.</p>}
       {!chiXem && laChuTri && trangThai === 'DANG_MO' && <button type="button" className={LOP_NUT_PHU}
-        disabled={dangGui} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</button>}
+        disabled={dangGui || soDaBoPhieu === 0} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</button>}
     </section>
   )
 }
@@ -382,6 +391,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
           <DeCuMo muc={mucBau} danhSach={duLieu.ungVienCoTheChon ?? []} laChuTri={duLieu.laChuTri} chiXem={chiXem} dangGui={dangGui} gui={gui}/>
           {cacVong.map((muc, i) => <VongBau key={muc.vong.vongBauId} muc={muc}
             thanhVien={cuocBau.choDeCu ? duLieu.thanhVien.filter(n=>mucBau.cuTriDeCuIds.includes(n.nguoiDungId)) : duLieu.thanhVien} laChuTri={duLieu.laChuTri} dangGui={dangGui} gui={gui} chiXem={chiXem}
+            vongPhuId={cacVong.find(x=>x.vong.vongTruocId===muc.vong.vongBauId && x.vong.soVong===muc.vong.soVong)?.vong.vongBauId}
             lanBauPhu={cacVong.slice(0, i).filter(({ vong }) => vong.soVong === muc.vong.soVong).length} />)}
         </article>
         )})}

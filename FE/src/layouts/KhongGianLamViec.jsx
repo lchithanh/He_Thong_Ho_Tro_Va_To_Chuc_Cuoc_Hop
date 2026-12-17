@@ -96,9 +96,9 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
     // Người nhận văn bản có thể không được xem đề xuất gốc.
-    if (loai === 'BIEN_BAN_DA_PHAT_HANH' || loai === 'KET_LUAN_DA_PHAT_HANH') {
+    if (['BIEN_BAN_DA_PHAT_HANH', 'KET_LUAN_DA_PHAT_HANH', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH'].includes(loai)) {
       chonMuc('van-ban-da-phat-hanh')
-      setDichThongBao({ id: muc.id, lanMo: ++lanMoVanBan.current, cuocHopId, loai: loai === 'BIEN_BAN_DA_PHAT_HANH' ? 'bien-ban' : 'ket-luan' })
+      setDichThongBao({ id: muc.id, lanMo: ++lanMoVanBan.current, cuocHopId, loai: loai.startsWith('BIEN_BAN') ? 'bien-ban' : 'ket-luan' })
       window.scrollTo(0, 0)
       return
     }
@@ -107,6 +107,10 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       chonMuc(dich[0], false, dich[1])
       setDichThongBao({ id: muc.id, cuocHopId, lanMo: ++lanMoVanBan.current })
       window.scrollTo(0, 0)
+      return
+    }
+    if (loai === 'LICH_HOP_GIA_HAN') {
+      chonMuc('lich-hop')
       return
     }
     if (loai === 'BIEU_QUYET_MO') {

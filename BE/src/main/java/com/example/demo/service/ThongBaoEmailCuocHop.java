@@ -73,6 +73,11 @@ class ThongBaoEmailCuocHop {
         }
     }
 
+    void giaHanLich(LichHop lich, String lyDo) {
+        bao(lich, nguoiDuocMoi(lich), "Gia hạn cuộc họp",
+                "Giờ kết thúc đã được cập nhật. Lý do: " + lyDo);
+    }
+
     void giuLichCu(LichHop lich, String lyDo) {
         bao(lich, nguoiDuocMoi(lich), "Giữ lịch họp cũ", "Tiếp tục dùng lịch đã xác nhận. Lý do: " + lyDo);
     }

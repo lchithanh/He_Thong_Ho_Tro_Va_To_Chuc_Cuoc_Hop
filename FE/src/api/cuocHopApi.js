@@ -553,3 +553,10 @@ export async function layDeNghiHuyChoToi(token, signal) {
   const response = await goiApi('/api/cuoc-hop/de-nghi-huy/cho-toi', { token, signal })
   return docPhanHoiJson(response, 'Không tải được đề nghị hủy cần xử lý.')
 }
+
+export async function layGiaHanCuocHop(id, token, signal) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { token, signal }), 'Không tải được thời gian họp.')
+}
+export async function giaHanCuocHop(id, data, token) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { method: 'POST', token, duLieu: data }), 'Không gia hạn được cuộc họp.')
+}

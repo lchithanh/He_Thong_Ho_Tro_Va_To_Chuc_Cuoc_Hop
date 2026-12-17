@@ -124,3 +124,10 @@ export async function layDanhSachBieuQuyetDaDongCuaToi(token, signal, cuocHopId)
   await kiemTraPhanHoiBieuQuyet(response)
   return response.json()
 }
+
+export async function layLichSuBieuQuyetLai(id, token, signal) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/bieu-quyet/lich-su-bieu-quyet-lai`, {token, signal}), 'Không tải được lịch sử biểu quyết lại.')
+}
+export async function taoBieuQuyetLai(id, phien, duLieu, token) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/bieu-quyet/${phien}/bieu-quyet-lai`, {method:'POST', token, duLieu}), 'Không tạo được lần biểu quyết lại.')
+}

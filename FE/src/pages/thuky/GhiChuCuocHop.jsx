@@ -163,6 +163,15 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
             <h2 className="so-tay-title">{hop?.tieuDe || 'Cuộc họp'}</h2><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Enter để ghi · Shift + Enter xuống dòng</p>
           </div>
           <ThanhChuDe chuDe={chuDe} cacChuDe={cacChuDe} onChange={setChuDe} onDaChon={focusNhap} disabled={!sanSang}/>
+          <details className="mx-3 my-2 rounded border border-slate-200 p-2 text-xs">
+            <summary className="cursor-pointer font-semibold">Ghi nhận nội dung phát sinh ngoài kế hoạch</summary>
+            <p className="my-2 text-slate-500">Chỉ ghi nhận khi chủ trì đồng ý; nội dung này được lưu vào sổ và dự thảo biên bản, không sửa nội dung kế hoạch đã duyệt.</p>
+            <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();const ten=new FormData(e.currentTarget).get('phatSinh')?.trim();if(!ten)return;setChuDe('Phát sinh: '+ten);e.currentTarget.reset();focusNhap()}}>
+              <input name="phatSinh" aria-label="Tên nội dung phát sinh" maxLength={245} required disabled={!sanSang} placeholder="Tên nội dung phát sinh" className={field+' flex-1'}/>
+              <button type="submit" disabled={!sanSang} className={buttons.secondary}>Chọn để ghi nhận</button>
+            </form>
+            {chuDe.startsWith('Phát sinh: ') && <p className="mt-2 font-semibold text-amber-700">Đang ghi: {chuDe}</p>}
+          </details>
 
           {loiTai && <p role="alert" className="px-3 pt-2 text-sm text-rose-700 phong-toi:text-phong-do">{loiTai}</p>}
           {!loiTai && danhSach===null && <p role="status" className="p-3 text-sm">Đang tải ghi chú…</p>}

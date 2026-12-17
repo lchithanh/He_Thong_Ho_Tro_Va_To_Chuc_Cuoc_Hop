@@ -1,3 +1,5 @@
+import TheoDoiThongBaoHop from './TheoDoiThongBaoHop.jsx'
+import GiaHanCuocHop from './GiaHanCuocHop.jsx'
 import { useTyLeHop } from './useTyLeHop.js'
 import { danhSachDiemDanh, tongHopDiemDanh } from './dieuHanh.js'
 import { ThoiLuong, TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
@@ -314,6 +316,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
         </div>
 
         <main className={cheDoSoTay?'min-w-0 space-y-2 px-2 py-2 sm:px-3':'mx-auto max-w-[124rem] space-y-5 px-4 py-5 sm:px-6 lg:px-8'}>
+          {laNguoiDieuHanh && <TheoDoiThongBaoHop cuocHopId={cuocHopId} token={token}/>}
+          {dangHop && !chiXemHoSo && <GiaHanCuocHop cuocHopId={cuocHopId} token={token} phienDongBo={phienDongBo} onCapNhat={()=>setLanTai(n=>n+1)}/>}
           {theoDoi && <TyLeTrucTiep bc={tyLe} danhSach={thongKe?.danhSach} cuocHopId={cuocHopId} token={token} phienDongBo={phienDongBo} lanTai={lanTai} taiLai={()=>setLanTai(n=>n+1)}/>}
           {loiTai && <p role="alert" className="rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-4 text-sm text-rose-900 phong-toi:text-phong-do">{loiTai}</p>}
           {!hop && !loiTai && <p role="status" className={LOP_KHUNG + ' p-4'}>Đang mở phòng họp…</p>}

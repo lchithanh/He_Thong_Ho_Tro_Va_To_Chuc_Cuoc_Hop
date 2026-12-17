@@ -39,6 +39,7 @@ export default function BaoCaoCuocHop(props) {
 
 function NoiDung({ danhSach = [], lich, nguoiDung }) {
   const [ky, setKy] = useState('thang')
+  const [mocNgay, setMocNgay] = useState('tao')
   const [ngay, setNgay] = useState(ngayVN)
   const [pb, setPb] = useState('')
   const [vai, setVai] = useState('')
@@ -48,9 +49,9 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
   const [xuat, setXuat] = useState('')
   const khoangNgay = khoang(ngay, ky)
   const bc = tongHop(danhSach, lich, khoangNgay, pb, vai, nguoiDung?.nguoiDungId,
-    nguoiDung?.maVaiTro, { trangThai, phamVi, loaiHinh })
+    nguoiDung?.maVaiTro, { trangThai, phamVi, loaiHinh, mocNgay })
   const nhan = [
-    ky === 'tat' ? 'Mọi ngày tạo' : 'Ngày tạo từ ' + khoangNgay.join(' đến '),
+    (mocNgay === 'lich' ? 'Ngày họp theo lịch' : 'Ngày tạo hồ sơ') + (ky === 'tat' ? ' · Tất cả' : ' từ ' + khoangNgay.join(' đến ')),
     pb || 'Mọi phòng ban',
     phamVi ? TEN_PHAM_VI[phamVi] || phamVi : 'Mọi phạm vi',
     loaiHinh || 'Mọi hình thức',
@@ -71,7 +72,7 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
     }
   }
 
-  function xoaLoc() { setKy('thang'); setNgay(ngayVN()); setPb(''); setVai(''); setTrangThai(''); setPhamVi(''); setLoaiHinh('') }
+  function xoaLoc() { setMocNgay('tao'); setKy('thang'); setNgay(ngayVN()); setPb(''); setVai(''); setTrangThai(''); setPhamVi(''); setLoaiHinh('') }
   return <div className="space-y-4 border-t border-slate-200 p-4 text-sm">
     <div className="em-report-filter-heading"><h3 className="font-semibold">Phạm vi báo cáo</h3><button type="button" className={lop} onClick={xoaLoc}>Về bộ lọc mặc định</button></div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -79,6 +80,11 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
         <select className={lop + ' w-full'} value={ky} onChange={e => setKy(e.target.value)}>
           <option value="ngay">Ngày</option><option value="thang">Tháng</option><option value="quy">Quý</option>
           <option value="nam">Năm</option><option value="tat">Tất cả</option>
+        </select>
+      </label>
+      <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Thống kê theo</span>
+        <select className={lop+' w-full'} value={mocNgay} onChange={e=>setMocNgay(e.target.value)}>
+          <option value="tao">Ngày tạo hồ sơ</option><option value="lich" disabled={!lich}>Ngày họp theo lịch xác nhận</option>
         </select>
       </label>
       {ky !== 'tat' && <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Ngày trong kỳ</span>

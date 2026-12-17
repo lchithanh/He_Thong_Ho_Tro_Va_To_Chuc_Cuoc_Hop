@@ -83,3 +83,17 @@ test('Chỉ hiện KPI vai trò khi người dùng bật bộ lọc, nhãn khớ
   const thuKy = tongHop([hs], [], ['', ''], '', 'thuKyCuocHopId', 5, 'LANH_DAO')
   assert.equal(Object.fromEntries(thuKy.so)['Tôi làm thư ký'], 1)
 })
+
+test('Kỳ theo lịch xác nhận chọn lịch mới nhất, không đếm lịch chờ duyệt hoặc hồ sơ chưa có lịch', () => {
+  const ds = [hs, {...hs,cuocHopId:2}, {...hs,cuocHopId:3}]
+  const lich = [
+    {cuocHopId:1,lichHopId:10,trangThai:'DA_XAC_NHAN',thoiGianBatDau:'2026-12-31T10:00:00'},
+    {cuocHopId:1,lichHopId:11,trangThai:'DA_XAC_NHAN',thoiGianBatDau:'2027-01-02T10:00:00'},
+    {cuocHopId:1,lichHopId:12,trangThai:'DE_XUAT',thoiGianBatDau:'2027-02-01T10:00:00'},
+    {cuocHopId:2,lichHopId:13,trangThai:'DE_XUAT',thoiGianBatDau:'2027-01-02T10:00:00'},
+  ]
+  const bc=tongHop(ds,lich,khoang('2027-01-02','ngay'),'','',null,null,{mocNgay:'lich'})
+  assert.equal(bc.dong.length,1)
+  assert.equal(bc.dong[0][2],'2027-01-02')
+  assert.equal(bc.cot[2],'Ngày họp theo lịch')
+})

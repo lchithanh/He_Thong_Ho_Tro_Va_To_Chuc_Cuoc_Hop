@@ -68,8 +68,9 @@ public class VanBanSauPhatHanhService {
         } else throw loi(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
         String ten = "bien-ban".equals(loai) ? "Biên bản" : "Kết luận";
         String hanhDong = switch (yc.thaoTac()) { case "DINH_CHINH" -> "đính chính"; case "THU_HOI" -> "thu hồi"; default -> "thay thế"; };
-        thongBao.gui(hop, nguoiId, "bien-ban".equals(loai) ? "BIEN_BAN_DA_PHAT_HANH" : "KET_LUAN_DA_PHAT_HANH",
-                ten + " đã được " + hanhDong, kq.tieuDe(), realtime.nguoiDocVanBan(hop));
+        thongBao.gui(hop, nguoiId, "bien-ban".equals(loai) ? "BIEN_BAN_DIEU_CHINH" : "KET_LUAN_DIEU_CHINH",
+                ten + " đã được " + hanhDong, kq.tieuDe() + " · Phiên bản " + kq.phienBan()
+                        + " · Lý do: " + yc.lyDo().strip() + " · Vui lòng sử dụng bản có hiệu lực mới nhất.", realtime.nguoiDocVanBan(hop));
         realtime.baoCuocHop(hop, nguoiId);
         return kq;
     }

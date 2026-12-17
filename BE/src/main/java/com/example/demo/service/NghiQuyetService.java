@@ -183,6 +183,16 @@ public class NghiQuyetService {
                 .params(cuocHopId, id).update();
     }
 
+    void chuanBiBieuQuyetLai(Integer cuocHopId, com.example.demo.entity.BieuQuyet goc) {
+        Muc muc = tim(cuocHopId, goc.getNghiQuyetId());
+        if (muc.ngayCongBo() == null || !Objects.equals(muc.taiLieuId(), goc.getTaiLieuNghiQuyetId())
+                || !Objects.equals(muc.tieuDe(), goc.getTieuDe()) || !Objects.equals(muc.noiDung(), goc.getNoiDung()))
+            throw loi(HttpStatus.CONFLICT, "Nghị quyết đã thay đổi; cần tạo biểu quyết cho nội dung mới");
+        String can = "KHONG_DU_DIEU_KIEN".equals(goc.getKetQuaNghiQuyet()) ? "NHAP" : "CHUA_DAT_DA_SO";
+        if (!can.equals(muc.trangThai())) throw loi(HttpStatus.CONFLICT, "Nghị quyết không còn ở trạng thái cho phép biểu quyết lại");
+        if ("CHUA_DAT_DA_SO".equals(can)) capNhatTrangThai(muc.nghiQuyetId(), "NHAP");
+    }
+
     String chotBieuQuyetPhuongAn(Integer id, boolean datDaSo) {
         String ketQua = datDaSo ? "THONG_QUA" : "CHUA_DAT_DA_SO";
         capNhatTrangThai(id, ketQua);

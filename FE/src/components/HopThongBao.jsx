@@ -21,6 +21,7 @@ const NHOM = [
 
 function NhanLoaiThongBao({ muc }) {
   if (['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY'].includes(muc.loai)) return <NhanHoSo mau="do">Đã hủy</NhanHoSo>
+  if (muc.loai === 'LICH_HOP_GIA_HAN') return <NhanHoSo mau="vang">Gia hạn</NhanHoSo>
   if (muc.loai === 'DOI_LICH') return <NhanHoSo mau="vang">Bắt buộc phản hồi</NhanHoSo>
   if (muc.loai === 'DOI_LICH_NAM_THONG_TIN') return <NhanHoSo mau="xanh">Chỉ nắm bắt thông tin</NhanHoSo>
   return null
@@ -171,7 +172,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan }) {
   async function xem(muc) {
     if (!muc.daDoc && !await doc(muc.id)) return
     // Giữ đường tắt hiện có cho các tác vụ khác; thay đổi lịch cần đọc rõ lý do trước.
-    if (coDich(muc) && !['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY', 'DOI_LICH', 'DOI_LICH_NAM_THONG_TIN'].includes(muc.loai)) {
+    if (coDich(muc) && !['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY', 'DOI_LICH', 'DOI_LICH_NAM_THONG_TIN', 'LICH_HOP_GIA_HAN', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH'].includes(muc.loai)) {
       setMo(false)
       onMoLienQuan(muc)
     } else {
