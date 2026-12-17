@@ -13,4 +13,6 @@ public class TrinhKeHoachRequest {
     private String ghiChuTrinh;
     private Integer lanhDaoDuyetId;
     private List<Integer> taiLieuIds;
+    // Mã lần trình gần nhất mà thư ký đang chỉnh sửa.
+    private Integer yeuCauTruocId;
 }

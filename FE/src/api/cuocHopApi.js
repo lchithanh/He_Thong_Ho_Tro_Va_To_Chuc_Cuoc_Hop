@@ -100,6 +100,16 @@ export async function trinhLaiLichSauHuy(cuocHopId, lichHopId, token, ghiChuTrin
   return docPhanHoiJson(response, 'Không trình duyệt lại được lịch.')
 }
 
+export async function layChuanBiTrinhKeHoach(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/chuan-bi-trinh`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được thông tin lần trình trước.')
+}
+
+export async function layDoiChieuLanTrinh(cuocHopId, yeuCauId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/doi-chieu`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đối chiếu lần trình.')
+}
+
 export async function trinhKeHoach(cuocHopId, duLieu, token) {
   const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, {
     method: 'POST',

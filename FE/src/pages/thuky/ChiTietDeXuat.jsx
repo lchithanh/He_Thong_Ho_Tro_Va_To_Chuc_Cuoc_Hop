@@ -471,7 +471,9 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
               )}
 
               {chiTiet.phanHoiKeHoach && (
-                <div className="px-5 pt-3"><NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach} /></div>
+                <div className="px-5 pt-3"><NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach}
+                  onChinhSua={!chiXem && chiTiet.duocLapKeHoach && tabHienThi !== 'ke-hoach'
+                    ? () => setTabHienTai('ke-hoach') : undefined} /></div>
               )}
 
               {dangToChuc && hienThanhVien && laThuKy && !chiXem && tabHienThi !== 'loi-moi' && (
@@ -689,6 +691,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                               lichMoiTaoId={lichMoiTao?.lichHopId}
                               vaiTroNguoiDeXuat={chiTiet.vaiTroNguoiDeXuat}
                               choPhepThaoTac={dangLapKeHoach && choDoiLich === false}
+                              phanHoiKeHoach={chiTiet.phanHoiKeHoach}
                               choDoiLich={choDoiLich === true}
                               onDaTrinh={(chiTietMoi) => {
                                 setChiTiet(chiTietMoi)
@@ -749,7 +752,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {tabHienThi === 'lich-su' && (
                   <>
-                    {chiTiet.phanHoiKeHoach && <NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach} />}
                     <LichSuKeHoach cuocHopId={cuocHopId} token={token} />
                   </>
                 )}

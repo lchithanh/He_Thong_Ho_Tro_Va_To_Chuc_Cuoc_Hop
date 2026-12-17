@@ -8,6 +8,8 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import java.util.Objects;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse;
@@ -42,7 +44,7 @@ public class PheDuyetKeHoachService {
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
     private final tools.jackson.databind.ObjectMapper objectMapper;
     
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
 
     public Integer trinhKeHoachCuocHop(Integer cuocHopId, Integer lichHopId,
             Integer nguoiTrinhId, String ghiChuTrinh, Integer lanhDaoDuyetId) {
@@ -296,6 +298,48 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
                 .toList();
     }
 
+    public record DoiChieuLanTrinh(String trangThai, ChiTietKeHoachPheDuyetResponse truoc,
+            ChiTietKeHoachPheDuyetResponse sau, String lyDoTraLai, String nguoiTraLai, String giaiTrinh) { }
+
+    @Transactional(readOnly = true)
+    public DoiChieuLanTrinh layDoiChieuLanTrinh(Integer cuocHopId, Integer yeuCauId, Integer nguoiId) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
+        YeuCauPheDuyet hienTai = layYeuCauKeHoach(yeuCauId);
+        if (!Objects.equals(cuocHopId, hienTai.getCuocHop().getCuocHopId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lần trình của hồ sơ");
+        }
+        kiemTraQuyenXemYeuCau(hienTai, nguoiId);
+        // Sau khi chuyển cấp, lần chỉnh sửa là yêu cầu ngay sau lần bị trả lại.
+        YeuCauPheDuyet lanSua = hienTai;
+        YeuCauPheDuyet truoc = lanSua.getYeuCauTruoc();
+        while (truoc != null && truoc.getTrangThai() != TrangThai.TRA_LAI) {
+            if (!Objects.equals(cuocHopId, truoc.getCuocHop().getCuocHopId())
+                    || truoc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
+                    || truoc.getYeuCauPheDuyetId() >= lanSua.getYeuCauPheDuyetId()) {
+                return new DoiChieuLanTrinh("KHONG_CO_BAN_CHUP", null, null, null, null, null);
+            }
+            lanSua = truoc;
+            truoc = truoc.getYeuCauTruoc();
+        }
+        if (truoc == null) return new DoiChieuLanTrinh("CHUA_TRA_LAI", null, null, null, null, null);
+        if (!Objects.equals(cuocHopId, truoc.getCuocHop().getCuocHopId())
+                || truoc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
+                || !coQuyenXemYeuCau(truoc, nguoiId)) {
+            return new DoiChieuLanTrinh("KHONG_CO_QUYEN", null, null, null, null, null);
+        }
+        if (truoc.getKeHoachDaTrinh() == null || truoc.getKeHoachDaTrinh().isBlank()
+                || hienTai.getKeHoachDaTrinh() == null || hienTai.getKeHoachDaTrinh().isBlank()) {
+            return new DoiChieuLanTrinh("KHONG_CO_BAN_CHUP", null, null, null, null, null);
+        }
+        LichSuPheDuyet phanHoi = lichSuPheDuyetRepository
+                .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                        truoc.getYeuCauPheDuyetId(), "KE_HOACH", "YEU_CAU_CHINH_SUA").orElse(null);
+        // Ghi chú trình thuộc lịch sử hồ sơ mà người xem lần hiện tại đã được phép xem.
+        return new DoiChieuLanTrinh("CO_DOI_CHIEU", taoChiTietKeHoachResponse(truoc, null),
+                taoChiTietKeHoachResponse(hienTai, null), phanHoi == null ? null : phanHoi.getYKien(),
+                phanHoi == null ? null : ten(phanHoi.getNguoiPheDuyet()), lanSua.getGhiChuTrinh());
+    }
+
     private KeHoachPheDuyetResponse chuyenDanhSachResponse(YeuCauPheDuyet yc) {
         LichHop lich = yc.getLichHop();
         return new KeHoachPheDuyetResponse(yc.getYeuCauPheDuyetId(),
@@ -343,7 +387,7 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
                 HttpStatus.FORBIDDEN, "Bạn không có quyền xem hồ sơ này");
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Integer trinhKeHoachCuocHop(Integer cuocHopId, Integer lichHopId,
             Integer nguoiTrinhId, String ghiChuTrinh, Integer lanhDaoDuyetId,
             List<Integer> taiLieuIds) {

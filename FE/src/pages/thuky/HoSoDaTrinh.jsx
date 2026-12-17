@@ -5,6 +5,7 @@ import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import ThaoTacKeHoach from './ThaoTacKeHoach.jsx'
+import DoiChieuKeHoach from './DoiChieuKeHoach.jsx'
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -115,6 +116,9 @@ export default function HoSoDaTrinh({
             <span className="mt-1 block">Sau khi rà soát, hồ sơ sẽ được trình {tenNguoiDuyet} duyệt.</span>
           )}
         </p>
+      )}
+      {hoSo.yeuCauTruocId != null && (
+        <DoiChieuKeHoach key={lanTrinhId} cuocHopId={hoSo.cuocHopId} yeuCauId={lanTrinhId} token={token} />
       )}
       <div className="grid items-start gap-3 xl:grid-cols-2">
         <NhomHoSo Icon={CalendarDays} ten="Lịch chuyển duyệt" cacMuc={[

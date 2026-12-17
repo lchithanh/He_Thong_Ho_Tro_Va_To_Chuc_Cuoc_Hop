@@ -9,6 +9,7 @@ import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
 import {
   layChiTietDeXuat,
+  layChuanBiTrinhKeHoach,
   layLichTheoCuocHop,
   layTaiLieuKeHoach,
   taiLenTaiLieuKeHoach,
@@ -28,6 +29,7 @@ export default function TaiLieuKeHoachThuKy({
   lichMoiTaoId,
   choPhepThaoTac = true,
   choDoiLich = false,
+  phanHoiKeHoach,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
@@ -36,6 +38,33 @@ export default function TaiLieuKeHoachThuKy({
   const [tepDaChon, setTepDaChon] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
   const [loiTaiLen, setLoiTaiLen] = useState('')
+  const [duLieuChuanBi, setDuLieuChuanBi] = useState(null)
+  const [loiChuanBi, setLoiChuanBi] = useState('')
+  const [lanTaiChuanBi, setLanTaiChuanBi] = useState(0)
+  const chuanBi = duLieuChuanBi?.cuocHopId === cuocHopId && duLieuChuanBi?.token === token ? duLieuChuanBi.duLieu : null
+  const biTraLai = chuanBi?.trangThaiLanTrinh === 'TRA_LAI'
+  const idLanTruoc = chuanBi?.yeuCauTruocId ?? null
+  const tepLanTruoc = chuanBi?.taiLieuIds ?? []
+  const chuaDongBoPhanHoi = biTraLai && phanHoiKeHoach?.yeuCauPheDuyetId !== idLanTruoc
+
+  useEffect(() => {
+    if (!choPhepThaoTac) return
+    const controller = new AbortController()
+    layChuanBiTrinhKeHoach(cuocHopId, token, controller.signal)
+      .then((duLieu) => {
+        if (!controller.signal.aborted) {
+          setDuLieuChuanBi({ cuocHopId, token, duLieu })
+          setLoiChuanBi('')
+        }
+      })
+      .catch((loi) => {
+        if (!controller.signal.aborted) {
+          setDuLieuChuanBi(null)
+          setLoiChuanBi(loi.message)
+        }
+      })
+    return () => controller.abort()
+  }, [cuocHopId, token, choPhepThaoTac, lanTaiChuanBi, phienDongBo])
 
   const [danhSachLich, setDanhSachLich] = useState(null)
   const [loiLich, setLoiLich] = useState('')
@@ -72,14 +101,18 @@ export default function TaiLieuKeHoachThuKy({
   }, [cuocHopId, token, lanTaiLich, lichMoiTaoId, phienDongBo])
 
   const lichDaXacNhan = lichCoTheTrinh?.find((lich) => lich.trangThai === 'DA_XAC_NHAN')
+  const lichLanTruoc = lichCoTheTrinh?.find((lich) => lich.lichHopId === chuanBi?.lichHopId)
+  const lichMoiHopLe = lichCoTheTrinh?.find((lich) => lich.lichHopId === lichMoiTaoId)
   const lichHopIdDangChon = lichDaChon && lichDaChon.lichMoiTaoId === lichMoiTaoId
-    ? lichDaChon.giaTri : String(lichMoiTaoId ?? lichDaXacNhan?.lichHopId ?? '')
+    && lichDaChon.idLanTruoc === idLanTruoc && lichDaChon.cuocHopId === cuocHopId
+    ? lichDaChon.giaTri : String(lichMoiHopLe?.lichHopId ?? lichLanTruoc?.lichHopId ?? lichDaXacNhan?.lichHopId ?? '')
   const lichDangChon = lichCoTheTrinh?.find((lich) => String(lich.lichHopId) === lichHopIdDangChon)
   const dangDoiLich = lichHopIdKeHoachDaDuyet != null && lichDangChon != null
     && lichDangChon.lichHopId !== lichHopIdKeHoachDaDuyet
   const dangGiuLich = lichDangChon?.trangThai === 'DA_XAC_NHAN'
-  const canNhapLyDo = dangGiuLich || (dangDoiLich && !lichDangChon.lyDoThayDoi?.trim())
-  const nhanGhiChu = dangGiuLich ? 'Lý do cập nhật kế hoạch (bắt buộc)'
+  const canNhapLyDo = biTraLai || dangGiuLich || (dangDoiLich && !lichDangChon.lyDoThayDoi?.trim())
+  const nhanGhiChu = biTraLai ? 'Nội dung đã chỉnh sửa hoặc giải trình (bắt buộc)'
+    : dangGiuLich ? 'Lý do cập nhật kế hoạch (bắt buộc)'
     : canNhapLyDo ? 'Lý do đề xuất lịch thay thế (bắt buộc)' : 'Ghi chú trình'
   const [dangTrinh, setDangTrinh] = useState(false)
   const [daTrinh, setDaTrinh] = useState(false)
@@ -139,17 +172,18 @@ export default function TaiLieuKeHoachThuKy({
 
   async function xuLyTrinh(event) {
     event.preventDefault()
-    if (!choPhepThaoTac || dangTrinh || daTrinh || dangTaiLen || !coChuTriHopLe || choPhanHoiDoiLich) return
+    if (!choPhepThaoTac || !chuanBi || chuaDongBoPhanHoi || loiChuanBi || loiLich || dangTaiLich || dangTrinh || daTrinh || dangTaiLen || !coChuTriHopLe || choPhanHoiDoiLich) return
 
     const form = new FormData(event.currentTarget)
     const duLieu = {
       lichHopId: Number(form.get('lichHopId')),
       taiLieuIds: form.getAll('taiLieuIds').map(Number),
+      yeuCauTruocId: idLanTruoc,
       ghiChuTrinh: form.get('ghiChuTrinh').trim() || null,
       lanhDaoDuyetId: Number(form.get('lanhDaoDuyetId')) || null,
     }
     if (canNhapLyDo && !duLieu.ghiChuTrinh) {
-      setLoiTrinh('Nhập lý do thay đổi trước khi trình.')
+      setLoiTrinh(biTraLai ? 'Nhập nội dung đã chỉnh sửa hoặc giải trình.' : 'Nhập lý do thay đổi trước khi trình.')
       return
     }
     const daChonLichPhuHop = lichCoTheTrinh?.some(
@@ -227,9 +261,24 @@ export default function TaiLieuKeHoachThuKy({
 
       {loiTaiLen && <p role="alert" className="text-sm text-red-800">{loiTaiLen}</p>}
 
-      {choPhepThaoTac && danhSach !== null && !loiDanhSach && (
-  <form onSubmit={xuLyTrinh} className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/55 p-4">
-    <TieuDeHoSo Icon={Send} cap="h4">Trình duyệt kế hoạch và lịch</TieuDeHoSo>
+      {choPhepThaoTac && !chuanBi && (
+        <div className="rounded-lg border border-slate-200 p-3 text-sm">
+          {loiChuanBi ? (
+            <><p role="alert" className="text-red-800">{loiChuanBi}</p>
+              <button type="button" className={LOP_NUT_PHU}
+                onClick={() => { setLoiChuanBi(''); setLanTaiChuanBi((lan) => lan + 1) }}>
+                Tải lại thông tin lần trình
+              </button></>
+          ) : <p role="status">Đang kiểm tra lần trình gần nhất…</p>}
+        </div>
+      )}
+      {choPhepThaoTac && chuanBi && danhSach !== null && !loiDanhSach && (
+  <form key={cuocHopId + '/' + (idLanTruoc ?? 'lan-dau')} onSubmit={xuLyTrinh} className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/55 p-4">
+    <TieuDeHoSo Icon={Send} cap="h4">{biTraLai ? 'Trình lại kế hoạch sau chỉnh sửa' : 'Trình duyệt kế hoạch và lịch'}</TieuDeHoSo>
+    {biTraLai && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+      <p className="font-semibold">Hồ sơ đã được trả lại</p>
+      <p className="mt-1">Kiểm tra yêu cầu chỉnh sửa, lưu kế hoạch, rà soát lịch và tài liệu trước khi trình lại. Tệp của lần trình gần nhất được chọn sẵn; bỏ chọn nếu không còn sử dụng.</p>
+    </div>}
     <p className="text-sm text-slate-600">
       {vaiTroNguoiDeXuat === 'LANH_DAO'
         ? 'Hồ sơ gửi thẳng tới lãnh đạo đề xuất để duyệt kế hoạch và lịch.'
@@ -253,7 +302,7 @@ export default function TaiLieuKeHoachThuKy({
     {choPhanHoiDoiLich && <p className="text-sm text-amber-950">Đang lấy phản hồi lịch mới. Mở lịch này trong Lịch họp để xử lý dời lịch.</p>}
     <fieldset disabled={dangTrinh || daTrinh || dangTaiLich || choPhanHoiDoiLich} className="space-y-3">
       {lichDaXacNhan && <button type="button" className={LOP_NUT_PHU}
-        disabled={dangGiuLich} onClick={() => setLichDaChon({ lichMoiTaoId, giaTri: String(lichDaXacNhan.lichHopId) })}>
+        disabled={dangGiuLich} onClick={() => setLichDaChon({ lichMoiTaoId, idLanTruoc, cuocHopId, giaTri: String(lichDaXacNhan.lichHopId) })}>
         {dangGiuLich ? 'Đang dùng lịch đã xác nhận' : 'Dùng lịch đã xác nhận'}
       </button>}
       {loiLich ? (
@@ -267,7 +316,7 @@ export default function TaiLieuKeHoachThuKy({
       name="lichHopId"
       required
       value={lichDangChon ? lichHopIdDangChon : ''}
-      onChange={(event) => setLichDaChon({ lichMoiTaoId, giaTri: event.target.value })}
+      onChange={(event) => setLichDaChon({ lichMoiTaoId, idLanTruoc, cuocHopId, giaTri: event.target.value })}
       className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
     >
       <option value="">Chọn lịch để trình</option>
@@ -305,8 +354,11 @@ export default function TaiLieuKeHoachThuKy({
           {danhSach.map((taiLieu) => (
             <label key={taiLieu.taiLieuId} className="flex items-start gap-2">
               <input type="checkbox" name="taiLieuIds" value={taiLieu.taiLieuId}
-                defaultChecked={!taiLieu.daDuocTrinh} className="mt-1" />
-              <span className="break-all">{taiLieu.tenFileGoc || taiLieu.tenTaiLieu}</span>
+                defaultChecked={tepLanTruoc.includes(taiLieu.taiLieuId) || !taiLieu.daDuocTrinh} className="mt-1" />
+              <span className="min-w-0 break-words">{taiLieu.tenFileGoc || taiLieu.tenTaiLieu}
+                <span className="block text-xs text-slate-600">{tepLanTruoc.includes(taiLieu.taiLieuId)
+                  ? 'Tệp của lần trình gần nhất' : taiLieu.daDuocTrinh ? 'Tệp của lần trình cũ' : 'Tệp mới'}</span>
+              </span>
             </label>
           ))}
         </div>
@@ -317,7 +369,8 @@ export default function TaiLieuKeHoachThuKy({
         <textarea
           name="ghiChuTrinh"
           required={canNhapLyDo}
-          rows={2}
+          placeholder={biTraLai ? 'Ví dụ: Đã sửa thời gian, bổ sung tài liệu theo yêu cầu…' : undefined}
+          rows={biTraLai ? 3 : 2}
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
         />
       </label>
@@ -326,14 +379,15 @@ export default function TaiLieuKeHoachThuKy({
     {luaChonKeHoach && !coChuTriHopLe && (
       <p className="text-sm text-amber-900">Chọn người chủ trì hợp lệ và lưu kế hoạch trước khi trình.</p>
     )}
+    {chuaDongBoPhanHoi && <p role="alert" className="text-sm text-amber-900">Yêu cầu chỉnh sửa vừa thay đổi. Tải lại hồ sơ để đọc phản hồi mới trước khi trình.</p>}
     {loiTrinh && <p role="alert" className="text-sm text-red-800">{loiTrinh}</p>}
 
     <button
       type="submit"
-      disabled={dangTrinh || daTrinh || dangTaiLen || !coChuTriHopLe || !lichCoTheTrinh?.length || choPhanHoiDoiLich}
+      disabled={dangTrinh || daTrinh || dangTaiLen || dangTaiLich || chuaDongBoPhanHoi || !!loiLich || !coChuTriHopLe || !lichDangChon || choPhanHoiDoiLich}
       className={LOP_NUT_CHINH}
     >
-      {dangTrinh ? 'Đang trình…' : daTrinh ? 'Đã trình kế hoạch và lịch' : 'Trình duyệt kế hoạch và lịch'}
+      {dangTrinh ? 'Đang trình…' : daTrinh ? 'Đã trình kế hoạch và lịch' : biTraLai ? 'Trình lại kế hoạch' : 'Trình duyệt kế hoạch và lịch'}
     </button>
   </form>
 )}

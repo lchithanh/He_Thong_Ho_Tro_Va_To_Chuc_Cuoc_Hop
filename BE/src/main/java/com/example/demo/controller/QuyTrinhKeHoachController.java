@@ -49,6 +49,18 @@ public class QuyTrinhKeHoachController {
                 cuocHopId, request.getLichHopId(), layNguoiDungId(auth), request.getGhiChuTrinh());
     }
 
+    @GetMapping("/{cuocHopId}/chuan-bi-trinh")
+    public QuyTrinhKeHoachService.ChuanBiTrinh chuanBiTrinh(@PathVariable Integer cuocHopId,
+            Authentication auth) {
+        return quyTrinhKeHoachService.layChuanBiTrinh(cuocHopId, layNguoiDungId(auth));
+    }
+
+    @GetMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/doi-chieu")
+    public PheDuyetKeHoachService.DoiChieuLanTrinh doiChieu(@PathVariable Integer cuocHopId,
+            @PathVariable Integer yeuCauId, Authentication auth) {
+        return pheDuyetKeHoachService.layDoiChieuLanTrinh(cuocHopId, yeuCauId, layNguoiDungId(auth));
+    }
+
     @PostMapping("/{cuocHopId}/trinh")
 
     public TrinhKeHoachResponse trinh(@PathVariable Integer cuocHopId,
