@@ -18,6 +18,7 @@ public class GoiYKetQuaBienBanService {
     private final QuyenBienBanService quyenBienBanService;
     private final BieuQuyetService bieuQuyetService;
     private final BauChonService bauChonService;
+    private final com.example.demo.repository.NghiSuCuocHopRepository nghiSuRepository;
 
     public record GoiY(String ma, String loai, String tieuDe, String thamGia, String ketQua,
             String noiDung, List<String> canhBao, boolean batThuong) {}
@@ -35,7 +36,9 @@ public class GoiYKetQuaBienBanService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Biên bản hiện không thể chỉnh sửa");
             }
         });
-        return tongHopKetQua(cuocHopId);
+        var ds = new ArrayList<>(tongHopChuongTrinh(cuocHopId));
+        ds.addAll(tongHopKetQua(cuocHopId));
+        return List.copyOf(ds);
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +49,24 @@ public class GoiYKetQuaBienBanService {
         if (!"DA_KET_THUC".equals(hop.getTrangThai()) && !"DANG_DIEN_RA".equals(hop.getTrangThai()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ phân tích trong hoặc sau cuộc họp");
         return tongHopKetQua(cuocHopId);
+    }
+
+    // Chỉ dành cho biên bản do thư ký đối chiếu, không gửi chương trình bổ sung sang AI.
+    List<GoiY> tongHopChuongTrinh(Integer cuocHopId) {
+        List<GoiY> ds = new ArrayList<>();
+        for (var muc : nghiSuRepository.findByCuocHopIdOrderByThuTuAsc(cuocHopId)) {
+            String trangThai = QuyTacNghiSu.tenTrangThai(muc.getTrangThai());
+            String ten = "Mục " + muc.getThuTu() + ": " + muc.getTieuDe();
+            boolean chuaLam = QuyTacNghiSu.CHUA.equals(muc.getTrangThai()) || QuyTacNghiSu.DANG.equals(muc.getTrangThai());
+            String noiDung = "Chương trình #" + muc.getNghiSuId() + ": " + ten + "\n"
+                    + "Trạng thái: " + trangThai
+                    + (muc.getGhiNhan() == null ? "" : "\nGhi nhận: " + muc.getGhiNhan())
+                    + "\nĐây là ghi nhận thảo luận, không xác lập nghị quyết hoặc kết quả biểu quyết.";
+            ds.add(new GoiY("NS-" + muc.getNghiSuId(), "NGHI_SU", ten, "", trangThai, noiDung,
+                    chuaLam ? List.of("Nội dung chưa hoàn tất; không được ghi là đã thống nhất.") : List.of(),
+                    QuyTacNghiSu.DANG.equals(muc.getTrangThai())));
+        }
+        return List.copyOf(ds);
     }
 
     // Chỉ gọi từ service đã kiểm tra quyền và trạng thái cuộc họp.

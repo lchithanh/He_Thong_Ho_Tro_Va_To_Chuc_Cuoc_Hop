@@ -35,6 +35,7 @@ public class CuocHopService {
     private final KhachMoiCuocHopRepository khachMoiCuocHopRepository;
     private final ThongBaoService thongBao;
     private final DieuKienBatDauService dieuKienBatDau;
+    private final com.example.demo.repository.NghiSuCuocHopRepository nghiSuRepository;
     private final LichSuPheDuyetService lichSuPheDuyetService;
 
     public record LuaChonKeHoach(
@@ -236,6 +237,9 @@ public class CuocHopService {
                     "Chỉ được kết thúc cuộc họp đang diễn ra");
         }
 
+        if (nghiSuRepository.existsByCuocHopIdAndTrangThai(cuocHopId, QuyTacNghiSu.DANG)) {
+            throw loi(HttpStatus.CONFLICT, "Cần ghi nhận kết quả hoặc tạm hoãn nội dung đang thảo luận trước khi kết thúc.");
+        }
         if (!layPhienDangMo(cuocHopId).isEmpty()) {
             throw loi(HttpStatus.CONFLICT, "Cần xử lý các phiên biểu quyết, đề cử và vòng bầu chưa hoàn tất trước khi kết thúc.");
         }
@@ -265,7 +269,8 @@ public class CuocHopService {
     }
 
     public record BaoCaoKetThuc(boolean duocKetThuc, int tongMoi, int coMat,
-            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao) {}
+            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong,
+            List<String> canhBao, boolean coNghiSuDangThaoLuan) {}
 
     @Transactional(readOnly = true)
     public BaoCaoKetThuc layDieuKienKetThuc(Integer cuocHopId, Integer nguoiDungId) {
@@ -280,13 +285,18 @@ public class CuocHopService {
         long daDong = bieuQuyet.stream().filter(p -> "DA_DONG".equals(p.getTrangThai())).count();
         long nhap = bieuQuyet.stream().filter(p -> "NHAP".equals(p.getTrangThai())).count();
         var canhBao = new java.util.ArrayList<String>();
+        var nghiSu = nghiSuRepository.findByCuocHopIdOrderByThuTuAsc(cuocHopId);
+        boolean dangThaoLuan = nghiSu.stream().anyMatch(m -> QuyTacNghiSu.DANG.equals(m.getTrangThai()));
+        long chuaLam = nghiSu.stream().filter(m -> QuyTacNghiSu.CHUA.equals(m.getTrangThai())).count();
+        if (dangThaoLuan) canhBao.add("Còn nội dung đang thảo luận. Ghi nhận kết quả hoặc tạm hoãn trước khi kết thúc.");
+        if (chuaLam > 0) canhBao.add("Còn " + chuaLam + " nội dung chưa thực hiện. Gợi ý biên bản sẽ ghi nhận tình trạng này, không coi là đã thông qua.");
         if (!thamDu.datTyLe()) canhBao.add("Tỷ lệ hiện tại dưới ngưỡng; vẫn được kết thúc.");
         if (nhap > 0) canhBao.add("Còn " + nhap + " phiên biểu quyết nháp chưa mở; không tính vào kết quả.");
         var lich = ThaoTacCuocHop.lichHienHanh(hop);
         if (lich != null && lich.getThoiGianKetThuc() != null && now.isAfter(lich.getThoiGianKetThuc()))
             canhBao.add("Cuộc họp đã quá giờ dự kiến; vẫn được kết thúc bình thường.");
-        return new BaoCaoKetThuc(ThaoTacCuocHop.dangDienRa(hop) && phien.isEmpty(),
-                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao));
+        return new BaoCaoKetThuc(ThaoTacCuocHop.dangDienRa(hop) && phien.isEmpty() && !dangThaoLuan,
+                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao), dangThaoLuan);
     }
 
     private List<PhienCanDong> layPhienDangMo(Integer cuocHopId) {

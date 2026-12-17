@@ -30,7 +30,7 @@ class GoiYKetQuaBienBanServiceTest {
         when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện",v,
                 List.of(new BauChonService.UngVien(1,"Nguyễn A",3,"DUOC_CHON")),
                 new BauChonService.ThongKeVong(5,4),true,false)));
-        var ds = new GoiYKetQuaBienBanService(hopRepo,bbRepo,quyen,bq,bc).layGoiY(1,2);
+        var ds = new GoiYKetQuaBienBanService(hopRepo,bbRepo,quyen,bq,bc, mock(com.example.demo.repository.NghiSuCuocHopRepository.class)).layGoiY(1,2);
         verify(quyen).kiemTraQuyenSoan(hop,2);
         assertEquals(2,ds.size());
         assertTrue(ds.get(0).noiDung().contains("4/5"));
@@ -62,7 +62,7 @@ class GoiYKetQuaBienBanServiceTest {
                         List.of(new BauChonService.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),
                         new BauChonService.ThongKeVong(4, 0), false, false)));
 
-        var ds = new GoiYKetQuaBienBanService(hopRepo, bbRepo, quyen, bq, bc).layGoiY(2, 3);
+        var ds = new GoiYKetQuaBienBanService(hopRepo, bbRepo, quyen, bq, bc, mock(com.example.demo.repository.NghiSuCuocHopRepository.class)).layGoiY(2, 3);
 
         assertEquals(2, ds.size());
         assertTrue(ds.get(0).batThuong());
@@ -71,4 +71,21 @@ class GoiYKetQuaBienBanServiceTest {
         assertTrue(ds.get(1).canhBao().stream().anyMatch(s -> s.contains("Chưa ghi nhận lượt chọn nào")));
     }
 
+
+    @Test
+    void chuongTrinhChuaThucHienKhongDuocCoiLaThongQua() {
+        var repo = mock(com.example.demo.repository.NghiSuCuocHopRepository.class);
+        var muc = new com.example.demo.entity.NghiSuCuocHop();
+        muc.setNghiSuId(10);
+        muc.setThuTu(1);
+        muc.setTieuDe("Kế hoạch tuần");
+        muc.setTrangThai(QuyTacNghiSu.CHUA);
+        when(repo.findByCuocHopIdOrderByThuTuAsc(2)).thenReturn(List.of(muc));
+        var service = new GoiYKetQuaBienBanService(mock(CuocHopRepository.class), mock(BienBanCuocHopRepository.class),
+                mock(QuyenBienBanService.class), mock(BieuQuyetService.class), mock(BauChonService.class), repo);
+        var ds = service.tongHopChuongTrinh(2);
+        assertEquals("NGHI_SU", ds.getFirst().loai());
+        assertTrue(ds.getFirst().noiDung().contains("Chưa thực hiện"));
+        assertFalse(ds.getFirst().canhBao().isEmpty());
+    }
 }

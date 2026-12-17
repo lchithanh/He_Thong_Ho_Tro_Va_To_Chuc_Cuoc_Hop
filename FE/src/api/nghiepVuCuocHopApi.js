@@ -71,3 +71,7 @@ export function layNhatKyDoiLich(token, signal) {
 export function layLuotCanBau(token, signal) {
   return goi('/api/bau-chon/can-bo-phieu', { token, signal })
 }
+
+export function goiNghiSu(cuocHopId, token, duongDan = '', tuyChon = {}) {
+  return goi(`/api/cuoc-hop/${cuocHopId}/nghi-su${duongDan}`, { token, ...tuyChon })
+}
