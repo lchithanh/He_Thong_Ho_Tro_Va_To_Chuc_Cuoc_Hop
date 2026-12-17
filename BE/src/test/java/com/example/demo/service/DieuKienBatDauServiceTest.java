@@ -224,6 +224,8 @@ class DieuKienBatDauServiceTest {
         assertEquals(2, sau.lichSuGiamTyLe().size());
         assertEquals(3, sau.lichSuGiamTyLe().get(1).getCoMatTruoc());
         assertEquals(2, sau.lichSuGiamTyLe().get(1).getCoMat());
+        assertEquals(70, sau.lichSuGiamTyLe().get(0).getNguong());
+        assertEquals(70, sau.lichSuGiamTyLe().get(1).getNguong());
         assertNotNull(sau.lichSuGiamTyLe().get(1).getThoiDiem());
         assertEquals(4, hop.getCoMatKhiBatDau());
         assertEquals("DANG_DIEN_RA", hop.getTrangThai());

@@ -258,7 +258,8 @@ public class DieuKienBatDauService {
         var sau = baoCao(hop, actor, now);
         if (tyLeGiam(truoc.coMatTinhTyLe(), truoc.tongTinhTyLe(), sau.coMatTinhTyLe(), sau.tongTinhTyLe())) {
             hop.getLichSuGiamTyLeThamDu().add(new LanGiamTyLeThamDu(now,
-                    truoc.coMatTinhTyLe(), truoc.tongTinhTyLe(), sau.coMatTinhTyLe(), sau.tongTinhTyLe(), actor));
+                    truoc.coMatTinhTyLe(), truoc.tongTinhTyLe(), sau.coMatTinhTyLe(), sau.tongTinhTyLe(),
+                    sau.tyLeToiThieu(), actor));
         }
     }
 
