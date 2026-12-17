@@ -115,6 +115,12 @@ public class DeXuatCuocHop {
         }
     }
 
+    /** Ordered identity snapshot; null entries represent department or legacy text rows. */
+    public List<Integer> idsThanhPhan(String loai) {
+        return thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu)).map(p -> p.nguoiDungId).toList();
+    }
+
     /** Gắn định danh của thành phần cá nhân; các dòng phòng ban vẫn chỉ là mô tả. */
     public void ganDinhDanhThanhPhan(String loai, List<Integer> ids) {
         if (ids == null) return;

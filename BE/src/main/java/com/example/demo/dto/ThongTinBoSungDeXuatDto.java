@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.example.demo.entity.ThongTinBoSungDeXuat;
+import com.example.demo.entity.DeXuatCuocHop;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -39,6 +40,17 @@ public record ThongTinBoSungDeXuatDto(
         return new ThongTinBoSungDeXuatDto(muc.getKetQuaKyVong(), gio, muc.getDiaDiemDeXuat(),
                 muc.getNenTangTrucTuyen(), muc.getLienKetTrucTuyen(), muc.getHuongDanTrucTuyen(),
                 muc.getThanhPhanBatBuoc(), muc.getThanhPhanTuyChon(), muc.getYeuCauChuanBi(), muc.getLienKetTaiLieu());
+    }
+
+    public static ThongTinBoSungDeXuatDto tuDeXuat(DeXuatCuocHop deXuat) {
+        if (deXuat == null) return null;
+        var muc = tu(deXuat.getThongTinBoSung());
+        if (muc == null) return null;
+        return new ThongTinBoSungDeXuatDto(muc.ketQuaKyVong(), muc.khungGioDeXuat(),
+                muc.diaDiemDeXuat(), muc.nenTangTrucTuyen(), muc.lienKetTrucTuyen(),
+                muc.huongDanTrucTuyen(), muc.thanhPhanBatBuoc(), muc.thanhPhanTuyChon(),
+                muc.yeuCauChuanBi(), muc.lienKetTaiLieu(),
+                deXuat.idsThanhPhan("BAT_BUOC"), deXuat.idsThanhPhan("TUY_CHON"));
     }
 
     public ThongTinBoSungDeXuat denHoSo(String loaiHinh) {

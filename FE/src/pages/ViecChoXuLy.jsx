@@ -5,8 +5,13 @@ import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 
 export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc, onMoDoiLich }) {
   const [xemTatCa, setXemTatCa] = useState(false)
-  const doiLich = duLieuViec['doi-lich-can-xu-ly']
+  const coDoiLich = cacMucXuLy.includes('phan-hoi-doi-lich')
+  const doiLich = coDoiLich ? duLieuViec['doi-lich-can-xu-ly'] : null
   const mucXuLy = [
+    { id: 'loi-moi', ten: 'Lời mời họp cần phản hồi', ketQua: duLieuViec['loi-moi'] },
+    { id: 'tham-gia-bieu-quyet', ten: 'Biểu quyết cần bỏ phiếu', ketQua: duLieuViec['bieu-quyet'] },
+    { id: 'bau-chon', ten: 'Bầu chọn cần tham gia', ketQua: duLieuViec['bau-chon'] },
+    { id: 'de-xuat', ten: 'Đề xuất mới chờ tiếp nhận', ketQua: duLieuViec['de-xuat'] },
     {
       id: 'ho-so-chuyen-cap', ten: 'Chờ bạn chuyển cấp',
       ketQua: duLieuViec['ho-so-chuyen-cap'],
@@ -15,6 +20,8 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
     { id: 'ho-so-cho-duyet', tab: 'ke-hoach', ten: 'Kế hoạch chờ bạn duyệt', ketQua: duLieuViec['ke-hoach'] },
     { id: 'ho-so-cho-duyet', tab: 'bien-ban-duyet', ten: 'Biên bản chờ bạn duyệt', ketQua: duLieuViec['bien-ban-duyet'] },
     { id: 'ho-so-cho-duyet', tab: 'ket-luan', ten: 'Kết luận chờ bạn duyệt', ketQua: duLieuViec['ket-luan-duyet'] },
+    { id: 'van-ban-cho-phat-hanh', tab: 'bien-ban-phat-hanh', ten: 'Biên bản chờ phát hành', ketQua: duLieuViec['bien-ban-phat-hanh'] },
+    { id: 'van-ban-cho-phat-hanh', tab: 'ket-luan', ten: 'Kết luận chờ phát hành', ketQua: duLieuViec['ket-luan-phat-hanh'] },
     { id: 'phan-hoi-doi-lich', ten: 'Lịch mới cần bạn phản hồi', ketQua: duLieuViec['phan-hoi-doi-lich'] },
     {
       id: 'phan-hoi-ke-hoach', ten: 'Kế hoạch cần chỉnh sửa',
@@ -54,15 +61,20 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
           </ul>
         </div>
       )}
+      {coDoiLich && !doiLich && <p role="status" className="px-4 py-2 text-xs text-slate-600">Đang kiểm tra yêu cầu dời lịch…</p>}
       {doiLich?.loi && <p role="status" className="px-4 py-2 text-sm text-amber-900">Chưa tải được danh sách dời lịch cần xử lý.</p>}
       <ul className="divide-y divide-slate-100 px-4">
-        {!hienThi.length && !doiLich?.hoSo?.length && !doiLich?.loi && <li className="em-dashboard-empty">Bạn đã xử lý hết công việc đang chờ.</li>}
+        {!hienThi.length && (!coDoiLich || doiLich?.hoSo?.length === 0) && <li className="em-dashboard-empty">Bạn đã xử lý hết công việc đang chờ.</li>}
         {hienThi.map(({ id, tab, ten, ketQua }) => (
-          <li key={tab ?? id} className="min-w-0">
+          <li key={id + ':' + (tab ?? '')} className="min-w-0">
             <button type="button" onClick={() => onMoMuc(id, true, tab)}
               className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm hover:bg-blue-50">
               <span className="font-semibold text-slate-800 phong-toi:text-phong-chu">{ten}
-                {ketQua?.hoSo?.[0]?.tieuDe && <small className="block font-normal text-slate-500">{ketQua.hoSo[0].tieuDe}</small>}
+                {ketQua?.hoSo?.slice(0, 2).map((hoSo, i) => {
+                  const tenHoSo = hoSo.tieuDeBieuQuyet ?? hoSo.tieuDe ?? hoSo.tieuDeCuocHop
+                  return tenHoSo && <small key={i} className="block font-normal text-slate-500">{tenHoSo}</small>
+                })}
+                {ketQua?.hoSo?.length > 2 && <small className="block font-normal text-slate-500">+{ketQua.hoSo.length - 2} việc khác</small>}
               </span>
               <span className={ketQua?.loi ? 'text-xs text-amber-800 phong-toi:text-phong-vang' : 'em-view-badge ms-auto'}>
                 {ketQua?.loi ? 'Chưa tải được' : ketQua?.hoSo?.length ?? '…'}

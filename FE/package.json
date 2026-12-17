@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:workflow": "node --test src/utils/trangThaiLichMoi.test.js",
+    "test:workflow": "node --test src/utils/trangThaiLichMoi.test.js src/pages/dexuat/mauDeXuat.test.js src/pages/thamdu/dieuHanh.test.js",
     "test:report": "node --test src/pages/baoCao.test.js src/pages/xuatBaoCao.test.js"
   },
   "dependencies": {

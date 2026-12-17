@@ -26,16 +26,25 @@ const NGUON = [
 export function useSoViecChoXuLy(token, cacMuc) {
   const phien = useDongBoDuLieu()
   const khoa = cacMuc.map(({ id }) => id).join(',')
-  const [nguon, setNguon] = useState({})
+  const [trangThaiNguon, setTrangThaiNguon] = useState({ token: null, khoa: '', duLieu: {} })
+  // Don't display another account's pending work during role/account changes.
+  const nguon = trangThaiNguon.token === token && trangThaiNguon.khoa === khoa ? trangThaiNguon.duLieu : {}
   useEffect(() => {
     const controller = new AbortController()
     const hienThi = new Set(khoa.split(','))
+    const ghiNguon = (id, muc) => {
+      if (controller.signal.aborted) return
+      setTrangThaiNguon(cu => ({
+        token, khoa,
+        duLieu: { ...(cu.token === token && cu.khoa === khoa ? cu.duLieu : {}), [id]: muc },
+      }))
+    }
     for (const [id, api, menu] of NGUON) {
       if (!menu.some((muc) => hienThi.has(muc))) continue
       api(token, controller.signal).then((hoSo) => {
-        if (!controller.signal.aborted) setNguon((cu) => ({ ...cu, [id]: { hoSo } }))
+        ghiNguon(id, { hoSo })
       }).catch(() => {
-        if (!controller.signal.aborted) setNguon((cu) => ({ ...cu, [id]: { loi: true } }))
+        ghiNguon(id, { loi: true })
       })
     }
     return () => controller.abort()

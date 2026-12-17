@@ -516,7 +516,8 @@ public class DeXuatCuocHopService {
                 ch.getMucTieu(),
                 ch.getNoiDungDuKien(),
                 ch.getThoiLuongDuKienPhut(),
-                laChiTiet ? ThongTinBoSungDeXuatDto.tu(ch.getThongTinDeXuat()) : null,
+                laChiTiet ? (ch.getDeXuat() == null ? ThongTinBoSungDeXuatDto.tu(ch.getThongTinDeXuat())
+                        : ThongTinBoSungDeXuatDto.tuDeXuat(ch.getDeXuat())) : null,
                 ch.getLoaiHinh(),
                 ch.getPhamViCuocHop(),
                 ch.getPhongBanChuTri() != null

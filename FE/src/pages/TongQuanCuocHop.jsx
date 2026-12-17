@@ -174,8 +174,7 @@ export default function TongQuanCuocHop({
         ))}
       </section>
 
-      {danhSach && !loi && <BaoCaoCuocHop danhSach={danhSach} nguoiDung={nguoiDung}
-        lich={duLieuLich.loi || !coLichHop ? null : duLieuLich.lich} />}
+
 
       <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
         <div className="min-w-0 space-y-4">
@@ -272,6 +271,8 @@ export default function TongQuanCuocHop({
         </section>
       )}
 
+      {danhSach && !loi && <BaoCaoCuocHop danhSach={danhSach} nguoiDung={nguoiDung}
+        lich={duLieuLich.loi || !coLichHop ? null : duLieuLich.lich} />}
     </div>
   )
 }
