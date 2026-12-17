@@ -153,6 +153,11 @@ public class LichSuPheDuyetService {
                 throw new RuntimeException("Thao tác mở lại phải gắn với lần trình kế hoạch");
             }
         }
+        case "DE_NGHI_HUY", "DONG_Y_HUY", "TU_CHOI_HUY", "RUT_DE_NGHI_HUY" -> {
+            if (!"LICH_HOP".equals(loaiPheDuyet) || lichHop == null || yeuCauPheDuyet == null) {
+                throw new RuntimeException("Đề nghị hủy phải gắn lịch và lần duyệt kế hoạch");
+            }
+        }
         case "XEP_LICH", "TU_CHOT_LICH_MOI", "TU_GIU_LICH_CU" -> {
             if (!"LICH_HOP".equals(loaiPheDuyet)) {
                 throw new RuntimeException("Thao tác này chỉ áp dụng cho lịch họp");

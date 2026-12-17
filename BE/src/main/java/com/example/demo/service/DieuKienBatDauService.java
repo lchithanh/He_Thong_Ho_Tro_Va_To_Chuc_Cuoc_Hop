@@ -26,15 +26,19 @@ public class DieuKienBatDauService {
     private final ThanhVienCuocHopRepository thanhVienRepository;
     private final PhanCongXuLyKeHoachService phanCong;
     private final KhachMoiCuocHopRepository khachRepository;
+    private final com.example.demo.repository.LichSuPheDuyetRepository lichSuRepository;
 
     public record NguoiDieuHanh(Integer nguoiDungId, String hoTen, String vaiTro,
             boolean hoatDong, boolean daCoMat) {}
     public record NguoiThamDu(Integer id, boolean khachNgoai, String hoTen, String vaiTro,
             String trangThaiMoi, boolean hoatDong, boolean daCoMat, String loaiThamDu, boolean coTheDiemDanh) {}
+    public record DieuKien(String ma, String ten, boolean dat, String chiTiet) {}
+    public record ThieuBatBuoc(Integer id, String hoTen, String trangThaiMoi) {}
     public record BaoCao(boolean duocBatDau, boolean duocDiemDanh,
             LocalDateTime moDiemDanhLuc, LocalDateTime batDauDuKien, LocalDateTime ketThucDuKien, List<NguoiDieuHanh> nguoiDieuHanh, List<String> canXuLy, List<String> canhBao,
             List<NguoiThamDu> danhSachThamDu, int tongMoi, int coMat, int tongTinhTyLe, int coMatTinhTyLe, int tyLeToiThieu,
-            boolean datTyLe, boolean duocNgoaiLe, List<LanGiamTyLeThamDu> lichSuGiamTyLe) {}
+            boolean datTyLe, boolean duocNgoaiLe, List<LanGiamTyLeThamDu> lichSuGiamTyLe,
+            List<DieuKien> dieuKien, List<ThieuBatBuoc> thieuBatBuoc) {}
 
     NguoiDung thuKyToChuc(CuocHop hop) {
         var lanTrinh = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
@@ -89,33 +93,54 @@ public class DieuKienBatDauService {
         var lich = ThaoTacCuocHop.lichHienHanh(hop);
         boolean trongHoacSauHop = ThaoTacCuocHop.dangDienRa(hop) || "DA_KET_THUC".equals(hop.getTrangThai());
         boolean dangChuanBi = ThaoTacCuocHop.coTheLapLich(hop);
-        boolean lichHopLe = ThaoTacCuocHop.coLichDaXacNhan(hop);
-        boolean quaGio = lichHopLe && lich.getThoiGianKetThuc() != null && !now.isBefore(lich.getThoiGianKetThuc());
+        boolean lichHopLe = ThaoTacCuocHop.coLichDaXacNhan(hop)
+                && lich.getThoiGianBatDau() != null && lich.getThoiGianKetThuc() != null
+                && lich.getThoiGianKetThuc().isAfter(lich.getThoiGianBatDau());
+        boolean quaGio = lichHopLe && !now.isBefore(lich.getThoiGianKetThuc());
         boolean denGio = lichHopLe && trongGioDiemDanh(lich, now) && !quaGio;
         List<String> canXuLy = new ArrayList<>();
-        if (!dangChuanBi) canXuLy.add("Cuộc họp chưa ở bước tổ chức hoặc đã bắt đầu.");
-        if (!lichHopLe) canXuLy.add("Cần lịch đã xác nhận, không có yêu cầu dời lịch đang chờ.");
         List<String> canhBao = new ArrayList<>();
+        List<DieuKien> dieuKien = new ArrayList<>();
+        themDieuKien(dieuKien, canXuLy, "KE_HOACH", "Kế hoạch đã duyệt và được bàn giao",
+                dangChuanBi, "Cuộc họp chưa ở bước tổ chức hoặc đã bắt đầu.");
+        themDieuKien(dieuKien, canXuLy, "LICH", "Có lịch hợp lệ",
+                lichHopLe, "Cần lịch đã xác nhận, hợp lệ và không có yêu cầu dời lịch đang chờ.");
         if (lichHopLe && !trongHoacSauHop) {
             if (!trongGioDiemDanh(lich, now)) canhBao.add("Chưa đến thời điểm mở điểm danh (trước giờ họp 30 phút).");
-            if (now.isBefore(lich.getThoiGianBatDau())) canXuLy.add("Chưa đến giờ bắt đầu theo lịch đã xác nhận.");
-            if (quaGio) canXuLy.add("Lịch đã hết giờ. Cần dời lịch trước khi tổ chức.");
+            themDieuKien(dieuKien, canXuLy, "GIO_HOP", "Đúng khung giờ bắt đầu",
+                    !now.isBefore(lich.getThoiGianBatDau()) && !quaGio,
+                    quaGio ? "Lịch đã hết giờ. Cần dời lịch trước khi tổ chức." : "Chưa đến giờ bắt đầu theo lịch đã xác nhận.");
+            if ("TRUC_TIEP".equals(hop.getLoaiHinh())) {
+                boolean phongSanSang = lich.getPhongHop() != null && "SAN_SANG".equals(lich.getPhongHop().getTrangThai());
+                themDieuKien(dieuKien, canXuLy, "PHONG", "Phòng họp sẵn sàng", phongSanSang,
+                        "Phòng họp chưa sẵn sàng. Dời lịch hoặc đổi phòng trước khi tổ chức.");
+            }
+        }
+        if (dangChuanBi && lich != null) {
+            var yc = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
+            boolean choHuy = QuyTacDeNghiHuyCuocHop.dangCho(lichSuRepository, hop, lich, yc);
+            themDieuKien(dieuKien, canXuLy, "DE_NGHI_HUY", "Không có đề nghị hủy đang chờ",
+                    !choHuy, "Đề nghị hủy đang chờ quyết định. Cần xử lý hoặc rút đề nghị trước khi bắt đầu.");
         }
         var thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hop.getCuocHopId());
         NguoiDung chuTri = hop.getNguoiChuTri();
         NguoiDung thuKy = thuKyToChuc(hop);
         var nguoiDieuHanh = List.of(muc(chuTri, "Chủ trì", thanhVien, lich, now, trongHoacSauHop),
                 muc(thuKy, "Thư ký tổ chức", thanhVien, lich, now, trongHoacSauHop));
-        for (var muc : nguoiDieuHanh) {
-            if (!muc.hoatDong()) canXuLy.add(muc.vaiTro() + " chưa được phân công hoặc tài khoản không hoạt động.");
-            else if (!muc.daCoMat()) (trongHoacSauHop ? canhBao : canXuLy).add(muc.vaiTro() + " chưa được thư ký xác nhận có mặt.");
+        for (int i = 0; i < nguoiDieuHanh.size(); i++) {
+            var muc = nguoiDieuHanh.get(i);
+            String lyDo = !muc.hoatDong() ? muc.vaiTro() + " chưa được phân công hoặc tài khoản không hoạt động."
+                    : muc.vaiTro() + " chưa được thư ký xác nhận có mặt.";
+            themDieuKien(dieuKien, trongHoacSauHop ? canhBao : canXuLy,
+                    i == 0 ? "CHU_TRI" : "THU_KY", muc.vaiTro() + " có mặt",
+                    muc.hoatDong() && muc.daCoMat(), lyDo);
         }
-        if (thuKy != null && !phanCong.laThuKyToChuc(hop, thuKy.getNguoiDungId())) {
-            canXuLy.add("Thư ký chưa được bàn giao quyền tổ chức.");
-        }
-        if (chuTri != null && thuKy != null && Objects.equals(chuTri.getNguoiDungId(), thuKy.getNguoiDungId())) {
-            canXuLy.add("Chủ trì và thư ký tổ chức phải là hai người khác nhau.");
-        }
+        boolean banGiao = thuKy != null && phanCong.laThuKyToChuc(hop, thuKy.getNguoiDungId());
+        themDieuKien(dieuKien, canXuLy, "BAN_GIAO", "Thư ký có quyền tổ chức", banGiao,
+                "Thư ký chưa được bàn giao quyền tổ chức.");
+        boolean khacNguoi = chuTri != null && thuKy != null && !Objects.equals(chuTri.getNguoiDungId(), thuKy.getNguoiDungId());
+        themDieuKien(dieuKien, canXuLy, "PHAN_CONG", "Chủ trì và thư ký khác nhau", khacNguoi,
+                "Chủ trì và thư ký tổ chức phải là hai người khác nhau.");
         boolean duocDiemDanh = dangChuanBi && denGio && phanCong.laThuKyToChuc(hop, nguoiDungId);
         var ds = new ArrayList<NguoiThamDu>();
         var ids = new java.util.HashSet<Integer>();
@@ -147,13 +172,52 @@ public class DieuKienBatDauService {
         // Lời mời cũ chưa phân loại và khách ngoài giữ cách tính thận trọng trước đây.
         var tinhTyLe = ds.stream().filter(m -> !QuyTacLoiMoiHop.NAM_THONG_TIN.equals(m.loaiThamDu())).toList();
         int tongTinhTyLe = tinhTyLe.size(), coMatTinhTyLe = (int) tinhTyLe.stream().filter(NguoiThamDu::daCoMat).count();
+        // Người bắt buộc khác với ngưỡng tỷ lệ: không thể dùng ngoại lệ tỷ lệ để bỏ qua họ.
+        var thieuBatBuoc = new java.util.LinkedHashMap<Integer, ThieuBatBuoc>();
+        for (var m : ds) {
+            if (!m.khachNgoai() && !"PHAN_CONG".equals(m.trangThaiMoi())
+                    && QuyTacLoiMoiHop.BAT_BUOC.equals(m.loaiThamDu()) && !m.daCoMat()) {
+                thieuBatBuoc.put(m.id(), new ThieuBatBuoc(m.id(), m.hoTen(), m.trangThaiMoi()));
+            }
+        }
+        // Người bắt buộc đã có định danh trong đề xuất gốc không được bỏ qua bằng cách không mời/thu hồi.
+        // Dòng mô tả phòng ban và hồ sơ cũ không có ID không suy diễn thành một cá nhân.
+        if (!trongHoacSauHop && hop.getDeXuat() != null) {
+            var deXuat = hop.getDeXuat();
+            var batBuocIds = deXuat.idsThanhPhan("BAT_BUOC");
+            var tt = deXuat.getThongTinBoSung();
+            String[] ten = tt == null || tt.getThanhPhanBatBuoc() == null ? new String[0] : tt.getThanhPhanBatBuoc().split("\\R");
+            for (int i = 0; i < batBuocIds.size(); i++) {
+                Integer id = batBuocIds.get(i);
+                if (id == null || thieuBatBuoc.containsKey(id)) continue;
+                var m = ds.stream().filter(x -> !x.khachNgoai() && id.equals(x.id())).findFirst().orElse(null);
+                if (m != null && m.daCoMat()) continue;
+                var tv = thanhVien.stream().filter(x -> id.equals(x.getId().getNguoiDungId())).findFirst().orElse(null);
+                String hoTen = m != null ? m.hoTen() : tv != null && tv.getNguoiDung() != null
+                        ? tv.getNguoiDung().getHoTen() : i < ten.length ? ten[i] : "Người tham dự (ID " + id + ")";
+                String trangThai = m != null ? m.trangThaiMoi()
+                        : tv != null && "DA_HUY".equals(tv.getTrangThaiMoi()) ? "DA_HUY" : "CHUA_MOI";
+                thieuBatBuoc.put(id, new ThieuBatBuoc(id, hoTen, trangThai));
+            }
+        }
+        String lyDoBatBuoc = "Còn " + thieuBatBuoc.size() + " người bắt buộc chưa có mặt. Kiểm tra lời mời hoặc dời lịch.";
+        themDieuKien(dieuKien, trongHoacSauHop ? canhBao : canXuLy, "BAT_BUOC", "Thành phần bắt buộc có mặt",
+                thieuBatBuoc.isEmpty(), lyDoBatBuoc);
         boolean dat = datTyLe(coMatTinhTyLe, tongTinhTyLe, nguong);
         boolean ngoaiLe = !dat && canXuLy.isEmpty() && ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId);
-        if (!dat) canhBao.add("Chưa đạt tỷ lệ tối thiểu " + nguong + "%." + (trongHoacSauHop ? " Không khóa cuộc họp." : " Chỉ chủ trì được tiếp tục với lý do."));
+        themDieuKien(dieuKien, canhBao, "TY_LE", "Đạt tỷ lệ tham dự tối thiểu", dat,
+                "Chưa đạt tỷ lệ tối thiểu " + nguong + "%." + (trongHoacSauHop ? " Không khóa cuộc họp."
+                        : canXuLy.isEmpty() ? " Chỉ chủ trì có thể tiếp tục với lý do." : " Không được bỏ qua các điều kiện bắt buộc."));
         return new BaoCao(canXuLy.isEmpty() && dat, duocDiemDanh,
                 lichHopLe ? mocMoDiemDanh(lich) : null, lichHopLe ? lich.getThoiGianBatDau() : null,
                 lichHopLe ? lich.getThoiGianKetThuc() : null, nguoiDieuHanh, List.copyOf(canXuLy), List.copyOf(canhBao),
-                List.copyOf(ds), tong, coMat, tongTinhTyLe, coMatTinhTyLe, nguong, dat, ngoaiLe, List.copyOf(hop.getLichSuGiamTyLeThamDu()));
+                List.copyOf(ds), tong, coMat, tongTinhTyLe, coMatTinhTyLe, nguong, dat, ngoaiLe, List.copyOf(hop.getLichSuGiamTyLeThamDu()),
+                List.copyOf(dieuKien), List.copyOf(thieuBatBuoc.values()));
+    }
+
+    private static void themDieuKien(List<DieuKien> ds, List<String> loi, String ma, String ten, boolean dat, String lyDo) {
+        ds.add(new DieuKien(ma, ten, dat, dat ? null : lyDo));
+        if (!dat) loi.add(lyDo);
     }
 
     /** Read-only aggregate for callers that have already checked meeting access. */

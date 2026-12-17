@@ -40,6 +40,135 @@ public class HuyCuocHopService {
         return coTheHuy(cuocHop) && coQuyenHuy(cuocHop, nguoiDungId);
     }
 
+    public record TrangThaiDeNghiHuy(String trangThai, Integer deNghiId, Integer lichHopId,
+            String nguoiDeNghi, String lyDo, String nguoiXuLy, String yKien,
+            boolean duocDeNghi, boolean duocQuyetDinh, boolean duocRut) {}
+
+    public record HoSoDeNghiHuy(Integer cuocHopId, String tieuDe, TrangThaiDeNghiHuy deNghi) {}
+
+    @Transactional(readOnly = true)
+    public List<HoSoDeNghiHuy> layDeNghiHuyChoToi(Integer actor) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
+        return lichSuRepository.timCuocHopCoDeNghiHuy(actor).stream()
+                .map(hop -> new HoSoDeNghiHuy(hop.getCuocHopId(), hop.getTieuDe(), trangThaiDeNghi(hop, actor)))
+                .filter(muc -> muc.deNghi().duocQuyetDinh()).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TrangThaiDeNghiHuy layDeNghiHuy(Integer cuocHopId, Integer actor) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp."));
+        kiemTraQuyenDeNghi(hop, actor);
+        return trangThaiDeNghi(hop, actor);
+    }
+
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public TrangThaiDeNghiHuy deNghiHuy(Integer cuocHopId, Integer actor, Integer lichHopId, String lyDo) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
+        CuocHop hop = khoaCuocHop(cuocHopId);
+        kiemTraQuyenDeNghi(hop, actor);
+        var tt = trangThaiDeNghi(hop, actor);
+        if (!tt.duocDeNghi() || !java.util.Objects.equals(tt.lichHopId(), lichHopId)) {
+            throw loi(HttpStatus.CONFLICT, "Không còn được đề nghị hủy lịch này hoặc đã có đề nghị đang chờ.");
+        }
+        String noiDung = chuanHoaLyDo(lyDo);
+        var yc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
+        lichSuService.ghiNhan(cuocHopId, lichHopId, null, actor, "LICH_HOP", QuyTacDeNghiHuyCuocHop.DE_NGHI, noiDung, yc);
+        thongBao.gui(hop, actor, "CUOC_HOP_DE_NGHI_HUY", "Có đề nghị hủy cuộc họp",
+                hop.getTieuDe() + "\\nLý do: " + noiDung + "\\nCuộc họp chưa bị hủy, vui lòng xử lý đề nghị.",
+                yc.getNguoiDuyet(), hop.getNguoiChuTri(), hop.getNguoiDeXuat());
+        capNhatRealtime.baoCuocHop(hop, actor);
+        return trangThaiDeNghi(hop, actor);
+    }
+
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public TrangThaiDeNghiHuy xuLyDeNghiHuy(Integer cuocHopId, Integer actor, Integer deNghiId, String thaoTac, String lyDo) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
+        CuocHop hop = khoaCuocHop(cuocHopId);
+        kiemTraQuyenDeNghi(hop, actor);
+        var tt = trangThaiDeNghi(hop, actor);
+        if (!"CHO_XU_LY".equals(tt.trangThai()) || !QuyTacDeNghiHuyCuocHop.dungDeNghi(tt.deNghiId(), deNghiId)) {
+            throw loi(HttpStatus.CONFLICT, "Đề nghị không còn chờ xử lý. Hãy tải lại hồ sơ.");
+        }
+        boolean rut = QuyTacDeNghiHuyCuocHop.RUT.equals(thaoTac);
+        boolean dongY = QuyTacDeNghiHuyCuocHop.DONG_Y.equals(thaoTac);
+        if (!rut && !dongY && !QuyTacDeNghiHuyCuocHop.TU_CHOI.equals(thaoTac)) {
+            throw loi(HttpStatus.BAD_REQUEST, "Thao tác xử lý không hợp lệ.");
+        }
+        if (rut ? !tt.duocRut() : !tt.duocQuyetDinh()) {
+            throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền xử lý đề nghị này.");
+        }
+        String noiDung = chuanHoaLyDo(lyDo);
+        var yc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
+        var deNghi = lichSuRepository.findById(deNghiId)
+                .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Không tìm thấy đề nghị."));
+        lichSuService.ghiNhan(cuocHopId, tt.lichHopId(), null, actor, "LICH_HOP", thaoTac, noiDung, yc);
+        if (dongY) {
+            // Dùng đúng luồng hủy hiện tại: hủy lịch, đóng hồ sơ, thông báo và email.
+            huy(cuocHopId, actor, noiDung);
+            return new TrangThaiDeNghiHuy("DA_HUY", deNghiId, tt.lichHopId(), tt.nguoiDeNghi(), tt.lyDo(),
+                    ten(nguoiDungHienTaiService.layTaiKhoanHoatDong(actor)), noiDung, false, false, false);
+        }
+        thongBao.gui(hop, actor, "CUOC_HOP_XU_LY_DE_NGHI_HUY",
+                rut ? "Đã rút đề nghị hủy cuộc họp" : "Không đồng ý đề nghị hủy cuộc họp",
+                hop.getTieuDe() + "\\n" + noiDung, deNghi.getNguoiPheDuyet(), yc.getNguoiDuyet(), hop.getNguoiChuTri(), hop.getNguoiDeXuat());
+        capNhatRealtime.baoCuocHop(hop, actor);
+        return trangThaiDeNghi(hop, actor);
+    }
+
+    private TrangThaiDeNghiHuy trangThaiDeNghi(CuocHop hop, Integer actor) {
+        var lich = ThaoTacCuocHop.lichHienHanh(hop);
+        var yc = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(hop.getCuocHopId());
+        var logs = QuyTacDeNghiHuyCuocHop.lichSu(lichSuRepository, hop, lich, yc);
+        var moiNhat = logs.isEmpty() ? null : logs.getFirst();
+        var deNghi = logs.stream().filter(l -> QuyTacDeNghiHuyCuocHop.DE_NGHI.equals(l.getHanhDong())).findFirst().orElse(null);
+        boolean conHieuLuc = ThaoTacCuocHop.coTheLapLich(hop) && lich != null && yc != null
+                && yc.getTrangThai() == TrangThai.DA_DUYET;
+        boolean pending = conHieuLuc && moiNhat != null && QuyTacDeNghiHuyCuocHop.DE_NGHI.equals(moiNhat.getHanhDong());
+        boolean laThuKy = phanCongXuLyKeHoachService.laThuKyToChuc(hop, actor);
+        boolean coNguoiDuyet = conHieuLuc && yc.getNguoiDuyet() != null
+                && NguoiDungHienTaiService.dangHoatDong(yc.getNguoiDuyet())
+                && duocHuy(hop, yc.getNguoiDuyet().getNguoiDungId());
+        boolean laNguoiDuyet = coNguoiDuyet && java.util.Objects.equals(actor, yc.getNguoiDuyet().getNguoiDungId())
+                && deNghi != null && deNghi.getNguoiPheDuyet() != null
+                && !java.util.Objects.equals(actor, deNghi.getNguoiPheDuyet().getNguoiDungId());
+        String trangThai = !conHieuLuc ? "KHONG_HIEU_LUC" : pending ? "CHO_XU_LY" : moiNhat == null ? "CHUA_DE_NGHI"
+                : QuyTacDeNghiHuyCuocHop.TU_CHOI.equals(moiNhat.getHanhDong()) ? "KHONG_DONG_Y"
+                : QuyTacDeNghiHuyCuocHop.RUT.equals(moiNhat.getHanhDong()) ? "DA_RUT" : "DA_HUY";
+        return new TrangThaiDeNghiHuy(trangThai, deNghi == null ? null : deNghi.getLichSuPheDuyetId(),
+                lich == null ? null : lich.getLichHopId(), deNghi == null ? null : ten(deNghi.getNguoiPheDuyet()),
+                deNghi == null ? null : deNghi.getYKien(), moiNhat == null || pending ? null : ten(moiNhat.getNguoiPheDuyet()),
+                moiNhat == null || pending ? null : moiNhat.getYKien(),
+                conHieuLuc && laThuKy && coNguoiDuyet && !pending && !ThaoTacCuocHop.choXacNhanDoiLich(hop)
+                        && !java.util.Objects.equals(actor, yc.getNguoiDuyet().getNguoiDungId()), pending && laNguoiDuyet,
+                pending && laThuKy);
+    }
+
+    private CuocHop khoaCuocHop(Integer id) {
+        return cuocHopRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp."));
+    }
+
+    private void kiemTraQuyenDeNghi(CuocHop hop, Integer actor) {
+        if (!phanCongXuLyKeHoachService.laThuKyToChuc(hop, actor) && !duocHuy(hop, actor)
+                && !ThaoTacCuocHop.laNguoiChuTri(hop, actor)) {
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ người phụ trách hoặc người có quyền hủy được xem đề nghị.");
+        }
+    }
+
+    private static String ten(com.example.demo.entity.NguoiDung nd) { return nd == null ? null : nd.getHoTen(); }
+
+    private static String chuanHoaLyDo(String lyDo) {
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500)
+            throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do từ 1 đến 500 ký tự.");
+        return lyDo.strip();
+    }
+
+    private static ResponseStatusException loi(HttpStatus status, String message) {
+        return new ResponseStatusException(status, message);
+    }
+
     String lyDoDaHuy(CuocHop cuocHop) {
         if (!"DA_HUY".equals(cuocHop.getTrangThai())) return null;
         return lichSuRepository
@@ -64,6 +193,12 @@ public class HuyCuocHopService {
         }
 
         String lyDoHuy = lyDo.strip();
+        var lichHienHanh = ThaoTacCuocHop.lichHienHanh(cuocHop);
+        var lanHienHanh = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
+        if (QuyTacDeNghiHuyCuocHop.dangCho(lichSuRepository, cuocHop, lichHienHanh, lanHienHanh)) {
+            lichSuService.ghiNhan(cuocHopId, lichHienHanh.getLichHopId(), null, nguoiDungId, "LICH_HOP",
+                    QuyTacDeNghiHuyCuocHop.DONG_Y, lyDoHuy, lanHienHanh);
+        }
         List<LichHop> cacLich = lichHopRepository.findByCuocHop_CuocHopIdOrderByThoiGianBatDauAsc(cuocHopId);
         LichHop lichDaCongBo = cacLich.stream()
                 .filter(ThaoTacLichHop::daXacNhan)

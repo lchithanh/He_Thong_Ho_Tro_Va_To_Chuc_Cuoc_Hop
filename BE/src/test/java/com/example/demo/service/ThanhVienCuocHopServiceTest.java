@@ -64,7 +64,7 @@ class ThanhVienCuocHopServiceTest {
                     mock(TrangThaiEmailDoiLich.class)),
             new DiemDanhCuocHopService(cuocHopRepository, thanhVienRepository, nguoiDungHienTai,
                     phanQuyen, phanCong, mock(CapNhatHoSoRealtime.class),
-                    new DieuKienBatDauService(thanhVienRepository, phanCong, mock(com.example.demo.repository.KhachMoiCuocHopRepository.class))));
+                    new DieuKienBatDauService(thanhVienRepository, phanCong, mock(com.example.demo.repository.KhachMoiCuocHopRepository.class), mock(com.example.demo.repository.LichSuPheDuyetRepository.class))));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 

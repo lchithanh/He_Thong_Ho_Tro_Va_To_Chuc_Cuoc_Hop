@@ -38,12 +38,26 @@ public interface LichSuPheDuyetRepository
     findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
             Integer yeuCauId, String loaiPheDuyet, java.util.Collection<String> cacHanhDong);
 
+    List<LichSuPheDuyet> findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+            Integer lichHopId, Integer yeuCauId, String loaiPheDuyet, java.util.Collection<String> hanhDong);
+
+    @Query("""
+            select distinct ls.cuocHop
+            from LichSuPheDuyet ls
+            where ls.loaiPheDuyet = 'LICH_HOP' and ls.hanhDong = 'DE_NGHI_HUY'
+              and ls.yeuCauPheDuyet.nguoiDuyet.nguoiDungId = :nguoiId
+              and ls.cuocHop.trangThai = 'DA_DUYET' and ls.cuocHop.buocXuLyHienTai = 'THU_KY_TO_CHUC'
+              and ls.lichHop.trangThai = 'DA_XAC_NHAN'
+            """)
+    List<com.example.demo.entity.CuocHop> timCuocHopCoDeNghiHuy(@Param("nguoiId") Integer nguoiId);
+
     @Query("""
             select ls
             from LichSuPheDuyet ls
             join fetch ls.nguoiPheDuyet
             where ls.yeuCauPheDuyet.yeuCauPheDuyetId in :yeuCauIds
-              and ls.loaiPheDuyet = 'KE_HOACH'
+              and (ls.loaiPheDuyet = 'KE_HOACH'
+                   or (ls.loaiPheDuyet = 'LICH_HOP' and ls.hanhDong in ('DE_NGHI_HUY', 'DONG_Y_HUY', 'TU_CHOI_HUY', 'RUT_DE_NGHI_HUY')))
             order by ls.thoiGianPheDuyet asc, ls.lichSuPheDuyetId asc
             """)
     List<LichSuPheDuyet> findLichSuKeHoachTheoYeuCauIds(

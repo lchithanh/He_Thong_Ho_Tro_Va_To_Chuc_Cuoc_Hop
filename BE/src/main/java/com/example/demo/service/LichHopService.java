@@ -256,7 +256,8 @@ public class LichHopService {
         boolean duocHuy = lamLai || duocHuyLich(lich, nguoiDungId);
         boolean duocSua = lamLai || (duocHuy && ThaoTacLichHop.dangDeXuat(lich) && !lich.isLaLichDoi()
                 && (ThaoTacCuocHop.dangLapKeHoach(ch) || ThaoTacCuocHop.coTheLapLich(ch)));
-        boolean duocDoi = ThaoTacLichHop.daXacNhan(lich) && lich.getThoiGianBatDau().isAfter(LocalDateTime.now())
+        boolean duocDoi = ThaoTacLichHop.daXacNhan(lich)
+                && java.util.Objects.equals(lich.getLichHopId(), ThaoTacCuocHop.lichHienHanh(ch) == null ? null : ThaoTacCuocHop.lichHienHanh(ch).getLichHopId())
                 && ThaoTacCuocHop.coTheLapLich(ch)
                 && !ThaoTacCuocHop.choXacNhanDoiLich(ch) && phanCong.laThuKyToChuc(ch, nguoiDungId);
         return new ChiTietLichCalendar(chuyenDoiResponse(lich), phong == null ? null : new LuaChonPhongHop(
@@ -297,6 +298,7 @@ public class LichHopService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ thư ký tổ chức được dời lịch");
         }
         if (!ThaoTacCuocHop.coTheLapLich(hop) || !ThaoTacLichHop.daXacNhan(lichCu)
+                || !java.util.Objects.equals(lichCu.getLichHopId(), ThaoTacCuocHop.lichHienHanh(hop) == null ? null : ThaoTacCuocHop.lichHienHanh(hop).getLichHopId())
                 || ThaoTacCuocHop.choXacNhanDoiLich(hop)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cần lịch đã xác nhận và chưa có yêu cầu dời lịch đang chờ xử lý");

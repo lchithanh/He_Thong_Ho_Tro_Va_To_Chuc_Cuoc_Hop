@@ -531,3 +531,25 @@ export async function layLichBanPhong(cuocHopId, token, ngay, signal) {
   const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/lich-ban-phong?${query}`, { token, signal })
   return docPhanHoiJson(response, 'Không tải được lịch sử dụng phòng.')
 }
+
+export async function layDeNghiHuyCuocHop(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cuộc họp.')
+}
+export async function guiDeNghiHuyCuocHop(cuocHopId, lichHopId, lyDo, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, {
+    method: 'POST', token, duLieu: { lichHopId, lyDo },
+  })
+  return docPhanHoiJson(response, 'Không gửi được đề nghị hủy.')
+}
+export async function xuLyDeNghiHuyCuocHop(cuocHopId, deNghiId, thaoTac, lyDo, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy/xu-ly`, {
+    method: 'POST', token, duLieu: { deNghiId, thaoTac, lyDo },
+  })
+  return docPhanHoiJson(response, 'Không xử lý được đề nghị hủy.')
+}
+
+export async function layDeNghiHuyChoToi(token, signal) {
+  const response = await goiApi('/api/cuoc-hop/de-nghi-huy/cho-toi', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cần xử lý.')
+}
