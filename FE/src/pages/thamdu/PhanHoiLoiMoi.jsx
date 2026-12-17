@@ -1,4 +1,3 @@
-import ChuongTrinhCuocHop from './ChuongTrinhCuocHop.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import LienKetDeXuat from '../../components/LienKetDeXuat.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -215,8 +214,6 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
             ))}
           </dl>
         </section>
-        {loiMoi.trangThaiCuocHop === 'DA_DUYET' && loiMoi.trangThaiLich !== 'DA_HUY' &&
-          <ChuongTrinhCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token} readOnly />}
         <div className="grid items-start gap-4 xl:grid-cols-2">
           <NhomTep ten="Tài liệu đề xuất" danhSach={chiTiet.deXuat} token={token} />
           <NhomTep ten="Tài liệu kế hoạch đã duyệt" danhSach={chiTiet.keHoach} token={token} />

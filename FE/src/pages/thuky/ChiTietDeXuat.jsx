@@ -29,7 +29,6 @@ import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
 import ThongTinCuocHop from './ThongTinCuocHop.jsx'
 import TaiLieuTongQuanCuocHop from './TaiLieuTongQuanCuocHop.jsx'
 import LichCuaHoSo from './LichCuaHoSo.jsx'
-import ChuongTrinhCuocHop from '../thamdu/ChuongTrinhCuocHop.jsx'
 import VanBanCuaHoSo from './VanBanCuaHoSo.jsx'
 import HoSoDaTrinh from './HoSoDaTrinh.jsx'
 import ThaoTacKeHoach from './ThaoTacKeHoach.jsx'
@@ -519,8 +518,6 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                 {tabHienThi === 'thong-tin' && (
                   <>
                     <ThongTinCuocHop chiTiet={chiTiet} />
-                    {coQuyenBatDau && <ChuongTrinhCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
-                      noiDungDuKien={chiTiet.noiDungDuKien} />}
                     {chiTiet.trangThai !== 'NHAP' && (
                       <LichCuaHoSo cuocHopId={cuocHopId} token={token} loaiHinh={chiTiet.loaiHinh}
                         lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet} />

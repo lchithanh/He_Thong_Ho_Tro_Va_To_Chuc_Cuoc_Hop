@@ -497,7 +497,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
               {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Lấy ghi chú gốc và điểm danh'}
             </button>
-            <button type="button" disabled={dangTaiGoiY || dangLuu} onClick={event=>{const el=event.currentTarget.form.querySelector('[data-vb-muc="ket-qua"]'); if(el) {el.open=true;el.scrollIntoView({block:'nearest'})};taiGoiY(event)}} className="border px-3 py-2 text-sm font-semibold">Lấy ghi nhận chương trình và bỏ phiếu</button>
+            <button type="button" disabled={dangTaiGoiY || dangLuu} onClick={event=>{const el=event.currentTarget.form.querySelector('[data-vb-muc="ket-qua"]'); if(el) {el.open=true;el.scrollIntoView({block:'nearest'})};taiGoiY(event)}} className="border px-3 py-2 text-sm font-semibold">Lấy kết quả bỏ phiếu</button>
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
           </div>
 
@@ -588,7 +588,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             {goiY?.length === 0 && <p className="text-sm">Chưa có kết quả đủ điều kiện tổng hợp.</p>}
             {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{muc.loai === 'NGHI_SU' ? 'Chương trình' : muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
+                <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
                 <button type="button" disabled={dangLuu || muc.batThuong}
                   onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
               </div>

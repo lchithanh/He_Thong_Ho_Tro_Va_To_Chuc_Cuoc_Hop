@@ -1,6 +1,5 @@
 import { useTyLeHop } from './useTyLeHop.js'
 import { ThoiLuong, TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
-import ChuongTrinhCuocHop from './ChuongTrinhCuocHop.jsx'
 import HopThongBao from '../../components/HopThongBao.jsx'
 import { useEffect, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
@@ -41,7 +40,6 @@ const MAU_DIEM_DANH = {
 const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 const CAC_MUC = [
   { id: 'noi-dung', ten: 'Nội dung', Icon: CalendarDays },
-  { id: 'chuong-trinh', ten: 'Chương trình', Icon: ClipboardList },
   { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
   { id: 'diem-danh', ten: 'Điểm danh', tacVuChuTri: 'Xem điểm danh', Icon: Users },
   { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
@@ -226,7 +224,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }, [cuocHopId, token, laNguoiDieuHanh, phienDongBo, lanTai, chiXemHoSo])
 
   const cacMuc = hop ? CAC_MUC.filter(({ id }) => {
-    if (chiXemHoSo) return ['chuong-trinh', 'ke-hoach-tai-lieu', 'tai-lieu'].includes(id)
+    if (chiXemHoSo) return ['ke-hoach-tai-lieu', 'tai-lieu'].includes(id)
     if (id === 'ghi-chu') return laThuKy && dangHop
     if (id === 'diem-danh') return laNguoiDieuHanh
     if (id === 'bieu-quyet') return laChuTri || coMat
@@ -419,8 +417,6 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
                     <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
                     <p role="status" className={phienCanDong?.length ? 'mt-2 font-bold text-red-700' : ''}>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
-                    {baoCaoKetThuc.coNghiSuDangThaoLuan && <button type="button" className="mt-2 font-semibold text-blue-900 underline phong-toi:text-phong-xanh"
-                      onClick={() => { setXacNhanKetThuc(false); chonMuc('chuong-trinh') }}>Mở nội dung đang thảo luận</button>}
                     {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
                       {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
                     </ul>}
@@ -493,8 +489,6 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                       </section>
                     </div>
                   )}
-                  {mucHienTai.id === 'chuong-trinh' && <ChuongTrinhCuocHop key={cuocHopId} cuocHopId={cuocHopId}
-                    token={token} readOnly={chiXemHoSo || !laNguoiDieuHanh || !dangHop} noiDungDuKien={hop.noiDungDuKien} />}
                   {mucHienTai.id === 'noi-dung' && coMat && dangHop && (
                     <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} chiPhienDangMo />
                   )}

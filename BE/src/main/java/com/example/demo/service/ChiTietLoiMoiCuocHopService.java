@@ -81,7 +81,7 @@ public class ChiTietLoiMoiCuocHopService {
         };
     }
 
-    ThanhVienCuocHop kiemTraQuyenXem(Integer cuocHopId, Integer nguoiDungId) {
+    private ThanhVienCuocHop kiemTraQuyenXem(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiDungId);
         var id = new ThanhVienCuocHopId();
         id.setCuocHopId(cuocHopId);
