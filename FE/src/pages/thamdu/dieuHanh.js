@@ -33,3 +33,43 @@ export function duLieuTyLeYeuCau(bc) {
     canThem: Math.max(0, Math.ceil(tong * nguong / 100) - coMat),
   }
 }
+
+
+/** Thành phần theo báo cáo máy chủ; bản ghi lời mời cũ không được dùng làm mẫu số. */
+export function danhSachDiemDanh(baoCao, danhSach = []) {
+  if (!Array.isArray(baoCao?.danhSachThamDu)) return null
+  const ds = Array.isArray(danhSach) ? danhSach : []
+  const byId = new Map(ds.map(tv => [tv.nguoiDungId, tv]))
+  const dsNoiBo = baoCao.danhSachThamDu.filter(tv => !tv.khachNgoai)
+  const ids = new Set(dsNoiBo.map(tv => tv.id))
+  const hienHanh = dsNoiBo.map(muc => {
+    const tv = byId.get(muc.id) || {}
+    const trangThai = muc.daCoMat ? 'CO_MAT'
+      : tv.thoiGianRoiCuocHop ? 'DA_ROI'
+      : muc.trangThaiMoi === 'TU_CHOI' || tv.trangThaiThamDu === 'VANG_MAT' ? 'VANG_MAT'
+      : 'CHUA_DIEM_DANH'
+    return { ...tv, nguoiDungId: muc.id, hoTen: muc.hoTen || tv.hoTen,
+      vaiTroHienHanh: muc.vaiTro, loaiThamDu: muc.loaiThamDu, trangThaiMoi: muc.trangThaiMoi,
+      trangThaiHienDien: trangThai, coTheDiemDanh: muc.coTheDiemDanh === true,
+      hoatDong: muc.hoatDong === true, daCoMat: muc.daCoMat === true }
+  })
+  return { hienHanh, ngoaiThanhPhan: ds.filter(tv => !ids.has(tv.nguoiDungId)) }
+}
+
+export function tongHopDiemDanh(ds = []) {
+  const dem = trangThai => ds.filter(tv => tv.trangThaiHienDien === trangThai).length
+  return { tong: ds.length, coMat: dem('CO_MAT'), vangMat: dem('VANG_MAT'),
+    roiSom: dem('DA_ROI'), chuaThamGia: dem('CHUA_DIEM_DANH'),
+    canDoiChieu: ds.filter(tv => tv.coTheDiemDanh && tv.thoiGianTuDiemDanh && !tv.thoiGianDoiChieuDiemDanh).length }
+}
+
+export function mocDenMuon(duKien, thucTe) {
+  const ds = [duKien, thucTe].filter(Boolean).map(v=>Date.parse(v)).filter(Number.isFinite)
+  return ds.length ? Math.max(...ds) : null
+}
+
+export function daDenMuon(tv, moc) {
+  const luc = Date.parse(tv?.thoiGianDiemDanh)
+  return (tv?.trangThaiHienDien === 'CO_MAT' || tv?.trangThaiHienDien === 'DA_ROI')
+    && moc != null && Number.isFinite(luc) && luc > moc
+}

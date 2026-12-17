@@ -44,7 +44,7 @@ public class DieuKienBatDauService {
             List<NguoiThamDu> danhSachThamDu, int tongMoi, int coMat, int tongTinhTyLe, int coMatTinhTyLe, int tyLeToiThieu,
             boolean datTyLe, boolean duocNgoaiLe, List<LanGiamTyLeThamDu> lichSuGiamTyLe,
             List<DieuKien> dieuKien, List<ThieuBatBuoc> thieuBatBuoc,
-            boolean cheDoDemo, boolean batDauSom, List<String> canXacNhan, int gioiHanLyDo) {}
+            boolean cheDoDemo, boolean batDauSom, List<String> canXacNhan, int gioiHanLyDo, LocalDateTime batDauThucTe) {}
 
     NguoiDung thuKyToChuc(CuocHop hop) {
         var lanTrinh = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
@@ -228,7 +228,7 @@ public class DieuKienBatDauService {
                 lichHopLe ? lich.getThoiGianKetThuc() : null, nguoiDieuHanh, List.copyOf(canXuLy), List.copyOf(canhBao),
                 List.copyOf(ds), tong, coMat, tongTinhTyLe, coMatTinhTyLe, nguong, dat, ngoaiLe, List.copyOf(hop.getLichSuGiamTyLeThamDu()),
                 List.copyOf(dieuKien), List.copyOf(thieuBatBuoc.values()), cheDoDemo, batDauSom,
-                List.copyOf(canXacNhan), 1000 - (cheDoDemo ? TIEN_TO_DEMO.length() : 0));
+                List.copyOf(canXacNhan), 1000 - (cheDoDemo ? TIEN_TO_DEMO.length() : 0), hop.getThoiGianBatDauThucTe());
     }
 
     private static void themDieuKien(List<DieuKien> ds, List<String> loi, String ma, String ten, boolean dat, String lyDo) {

@@ -194,5 +194,20 @@ public class ThanhVienCuocHopController {
 
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/quay-lai")
+    public ResponseEntity<Void> ghiNhanQuayLai(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("nguoiDungId") Integer nguoiDungId, Authentication authentication) {
+        thanhVienCuocHopService.ghiNhanQuayLai(cuocHopId, nguoiDungId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{cuocHopId}/thanh-vien/nhat-ky-tham-du")
+    public List<com.example.demo.service.NhatKyThamDuService.Moc> layNhatKyThamDu(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return thanhVienCuocHopService.layNhatKyThamDu(cuocHopId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+    }
+
     // Dùng lại hàm layNguoiDungId(Authentication) từ LichHopController.
 }

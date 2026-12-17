@@ -521,6 +521,14 @@ public class ThanhVienCuocHopService {
         diemDanhCuocHopService.ghiNhanRoiSom(cuocHopId, nguoiDungId, thuKyId);
     }
 
+    public void ghiNhanQuayLai(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
+        diemDanhCuocHopService.ghiNhanQuayLai(cuocHopId, nguoiDungId, thuKyId);
+    }
+
+    public java.util.List<NhatKyThamDuService.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
+        return diemDanhCuocHopService.layNhatKyThamDu(cuocHopId, actorId);
+    }
+
     private void kiemTraThuKy(Integer cuocHopId, Integer thuKyId) {
         if (!phanQuyenCuocHopService.laThuKyDuocPhanCong(cuocHopId, thuKyId)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ thư ký đang phụ trách được thực hiện thao tác này");

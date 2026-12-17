@@ -313,7 +313,7 @@ export default function HoSoTaiLieuPhongHop({
   cuocHopId, token, onQuanLyHoSo, hienTongHopSauHop = false, chiKeHoach = false,
 }) {
   const phienDongBo = useDongBoDuLieu()
-  const [nhomTaiLieu, setNhom] = useState('bienBan')
+  const [nhomTaiLieu, setNhom] = useState('keHoach')
   const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
   const [hoSo, setHoSo] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -387,7 +387,7 @@ export default function HoSoTaiLieuPhongHop({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {!chiKeHoach && <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
-          {CAC_NHOM.filter(({ id }) => id !== 'keHoach').map(({ id, ten }) => {
+          {CAC_NHOM.map(({ id, ten }) => {
             const soTep = demSoTaiLieu(hoSo, id)
             return (
               <button key={id} type="button" aria-label={ten} aria-pressed={nhom === id} onClick={() => setNhom(id)}

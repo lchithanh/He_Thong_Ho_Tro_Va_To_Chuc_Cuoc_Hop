@@ -156,6 +156,19 @@ export async function ghiNhanRoiSom(cuocHopId, nguoiDungId, token) {
   }
 }
 
+export async function ghiNhanQuayLai(cuocHopId, nguoiDungId, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/quay-lai`, { method: 'PUT', token })
+  if (!response.ok) {
+    const duLieu = await response.json().catch(() => null)
+    throw new Error(duLieu?.detail || duLieu?.message || 'Không ghi nhận được người quay lại cuộc họp.')
+  }
+}
+
+export async function layNhatKyThamDu(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/nhat-ky-tham-du`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được nhật ký tham dự.')
+}
+
 export async function moiDanhSachThanhVienCuocHop(cuocHopId, nguoiDuocMoiIds, thuMoi, token, loaiThamDuTheoNguoi = {}) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien/moi-nhieu`, {
     method: 'POST', token, duLieu: { nguoiDuocMoiIds, thuMoi, loaiThamDuTheoNguoi },
