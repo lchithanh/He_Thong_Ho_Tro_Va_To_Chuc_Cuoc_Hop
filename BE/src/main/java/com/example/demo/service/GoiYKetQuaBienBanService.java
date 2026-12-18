@@ -77,6 +77,8 @@ public class GoiYKetQuaBienBanService {
             if (k.hoaPhieu()) canhBao.add("Đồng phiếu; cần ghi nhận đúng quyết định của chủ trì.");
             StringBuilder noiDung = new StringBuilder("Biểu quyết #").append(k.bieuQuyetId()).append(": ")
                     .append(muc.tieuDe()).append("\n").append(thamGia);
+            if (List.of("CONG_KHAI", "AN_DANH").contains(java.util.Objects.toString(k.cheDoBieuQuyet(), "")))
+                noiDung.append("\nHình thức bỏ phiếu: ").append(QuyTacCheDoBauChon.ten(k.cheDoBieuQuyet()));
             k.luaChon().forEach(l -> noiDung.append("\n- ").append(l.noiDung()).append(": ").append(l.soPhieu()).append(" phiếu"));
             noiDung.append("\n").append(ketQua);
             if (muc.phienGocId() != null) noiDung.append("\nBiểu quyết lại từ phiên #").append(muc.phienGocId());
@@ -106,6 +108,8 @@ public class GoiYKetQuaBienBanService {
             String tieuDe = muc.tieuDe() + " — vòng " + v.soVong() + (muc.phanDinh() ? " (phân định)" : "");
             StringBuilder noiDung = new StringBuilder("Bầu chọn #").append(v.vongBauId()).append(": ")
                     .append(tieuDe).append("\n").append(thamGia);
+            if (QuyTacCheDoBauChon.hopLeKhiTao(muc.cheDoBauChon()))
+                noiDung.append("\nHình thức bỏ phiếu: ").append(QuyTacCheDoBauChon.ten(muc.cheDoBauChon()));
             muc.ungVien().forEach(u -> noiDung.append("\n- ").append(u.hoTen()).append(": ")
                     .append(u.soLuotChon()).append(" lượt chọn").append("DUOC_CHON".equals(u.ketQua()) ? " — được chọn" : ""));
             noiDung.append("\n").append(ketQua);

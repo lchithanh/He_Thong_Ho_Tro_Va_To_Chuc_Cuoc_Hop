@@ -99,6 +99,20 @@ class BieuQuyetPhuongAnServiceTest {
     }
 
     @Test
+    void taoPhienChonMotAnDanh() {
+        when(bieuQuyetRepository.save(any(BieuQuyet.class))).thenAnswer(req -> {
+            BieuQuyet phien = req.getArgument(0);
+            assertEquals("CHON_MOT", phien.getPhuongThuc());
+            assertEquals("AN_DANH", phien.getCheDoBieuQuyet());
+            phien.setBieuQuyetId(5);
+            return phien;
+        });
+        var request = new TaoBieuQuyetRequest("Chọn phương án", null, "AN_DANH",
+                null, batDau, ketThuc, List.of(2), null, "CHON_MOT", List.of("A", "B"));
+        assertEquals(5, service.taoBieuQuyet(1, request, 2));
+    }
+
+    @Test
     void tuChoiPhuongAnTrungSauKhiChuanHoaUnicodeVaKhoangTrang() {
         var loi = assertThrows(ResponseStatusException.class,
                 () -> service.taoBieuQuyet(1, yeuCau(List.of("Cách A", "  CA\u0301CH A ")), 2));

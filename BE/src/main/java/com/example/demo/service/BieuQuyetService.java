@@ -713,9 +713,6 @@ public class BieuQuyetService {
         if (!"CHON_MOT".equals(phuongThuc)) {
             throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ Có / Không hoặc chọn một phương án");
         }
-        if (!"CONG_KHAI".equals(request.cheDoBieuQuyet())) {
-            throw loi(HttpStatus.BAD_REQUEST, "Chọn phương án chỉ hỗ trợ chế độ công khai");
-        }
         List<String> danhSach = request.phuongAn();
         if (danhSach == null || danhSach.size() < 2 || danhSach.size() > 20
                 || danhSach.stream().anyMatch(Objects::isNull)) {

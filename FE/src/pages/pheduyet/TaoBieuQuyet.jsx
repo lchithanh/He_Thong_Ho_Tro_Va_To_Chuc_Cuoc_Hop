@@ -148,7 +148,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
       const duLieu = {
         tieuDe,
         noiDung: duLieuForm.get('noiDung')?.trim() || null,
-        cheDoBieuQuyet: phuongThuc === 'TAN_THANH' ? duLieuForm.get('cheDoBieuQuyet') : 'CONG_KHAI',
+        cheDoBieuQuyet: duLieuForm.get('cheDoBieuQuyet'),
         phuongThuc,
         phuongAn,
         thoiLuongPhut,
@@ -333,19 +333,12 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
               )}
 
               <div className="grid gap-3 sm:grid-cols-2">
-                {phuongThuc === 'TAN_THANH' ? (
-                  <label className="block font-medium">Chế độ
-                    <select name="cheDoBieuQuyet" className={LOP_TRUONG} defaultValue={banSua?.cheDoBieuQuyet ?? 'CONG_KHAI'}>
-                      <option value="CONG_KHAI">Công khai</option>
-                      <option value="AN_DANH">Ẩn danh</option>
-                    </select>
-                  </label>
-                ) : (
-                  <div>
-                    <p className="font-medium">Chế độ</p>
-                    <p className="mt-2 text-slate-700 phong-toi:text-phong-chu-phu">Công khai</p>
-                  </div>
-                )}
+                <label className="block font-medium">Hình thức bỏ phiếu
+                  <select name="cheDoBieuQuyet" className={LOP_TRUONG} defaultValue={banSua?.cheDoBieuQuyet ?? 'CONG_KHAI'}>
+                    <option value="CONG_KHAI">Công khai</option>
+                    <option value="AN_DANH">Bỏ phiếu kín (ẩn danh)</option>
+                  </select>
+                </label>
 
                 <div>
                   <label className="block font-medium">Thời lượng

@@ -25,7 +25,7 @@ public class BauChonController {
     private final BauChonService bauChon;
     private final NguoiDungHienTaiService nguoiDung;
 
-    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonService.CauHinhVong> cacVong, BauChonService.CauHinhDeCu cauHinhDeCu) {}
+    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonService.CauHinhVong> cacVong, BauChonService.CauHinhDeCu cauHinhDeCu, String cheDoBauChon) {}
     public record Mo(List<Integer> cuTriIds) {}
     public record Gui(List<Integer> ungVienIds) {}
 
@@ -43,7 +43,7 @@ public class BauChonController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Integer> tao(@PathVariable("cuocHopId") Integer cuocHopId, @RequestBody Tao request, Authentication auth) {
         return Map.of("cuocBauId", bauChon.tao(cuocHopId, nguoiDung.layNguoiDungId(auth),
-                request.tieuDe(), request.ungVienIds(), request.cacVong(), request.cauHinhDeCu()));
+                request.tieuDe(), request.ungVienIds(), request.cacVong(), request.cauHinhDeCu(), request.cheDoBauChon()));
     }
 
     public record Duyet(boolean dongY, String lyDo) {}
