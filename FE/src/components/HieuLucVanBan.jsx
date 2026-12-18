@@ -9,13 +9,13 @@ import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
 const TEN = { PHAT_HANH: 'Phát hành lần đầu', DINH_CHINH: 'Đính chính', THAY_THE: 'Thay thế', THU_HOI: 'Thu hồi' }
 
 export function nhanHieuLuc(vanBan, macDinh = 'Đã phát hành') {
-  const phienDongBo = useDongBoDuLieu()
   const hl = vanBan?.hieuLuc
   if (!hl) return macDinh
   return hl.trangThai === 'DA_THU_HOI' ? 'Đã thu hồi' : `Hiện hành · Bản ${hl.phienBan}`
 }
 
 export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy }) {
+  const phienDongBo = useDongBoDuLieu()
   const hl = vanBan?.hieuLuc
   const [tuKhoa, setTuKhoa] = useState('')
   const [dangMo, setDangMo] = useState(false)
