@@ -83,9 +83,9 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
   }
 
   return <section className="space-y-2 rounded-lg border p-3 text-sm">
-    <strong>PDF chính thức đã lưu</strong>
+    <strong>Kho PDF đã ký (tùy chọn)</strong>
     {chuaCauHinh && <div role="status" className="rounded-md bg-slate-100 p-3 text-slate-700">
-      <p>Kho lưu PDF chính thức chưa được cấu hình. Bạn vẫn có thể đọc văn bản và tải bản sao Word/PDF nếu văn bản còn hiệu lực.</p>
+      <p>Kho PDF đã ký chưa được cấu hình. Việc đính kèm tệp khi điều chỉnh văn bản và tải bản sao (nếu còn hiệu lực) vẫn hoạt động độc lập.</p>
       <button type="button" className="mt-2 underline" onClick={()=>{setChuaCauHinh(false);setLan(n=>n+1)}}>Kiểm tra lại kho PDF</button>
     </div>}
     {ds && !thuHoi && !ds.tep.some(t => t.phienBan === hl.phienBan) && <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>}

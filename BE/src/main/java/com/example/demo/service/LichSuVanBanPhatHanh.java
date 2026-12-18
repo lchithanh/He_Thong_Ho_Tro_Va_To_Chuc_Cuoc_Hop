@@ -11,8 +11,16 @@ public final class LichSuVanBanPhatHanh {
     private static final ObjectMapper JSON = new ObjectMapper();
     private LichSuVanBanPhatHanh() {}
 
+    public record Tep(Integer taiLieuId, String tenTep, String sha256) {}
+
     public record Lan(int phienBan, String thaoTac, String lyDo, String tieuDe,
-            String noiDung, Integer nguoiDungId, String hoTen, String thoiDiem) {}
+            String noiDung, Integer nguoiDungId, String hoTen, String thoiDiem, Tep tep) {
+        // Giữ tương thích các mốc cũ và các thao tác không kèm tệp.
+        public Lan(int phienBan, String thaoTac, String lyDo, String tieuDe,
+                String noiDung, Integer nguoiDungId, String hoTen, String thoiDiem) {
+            this(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId, hoTen, thoiDiem, null);
+        }
+    }
 
     public record HieuLuc(String tieuDe, String noiDung, String trangThai, int phienBan, List<Lan> lichSu) {}
 

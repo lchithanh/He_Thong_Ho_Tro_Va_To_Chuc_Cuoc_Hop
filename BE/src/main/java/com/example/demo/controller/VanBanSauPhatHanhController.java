@@ -3,6 +3,10 @@ package com.example.demo.controller;
 import com.example.demo.service.VanBanSauPhatHanhService;
 import com.example.demo.service.LichSuVanBanPhatHanh;
 import com.example.demo.service.NguoiDungHienTaiService;
+import com.example.demo.service.KhoHoSoService;
+import org.springframework.http.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class VanBanSauPhatHanhController {
     private final VanBanSauPhatHanhService service;
     private final NguoiDungHienTaiService nguoiDungService;
+    private final KhoHoSoService kho;
 
     @GetMapping("/quyen")
     public VanBanSauPhatHanhService.Quyen quyen(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
@@ -26,9 +31,28 @@ public class VanBanSauPhatHanhController {
         service.deNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public LichSuVanBanPhatHanh.HieuLuc xuLy(@PathVariable("cuocHopId") Integer cuocHopId,
             @PathVariable("loai") String loai, @RequestBody VanBanSauPhatHanhService.YeuCau yc, Authentication auth) {
         return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public LichSuVanBanPhatHanh.HieuLuc xuLyKemTep(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("loai") String loai, @RequestPart("yeuCau") VanBanSauPhatHanhService.YeuCau yc,
+            @RequestPart("tep") MultipartFile tep, Authentication auth) {
+        return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc, tep);
+    }
+
+    @GetMapping("/tep/{phienBan}")
+    public ResponseEntity<byte[]> taiTep(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("loai") String loai, @PathVariable("phienBan") int phienBan, Authentication auth) {
+        int nd = nguoiDungService.layNguoiDungId(auth);
+        var tep = service.taiTep(cuocHopId, loai, nd, phienBan);
+        kho.ghi(cuocHopId, nd, loai + "-v" + phienBan + "-" + tep.tenFile(), false);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
+                .body(tep.noiDung());
     }
 }

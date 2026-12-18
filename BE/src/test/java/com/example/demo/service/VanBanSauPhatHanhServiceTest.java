@@ -9,6 +9,7 @@ import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,8 +28,9 @@ class VanBanSauPhatHanhServiceTest {
         var goiY = mock(GoiYKetQuaBienBanService.class);
         var phanCong = mock(PhanCongXuLyKeHoachService.class);
         var klRepo = mock(KetLuanCuocHopRepository.class);
+        var tepService = mock(TepDieuChinhVanBanService.class);
         var service = new VanBanSauPhatHanhService(hopRepo, bbRepo, klRepo,
-                nguoiService, thongBao, realtime, mock(DoiChieuKetLuanService.class), goiY, phanCong);
+                nguoiService, thongBao, realtime, mock(DoiChieuKetLuanService.class), goiY, phanCong, tepService);
         var hop = new CuocHop();
         hop.setCuocHopId(1);
         var chuTri = new NguoiDung();
@@ -86,8 +88,24 @@ class VanBanSauPhatHanhServiceTest {
 
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
                 () -> service.deNghi(1, "bien-ban", 3, deNghi)).getStatusCode());
+        var file = new MockMultipartFile("tep", "thu-hoi.pdf", "application/pdf", new byte[]{1});
+        var meta = new LichSuVanBanPhatHanh.Tep(18, "thu-hoi.pdf", "hash");
+        when(tepService.luu(hop, chuTri, "bien-ban", file)).thenReturn(meta);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () ->
+                service.xuLy(1, "bien-ban", 2,
+                        new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai phiên bản", null, null, 1), file)).getStatusCode());
+        verifyNoInteractions(tepService);
         var thuHoi = service.xuLy(1, "bien-ban", 2,
-                new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai văn bản", null, null, 2));
+                new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai văn bản", null, null, 2), file);
+        assertEquals(meta, thuHoi.lichSu().getLast().tep());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, () ->
+                service.taiTep(1, "bien-ban", 4, 3)).getStatusCode());
+        when(hopRepo.coQuyenDocVanBanDaPhatHanh(eq(1), eq(3), any(), any())).thenReturn(true);
+        var bytes = new LuuTaiLieuCuocHopService.TepTaiLieu("thu-hoi.pdf", new byte[]{1});
+        when(tepService.tai(1, "bien-ban", meta)).thenReturn(bytes);
+        assertEquals(bytes, service.taiTep(1, "bien-ban", 3, 3));
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () ->
+                service.taiTep(1, "bien-ban", 3, 2)).getStatusCode());
         assertEquals("DA_THU_HOI", thuHoi.trangThai());
         assertNull(thuHoi.noiDung());
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () -> service.xuLy(1, "bien-ban", 2,
@@ -96,6 +114,8 @@ class VanBanSauPhatHanhServiceTest {
                 new VanBanSauPhatHanhService.YeuCau("THAY_THE", "Phát hành lại", "Bản thay thế", "Nội dung thay thế", 3));
         assertEquals("HIEN_HANH", thayThe.trangThai());
         assertEquals(4, thayThe.lichSu().size());
+        assertEquals(meta, thayThe.lichSu().get(2).tep());
+        assertNull(thayThe.lichSu().getLast().tep());
         assertEquals("Nội dung gốc", bb.getNoiDungChinhThuc());
     }
 }
