@@ -5,6 +5,7 @@ import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 import BienBanDaPhatHanh from './BienBanDaPhatHanh.jsx'
@@ -479,12 +480,12 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 }
 
 
-  async function xuLyPhatHanh() {
+  async function xuLyPhatHanh(tep) {
     if (dangPhatHanh || bienBan?.trangThai !== 'DA_PHE_DUYET') return
     setDangPhatHanh(true)
     setLoiPhatHanh('')
     try {
-      setBienBan(await phatHanhBienBan(cuocHopId, token))
+      setBienBan(await phatHanhBienBan(cuocHopId, token, tep))
       baoKetQua('Đã phát hành biên bản.')
       onPhatHanh?.()
     } catch (error) {
@@ -885,10 +886,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       {bienBan?.trangThai === 'DA_PHE_DUYET' && (
         <div className="space-y-2">
-          <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh} aria-busy={dangPhatHanh}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            {dangPhatHanh ? 'Đang phát hành…' : 'Phát hành biên bản'}
-          </button>
+          <PhatHanhKemTep tenLoai="biên bản" dangXuLy={dangPhatHanh} onPhatHanh={xuLyPhatHanh} />
           {loiPhatHanh && <p role="alert" className="text-sm text-red-800">{loiPhatHanh}</p>}
         </div>
       )}

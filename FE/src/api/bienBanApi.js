@@ -78,7 +78,12 @@ export async function xuLyDuyetBienBan(bienBan, thaoTac, yKien, token) {
   return docPhanHoiBienBan(response)
 }
 
-export async function phatHanhBienBan(cuocHopId, token) {
+export async function phatHanhBienBan(cuocHopId, token, tep = null) {
+  if (tep) {
+    const body = new FormData()
+    body.append('tep', tep)
+    return docPhanHoiBienBan(await goiApi(`/api/cuoc-hop/${cuocHopId}/van-ban/bien-ban/phat-hanh-voi-tep`, {method:'POST', token, body}))
+  }
   const response = await goiApi(`/api/bien-ban/cuoc-hop/${cuocHopId}/phat-hanh`, {
     method: 'POST',
     token,

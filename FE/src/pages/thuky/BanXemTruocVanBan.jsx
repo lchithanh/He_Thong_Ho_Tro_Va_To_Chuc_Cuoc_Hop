@@ -13,7 +13,7 @@ export default function BanXemTruocVanBan({
     setLoiXuat(false)
     try {
       const { taoBanSao } = await import('./xuatVanBan.js')
-      const blob = await taoBanSao({tenLoai, tieuDe, noiDung, trangThai}, kieu)
+      const blob = await taoBanSao({tenLoai, tieuDe, noiDung, trangThai, tenCoQuan, tenNguoiKy, ngayPhatHanh, thongTin}, kieu)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = 'Ban-sao-' + tenLoai + '.' + kieu
@@ -26,7 +26,7 @@ export default function BanXemTruocVanBan({
     }
   }
   const [hienViTriDau, setHienViTriDau] = useState(false)
-  const [xemA4, setXemA4] = useState(!cheDoDoc)
+  const [xemA4, setXemA4] = useState(true)
   const coTieuDeTrongNoiDung = vanBanDaPhatHanh && /^\s*BIÊN BẢN CUỘC HỌP\s*(?:\r?\n|$)/i.test(noiDung || '')
   const coChuKyTrongNoiDung = vanBanDaPhatHanh && /Chủ trì cuộc họp\s+Thư ký cuộc họp/i.test(noiDung || '')
   const tieuDeVanBan = tieuDe?.trim() || 'Chưa có tiêu đề'
@@ -52,7 +52,7 @@ export default function BanXemTruocVanBan({
           Vị trí con dấu
         </button>}
         {trangThai !== 'Đã thu hồi' && noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
-          <span>{dangXuat ? 'Đang xuất…' : vanBanDaPhatHanh ? 'Tải bản sao (không phải PDF chính thức)' : 'Tải bản sao'}</span>
+          <span>{dangXuat ? 'Đang xuất…' : vanBanDaPhatHanh ? 'Tải bản sao A4 (không phải PDF chính thức)' : 'Tải bản sao A4'}</span>
           {['docx','pdf'].map(kieu => <button key={kieu} type="button" disabled={dangXuat}
             className="rounded border px-2 py-1 font-semibold hover:border-teal-600"
             onClick={()=>xuat(kieu)}>{kieu === 'docx' ? 'Word' : 'PDF'}</button>)}

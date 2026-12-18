@@ -94,7 +94,12 @@ export async function layKetLuanChoToiPhatHanh(token, signal) {
   return docPhanHoiKetLuan(response)
 }
 
-export async function phatHanhKetLuan(cuocHopId, token) {
+export async function phatHanhKetLuan(cuocHopId, token, tep = null) {
+  if (tep) {
+    const body = new FormData()
+    body.append('tep', tep)
+    return docPhanHoiKetLuan(await goiApi(`/api/cuoc-hop/${cuocHopId}/van-ban/ket-luan/phat-hanh-voi-tep`, {method:'POST', token, body}))
+  }
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-luan/phat-hanh`, {
     method: 'POST',
     token,

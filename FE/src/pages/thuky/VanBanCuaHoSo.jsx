@@ -9,6 +9,7 @@ import {
 } from '../../api/bienBanApi.js'
 import { layKetLuanTheoCuocHop, phatHanhKetLuan, xuLyDuyetKetLuan } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
+import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 
@@ -72,14 +73,14 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     }
   }
 
-  async function xuLyPhatHanh() {
+  async function xuLyPhatHanh(tep) {
     if (!coThePhatHanh || dangXuLy) return
     setDangXuLy(true)
     setLoiXuLy('')
     setThongBao('')
     try {
       const phatHanh = laKetLuan ? phatHanhKetLuan : phatHanhBienBan
-      setVanBan(await phatHanh(cuocHopId, token))
+      setVanBan(await phatHanh(cuocHopId, token, tep))
       onPhatHanh?.()
     } catch (error) {
       setLoiXuLy(error.message)
@@ -146,10 +147,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
         </form>
       )}
       {coThePhatHanh && (
-        <button type="button" disabled={dangXuLy} onClick={xuLyPhatHanh}
-          className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {dangXuLy ? 'Đang phát hành…' : laKetLuan ? 'Phát hành kết luận' : 'Phát hành biên bản'}
-        </button>
+        <PhatHanhKemTep tenLoai={laKetLuan ? 'kết luận' : 'biên bản'} dangXuLy={dangXuLy} onPhatHanh={xuLyPhatHanh} />
       )}
     </KhongGianVanBan>
   )

@@ -55,28 +55,8 @@ export function soSanhNoiDungVanBan(cu, moi) {
 }
 
 export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
-  // Chỉ tải bộ tạo DOCX khi người dùng thực sự xuất biên bản.
-  const { Document, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx')
-  const paragraphs = [
-    new Paragraph({
-      heading: HeadingLevel.HEADING_1,
-      spacing: { after: 240 },
-      children: [new TextRun({ text: tieuDe || 'Biên bản cuộc họp', bold: true })],
-    }),
-    ...(noiDung || '').replace(/\r\n?/g, '\n').split('\n').map(line => {
-      const text = line.trim()
-      return new Paragraph({
-        spacing: { after: 120, line: 360 },
-        children: text ? [new TextRun({ text })] : [],
-      })
-    }),
-  ]
-  const doc = new Document({
-    creator: 'eMeeting',
-    title: tieuDe || 'Biên bản cuộc họp',
-    sections: [{ properties: {}, children: paragraphs }],
-  })
-  const blob = await Packer.toBlob(doc)
+  const { taoBanSao } = await import('../pages/thuky/xuatVanBan.js')
+  const blob = await taoBanSao({tenLoai:'Biên bản cuộc họp', tieuDe, noiDung, trangThai:'Bản soạn thảo', tenCoQuan: import.meta.env?.VITE_TEN_CO_QUAN}, 'docx')
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
