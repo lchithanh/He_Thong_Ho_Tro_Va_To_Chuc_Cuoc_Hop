@@ -479,13 +479,46 @@ class AiGeminiClientTest {
     }
 
     @Test
-    void minutesFastModeUsesShortTimeoutAndNoAutomaticRetry() throws Exception {
+    void minutesFastModeSwitchesOnceWithinSharedBudget() throws Exception {
+        var unavailable = response(503, "{}");
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable, success);
+        assertEquals(FALLBACK, client.generateMinutes(PRIMARY, PARTS, false).model());
+        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(2)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+        var calls = requests.getAllValues();
+        assertTrue(calls.get(0).uri().toString().contains(PRIMARY + ":generateContent"));
+        assertTrue(calls.get(1).uri().toString().contains(FALLBACK + ":generateContent"));
+        assertEquals(java.time.Duration.ofSeconds(45), calls.get(0).timeout().orElseThrow());
+        assertTrue(calls.get(1).timeout().orElseThrow().compareTo(java.time.Duration.ofSeconds(45)) < 0);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 401, 403, 404, 429})
+    void minutesDoesNotRetryPermanentProviderErrors(int status) throws Exception {
+        var error = response(status, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(error);
+        assertEquals(status, assertThrows(AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void minutesStopsAfterFallbackFailure() throws Exception {
         var unavailable = response(503, "{}");
         when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
         assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
-        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
-        verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
-        assertEquals(java.time.Duration.ofSeconds(45), requests.getValue().timeout().orElseThrow());
+        verify(http, times(2)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void minutesWithoutFallbackKeepsOriginalError() throws Exception {
+        when(config.fallbackModelFor(PRIMARY)).thenReturn(null);
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        assertEquals(503, assertThrows(AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
 
     @Test

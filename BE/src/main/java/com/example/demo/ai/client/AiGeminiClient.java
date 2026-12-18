@@ -176,12 +176,31 @@ public class AiGeminiClient {
     }
 
     /**
-     * Minutes drafting has its own latency budget. Do not retry or fall back
-     * automatically: the secretary can choose the faster mode or retry explicitly.
+     * Minutes drafting has a shared latency budget. On an explicit transient
+     * provider HTTP error, switch once to the configured fallback model without
+     * repeating the primary model or waiting between attempts.
      */
     public AiGeminiResult generateMinutes(String model, List<Map<String, Object>> parts,
             boolean deep) {
-        return generateOnce(model, parts, Duration.ofSeconds(deep ? 120 : 45));
+        validateRequest(model, parts);
+        Duration budget = Duration.ofSeconds(deep ? 120 : 45);
+        long start = System.nanoTime();
+        try {
+            return generateOnce(model, parts, budget);
+        } catch (AiGeminiException error) {
+            if (!AiGeminiRetryPolicy.isRetryable(error.providerStatus())) {
+                throw error;
+            }
+            String fallbackModel = config.fallbackModelFor(model);
+            Duration remaining = budget.minusNanos(System.nanoTime() - start);
+            if (!AiGeminiRetryPolicy.canFallback(model, fallbackModel)
+                    || remaining.compareTo(Duration.ofSeconds(1)) < 0) {
+                throw error;
+            }
+            log.warn("Gemini minutes switching model: primary={}, fallback={}, HTTP={}, remainingMs={}",
+                    model, fallbackModel, error.providerStatus(), remaining.toMillis());
+            return generateOnce(fallbackModel, parts, remaining);
+        }
     }
 
     // ==================================================
