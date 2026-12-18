@@ -27,7 +27,10 @@ class DongHoSoCuocHopServiceTest {
     @BeforeEach void setup() {
         var hop = new CuocHop();hop.setCuocHopId(7);hop.setTrangThai("DA_KET_THUC");
         var chuTri = new NguoiDung();chuTri.setNguoiDungId(1);hop.setNguoiChuTri(chuTri);
-        var bienBan = new BienBanCuocHop();bienBan.setBienBanId(12);bienBan.setTrangThai("DA_PHAT_HANH");
+        // ID biên bản do JPA sinh, không có setter. Giả lập giá trị đọc từ DB.
+        var bienBan = mock(BienBanCuocHop.class);
+        when(bienBan.getBienBanId()).thenReturn(12);
+        when(bienBan.getTrangThai()).thenReturn("DA_PHAT_HANH");
         var ketLuan = new KetLuanCuocHop();ketLuan.setKetLuanId(13);ketLuan.setTrangThai("DA_PHAT_HANH");
         when(hops.findById(7)).thenReturn(Optional.of(hop));
         when(hops.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
