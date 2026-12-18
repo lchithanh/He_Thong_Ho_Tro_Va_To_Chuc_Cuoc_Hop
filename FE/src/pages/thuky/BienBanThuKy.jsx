@@ -571,7 +571,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               <p className="font-semibold text-teal-800 phong-toi:text-phong-xanh">{duThaoAI.taiSuDung ? 'Đã tìm thấy dự thảo phù hợp' : 'Đã hoàn thành dự thảo'} #{duThaoAI.ketQuaAiId}</p>
               <p className="text-xs">{duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Chưa thay đổi nội dung biên bản.</p>
               <button type="button" onClick={e=>phucHoiDuThaoAI(duThaoAI,e)} disabled={dangLuu || dangTrinh} className="rounded border px-3 py-2 text-xs font-semibold">Dùng dự thảo này</button>
-            </div>
+            </div>}
             <details className="text-sm">
               <summary className="cursor-pointer font-semibold" onClick={()=>{if(!lichSuDuThaoAI.length) taiLichSuDuThaoAI()}}>Lịch sử dự thảo AI</summary>
               <div className="mt-2 space-y-2">
