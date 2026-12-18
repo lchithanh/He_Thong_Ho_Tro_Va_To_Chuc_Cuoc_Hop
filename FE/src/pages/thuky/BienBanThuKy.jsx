@@ -80,6 +80,8 @@ const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
 const [cheDoAI, setCheDoAI] = useState('NHANH')
 const [taoLaiAI, setTaoLaiAI] = useState(false)
 const [duThaoAI, setDuThaoAI] = useState(null)
+const [nhapTrongHop, setNhapTrongHop] = useState(null)
+const [dangDungNhap, setDangDungNhap] = useState(false)
 const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
 const [lichSuDuThaoAI, setLichSuDuThaoAI] = useState([])
 const [dangTaiLichSuAI, setDangTaiLichSuAI] = useState(false)
@@ -90,6 +92,9 @@ useEffect(() => {
   setDangTaoDuThaoAI(false)
   setDangTaiLichSuAI(false)
   setDuThaoAI(null)
+  setNhapTrongHop(null)
+  setDangDungNhap(false)
+  aiApi.summaryDraft(cuocHopId, token).then(ds => { if (phienAI.current === scope) setNhapTrongHop(ds[0] || null) }).catch(loi => { if (phienAI.current === scope) setLoiDuThaoAI(loi.message) })
   setLichSuDuThaoAI([])
   setLoiDuThaoAI('')
   setXacNhanGuiAI(false)
@@ -254,6 +259,30 @@ const [loiDocx, setLoiDocx] = useState('')
       if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
     } finally {
       if (phienAI.current === scope) setDangTaiLichSuAI(false)
+    }
+  }
+
+  async function dungNhapTrongHop(event) {
+    const form = event.currentTarget.form
+    const truong = form?.elements.namedItem('noiDungChinhThuc')
+    if (!truong || dangDungNhap) return
+    const scope = phienAI.current
+    const banDau = truong.value
+    setDangDungNhap(true)
+    setLoiDuThaoAI('')
+    try {
+      const muc = await aiApi.minutesFromSummary(cuocHopId, token)
+      if (phienAI.current !== scope || !truong.isConnected) return
+      if (truong.value !== banDau) {setLoiDuThaoAI('Nội dung đang soạn đã thay đổi. Hãy chọn lại bản nháp.');return}
+      if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng nháp AI đã lưu trong cuộc họp?')) return
+      truong.value = muc.noiDung
+      truong.dispatchEvent(new Event('input', { bubbles: true }))
+      capNhatBanXemTruoc(form)
+      setThongBaoGhiChu('Đã ghép nháp AI trong cuộc họp với điểm danh và kết quả bỏ phiếu đã chốt. Hãy rà soát trước khi lưu.')
+    } catch (loi) {
+      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
+    } finally {
+      if (phienAI.current === scope) setDangDungNhap(false)
     }
   }
 
@@ -539,7 +568,13 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ AI hỗ trợ soạn thảo biên bản</h3>
               <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">Hệ thống ghép điểm danh và kết quả bỏ phiếu đã chốt; AI chỉ tổng hợp nội dung thảo luận. Dự thảo cần thư ký kiểm tra trước khi lưu.</p>
             </div>
-            <fieldset disabled={dangTaoDuThaoAI} className="grid gap-2 sm:grid-cols-2">
+            {nhapTrongHop && <div className="space-y-2 rounded-lg border border-teal-300 p-3 text-sm">
+              <strong>Nháp AI đã lưu trong cuộc họp · Bản #{nhapTrongHop.tongHopId}</strong>
+              {nhapTrongHop.canTongHopLai ? <p className="text-xs text-amber-700">Nguồn ghi chú thay đổi hoặc chưa đầy đủ. Hãy tạo dự thảo mới bên dưới.</p> : <p className="text-xs">Ghép ngay với điểm danh và kết quả bỏ phiếu cuối cùng, không gọi Gemini.</p>}
+              <details><summary className="cursor-pointer text-xs">Xem nội dung nháp</summary><p className="whitespace-pre-wrap max-h-60 overflow-auto text-xs">{nhapTrongHop.noiDung}</p></details>
+              <button type="button" onClick={dungNhapTrongHop} disabled={nhapTrongHop.canTongHopLai || dangDungNhap || dangLuu || dangTrinh || dangTaoDuThaoAI} className="rounded border px-3 py-2 text-xs font-semibold">{dangDungNhap?'Đang ghép…':'Dùng nháp AI đã lưu'}</button>
+            </div>}
+            <fieldset disabled={dangTaoDuThaoAI || dangDungNhap} className="grid gap-2 sm:grid-cols-2">
               <legend className="sr-only">Chế độ soạn thảo</legend>
               {[
                 ['NHANH', 'Soạn thảo nhanh', 'Chỉ tổng hợp ghi chú; không gửi phiên âm.'],
@@ -557,7 +592,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               <input type="checkbox" checked={xacNhanGuiAI} onChange={e=>setXacNhanGuiAI(e.target.checked)} disabled={dangTaoDuThaoAI} />
               <span>Tôi xác nhận có quyền và đồng ý gửi ghi chú{cheDoAI === 'CHUYEN_SAU' ? ' và phiên âm' : ''} đến nhà cung cấp AI. Điểm danh và kết quả bỏ phiếu được ghép tại hệ thống.</span>
             </label>
-            <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangLuu || dangTrinh}
+            <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
               aria-busy={dangTaoDuThaoAI}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
               {dangTaoDuThaoAI ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}

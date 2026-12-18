@@ -239,7 +239,7 @@ public class AiSoanThaoBienBanService {
                 .optional().filter(d -> d.noiDung() != null && !d.noiDung().isBlank());
     }
 
-    static String ghepBienBan(AiNguCanhCuocHop meeting, String discussion, List<GoiY> results) {
+    public static String ghepBienBan(AiNguCanhCuocHop meeting, String discussion, List<GoiY> results) {
         var out = new StringBuilder("BIÊN BẢN CUỘC HỌP\n")
                 .append(Objects.toString(meeting.tieuDe(), "[CẦN THƯ KÝ BỔ SUNG: Tiêu đề]"))
                 .append("\nBắt đầu: ").append(Objects.toString(meeting.batDauThucTe(), "[CẦN BỔ SUNG]"))
@@ -270,6 +270,7 @@ public class AiSoanThaoBienBanService {
             FROM ket_qua_xu_ly_ai
             WHERE cuoc_hop_id = :hop AND nguoi_yeu_cau_id = :user
               AND loai_xu_ly = 'SOAN_THAO_BIEN_BAN' AND trang_thai = 'HOAN_THANH'
+            AND COALESCE(CASE WHEN JSON_VALID(noi_dung_dau_vao) THEN JSON_UNQUOTE(JSON_EXTRACT(noi_dung_dau_vao,'$.cheDo')) END,'') <> 'NHAP_TRONG_HOP'
             ORDER BY ket_qua_ai_id DESC LIMIT 20
             """).param("hop", hopId).param("user", userId)
             .query((rs, row) -> {

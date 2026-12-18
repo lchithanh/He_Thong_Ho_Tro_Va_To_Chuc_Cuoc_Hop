@@ -8,7 +8,10 @@ async function request(id, token, path, options = {}) {
 }
 const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
 export const aiApi = {
-  summarize: (id,t,nguon) => request(id,t,'/tong-hop-ghi-chu',json('POST',{nguon,dongY:true})),
+  summarize: (id,t,nguon,taoLai=false) => request(id,t,'/tong-hop-ghi-chu',json('POST',{nguon,dongY:true,taoLai})),
+  saveSummaryDraft: (id,t,k) => request(id,t,'/tong-hop-ghi-chu/'+encodeURIComponent(k)+'/nhap',{method:'POST'}),
+  summaryDraft: (id,t) => request(id,t,'/tong-hop-ghi-chu/nhap'),
+  minutesFromSummary: (id,t) => request(id,t,'/tong-hop-ghi-chu/nhap/soan-bien-ban',{method:'POST'}),
   summaryHistory: (id,t) => request(id,t,'/tong-hop-ghi-chu'),
   recordings: (id,t) => request(id,t,'/ghi-am'),
   transcripts: (id,t) => request(id,t,'/phien-am'),
