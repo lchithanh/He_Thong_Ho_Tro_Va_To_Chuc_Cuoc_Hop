@@ -1,6 +1,6 @@
 import TepChinhThuc from './TepChinhThuc.jsx'
 import SoSanhPhatHanh from './SoSanhPhatHanh.jsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
 import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
@@ -13,10 +13,27 @@ export function nhanHieuLuc(vanBan, macDinh = 'Đã phát hành') {
   return hl.trangThai === 'DA_THU_HOI' ? 'Đã thu hồi' : `Hiện hành · Bản ${hl.phienBan}`
 }
 
-export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepDieuChinh = false, onDaXuLy }) {
+export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy }) {
   const hl = vanBan?.hieuLuc
   const [tuKhoa, setTuKhoa] = useState('')
   const [dangMo, setDangMo] = useState(false)
+  const [phienMo, setPhienMo] = useState(null)
+  const [quyen, setQuyen] = useState(null)
+  const [loiQuyen, setLoiQuyen] = useState('')
+  const [lanQuyen, setLanQuyen] = useState(0)
+  const khoaGui = useRef(false)
+  const coHieuLuc = Boolean(hl)
+  const url = `/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`
+  useEffect(() => {
+    setQuyen(null); setLoiQuyen('')
+    if (!coHieuLuc || !token || !cuocHopId || !loai) return
+    const c = new AbortController()
+    goiApi(url + '/quyen', { token, signal: c.signal })
+      .then(r => docPhanHoiJson(r, 'Không kiểm tra được quyền điều chỉnh.'))
+      .then(q => { if (!c.signal.aborted) setQuyen(q) })
+      .catch(e => { if (!c.signal.aborted) setLoiQuyen(e.message) })
+    return () => c.abort()
+  }, [url, token, coHieuLuc, lanQuyen])
   const [thaoTac, setThaoTac] = useState('DINH_CHINH')
   const [dangGui, setDangGui] = useState(false)
   const [loi, setLoi] = useState('')
@@ -27,22 +44,33 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepD
     !loc || ['Bản ' + m.phienBan, TEN[m.thaoTac], m.hoTen, m.lyDo, m.tieuDe, m.thoiDiem]
       .join(' ').toLocaleLowerCase('vi').includes(loc))
   const daThuHoi = hl.trangThai === 'DA_THU_HOI'
-  const hanhDong = daThuHoi ? 'THAY_THE' : thaoTac
+  const hanhDong = thaoTac
+  const deNghi = !quyen?.dieuChinh && quyen?.deNghi
+  const duocThaoTac = quyen?.dieuChinh || deNghi
+  const phienCu = dangMo && phienMo !== hl.phienBan
+  const moBieuMau = tacVu => {
+    setThaoTac(tacVu); setPhienMo(hl.phienBan); setDangMo(true); setLoi(''); setThongBao('')
+  }
   async function gui(event) {
     event.preventDefault()
+    if (khoaGui.current || phienCu || !duocThaoTac) return
     const form = new FormData(event.currentTarget)
-    if (!window.confirm(`Xác nhận ${TEN[hanhDong].toLowerCase()} văn bản? Người được đọc văn bản sẽ nhận thông báo.`)) return
+    if (!String(form.get('lyDo') || '').trim()) { setLoi('Nhập lý do điều chỉnh.'); return }
+    if (!window.confirm(deNghi ? 'Gửi đề nghị riêng cho chủ trì? Văn bản chưa thay đổi hiệu lực.' :
+      `Xác nhận ${TEN[hanhDong].toLowerCase()} bản ${hl.phienBan}? Người được đọc văn bản sẽ nhận thông báo.`)) return
+    khoaGui.current = true
     setDangGui(true); setLoi(''); setThongBao('')
     try {
-      const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`, {
+      const response = await goiApi(url + (deNghi ? '/de-nghi' : ''), {
         token, method: 'POST', duLieu: { thaoTac: hanhDong, lyDo: form.get('lyDo'), tieuDe: form.get('tieuDe'),
-          noiDung: form.get('noiDung'), phienBan: hl.phienBan },
+          noiDung: form.get('noiDung'), phienBan: phienMo },
       })
       const duLieu = await docPhanHoiJson(response, 'Không thể điều chỉnh văn bản')
-      onDaXuLy?.(duLieu)
-      setDangMo(false); setThongBao('Đã ghi nhận điều chỉnh và lưu lịch sử.')
-    } catch (error) { setLoi(error.message) }
-    finally { setDangGui(false) }
+      if (!deNghi) onDaXuLy?.(duLieu)
+      setDangMo(false)
+      setThongBao(deNghi ? 'Đã gửi đề nghị cho chủ trì. Văn bản vẫn giữ nguyên hiệu lực.' : 'Đã ghi nhận điều chỉnh và lưu lịch sử.')
+    } catch (error) { setLoi(error.message + (error.status ? ' (HTTP ' + error.status + ')' : '')) }
+    finally { khoaGui.current = false; setDangGui(false) }
   }
   return <section className="space-y-3 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
     <div className="flex flex-wrap items-center gap-2">
@@ -50,9 +78,34 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepD
       <span className={`rounded-md px-2 py-1 text-xs font-semibold ${daThuHoi ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>{nhanHieuLuc(vanBan)}</span>
     </div>
     {daThuHoi && <p className="text-sm font-medium text-rose-700 phong-toi:text-phong-do">Văn bản đã thu hồi, không còn hiệu lực. Bản trước và tệp gốc chỉ dùng để tra cứu lịch sử.</p>}
-    {!daThuHoi && hl.phienBan > 1 && <p className="text-sm">Tệp đính kèm ban đầu thuộc bản 1. PDF chính thức được lưu riêng theo từng phiên bản.</p>}
+    {!daThuHoi && hl.phienBan > 1 && <p className="text-sm">Tệp đính kèm ban đầu thuộc bản 1; không phải tài liệu của phiên bản mới.</p>}
+    {loiQuyen && <p role="status" className="text-sm">{loiQuyen} <button type="button" className="underline" onClick={()=>setLanQuyen(n=>n+1)}>Kiểm tra lại quyền</button></p>}
+    {duocThaoTac && <div className="space-y-3 rounded-lg border border-slate-200 p-3">
+      <h4 className="font-semibold">{deNghi ? 'Đề nghị chủ trì xử lý' : 'Điều chỉnh sau phát hành'}</h4>
+      <p className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">{deNghi ? 'Đề nghị gửi đến chủ trì qua thông báo nội bộ, không tự thay đổi văn bản.' : 'Kiểm tra nội dung, ghi chú gốc và kết quả đã chốt. Không thay đổi kết quả bầu chọn hoặc biểu quyết.'}</p>
+      <div className="flex flex-wrap gap-2">
+        {(daThuHoi ? ['THAY_THE'] : ['DINH_CHINH','THAY_THE','THU_HOI']).map(t => <button key={t} type="button" disabled={dangGui}
+          aria-pressed={dangMo && hanhDong===t && !phienCu} className={LOP_NUT_PHU + (t==='THU_HOI' ? ' text-rose-700' : '')}
+          onClick={()=>{if(dangMo && hanhDong===t && !phienCu) return; if(dangMo && !window.confirm('Bỏ nội dung biểu mẫu đang nhập để chọn thao tác khác?')) return; moBieuMau(t)}}>{TEN[t]}</button>)}
+      </div>
+      {dangMo && <form className="space-y-3" onSubmit={gui} key={phienMo + ':' + hanhDong}>
+        <p className="font-medium">{deNghi ? 'Đề nghị ' : ''}{TEN[hanhDong]} · Bản {phienMo}</p>
+        {phienCu && <p role="alert" className="text-rose-700">Văn bản đã thay đổi phiên bản. Đóng biểu mẫu và chọn lại sau khi đối chiếu bản mới.</p>}
+        <fieldset disabled={dangGui || phienCu} className="space-y-3">
+          <label className="block text-sm font-medium">Lý do bắt buộc<textarea name="lyDo" className={LOP_TRUONG} required maxLength={1000} rows={3}/></label>
+          {!deNghi && hanhDong !== 'THU_HOI' && <>
+            <label className="block text-sm font-medium">Tiêu đề bản mới<input className={LOP_TRUONG} name="tieuDe" defaultValue={hl.tieuDe} required maxLength={255}/></label>
+            <label className="block text-sm font-medium">Toàn bộ nội dung hiện hành mới<textarea className={LOP_TRUONG} name="noiDung" defaultValue={hl.noiDung ?? hl.lichSu?.findLast(m => m.noiDung)?.noiDung ?? ''} required maxLength={200000} rows={12}/></label>
+          </>}
+          {!deNghi && hanhDong==='THU_HOI' && <p className="text-sm text-rose-700">Văn bản ngừng hiệu lực. Bản gốc vẫn được giữ để tra cứu; muốn sử dụng lại phải phát hành bản thay thế.</p>}
+          <button type="submit" disabled={dangGui || phienCu} className={LOP_NUT_CHINH}>{dangGui ? 'Đang xử lý…' : deNghi ? 'Gửi đề nghị cho chủ trì' : 'Xác nhận ' + TEN[hanhDong].toLowerCase()}</button>
+        </fieldset>
+        <button type="button" disabled={dangGui} className={LOP_NUT_PHU} onClick={()=>{setDangMo(false);setLoi('')}}>Đóng biểu mẫu</button>
+      </form>}
+    </div>}
     {token && loai && cuocHopId && <TepChinhThuc key={JSON.stringify([cuocHopId, loai, hl.phienBan, token])}
       token={token} cuocHopId={cuocHopId} loai={loai} hl={hl}/>}
+    {!hl.lichSu?.length && <p className="text-xs text-slate-600">Bản 1 · Phát hành lần đầu. Chưa có điều chỉnh.</p>}
     {hl.lichSu?.length > 1 && <SoSanhPhatHanh key={hl.phienBan} lichSu={hl.lichSu}/>}
     {hl.lichSu?.length > 0 && <details className="rounded-lg border p-3 phong-toi:border-phong-vien">
       <summary className="cursor-pointer font-semibold">Lịch sử sau phát hành ({hl.lichSu.length} mốc)</summary>
@@ -69,24 +122,6 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepD
         </li>)}
       </ol>
     </details>}
-    {choPhepDieuChinh && <>
-      <button type="button" className={LOP_NUT_PHU} aria-expanded={dangMo} onClick={() => {setDangMo(v => !v); setLoi('')}}>{dangMo ? 'Đóng biểu mẫu' : 'Điều chỉnh sau phát hành'}</button>
-      {dangMo && <form className="space-y-3" onSubmit={gui} key={hl.phienBan}>
-        <label className="block text-sm font-medium">Thao tác
-          <select className={LOP_TRUONG} value={hanhDong} onChange={e => setThaoTac(e.target.value)}>
-            {!daThuHoi && <><option value="DINH_CHINH">Đính chính</option><option value="THU_HOI">Thu hồi</option></>}
-            <option value="THAY_THE">Phát hành thay thế</option>
-          </select>
-        </label>
-        <label className="block text-sm font-medium">Lý do bắt buộc<textarea name="lyDo" className={LOP_TRUONG} required maxLength={1000} rows={2}/></label>
-        {hanhDong !== 'THU_HOI' && <>
-          <label className="block text-sm font-medium">Tiêu đề bản mới<input className={LOP_TRUONG} name="tieuDe" defaultValue={hl.tieuDe} required maxLength={255}/></label>
-          <label className="block text-sm font-medium">Toàn bộ nội dung hiện hành mới<textarea className={LOP_TRUONG} name="noiDung" defaultValue={hl.noiDung ?? hl.lichSu?.findLast(m => m.noiDung)?.noiDung ?? ''} required maxLength={200000} rows={8}/></label>
-        </>}
-        <p className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">Giữ bản gốc và tệp đính kèm. Không tự thay đổi văn bản khác của cuộc họp.</p>
-        <button type="submit" disabled={dangGui} className={LOP_NUT_CHINH}>{dangGui ? 'Đang xử lý…' : 'Xác nhận điều chỉnh'}</button>
-      </form>}
-    </>}
     {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
     {thongBao && <p role="status" className="text-sm text-emerald-700">{thongBao}</p>}
   </section>

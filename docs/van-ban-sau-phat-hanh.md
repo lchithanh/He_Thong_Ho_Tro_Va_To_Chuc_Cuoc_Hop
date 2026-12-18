@@ -6,3 +6,11 @@
 - API đọc trả `hieuLuc` để phân biệt trạng thái phát hành (lịch sử) và hiệu lực hiện tại. Khi có thay đổi, tiêu đề/nội dung trả theo phiên hiện hành. Thông báo sử dụng đối tượng nhận văn bản hiện có.
 - Tệp Word/PDF và tệp đính kèm nguyên bản được giữ lại chỉ để tra cứu, không phải tệp của bản hiệu lực mới. Chưa có chức năng tạo/tải tệp thay thế; không giả lập chữ ký hoặc con dấu.
 - Migration: `20261207_van_ban_sau_phat_hanh.sql`, chạy đúng schema Backend đang dùng trước khi khởi động.
+
+
+### Đề nghị điều chỉnh từ thư ký
+
+- UI lấy quyền từ GET `/api/cuoc-hop/{cuocHopId}/van-ban/{loai}/sau-phat-hanh/quyen`; chỉ chủ trì được quyết định, thư ký được bàn giao hồ sơ có thể gửi đề nghị ngay cả khi hồ sơ đã hoàn tất.
+- POST `.../sau-phat-hanh/de-nghi` nhận thao tác, lý do và phiên bản hiện hành. Đề nghị được lưu dưới dạng thông báo nội bộ riêng cho chủ trì; không tạo bản sửa, không tăng phiên bản, không phải hàng đợi phê duyệt. Chủ trì mở thông báo, đối chiếu và quyết định bằng API hiện có.
+- Không thêm bảng hoặc thay đổi schema. Nếu kho PDF chưa được cấu hình, giao diện giải thích rõ; bản sao tải từ nội dung không phải PDF chính thức. Văn bản thu hồi không còn nút tải bản sao hiện hành.
+- Kiểm thử tay: thư ký gửi đề nghị bản 1, chủ trì nhận và đính chính thành bản 2; thành viên chỉ đọc; thu hồi bản 2 thành bản 3, phát hành thay thế thành bản 4. Kiểm tra giao diện ở danh sách văn bản, hồ sơ sau họp và kho tài liệu phòng họp; đối chiếu bản cũ và lý do trong lịch sử. Gửi đề nghị với phiên bản cũ phải trả 409.

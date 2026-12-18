@@ -8,6 +8,7 @@ export default function BanXemTruocVanBan({
   const [dangXuat, setDangXuat] = useState(false)
   const [loiXuat, setLoiXuat] = useState(false)
   async function xuat(kieu) {
+    if (trangThai === 'Đã thu hồi') return
     setDangXuat(true)
     setLoiXuat(false)
     try {
@@ -50,7 +51,7 @@ export default function BanXemTruocVanBan({
           className="rounded-md border border-slate-300 phong-toi:border-phong-vien px-2 py-1 text-xs font-semibold text-slate-700 phong-toi:text-phong-chu-phu aria-pressed:border-red-300 aria-pressed:bg-red-50 aria-pressed:text-red-800">
           Vị trí con dấu
         </button>}
-        {noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
+        {trangThai !== 'Đã thu hồi' && noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
           <span>{dangXuat ? 'Đang xuất…' : vanBanDaPhatHanh ? 'Tải bản sao (không phải PDF chính thức)' : 'Tải bản sao'}</span>
           {['docx','pdf'].map(kieu => <button key={kieu} type="button" disabled={dangXuat}
             className="rounded border px-2 py-1 font-semibold hover:border-teal-600"
@@ -58,7 +59,7 @@ export default function BanXemTruocVanBan({
         </div>}
         {loiXuat && <p role="alert">Không thể xuất văn bản. Hãy thử lại.</p>}
       </header>
-      {!xemA4 ? <article className="em-reading-view bg-white px-4 py-4 text-sm leading-relaxed phong-toi:bg-phong-mat">
+      {trangThai === 'Đã thu hồi' ? <p role="status" className="bg-rose-50 p-5 text-sm font-semibold text-rose-800">Văn bản đã thu hồi, không còn hiệu lực. Xem bản gốc trong lịch sử phát hành.</p> : !xemA4 ? <article className="em-reading-view bg-white px-4 py-4 text-sm leading-relaxed phong-toi:bg-phong-mat">
         {!coTieuDeTrongNoiDung && <><p className="text-xs font-medium uppercase text-slate-500 phong-toi:text-phong-chu-phu">{tenLoai}</p>
         <h5 className="mb-3 mt-1 break-words font-bold">{tieuDeVanBan}</h5></>}
         {thongTin.length>0 && <dl className="mb-4 border-b border-slate-200 pb-3 text-xs phong-toi:border-phong-vien">

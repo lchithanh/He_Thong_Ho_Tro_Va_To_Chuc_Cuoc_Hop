@@ -14,6 +14,18 @@ public class VanBanSauPhatHanhController {
     private final VanBanSauPhatHanhService service;
     private final NguoiDungHienTaiService nguoiDungService;
 
+    @GetMapping("/quyen")
+    public VanBanSauPhatHanhService.Quyen quyen(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
+        return service.quyen(cuocHopId, nguoiDungService.layNguoiDungId(auth));
+    }
+
+    @PostMapping("/de-nghi")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void deNghi(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("loai") String loai,
+            @RequestBody VanBanSauPhatHanhService.DeNghi yc, Authentication auth) {
+        service.deNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
+    }
+
     @PostMapping
     public LichSuVanBanPhatHanh.HieuLuc xuLy(@PathVariable("cuocHopId") Integer cuocHopId,
             @PathVariable("loai") String loai, @RequestBody VanBanSauPhatHanhService.YeuCau yc, Authentication auth) {

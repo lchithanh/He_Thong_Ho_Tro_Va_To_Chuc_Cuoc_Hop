@@ -97,6 +97,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
+    if (['BIEN_BAN_DE_NGHI_DIEU_CHINH', 'KET_LUAN_DE_NGHI_DIEU_CHINH'].includes(loai)) {
+      setHoSoDangXem({ id: cuocHopId, tab: loai.startsWith('BIEN_BAN') ? 'bien-ban' : 'ket-luan', chiXem: true })
+      window.scrollTo(0, 0)
+      return
+    }
     // Người nhận văn bản có thể không được xem đề xuất gốc.
     if (['BIEN_BAN_DA_PHAT_HANH', 'KET_LUAN_DA_PHAT_HANH', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH'].includes(loai)) {
       chonMuc('van-ban-da-phat-hanh',false,loai.startsWith('BIEN_BAN') ? 'bien-ban' : 'ket-luan',{dich:cuocHopId,thongBao:muc.id})

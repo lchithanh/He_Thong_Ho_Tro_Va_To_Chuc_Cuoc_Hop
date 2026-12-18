@@ -186,7 +186,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
   async function xem(muc) {
     if (!muc.daDoc && !await doc(muc.id)) return
     // Giữ đường tắt hiện có cho các tác vụ khác; thay đổi lịch cần đọc rõ lý do trước.
-    if (coDich(muc) && !['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY', 'DOI_LICH', 'DOI_LICH_NAM_THONG_TIN', 'LICH_HOP_GIA_HAN', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH'].includes(muc.loai)) {
+    if (coDich(muc) && !['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY', 'DOI_LICH', 'DOI_LICH_NAM_THONG_TIN', 'LICH_HOP_GIA_HAN', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH', 'BIEN_BAN_DE_NGHI_DIEU_CHINH', 'KET_LUAN_DE_NGHI_DIEU_CHINH'].includes(muc.loai)) {
       setMo(false)
       onMoLienQuan(muc)
     } else {

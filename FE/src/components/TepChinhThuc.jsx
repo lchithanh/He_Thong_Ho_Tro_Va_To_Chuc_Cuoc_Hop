@@ -7,11 +7,13 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
   const phien = useDongBoDuLieu()
   const [ds, setDs] = useState(null)
   const [loi, setLoi] = useState('')
+  const [chuaCauHinh, setChuaCauHinh] = useState(false)
   const [tai, setTai] = useState('')
   const [lan, setLan] = useState(0)
   const [tep, setTep] = useState(null)
   const thuHoi = hl.trangThai === 'DA_THU_HOI'
   useEffect(() => {
+    if (chuaCauHinh) return
     const controller = new AbortController()
     const signal = controller.signal
     goiApi(url, { token, signal })
@@ -26,10 +28,15 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
         setDs(data)
         setLoi('')
       }).catch(error => {
-        if (!signal.aborted) { setDs(null); setLoi((error.message || 'Không tải được danh sách PDF chính thức.') + (error.status ? ' (HTTP '+error.status+')' : '')) }
+        if (!signal.aborted) {
+          setDs(null)
+          if (error.status === 503 && /Kho PDF chính thức chưa được cấu hình/i.test(error.message)) {
+            setChuaCauHinh(true); setLoi(''); return
+          }
+          setLoi((error.message || 'Không tải được danh sách PDF chính thức.') + (error.status ? ' (HTTP '+error.status+')' : '')) }
       })
     return () => controller.abort()
-  }, [url, token, phien, hl.phienBan, lan])
+  }, [url, token, phien, hl.phienBan, lan, chuaCauHinh])
 
   async function luu() {
     if (!tep || tai || !ds?.duocTaiLen || thuHoi) return
@@ -73,6 +80,10 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
 
   return <section className="space-y-2 rounded-lg border p-3 text-sm">
     <strong>PDF chính thức đã lưu</strong>
+    {chuaCauHinh && <div role="status" className="rounded-md bg-slate-100 p-3 text-slate-700">
+      <p>Kho lưu PDF chính thức chưa được cấu hình. Bạn vẫn có thể đọc văn bản và tải bản sao Word/PDF nếu văn bản còn hiệu lực.</p>
+      <button type="button" className="mt-2 underline" onClick={()=>{setChuaCauHinh(false);setLan(n=>n+1)}}>Kiểm tra lại kho PDF</button>
+    </div>}
     {ds && !thuHoi && !ds.tep.some(t => t.phienBan === hl.phienBan) && <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>}
     {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
     {ds?.tep.map(t => <div key={t.phienBan} className="space-y-1 border-t pt-2">
@@ -88,7 +99,7 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
       <button type="button" disabled={!tep || !!tai} className="em-action disabled:opacity-50" onClick={luu}>Lưu PDF bản {hl.phienBan}</button>
     </div>}
     {(ds?.duocTaiLen || ds?.tep.length > 0) && <p className="text-xs">Hệ thống chưa xác minh chữ ký hoặc đối chiếu nội dung PDF.</p>}
-    {(tai || (!ds && !loi)) && <p role="status">{tai || 'Đang tra cứu PDF…'}</p>}
+    {(tai || (!ds && !loi && !chuaCauHinh)) && <p role="status">{tai || 'Đang tra cứu PDF…'}</p>}
     {loi && <p role="alert" className="text-rose-700">{loi} <button type="button" className="underline" onClick={()=>setLan(n=>n+1)}>Tải lại</button></p>}
   </section>
 }

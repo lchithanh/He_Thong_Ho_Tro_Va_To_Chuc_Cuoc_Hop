@@ -156,7 +156,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       <KhongGianVanBan coCheDo tenLoai="Kết luận" trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
         mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo'],['trinh','Lưu / trình duyệt']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
         banXem={ketLuan !== undefined && (
-        <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
+        <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh={ketLuan?.trangThai === 'DA_PHAT_HANH'} tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
           tieuDe={ketLuan?.hieuLuc?.tieuDe ?? banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
           noiDung={ketLuan?.hieuLuc ? ketLuan.hieuLuc.noiDung : banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
           trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
@@ -167,7 +167,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           chenNoiDung={coTheSua ? chenNoiDung : undefined} /></div>
         </div>
       )}>
-      <HieuLucVanBan vanBan={ketLuan} token={token} cuocHopId={cuocHopId} loai="ket-luan" />
+      <HieuLucVanBan vanBan={ketLuan} token={token} cuocHopId={cuocHopId} loai="ket-luan" onDaXuLy={hl=>setKetLuan(cu=>({...cu,hieuLuc:hl}))} />
 
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (

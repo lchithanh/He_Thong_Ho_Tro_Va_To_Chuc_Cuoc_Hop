@@ -37,6 +37,7 @@ const TEN_TRANG_THAI = {
 
 export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
   const phienDongBo = useDongBoDuLieu()
+  const [lanTaiGhiChu, setLanTaiGhiChu] = useState(0)
   const [ghiChuGoc, setGhiChuGoc] = useState(null)
   const [loiGhiChuGoc, setLoiGhiChuGoc] = useState('')
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       .then(ds => { if (!controller.signal.aborted) setGhiChuGoc(ds) })
       .catch(e => { if (!controller.signal.aborted) setLoiGhiChuGoc(e.message) })
     return () => controller.abort()
-  }, [cuocHopId, token])
+  }, [cuocHopId, token, lanTaiGhiChu])
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -494,7 +495,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
     }
   }
 
-  if (bienBan?.trangThai === 'DA_PHAT_HANH') return <BienBanDaPhatHanh key={cuocHopId} bienBan={bienBan} cuocHopId={cuocHopId} token={token} tenChuTri={tenChuTri} phienBan={phienBan} loiPhienBan={loiPhienBan} ghiChuGoc={ghiChuGoc} loiGhiChuGoc={loiGhiChuGoc} lanTai={lanTai} onTaiLai={()=>setLanTai(n=>n+1)}/>
+  if (bienBan?.trangThai === 'DA_PHAT_HANH') return <BienBanDaPhatHanh key={cuocHopId} bienBan={bienBan} cuocHopId={cuocHopId} token={token} tenChuTri={tenChuTri} phienBan={phienBan} loiPhienBan={loiPhienBan} ghiChuGoc={ghiChuGoc} loiGhiChuGoc={loiGhiChuGoc} lanTai={lanTai} onTaiLai={()=>{setLanTai(n=>n+1);setLanTaiGhiChu(n=>n+1)}} onTaiGhiChu={()=>setLanTaiGhiChu(n=>n+1)}/>
   const dangSoanBB = bienBan === null || (dangSua && coTheSua)
   const banXemBB = bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}

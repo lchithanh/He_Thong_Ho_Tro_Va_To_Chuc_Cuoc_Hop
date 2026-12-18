@@ -7,7 +7,7 @@ import {NoiDungSoanThao} from '../../components/SoanThaoVanBan.jsx'
 
 const tabs=[['tep','PDF & hiệu lực'],['thong-tin','Thông tin'],['lich-su','Lịch sử'],['nguon','Ghi chú gốc']]
 const date=d=>d?new Date(d).toLocaleString('vi-VN'):'Chưa ghi nhận'
-export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phienBan,loiPhienBan,ghiChuGoc,loiGhiChuGoc,lanTai,onTaiLai}){
+export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phienBan,loiPhienBan,ghiChuGoc,loiGhiChuGoc,lanTai,onTaiLai,onTaiGhiChu}){
   const [tab,T]=useState('tep'), [toanManHinh,F]=useState(false), [loi,E]=useState('')
   const root=useRef(null)
   useEffect(()=>{const change=()=>F(document.fullscreenElement===root.current);document.addEventListener('fullscreenchange',change);return()=>document.removeEventListener('fullscreenchange',change)},[])
@@ -37,7 +37,7 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
         <nav aria-label="Hồ sơ văn bản phát hành" className="em-bb-tabs">{tabs.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>T(id)}>{label}</button>)}</nav>
         <div className="em-published-side-body">
           <div hidden={tab!=='tep'} className="space-y-3">
-            <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban"/>
+            <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" onDaXuLy={onTaiLai}/>
             <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} choPhepTaiLen={false} phienLamMoi={lanTai}/></details>
           </div>
           <div hidden={tab!=='thong-tin'}>
@@ -54,7 +54,7 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
           </div>
           <div hidden={tab!=='nguon'} className="space-y-2">
             <h4 className="font-semibold">Nhật ký ghi chú · Chỉ đọc</h4>
-            {loiGhiChuGoc&&<p role="alert">{loiGhiChuGoc}</p>}
+            {loiGhiChuGoc&&<p role="alert">{loiGhiChuGoc} <button type="button" className="underline" onClick={onTaiGhiChu}>Tải lại ghi chú</button></p>}
             {!loiGhiChuGoc&&ghiChuGoc===null&&<p>Đang tải…</p>}
             {ghiChuGoc?.length===0&&<p>Chưa có ghi chú.</p>}
             {ghiChuGoc?.map(g=><article key={g.ghiChuId} className="border-b py-2 text-sm"><strong>{g.nguoiPhatBieu||'Chưa chỉ định'}</strong><p className="whitespace-pre-wrap">{g.yKienChinh}</p><p className="whitespace-pre-wrap">{g.noiDungChot}</p></article>)}

@@ -91,7 +91,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     const controller = new AbortController()
     const tai = laKetLuan ? layKetLuanTheoCuocHop : layBienBanTheoCuocHop
     tai(cuocHopId, token, controller.signal)
-      .then((duLieu) => { if (!controller.signal.aborted) setVanBan(duLieu) })
+      .then((duLieu) => { if (!controller.signal.aborted) { setVanBan(duLieu); setLoi('') } })
       .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
     return () => controller.abort()
   }, [cuocHopId, token, laKetLuan, phienDongBo])
@@ -103,7 +103,8 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     <KhongGianVanBan coCheDo cheDoDoc chiDoc={!choPhepXuLy && !choPhepDieuChinh} tenLoai={laKetLuan ? 'Kết luận' : 'Biên bản'} trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai])} banXem={(
       <BanXemTruocVanBan cheDoDoc
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
-        tieuDe={vanBan.tieuDe}
+        vanBanDaPhatHanh={vanBan.trangThai === 'DA_PHAT_HANH'}
+        tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe}
         trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}
         tenNguoiKy={tenChuTri}
         ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
@@ -118,7 +119,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       />
     )}>
       <HieuLucVanBan vanBan={vanBan} loai={loai} cuocHopId={cuocHopId} token={token} choPhepDieuChinh={choPhepDieuChinh}
-        onDaXuLy={hieuLuc => setVanBan(cu => ({...cu, hieuLuc, tieuDe: hieuLuc.tieuDe, noiDung: hieuLuc.noiDung, noiDungChinhThuc: hieuLuc.noiDung}))} />
+        onDaXuLy={hieuLuc => setVanBan(cu => ({...cu, hieuLuc}))} />
       <TaiLieuKetLuan loai={loai} cuocHopId={cuocHopId} token={token} />
       {loiXuLy && <p role="alert" className="text-sm text-red-800">{loiXuLy}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

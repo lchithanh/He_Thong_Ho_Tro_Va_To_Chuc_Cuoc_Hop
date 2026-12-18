@@ -230,8 +230,9 @@ function NhomVanBan({ vanBan, token, ten, loai, cuocHopId }) {
         {!vanBan && <p className={LOP_PHU}>Chưa có {tenThuong}.</p>}
         {vanBan?.coTheXem && (
           <>
-            <h4 className="wrap-anywhere font-semibold">{vanBan.tieuDe}</h4>
-            {vanBan.noiDung && <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed">{vanBan.noiDung}</p>}
+            <h4 className="wrap-anywhere font-semibold">{vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe}</h4>
+            {vanBan.hieuLuc?.trangThai==='DA_THU_HOI' ? <p className="text-sm font-semibold text-rose-700">Văn bản đã thu hồi, không còn hiệu lực.</p> :
+              (vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung) && <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed">{vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung}</p>}
           </>
         )}
         {vanBan && !vanBan.coTheXem && <p className={LOP_PHU}>

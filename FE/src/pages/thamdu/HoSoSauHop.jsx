@@ -67,7 +67,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
             ketThuc: muc.cuocHop?.thoiGianKetThucThucTe,
           }
           const thuHoi = muc.hieuLuc?.trangThai === 'DA_THU_HOI'
-          if (thuHoi) hop[truong === 'coBienBan' ? 'trangThaiBienBan' : 'trangThaiKetLuan'] = 'DA_THU_HOI'
+          hop[truong === 'coBienBan' ? 'trangThaiBienBan' : 'trangThaiKetLuan'] = thuHoi ? 'DA_THU_HOI' : 'DA_PHAT_HANH'
           hop.chuTri ??= muc.cuocHop?.tenNguoiChuTri
           hop.tenVanBan = [hop.tenVanBan, muc.hieuLuc?.tieuDe ?? muc.tieuDe].filter(Boolean).join(' ')
           danhSach.set(hop.id, { ...hop, [truong]: !thuHoi, thuHoi: hop.thuHoi || thuHoi })
@@ -112,7 +112,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
                     ['Kết luận', 'ket-luan', hop.coKetLuan ? 'DA_PHAT_HANH' : hop.trangThaiKetLuan],
                   ].filter(([, , trangThai]) => trangThai).map(([ten, tab, trangThai]) => (
                     <li key={tab}>
-                      {hop.dieuHanh && onMoVanBan && trangThai !== 'DA_PHAT_HANH'
+                      {hop.dieuHanh && onMoVanBan
                         ? <button type="button" className="rounded py-1 text-left text-blue-900 hover:underline"
                             onClick={() => onMoVanBan(hop.id, tab)}><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</button>
                         : <span><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</span>}
