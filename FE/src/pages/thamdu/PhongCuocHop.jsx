@@ -1,3 +1,5 @@
+import BangKiemTraKetThuc from './BangKiemTraKetThuc.jsx'
+import { docNhap, khoaNhap } from '../../features/ghi-chu/nhapSoTay.js'
 import TheoDoiThongBaoHop from './TheoDoiThongBaoHop.jsx'
 import GiaHanCuocHop from './GiaHanCuocHop.jsx'
 import { useTyLeHop } from './useTyLeHop.js'
@@ -105,12 +107,13 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
   const [baoCaoKetThuc, setBaoCaoKetThuc] = useState(null)
-  const phienCanDong = baoCaoKetThuc?.phienCanDong
   const [loiTaiPhien, setLoiTaiPhien] = useState('')
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
-  const [daDoiChieuNoiDung, setDaDoiChieuNoiDung] = useState(false)
+  const [ghiChuChuaLuu, setGhiChuChuaLuu] = useState(() => !!docNhap(khoaNhap(nguoiDung.nguoiDungId,cuocHopId)))
+  const [lanKiemTra, setLanKiemTra] = useState(0)
+  const khoaThaoTac = useRef(false)
   const [mucNoiBo, setMucNoiBo] = useState(mucBanDau ?? '')
   const muc = onChonMuc ? mucBanDau ?? '' : mucNoiBo
   const [lanTai, setLanTai] = useState(0)
@@ -138,6 +141,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }, [cuocHopId, token, phienDongBo, lanTai, onDaKetThuc, chiXemHoSo])
 
   async function xuLy(loai) {
+    if (khoaThaoTac.current || (loai==='ket-thuc' && laThuKy && ghiChuChuaLuu)) return
+    khoaThaoTac.current = true
     setLoiLuu('')
     setThaoTac(loai)
     try {
@@ -154,6 +159,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
       setLoiLuu(loi.message)
       if (loi.status === 409) setLanTai((lan) => lan + 1)
     } finally {
+      khoaThaoTac.current = false
       setThaoTac(null)
     }
   }
@@ -255,7 +261,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
         if (!controller.signal.aborted) { setLoiTaiPhien(error.message); setBaoCaoKetThuc(null) }
       })
     return () => controller.abort()
-  }, [xacNhanKetThuc, laNguoiDieuHanh, dangHop, cuocHopId, token, phienDongBo, lanTai])
+  }, [xacNhanKetThuc, laNguoiDieuHanh, dangHop, cuocHopId, token, phienDongBo, lanTai, lanKiemTra])
 
   useEffect(() => {
     if (!phienDangMo) return undefined
@@ -405,7 +411,6 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <button type="button" onClick={() => {
                       setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
-                      setDaDoiChieuNoiDung(false)
                       setXacNhanKetThuc(true)
                     }}
                       className="inline-flex items-center gap-2 rounded-lg border border-rose-200 phong-toi:border-phong-vien-do px-4 py-2.5 text-sm font-semibold text-rose-800 phong-toi:text-phong-do hover:bg-rose-50 phong-toi:hover:bg-phong-nhan-do">
@@ -416,52 +421,10 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               </div>
               {loiLuu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiLuu}</p>}
               {dangHop && !chiXemHoSo && laNguoiDieuHanh && xacNhanKetThuc && (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-3">
-                  {baoCaoKetThuc && <div className="basis-full rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
-                    <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>
-                    <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
-                    <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
-                    <p role="status" className={phienCanDong?.length ? 'mt-2 font-bold text-red-700' : ''}>Lượt biểu quyết, đề cử hoặc bầu chọn cần xử lý: <strong>{phienCanDong?.length ?? 0}</strong></p>
-                    {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
-                      {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
-                    </ul>}
-                  </div>}
-                  {phienCanDong?.length > 0 ? (
-                    <div className="basis-full space-y-2">
-                      <p className="font-semibold text-rose-900 phong-toi:text-phong-do">Xử lý các lượt sau trước khi kết thúc cuộc họp.</p>
-                      <ul className="space-y-1 text-sm">
-                        {phienCanDong.map((phien) => (
-                          <li key={`${phien.loai}-${phien.id}`} className="flex flex-wrap items-center gap-x-3">
-                            <div className="min-w-0 flex-1">
-                              <p className="font-semibold">{phien.ten}</p>
-                              <p className="text-slate-600 phong-toi:text-phong-chu-phu">{phien.hanhDong ?? 'Xử lý phiên'} · {phien.quyenDong}</p>
-                            </div>
-                            {laChuTri && (
-                              <button type="button" className="py-1 font-semibold text-blue-900 underline phong-toi:text-phong-xanh"
-                                onClick={() => moPhien(phien)}>Mở phiên</button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                      {!laChuTri && <p className="text-sm">Thư ký cần đề nghị chủ trì xử lý các lượt trên; quyền chốt phiếu vẫn thuộc chủ trì.</p>}
-                    </div>
-                  ) : (
-                    <p className="grow text-sm text-rose-900 phong-toi:text-phong-do">{loiTaiPhien
-                      || (phienCanDong ? 'Xác nhận kết thúc để đóng điểm danh và chuyển sang xử lý văn bản sau họp.'
-                        : 'Đang kiểm tra các phiên biểu quyết và bầu chọn…')}</p>
-                  )}
-                  {loiTaiPhien && <button type="button" className={LOP_NUT} onClick={() => setLanTai(n => n + 1)}>Kiểm tra lại</button>}
-                  {baoCaoKetThuc?.duocKetThuc && <label className="basis-full flex items-start gap-2 rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
-                    <input type="checkbox" className="mt-1" checked={daDoiChieuNoiDung}
-                      disabled={thaoTac !== null} onChange={e => setDaDoiChieuNoiDung(e.target.checked)} />
-                    <span>Tôi đã đối chiếu nội dung họp và xác nhận chuyển sang xử lý hồ sơ sau họp.</span>
-                  </label>}
-                  <button type="button" disabled={thaoTac !== null} onClick={() => setXacNhanKetThuc(false)} className="rounded-lg px-3 py-2 text-sm font-semibold">Quay lại</button>
-                  <button type="button" disabled={thaoTac !== null || !baoCaoKetThuc?.duocKetThuc || !!loiTaiPhien || !daDoiChieuNoiDung} onClick={() => xuLy('ket-thuc')}
-                    className="rounded-lg bg-rose-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
-                    {thaoTac === 'ket-thuc' ? 'Đang kết thúc…' : 'Xác nhận kết thúc'}
-                  </button>
-                </div>
+                <BangKiemTraKetThuc baoCao={baoCaoKetThuc} loi={loiTaiPhien} dangXuLy={thaoTac!==null}
+                  ghiChuChuaLuu={laThuKy && ghiChuChuaLuu} laChuTri={laChuTri} onMoPhien={moPhien}
+                  onMoSoThuKy={laThuKy ? ()=>{setXacNhanKetThuc(false);chonMuc('ghi-chu')} : undefined}
+                  onTaiLai={()=>setLanKiemTra(n=>n+1)} onDong={()=>setXacNhanKetThuc(false)} onXacNhan={()=>xuLy('ket-thuc')}/>
               )}
             </section>
             </div>
@@ -499,12 +462,12 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <HoSoTaiLieuPhongHop cuocHopId={cuocHopId} token={token}
                       chiKeHoach={false}
                       hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
-                      onQuanLyHoSo={laNguoiDieuHanh && onMoHoSo ? () => onMoHoSo(cuocHopId, laThuKy) : undefined} />
+                      onQuanLyHoSo={laNguoiDieuHanh && onMoHoSo ? () => onMoHoSo(cuocHopId, laThuKy, !dangHop) : undefined} />
                   </MucPhongDaMo>}
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={[cuocHopId, nguoiDung.nguoiDungId].join(':')} nguoiDungId={nguoiDung.nguoiDungId} cuocHopId={cuocHopId} token={token}
-                        kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach.filter(tv=>tv.coTheDiemDanh)}
+                        onTrangThaiNhap={setGhiChuChuaLuu} kichHoat={mucHienTai.id === 'ghi-chu'} thanhVien={thongKe?.danhSach.filter(tv=>tv.coTheDiemDanh)}
                         hop={hop} onMoMuc={chonMuc} mucDuocMo={cacMuc.map(m => m.id)}
                         congCu={{
                           'bieu-quyet': coMat ? <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} /> : null,

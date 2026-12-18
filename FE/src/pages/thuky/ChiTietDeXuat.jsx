@@ -1,3 +1,5 @@
+import BangKiemTraKetThuc from '../thamdu/BangKiemTraKetThuc.jsx'
+import { docNhap, khoaNhap } from '../../features/ghi-chu/nhapSoTay.js'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -77,6 +79,17 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [loiBatDau, setLoiBatDau] = useState('')
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
+  const [moKiemTraKetThuc,setMoKiemTraKetThuc]=useState(false)
+  const [baoCaoKetThuc,setBaoCaoKetThuc]=useState(null)
+  const [lanKiemTraKetThuc,setLanKiemTraKetThuc]=useState(0)
+  const khoaKetThuc=useRef(false)
+  useEffect(()=>{
+    if(!moKiemTraKetThuc || chiTiet?.trangThai!=='DANG_DIEN_RA')return
+    const c=new AbortController()
+    setBaoCaoKetThuc(null);setLoiKetThuc('')
+    layDieuKienKetThuc(cuocHopId,token,c.signal).then(bc=>{if(!c.signal.aborted)setBaoCaoKetThuc(bc)}).catch(e=>{if(!c.signal.aborted)setLoiKetThuc(e.message)})
+    return ()=>c.abort()
+  },[moKiemTraKetThuc,chiTiet?.trangThai,cuocHopId,token,phienDongBo,lanKiemTraKetThuc])
   const [tabNoiBo, setTabNoiBo] = useState(tabBanDau)
   const tabHienTai = onChonTab ? tabBanDau : tabNoiBo
   const setTabHienTai = tab => onChonTab ? onChonTab(tab) : setTabNoiBo(tab)
@@ -218,31 +231,23 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   async function xuLyKetThuc() {
-    if (dangKetThuc || chiTiet?.trangThai !== 'DANG_DIEN_RA') return
-
+    if (khoaKetThuc.current || chiTiet?.trangThai !== 'DANG_DIEN_RA' || !baoCaoKetThuc?.duocKetThuc) return
+    if(docNhap(khoaNhap(nguoiDung?.nguoiDungId,cuocHopId)))return
+    khoaKetThuc.current=true
     setDangKetThuc(true)
     setLoiKetThuc('')
-
     try {
-      const baoCao = await layDieuKienKetThuc(cuocHopId, token)
-      if (!baoCao.duocKetThuc) {
-        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten + (p.hanhDong ? ' — ' + p.hanhDong : '')).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
-        return
-      }
-      const tomTat = [`Có mặt: ${baoCao.coMat}/${baoCao.tongMoi}`, `Biểu quyết đã đóng: ${baoCao.soBieuQuyetDaDong}`,
-        ...(baoCao.canhBao ?? []), 'Xác nhận kết thúc cuộc họp?'].join('\n')
-      if (!window.confirm(tomTat)) return
       const ketQua = await ketThucCuocHop(cuocHopId, token)
-      const thayDoi = {
-        trangThai: ketQua.trangThai,
-        buocXuLyHienTai: ketQua.buocXuLyHienTai,
-      }
-
-      setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
-      onDaTiepNhan?.(cuocHopId, thayDoi)
+      const thayDoi = {trangThai:ketQua.trangThai,buocXuLyHienTai:ketQua.buocXuLyHienTai}
+      setChiTiet(hienTai=>({...hienTai,...thayDoi}))
+      setMoKiemTraKetThuc(false)
+      onDaTiepNhan?.(cuocHopId,thayDoi)
+      setTabHienTai('bien-ban')
     } catch (loi) {
       setLoiKetThuc(loi.message)
+      setBaoCaoKetThuc(null)
     } finally {
+      khoaKetThuc.current=false
       setDangKetThuc(false)
     }
   }
@@ -578,19 +583,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     {chiTiet.daHoanTatHoSo && <p className="text-sm font-semibold text-emerald-800">Đã hoàn tất hồ sơ.</p>}
 
                     {!onMoPhongHop && !chiXem && laThuKy && dangDienRa && (
-                      <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-                        <p className="text-sm font-semibold text-rose-950">Cuộc họp đang diễn ra</p>
-                        <p className="mt-1 text-sm text-rose-800">Kết thúc cuộc họp sau khi hoàn tất nội dung và biểu quyết.</p>
-                        {loiKetThuc && <p role="alert" className="mt-3 text-sm text-red-800">{loiKetThuc}</p>}
-                        <button
-                          type="button"
-                          onClick={xuLyKetThuc}
-                          disabled={dangKetThuc}
-                          className="mt-4 rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:opacity-60"
-                        >
-                          {dangKetThuc ? 'Đang kết thúc…' : 'Kết thúc cuộc họp'}
-                        </button>
-                      </div>
+                      moKiemTraKetThuc ? <BangKiemTraKetThuc baoCao={baoCaoKetThuc} loi={loiKetThuc} dangXuLy={dangKetThuc}
+                        ghiChuChuaLuu={!!docNhap(khoaNhap(nguoiDung?.nguoiDungId,cuocHopId))} laChuTri={laChuTri}
+                        onMoPhien={p=>{setMoKiemTraKetThuc(false);setTabHienTai(p.loai==='bieu-quyet'?'bieu-quyet':'bau-chon')}}
+                        onMoSoThuKy={()=>{window.location.hash=taoUrl({loai:'phong',id:cuocHopId,tab:'ghi-chu'})}}
+                        onTaiLai={()=>setLanKiemTraKetThuc(n=>n+1)} onDong={()=>setMoKiemTraKetThuc(false)} onXacNhan={xuLyKetThuc}/>
+                        : <button type="button" className={LOP_NUT_PHU} onClick={()=>setMoKiemTraKetThuc(true)}>Kết thúc cuộc họp</button>
                     )}
 
                     {!coTheTiepNhan && loiTiepNhan && <p role="alert" className="text-sm text-red-800">{loiTiepNhan}</p>}

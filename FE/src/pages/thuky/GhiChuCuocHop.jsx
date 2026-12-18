@@ -24,7 +24,7 @@ import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 
-export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {} }) {
+export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat, thanhVien, hop, onMoMuc, mucDuocMo = [], congCu = {}, onTrangThaiNhap }) {
   const { danhSach, loiTai, loiLuu, thongBao, banXoa, dangXuLy, luu, yeuCauXoa, hoanTac, taiLai } = useGhiChuCuocHop(cuocHopId, token, kichHoat)
   const keyNhap = khoaNhap(nguoiDungId, cuocHopId)
   const [nhap] = useState(() => docNhap(keyNhap))
@@ -34,6 +34,8 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
   const [nguonAi,setNguonAi]=useState(nhap?.nguonAi ?? [])
   const [chot, setChot] = useState(nhap?.chot === true)
   const [loiNhap, setLoiNhap] = useState(false)
+  const [dangSuaNhatKy, setDangSuaNhatKy] = useState(false)
+  useEffect(()=>{onTrangThaiNhap?.(!!noiDung.trim() || dangXuLy || dangSuaNhatKy || !!banXoa)},[onTrangThaiNhap,noiDung,dangXuLy,dangSuaNhatKy,banXoa])
   useEffect(() => {
     const loi = !luuNhap(keyNhap, {nguoi,chuDe,noiDung,nguonAi,chot})
     if (loi !== loiNhap) setLoiNhap(loi)
@@ -121,7 +123,7 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
         <div className="min-w-0 flex-1"><h3 className="font-bold">Ghi chú cuộc họp</h3><p className="truncate text-xs text-slate-500 phong-toi:text-phong-chu-phu">{hop?.tieuDe || 'Nhật ký cuộc họp'} · {danhSach?.length??'—'} ghi chú</p></div>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={!anThanhVien} onClick={()=>setAnThanhVien(v=>!v)}><Users size={16}/>{anThanhVien?"Hiện thành viên":"Ẩn thành viên"}</button>
         <button type="button" className="so-tay-ai-button" aria-pressed={congCuHienTai==='ai'} onClick={()=>setMucCongCu(v=>v==='ai'?'':'ai')}>✦ Gemini AI</button>
-        <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">{xemTruoc?'Ẩn dự thảo':'Xem dự thảo'}</span><span className="sr-only sm:hidden">Xem trước biên bản</span></button>
+        <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={xemTruoc} onClick={()=>setMucCongCu(v=>v==='bien-ban'?'':'bien-ban')}><FileText size={16}/><span className="hidden sm:inline">{xemTruoc?'Ẩn tổng hợp':'Xem tổng hợp'}</span><span className="sr-only sm:hidden">Xem tổng hợp nội dung</span></button>
         {congCuDuocMo.length>0 && <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-expanded={moBieuQuyet} onClick={()=>setMucCongCu(moBieuQuyet?'':congCuDuocMo[0])}>{congCuDuocMo.length===2 ? "Biểu quyết & bầu chọn" : congCuDuocMo[0]==="bieu-quyet" ? "Biểu quyết" : "Bầu chọn"}</button>}
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-pressed={tapTrung} onClick={()=>{setTapTrung(v=>!v);focusNhap()}}>{tapTrung?<Minimize size={16}/>:<Maximize size={16}/>}<span>{tapTrung?'Thoát tập trung':'Tập trung'}</span></button>
         <button type="button" className={buttons.secondary+' !min-h-9 !px-2.5'} aria-label="Đổi giao diện sáng tối" aria-pressed={toi} onClick={()=>setToi(v=>!v)}>{toi?'☀ Sáng':'☾ Tối'}</button>
@@ -216,7 +218,7 @@ export default function GhiChuCuocHop({ nguoiDungId, cuocHopId, token, kichHoat,
           <div ref={nhatKy} className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 phong-toi:border-phong-vien px-3 py-3 sm:px-4">
             <h4 className="text-sm font-semibold">Nhật ký ghi chú</h4><span className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{danhSach?.length ?? '—'} mục</span>
           </div>
-          <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
+          <NhatKyGhiChu danhSach={danhSach} kichHoat={kichHoat} dangXuLy={dangXuLy} banXoa={banXoa} onTrangThaiSua={setDangSuaNhatKy} onSua={luu} onXoa={yeuCauXoa} onHoanTac={hoanTac} cuonLan={cuonLan} thanhVien={ds} onTaiLai={taiLai}/>
         </div>
         {congCuHienTai && <CongCuGhiChu muc={congCuHienTai} mucDuocMo={cacCongCu} onChon={setMucCongCu}
           onDong={()=>{setMucCongCu('');focusNhap()}} congCu={{...congCu, ai: <AiHoSoPanel key={cuocHopId} cuocHopId={cuocHopId} token={token} hop={hop} thanhVien={ds} onChenGhiChu={sanSang ? chenTuAi : undefined}/>, 'thong-tin': <ThongTinPhienHop hop={hop} thanhVien={thanhVien} onChonChuDe={t=>{setChuDe(t);focusNhap()}} />}}

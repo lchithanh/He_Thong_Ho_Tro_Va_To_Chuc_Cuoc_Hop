@@ -1,3 +1,4 @@
+import { docNhap, khoaNhap } from '../features/ghi-chu/nhapSoTay.js'
 import { dichXuLy, menuCanBo } from './dieuHuongTheoViec.js'
 import { useCallback, useState } from 'react'
 import { useDieuHuongUrl } from './useDieuHuongUrl.js'
@@ -21,6 +22,8 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const [route, diDen] = useDieuHuongUrl()
   const [thongBaoHuy, setThongBaoHuy] = useState(null)
   const [hopVuaKetThuc, setHopVuaKetThuc] = useState(null)
+  const [loiSaoChepNhap,setLoiSaoChepNhap]=useState('')
+  const ghiChuCucBo=hopVuaKetThuc?.laThuKyToChuc ? docNhap(khoaNhap(nguoiDung.nguoiDungId,hopVuaKetThuc.cuocHopId)) : null
   const laTruongVanPhong = nguoiDung.truongPhong && nguoiDung.tenPhongBan?.trim().toLocaleLowerCase('vi') === 'văn phòng'
   const mucTheoVaiTro = layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong)
   const mucYeuCau = route.loai === 'lam-viec' ? route.muc : route.tu || 'tong-quan'
@@ -76,12 +79,13 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
 
   const sauKhiKetThuc = useCallback((hop) => {
     setHopVuaKetThuc(hop)
+    setLoiSaoChepNhap('')
     diDen({loai:'lam-viec',muc:'tong-quan'},true)
     window.scrollTo(0,0)
   },[diDen])
 
-  function moHoSoTuPhongHop(id, laThuKyToChuc) {
-    setHoSoDangXem({id,tab:'ke-hoach',chiXem:!laThuKyToChuc})
+  function moHoSoTuPhongHop(id, laThuKyToChuc, daKetThuc = false) {
+    setHoSoDangXem({id,tab:daKetThuc?'bien-ban':'ke-hoach',chiXem:!laThuKyToChuc})
   }
 
   function lapLichTuHoSo(id) {
@@ -150,6 +154,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       chonMuc(loai === 'DOI_LICH' ? 'phan-hoi-doi-lich' : 'loi-moi',false,null,{dich:cuocHopId,thongBao:muc.id})
       return
     }
+    if(loai==='CUOC_HOP_KET_THUC'){
+      diDen({loai:'phong',id:cuocHopId,tab:'luu-tru',tu:mucDangChon})
+      window.scrollTo(0,0)
+      return
+    }
     const tab = loai?.startsWith('BIEN_BAN') ? 'bien-ban' : loai?.startsWith('KET_LUAN') ? 'ket-luan' : 'ke-hoach'
     setHoSoDangXem({ id: cuocHopId, tab, chiXem: false })
   }
@@ -195,16 +204,17 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       {!oTongQuan && mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} />}
       {oTongQuan && hopVuaKetThuc && (
         <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
-          <p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p>
+          <div className="flex flex-wrap items-center justify-between gap-2"><p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p><button type="button" className="text-xs underline" onClick={()=>setHopVuaKetThuc(null)}>Ẩn thông báo</button></div>
           <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">{dinhDangNgayGio(hopVuaKetThuc.thoiGianKetThucThucTe)}</p>
           <a href={taoUrl({loai:'phong',id:hopVuaKetThuc.cuocHopId,tab:'luu-tru'})}
             className="mt-2 inline-block text-sm font-semibold text-blue-900 underline phong-toi:text-phong-xanh">
             Hồ sơ và tài liệu cuộc họp
           </a>
-          {hopVuaKetThuc.laThuKyToChuc && <p className="mt-1 text-sm">Soạn biên bản và kết luận, trình duyệt rồi theo dõi phát hành.</p>}
+          {hopVuaKetThuc.laThuKyToChuc && <p className="mt-2 text-sm">Hồ sơ đã chuyển sang giai đoạn sau họp. Ghi chú đã lưu, điểm danh, kết quả đã chốt và nháp AI (nếu có) sẵn sàng để đối chiếu.</p>}
+          {ghiChuCucBo && <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"><p>Cuộc họp kết thúc khi bạn còn ghi chú chưa lưu trên trình duyệt. Nội dung này không nằm trong hồ sơ chính thức.</p><details><summary className="cursor-pointer">Xem nội dung chưa lưu</summary><p className="whitespace-pre-wrap">{ghiChuCucBo.nguoi || 'Chưa chỉ định'}: {ghiChuCucBo.noiDung}</p></details><button type="button" className="font-semibold underline" onClick={async()=>{try{await navigator.clipboard.writeText((ghiChuCucBo.nguoi||'Chưa chỉ định')+': '+ghiChuCucBo.noiDung);setLoiSaoChepNhap('Đã sao chép. Hãy kiểm tra trước khi bổ sung vào biên bản.')}catch{setLoiSaoChepNhap('Không sao chép được, hãy chọn nội dung thủ công.')}}}>Sao chép ghi chú chưa lưu</button>{loiSaoChepNhap&&<p role="status">{loiSaoChepNhap}</p>}</div>}
           {(hopVuaKetThuc.laChuTri || hopVuaKetThuc.laThuKyToChuc) && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {[['bien-ban', 'Mở biên bản'], ['ket-luan', 'Mở kết luận']].map(([tab, ten]) => (
+              {[['bien-ban', hopVuaKetThuc.laThuKyToChuc ? 'Soạn biên bản' : 'Xem biên bản'], ['ket-luan', hopVuaKetThuc.laThuKyToChuc ? 'Soạn kết luận' : 'Xem kết luận']].map(([tab, ten]) => (
                 <button type="button" key={tab} className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-100 phong-toi:border-phong-vien-xanh phong-toi:text-phong-xanh phong-toi:hover:bg-phong-mat-noi"
                   onClick={() => setHoSoDangXem({ id: hopVuaKetThuc.cuocHopId, tab, chiXem: !hopVuaKetThuc.laThuKyToChuc })}>
                   {ten}

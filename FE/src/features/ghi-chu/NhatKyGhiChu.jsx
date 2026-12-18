@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { buttons, field } from './styles.js'
 import { dongNhatKy, phimGhi } from './soTay.js'
 import { chuanHoaTimKiem } from '../../lichhop/lichHopHienThi.js'
 
-export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onSua, onXoa, onHoanTac, cuonLan, thanhVien = [], onTaiLai }) {
+export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onSua, onXoa, onHoanTac, cuonLan, thanhVien = [], onTaiLai, onTrangThaiSua }) {
   const khung = useRef(null)
   const ganCuoi = useRef(true)
   const [sua, setSua] = useState(null)
@@ -14,6 +14,7 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
   const [nguoiLoc,setNguoiLoc] = useState('')
   const [loai, setLoai] = useState('tat-ca')
   const dangSua = sua !== null
+  useEffect(()=>onTrangThaiSua?.(dangSua),[dangSua,onTrangThaiSua])
   const tatCa = dongNhatKy(danhSach ?? [])
   const ten = [...new Set(tatCa.map(n=>n.nguoiPhatBieu).filter(Boolean))]
   const loc = ten.includes(nguoiLoc) ? nguoiLoc : ''

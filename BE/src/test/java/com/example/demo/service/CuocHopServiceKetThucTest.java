@@ -20,11 +20,13 @@ class CuocHopServiceKetThucTest {
     private final ThongBaoService thongBao = mock(ThongBaoService.class);
     private final CapNhatHoSoRealtime realtime = mock(CapNhatHoSoRealtime.class);
     private final PhanQuyenCuocHopService quyen = mock(PhanQuyenCuocHopService.class);
+    private final DieuKienBatDauService dieuKien = mock(DieuKienBatDauService.class);
+    private final TomTatHoSoKetThuc tomTat = mock(TomTatHoSoKetThuc.class);
     private final CuocHopService service = new CuocHopService(realtime, bau, bqRepo,
             mock(ThanhVienCuocHopService.class), mock(NguoiDungRepository.class), quyen,
             hopRepo, mock(NguoiDungHienTaiService.class), mock(PhanCongXuLyKeHoachService.class),
-            mock(KhachMoiCuocHopRepository.class), thongBao, mock(DieuKienBatDauService.class),
-            mock(LichSuPheDuyetService.class));
+            mock(KhachMoiCuocHopRepository.class), thongBao, dieuKien,
+            mock(LichSuPheDuyetService.class), tomTat);
     private final CuocHop hop = new CuocHop();
 
     private NguoiDung nguoi(int id) {
@@ -42,6 +44,22 @@ class CuocHopServiceKetThucTest {
         when(bqRepo.findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(10,"DANG_MO")).thenReturn(List.of());
         when(bau.layVongCanXuLy(10)).thenReturn(List.of());
         when(bau.layDeCuDangMo(10)).thenReturn(List.of());
+    }
+
+    @Test void baoCaoBanGiaoKhongBatBuocAIHoacNghiQuyet() {
+        when(hopRepo.findById(10)).thenReturn(Optional.of(hop));
+        var thamDu = mock(DieuKienBatDauService.BaoCao.class);
+        when(thamDu.datTyLe()).thenReturn(true);
+        when(thamDu.coMat()).thenReturn(3);
+        when(thamDu.tongMoi()).thenReturn(4);
+        when(dieuKien.baoCao(eq(hop),eq(1),any(LocalDateTime.class))).thenReturn(thamDu);
+        when(bqRepo.findByCuocHop_CuocHopId(10)).thenReturn(List.of());
+        when(tomTat.lay(10)).thenReturn(new TomTatHoSoKetThuc.SoLieu(0,0,0,0,2,false));
+        var bc=service.layDieuKienKetThuc(10,1);
+        assertTrue(bc.duocKetThuc());
+        assertFalse(bc.hoSoBanGiao().coNhapAI());
+        assertEquals(2,bc.hoSoBanGiao().soNghiQuyetChuaXuLy());
+        assertTrue(bc.canhBao().stream().anyMatch(s->s.contains("nghị quyết")));
     }
 
     @Test void chanKhiCoBieuQuyetMo() {

@@ -36,6 +36,7 @@ public class CuocHopService {
     private final ThongBaoService thongBao;
     private final DieuKienBatDauService dieuKienBatDau;
     private final LichSuPheDuyetService lichSuPheDuyetService;
+    private final TomTatHoSoKetThuc tomTatHoSoKetThuc;
 
     public record LuaChonKeHoach(
             List<NguoiCoTheMoiResponse> nguoiChuTri,
@@ -282,7 +283,8 @@ public class CuocHopService {
     }
 
     public record BaoCaoKetThuc(boolean duocKetThuc, int tongMoi, int coMat,
-            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao) {}
+            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao,
+            TomTatHoSoKetThuc.SoLieu hoSoBanGiao) {}
 
     @Transactional(readOnly = true)
     public BaoCaoKetThuc layDieuKienKetThuc(Integer cuocHopId, Integer nguoiDungId) {
@@ -297,7 +299,9 @@ public class CuocHopService {
         var bieuQuyet = bieuQuyetRepository.findByCuocHop_CuocHopId(cuocHopId);
         long daDong = bieuQuyet.stream().filter(p -> "DA_DONG".equals(p.getTrangThai())).count();
         long nhap = bieuQuyet.stream().filter(p -> "NHAP".equals(p.getTrangThai())).count();
+        var hoSo = tomTatHoSoKetThuc.lay(cuocHopId);
         var canhBao = new java.util.ArrayList<String>();
+        if (hoSo.soNghiQuyetChuaXuLy() > 0) canhBao.add("Còn " + hoSo.soNghiQuyetChuaXuLy() + " nghị quyết chưa xử lý xong. Không tự xem là đã thông qua khi kết thúc.");
         if (!thamDu.datTyLe()) canhBao.add("Tỷ lệ hiện tại dưới ngưỡng; vẫn được kết thúc.");
         if (nhap > 0) canhBao.add("Còn " + nhap + " phiên biểu quyết nháp chưa mở; sẽ không được mở sau khi kết thúc và không tính vào kết quả.");
         if (hop.getNoiDungDuKien() != null && !hop.getNoiDungDuKien().isBlank())
@@ -307,7 +311,7 @@ public class CuocHopService {
         if (lich != null && lich.getThoiGianKetThuc() != null && now.isAfter(lich.getThoiGianKetThuc()))
             canhBao.add("Cuộc họp đã quá giờ dự kiến; vẫn được kết thúc bình thường.");
         return new BaoCaoKetThuc(dangHop && phien.isEmpty(),
-                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao));
+                thamDu.tongMoi(), thamDu.coMat(), daDong, nhap, phien, java.util.List.copyOf(canhBao), hoSo);
     }
 
     private List<PhienCanDong> layPhienDangMo(Integer cuocHopId) {

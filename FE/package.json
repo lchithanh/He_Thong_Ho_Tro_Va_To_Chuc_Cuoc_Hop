@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:workflow": "node --test src/utils/trangThaiLichMoi.test.js src/pages/dexuat/mauDeXuat.test.js src/pages/thamdu/dieuHanh.test.js src/pages/thuky/doiChieuKeHoach.test.js src/pages/thuky/hienThiDeXuat.test.js src/pages/thuky/dieuKienToChuc.test.js",
+    "test:workflow": "node --test src/utils/trangThaiLichMoi.test.js src/pages/dexuat/mauDeXuat.test.js src/pages/thamdu/dieuHanh.test.js src/pages/thamdu/ketThucCuocHop.test.js src/pages/thuky/doiChieuKeHoach.test.js src/pages/thuky/hienThiDeXuat.test.js src/pages/thuky/dieuKienToChuc.test.js",
     "test:route": "node --test src/layouts/dieuHuongUrl.test.js",
     "test:report": "node --test src/pages/baoCao.test.js src/pages/xuatBaoCao.test.js",
     "test:realtime": "node --test src/services/dongBoDuLieu.test.js"
