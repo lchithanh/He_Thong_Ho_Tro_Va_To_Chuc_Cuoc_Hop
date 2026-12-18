@@ -11,6 +11,7 @@ import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
 import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
+import ChiaKhungVanBan from '../thuky/ChiaKhungVanBan.jsx'
 import LichCuaHoSo from '../thuky/LichCuaHoSo.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 
@@ -48,7 +49,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
   ].filter(([, giaTri]) => giaTri != null && giaTri !== '')
 
   return (
-    <div className="em-published-minutes"><div className="em-published-grid">
+    <div className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
       <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.hieuLuc?.tieuDe ?? bienBan.tieuDe}
@@ -63,7 +64,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
         <details className="em-document-tools"><summary>Lịch cuộc họp</summary><LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token}/></details>
         <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu}/></details>
       </div></aside>
-    </div></div>
+    </ChiaKhungVanBan></div>
   )
 }
 
@@ -158,7 +159,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                 {loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} onDaXuLy={hl=>setDanhSach(ds=>(ds??[]).map(v=>v[truongId]===id?{...v,hieuLuc:hl}:v))}/>
                 ) : (
-                  <div className="em-published-minutes"><div className="em-published-grid">
+                  <div className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="ket-luan-phat-hanh">
                     <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh tenLoai="Kết luận cuộc họp"
                       tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe} noiDung={vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung}
                       trangThai={nhanHieuLuc(vanBan)}
@@ -169,7 +170,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                         onDaXuLy={hl=>setDanhSach(ds=>ds.map(v=>v[truongId]===id?{...v,hieuLuc:hl}:v))}/>
                       <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token}/></details>
                     </div></aside>
-                  </div></div>
+                  </ChiaKhungVanBan></div>
                 )}
               </div>
             </td></tr>}

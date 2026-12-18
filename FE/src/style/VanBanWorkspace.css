@@ -220,3 +220,41 @@
 }
 
 .em-published-minutes .em-published-grid { min-width:0; }
+
+
+/* Thanh chia dùng chung: đo kích thước vùng thực, không phụ thuộc viewport/menu. */
+.em-split-container { container: em-split / inline-size; width:100%; min-width:0; }
+.em-split { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); }
+.em-split > :not(.em-split-handle) { min-width:0; }
+.em-split-handle { display:none; }
+@container em-split (min-width:48rem) {
+  .em-split.em-split-active {
+    grid-template-columns:minmax(0,var(--em-split-left,60fr)) 18px minmax(0,var(--em-split-right,40fr));
+    gap:0;
+  }
+  .em-split.em-split-active > :nth-child(1):not(.em-split-handle) { grid-column:1; grid-row:1; }
+  .em-split.em-split-active > :nth-child(2):not(.em-split-handle) { grid-column:3; grid-row:1; }
+  .em-split.em-split-active.em-split-reverse > :nth-child(1):not(.em-split-handle) { grid-column:3; }
+  .em-split.em-split-active.em-split-reverse > :nth-child(2):not(.em-split-handle) { grid-column:1; }
+  .em-split.em-split-active > .em-split-handle {
+    grid-column:2; grid-row:1; display:flex; justify-content:center; align-self:stretch;
+    min-height:80px; position:relative; cursor:col-resize; touch-action:none; user-select:none;
+    background:linear-gradient(to right,transparent calc(50% - 1px),var(--vb-line,#cbd5e1) calc(50% - 1px),var(--vb-line,#cbd5e1) calc(50% + 1px),transparent calc(50% + 1px));
+    outline:none; z-index:3;
+  }
+  .em-split-handle > span {
+    display:grid; place-items:center; width:16px; height:48px; margin-top:24px; position:sticky; top:104px;
+    align-self:flex-start; border:1px solid var(--vb-line,#cbd5e1); border-radius:6px;
+    color:var(--vb-muted,#475569); background:var(--vb-panel,#fff); font-size:20px; line-height:1;
+  }
+  .em-split-handle:is(:hover,:focus-visible) > span,.em-split-dragging > .em-split-handle > span {
+    color:white; background:var(--em-primary,#174a8b); border-color:var(--em-primary,#174a8b);
+  }
+  .em-split-handle:focus-visible { outline:2px solid var(--em-primary,#174a8b); outline-offset:-2px; }
+  .em-split-dragging { cursor:col-resize; user-select:none; }
+  .em-split-dragging iframe { pointer-events:none; }
+}
+@media print {
+  .em-split.em-split-active { display:block; }
+  .em-split.em-split-active > .em-split-handle { display:none; }
+}

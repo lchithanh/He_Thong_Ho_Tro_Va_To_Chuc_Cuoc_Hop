@@ -8,6 +8,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
+import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
 import BienBanDaPhatHanh from './BienBanDaPhatHanh.jsx'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -548,7 +549,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           </div>
           {thongBaoGhiChu && <p role="status" className="em-bb-notice">{thongBaoGhiChu}</p>}
           {loiLuu && <p role="alert" className="em-bb-notice em-bb-error">{loiLuu}</p>}
-          <div className={'em-bb-grid em-bb-'+boCucBB}>
+          <ChiaKhungVanBan className={'em-bb-grid em-bb-'+boCucBB} haiCot={boCucBB==='song-song'} tyLeMacDinh={59} khoaLuu="bien-ban-soan">
             <section className="em-bb-editor" hidden={boCucBB==='xem'}>
 
           {bienBan?.trangThai === 'BI_TRA_LAI' && bienBan.yKienPhanHoi && (
@@ -770,7 +771,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
                 </div>
               </div>
             </aside>
-          </div>
+          </ChiaKhungVanBan>
           <div hidden={boCucBB==='xem'} className="em-drafting-save em-bb-save" data-vb-muc="trinh"><span className="em-bb-save-status">{dangLuu || dangTrinh ? "Đang xử lý…" : banNhapXemTruoc ? "Có nội dung đang soạn" : bienBanId ? "Bản đã lưu" : "Chưa lưu biên bản"}</span><button value="luu" aria-busy={nutDangLuu === 'luu'}
             type="submit"
             disabled={dangLuu || dangTrinh || dangNhapGhiChu}

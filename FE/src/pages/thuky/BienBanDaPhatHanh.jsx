@@ -1,6 +1,7 @@
 import {useState,useRef,useEffect} from 'react'
 import HieuLucVanBan,{nhanHieuLuc} from '../../components/HieuLucVanBan.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
+import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
 import {NoiDungSoanThao} from '../../components/SoanThaoVanBan.jsx'
@@ -27,7 +28,7 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
       {loi&&<p role="alert" className="text-xs">{loi}</p>}
     </header>
     {thuHoi&&<p role="alert" className="rounded border border-rose-300 p-3 text-rose-700">Đã thu hồi. Không sử dụng làm văn bản hiện hành.</p>}
-    <div className="em-published-grid">
+    <ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
       <div className="min-w-0">
         <BanXemTruocVanBan key={hl?.phienBan??bienBan.bienBanId} cheDoDoc vanBanDaPhatHanh tenLoai="Biên bản cuộc họp"
           tieuDe={title} noiDung={content} trangThai={status} tenNguoiKy={tenChuTri}
@@ -61,6 +62,6 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
           </div>
         </div>
       </aside>
-    </div>
+    </ChiaKhungVanBan>
   </section>
 }

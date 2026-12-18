@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../style/VanBanWorkspace.css'
+import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
 
 export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false, anDieuHuong = false }) {
   const [boCuc, setBoCuc] = useState(() => chiDoc ? 'xem' : typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'soan' : 'song-song')
@@ -55,10 +56,10 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
 
   if (!coCheDo) return (
     <div className="khung-khong-gian-van-ban">
-      <div className={banXem ? 'khong-gian-van-ban' : undefined}>
+      <ChiaKhungVanBan className={banXem ? 'khong-gian-van-ban' : ''} haiCot={Boolean(banXem)} tyLeMacDinh={48} khoaLuu="tep-dinh-kem">
         <div className="min-w-0 space-y-4">{children}</div>
         {banXem}
-      </div>
+      </ChiaKhungVanBan>
     </div>
   )
 
@@ -83,10 +84,12 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
       {!anDieuHuong && <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
         {cacMuc.map(([id, ten])=><button key={id} type="button" aria-pressed={muc===id} onClick={()=>moMuc(id)}>{ten}</button>)}
       </nav>}
-      <div className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}>
+      <ChiaKhungVanBan className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}
+        haiCot={Boolean(banXem) && boCuc==='song-song'} daoCot={cheDoDoc} tyLeMacDinh={cheDoDoc ? 64 : 62}
+        khoaLuu={tenLoai + (cheDoDoc ? '-duyet' : '-soan')}>
         <div className="em-drafting-pane min-w-0 space-y-3" hidden={Boolean(banXem) && boCuc==='xem'}><div data-vb-muc="noi-dung">{children}</div></div>
         {banXem && <div className="em-drafting-preview min-w-0" data-vb-muc="xem-truoc" hidden={boCuc==='soan'}>{banXem}</div>}
-      </div>
+      </ChiaKhungVanBan>
     </div>
   </div>
 }
