@@ -14,7 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+import com.example.demo.ai.exception.AiGeminiException;
+import com.example.demo.ai.repository.AiPhienAmRepository.PhienAm;
+import com.example.demo.service.GoiYKetQuaBienBanService.GoiY;
+import java.util.Map;
+import org.mockito.ArgumentCaptor;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,5 +52,121 @@ class AiSoanThaoBienBanServiceTest {
         verify(permissions).kiemTra(10, 20);
         verify(context).lay(10, 20);
         verifyNoInteractions(notes, transcripts, client, jdbc);
+    }
+
+    private AiNguCanhCuocHop endedMeeting(List<GoiY> results) {
+        return new AiNguCanhCuocHop(10, "Tiêu đề nội bộ", "DA_KET_THUC",
+                null, null, 4, 3, 4, 3, 1, 1, results);
+    }
+
+    private GoiY result(boolean abnormal) {
+        return new GoiY("BQ-8", "BIEU_QUYET", "Nội dung phiếu", "3/4 người đã bỏ phiếu",
+                "Đồng phiếu", "Biểu quyết #8: Nội dung phiếu\n3/4 người đã bỏ phiếu\nĐồng phiếu",
+                List.of(), abnormal);
+    }
+
+    @Test
+    void fastModeSendsNotesButNotTranscriptsOrOfficialResults() {
+        when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))));
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+                1, "Chủ đề", "Thư ký", "Ghi chú kiểm thử", "", 1, List.of())));
+        when(config.enabled()).thenReturn(true);
+        when(config.apiKey()).thenReturn("test");
+        when(config.analysisModel()).thenReturn("test-model");
+        when(client.generateMinutes(eq("test-model"), anyList(), eq(false)))
+                .thenThrow(new AiGeminiException("test", 503));
+
+        assertThrows(AiGeminiException.class, () -> service.taoDuThao(10, 20, true, "NHANH", true));
+        verifyNoInteractions(transcripts, jdbc);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Map<String, Object>>> parts = ArgumentCaptor.forClass(List.class);
+        verify(client).generateMinutes(eq("test-model"), parts.capture(), eq(false));
+        String input = parts.getValue().get(1).get("text").toString();
+        assertTrue(input.contains("Ghi chú kiểm thử"));
+        assertFalse(input.contains("Nội dung phiếu"));
+        assertFalse(input.contains("Tiêu đề nội bộ"));
+        assertTrue(input.contains("\"phienAm\":[]"));
+    }
+
+    @Test
+    void deepModeUsesEditedTranscriptOnly() {
+        when(context.lay(10, 20)).thenReturn(endedMeeting(List.of()));
+        when(notes.xem(10, 20)).thenReturn(List.of());
+        when(transcripts.danhSach(10, 20)).thenReturn(List.of(
+                new PhienAm(1, 2, "model", "Nguồn gốc", "Nguồn hiệu chỉnh", 2)));
+        when(config.enabled()).thenReturn(true);
+        when(config.apiKey()).thenReturn("test");
+        when(config.analysisModel()).thenReturn("test-model");
+        when(client.generateMinutes(eq("test-model"), anyList(), eq(true)))
+                .thenThrow(new AiGeminiException("test", 503));
+
+        assertThrows(AiGeminiException.class, () -> service.taoDuThao(10, 20, true, "CHUYEN_SAU", true));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Map<String, Object>>> parts = ArgumentCaptor.forClass(List.class);
+        verify(client).generateMinutes(eq("test-model"), parts.capture(), eq(true));
+        String input = parts.getValue().get(1).get("text").toString();
+        assertTrue(input.contains("Nguồn hiệu chỉnh"));
+        assertFalse(input.contains("Nguồn gốc"));
+    }
+
+    @Test
+    void assemblesExactOfficialResultsAndFlagsAbnormalSources() {
+        var normal = result(false);
+        String draft = AiSoanThaoBienBanService.ghepBienBan(
+                endedMeeting(List.of(normal)), "Nội dung thảo luận", List.of(normal));
+        assertTrue(draft.contains(normal.noiDung()));
+        assertTrue(draft.contains("Nội bộ có mặt: 3/4"));
+        assertTrue(draft.contains("Khách ngoài có mặt: 1/1"));
+        var abnormal = result(true);
+        String flagged = AiSoanThaoBienBanService.ghepBienBan(
+                endedMeeting(List.of(abnormal)), "Nội dung thảo luận", List.of(abnormal));
+        assertFalse(flagged.contains(abnormal.noiDung()));
+        assertTrue(flagged.contains("CẦN THƯ KÝ KIỂM TRA NGUỒN: BQ-8"));
+    }
+
+    @Test
+    void rejectsUnknownModeBeforeReadingSources() {
+        assertThrows(ResponseStatusException.class,
+                () -> service.taoDuThao(10, 20, true, "INVALID", false));
+        verifyNoInteractions(permissions, context, notes, transcripts, client, jdbc);
+    }
+
+    @Test
+    void cachedDraftIsReusedWithoutGeminiWhenSnapshotIsUnchanged() {
+        when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))));
+        when(notes.xem(10, 20)).thenReturn(List.of());
+        var stmt = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
+        @SuppressWarnings("unchecked")
+        JdbcClient.MappedQuerySpec<AiSoanThaoBienBanService.DuThao> query =
+                mock(JdbcClient.MappedQuerySpec.class);
+        when(jdbc.sql(anyString())).thenReturn(stmt);
+        when(stmt.query(org.mockito.ArgumentMatchers.<org.springframework.jdbc.core.RowMapper<AiSoanThaoBienBanService.DuThao>>any()))
+                .thenReturn(query);
+        var existing = new AiSoanThaoBienBanService.DuThao(42, "Dự thảo đã lưu", "Bản đã tạo",
+                new AiSoanThaoBienBanService.Nguon(0, 0, 1, 0, List.of("BQ-8")),
+                "DU_THAO_AI", "NHANH", true);
+        when(query.optional()).thenReturn(java.util.Optional.of(existing));
+
+        assertEquals(existing, service.taoDuThao(10, 20, true, "NHANH", false));
+        verify(stmt).param("user", 20);
+        verify(stmt).param(eq("fingerprint"), argThat((Object v) -> v instanceof String hash && hash.matches("[a-f0-9]{64}")));
+        verifyNoInteractions(client, transcripts);
+        verify(jdbc, times(1)).sql(anyString());
+    }
+
+    @Test
+    void sourceChangeWhileGeneratingPreventsSaving() {
+        when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))), endedMeeting(List.of()));
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+                1, "Chủ đề", "Thư ký", "Ghi chú kiểm thử", "", 1, List.of())));
+        when(config.enabled()).thenReturn(true);
+        when(config.apiKey()).thenReturn("test");
+        when(config.analysisModel()).thenReturn("test-model");
+        when(client.generateMinutes(eq("test-model"), anyList(), eq(false)))
+                .thenReturn(new com.example.demo.ai.dto.AiGeminiResult("test-model", "Nội dung", 1, 1, 2));
+        var error = assertThrows(ResponseStatusException.class,
+                () -> service.taoDuThao(10, 20, true, "NHANH", true));
+        assertEquals(409, error.getStatusCode().value());
+        verifyNoInteractions(jdbc);
     }
 }

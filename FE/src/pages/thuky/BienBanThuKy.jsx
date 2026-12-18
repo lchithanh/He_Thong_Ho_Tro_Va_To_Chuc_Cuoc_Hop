@@ -7,7 +7,7 @@ import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   capNhatBienBan,
   doiChieuBienBan,
@@ -77,10 +77,25 @@ const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
 const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
 const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
+const [cheDoAI, setCheDoAI] = useState('NHANH')
+const [taoLaiAI, setTaoLaiAI] = useState(false)
 const [duThaoAI, setDuThaoAI] = useState(null)
 const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
 const [lichSuDuThaoAI, setLichSuDuThaoAI] = useState([])
 const [dangTaiLichSuAI, setDangTaiLichSuAI] = useState(false)
+const phienAI = useRef(null)
+useEffect(() => {
+  const scope = { cuocHopId, token }
+  phienAI.current = scope
+  setDangTaoDuThaoAI(false)
+  setDangTaiLichSuAI(false)
+  setDuThaoAI(null)
+  setLichSuDuThaoAI([])
+  setLoiDuThaoAI('')
+  setXacNhanGuiAI(false)
+  setTaoLaiAI(false)
+  return () => { if (phienAI.current === scope) phienAI.current = null }
+}, [cuocHopId, token])
 const [docxDoiChieu, setDocxDoiChieu] = useState(null)
 const [dangDocx, setDangDocx] = useState(false)
 const [loiDocx, setLoiDocx] = useState('')
@@ -207,53 +222,50 @@ const [loiDocx, setLoiDocx] = useState('')
     const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
     if (!truong || dangTaoDuThaoAI || !xacNhanGuiAI) return
-    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI mới? Nội dung hiện tại chưa lưu sẽ bị thay thế.')) return
-    const noiDungTruocKhiGui = truong.value
+    const scope = phienAI.current
+    if (!scope) return
     setDangTaoDuThaoAI(true)
     setLoiDuThaoAI('')
     setDuThaoAI(null)
     try {
-      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token)
-      const noiDungBiThayDoiTrongLucCho = truong.value !== noiDungTruocKhiGui
-      const duocThayThe = !noiDungBiThayDoiTrongLucCho
-        || window.confirm('Trong lúc AI xử lý, nội dung biên bản đã được chỉnh sửa. Bạn có muốn thay nội dung hiện tại bằng dự thảo AI mới không?')
-      if (duocThayThe) {
-        truong.value = ketQua.noiDung
-        truong.dispatchEvent(new Event('input', { bubbles: true }))
-        capNhatBanXemTruoc(form)
-        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + '. Hãy kiểm tra và biên tập trước khi lưu.')
-      } else {
-        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + ', nhưng nội dung bạn vừa chỉnh sửa được giữ nguyên. Có thể khôi phục dự thảo từ lịch sử sau khi kiểm tra.')
-      }
+      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token, cheDoAI, taoLaiAI)
+      // Never replace the editor automatically: the secretary can keep working or save.
+      if (phienAI.current !== scope) return
       setDuThaoAI(ketQua)
+      setLichSuDuThaoAI(ds => [ketQua, ...ds.filter(m => m.ketQuaAiId !== ketQua.ketQuaAiId)].slice(0, 20))
+      setTaoLaiAI(false)
     } catch (loi) {
-      setLoiDuThaoAI(loi.message)
+      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
     } finally {
-      setDangTaoDuThaoAI(false)
+      if (phienAI.current === scope) setDangTaoDuThaoAI(false)
     }
   }
 
   async function taiLichSuDuThaoAI() {
     if (dangTaiLichSuAI) return
+    const scope = phienAI.current
+    if (!scope) return
     setDangTaiLichSuAI(true)
     setLoiDuThaoAI('')
     try {
-      setLichSuDuThaoAI(await aiApi.minutesDraftHistory(cuocHopId, token))
+      const ds = await aiApi.minutesDraftHistory(cuocHopId, token)
+      if (phienAI.current === scope) setLichSuDuThaoAI(ds)
     } catch (loi) {
-      setLoiDuThaoAI(loi.message)
+      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
     } finally {
-      setDangTaiLichSuAI(false)
+      if (phienAI.current === scope) setDangTaiLichSuAI(false)
     }
   }
 
-  function phucHoiDuThaoAI(muc) {
-    const form = document.querySelector('form[data-vb-muc="noi-dung"]')
+  function phucHoiDuThaoAI(muc, event) {
+    const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
     if (!truong) return
     if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI #' + muc.ketQuaAiId + '?')) return
     truong.value = muc.noiDung
     truong.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(form)
+    setDuThaoAI(null)
     setThongBaoGhiChu('Đã khôi phục dự thảo AI #' + muc.ketQuaAiId + '. Hãy kiểm tra và lưu thành phiên bản biên bản.')
   }
 
@@ -524,12 +536,26 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
           <section className="space-y-3 rounded-lg border border-teal-200 bg-teal-50/60 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
             <div>
-              <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ AI soạn thảo biên bản từ toàn bộ dữ liệu</h3>
-              <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">AI kết hợp ghi chú đã lưu, phiên âm đã có, điểm danh và kết quả biểu quyết/bầu chọn đã chốt. Nội dung trả về chỉ là dự thảo để thư ký kiểm tra.</p>
+              <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ AI hỗ trợ soạn thảo biên bản</h3>
+              <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">Hệ thống ghép điểm danh và kết quả bỏ phiếu đã chốt; AI chỉ tổng hợp nội dung thảo luận. Dự thảo cần thư ký kiểm tra trước khi lưu.</p>
             </div>
+            <fieldset disabled={dangTaoDuThaoAI} className="grid gap-2 sm:grid-cols-2">
+              <legend className="sr-only">Chế độ soạn thảo</legend>
+              {[
+                ['NHANH', 'Soạn thảo nhanh', 'Chỉ tổng hợp ghi chú; không gửi phiên âm.'],
+                ['CHUYEN_SAU', 'Soạn thảo chuyên sâu', 'Tổng hợp cả ghi chú và phiên âm đã lưu.'],
+              ].map(([ma, ten, moTa]) => <label key={ma} className={'flex cursor-pointer items-start gap-2 rounded-lg border p-3 ' + (cheDoAI === ma ? 'border-teal-600 bg-teal-50 phong-toi:bg-phong-mat' : 'border-slate-200 phong-toi:border-phong-vien')}>
+                <input type="radio" name="cheDoAI" value={ma} checked={cheDoAI===ma} onChange={()=>{setCheDoAI(ma);setXacNhanGuiAI(false)}} />
+                <span><strong className="block text-sm">{ten}</strong><span className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">{moTa}</span></span>
+              </label>)}
+            </fieldset>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={taoLaiAI} onChange={e=>setTaoLaiAI(e.target.checked)} disabled={dangTaoDuThaoAI}/>
+              Tạo bản mới thay vì dùng lại dự thảo khi nguồn không đổi
+            </label>
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" checked={xacNhanGuiAI} onChange={e=>setXacNhanGuiAI(e.target.checked)} disabled={dangTaoDuThaoAI} />
-              <span>Tôi xác nhận có quyền và đồng ý gửi dữ liệu cuộc họp (ghi chú, phiên âm và kết quả liên quan) đến nhà cung cấp AI để tạo dự thảo.</span>
+              <span>Tôi xác nhận có quyền và đồng ý gửi ghi chú{cheDoAI === 'CHUYEN_SAU' ? ' và phiên âm' : ''} đến nhà cung cấp AI. Điểm danh và kết quả bỏ phiếu được ghép tại hệ thống.</span>
             </label>
             <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangLuu || dangTrinh}
               aria-busy={dangTaoDuThaoAI}
@@ -538,18 +564,22 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             </button>
             {dangTaoDuThaoAI && <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-teal-200 bg-white/80 p-3 text-sm text-teal-900 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-xanh">
               <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
-              <span><strong>Đang gửi dữ liệu và chờ phản hồi từ AI.</strong><br />Yêu cầu đang được xử lý. Không đóng trang hoặc bấm tạo lại; nội dung bạn đang chỉnh sửa vẫn được giữ nguyên trong lúc chờ.</span>
+              <span><strong>Đang xử lý dự thảo ({cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục chỉnh sửa hoặc lưu biên bản. Dự thảo hoàn thành sẽ được lưu vào lịch sử; nội dung đang soạn không tự bị thay thế.</span>
             </div>}
             {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
-            {duThaoAI && <p role="status" className="text-xs text-teal-800 phong-toi:text-phong-xanh">Dự thảo AI #{duThaoAI.ketQuaAiId} · {duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Đã đưa nội dung vào ô biên bản, chưa lưu thành biên bản chính thức.</p>}
+            {duThaoAI && <div role="status" className="space-y-2 rounded-lg border border-teal-200 p-3 text-sm phong-toi:border-phong-vien">
+              <p className="font-semibold text-teal-800 phong-toi:text-phong-xanh">{duThaoAI.taiSuDung ? 'Đã tìm thấy dự thảo phù hợp' : 'Đã hoàn thành dự thảo'} #{duThaoAI.ketQuaAiId}</p>
+              <p className="text-xs">{duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Chưa thay đổi nội dung biên bản.</p>
+              <button type="button" onClick={e=>phucHoiDuThaoAI(duThaoAI,e)} disabled={dangLuu || dangTrinh} className="rounded border px-3 py-2 text-xs font-semibold">Dùng dự thảo này</button>
+            </div>
             <details className="text-sm">
               <summary className="cursor-pointer font-semibold" onClick={()=>{if(!lichSuDuThaoAI.length) taiLichSuDuThaoAI()}}>Lịch sử dự thảo AI</summary>
               <div className="mt-2 space-y-2">
                 <button type="button" onClick={taiLichSuDuThaoAI} disabled={dangTaiLichSuAI}
                   className="rounded-lg border px-3 py-1.5 text-xs">{dangTaiLichSuAI ? 'Đang tải…' : 'Tải lịch sử dự thảo'}</button>
                 {lichSuDuThaoAI.map(muc=><div key={muc.ketQuaAiId} className="flex flex-wrap items-center gap-2 rounded border p-2">
-                  <span className="min-w-0 flex-1 text-xs">Dự thảo AI #{muc.ketQuaAiId} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
-                  <button type="button" onClick={()=>phucHoiDuThaoAI(muc)} className="rounded border px-2 py-1 text-xs">Dùng bản này</button>
+                  <span className="min-w-0 flex-1 text-xs">Dự thảo AI #{muc.ketQuaAiId} · {muc.cheDo === 'NHANH' ? 'Nhanh' : muc.cheDo === 'CHUYEN_SAU' ? 'Chuyên sâu' : 'Bản cũ'} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
+                  <button type="button" onClick={e=>phucHoiDuThaoAI(muc,e)} disabled={dangLuu || dangTrinh} className="rounded border px-2 py-1 text-xs">Dùng bản này</button>
                 </div>)}
                 {!dangTaiLichSuAI && lichSuDuThaoAI.length===0 && <p className="text-xs text-slate-500">Chưa có dự thảo AI được lưu.</p>}
               </div>
@@ -558,7 +588,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <section className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">Nhập / xuất DOCX và đối chiếu phiên bản</h3>
-              <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu || dangTaoDuThaoAI}
+              <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu}
                 className="rounded-lg border px-3 py-2 text-sm font-semibold">Xuất bản đang soạn (.docx)</button>
             </div>
             <label className="block text-sm">

@@ -175,6 +175,15 @@ public class AiGeminiClient {
         }
     }
 
+    /**
+     * Minutes drafting has its own latency budget. Do not retry or fall back
+     * automatically: the secretary can choose the faster mode or retry explicitly.
+     */
+    public AiGeminiResult generateMinutes(String model, List<Map<String, Object>> parts,
+            boolean deep) {
+        return generateOnce(model, parts, Duration.ofSeconds(deep ? 120 : 45));
+    }
+
     // ==================================================
     // 3. GUI MOT YEU CAU DEN GEMINI
     // ==================================================
@@ -183,7 +192,11 @@ public class AiGeminiClient {
             String model,
             List<Map<String, Object>> parts
     ) {
+        return generateOnce(model, parts, REQUEST_TIMEOUT);
+    }
 
+    private AiGeminiResult generateOnce(String model, List<Map<String, Object>> parts,
+            Duration timeout) {
         validateRequest(model, parts);
 
         long startTime = System.currentTimeMillis();
@@ -224,7 +237,7 @@ public class AiGeminiClient {
                                     "Accept",
                                     "application/json"
                             )
-                            .timeout(REQUEST_TIMEOUT)
+                            .timeout(timeout)
                             .POST(
                                     HttpRequest.BodyPublishers
                                             .ofString(
@@ -324,6 +337,11 @@ public class AiGeminiClient {
                     "Yêu cầu xử lý AI đã bị gián đoạn.",
                     0
             );
+
+        } catch (java.net.http.HttpTimeoutException e) {
+            log.warn("Gemini request timed out: model={}, durationMs={}",
+                    model, System.currentTimeMillis() - startTime);
+            throw new AiGeminiException("AI đã hết thời gian chờ. Hãy thử lại sau.", 0);
 
         } catch (IOException e) {
 

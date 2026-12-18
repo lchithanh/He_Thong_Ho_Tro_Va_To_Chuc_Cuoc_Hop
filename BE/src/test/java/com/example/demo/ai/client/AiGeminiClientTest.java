@@ -477,4 +477,24 @@ class AiGeminiClientTest {
                 result.text()
         );
     }
+
+    @Test
+    void minutesFastModeUsesShortTimeoutAndNoAutomaticRetry() throws Exception {
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+        assertEquals(java.time.Duration.ofSeconds(45), requests.getValue().timeout().orElseThrow());
+    }
+
+    @Test
+    void minutesDeepModeUsesIndependentTimeout() throws Exception {
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(success);
+        assertEquals(PRIMARY, client.generateMinutes(PRIMARY, PARTS, true).model());
+        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+        assertEquals(java.time.Duration.ofSeconds(120), requests.getValue().timeout().orElseThrow());
+    }
 }

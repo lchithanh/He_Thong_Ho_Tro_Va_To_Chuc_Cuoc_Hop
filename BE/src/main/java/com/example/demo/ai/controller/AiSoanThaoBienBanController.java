@@ -22,7 +22,7 @@ public class AiSoanThaoBienBanController {
         this.users = users;
     }
 
-    public record YeuCau(boolean dongYGuiAI) {}
+    public record YeuCau(boolean dongYGuiAI, String cheDo, boolean taoLai) {}
 
     @PostMapping("/du-thao")
     public AiSoanThaoBienBanService.DuThao taoDuThao(
@@ -31,7 +31,8 @@ public class AiSoanThaoBienBanController {
             Authentication authentication) {
         return service.taoDuThao(cuocHopId,
                 users.layNguoiDungId(authentication),
-                request != null && request.dongYGuiAI());
+                request != null && request.dongYGuiAI(),
+                request == null ? null : request.cheDo(), request != null && request.taoLai());
     }
 
     @GetMapping("/du-thao")
