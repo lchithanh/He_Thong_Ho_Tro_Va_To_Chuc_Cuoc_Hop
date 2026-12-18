@@ -119,7 +119,7 @@ public class GoiYKetQuaBienBanService {
                         .append(muc.ketQuaHopNhat().stream().map(BauChonService.NguoiTrungVong::hoTen)
                                 .collect(java.util.stream.Collectors.joining("; ")));
             }
-            if (daDung) noiDung.append("\nLý do dừng: ").append(v.lyDoDung());
+            if (daDung) noiDung.append("\nLý do dừng: ").append(java.util.Objects.toString(v.lyDoDung(), "").strip().replaceAll("\\s+", " "));
             ds.add(new GoiY("BC-" + v.vongBauId(), "BAU_CHON", tieuDe, thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
         return List.copyOf(ds);

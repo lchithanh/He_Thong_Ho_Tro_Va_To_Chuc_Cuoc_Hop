@@ -19,7 +19,7 @@ import {
   trinhDuyetBienBan,
 } from '../../api/bienBanApi.js'
 import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
-import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
+import { daCoKetQua, chenMucNguonConThieu, chenKetQuaConThieu } from '../../utils/chenNguonVanBan.js'
 import { aiApi } from '../../api/aiApi.js'
 import { docNoiDungDocx, soSanhNoiDungVanBan, taiXuongDocx } from '../../utils/docxBienBan.js'
 
@@ -124,7 +124,7 @@ const [loiDocx, setLoiDocx] = useState('')
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDungChinhThuc') })
   }
 
-  async function nhapGhiChu(event) {
+  async function nhapGhiChu(event, chenGhiChuVaoChinhThuc = false) {
     const form = event.currentTarget.form
     setDangNhapGhiChu(true)
     setLoiLuu('')
@@ -134,17 +134,22 @@ const [loiDocx, setLoiDocx] = useState('')
       if (!form.isConnected) return
       let daChen = 0
       let daCo = 0
-      for (const tenTruong of ['noiDungGoc', 'noiDungChinhThuc']) {
+      const cacTruong = chenGhiChuVaoChinhThuc ? [['noiDungChinhThuc', 'noiDungGoc']] :
+        [['noiDungGoc', 'noiDungGoc'], ['noiDungChinhThuc', 'noiDungChinhThuc']]
+      for (const [tenTruong, tenNguon] of cacTruong) {
         const truong = form.elements.namedItem(tenTruong)
-        const hienTai = truong.value.trimEnd()
-        if (duLieu[tenTruong] && !hienTai.includes(duLieu[tenTruong]) && !daCoGhiChu(hienTai)) {
-          daChen++
-          truong.value = [hienTai, duLieu[tenTruong]].filter(Boolean).join('\n\n')
+        const kq = chenMucNguonConThieu(truong.value, duLieu[tenNguon])
+        daChen += kq.daChen
+        daCo += kq.daCo
+        if (kq.daChen) {
+          truong.value = kq.noiDung
           truong.dispatchEvent(new Event('input', { bubbles: true }))
-        } else if (duLieu[tenTruong]) daCo++
+        }
       }
       capNhatBanXemTruoc(form)
-      setThongBaoGhiChu(daChen ? 'Đã đưa ghi chú vào trường chưa có dữ liệu. ' + (daCo ? 'Giữ nguyên trường đã có ghi chú/điểm danh để tránh trùng. ' : '') + 'Kiểm tra rồi lưu biên bản.' : 'Bản nháp đã có ghi chú hoặc điểm danh. Không chèn lại; bạn có thể sửa trực tiếp nội dung.')
+      setThongBaoGhiChu(daChen ? `Đã chèn ${daChen} mục nguồn; giữ nguyên ${daCo} mục đã có. Kiểm tra rồi lưu biên bản.` :
+        'Các mục nguồn đã có trong bản nháp. Không chèn trùng hoặc ghi đè nội dung đang soạn.')
+
     } catch (loi) {
       baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
       setLoiLuu(loi.message)
@@ -184,6 +189,18 @@ const [loiDocx, setLoiDocx] = useState('')
     truong.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(form)
     setLoiGoiY('')
+  }
+
+  function chenTatCaKetQua(event) {
+    const form = event.currentTarget.form
+    const truong = form.elements.namedItem('noiDungChinhThuc')
+    const kq = chenKetQuaConThieu(truong.value, goiY ?? [])
+    if (kq.daChen) {
+      truong.value = kq.noiDung
+      truong.dispatchEvent(new Event('input', { bubbles: true }))
+      capNhatBanXemTruoc(form)
+    }
+    setLoiGoiY(`Đã chèn ${kq.daChen} kết quả; ${kq.daCo} đã có; ${kq.batThuong} nguồn bất thường không tự chèn. Hãy đối chiếu trước khi trình.`)
   }
 
   async function taoDuThaoAI(event) {
@@ -463,8 +480,8 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
         {ghiChuGoc?.length === 0 && <p>Chưa có ghi chú.</p>}
         {ghiChuGoc?.map(g => <article key={g.ghiChuId} className="border-b py-2 text-sm">
           <strong>{g.chuDe} · {g.nguoiPhatBieu}</strong>
-          <p className="whitespace-pre-wrap">{g.yKien}</p>
-          <p className="whitespace-pre-wrap">{g.ketLuanChuTri}</p>
+          <p className="whitespace-pre-wrap">{g.yKienChinh}</p>
+          <p className="whitespace-pre-wrap">{g.noiDungChot}</p>
         </article>)}
       </details>
       <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" />
@@ -495,7 +512,11 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
           <div className="em-draft-sources">
             <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
-              {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Lấy ghi chú gốc và điểm danh'}
+              {dangNhapGhiChu ? 'Đang lấy dữ liệu…' : 'Lấy thông tin họp, ghi chú và điểm danh'}
+            </button>
+            <button type="button" disabled={dangNhapGhiChu || dangLuu || !ghiChuGoc?.length}
+              onClick={event => nhapGhiChu(event, true)} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-60">
+              Chèn ghi chú vào nội dung chính thức
             </button>
             <button type="button" disabled={dangTaiGoiY || dangLuu} onClick={event=>{const el=event.currentTarget.form.querySelector('[data-vb-muc="ket-qua"]'); if(el) {el.open=true;el.scrollIntoView({block:'nearest'})};taiGoiY(event)}} className="border px-3 py-2 text-sm font-semibold">Lấy kết quả bỏ phiếu</button>
             {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
@@ -586,6 +607,11 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             </div>
             {loiGoiY && <p role="status" className="text-sm text-amber-700">{loiGoiY}</p>}
             {goiY?.length === 0 && <p className="text-sm">Chưa có kết quả đủ điều kiện tổng hợp.</p>}
+            {goiY?.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+              <span>{goiY.length} khối kết quả · {goiY.filter(m => m.batThuong).length} nguồn cần kiểm tra</span>
+              <button type="button" disabled={dangLuu || dangTaiGoiY || !goiY.some(m => !m.batThuong)}
+                onClick={chenTatCaKetQua} className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">Chèn tất cả kết quả còn thiếu</button>
+            </div>}
             {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
@@ -689,12 +715,12 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
                       {dangDoiChieu ? 'Đang kiểm tra…' : 'Kiểm tra bản đã lưu'}
                     </button>
                   </div>
-                  <p className="text-sm text-slate-500">Kiểm tra các khối kết quả theo dữ liệu gốc; chưa phân tích ngữ nghĩa bằng AI.</p>
+                  <p className="text-sm text-slate-500">Kiểm tra mã nguồn, số phiếu, hình thức bỏ phiếu, nhãn trúng vòng và kết quả chung cuộc. Thông tin họp, điểm danh và diễn giải cần thư ký tự đối chiếu.</p>
                   {baoCaoDoiChieu && <>
                     <p role="status" className="text-sm font-semibold">{baoCaoDoiChieu.duocTrinh ? 'Các khối kết quả đều khớp.' : 'Có mục cần sửa trước khi trình.'}</p>
                     {baoCaoDoiChieu.cacMuc.length === 0 && <p className="text-sm">Không có kết quả đã chốt cần đối chiếu.</p>}
-                    {baoCaoDoiChieu.cacMuc.map(muc => <details key={muc.ma} className="rounded border p-2 text-sm">
-                      <summary className="cursor-pointer">{muc.tieuDe} · {({KHOP:'Khớp', THIEU:'Thiếu', TRUNG:'Trùng', KHONG_KHOP:'Không khớp', NGUON_BAT_THUONG:'Nguồn bất thường', KHONG_CO_NGUON:'Không có nguồn'})[muc.trangThai]}</summary>
+                    {baoCaoDoiChieu.cacMuc.map((muc, i) => <details key={muc.ma + '-' + i} className="rounded border p-2 text-sm">
+                      <summary className="cursor-pointer">{muc.tieuDe} · {({KHOP:'Khớp', THIEU:'Thiếu', TRUNG:'Trùng', KHONG_KHOP:'Không khớp', NGUON_BAT_THUONG:'Nguồn bất thường', KHONG_CO_NGUON:'Không có nguồn', MA_NGUON_SAI:'Sai mã nguồn'})[muc.trangThai]}</summary>
                       <p className="mt-2 whitespace-pre-wrap">{muc.noiDungNguon}</p>
                       {muc.canhBao.map(c => <p key={c} className="text-amber-700">{c}</p>)}
                     </details>)}

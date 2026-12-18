@@ -75,6 +75,54 @@ class DoiChieuBienBanServiceTest {
                 List.of()).cacMuc().get(0).trangThai());
     }
 
+    private GoiYKetQuaBienBanService.GoiY bau(String noiDung) {
+        return new GoiYKetQuaBienBanService.GoiY("BC-8", "BAU_CHON", "Bầu đại diện",
+                "3/3", "Kết quả", noiDung, List.of(), false);
+    }
+
+    @Test
+    void khongDuocDoiNhanTrungVongDuSoPhieuGiuNguyen() {
+        String goc = "Bầu chọn #8: Bầu đại diện\n3/3 cử tri đã bỏ phiếu\n- A: 2 lượt chọn — được chọn\n- B: 1 lượt chọn\nKết quả cuối đã chốt";
+        assertTrue(DoiChieuBienBanService.soSanh(goc,List.of(bau(goc))).duocTrinh());
+        String sai = goc.replace("A: 2 lượt chọn — được chọn", "A: 2 lượt chọn")
+                .replace("B: 1 lượt chọn", "B: 1 lượt chọn — được chọn");
+        assertFalse(DoiChieuBienBanService.soSanh(sai,List.of(bau(goc))).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace(" — được chọn",""),List.of(bau(goc))).duocTrinh());
+        assertTrue(DoiChieuBienBanService.soSanh(goc.replace("A: 2 lượt chọn — được chọn", "A đạt 2 lượt chọn — được chọn"),List.of(bau(goc))).duocTrinh());
+    }
+
+    @Test
+    void dongPhieuVaKetQuaHopNhatPhaiDung() {
+        String goc = "Bầu chọn #8: Bầu đại diện\n3/3 cử tri đã bỏ phiếu\n- A: 2 lượt chọn — đồng phiếu\n- B: 2 lượt chọn — đồng phiếu\nKết quả cuối đã chốt\nKết quả chung cuộc: A";
+        assertTrue(DoiChieuBienBanService.soSanh(goc,List.of(bau(goc))).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("đồng phiếu","được chọn"),List.of(bau(goc))).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("chung cuộc: A","chung cuộc: B"),List.of(bau(goc))).duocTrinh());
+    }
+
+    @Test
+    void giuDungHinhThucBoPhieu() {
+        String goc = NOI_DUNG.replace("4/5 người đã bỏ phiếu", "4/5 người đã bỏ phiếu\nHình thức bỏ phiếu: Bỏ phiếu kín");
+        var kq = new GoiYKetQuaBienBanService.GoiY("BQ-7","BIEU_QUYET","Kế hoạch","4/5","Đồng ý",goc,List.of(),false);
+        assertTrue(DoiChieuBienBanService.soSanh(goc,List.of(kq)).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Bỏ phiếu kín","Công khai"),List.of(kq)).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Hình thức bỏ phiếu: Bỏ phiếu kín\n",""),List.of(kq)).duocTrinh());
+    }
+
+    @Test
+    void khongTheBoLyDoDungHoacTuyenNguoiThang() {
+        String goc = "Bầu chọn #8: Bầu đại diện\n0/3 cử tri đã bỏ phiếu\n- A: 0 lượt chọn\nDừng khi chưa hoàn tất; không công bố kết quả vòng\nLý do dừng: Thiếu cử tri";
+        assertTrue(DoiChieuBienBanService.soSanh(goc,List.of(bau(goc))).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Thiếu cử tri","Đã đủ cử tri"),List.of(bau(goc))).duocTrinh());
+        assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Dừng khi chưa hoàn tất; không công bố kết quả vòng","Kết quả cuối đã chốt"),List.of(bau(goc))).duocTrinh());
+    }
+
+    @Test
+    void maThamChieuSaiThemVaoVanBanKhongDuocBoQua() {
+        var kq = DoiChieuBienBanService.soSanh(NOI_DUNG + "\n\n[BQ-7] Bầu chọn #99: Không thuộc họp",List.of(nguon(false)));
+        assertFalse(kq.duocTrinh());
+        assertTrue(kq.cacMuc().stream().anyMatch(m -> "MA_NGUON_SAI".equals(m.trangThai())));
+    }
+
     private String trangThai(String noiDung, boolean batThuong) {
         var baoCao = DoiChieuBienBanService.soSanh(noiDung, List.of(nguon(batThuong)));
         assertFalse(baoCao.duocTrinh());

@@ -29,6 +29,7 @@ public class GhiChuCuocHopService {
     private final BienBanCuocHopRepository bienBanRepository;
     private final ThanhVienCuocHopRepository thanhVienRepository;
     private final CapNhatHoSoRealtime realtime;
+    private final com.example.demo.repository.KhachMoiCuocHopRepository khachMoiRepository;
 
     public record GhiChu(Integer ghiChuId, String chuDe, String nguoiPhatBieu,
             String yKienChinh, String noiDungChot, int phienBan, List<NguonAi> nguonAi) {
@@ -143,9 +144,25 @@ public class GhiChuCuocHopService {
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
         }
-        StringBuilder noiDung = new StringBuilder("ĐIỂM DANH THÀNH VIÊN NỘI BỘ");
+        StringBuilder noiDung = new StringBuilder("THÔNG TIN CUỘC HỌP");
+        themDong(noiDung, "Tên cuộc họp", hop.getTieuDe());
+        themDong(noiDung, "Mã cuộc họp", hop.getMaCuocHop());
+        var dinhDangGio = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        if (hop.getThoiGianBatDauThucTe() != null)
+            themDong(noiDung, "Bắt đầu thực tế", hop.getThoiGianBatDauThucTe().format(dinhDangGio));
+        if (hop.getThoiGianKetThucThucTe() != null)
+            themDong(noiDung, "Kết thúc thực tế", hop.getThoiGianKetThucThucTe().format(dinhDangGio));
+        if (hop.getNguoiChuTri() != null) themDong(noiDung, "Chủ trì", hop.getNguoiChuTri().getHoTen());
+        if (hop.getThuKyCuocHop() != null) themDong(noiDung, "Thư ký", hop.getThuKyCuocHop().getHoTen());
+        noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
                 .stream().filter(tv -> !List.of("TU_CHOI", "DA_HUY").contains(tv.getTrangThaiMoi())).toList();
+        long coMat = thanhVien.stream().filter(tv -> "CO_MAT".equals(tv.getTrangThaiThamDu())).count();
+        long daRoi = thanhVien.stream().filter(tv -> "CO_MAT".equals(tv.getTrangThaiThamDu()) && tv.getThoiGianRoiCuocHop() != null).count();
+        long vang = thanhVien.stream().filter(tv -> "VANG_MAT".equals(tv.getTrangThaiThamDu())).count();
+        noiDung.append("\nTổng thành viên có lời mời còn hiệu lực: ").append(thanhVien.size())
+                .append("\nĐã có mặt: ").append(coMat).append(" (đã rời: ").append(daRoi).append(")")
+                .append("; vắng mặt: ").append(vang).append("; chưa điểm danh: ").append(thanhVien.size() - coMat - vang);
         if (thanhVien.isEmpty()) {
             noiDung.append("\nChưa có thành viên nội bộ để tổng hợp.");
         }
@@ -158,6 +175,26 @@ public class GhiChuCuocHopService {
             noiDung.append("\n- ").append(tv.getNguoiDung().getHoTen()).append(" — ").append(trangThai);
         }
 
+        noiDung.append("\n\nĐIỂM DANH KHÁCH MỜI");
+        var khach = khachMoiRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)
+                .stream().filter(k -> !"TU_CHOI".equals(k.getTrangThaiMoi()) && !"DA_HUY".equals(k.getTrangThaiMoi())).toList();
+        long khachCoMat = khach.stream().filter(k -> "CO_MAT".equals(k.getTrangThaiThamDu())).count();
+        long khachVang = khach.stream().filter(k -> "VANG_MAT".equals(k.getTrangThaiThamDu())).count();
+        noiDung.append("\nTổng khách có lời mời còn hiệu lực: ").append(khach.size())
+                .append("\nĐã có mặt: ").append(khachCoMat).append("; vắng mặt: ").append(khachVang)
+                .append("; chưa điểm danh: ").append(khach.size() - khachCoMat - khachVang);
+        for (var k : khach) {
+            String tt = switch (Objects.toString(k.getTrangThaiThamDu(), "")) {
+                case "CO_MAT" -> "Có mặt";
+                case "VANG_MAT" -> "Vắng mặt";
+                default -> "Chưa điểm danh";
+            };
+            if (k.getKhachMoi() == null) continue;
+            noiDung.append("\n- ").append(k.getKhachMoi().getHoTen());
+            if (k.getKhachMoi().getDonViCongTac() != null && !k.getKhachMoi().getDonViCongTac().isBlank())
+                noiDung.append(" (").append(k.getKhachMoi().getDonViCongTac()).append(")");
+            noiDung.append(" — ").append(tt);
+        }
         return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
     }
 

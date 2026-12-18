@@ -270,6 +270,12 @@ public class QuyTrinhBienBanService {
         String yKienDaXuLy = yKien == null ? null : yKien.trim();
 
         CuocHop cuocHop = bienBan.getCuocHop();
+        var doiChieu = doiChieuBienBanService.doiChieuPhienBanDaTrinh(
+                cuocHop.getCuocHopId(), yeuCau.getPhienBanBienBan().getNoiDung());
+        if (!doiChieu.duocTrinh()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Phiên bản đã trình còn sai lệch nguồn kết quả. Chủ trì cần trả lại để thư ký đối chiếu và trình lại.");
+        }
         ThaoTacYeuCauPheDuyet.pheDuyet(yeuCau);
         bienBan.setNguoiDuyet(nguoiDuyet);
         ThaoTacBienBan.thucHien(() ->
