@@ -525,7 +525,10 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   </div></MucPhongDaMo>}
                   {cacMuc.some(m=>m.id==='nghi-quyet') && <MucPhongDaMo id="nghi-quyet" kichHoat={mucHienTai.id === 'nghi-quyet'}><NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} /></MucPhongDaMo>}
                   {cacMuc.some(m=>m.id==='bieu-quyet') && <MucPhongDaMo id="bieu-quyet" kichHoat={mucHienTai.id === 'bieu-quyet'}>{laChuTri
-                    ? <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} phienCanMo={phienDangMo} />
+                    ? <div className="space-y-4">
+                        {coMat && dangHop && <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} chiPhienDangMo hienKhiTrong />}
+                        <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} phienCanMo={phienDangMo} />
+                      </div>
                     : <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />}</MucPhongDaMo>}
                 </div>
               </section>
