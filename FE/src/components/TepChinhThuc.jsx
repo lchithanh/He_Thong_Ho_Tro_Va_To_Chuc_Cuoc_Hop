@@ -25,6 +25,10 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
           setLoi('Văn bản đã thay đổi. Hãy mở lại hồ sơ.')
           return
         }
+        if (data.khoDaCauHinh === false) {
+          setDs(null); setChuaCauHinh(true); setLoi('')
+          return
+        }
         setDs(data)
         setLoi('')
       }).catch(error => {

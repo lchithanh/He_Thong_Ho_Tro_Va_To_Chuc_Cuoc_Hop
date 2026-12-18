@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
@@ -25,7 +26,8 @@ class VanBanSauPhatHanhServiceTest {
         var thongBao = mock(ThongBaoService.class);
         var goiY = mock(GoiYKetQuaBienBanService.class);
         var phanCong = mock(PhanCongXuLyKeHoachService.class);
-        var service = new VanBanSauPhatHanhService(hopRepo, bbRepo, mock(KetLuanCuocHopRepository.class),
+        var klRepo = mock(KetLuanCuocHopRepository.class);
+        var service = new VanBanSauPhatHanhService(hopRepo, bbRepo, klRepo,
                 nguoiService, thongBao, realtime, mock(DoiChieuKetLuanService.class), goiY, phanCong);
         var hop = new CuocHop();
         hop.setCuocHopId(1);
@@ -64,6 +66,16 @@ class VanBanSauPhatHanhServiceTest {
         assertNull(bb.getLichSuSauPhatHanh());
         verify(thongBao).gui(eq(hop), eq(3), eq("BIEN_BAN_DE_NGHI_DIEU_CHINH"),
                 anyString(), contains("Kiểm tra tên"), eq(chuTri));
+        var kl = new KetLuanCuocHop();
+        kl.setTrangThai("DA_PHAT_HANH");
+        kl.setTieuDe("Kết luận gốc");
+        kl.setNoiDung("Nội dung kết luận");
+        when(klRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(kl));
+        service.deNghi(1, "ket-luan", 3, deNghi);
+        assertNull(kl.getLichSuSauPhatHanh());
+        verify(thongBao).gui(eq(hop), eq(3), eq("KET_LUAN_DE_NGHI_DIEU_CHINH"),
+                anyString(), contains("Kết luận gốc"), eq(chuTri));
+
         var moi = service.xuLy(1, "bien-ban", 2, yeuCau);
         assertEquals(2, moi.phienBan());
         assertEquals("Nội dung mới", moi.noiDung());

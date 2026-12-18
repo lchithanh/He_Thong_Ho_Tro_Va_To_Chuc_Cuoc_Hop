@@ -65,15 +65,27 @@ class TepPhatHanhServiceTest {
         assertThrows(ResponseStatusException.class, () -> TepPhatHanhService.kiemTraPdf(
                 new MockMultipartFile("tep","a.pdf","application/pdf","not pdf".getBytes())));
     }
-    @Test void thieuKhoPdfTraLoiRoNguyenNhan() {
+    @Test void thieuKhoPdfTraTrangThaiChuaCauHinh() {
         var bb = chuanBi();
         when(bb.getBienBanId()).thenReturn(11);
         when(hops.findById(7)).thenReturn(Optional.of(hop));
         when(jdbc.sql(anyString())).thenThrow(new org.springframework.jdbc.BadSqlGrammarException(
-                "query", "SELECT", new java.sql.SQLException("table missing", "42S02", 1146)));
-        var error = assertThrows(ResponseStatusException.class, () -> service.danhSach(7,"bien-ban",1));
-        assertEquals(503,error.getStatusCode().value());
-        assertTrue(error.getReason().contains("Kho PDF chính thức"));
+                "query", "SELECT", new java.sql.SQLException("Table 'quan_ly.tep_van_ban_phat_hanh' doesn't exist", "42S02", 1146)));
+        var ds = service.danhSach(7,"bien-ban",1);
+        assertFalse(ds.khoDaCauHinh());
+        assertFalse(ds.duocTaiLen());
+        assertTrue(ds.tep().isEmpty());
+        assertEquals(1, ds.phienBan());
+    }
+
+    @Test void khongCheLoiSqlKhac() {
+        var bb = chuanBi();
+        when(bb.getBienBanId()).thenReturn(11);
+        when(hops.findById(7)).thenReturn(Optional.of(hop));
+        when(jdbc.sql(anyString())).thenThrow(new org.springframework.jdbc.BadSqlGrammarException(
+                "query", "SELECT", new java.sql.SQLException("Unknown column 't.ten_tep'", "42S22", 1054)));
+        assertThrows(org.springframework.jdbc.BadSqlGrammarException.class,
+                () -> service.danhSach(7,"bien-ban",1));
     }
 
 }

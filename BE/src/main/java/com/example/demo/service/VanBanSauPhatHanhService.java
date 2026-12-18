@@ -55,7 +55,7 @@ public class VanBanSauPhatHanhService {
             kiemTraDaPhatHanh(bb.getTrangThai());
             hl = LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
         } else if ("ket-luan".equals(loai)) {
-            var kl = ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
+            var kl = ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
             kiemTraDaPhatHanh(kl.getTrangThai());
             hl = LichSuVanBanPhatHanh.xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh());

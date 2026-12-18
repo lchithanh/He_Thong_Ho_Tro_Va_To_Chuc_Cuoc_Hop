@@ -34,7 +34,7 @@ public class TepPhatHanhService {
     private final CapNhatHoSoRealtime realtime;
 
     public record Tep(int phienBan, String tenTep, String sha256, String nguoiTai, LocalDateTime ngayTai) {}
-    public record DanhSach(int phienBan, boolean duocTaiLen, List<Tep> tep) {}
+    public record DanhSach(int phienBan, boolean duocTaiLen, List<Tep> tep, boolean khoDaCauHinh) {}
     private record Ban(CuocHop hop, String loai, int id, LichSuVanBanPhatHanh.HieuLuc hl) {}
     private static final String DIEU_KIEN = " WHERE t.cuoc_hop_id=? AND t.loai=? AND t.van_ban_id=?";
 
@@ -81,14 +81,16 @@ public class TepPhatHanhService {
                             rs.getString(4), rs.getTimestamp(5).toLocalDateTime())).list();
         } catch (BadSqlGrammarException error) {
             var sql = error.getSQLException();
-            if (sql != null && ("42S02".equals(sql.getSQLState()) || sql.getErrorCode() == 1146))
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "Kho PDF chính thức chưa được cấu hình trong cơ sở dữ liệu. Liên hệ quản trị hệ thống.");
+            // Kho PDF là tùy chọn; chỉ trường hợp thiếu đúng bảng này là trạng thái chưa cấu hình.
+            if (sql != null && ("42S02".equals(sql.getSQLState()) || sql.getErrorCode() == 1146)
+                    && sql.getMessage() != null
+                    && sql.getMessage().toLowerCase(Locale.ROOT).contains("tep_van_ban_phat_hanh"))
+                return new DanhSach(ban.hl().phienBan(), false, List.of(), false);
             throw error;
         }
         int v = ban.hl().phienBan();
         return new DanhSach(v, "HIEN_HANH".equals(ban.hl().trangThai())
-                && ds.stream().noneMatch(t -> t.phienBan() == v) && duocGhi(ban, nd), ds);
+                && ds.stream().noneMatch(t -> t.phienBan() == v) && duocGhi(ban, nd), ds, true);
     }
 
     @Transactional(readOnly = true)
