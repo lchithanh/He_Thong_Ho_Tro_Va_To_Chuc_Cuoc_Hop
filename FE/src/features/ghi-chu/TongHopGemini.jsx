@@ -1,6 +1,7 @@
 import {useEffect,useState,useRef} from 'react'
 import {aiApi} from '../../api/aiApi.js'
 import {buttons} from './styles.js'
+import { nguoiPhatBieuTheoNguon } from './nguoiPhatBieuTongHop.js'
 export default function TongHopGemini({danhSach,cuocHopId,token}){
  const [chosen,S]=useState(null),[history,H]=useState([]),[result,R]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[consent,C]=useState(false),[tasks,T]=useState([])
  const lock=useRef(false)
@@ -13,8 +14,25 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
  const run=async()=>{if(lock.current)return;lock.current=true;B(true);E('');try{const r=await aiApi.summarize(cuocHopId,token,selected.map(n=>({ghiChuId:n.ghiChuId,phienBan:n.phienBan})));load(r);H(old=>[r,...old].slice(0,10))}catch(e){E(e.message)}finally{lock.current=false;B(false)}}
  const k=result?.hoSo?.ketQua
  const stale=result?.hoSo?.nguon?.some(s=>!notes.some(n=>n.ghiChuId===s.ghiChuId&&n.phienBan===s.phienBan))
- const source=n=><small className="block text-slate-500 phong-toi:text-phong-chu-phu">Nguồn: {n.nguon.map(id=>'GC-'+id).join(', ')}</small>
- const section=(title,list)=><section className="space-y-2"><h4 className="font-semibold">{title}</h4>{list?.length?list.map((n,i)=><div key={i} className="border-b border-slate-200 pb-2 phong-toi:border-phong-vien">{n.noiDung}{source(n)}</div>):<p className="text-xs">Không có nội dung.</p>}</section>
+ const source=n=><small className="block text-slate-500 phong-toi:text-phong-chu-phu">Nguồn: {(n.nguon??[]).map(id=>'GC-'+id).join(', ')||'Chưa xác định'}</small>
+ const speaker=n=>{
+   const {ten,thieuNguon,khongChiDinh,coNguonAi}=nguoiPhatBieuTheoNguon(n,notes,result?.hoSo?.nguon)
+   return <div className="space-y-1">
+     <p className="text-sm font-semibold text-teal-800 phong-toi:text-phong-xanh">
+       {ten.length>1?'Người phát biểu theo các ghi chú: ':'Người phát biểu: '}{ten.join(' · ')||'Chưa xác định'}
+     </p>
+     {(thieuNguon||khongChiDinh||coNguonAi)&&<p className="text-xs text-amber-700 phong-toi:text-phong-vang">
+       {[thieuNguon&&'Có nguồn đã thay đổi hoặc không còn tồn tại.',khongChiDinh&&'Có ghi chú chưa chỉ định người phát biểu.',coNguonAi&&'Có ghi chú dùng nguồn AI; cần thư ký xác nhận người phát biểu.'].filter(Boolean).join(' ')}
+     </p>}
+   </div>
+ }
+ const section=(title,list,hienNguoi=false)=><section className="space-y-2">
+   <h4 className="font-semibold">{title}</h4>
+   {list?.length?list.map((n,i)=><div key={i} className="space-y-1 rounded-lg border border-slate-200 p-3 phong-toi:border-phong-vien">
+     {hienNguoi&&speaker(n)}
+     <p className="whitespace-pre-wrap">{n.noiDung}</p>{source(n)}
+   </div>):<p className="text-xs">Không có nội dung.</p>}
+ </section>
  return <div className="space-y-3 text-sm">
  <details className="rounded border border-slate-200 p-2 phong-toi:border-phong-vien"><summary className="cursor-pointer font-semibold">Chọn nguồn ({selected.length}/{notes.length})</summary><div className="flex gap-2 py-2"><button type="button" onClick={()=>S(null)} className={buttons.secondary}>Tất cả</button><button type="button" onClick={()=>S([])} className={buttons.secondary}>Bỏ chọn</button></div><div className="max-h-60 overflow-auto space-y-2">{notes.map(n=><label key={n.ghiChuId} className="flex gap-2"><input type="checkbox" checked={ids.includes(n.ghiChuId)} onChange={e=>S(e.target.checked?[...ids,n.ghiChuId]:ids.filter(id=>id!==n.ghiChuId))}/><span className="min-w-0 break-words">GC-{n.ghiChuId} · V{n.phienBan} · {(n.yKienChinh||n.noiDungChot||'').slice(0,100)}</span></label>)}</div></details>
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Đồng ý gửi các ghi chú đã chọn đến Gemini.</label>
@@ -22,10 +40,10 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
  {busy&&<div role="status" className="rounded border border-teal-300 p-2 text-xs space-y-2"><p>Đang tổng hợp ghi chú · {elapsed}s</p><div className="em-wait-track" aria-hidden="true"/><p>Gemini có thể thử lại hoặc chuyển model dự phòng. Vui lòng chờ.</p></div>}
  {error&&<p role="alert" className="text-rose-700">{error}</p>}
  {k&&<><p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">Bản tham khảo #{result.ketQuaAiId} · {result.hoSo.model}. Không thay thế kết luận chính thức.</p>{stale&&<p role="alert" className="text-amber-700">Nguồn ghi chú đã thay đổi hoặc bị xóa. Hãy tổng hợp lại.</p>}
- {section('I. Nội dung thảo luận',k.thaoLuan)}{section('II. Kết luận cần xác nhận',k.ketLuan)}
- <section className="space-y-2"><h4 className="font-semibold">III. Bảng phân công nhiệm vụ</h4><p className="text-xs">Chỉ là nội dung dự thảo biên bản, không tạo nhiệm vụ hệ thống. Hiệu chỉnh tại đây chỉ dùng cho bản sao.</p>
- {tasks.length?<table className="w-full table-fixed border-collapse text-xs"><thead><tr>{['Phụ trách','Nội dung','Thời hạn'].map(x=><th key={x} className="border border-slate-200 p-1 text-left">{x}</th>)}</tr></thead><tbody>{tasks.map((n,i)=><tr key={i}>{['phuTrach','noiDung','thoiHan'].map(f=><td key={f} className="border border-slate-200 align-top p-1"><textarea aria-label={f+' '+(i+1)} rows={3} className="w-full resize-y bg-transparent" value={n[f]} onChange={e=>T(old=>old.map((x,j)=>j===i?{...x,[f]:e.target.value}:x))}/>{f==='noiDung'&&source(n)}</td>)}</tr>)}</tbody></table>:<p>Chưa có nội dung phân công.</p>}
- <button type="button" className={buttons.secondary} disabled={!tasks.length||stale} onClick={async()=>{try{await navigator.clipboard.writeText('PHÂN CÔNG NHIỆM VỤ\n'+tasks.map((n,i)=>(i+1)+'. '+(n.phuTrach||'Chưa xác định')+' — '+n.noiDung+' — '+(n.thoiHan||'Chưa xác định')).join('\n'));E('')}catch{E('Không thể sao chép')}}}>Sao chép phân công vào biên bản</button></section>
+ {section('I. Nội dung thảo luận',k.thaoLuan,true)}{section('II. Kết luận cần xác nhận',k.ketLuan,true)}
+ <section className="space-y-2"><h4 className="font-semibold">III. Nội dung công việc được ghi nhận</h4><p className="text-xs">Nội dung tham khảo, không tạo nhiệm vụ hệ thống. Hiệu chỉnh chỉ áp dụng cho bản sao.</p>
+ {tasks.length?<table className="w-full table-fixed border-collapse text-xs"><thead><tr>{['Phụ trách','Nội dung','Thời hạn'].map(x=><th key={x} className="border border-slate-200 p-1 text-left">{x}</th>)}</tr></thead><tbody>{tasks.map((n,i)=><tr key={i}>{['phuTrach','noiDung','thoiHan'].map(f=><td key={f} className="border border-slate-200 align-top p-1"><textarea aria-label={f+' '+(i+1)} rows={3} className="w-full resize-y bg-transparent" value={n[f]} onChange={e=>T(old=>old.map((x,j)=>j===i?{...x,[f]:e.target.value}:x))}/>{f==='noiDung'&&<>{speaker(n)}{source(n)}</>}</td>)}</tr>)}</tbody></table>:<p>Chưa có nội dung phân công.</p>}
+ <button type="button" className={buttons.secondary} disabled={!tasks.length||stale} onClick={async()=>{try{await navigator.clipboard.writeText('NỘI DUNG CÔNG VIỆC ĐƯỢC GHI NHẬN\n'+tasks.map((n,i)=>(i+1)+'. '+(n.phuTrach||'Chưa xác định')+' — '+n.noiDung+' — '+(n.thoiHan||'Chưa xác định')).join('\n'));E('')}catch{E('Không thể sao chép')}}}>Sao chép nội dung</button></section>
  {section('IV. Nội dung cần rà soát',k.canhBao)}</>}
  <details><summary className="cursor-pointer font-semibold">Lịch sử tổng hợp ({history.length})</summary>{history.map(h=><button type="button" key={h.ketQuaAiId} className={buttons.secondary+' w-full mt-1'} onClick={()=>load(h)}>Bản #{h.ketQuaAiId}</button>)}</details>
  </div>
