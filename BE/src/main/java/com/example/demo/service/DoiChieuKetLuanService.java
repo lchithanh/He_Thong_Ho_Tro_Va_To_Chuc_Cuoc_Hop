@@ -158,6 +158,8 @@ public class DoiChieuKetLuanService {
                 || s.startsWith("Hiệu lực phiên: ")
                 || s.startsWith("Biểu quyết lại từ phiên #")
                 || s.equals("Đồng phiếu")
+                || s.startsWith("Kết quả chung cuộc: ")
+                || s.startsWith("Kết quả vòng sau phân định: ")
                 || s.equals("Kết quả cuối đã chốt")
                 || s.startsWith("Kết quả vòng đã chốt")
                 || s.equals("Vòng phân định đã chốt");
@@ -179,7 +181,7 @@ public class DoiChieuKetLuanService {
                         || phieu.group(4).contains("được chọn") && !phieuGoc.group(4).contains("được chọn"))) return true;
                 if ("Kết quả cuối đã chốt".equals(dong)
                         && (goc.startsWith("Kết quả vòng đã chốt") || "Vòng phân định đã chốt".equals(goc))) return true;
-                for (String tienTo : List.of("Kết quả nghị quyết: ", "Phương án dẫn đầu: ")) {
+                for (String tienTo : List.of("Kết quả nghị quyết: ", "Phương án dẫn đầu: ", "Kết quả chung cuộc: ", "Kết quả vòng sau phân định: ")) {
                     if (dong.startsWith(tienTo) && goc.startsWith(tienTo) && !dong.equals(goc)) return true;
                 }
             }

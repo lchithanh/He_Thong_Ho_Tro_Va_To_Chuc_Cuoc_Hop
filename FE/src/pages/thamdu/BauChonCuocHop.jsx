@@ -40,6 +40,23 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
   )
 }
 
+
+function TongHopBauChon({ ketQua }) {
+  if (!ketQua.cacVong?.length) return null
+  const dung = ketQua.cacVong.some(v => v.trangThai === 'DA_HUY')
+  return <section className={LOP_NOI + ' space-y-2'} aria-label="Kết quả tổng hợp cuộc bầu">
+    <h5 className="font-semibold">Kết quả tổng hợp</h5>
+    {ketQua.loi ? <p role="alert" className="text-rose-800">Chưa xác minh được kết quả: {ketQua.loi}</p> :
+      ketQua.daHoanTat ? <div><p className="font-semibold">Kết quả chung cuộc</p><ul className="list-disc pl-5">
+        {ketQua.ketQuaCuoi.map(u => <li key={u.ungVienId}>{u.hoTen}</li>)}</ul></div> :
+      <p className={LOP_CHU_PHU}>{dung ? 'Cuộc bầu đã dừng, không có kết quả chung cuộc.' : 'Cuộc bầu chưa hoàn tất; chưa công bố kết quả chung cuộc.'}</p>}
+    {!ketQua.loi && ketQua.cacVong.filter(v => v.trangThai === 'DA_CHOT').map(v => <div key={v.vongGocId}>
+      <p className="font-medium">Vòng {v.soVong} · Đã chốt{v.luotIds.length > 1 ? ' sau phân định' : ''}</p>
+      <p>{v.nguoiDuocChon.map(u => u.hoTen).join(', ')}</p>
+    </div>)}
+  </section>
+}
+
 function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui, chiXem, cheDo }) {
   const [daChon, setDaChon] = useState([])
   const [xacNhan, setXacNhan] = useState(false)
@@ -77,6 +94,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
         <p>Chỉ các ứng viên đồng phiếu ở vị trí quyết định: {ungVien.filter(u=>u.ketQua==='DONG_PHIEU').map(u=>u.hoTen).join(', ')}</p>
         {vongPhuId && <button type="button" className="mt-1 underline" onClick={()=>{const el=document.getElementById('bau-chon-'+vongPhuId);el?.scrollIntoView({block:'start'});el?.focus()}}>Đến vòng bầu phụ</button>}
       </div>}
+      {vongPhuId && trangThai === 'DA_CHOT' && <p className={LOP_CHU_PHU}>Đã phân định. Số phiếu và trạng thái bên dưới thuộc lượt này; xem kết quả hợp nhất ở đầu cuộc bầu.</p>}
       {laChuTri && !chiXem && trangThai==='DANG_MO' && <NhacVongBau/>}
       <dl className="em-flow-facts grid grid-cols-2 gap-3">
         <div><dt>Số suất</dt><dd>{soNguoiDuocChon}</dd></div>
@@ -251,6 +269,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
   const khopVong = ({ cuocBau, cacVong }, loc) => {
+    if (loc === 'CHO_PHAN_DINH' && cacVong.some(({vong}) => vong.trangThai === 'CHO_PHAN_DINH')) return true
     const trangThai = ["DANG_DE_CU","DA_HUY"].includes(cuocBau.trangThaiDeCu) ? cuocBau.trangThaiDeCu : cacVong.at(-1)?.vong.trangThai
     return !loc || (loc === 'da-chot' ? ['DA_CHOT', 'DA_HUY'].includes(trangThai) : trangThai === loc)
   }
@@ -412,6 +431,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
         <article className={LOP_THE + ' space-y-3'} key={cuocBau.cuocBauId}>
           <TieuDeHoSo Icon={Award} cap="h4" phu={TEN_CHE_DO[cuocBau.cheDoBauChon] ?? TEN_CHE_DO.LICH_SU}>{cuocBau.tieuDe}</TieuDeHoSo>
           <DeCuMo muc={mucBau} danhSach={duLieu.ungVienCoTheChon ?? []} laChuTri={duLieu.laChuTri} chiXem={chiXem} dangGui={dangGui} gui={gui}/>
+          {mucBau.ketQuaTongHop && <TongHopBauChon ketQua={mucBau.ketQuaTongHop} />}
           {cacVong.map((muc, i) => <VongBau key={muc.vong.vongBauId} muc={muc} cheDo={cuocBau.cheDoBauChon}
             thanhVien={cuocBau.choDeCu ? duLieu.thanhVien.filter(n=>mucBau.cuTriDeCuIds.includes(n.nguoiDungId)) : duLieu.thanhVien} laChuTri={duLieu.laChuTri} dangGui={dangGui} gui={gui} chiXem={chiXem}
             vongPhuId={cacVong.find(x=>x.vong.vongTruocId===muc.vong.vongBauId && x.vong.soVong===muc.vong.soVong)?.vong.vongBauId}

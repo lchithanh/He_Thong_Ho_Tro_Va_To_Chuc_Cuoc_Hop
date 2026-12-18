@@ -120,6 +120,7 @@ public class DoiChieuBienBanService {
         if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(1)) + ":" + phuongAn.group(2) + ":" + donVi(phuongAn.group(3));
 
         String ketQua = chuanHoaChu(s);
+        if (ketQua.startsWith("kết quả chung cuộc:") || ketQua.startsWith("kết quả vòng sau phân định:")) return ketQua;
         if (ketQua.startsWith("phương án dẫn đầu:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("kết quả nghị quyết:")) return "NGHI_QUYET:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("kết quả biểu quyết:")) return "KET_QUA_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));

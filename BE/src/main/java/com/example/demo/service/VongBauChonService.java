@@ -16,30 +16,34 @@ public class VongBauChonService {
     private final JdbcClient jdbc;
 
     void chotVongGoc(Integer cuocHopId, Vong vongDaChot) {
-        Vong vong = vongDaChot;
-        while (vong.vongTruocId() != null) {
-            Vong truoc = timVong(cuocHopId, vong.vongTruocId());
-            if (truoc.soVong() != vong.soVong()) break;
-
-            jdbc.sql("""
-                    UPDATE ung_vien_vong_bau goc JOIN ung_vien_vong_bau phu
-                      ON phu.vong_bau_id = ? AND phu.ung_vien_id = goc.ung_vien_id
-                    SET goc.ket_qua = phu.ket_qua WHERE goc.vong_bau_id = ?
-                    """).params(vong.vongBauId(), truoc.vongBauId()).update();
-            capNhatTrangThai(truoc.vongBauId(), "DA_CHOT");
-            vong = truoc;
+        // Tính người qua vòng từ từng lượt; không ghi đè ket_qua của bất kỳ ứng viên nào.
+        var luot = cacVong(vongDaChot.cuocBauId()).stream()
+                .filter(v -> v.soVong() == vongDaChot.soVong())
+                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId()))).toList();
+        var kq = QuyTacTongHopBauChon.tongHopVong(luot);
+        if (!"DA_CHOT".equals(kq.trangThai()))
+            throw loi(HttpStatus.CONFLICT, "Chưa thể chốt vòng: " + Objects.toString(kq.loi(), kq.trangThai()));
+        for (var l : luot) {
+            if ("CHO_PHAN_DINH".equals(l.vong().trangThai())) capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
         }
-        int soVongKe = vong.soVong() + 1;
+        int soVongKe = kq.soVong() + 1;
         var cauHinh = jdbc.sql("""
                 SELECT so_nguoi_duoc_chon, so_lua_chon_moi_phieu, kieu_lua_chon FROM cau_hinh_vong_bau
                 WHERE cuoc_bau_id = ? AND so_vong = ?
-                """).params(vong.cuocBauId(), soVongKe).query((rs, row) -> new CauHinhVong(rs.getInt("so_nguoi_duoc_chon"), rs.getInt("so_lua_chon_moi_phieu"), rs.getString("kieu_lua_chon"))).optional();
+                """).params(vongDaChot.cuocBauId(), soVongKe).query((rs, row) -> new CauHinhVong(rs.getInt("so_nguoi_duoc_chon"), rs.getInt("so_lua_chon_moi_phieu"), rs.getString("kieu_lua_chon"))).optional();
         if (cauHinh.isPresent()) {
-            var duocChon = ungVien(vong.vongBauId()).stream()
-                    .filter(u -> "DUOC_CHON".equals(u.ketQua()))
+            var duocChon = kq.nguoiDuocChon().stream()
                     .map(u -> new UngVienVong(u.ungVienId(), u.hoTen())).toList();
-            taoVong(vong.cuocBauId(), vong.vongBauId(), soVongKe, cauHinh.get(), duocChon);
+            kiemTraCauHinhVong(List.of(cauHinh.get()), duocChon.size());
+            taoVong(vongDaChot.cuocBauId(), kq.vongGocId(), soVongKe, cauHinh.get(), duocChon);
         }
+    }
+
+    KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> vongs) {
+        int soVong = jdbc.sql("SELECT COUNT(*) FROM cau_hinh_vong_bau WHERE cuoc_bau_id=?")
+                .param(cuocBauId).query(Integer.class).single();
+        return QuyTacTongHopBauChon.tongHop(vongs.stream()
+                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId()))).toList(), soVong);
     }
 
     void kiemTraCauHinhVong(List<CauHinhVong> cacVong, int soUngVien) {
