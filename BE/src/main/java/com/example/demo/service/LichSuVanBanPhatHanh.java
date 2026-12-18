@@ -38,6 +38,13 @@ public final class LichSuVanBanPhatHanh {
                 thuHoi ? "DA_THU_HOI" : "HIEN_HANH", moi.phienBan(), ds);
     }
 
+    static String ghiPhatHanhLanDau(String duLieu, String tieuDe, String noiDung, LocalDateTime ngay,
+            Integer nguoiId, String hoTen) {
+        if (!doc(duLieu).isEmpty()) return duLieu;
+        return JSON.writeValueAsString(List.of(new Lan(1, "PHAT_HANH", null, tieuDe, noiDung,
+                nguoiId, hoTen, ngay == null ? null : ngay.toString())));
+    }
+
     static String ghi(String duLieu, String tieuDeGoc, String noiDungGoc, LocalDateTime ngayPhatHanh,
             Integer nguoiPhatHanhId, String tenNguoiPhatHanh, Lan moi) {
         List<Lan> ds = new ArrayList<>(doc(duLieu));

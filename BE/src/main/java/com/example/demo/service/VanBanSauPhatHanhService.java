@@ -134,7 +134,8 @@ public class VanBanSauPhatHanhService {
                 ten + " đã được " + hanhDong, kq.tieuDe() + " · Phiên bản " + kq.phienBan()
                         + " · Lý do: " + yc.lyDo().strip()
                         + (tep == null ? "" : " · Có tệp đính kèm tại lịch sử phiên bản.")
-                        + (thuHoi ? " · Không tiếp tục sử dụng văn bản đã thu hồi." : " · Vui lòng sử dụng bản có hiệu lực mới nhất."),
+                        + (thuHoi ? " · Không tiếp tục sử dụng văn bản đã thu hồi." : " · Vui lòng sử dụng bản có hiệu lực mới nhất.")
+                        + " · Nếu hồ sơ đã đóng, chủ trì cần kiểm tra và xác nhận đóng lại.",
                 realtime.nguoiDocVanBan(hop));
         realtime.baoCuocHop(hop, nguoiId);
         return kq;

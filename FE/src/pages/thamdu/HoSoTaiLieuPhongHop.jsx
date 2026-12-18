@@ -1,3 +1,4 @@
+import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs'
@@ -410,7 +411,8 @@ export default function HoSoTaiLieuPhongHop({
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {!hoSo && !loiTai && <p role="status" className={LOP_PHU}>Đang tải hồ sơ cuộc họp…</p>}
       {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
-        <TongHopSauHop key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+        <><DongHoSoCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}/>
+        <TongHopSauHop key={'tong-'+cuocHopId} cuocHopId={cuocHopId} token={token} /></>
       )}
       {hoSo && nhom === 'keHoach' && (
         <div className="space-y-4">

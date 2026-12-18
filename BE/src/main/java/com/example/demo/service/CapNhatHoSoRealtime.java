@@ -87,8 +87,10 @@ public class CapNhatHoSoRealtime {
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
         var nguoiNhan = new ArrayList<>(thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
-                .stream().map(thanhVien -> thanhVien.getNguoiDung()).toList());
+                .stream().filter(thanhVien -> !"DA_HUY".equals(thanhVien.getTrangThaiMoi()))
+                .map(thanhVien -> thanhVien.getNguoiDung()).toList());
         nguoiNhan.add(cuocHop.getThuKyCuocHop());
+        nguoiNhan.add(cuocHop.getNguoiChuTri());
         yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
                 cuocHop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)
                 .ifPresent(yc -> nguoiNhan.add(yc.getThuKyBanGiao()));

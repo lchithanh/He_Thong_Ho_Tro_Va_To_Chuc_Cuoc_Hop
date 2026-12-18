@@ -47,7 +47,7 @@ class TepPhatHanhServiceTest {
 
     @Test void khongTaiLenBanCuHoacDaThuHoi() {
         var bb = chuanBi();
-        when(giao.laThuKyToChuc(hop,1)).thenReturn(true);
+        when(giao.laThuKyDuocBanGiaoHoSo(hop,1)).thenReturn(true);
         when(bb.getLichSuSauPhatHanh()).thenReturn(LichSuVanBanPhatHanh.ghi(null,"A","B",null,1,"Lan",
                 new LichSuVanBanPhatHanh.Lan(2,"THU_HOI","Sai","A",null,1,"Lan","2026-12-12")));
         for (int v : new int[]{1,2}) {

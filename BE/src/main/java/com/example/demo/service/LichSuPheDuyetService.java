@@ -148,6 +148,10 @@ public class LichSuPheDuyetService {
                 "YEU_CAU_CHINH_SUA", "HUY", "DOI_LICH" -> {
             // Hành động phê duyệt hợp lệ
         }
+        case "DONG_HO_SO", "MO_LAI_HO_SO" -> {
+            if (!"CUOC_HOP".equals(loaiPheDuyet) || lichHop != null || bienBan != null || yeuCauPheDuyet != null)
+                throw new RuntimeException("Mốc đóng hồ sơ chỉ gắn trực tiếp với cuộc họp");
+        }
         case "DE_NGHI_MO_LAI", "CHO_PHEP_MO_LAI", "KHONG_DONG_Y_MO_LAI" -> {
             if (!"KE_HOACH".equals(loaiPheDuyet) || yeuCauPheDuyet == null) {
                 throw new RuntimeException("Thao tác mở lại phải gắn với lần trình kế hoạch");

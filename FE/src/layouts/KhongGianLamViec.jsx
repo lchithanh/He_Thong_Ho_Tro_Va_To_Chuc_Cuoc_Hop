@@ -159,6 +159,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       chonMuc(loai === 'DOI_LICH' ? 'phan-hoi-doi-lich' : 'loi-moi',false,null,{dich:cuocHopId,thongBao:muc.id})
       return
     }
+    if(['HO_SO_DA_DONG','HO_SO_MO_LAI'].includes(loai)){
+      chonMuc('ho-so-sau-hop',false,null,{dich:cuocHopId,thongBao:muc.id})
+      window.scrollTo(0,0)
+      return
+    }
     if(loai==='CUOC_HOP_KET_THUC'){
       diDen({loai:'phong',id:cuocHopId,tab:'luu-tru',tu:mucDangChon})
       window.scrollTo(0,0)

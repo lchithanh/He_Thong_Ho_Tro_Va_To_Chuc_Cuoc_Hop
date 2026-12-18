@@ -96,7 +96,8 @@ public class KetLuanCuocHopController {
         Integer nguoiDangNhapId =
                 nguoiDungHienTaiService.layNguoiDungId(authentication);
         Integer yeuCauId = ketLuanCuocHopService.trinhDuyetKetLuan(
-                cuocHopId, request.getGhiChuTrinh(), nguoiDangNhapId);
+                cuocHopId, request.getGhiChuTrinh(), nguoiDangNhapId,
+                Boolean.TRUE.equals(request.getKiemTraBanGoc()),request.getTieuDeGoc(),request.getNoiDungGoc());
         return ResponseEntity.ok(Map.of(
                 "message", "Đã trình kết luận cho chủ trì duyệt",
                 "yeuCauPheDuyetId", yeuCauId,

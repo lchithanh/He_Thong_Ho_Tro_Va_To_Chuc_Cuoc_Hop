@@ -222,7 +222,7 @@ public class BienBanService {
     public BienBanResponse phatHanhBienBan(
             Integer cuocHopId,
             Integer nguoiDungId) {
-        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        NguoiDung nguoiPhatHanh = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -240,9 +240,13 @@ public class BienBanService {
         }
         bienBan.setTrangThai("DA_PHAT_HANH");
         bienBan.setNgayPhatHanh(LocalDateTime.now());
+        bienBan.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghiPhatHanhLanDau(
+                bienBan.getLichSuSauPhatHanh(),bienBan.getTieuDe(),bienBan.getNoiDungChinhThuc(),
+                bienBan.getNgayPhatHanh(),nguoiDungId,nguoiPhatHanh == null ? null : nguoiPhatHanh.getHoTen()));
         thongBaoService.gui(cuocHop, nguoiDungId, "BIEN_BAN_DA_PHAT_HANH",
                 "Biên bản cuộc họp đã được phát hành",
                 bienBan.getTieuDe(), capNhatRealtime.nguoiDocVanBan(cuocHop));
+        capNhatRealtime.baoCuocHop(cuocHop,nguoiDungId);
         return chuyenResponse(bienBan);
     }
 

@@ -1,6 +1,7 @@
 import TepChinhThuc from './TepChinhThuc.jsx'
 import SoSanhPhatHanh from './SoSanhPhatHanh.jsx'
 import { useEffect, useRef, useState } from 'react'
+import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
 import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
@@ -8,6 +9,7 @@ import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
 const TEN = { PHAT_HANH: 'Phát hành lần đầu', DINH_CHINH: 'Đính chính', THAY_THE: 'Thay thế', THU_HOI: 'Thu hồi' }
 
 export function nhanHieuLuc(vanBan, macDinh = 'Đã phát hành') {
+  const phienDongBo = useDongBoDuLieu()
   const hl = vanBan?.hieuLuc
   if (!hl) return macDinh
   return hl.trangThai === 'DA_THU_HOI' ? 'Đã thu hồi' : `Hiện hành · Bản ${hl.phienBan}`
@@ -24,16 +26,17 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
   const khoaGui = useRef(false)
   const coHieuLuc = Boolean(hl)
   const url = `/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`
+  useEffect(()=>{setQuyen(null);setDangMo(false);setPhienMo(null);setLoi('');setThongBao('')},[url,token])
   useEffect(() => {
-    setQuyen(null); setLoiQuyen('')
+    setLoiQuyen('')
     if (!coHieuLuc || !token || !cuocHopId || !loai) return
     const c = new AbortController()
     goiApi(url + '/quyen', { token, signal: c.signal })
       .then(r => docPhanHoiJson(r, 'Không kiểm tra được quyền điều chỉnh.'))
       .then(q => { if (!c.signal.aborted) setQuyen(q) })
-      .catch(e => { if (!c.signal.aborted) setLoiQuyen(e.message) })
+      .catch(e => { if (!c.signal.aborted) { setQuyen(null);setLoiQuyen(e.message) } })
     return () => c.abort()
-  }, [url, token, coHieuLuc, lanQuyen])
+  }, [url, token, coHieuLuc, lanQuyen, phienDongBo])
   const [thaoTac, setThaoTac] = useState('DINH_CHINH')
   const [dangGui, setDangGui] = useState(false)
   const [loi, setLoi] = useState('')
@@ -64,7 +67,7 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
       setLoi('Chọn tệp PDF hoặc Word (.docx) tối đa 10 MB, tên tối đa 180 ký tự.'); return
     }
     if (!window.confirm(deNghi ? 'Gửi đề nghị riêng cho chủ trì? Văn bản chưa thay đổi hiệu lực.' :
-      `Xác nhận ${TEN[hanhDong].toLowerCase()} bản ${hl.phienBan}? Người được đọc văn bản sẽ nhận thông báo.`)) return
+      `Xác nhận ${TEN[hanhDong].toLowerCase()} bản ${hl.phienBan}? Người được đọc văn bản sẽ nhận thông báo. Hồ sơ đã đóng sẽ cần được xác nhận lại.`)) return
     khoaGui.current = true
     setDangGui(true); setLoi(''); setThongBao('')
     try {

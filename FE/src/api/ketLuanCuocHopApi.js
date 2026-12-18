@@ -35,11 +35,11 @@ export async function capNhatKetLuanNhap(cuocHopId, duLieu, token) {
   return docPhanHoiKetLuan(response)
 }
 
-export async function trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token) {
+export async function trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token, banGoc) {
   const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-luan/trinh-duyet`, {
     method: 'POST',
     token,
-    duLieu: { ghiChuTrinh },
+    duLieu: { ghiChuTrinh, ...(banGoc ? {kiemTraBanGoc:true,tieuDeGoc:banGoc.tieuDe,noiDungGoc:banGoc.noiDung} : {}) },
   })
 
   return docPhanHoiKetLuan(response)

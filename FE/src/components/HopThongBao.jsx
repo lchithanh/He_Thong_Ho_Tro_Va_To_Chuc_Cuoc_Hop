@@ -20,6 +20,8 @@ const NHOM = [
 ]
 
 function NhanLoaiThongBao({ muc }) {
+  if (muc.loai === 'HO_SO_DA_DONG') return <NhanHoSo mau="xanh">Đã đóng hồ sơ</NhanHoSo>
+  if (muc.loai === 'HO_SO_MO_LAI') return <NhanHoSo mau="vang">Mở lại hồ sơ</NhanHoSo>
   if (['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY'].includes(muc.loai)) return <NhanHoSo mau="do">Đã hủy</NhanHoSo>
   if (muc.loai === 'BAU_CHON_DE_CU_MO') return <NhanHoSo mau="vang">Mở đề cử</NhanHoSo>
   if (muc.loai === 'LICH_HOP_GIA_HAN') return <NhanHoSo mau="vang">Gia hạn</NhanHoSo>

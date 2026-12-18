@@ -483,7 +483,11 @@ public class ThanhVienCuocHopService {
                 .findById(taoId(cuocHop.getCuocHopId(), nguoiDungId)).orElse(null);
         boolean laChuTri = ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId);
         boolean laThuKy = phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId);
-        if (!laChuTri && !laThuKy && !coLoiMoiHopLe(tv)) return null;
+        // Sau khi hoàn tất văn bản, thư ký bàn giao vẫn được tra cứu phòng lưu trữ,
+        // nhưng không lấy lại quyền điều hành hoặc chỉnh sửa dữ liệu.
+        boolean thuKyLuuTru = "DA_KET_THUC".equals(cuocHop.getTrangThai())
+                && phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop,nguoiDungId);
+        if (!laChuTri && !laThuKy && !thuKyLuuTru && !coLoiMoiHopLe(tv)) return null;
 
         NguoiDung chuTri = cuocHop.getNguoiChuTri();
         return new CuocHopDangDienRaResponse(cuocHop.getCuocHopId(), cuocHop.getTieuDe(),

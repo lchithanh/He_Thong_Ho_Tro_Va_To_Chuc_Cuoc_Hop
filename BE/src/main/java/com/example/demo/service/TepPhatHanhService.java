@@ -65,7 +65,7 @@ public class TepPhatHanhService {
 
     private boolean duocGhi(Ban ban, int nd) {
         return ThaoTacCuocHop.laNguoiChuTri(ban.hop(), nd)
-                || ("bien-ban".equals(ban.loai()) && phanCong.laThuKyToChuc(ban.hop(), nd));
+                || ("bien-ban".equals(ban.loai()) && phanCong.laThuKyDuocBanGiaoHoSo(ban.hop(), nd));
     }
 
     @Transactional(readOnly = true)
