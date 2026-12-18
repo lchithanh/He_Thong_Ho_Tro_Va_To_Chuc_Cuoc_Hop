@@ -2,9 +2,10 @@ import SongGhiAm from './SongGhiAm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons } from './styles.js'
 const LIMIT=10*1024*1024
-export default function GhiAmTrinhDuyet({disabled,onFile}){
+export default function GhiAmTrinhDuyet({disabled,onFile,onStatusChange}){
  const [status,S]=useState('idle'),[consent,C]=useState(false),[error,E]=useState(''),[preview,P]=useState('')
  const [mic,setMic]=useState(null)
+ useEffect(()=>{onStatusChange?.(status)},[status,onStatusChange])
  const rec=useRef(null),stream=useRef(null),alive=useRef(true),url=useRef(''),timer=useRef(null)
  const release=()=>{clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());stream.current=null}
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;const r=rec.current;if(r&&r.state!=='inactive'){r.onstop=null;r.stop()}release();if(url.current)URL.revokeObjectURL(url.current)}},[])
