@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Dùng lại quyền phát hành và kho PDF hiện có, không tạo bảng mới. */
+/** Dùng lại quyền phát hành và kho tài liệu cuộc họp, không tạo bảng mới. */
 @Service
 @RequiredArgsConstructor
 public class PhatHanhKemTepService {
@@ -27,7 +27,7 @@ public class PhatHanhKemTepService {
             case "ket-luan" -> ketLuan.phatHanhKetLuan(hop, nd);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không hỗ trợ loại văn bản này");
         };
-        // Kho truy vấn trạng thái đã phát hành; bảo đảm dữ liệu được flush cùng giao dịch.
+        // Kho kiểm tra trạng thái đã phát hành; bảo đảm dữ liệu được flush cùng giao dịch.
         entityManager.flush();
         kho.luu(hop, loai, nd, 1, tep);
         return ketQua;

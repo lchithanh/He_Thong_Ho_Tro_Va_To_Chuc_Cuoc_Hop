@@ -12,11 +12,11 @@
 
 - UI lấy quyền từ GET `/api/cuoc-hop/{cuocHopId}/van-ban/{loai}/sau-phat-hanh/quyen`; chỉ chủ trì được quyết định, thư ký được bàn giao hồ sơ có thể gửi đề nghị ngay cả khi hồ sơ đã hoàn tất.
 - POST `.../sau-phat-hanh/de-nghi` nhận thao tác, lý do và phiên bản hiện hành. Đề nghị được lưu dưới dạng thông báo nội bộ riêng cho chủ trì; không tạo bản sửa, không tăng phiên bản, không phải hàng đợi phê duyệt. Chủ trì mở thông báo, đối chiếu và quyết định bằng API hiện có.
-- Không thêm bảng hoặc thay đổi schema. Nếu kho PDF chưa được cấu hình, giao diện giải thích rõ; bản sao tải từ nội dung không phải PDF chính thức. Văn bản thu hồi không còn nút tải bản sao hiện hành.
+- Không thêm bảng hoặc thay đổi schema. Kho PDF dùng chung `tai_lieu_cuoc_hop` và thư mục uploads; bản sao tải từ nội dung không phải PDF chính thức. Văn bản thu hồi không còn nút tải bản sao hiện hành.
 - Kiểm thử tay: thư ký gửi đề nghị bản 1, chủ trì nhận và đính chính thành bản 2; thành viên chỉ đọc; thu hồi bản 2 thành bản 3, phát hành thay thế thành bản 4. Kiểm tra giao diện ở danh sách văn bản, hồ sơ sau họp và kho tài liệu phòng họp; đối chiếu bản cũ và lý do trong lịch sử. Gửi đề nghị với phiên bản cũ phải trả 409.
 
 ### Tệp kèm quyết định sau phát hành
 
 Chủ trì có thể chọn **một** PDF hoặc DOCX (tối đa 10 MB) ngay lúc đính chính, thay thế hoặc thu hồi. POST multipart dùng phần JSON `yeuCau` và phần file `tep`; POST JSON cũ vẫn hoạt động khi không kèm tệp. Tệp lưu bằng kho tài liệu hiện có, không cần migration; hai loại mới `BIEN_BAN_SAU_PHAT_HANH` / `KET_LUAN_SAU_PHAT_HANH` được liên kết trong lịch sử JSON theo phiên bản, cùng SHA-256. Không ghi đè tệp bản trước; rollback dùng cơ chế dọn file của dịch vụ lưu tài liệu.
 
-Khi thu hồi, tệp là thông báo/quyết định thu hồi, không khôi phục hiệu lực văn bản. Sau thay thế, tệp cũ chỉ là tài liệu lịch sử. Tải theo phiên bản có kiểm tra quyền đọc, loại/hồ sơ và SHA-256. Tệp không tự thay nội dung văn bản, hệ thống vẫn đối chiếu kết quả từ nội dung nhập; chủ trì chịu trách nhiệm kiểm tra tệp khớp văn bản. Chưa xác minh chữ ký số hay đọc nội dung Word/PDF tự động. Kho PDF ký riêng (`tep_van_ban_phat_hanh`) không bắt buộc cho chức năng này.
+Khi thu hồi, tệp là thông báo/quyết định thu hồi, không khôi phục hiệu lực văn bản. Sau thay thế, tệp cũ chỉ là tài liệu lịch sử. Tải theo phiên bản có kiểm tra quyền đọc, loại/hồ sơ và SHA-256. Tệp không tự thay nội dung văn bản, hệ thống vẫn đối chiếu kết quả từ nội dung nhập; chủ trì chịu trách nhiệm kiểm tra tệp khớp văn bản. Chưa xác minh chữ ký số hay đọc nội dung Word/PDF tự động. PDF chính thức cũng dùng kho tài liệu này nhưng lưu tham chiếu riêng `pdfChinhThuc` trên mốc phiên bản, không ghi đè tệp quyết định (`tep`). Không sử dụng bảng `tep_van_ban_phat_hanh` nữa.
