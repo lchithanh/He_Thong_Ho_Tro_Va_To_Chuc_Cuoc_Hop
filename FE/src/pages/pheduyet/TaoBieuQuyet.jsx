@@ -16,7 +16,7 @@ const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 pho
 const CAC_MOC_PHUT = [5, 10, 15, 30]
 const PHUONG_AN_TRONG = [{ id: 1, noiDung: '' }, { id: 2, noiDung: '' }]
 
-export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, nghiQuyetGoc }) {
+export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, nghiQuyetGoc, phienCanMo }) {
   const phienDongBo = useDongBoDuLieu()
   const [cuocHop, setCuocHop] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -468,6 +468,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
         token={token}
         dangDienRa={cuocHopHienTai.trangThai === 'DANG_DIEN_RA'}
         lanTao={lanTao}
+        phienCanMo={phienCanMo}
         nghiQuyetId={nghiQuyetGoc?.nghiQuyetId}
         onSua={moBanSua}
         />

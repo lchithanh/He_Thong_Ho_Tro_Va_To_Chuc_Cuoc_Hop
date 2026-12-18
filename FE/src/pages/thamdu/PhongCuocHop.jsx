@@ -110,6 +110,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
+  const [daDoiChieuNoiDung, setDaDoiChieuNoiDung] = useState(false)
   const [mucNoiBo, setMucNoiBo] = useState(mucBanDau ?? '')
   const muc = onChonMuc ? mucBanDau ?? '' : mucNoiBo
   const [lanTai, setLanTai] = useState(0)
@@ -230,6 +231,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }, [mucHienTai.id])
 
   function chonMuc(id) {
+    setPhienDangMo(null)
     const tab = id === 'ke-hoach-tai-lieu' ? 'tai-lieu' : id
     viTriMuc.current.set(mucHienTai.id, window.scrollY)
     lanCuon.current = window.scrollY
@@ -241,6 +243,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     if (!xacNhanKetThuc || !laNguoiDieuHanh || !dangHop) return undefined
     const controller = new AbortController()
     setBaoCaoKetThuc(null)
+    setLoiTaiPhien('')
     layDieuKienKetThuc(cuocHopId, token, controller.signal)
       .then((duLieu) => {
         if (!controller.signal.aborted) {
@@ -256,20 +259,34 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
 
   useEffect(() => {
     if (!phienDangMo) return undefined
+    let frame = null
+    let frame2 = null
+    const timPhien = () => document.querySelector(`[data-muc-phong]:not([hidden]) [id="${phienDangMo}"]`)
     const duaDenPhien = () => {
-      const muc = document.querySelector(`[data-muc-phong]:not([hidden]) [id="${phienDangMo}"]`)
-      if (!muc) return false
-      muc.scrollIntoView({ block: 'start' })
-      muc.focus({ preventScroll: true })
-      setPhienDangMo(null)
-      return true
+      if (frame !== null || frame2 !== null || !timPhien()) return
+      // Cho bộ lọc và phân trang hoàn tất render trước khi cuộn đến phiên.
+      frame = requestAnimationFrame(() => {
+        frame = null
+        frame2 = requestAnimationFrame(() => {
+          frame2 = null
+          const el = timPhien()
+          if (!el) return
+          theoDoi.disconnect()
+          el.scrollIntoView({ block: 'start' })
+          el.focus({ preventScroll: true })
+          setPhienDangMo(null)
+        })
+      })
     }
-    const theoDoi = new MutationObserver(() => {
-      if (duaDenPhien()) theoDoi.disconnect()
-    })
+    const theoDoi = new MutationObserver(duaDenPhien)
     const khung = document.getElementById('noi-dung-muc-phong-hop')
-    if (!duaDenPhien() && khung) theoDoi.observe(khung, { childList: true, subtree: true })
-    return () => theoDoi.disconnect()
+    if (khung) theoDoi.observe(khung, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] })
+    duaDenPhien()
+    return () => {
+      theoDoi.disconnect()
+      if (frame !== null) cancelAnimationFrame(frame)
+      if (frame2 !== null) cancelAnimationFrame(frame2)
+    }
   }, [phienDangMo, mucHienTai.id])
 
   function moPhien(phien) {
@@ -388,6 +405,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <button type="button" onClick={() => {
                       setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
+                      setDaDoiChieuNoiDung(false)
                       setXacNhanKetThuc(true)
                     }}
                       className="inline-flex items-center gap-2 rounded-lg border border-rose-200 phong-toi:border-phong-vien-do px-4 py-2.5 text-sm font-semibold text-rose-800 phong-toi:text-phong-do hover:bg-rose-50 phong-toi:hover:bg-phong-nhan-do">
@@ -403,33 +421,43 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                     <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>
                     <p className="mt-1">Có mặt hiện tại: <strong>{baoCaoKetThuc.coMat}/{baoCaoKetThuc.tongMoi}</strong> người được mời</p>
                     <p>Biểu quyết: <strong>{baoCaoKetThuc.soBieuQuyetDaDong}</strong> đã đóng · {baoCaoKetThuc.soBieuQuyetNhap} bản nháp</p>
-                    <p role="status" className={phienCanDong?.length ? 'mt-2 font-bold text-red-700' : ''}>Phiên đang mở / đề cử chưa chốt: <strong>{phienCanDong?.length ?? 0}</strong></p>
+                    <p role="status" className={phienCanDong?.length ? 'mt-2 font-bold text-red-700' : ''}>Lượt biểu quyết, đề cử hoặc bầu chọn cần xử lý: <strong>{phienCanDong?.length ?? 0}</strong></p>
                     {baoCaoKetThuc.canhBao?.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-5 text-amber-800 phong-toi:text-phong-vang">
                       {baoCaoKetThuc.canhBao.map(canhBao => <li key={canhBao}>{canhBao}</li>)}
                     </ul>}
                   </div>}
                   {phienCanDong?.length > 0 ? (
                     <div className="basis-full space-y-2">
-                      <p className="font-semibold text-rose-900 phong-toi:text-phong-do">Đóng các phiên sau trước khi kết thúc cuộc họp.</p>
+                      <p className="font-semibold text-rose-900 phong-toi:text-phong-do">Xử lý các lượt sau trước khi kết thúc cuộc họp.</p>
                       <ul className="space-y-1 text-sm">
                         {phienCanDong.map((phien) => (
                           <li key={`${phien.loai}-${phien.id}`} className="flex flex-wrap items-center gap-x-3">
-                            <span><strong>{phien.ten}</strong> · {phien.quyenDong} đóng</span>
-                            {(phien.loai !== 'bieu-quyet' || laChuTri) && (
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold">{phien.ten}</p>
+                              <p className="text-slate-600 phong-toi:text-phong-chu-phu">{phien.hanhDong ?? 'Xử lý phiên'} · {phien.quyenDong}</p>
+                            </div>
+                            {laChuTri && (
                               <button type="button" className="py-1 font-semibold text-blue-900 underline phong-toi:text-phong-xanh"
                                 onClick={() => moPhien(phien)}>Mở phiên</button>
                             )}
                           </li>
                         ))}
                       </ul>
+                      {!laChuTri && <p className="text-sm">Thư ký cần đề nghị chủ trì xử lý các lượt trên; quyền chốt phiếu vẫn thuộc chủ trì.</p>}
                     </div>
                   ) : (
                     <p className="grow text-sm text-rose-900 phong-toi:text-phong-do">{loiTaiPhien
                       || (phienCanDong ? 'Xác nhận kết thúc để đóng điểm danh và chuyển sang xử lý văn bản sau họp.'
                         : 'Đang kiểm tra các phiên biểu quyết và bầu chọn…')}</p>
                   )}
+                  {loiTaiPhien && <button type="button" className={LOP_NUT} onClick={() => setLanTai(n => n + 1)}>Kiểm tra lại</button>}
+                  {baoCaoKetThuc?.duocKetThuc && <label className="basis-full flex items-start gap-2 rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
+                    <input type="checkbox" className="mt-1" checked={daDoiChieuNoiDung}
+                      disabled={thaoTac !== null} onChange={e => setDaDoiChieuNoiDung(e.target.checked)} />
+                    <span>Tôi đã đối chiếu nội dung họp và xác nhận chuyển sang xử lý hồ sơ sau họp.</span>
+                  </label>}
                   <button type="button" disabled={thaoTac !== null} onClick={() => setXacNhanKetThuc(false)} className="rounded-lg px-3 py-2 text-sm font-semibold">Quay lại</button>
-                  <button type="button" disabled={thaoTac !== null || !baoCaoKetThuc?.duocKetThuc || !!loiTaiPhien} onClick={() => xuLy('ket-thuc')}
+                  <button type="button" disabled={thaoTac !== null || !baoCaoKetThuc?.duocKetThuc || !!loiTaiPhien || !daDoiChieuNoiDung} onClick={() => xuLy('ket-thuc')}
                     className="rounded-lg bg-rose-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
                     {thaoTac === 'ket-thuc' ? 'Đang kết thúc…' : 'Xác nhận kết thúc'}
                   </button>
@@ -493,11 +521,11 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                       laThuKy={laThuKy && dangHop} choPhepMoi={false} cheDoDiemDanh />}
                   </div></MucPhongDaMo>}
                   {cacMuc.some(m=>m.id==='bau-chon') && <MucPhongDaMo id="bau-chon" kichHoat={mucHienTai.id === 'bau-chon'}><div className="space-y-4">
-                    <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />
+                    <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} phienCanMo={phienDangMo} />
                   </div></MucPhongDaMo>}
                   {cacMuc.some(m=>m.id==='nghi-quyet') && <MucPhongDaMo id="nghi-quyet" kichHoat={mucHienTai.id === 'nghi-quyet'}><NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} /></MucPhongDaMo>}
                   {cacMuc.some(m=>m.id==='bieu-quyet') && <MucPhongDaMo id="bieu-quyet" kichHoat={mucHienTai.id === 'bieu-quyet'}>{laChuTri
-                    ? <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} />
+                    ? <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} phienCanMo={phienDangMo} />
                     : <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />}</MucPhongDaMo>}
                 </div>
               </section>

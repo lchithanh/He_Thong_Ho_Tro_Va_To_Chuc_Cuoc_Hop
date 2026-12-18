@@ -447,6 +447,17 @@ public class BauChonService {
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }
 
+    List<QuyTacKetThucCuocHop.Luot> layVongCanXuLy(Integer cuocHopId) {
+        var ds = jdbc.sql("""
+                SELECT v.vong_bau_id, v.vong_truoc_id, v.cuoc_bau_id,
+                       b.tieu_de, v.so_vong, v.trang_thai
+                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
+                WHERE v.trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH') AND b.cuoc_hop_id = :hop
+                ORDER BY v.vong_bau_id
+                """).param("hop", cuocHopId).query(QuyTacKetThucCuocHop.Luot.class).list();
+        return QuyTacKetThucCuocHop.luotCanXuLy(ds);
+    }
+
     private CuocHop khoaHop(Integer cuocHopId, Integer nguoiDungId, boolean canChuTri) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
@@ -454,7 +465,7 @@ public class BauChonService {
         if (canChuTri && !ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được điều hành bầu chọn");
         }
-        if (!ThaoTacCuocHop.dangDienRa(hop)) {
+        if (!ThaoTacCuocHop.dangDienRa(hop) || !"DANG_DIEN_RA".equals(hop.getTrangThai())) {
             throw loi(HttpStatus.CONFLICT, "Cần cuộc họp đang diễn ra");
         }
         return hop;

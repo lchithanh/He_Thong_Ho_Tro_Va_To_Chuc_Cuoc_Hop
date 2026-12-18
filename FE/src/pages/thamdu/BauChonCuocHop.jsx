@@ -250,7 +250,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
   </section>
 }
 
-export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienTieuDe = true }) {
+export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienTieuDe = true, phienCanMo }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState(null)
   const [lanTai, setLanTai] = useState(0)
@@ -275,6 +275,13 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
   }
   const locNen = duLieu?.cuocBau.filter(({ cuocBau }) => khopTuKhoa(cuocBau.tieuDe, tuKhoa))
   const hienThi = locNen?.filter((muc) => khopVong(muc, boLoc))
+  const moDungPhien = phienCanMo?.startsWith('bau-chon-') || phienCanMo?.startsWith('de-cu-')
+  useEffect(() => {
+    if (moDungPhien) { setTuKhoa(''); setBoLoc('') }
+  }, [phienCanMo, moDungPhien])
+  const chiMucCanMo = moDungPhien ? hienThi?.findIndex(muc =>
+    phienCanMo === 'de-cu-' + muc.cuocBau.cuocBauId
+    || muc.cacVong.some(({vong}) => phienCanMo === 'bau-chon-' + vong.vongBauId)) : -1
 
   function dongForm() {
     setMoForm(false)
@@ -426,7 +433,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
           </form>
         </HopThoaiHoSo>
       )}
-      <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc])} danhSach={hienThi}>
+      <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc])} danhSach={hienThi} chiMucCanMo={chiMucCanMo}>
         {(trang) => trang.map((mucBau) => { const {cuocBau,cacVong}=mucBau; return (
         <article className={LOP_THE + ' space-y-3'} key={cuocBau.cuocBauId}>
           <TieuDeHoSo Icon={Award} cap="h4" phu={TEN_CHE_DO[cuocBau.cheDoBauChon] ?? TEN_CHE_DO.LICH_SU}>{cuocBau.tieuDe}</TieuDeHoSo>

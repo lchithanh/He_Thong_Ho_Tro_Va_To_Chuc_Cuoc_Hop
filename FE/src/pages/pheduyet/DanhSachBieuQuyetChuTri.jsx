@@ -16,7 +16,7 @@ import {
 const BO_LOC = [['', 'Tất cả'], ...Object.entries(TRANG_THAI_BIEU_QUYET)]
 
 export default function DanhSachBieuQuyetChuTri({
-  cuocHopId, token, dangDienRa, lanTao, nghiQuyetId, onSua,
+  cuocHopId, token, dangDienRa, lanTao, nghiQuyetId, onSua, phienCanMo,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
@@ -32,6 +32,9 @@ export default function DanhSachBieuQuyetChuTri({
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
+  useEffect(() => {
+    if (phienCanMo?.startsWith('bieu-quyet-')) { setTuKhoa(''); setBoLoc(''); setKhoangNgay({}) }
+  }, [phienCanMo])
   const danhSachLoc = nghiQuyetId == null ? danhSach : danhSach?.filter((muc) => muc.nghiQuyetId === nghiQuyetId)
 
   const hienThi = danhSachLoc?.filter((muc) => (!boLoc || muc.trangThai === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa)

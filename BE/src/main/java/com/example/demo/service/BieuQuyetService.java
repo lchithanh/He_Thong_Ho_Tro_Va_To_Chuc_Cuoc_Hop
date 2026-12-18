@@ -443,6 +443,9 @@ public class BieuQuyetService {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ người chủ trì được đóng biểu quyết");
         }
 
+        if (!ThaoTacCuocHop.dangDienRa(cuocHop) || !"DANG_DIEN_RA".equals(cuocHop.getTrangThai())) {
+            throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn đang diễn ra");
+        }
         BieuQuyet bieuQuyet = timVaKhoaBieuQuyet(cuocHopId, bieuQuyetId);
         if (!"DANG_MO".equals(bieuQuyet.getTrangThai())) {
             throw loi(HttpStatus.CONFLICT, "Chỉ được đóng biểu quyết đang mở");
@@ -454,7 +457,7 @@ public class BieuQuyetService {
     
     @Transactional
     public void dongBieuQuyetHetHan(Integer cuocHopId, Integer bieuQuyetId) {
-        cuocHopRepository.findByIdForUpdate(cuocHopId)
+        var hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(
                         HttpStatus.NOT_FOUND,
                         "Không tìm thấy cuộc họp"
@@ -462,7 +465,8 @@ public class BieuQuyetService {
 
         BieuQuyet bieuQuyet = timVaKhoaBieuQuyet(cuocHopId, bieuQuyetId);
 
-        if ("DANG_MO".equals(bieuQuyet.getTrangThai())
+        if (ThaoTacCuocHop.dangDienRa(hop) && "DANG_DIEN_RA".equals(hop.getTrangThai())
+                && "DANG_MO".equals(bieuQuyet.getTrangThai())
                 && !LocalDateTime.now().isBefore(bieuQuyet.getThoiGianKetThuc())) {
             chotBieuQuyet(cuocHopId, bieuQuyet);
         }

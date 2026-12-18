@@ -226,7 +226,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     try {
       const baoCao = await layDieuKienKetThuc(cuocHopId, token)
       if (!baoCao.duocKetThuc) {
-        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
+        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten + (p.hanhDong ? ' — ' + p.hanhDong : '')).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
         return
       }
       const tomTat = [`Có mặt: ${baoCao.coMat}/${baoCao.tongMoi}`, `Biểu quyết đã đóng: ${baoCao.soBieuQuyetDaDong}`,
