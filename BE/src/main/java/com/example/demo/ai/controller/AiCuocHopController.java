@@ -44,8 +44,7 @@ public class AiCuocHopController {
         transcripts.hieuChinh(cuocHopId,paId,users.layNguoiDungId(auth),body.phienBan(),body.noiDungHieuChinh());
     }
     @ExceptionHandler(AiGeminiException.class)
-    public ResponseEntity<Map<String,String>> providerError(AiGeminiException e) {
-        return ResponseEntity.status(e.providerStatus()==429?HttpStatus.TOO_MANY_REQUESTS:HttpStatus.BAD_GATEWAY)
-            .body(Map.of("message",e.getMessage()));
+    public ResponseEntity<Map<String, Object>> providerError(AiGeminiException e) {
+        return ResponseEntity.status(e.httpStatus()).body(e.safeBody());
     }
 }

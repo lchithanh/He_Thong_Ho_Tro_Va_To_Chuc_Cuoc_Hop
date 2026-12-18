@@ -483,7 +483,9 @@ class AiGeminiClientTest {
         var unavailable = response(503, "{}");
         var success = response(200, SUCCESS_JSON);
         when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable, success);
-        assertEquals(FALLBACK, client.generateMinutes(PRIMARY, PARTS, false).model());
+        var result = client.generateMinutes(PRIMARY, PARTS, false);
+        assertEquals(FALLBACK, result.model());
+        assertTrue(result.canhBao().contains("Gemini HTTP 503"));
         ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
         verify(http, times(2)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
         var calls = requests.getAllValues();
@@ -530,4 +532,50 @@ class AiGeminiClientTest {
         verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
         assertEquals(java.time.Duration.ofSeconds(120), requests.getValue().timeout().orElseThrow());
     }
+    @Test
+    void minutesTemporarilyStopsAfterRepeatedProviderFailures() throws Exception {
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        for (int i = 0; i < 3; i++)
+            assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_CIRCUIT_OPEN", blocked.code());
+        verify(http, times(6)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void quotaErrorIsExplicitAndStopsRepeatedRequests() throws Exception {
+        var quota = response(429, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(quota);
+        var first = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_RATE_LIMIT", first.code());
+        assertEquals(429, first.safeBody().get("providerStatus"));
+        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_RATE_LIMIT_COOLDOWN", blocked.code());
+        assertEquals(429, blocked.httpStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void timeoutHasDistinctCodeAndIsNotRetried() throws Exception {
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenThrow(new java.net.http.HttpTimeoutException("test"));
+        var failure = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_TIMEOUT", failure.code());
+        assertEquals(504, failure.httpStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void invalidApiKeyReasonIsNotConfusedWithInvalidPrompt() throws Exception {
+        var invalid = response(400, """
+            {"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}
+            """);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(invalid);
+        var error = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_AUTHENTICATION", error.code());
+        assertEquals(400, error.safeBody().get("providerStatus"));
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
 }

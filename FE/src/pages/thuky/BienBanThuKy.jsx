@@ -84,6 +84,7 @@ const [baoCaoDoiChieu, setBaoCaoDoiChieu] = useState(null)
 const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
 const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
+  const [dangTongHopHeThong, setDangTongHopHeThong] = useState(false)
 const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
 const [cheDoAI, setCheDoAI] = useState('NHANH')
 const [taoLaiAI, setTaoLaiAI] = useState(false)
@@ -98,6 +99,7 @@ useEffect(() => {
   const scope = { cuocHopId, token }
   phienAI.current = scope
   setDangTaoDuThaoAI(false)
+  setDangTongHopHeThong(false)
   setDangTaiLichSuAI(false)
   setDuThaoAI(null)
   setNhapTrongHop(null)
@@ -231,17 +233,17 @@ const [loiDocx, setLoiDocx] = useState('')
     setLoiGoiY(`Đã chèn ${kq.daChen} kết quả; ${kq.daCo} đã có; ${kq.batThuong} nguồn bất thường không tự chèn. Hãy đối chiếu trước khi trình.`)
   }
 
-  async function taoDuThaoAI(event) {
+  async function taoDuThaoAI(event, heThong = false) {
     const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
-    if (!truong || dangTaoDuThaoAI || !xacNhanGuiAI) return
+    if (!truong || dangTaoDuThaoAI || dangDungNhap || (!heThong && !xacNhanGuiAI)) return
     const scope = phienAI.current
     if (!scope) return
     setDangTaoDuThaoAI(true)
-    setLoiDuThaoAI('')
-    setDuThaoAI(null)
+    setDangTongHopHeThong(heThong)
+    if (!heThong) setLoiDuThaoAI('')
     try {
-      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token, cheDoAI, taoLaiAI)
+      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token, heThong ? 'HE_THONG' : cheDoAI, heThong ? false : taoLaiAI)
       // Never replace the editor automatically: the secretary can keep working or save.
       if (phienAI.current !== scope) return
       setDuThaoAI(ketQua)
@@ -250,7 +252,7 @@ const [loiDocx, setLoiDocx] = useState('')
     } catch (loi) {
       if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
     } finally {
-      if (phienAI.current === scope) setDangTaoDuThaoAI(false)
+      if (phienAI.current === scope) { setDangTaoDuThaoAI(false); setDangTongHopHeThong(false) }
     }
   }
 
@@ -298,12 +300,12 @@ const [loiDocx, setLoiDocx] = useState('')
     const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
     if (!truong) return
-    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI #' + muc.ketQuaAiId + '?')) return
+    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo #' + muc.ketQuaAiId + '?')) return
     truong.value = muc.noiDung
     truong.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(form)
     setDuThaoAI(null)
-    setThongBaoGhiChu('Đã khôi phục dự thảo AI #' + muc.ketQuaAiId + '. Hãy kiểm tra và lưu thành phiên bản biên bản.')
+    setThongBaoGhiChu('Đã khôi phục dự thảo #' + muc.ketQuaAiId + '. Hãy kiểm tra và lưu thành phiên bản biên bản.')
   }
 
   async function docxDuocChon(event) {
@@ -547,7 +549,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               {[['song-song','Hai cột'],['soan','Soạn rộng'],['xem','Đọc rộng']].map(([id,ten])=><button type="button" key={id} aria-pressed={boCucBB===id} onClick={()=>{setBoCucBB(id);if(id==='xem')setTabBB('xem-truoc')}}>{ten}</button>)}
             </div>
             <div className="em-bb-quick">
-              <button type="button" className="em-bb-ai-shortcut" onClick={()=>moTabBB('ai')}>{dangTaoDuThaoAI ? "AI đang xử lý…" : duThaoAI ? "AI đã có dự thảo" : nhapTrongHop ? "✦ Nháp AI đã lưu" : "✦ Trợ lý AI"}</button>
+              <button type="button" className="em-bb-ai-shortcut" onClick={()=>moTabBB('ai')}>{dangTaoDuThaoAI ? "Đang tạo dự thảo…" : duThaoAI ? "Đã có dự thảo" : nhapTrongHop ? "✦ Nháp AI đã lưu" : "✦ Trợ lý AI"}</button>
               <button type="button" onClick={()=>moTabBB('nguon')}>Công cụ &amp; nguồn</button>
             </div>
           </div>
@@ -633,20 +635,30 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               <input type="checkbox" checked={xacNhanGuiAI} onChange={e=>setXacNhanGuiAI(e.target.checked)} disabled={dangTaoDuThaoAI} />
               <span>Tôi xác nhận có quyền và đồng ý gửi ghi chú{cheDoAI === 'CHUYEN_SAU' ? ' và phiên âm' : ''} đến nhà cung cấp AI. Điểm danh và kết quả bỏ phiếu được ghép tại hệ thống.</span>
             </label>
-            <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
+            <button type="button" onClick={event => taoDuThaoAI(event, false)} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
               aria-busy={dangTaoDuThaoAI}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-              {dangTaoDuThaoAI ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}
+              {dangTaoDuThaoAI && !dangTongHopHeThong ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}
             </button>
             </div></details>
             {dangTaoDuThaoAI && <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-teal-200 bg-white/80 p-3 text-sm text-teal-900 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-xanh">
               <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
-              <span><strong>Đang xử lý dự thảo ({cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục soạn. Nội dung hiện tại không tự bị thay thế.</span>
+              <span><strong>Đang xử lý dự thảo ({dangTongHopHeThong ? 'dữ liệu hệ thống, không Gemini' : cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục soạn. Nội dung hiện tại không tự bị thay thế.</span>
             </div>}
-            {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
+            {loiDuThaoAI && <div role="alert" className="space-y-1 rounded-lg border border-rose-300 p-3 text-sm text-red-700">
+              <strong>Lỗi xử lý AI</strong><p>{loiDuThaoAI}</p>
+              <p className="text-xs">Nội dung đang soạn không bị thay đổi. Bạn có thể sử dụng dự thảo đã lưu hoặc tạo bản từ dữ liệu hệ thống.</p>
+            </div>}
+            <div className="space-y-2 rounded-lg border p-3 text-sm">
+              <strong>Soạn thảo không cần Gemini</strong>
+              <p className="text-xs">Tập hợp ghi chú gốc, người phát biểu, kết luận đã ghi nhận, điểm danh và kết quả bỏ phiếu. Không gửi dữ liệu ra ngoài.</p>
+              <button type="button" onClick={event => taoDuThaoAI(event, true)} disabled={dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
+                className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">{dangTongHopHeThong ? 'Đang ghép dữ liệu…' : 'Tạo dự thảo từ dữ liệu hệ thống'}</button>
+            </div>
             {duThaoAI && <div role="status" className="space-y-2 rounded-lg border border-teal-200 p-3 text-sm phong-toi:border-phong-vien">
-              <p className="font-semibold text-teal-800 phong-toi:text-phong-xanh">{duThaoAI.taiSuDung ? 'Đã tìm thấy dự thảo phù hợp' : 'Đã hoàn thành dự thảo'} #{duThaoAI.ketQuaAiId}</p>
+              <p className="font-semibold text-teal-800 phong-toi:text-phong-xanh">{duThaoAI.cheDo === 'HE_THONG' ? 'Dự thảo hệ thống (không dùng Gemini)' : duThaoAI.taiSuDung ? 'Đã tìm thấy dự thảo phù hợp' : 'Đã hoàn thành dự thảo'} #{duThaoAI.ketQuaAiId}</p>
               <p className="text-xs">{duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Chưa thay đổi nội dung biên bản.</p>
+              {duThaoAI.canhBao && <p role="alert" className="rounded border border-amber-300 p-2 text-xs text-amber-700">{duThaoAI.canhBao}</p>}
               <button type="button" onClick={e=>phucHoiDuThaoAI(duThaoAI,e)} disabled={dangLuu || dangTrinh} className="rounded border px-3 py-2 text-xs font-semibold">Dùng dự thảo này</button>
             </div>}
             <details className="text-sm">
@@ -655,7 +667,8 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
                 <button type="button" onClick={taiLichSuDuThaoAI} disabled={dangTaiLichSuAI}
                   className="rounded-lg border px-3 py-1.5 text-xs">{dangTaiLichSuAI ? 'Đang tải…' : 'Tải lịch sử dự thảo'}</button>
                 {lichSuDuThaoAI.map(muc=><div key={muc.ketQuaAiId} className="flex flex-wrap items-center gap-2 rounded border p-2">
-                  <span className="min-w-0 flex-1 text-xs">Dự thảo AI #{muc.ketQuaAiId} · {muc.cheDo === 'NHANH' ? 'Nhanh' : muc.cheDo === 'CHUYEN_SAU' ? 'Chuyên sâu' : 'Bản cũ'} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
+                  <span className="min-w-0 flex-1 text-xs">Dự thảo #{muc.ketQuaAiId} · {muc.cheDo === 'HE_THONG' ? 'Hệ thống · không Gemini' : muc.cheDo === 'NHANH' ? 'Nhanh' : muc.cheDo === 'CHUYEN_SAU' ? 'Chuyên sâu' : 'Bản cũ'} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
+                  {muc.canhBao && <p className="basis-full text-xs text-amber-700">{muc.canhBao}</p>}
                   <button type="button" onClick={e=>phucHoiDuThaoAI(muc,e)} disabled={dangLuu || dangTrinh} className="rounded border px-2 py-1 text-xs">Dùng bản này</button>
                 </div>)}
                 {!dangTaiLichSuAI && lichSuDuThaoAI.length===0 && <p className="text-xs text-slate-500">Chưa có dự thảo AI được lưu.</p>}

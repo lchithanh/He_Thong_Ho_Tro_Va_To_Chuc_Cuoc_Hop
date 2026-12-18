@@ -10,7 +10,12 @@ export async function layBienBanTheoCuocHop(cuocHopId, token, signal) {
     signal,
   })
 
-  if (response.status === 404) return null
+  if (response.status === 204) return null
+  // Backward compatibility with older servers; a missing meeting is still an error.
+  if (response.status === 404) {
+    const data = await response.clone().json().catch(() => null)
+    if ((data?.detail || data?.message || '').includes('Cuộc họp chưa có biên bản')) return null
+  }
 
   return docPhanHoiBienBan(response)
 }

@@ -42,9 +42,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @ExceptionHandler(AiGeminiException.class)
-    public ResponseEntity<Map<String, String>> providerError(AiGeminiException error) {
-        return ResponseEntity.status(error.providerStatus() == 429
-                ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY)
-                .body(Map.of("message", error.getMessage()));
+    public ResponseEntity<Map<String, Object>> providerError(AiGeminiException error) {
+        return ResponseEntity.status(error.httpStatus()).body(error.safeBody());
     }
 }

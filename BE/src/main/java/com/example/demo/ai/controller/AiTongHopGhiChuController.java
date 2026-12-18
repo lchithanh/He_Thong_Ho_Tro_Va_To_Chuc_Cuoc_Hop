@@ -41,7 +41,9 @@ public class AiTongHopGhiChuController {
     public record Muc(String noiDung,List<Integer> nguon) {}
     public record NhiemVu(String noiDung,String phuTrach,String thoiHan,List<Integer> nguon) {}
     public record TongHop(List<Muc> thaoLuan,List<Muc> ketLuan,List<NhiemVu> nhiemVu,List<Muc> canhBao) {}
-    public record HoSo(String model,List<Nguon> nguon,TongHop ketQua) {}
+    public record HoSo(String model,List<Nguon> nguon,TongHop ketQua,String canhBao) {
+        public HoSo(String model,List<Nguon> nguon,TongHop ketQua){this(model,nguon,ketQua,null);}
+    }
     public record KetQua(int ketQuaAiId,HoSo hoSo) {}
     public record Nhap(int ketQuaAiId,int tongHopId,String noiDung,boolean canTongHopLai) {}
     private record BanLuu(int id,String input,String output) {}
@@ -76,7 +78,8 @@ public class AiTongHopGhiChuController {
                 return new KetQua(row.id(),json.readValue(row.output(),HoSo.class));
             }
         }
-        if(!config.enabled()||config.apiKey()==null||config.apiKey().isBlank())throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"AI chưa sẵn sàng");
+        if(!config.enabled())throw new AiGeminiException("Chức năng AI chưa được bật.",0,"AI_DISABLED");
+        if(config.apiKey()==null||config.apiKey().isBlank())throw new AiGeminiException("Chưa cấu hình Gemini API Key.",0,"AI_KEY_MISSING");
         if(!active.add(cuocHopId))throw new ResponseStatusException(HttpStatus.CONFLICT,"Cuộc họp đang được tổng hợp, vui lòng chờ.");
         if(!slots.tryAcquire()){
             active.remove(cuocHopId);
@@ -103,11 +106,11 @@ public class AiTongHopGhiChuController {
             } catch (RuntimeException e) {
                 String reason=e instanceof InvalidSummary invalid?invalid.getMessage():"JSON_PARSE";
                 log.warn("Invalid Gemini summary: meetingId={}, model={}, reason={}",cuocHopId,result.model(),reason);
-                throw new AiGeminiException("Kết quả tổng hợp AI không hợp lệ ("+reason+"). Vui lòng thử lại.",502);
+                throw new AiGeminiException("Kết quả tổng hợp AI không hợp lệ ("+reason+"). Vui lòng thử lại.",0,"AI_RESPONSE_INVALID");
             }
             quyen.kiemTra(cuocHopId,user);
             if(!selected.equals(lay(cuocHopId,user,req.nguon())))throw new ResponseStatusException(HttpStatus.CONFLICT,"Ghi chú đã thay đổi");
-            var hoSo=new HoSo(result.model(),req.nguon(),out);
+            var hoSo=new HoSo(result.model(),req.nguon(),out,result.canhBao());
             var key=new GeneratedKeyHolder();
             jdbc.sql("""
                 INSERT INTO ket_qua_xu_ly_ai(cuoc_hop_id,nguoi_yeu_cau_id,loai_xu_ly,noi_dung_dau_vao,ket_qua_dau_ra,trang_thai,thoi_gian_ket_thuc)
@@ -258,7 +261,7 @@ public class AiTongHopGhiChuController {
     }
 
     @ExceptionHandler(AiGeminiException.class)
-    public ResponseEntity<Map<String,String>> providerError(AiGeminiException e){
-        return ResponseEntity.status(e.providerStatus()==429?429:502).body(Map.of("message",e.getMessage()));
+    public ResponseEntity<Map<String, Object>> providerError(AiGeminiException e) {
+        return ResponseEntity.status(e.httpStatus()).body(e.safeBody());
     }
 }

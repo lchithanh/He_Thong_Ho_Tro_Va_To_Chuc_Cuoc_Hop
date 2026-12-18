@@ -169,4 +169,37 @@ class AiSoanThaoBienBanServiceTest {
         assertEquals(409, error.getStatusCode().value());
         verifyNoInteractions(jdbc);
     }
+    @Test
+    void systemDraftUsesRecordedSpeakersAndDoesNotInventConclusions() {
+        var data = List.of(
+                new GhiChuCuocHopService.GhiChu(1, "Chủ đề", "Nguyễn Thị Lan", "Ý kiến", "", 1, List.of()),
+                new GhiChuCuocHopService.GhiChu(2, "", "", "Chưa rõ người nói", "", 1, List.of()));
+        String result = AiSoanThaoBienBanService.tongHopHeThong(data);
+        assertTrue(result.contains("Nguyễn Thị Lan [GC-1]: Ý kiến"));
+        assertTrue(result.contains("Chưa xác định người phát biểu [GC-2]"));
+        assertTrue(result.contains("CẦN THƯ KÝ BỔ SUNG: Kết luận"));
+    }
+
+    @Test
+    void systemDraftRequiresPermissionsButNotExternalConsentOrGemini() {
+        when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))));
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+                1, "", "Thư ký", "Ý kiến", "", 1, List.of())));
+        var stmt = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
+        when(jdbc.sql(anyString())).thenReturn(stmt);
+        when(stmt.update(any(org.springframework.jdbc.support.KeyHolder.class), eq("ket_qua_ai_id")))
+                .thenAnswer(call -> {
+                    org.springframework.jdbc.support.KeyHolder holder = call.getArgument(0);
+                    holder.getKeyList().add(Map.of("ket_qua_ai_id", 99));
+                    return 1;
+                });
+        var draft = service.taoDuThao(10, 20, false, "HE_THONG", true);
+        assertEquals("DU_THAO_HE_THONG", draft.trangThai());
+        assertEquals("HE_THONG", draft.cheDo());
+        assertTrue(draft.noiDung().contains("Thư ký [GC-1]: Ý kiến"));
+        assertTrue(draft.noiDung().contains(result(false).noiDung()));
+        verify(permissions, times(2)).kiemTra(10, 20);
+        verifyNoInteractions(client, config, transcripts);
+    }
+
 }

@@ -1,10 +1,25 @@
-import { docPhanHoiJson } from './apiClient.js'
 
 // AI requests are scoped to a meeting; avoid global refresh while taking notes.
 async function request(id, token, path, options = {}) {
   const headers = new Headers(options.headers)
   headers.set('Authorization', 'Bearer ' + token)
-  return docPhanHoiJson(await fetch('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {...options, headers}), 'Không thể xử lý hồ sơ AI')
+  let response
+  try {
+    response = await fetch('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {...options, headers})
+  } catch (cause) {
+    if (cause?.name === 'AbortError') throw cause
+    throw new Error('Không kết nối được máy chủ eMeeting. Kiểm tra mạng hoặc Backend. [EM_CONNECTION]')
+  }
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    const message = data?.detail || data?.message || 'Máy chủ không trả về thông tin lỗi AI. Kiểm tra Backend.'
+    const codes = [data?.code, data?.providerStatus ? 'Gemini HTTP ' + data.providerStatus : 'HTTP ' + response.status].filter(Boolean)
+    const error = new Error(message + ' [' + codes.join(' · ') + ']')
+    error.status = response.status
+    error.code = data?.code
+    throw error
+  }
+  return data
 }
 const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
 export const aiApi = {
@@ -21,6 +36,6 @@ export const aiApi = {
   analyze: (id,t,p,version) => request(id,t,'/phan-tich',json('POST',{phienAmId:p,phienBan:version,dongYPhanTich:true})),
   history: (id,t,page=0) => request(id,t,'/phan-tich?page='+page),
   detail: (id,t,k) => request(id,t,'/phan-tich/'+k),
-  createMinutesDraft: (id,t,cheDo='NHANH',taoLai=false) => request(id,t,'/bien-ban/du-thao',json('POST',{dongYGuiAI:true,cheDo,taoLai})),
+  createMinutesDraft: (id,t,cheDo='NHANH',taoLai=false) => request(id,t,'/bien-ban/du-thao',json('POST',{dongYGuiAI:cheDo!=='HE_THONG',cheDo,taoLai})),
   minutesDraftHistory: (id,t) => request(id,t,'/bien-ban/du-thao'),
 }

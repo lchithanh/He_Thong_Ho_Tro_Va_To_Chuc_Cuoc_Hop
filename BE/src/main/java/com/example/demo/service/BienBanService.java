@@ -141,7 +141,8 @@ public class BienBanService {
             Integer cuocHopId,
             Integer nguoiDungId) {
 
-        return chuyenResponse(layBienBanDuocXem(cuocHopId, nguoiDungId));
+        var bienBan = layBienBanDuocXem(cuocHopId, nguoiDungId, true);
+        return bienBan == null ? null : chuyenResponse(bienBan);
     }
 
     @Transactional(readOnly = true)
@@ -192,12 +193,21 @@ public class BienBanService {
     }
 
     BienBanCuocHop layBienBanDuocXem(Integer cuocHopId, Integer nguoiDungId) {
+        return layBienBanDuocXem(cuocHopId, nguoiDungId, false);
+    }
+
+    private BienBanCuocHop layBienBanDuocXem(Integer cuocHopId, Integer nguoiDungId, boolean choPhepChuaCo) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         kiemTraMaHopLe(cuocHopId, "cuộc họp");
         CuocHop cuocHop = cuocHopRepository.findById(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        BienBanCuocHop bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cuộc họp chưa có biên bản"));
+        BienBanCuocHop bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (bienBan == null) {
+            if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId))
+                quyenBienBanService.kiemTraQuyenXem(cuocHop, nguoiDungId);
+            if (choPhepChuaCo) return null;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cuộc họp chưa có biên bản");
+        }
         boolean duocDocBanPhatHanh = "DA_PHAT_HANH".equals(bienBan.getTrangThai())
                 && cuocHopRepository.coQuyenDocVanBanDaPhatHanh(
                         cuocHopId, nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET);
