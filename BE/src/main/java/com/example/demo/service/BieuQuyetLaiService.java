@@ -70,7 +70,7 @@ public class BieuQuyetLaiService {
                 .map(tv -> tv.getId().getNguoiDungId()).toList());
         var ids = cuTri.timNguoiDuocBieuQuyet(gocId).stream().filter(thanhVienHopLe::contains).toList();
         if (ids.isEmpty()) throw loi(HttpStatus.CONFLICT, "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
-        Integer moi = bieuQuyet.taoBieuQuyet(hopId, new TaoBieuQuyetRequest(goc.getTieuDe(), goc.getNoiDung(),
+        Integer moi = bieuQuyet.taoBieuQuyetLai(hopId, new TaoBieuQuyetRequest(goc.getTieuDe(), goc.getNoiDung(),
                 goc.getCheDoBieuQuyet(), goc.getTyLeThamGiaToiThieu(), null, null, ids, goc.getNghiQuyetId(),
                 goc.getPhuongThuc(), chiTiet.luaChon().stream().map(lc -> lc.noiDung()).toList(),
                 request.thoiLuongPhut(), false, goc.isChoPhepSuaPhieu()), actor);
@@ -89,6 +89,10 @@ public class BieuQuyetLaiService {
     }
 
     private List<Lan> danhSach(Integer hopId) {
+        return docLichSu(nhatKy, hopId);
+    }
+
+    static List<Lan> docLichSu(NhatKyHeThongRepository nhatKy, Integer hopId) {
         return nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hopId).stream()
                 .map(row -> JSON.readValue(row.getChiTiet(), Lan.class)).toList();
     }

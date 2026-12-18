@@ -122,6 +122,9 @@ public class DoiChieuBienBanService {
         String ketQua = chuanHoaChu(s);
         if (ketQua.startsWith("phương án dẫn đầu:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("kết quả nghị quyết:")) return "NGHI_QUYET:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("kết quả biểu quyết:")) return "KET_QUA_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("hiệu lực phiên:")) return "HIEU_LUC_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("biểu quyết lại từ phiên #")) return ketQua;
         if (ketQua.startsWith("phương án được chọn:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("đồng phiếu")) return "DONG_PHIEU";
         if (ketQua.equals("kết quả cuối đã chốt")) return "KET_QUA_CUOI_DA_CHOT";

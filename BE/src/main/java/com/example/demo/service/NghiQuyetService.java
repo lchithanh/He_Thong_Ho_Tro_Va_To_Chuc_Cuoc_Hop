@@ -179,8 +179,13 @@ public class NghiQuyetService {
     }
 
     void goGanBieuQuyetNhap(Integer cuocHopId, Integer id) {
-        jdbc.sql("UPDATE nghi_quyet SET trang_thai = 'NHAP' WHERE cuoc_hop_id = ? AND nghi_quyet_id = ? AND trang_thai = 'DANG_BIEU_QUYET'")
-                .params(cuocHopId, id).update();
+        huyBanNhapBieuQuyet(cuocHopId, id, null);
+    }
+
+    void huyBanNhapBieuQuyet(Integer cuocHopId, Integer id, String ketQuaGoc) {
+        String trangThai = "CHUA_DAT_DA_SO".equals(ketQuaGoc) ? "CHUA_DAT_DA_SO" : "NHAP";
+        jdbc.sql("UPDATE nghi_quyet SET trang_thai = ? WHERE cuoc_hop_id = ? AND nghi_quyet_id = ? AND trang_thai = 'DANG_BIEU_QUYET'")
+                .params(trangThai, cuocHopId, id).update();
     }
 
     void chuanBiBieuQuyetLai(Integer cuocHopId, com.example.demo.entity.BieuQuyet goc) {

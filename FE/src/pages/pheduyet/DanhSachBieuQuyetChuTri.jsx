@@ -154,7 +154,9 @@ export default function DanhSachBieuQuyetChuTri({
             )}
             {onSua && muc.trangThai === 'NHAP' && (
               <>
-                <button type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} className={LOP_NUT_PHU}>Cập nhật</button>
+                {lichSuLai.some(l => l.phienMoiId === muc.bieuQuyetId)
+                  ? <span className={LOP_CHU_PHU}>Đã khóa cấu hình biểu quyết lại. Xóa bản nháp và tạo lại nếu cần đổi thời lượng.</span>
+                  : <button type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} className={LOP_NUT_PHU}>Cập nhật</button>}
                 <button type="button" disabled={dangXuLy} onClick={() => xuLyXoa(muc)} className={LOP_NUT_XOA}>Xóa bản nháp</button>
               </>
             )}

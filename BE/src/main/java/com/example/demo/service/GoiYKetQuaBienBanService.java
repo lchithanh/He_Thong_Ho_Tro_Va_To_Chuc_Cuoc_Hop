@@ -54,14 +54,22 @@ public class GoiYKetQuaBienBanService {
         for (var muc : bieuQuyetService.layTongHopDaDong(cuocHopId)) {
             var k = muc.ketQua();
             String thamGia = k.tongSoPhieu() + "/" + k.soNguoiDuocBieuQuyet() + " người đã bỏ phiếu";
-            String ketQua = !k.datTyLeThamGia() ? "Không đủ tỷ lệ tham gia; không có kết quả có hiệu lực"
+            String ketQua = !k.datTyLeThamGia() ? "Kết quả biểu quyết: Không đủ tỷ lệ tham gia"
+                    : k.tongSoPhieu() == 0 ? "Kết quả biểu quyết: Không ghi nhận phiếu"
                     : k.ketQuaNghiQuyet() != null ? "Kết quả nghị quyết: " + k.ketQuaNghiQuyet()
                     : k.hoaPhieu() ? "Đồng phiếu"
                     : k.luaChon().stream().filter(l -> l.luaChonId().equals(k.luaChonThangId()))
-                            .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Không có phương án dẫn đầu");
+                            .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Kết quả biểu quyết: Không có phương án dẫn đầu");
             List<String> canhBao = new ArrayList<>();
-            if (!k.datTyLeThamGia()) canhBao.add("Không đủ tỷ lệ cử tri gửi phiếu; cần tổ chức phiên mới nếu muốn thông qua.");
+            if (!k.datTyLeThamGia()) canhBao.add(muc.phienLaiDaDongId() != null
+                    ? "Phiên lịch sử không đủ tỷ lệ tham gia; xem kết quả lần biểu quyết lại."
+                    : "Không đủ tỷ lệ cử tri gửi phiếu; cần tổ chức phiên mới nếu muốn thông qua.");
             if (k.tongSoPhieu() == 0) canhBao.add("Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
+            // Chỉ chặn số liệu nguồn mâu thuẫn; không đủ tỷ lệ hoặc không có phiếu là diễn biến hợp lệ để ghi nhận.
+            boolean batThuong = k.soNguoiDuocBieuQuyet() <= 0 || k.tongSoPhieu() < 0
+                    || k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()
+                    || k.luaChon().stream().anyMatch(l -> l.soPhieu() < 0 || l.soPhieu() > k.tongSoPhieu())
+                    || (!"CHON_NHIEU".equals(muc.phuongThuc()) && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu());
             if (k.soNguoiDuocBieuQuyet() == 0) canhBao.add("Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) canhBao.add("Số người bỏ phiếu vượt số người có quyền.");
             if (!"CHON_NHIEU".equals(muc.phuongThuc()) && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu())
@@ -71,7 +79,16 @@ public class GoiYKetQuaBienBanService {
                     .append(muc.tieuDe()).append("\n").append(thamGia);
             k.luaChon().forEach(l -> noiDung.append("\n- ").append(l.noiDung()).append(": ").append(l.soPhieu()).append(" phiếu"));
             noiDung.append("\n").append(ketQua);
-            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
+            if (muc.phienGocId() != null) noiDung.append("\nBiểu quyết lại từ phiên #").append(muc.phienGocId());
+            if (muc.phienLaiDaDongId() != null) {
+                noiDung.append("\nHiệu lực phiên: Lịch sử; đã biểu quyết lại tại #").append(muc.phienLaiDaDongId());
+            } else if (muc.phienGocId() != null) {
+                noiDung.append("\nHiệu lực phiên: Lần cuối đã đóng; ").append(
+                        BieuQuyetLaiService.coTheBieuQuyetLai(k, k.ketQuaNghiQuyet() != null)
+                        ? "chưa có kết quả hợp lệ" : "kết quả đã xác định");
+            }
+            String ketQuaHienThi = muc.phienLaiDaDongId() != null ? "Lịch sử (đã biểu quyết lại #" + muc.phienLaiDaDongId() + "): " + ketQua : ketQua;
+            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQuaHienThi, noiDung.toString(), canhBao, batThuong));
         }
         for (var muc : bauChonService.layTongHopDaChot(cuocHopId)) {
             var v = muc.vong();
