@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../style/VanBanWorkspace.css'
 
-export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false }) {
+export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false, anDieuHuong = false }) {
   const [boCuc, setBoCuc] = useState(() => chiDoc ? 'xem' : typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'soan' : 'song-song')
   const [muc, setMuc] = useState('noi-dung')
   const [diDen, setDiDen] = useState(null)
@@ -80,9 +80,9 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
       {loiMoRong && <p role="status" className="basis-full">{loiMoRong}</p>}
     </header>
     <div className="em-drafting-layout">
-      <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
+      {!anDieuHuong && <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
         {cacMuc.map(([id, ten])=><button key={id} type="button" aria-pressed={muc===id} onClick={()=>moMuc(id)}>{ten}</button>)}
-      </nav>
+      </nav>}
       <div className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}>
         <div className="em-drafting-pane min-w-0 space-y-3" hidden={Boolean(banXem) && boCuc==='xem'}><div data-vb-muc="noi-dung">{children}</div></div>
         {banXem && <div className="em-drafting-preview min-w-0" data-vb-muc="xem-truoc" hidden={boCuc==='soan'}>{banXem}</div>}
