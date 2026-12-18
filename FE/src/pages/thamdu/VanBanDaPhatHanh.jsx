@@ -48,19 +48,22 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
   ].filter(([, giaTri]) => giaTri != null && giaTri !== '')
 
   return (
-    <div className="space-y-4">
-      <BanXemTruocVanBan cheDoDoc
+    <div className="em-published-minutes"><div className="em-published-grid">
+      <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh
         tenLoai="Biên bản cuộc họp"
-        tieuDe={bienBan.tieuDe}
-        noiDung={bienBan.noiDungChinhThuc}
+        tieuDe={bienBan.hieuLuc?.tieuDe ?? bienBan.tieuDe}
+        noiDung={bienBan.hieuLuc ? bienBan.hieuLuc.noiDung : bienBan.noiDungChinhThuc}
         trangThai={nhanHieuLuc(bienBan)}
         ngayPhatHanh={bienBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan.ngayPhatHanh}
         tenNguoiKy={cuocHop?.tenNguoiChuTri}
         thongTin={thongTin}
       />
-      <LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token} />
-      <TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu} />
-    </div>
+      <aside className="em-published-side"><div className="em-published-side-body space-y-3">
+        <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban"/>
+        <details className="em-document-tools"><summary>Lịch cuộc họp</summary><LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token}/></details>
+        <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu}/></details>
+      </div></aside>
+    </div></div>
   )
 }
 
@@ -151,13 +154,13 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
             </td></tr>
             {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
-                <HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={vanBan.cuocHopId} loai={loai} />
+                {(loai!=='bien-ban' || vanBan.hieuLuc?.trangThai==='DA_THU_HOI')&&<HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={vanBan.cuocHopId} loai={loai} />}
                 {vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? <p>Văn bản đã thu hồi.</p> : loai === 'bien-ban' ? (
                   <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
                 ) : (
                   <>
                     <BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp"
-                      tieuDe={vanBan.tieuDe} noiDung={vanBan.noiDung}
+                      tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe} noiDung={vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung}
                       trangThai={nhanHieuLuc(vanBan)}
                       ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
                       thongTin={[['Cuộc họp', vanBan.tieuDeCuocHop]]} />

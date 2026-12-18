@@ -25,8 +25,8 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
         }
         setDs(data)
         setLoi('')
-      }).catch(() => {
-        if (!signal.aborted) { setDs(null); setLoi('Không tải được danh sách PDF chính thức.') }
+      }).catch(error => {
+        if (!signal.aborted) { setDs(null); setLoi((error.message || 'Không tải được danh sách PDF chính thức.') + (error.status ? ' (HTTP '+error.status+')' : '')) }
       })
     return () => controller.abort()
   }, [url, token, phien, hl.phienBan, lan])
@@ -60,18 +60,19 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     setLoi('')
     try {
       const r = await goiApi(url + '/' + v, {token})
-      if (!r.ok || !r.headers.get('Content-Type')?.includes('application/pdf')) throw new Error()
+      if (!r.ok) await docPhanHoiJson(r, 'Không tải được PDF (HTTP '+r.status+').')
+      if (!r.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('Máy chủ không trả về tệp PDF.')
       const a = document.createElement('a')
       a.href = URL.createObjectURL(await r.blob())
       a.download = `${loai}-${cuocHopId}-v${v}.pdf`
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    } catch { setLoi('Không tải được PDF. Hãy kiểm tra lại quyền xem văn bản.') }
+    } catch (error) { setLoi(error.message || 'Không tải được PDF.') }
     finally { setTai('') }
   }
 
   return <section className="space-y-2 rounded-lg border p-3 text-sm">
-    <strong>PDF chính thức</strong>
+    <strong>PDF chính thức đã lưu</strong>
     {ds && !thuHoi && !ds.tep.some(t => t.phienBan === hl.phienBan) && <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>}
     {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
     {ds?.tep.map(t => <div key={t.phienBan} className="space-y-1 border-t pt-2">

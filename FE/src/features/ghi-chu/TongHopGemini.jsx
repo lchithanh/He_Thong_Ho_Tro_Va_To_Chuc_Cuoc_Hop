@@ -1,18 +1,22 @@
 import {useEffect,useState,useRef} from 'react'
 import {aiApi} from '../../api/aiApi.js'
+import {useTacVuAI} from '../../services/useTacVuAI.js'
 import {buttons} from './styles.js'
 import { nguoiPhatBieuTheoNguon } from './nguoiPhatBieuTongHop.js'
 export default function TongHopGemini({danhSach,cuocHopId,token}){
- const [chosen,S]=useState(null),[history,H]=useState([]),[result,R]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[consent,C]=useState(false),[tasks,T]=useState([])
+ const [chosen,S]=useState(null),[history,H]=useState([]),[result,R]=useState(null),[error,E]=useState(''),[consent,C]=useState(false),[tasks,T]=useState([])
  const [force,Force]=useState(false),[draft,Draft]=useState(null),[saving,Saving]=useState(false)
- const lock=useRef(false), draftLock=useRef(false)
+ const draftLock=useRef(false)
+ const receivedJob=useRef(false)
+ const task=useTacVuAI(cuocHopId,token,'TONG_HOP',r=>{if(!r)return;receivedJob.current=true;E('');load(r);Force(false);H(old=>[r,...old.filter(x=>x.ketQuaAiId!==r.ketQuaAiId)].slice(0,10))},E)
+ const busy=task.busy
  const [elapsed,Elapsed]=useState(0)
  useEffect(()=>{if(!busy){Elapsed(0);return}const start=Date.now();const timer=setInterval(()=>Elapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer)},[busy])
  const notes=danhSach||[], ids=chosen??notes.map(n=>n.ghiChuId)
  const selected=notes.filter(n=>ids.includes(n.ghiChuId))
  const load=r=>{R(r);T(r?.hoSo?.ketQua?.nhiemVu||[])}
- useEffect(()=>{let live=true;aiApi.summaryHistory(cuocHopId,token).then(h=>{if(live){H(h);load(h[0]||null)}}).catch(e=>{if(live)E(e.message)});aiApi.summaryDraft(cuocHopId,token).then(h=>{if(live)Draft(h[0]||null)}).catch(e=>{if(live)E(e.message)});return()=>{live=false}},[cuocHopId,token])
- const run=async()=>{if(lock.current)return;lock.current=true;B(true);E('');try{const r=await aiApi.summarize(cuocHopId,token,selected.map(n=>({ghiChuId:n.ghiChuId,phienBan:n.phienBan})),force);load(r);Force(false);H(old=>[r,...old.filter(x=>x.ketQuaAiId!==r.ketQuaAiId)].slice(0,10))}catch(e){E(e.message)}finally{lock.current=false;B(false)}}
+ useEffect(()=>{receivedJob.current=false;let live=true;aiApi.summaryHistory(cuocHopId,token).then(h=>{if(live){H(h);if(!receivedJob.current)load(h[0]||null)}}).catch(e=>{if(live)E(e.message)});aiApi.summaryDraft(cuocHopId,token).then(h=>{if(live)Draft(h[0]||null)}).catch(e=>{if(live)E(e.message)});return()=>{live=false}},[cuocHopId,token])
+ const run=()=>{if(busy||!consent)return;E('');void task.start(selected.map(n=>({ghiChuId:n.ghiChuId,phienBan:n.phienBan})),force)}
  const saveDraft=async()=>{if(draftLock.current||!result)return;draftLock.current=true;Saving(true);E('');try{Draft(await aiApi.saveSummaryDraft(cuocHopId,token,result.ketQuaAiId))}catch(e){E(e.message)}finally{Saving(false);draftLock.current=false}}
  const k=result?.hoSo?.ketQua
  const stale=result?.hoSo?.nguon?.some(s=>!notes.some(n=>n.ghiChuId===s.ghiChuId&&n.phienBan===s.phienBan))
@@ -40,7 +44,9 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Đồng ý gửi các ghi chú đã chọn đến Gemini.</label>
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={force} disabled={busy} onChange={e=>Force(e.target.checked)}/> Tổng hợp lại bằng Gemini (bỏ qua bản đã lưu).</label>
  <button type="button" className={buttons.primary+' w-full'} disabled={busy||saving||!consent||!selected.length||selected.length>100} onClick={run}>{busy?'Đang tổng hợp…':'✦ Tổng hợp Gemini'}</button>
- {busy&&<div role="status" className="rounded border border-teal-300 p-2 text-xs space-y-2"><p>Đang tổng hợp ghi chú · {elapsed}s</p><div className="em-wait-track" aria-hidden="true"/><p>Nếu nguồn không đổi, hệ thống dùng lại kết quả đã lưu. Yêu cầu mới chờ tối đa 45 giây ở bước HTTP.</p></div>}
+ {busy&&<div role="status" className="rounded border border-teal-300 p-2 text-xs space-y-2"><p>Đang tổng hợp ghi chú · {elapsed}s</p><div className="em-wait-track" aria-hidden="true"/><p>Nếu nguồn không đổi, hệ thống dùng lại kết quả đã lưu. Bạn có thể chuyển tab; tác vụ vẫn chạy trên máy chủ.</p></div>}
+ {task.job?.trangThai==='CHO_XU_LY'&&<p role="status">Đang xếp hàng.</p>}
+ {task.loiKetNoi&&<p role="status" className="text-xs text-amber-700">{task.loiKetNoi} · Hệ thống sẽ kiểm tra lại.</p>}
  {error&&<div role="alert" className="rounded-lg border border-rose-300 p-3 text-rose-700 space-y-1"><strong>Lỗi tổng hợp AI</strong><p>{error}</p><p className="text-xs">Ghi chú gốc và nháp đã lưu không bị thay đổi. Có thể chuyển về Tổng hợp gốc để tiếp tục.</p></div>}
  {k&&<><p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">Bản tham khảo #{result.ketQuaAiId} · {result.hoSo.model}. Không thay thế kết luận chính thức.</p>{result.hoSo.canhBao&&<p role="alert" className="rounded border border-amber-300 p-2 text-xs text-amber-700">{result.hoSo.canhBao}</p>}{stale&&<p role="alert" className="text-amber-700">Nguồn ghi chú đã thay đổi hoặc bị xóa. Hãy tổng hợp lại.</p>}
  {section('I. Nội dung thảo luận',k.thaoLuan,true)}{section('II. Kết luận cần xác nhận',k.ketLuan,true)}

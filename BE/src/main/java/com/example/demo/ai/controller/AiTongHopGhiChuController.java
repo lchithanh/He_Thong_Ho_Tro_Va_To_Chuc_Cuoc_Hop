@@ -6,6 +6,7 @@ import com.example.demo.ai.exception.AiGeminiException;
 import com.example.demo.ai.service.AiQuyenCuocHopService;
 import com.example.demo.ai.service.AiNguCanhCuocHopService;
 import com.example.demo.ai.service.AiSoanThaoBienBanService;
+import com.example.demo.ai.service.AiTacVuNenService;
 import com.example.demo.service.GhiChuCuocHopService;
 import com.example.demo.service.NguoiDungHienTaiService;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,13 +29,14 @@ public class AiTongHopGhiChuController {
     private final AiGeminiConfig config;
     private final JdbcClient jdbc;
     private final AiNguCanhCuocHopService context;
+    private final AiTacVuNenService jobs;
     private final ObjectMapper json = new ObjectMapper();
     private final Semaphore slots = new Semaphore(2);
     private final Set<Integer> active = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AiTongHopGhiChuController.class);
     public AiTongHopGhiChuController(AiQuyenCuocHopService quyen, GhiChuCuocHopService notes,
-        NguoiDungHienTaiService users, AiGeminiClient client, AiGeminiConfig config, JdbcClient jdbc, AiNguCanhCuocHopService context) {
-        this.quyen=quyen; this.notes=notes; this.users=users; this.client=client; this.config=config; this.jdbc=jdbc; this.context=context;
+        NguoiDungHienTaiService users, AiGeminiClient client, AiGeminiConfig config, JdbcClient jdbc, AiNguCanhCuocHopService context, AiTacVuNenService jobs) {
+        this.quyen=quyen; this.notes=notes; this.users=users; this.client=client; this.config=config; this.jdbc=jdbc; this.context=context; this.jobs=jobs;
     }
     public record Nguon(int ghiChuId,int phienBan) {}
     public record YeuCau(List<Nguon> nguon, boolean dongY, boolean taoLai) {}
@@ -57,7 +59,10 @@ public class AiTongHopGhiChuController {
     }
     @PostMapping
     public KetQua tongHop(@PathVariable int cuocHopId,@RequestBody YeuCau req,Authentication auth){
-        int user=users.layNguoiDungId(auth); quyen.kiemTra(cuocHopId,user);
+        return tongHopChoNguoiDung(cuocHopId, users.layNguoiDungId(auth), req);
+    }
+    private KetQua tongHopChoNguoiDung(int cuocHopId,int user,YeuCau req){
+        quyen.kiemTra(cuocHopId,user);
         if(req==null||!req.dongY()||req.nguon()==null||req.nguon().isEmpty()||req.nguon().size()>100||req.nguon().stream().anyMatch(Objects::isNull))throw bad("Chọn 1–100 ghi chú và đồng ý gửi AI");
         var ids=new HashSet<Integer>();
         for(var n:req.nguon())if(n.ghiChuId()<1||n.phienBan()<1||!ids.add(n.ghiChuId()))throw bad("Nguồn không hợp lệ");
@@ -119,6 +124,20 @@ public class AiTongHopGhiChuController {
             return new KetQua(key.getKey().intValue(),hoSo);
         }finally{slots.release();active.remove(cuocHopId);}
     }
+    @PostMapping("/tac-vu")
+    public ResponseEntity<AiTacVuNenService.TacVu> guiTacVu(@PathVariable int cuocHopId,@RequestBody YeuCau req,Authentication auth){
+        int user=users.layNguoiDungId(auth);
+        if(req==null||!req.dongY()||req.nguon()==null||req.nguon().isEmpty()||req.nguon().size()>100
+                ||req.nguon().stream().anyMatch(Objects::isNull))throw bad("Chọn 1–100 ghi chú và đồng ý gửi AI");
+        return ResponseEntity.accepted().body(jobs.gui(cuocHopId,user,"TONG_HOP","NHANH",
+                ()->tongHopChoNguoiDung(cuocHopId,user,req)));
+    }
+    @GetMapping("/tac-vu")
+    public ResponseEntity<AiTacVuNenService.TacVu> xemTacVu(@PathVariable int cuocHopId,Authentication auth){
+        var job=jobs.xem(cuocHopId,users.layNguoiDungId(auth),"TONG_HOP");
+        return job==null?ResponseEntity.noContent().build():ResponseEntity.ok(job);
+    }
+
     private static final class InvalidSummary extends IllegalArgumentException {
         InvalidSummary(String code){super(code);}
     }

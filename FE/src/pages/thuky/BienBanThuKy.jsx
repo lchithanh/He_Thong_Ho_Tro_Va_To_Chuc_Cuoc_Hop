@@ -7,6 +7,7 @@ import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
+import BienBanDaPhatHanh from './BienBanDaPhatHanh.jsx'
 import { useEffect, useRef, useState } from 'react'
 import {
   capNhatBienBan,
@@ -21,6 +22,7 @@ import {
 import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
 import { daCoKetQua, chenMucNguonConThieu, chenKetQuaConThieu } from '../../utils/chenNguonVanBan.js'
 import { aiApi } from '../../api/aiApi.js'
+import { useTacVuAI } from '../../services/useTacVuAI.js'
 import { docNoiDungDocx, soSanhNoiDungVanBan, taiXuongDocx } from '../../utils/docxBienBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
@@ -83,8 +85,7 @@ const [loiTrinh, setLoiTrinh] = useState('')
 const [baoCaoDoiChieu, setBaoCaoDoiChieu] = useState(null)
 const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
-const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
-  const [dangTongHopHeThong, setDangTongHopHeThong] = useState(false)
+
 const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
 const [cheDoAI, setCheDoAI] = useState('NHANH')
 const [taoLaiAI, setTaoLaiAI] = useState(false)
@@ -95,11 +96,17 @@ const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
 const [lichSuDuThaoAI, setLichSuDuThaoAI] = useState([])
 const [dangTaiLichSuAI, setDangTaiLichSuAI] = useState(false)
 const phienAI = useRef(null)
+const tacVuBB = useTacVuAI(cuocHopId, token, 'BIEN_BAN', ketQua => {
+  if (!ketQua) return
+  setDuThaoAI(ketQua)
+  setLichSuDuThaoAI(ds => [ketQua, ...ds.filter(m => m.ketQuaAiId !== ketQua.ketQuaAiId)].slice(0,20))
+  setTaoLaiAI(false)
+}, setLoiDuThaoAI, bienBan === null || coTheSua)
+const dangTaoDuThaoAI = tacVuBB.busy
+const dangTongHopHeThong = tacVuBB.job?.cheDo === 'HE_THONG' && tacVuBB.busy
 useEffect(() => {
   const scope = { cuocHopId, token }
   phienAI.current = scope
-  setDangTaoDuThaoAI(false)
-  setDangTongHopHeThong(false)
   setDangTaiLichSuAI(false)
   setDuThaoAI(null)
   setNhapTrongHop(null)
@@ -233,27 +240,10 @@ const [loiDocx, setLoiDocx] = useState('')
     setLoiGoiY(`Đã chèn ${kq.daChen} kết quả; ${kq.daCo} đã có; ${kq.batThuong} nguồn bất thường không tự chèn. Hãy đối chiếu trước khi trình.`)
   }
 
-  async function taoDuThaoAI(event, heThong = false) {
-    const form = event.currentTarget.form
-    const truong = form?.elements.namedItem('noiDungChinhThuc')
-    if (!truong || dangTaoDuThaoAI || dangDungNhap || (!heThong && !xacNhanGuiAI)) return
-    const scope = phienAI.current
-    if (!scope) return
-    setDangTaoDuThaoAI(true)
-    setDangTongHopHeThong(heThong)
+  function taoDuThaoAI(event, heThong = false) {
+    if (!event.currentTarget.form || dangTaoDuThaoAI || dangDungNhap || (!heThong && !xacNhanGuiAI)) return
     if (!heThong) setLoiDuThaoAI('')
-    try {
-      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token, heThong ? 'HE_THONG' : cheDoAI, heThong ? false : taoLaiAI)
-      // Never replace the editor automatically: the secretary can keep working or save.
-      if (phienAI.current !== scope) return
-      setDuThaoAI(ketQua)
-      setLichSuDuThaoAI(ds => [ketQua, ...ds.filter(m => m.ketQuaAiId !== ketQua.ketQuaAiId)].slice(0, 20))
-      setTaoLaiAI(false)
-    } catch (loi) {
-      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
-    } finally {
-      if (phienAI.current === scope) { setDangTaoDuThaoAI(false); setDangTongHopHeThong(false) }
-    }
+    void tacVuBB.start(heThong ? 'HE_THONG' : cheDoAI, heThong ? false : taoLaiAI)
   }
 
   async function taiLichSuDuThaoAI() {
@@ -504,6 +494,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
     }
   }
 
+  if (bienBan?.trangThai === 'DA_PHAT_HANH') return <BienBanDaPhatHanh key={cuocHopId} bienBan={bienBan} cuocHopId={cuocHopId} token={token} tenChuTri={tenChuTri} phienBan={phienBan} loiPhienBan={loiPhienBan} ghiChuGoc={ghiChuGoc} loiGhiChuGoc={loiGhiChuGoc} lanTai={lanTai} onTaiLai={()=>setLanTai(n=>n+1)}/>
   const dangSoanBB = bienBan === null || (dangSua && coTheSua)
   const banXemBB = bienBan !== undefined && (
         <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
@@ -643,8 +634,10 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             </div></details>
             {dangTaoDuThaoAI && <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-teal-200 bg-white/80 p-3 text-sm text-teal-900 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-xanh">
               <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
-              <span><strong>Đang xử lý dự thảo ({dangTongHopHeThong ? 'dữ liệu hệ thống, không Gemini' : cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục soạn. Nội dung hiện tại không tự bị thay thế.</span>
+              <span><strong>Đang xử lý dự thảo ({dangTongHopHeThong ? 'dữ liệu hệ thống, không Gemini' : cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục soạn hoặc rời trang. Nội dung hiện tại không tự bị thay thế.</span>
             </div>}
+            {tacVuBB.job?.trangThai==='CHO_XU_LY' && <p role="status" className="text-xs">Đang xếp hàng chờ xử lý.</p>}
+            {tacVuBB.loiKetNoi && <p role="status" className="text-xs text-amber-700">Chưa nhận được trạng thái mới: {tacVuBB.loiKetNoi}. Hệ thống sẽ kiểm tra lại.</p>}
             {loiDuThaoAI && <div role="alert" className="space-y-1 rounded-lg border border-rose-300 p-3 text-sm text-red-700">
               <strong>Lỗi xử lý AI</strong><p>{loiDuThaoAI}</p>
               <p className="text-xs">Nội dung đang soạn không bị thay đổi. Bạn có thể sử dụng dự thảo đã lưu hoặc tạo bản từ dữ liệu hệ thống.</p>

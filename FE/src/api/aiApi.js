@@ -23,6 +23,10 @@ async function request(id, token, path, options = {}) {
 }
 const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
 export const aiApi = {
+  startSummary: (id,t,nguon,taoLai=false) => request(id,t,'/tong-hop-ghi-chu/tac-vu',json('POST',{nguon,dongY:true,taoLai})),
+  summaryJob: (id,t,signal) => request(id,t,'/tong-hop-ghi-chu/tac-vu',{signal}),
+  startMinutes: (id,t,cheDo='NHANH',taoLai=false) => request(id,t,'/bien-ban/tac-vu',json('POST',{dongYGuiAI:cheDo!=='HE_THONG',cheDo,taoLai})),
+  minutesJob: (id,t,signal) => request(id,t,'/bien-ban/tac-vu',{signal}),
   summarize: (id,t,nguon,taoLai=false) => request(id,t,'/tong-hop-ghi-chu',json('POST',{nguon,dongY:true,taoLai})),
   saveSummaryDraft: (id,t,k) => request(id,t,'/tong-hop-ghi-chu/'+encodeURIComponent(k)+'/nhap',{method:'POST'}),
   summaryDraft: (id,t) => request(id,t,'/tong-hop-ghi-chu/nhap'),

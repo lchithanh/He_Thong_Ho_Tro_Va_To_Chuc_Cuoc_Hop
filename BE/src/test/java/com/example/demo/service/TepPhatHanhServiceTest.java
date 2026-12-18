@@ -65,4 +65,15 @@ class TepPhatHanhServiceTest {
         assertThrows(ResponseStatusException.class, () -> TepPhatHanhService.kiemTraPdf(
                 new MockMultipartFile("tep","a.pdf","application/pdf","not pdf".getBytes())));
     }
+    @Test void thieuKhoPdfTraLoiRoNguyenNhan() {
+        var bb = chuanBi();
+        when(bb.getBienBanId()).thenReturn(11);
+        when(hops.findById(7)).thenReturn(Optional.of(hop));
+        when(jdbc.sql(anyString())).thenThrow(new org.springframework.jdbc.BadSqlGrammarException(
+                "query", "SELECT", new java.sql.SQLException("table missing", "42S02", 1146)));
+        var error = assertThrows(ResponseStatusException.class, () -> service.danhSach(7,"bien-ban",1));
+        assertEquals(503,error.getStatusCode().value());
+        assertTrue(error.getReason().contains("Kho PDF chính thức"));
+    }
+
 }

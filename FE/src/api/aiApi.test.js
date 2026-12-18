@@ -38,3 +38,28 @@ test('legacy no-minutes response remains compatible', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({message:'Cuộc họp chưa có biên bản'}, {status:404}))
   assert.equal(await layBienBanTheoCuocHop(176, 'test'), null)
 })
+
+test('background minutes submits 202 and polls latest job', async t => {
+  const requests=[]
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    requests.push([url,options.method||'GET'])
+    if(options.method==='POST'){
+      assert.deepEqual(JSON.parse(options.body),{dongYGuiAI:true,cheDo:'NHANH',taoLai:false})
+      return Response.json({id:'test',trangThai:'CHO_XU_LY'},{status:202})
+    }
+    return Response.json({id:'test',trangThai:'HOAN_THANH',ketQua:{ketQuaAiId:30}})
+  })
+  assert.equal((await aiApi.startMinutes(176,'test')).trangThai,'CHO_XU_LY')
+  assert.equal((await aiApi.minutesJob(176,'test')).ketQua.ketQuaAiId,30)
+  assert.deepEqual(requests,[['/api/ai/cuoc-hop/176/bien-ban/tac-vu','POST'],['/api/ai/cuoc-hop/176/bien-ban/tac-vu','GET']])
+})
+test('background summary can be restored with no task', async t=>{
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:204}))
+  assert.equal(await aiApi.summaryJob(176,'test'),null)
+})
+test('background errors retain original provider diagnostics', async()=>{
+  const {loiTacVu,dangXuLyTacVu}=await import('../services/tacVuAI.js')
+  assert.match(loiTacVu({message:'Vượt hạn mức',code:'AI_RATE_LIMIT',providerStatus:429}),/Gemini HTTP 429/)
+  assert.equal(dangXuLyTacVu({trangThai:'CHO_XU_LY'}),true)
+  assert.equal(dangXuLyTacVu({trangThai:'LOI'}),false)
+})

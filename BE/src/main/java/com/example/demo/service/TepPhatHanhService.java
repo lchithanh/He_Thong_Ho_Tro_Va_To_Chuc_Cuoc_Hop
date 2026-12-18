@@ -6,6 +6,7 @@ import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,12 +71,21 @@ public class TepPhatHanhService {
     @Transactional(readOnly = true)
     public DanhSach danhSach(int hopId, String loai, int nd) {
         var ban = doc(hopId, loai, nd, false);
-        var ds = jdbc.sql("""
-                SELECT t.phien_ban, t.ten_tep, t.sha256, n.ho_ten, t.ngay_tai
-                FROM tep_van_ban_phat_hanh t JOIN nguoi_dung n ON n.nguoi_dung_id=t.nguoi_tai_id
-                """ + DIEU_KIEN + " ORDER BY t.phien_ban DESC").params(hopId, loai, ban.id())
-                .query((rs, i) -> new Tep(rs.getInt(1), rs.getString(2), rs.getString(3),
-                        rs.getString(4), rs.getTimestamp(5).toLocalDateTime())).list();
+        List<Tep> ds;
+        try {
+            ds = jdbc.sql("""
+                    SELECT t.phien_ban, t.ten_tep, t.sha256, n.ho_ten, t.ngay_tai
+                    FROM tep_van_ban_phat_hanh t JOIN nguoi_dung n ON n.nguoi_dung_id=t.nguoi_tai_id
+                    """ + DIEU_KIEN + " ORDER BY t.phien_ban DESC").params(hopId, loai, ban.id())
+                    .query((rs, i) -> new Tep(rs.getInt(1), rs.getString(2), rs.getString(3),
+                            rs.getString(4), rs.getTimestamp(5).toLocalDateTime())).list();
+        } catch (BadSqlGrammarException error) {
+            var sql = error.getSQLException();
+            if (sql != null && ("42S02".equals(sql.getSQLState()) || sql.getErrorCode() == 1146))
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Kho PDF chính thức chưa được cấu hình trong cơ sở dữ liệu. Liên hệ quản trị hệ thống.");
+            throw error;
+        }
         int v = ban.hl().phienBan();
         return new DanhSach(v, "HIEN_HANH".equals(ban.hl().trangThai())
                 && ds.stream().noneMatch(t -> t.phienBan() == v) && duocGhi(ban, nd), ds);
