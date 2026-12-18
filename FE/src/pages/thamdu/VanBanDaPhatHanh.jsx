@@ -1,3 +1,4 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { Fragment } from 'react'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
@@ -142,7 +143,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
             </button>
 
             {vanBan.cuocHopId && (
-              <a href={`#cuoc-hop/${vanBan.cuocHopId}/tai-lieu`}
+              <a href={taoUrl({loai:'phong',id:vanBan.cuocHopId,tab:'luu-tru',tu:'van-ban-da-phat-hanh'})}
                 className="ml-4 inline-block text-sm font-semibold text-blue-800 underline">
                 Hồ sơ và tài liệu
               </a>
@@ -173,8 +174,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   )
 }
 
-export default function VanBanDaPhatHanh({ token, dichThongBao }) {
-  const [loai, setLoai] = useState(dichThongBao?.loai === 'bien-ban' ? 'bien-ban' : 'ket-luan')
+export default function VanBanDaPhatHanh({ token, dichThongBao, mucVanBanBanDau, onChonTabVanBan }) {
+  const [loaiNoiBo, setLoaiNoiBo] = useState(dichThongBao?.loai === 'bien-ban' ? 'bien-ban' : 'ket-luan')
+  const loai = onChonTabVanBan ? (mucVanBanBanDau === 'bien-ban' ? 'bien-ban' : 'ket-luan') : loaiNoiBo
+  const setLoai = id => onChonTabVanBan ? onChonTabVanBan(id) : setLoaiNoiBo(id)
 
   return (
     <div className="space-y-4">

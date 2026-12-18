@@ -9,11 +9,12 @@ import './style/trangThaiCho.css'
 import './style/eMeetingUxRefresh.css'
 import ThongBaoThaoTac from './components/ThongBaoThaoTac.jsx'
 import App from './App.jsx'
+import KhungLoiGiaoDien from './components/KhungLoiGiaoDien.jsx'
 import LoiMoiKhachNgoai from './pages/thamdu/LoiMoiKhachNgoai.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {window.location.pathname === '/loi-moi-khach' ? <LoiMoiKhachNgoai /> : <App />}
+    <KhungLoiGiaoDien>{window.location.pathname === '/loi-moi-khach' ? <LoiMoiKhachNgoai /> : <App />}</KhungLoiGiaoDien>
     <ThongBaoThaoTac />
   </StrictMode>,
 )

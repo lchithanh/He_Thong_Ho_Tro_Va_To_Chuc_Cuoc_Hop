@@ -1,3 +1,4 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -57,7 +58,7 @@ const TABS = [
   { id: 'lich-su', ten: 'Lịch sử xử lý' },
 ]
 
-export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, chiXem = false }) {
+export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, onChonTab, chiXem = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [chiTiet, setChiTiet] = useState(null)
   const [loi, setLoi] = useState('')
@@ -76,7 +77,9 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [loiBatDau, setLoiBatDau] = useState('')
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
-  const [tabHienTai, setTabHienTai] = useState(tabBanDau)
+  const [tabNoiBo, setTabNoiBo] = useState(tabBanDau)
+  const tabHienTai = onChonTab ? tabBanDau : tabNoiBo
+  const setTabHienTai = tab => onChonTab ? onChonTab(tab) : setTabNoiBo(tab)
   const [moThongTinVanBan, setMoThongTinVanBan] = useState(false)
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
@@ -465,7 +468,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
               {dangDienRa && (laChuTri || laThuKy) && (
                 <div className="px-5 pt-4 sm:px-7">
-                  <a href={`#cuoc-hop/${cuocHopId}`}
+                  <a href={taoUrl({loai:'phong',id:cuocHopId})}
                     onClick={onMoPhongHop ? (event) => {
                       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                       event.preventDefault()

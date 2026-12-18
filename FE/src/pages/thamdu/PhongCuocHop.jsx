@@ -95,7 +95,7 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
   )
 }
 
-export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, soViec = {} }) {
+export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetThuc, onMoHoSo, onMoThongBao, chiXemHoSo = false, mucBanDau, onChonMuc, soViec = {} }) {
   const { token } = nguoiDung
   const phienDongBo = useDongBoDuLieu()
   const [hop, setHop] = useState(null)
@@ -109,7 +109,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
   const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
-  const [muc, setMuc] = useState(mucBanDau === 'ke-hoach-tai-lieu' ? 'tai-lieu' : mucBanDau ?? '')
+  const [mucNoiBo, setMucNoiBo] = useState(mucBanDau ?? '')
+  const muc = onChonMuc ? mucBanDau ?? '' : mucNoiBo
   const [lanTai, setLanTai] = useState(0)
   const [thongKePhong, setThongKePhong] = useState(null)
   const [loiThanhVien, setLoiThanhVien] = useState('')
@@ -161,7 +162,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const laNguoiDieuHanh = laThuKy || laChuTri
   const daRoi = Boolean(hop?.thoiGianRoiCuocHop)
   const daTuDiemDanh = Boolean(hop?.thoiGianTuDiemDanh)
-  const choThamGia = dangHop && !daRoi && !daTuDiemDanh
+  const choThamGia = dangHop && !chiXemHoSo && !daRoi && !daTuDiemDanh
   const coMat = hop?.trangThaiThamDu === 'CO_MAT' && !daRoi
   const vaiTro = laChuTri ? 'Chủ trì' : laThuKy ? 'Thư ký tổ chức' : 'Thành viên'
   const theoDoi = dangHop && laNguoiDieuHanh && !chiXemHoSo
@@ -212,7 +213,9 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   function chonNhom(id) { chonMuc(id==='quyet-dinh' ? (nhomHienTai==='quyet-dinh' ? mucHienTai.id : mucQuyetDinh[0].id) : id) }
 
   function chonMuc(id) {
-    setMuc(id === 'ke-hoach-tai-lieu' ? 'tai-lieu' : id)
+    const tab = id === 'ke-hoach-tai-lieu' ? 'tai-lieu' : id
+    if (onChonMuc) onChonMuc(tab)
+    else setMucNoiBo(tab)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -329,7 +332,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                 {[
                   ['Chủ trì', hop.tenChuTri, Users],
                   ['Bắt đầu', hop.thoiGianBatDau && dinhDangNgayGio(hop.thoiGianBatDau), CalendarDays],
-                  ['Hình thức', TEN_HINH_THUC[hop.loaiHinh], Building2],
+                  ['Hình thức', TEN_HINH_THUC[hop.loaiHinh], Users],
                   ['Địa điểm', hop.tenPhongHop, MapPin],
                 ].filter(([, noiDung]) => noiDung).map(([ten, noiDung, Icon]) => (
                   <div key={ten} className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-100 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi p-3">
@@ -362,8 +365,8 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   {choThamGia && <button type="button" className={LOP_NUT} disabled={thaoTac !== null} onClick={() => xuLy('tham-gia')}>
                     {thaoTac === 'tham-gia' ? 'Đang điểm danh…' : 'Tham gia'}
                   </button>}
-                  {dangHop && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
-                  {dangHop && laNguoiDieuHanh && !xacNhanKetThuc && (
+                  {dangHop && !chiXemHoSo && <button type="button" className={LOP_NUT} onClick={() => setTrinhChieu(true)}>Trình chiếu nội dung</button>}
+                  {dangHop && !chiXemHoSo && laNguoiDieuHanh && !xacNhanKetThuc && (
                     <button type="button" onClick={() => {
                       setBaoCaoKetThuc(null)
                       setLoiTaiPhien('')
@@ -376,7 +379,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                 </div>
               </div>
               {loiLuu && <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiLuu}</p>}
-              {dangHop && laNguoiDieuHanh && xacNhanKetThuc && (
+              {dangHop && !chiXemHoSo && laNguoiDieuHanh && xacNhanKetThuc && (
                 <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 phong-toi:border-phong-vien-do bg-rose-50 phong-toi:bg-phong-nhan-do p-3">
                   {baoCaoKetThuc && <div className="basis-full rounded-lg bg-white p-3 text-sm phong-toi:bg-phong-mat">
                     <h3 className="font-bold">Kiểm tra trước khi kết thúc</h3>

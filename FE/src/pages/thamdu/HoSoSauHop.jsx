@@ -1,3 +1,4 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import KhoTaiLieuSauHop from './KhoTaiLieuSauHop.jsx'
@@ -123,7 +124,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
                 aria-expanded={mo === hop.id} onClick={() => setMo(mo === hop.id ? null : hop.id)}>
                 {mo === hop.id ? 'Đóng kho' : 'Kho tài liệu'}
               </button>
-              <a href={`#cuoc-hop/${hop.id}/tai-lieu`}
+              <a href={taoUrl({loai:'phong',id:hop.id,tab:'luu-tru',tu:'ho-so-sau-hop'})}
                 className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh">
                 Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
               </a>

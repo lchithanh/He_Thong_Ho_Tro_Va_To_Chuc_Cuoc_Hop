@@ -4,7 +4,7 @@ import MonitorCog from 'lucide-react/dist/esm/icons/monitor-cog.mjs'
 import UserRoundCog from 'lucide-react/dist/esm/icons/user-round-cog.mjs'
 import FolderSearch from 'lucide-react/dist/esm/icons/folder-search.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
-import { useState } from 'react'
+import { useDieuHuongUrl } from './useDieuHuongUrl.js'
 import BoCucChung from './BoCucChung.jsx'
 import TongQuanQuanTri from '../pages/quantri/TongQuanQuanTri.jsx'
 import DanhMucQuanTri from '../pages/quantri/DanhMucQuanTri.jsx'
@@ -22,9 +22,10 @@ const NHOM_MENU = [
 
 /** Quản trị dùng chung topbar, sidebar, tìm kiếm và thông báo với không gian làm việc. */
 export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
-  const [mucDangChon, setMucDangChon] = useState('tong-quan')
+  const [route, diDen] = useDieuHuongUrl('quan-tri')
+  const mucDangChon = route.loai === 'quan-tri' && NHOM_MENU.some(m => m.id === route.muc) ? route.muc : 'tong-quan'
   const muc = NHOM_MENU.find((item) => item.id === mucDangChon)
-  const chonMuc = (id) => setMucDangChon(id)
+  const chonMuc = (id) => diDen({loai:'quan-tri',muc:id === 'tong-quan' || NHOM_MENU.some(m=>m.id===id) ? id : 'tong-quan'})
 
   return (
     <BoCucChung

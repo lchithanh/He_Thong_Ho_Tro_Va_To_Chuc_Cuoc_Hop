@@ -21,12 +21,13 @@ export { default as LichCuaHoSo } from './LichCuaHoSo.jsx'
 export { default as HoSoDaTrinh } from './HoSoDaTrinh.jsx'
 
 
-export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoPhongHop, tuViecChoXuLy, chiXemPhanHoi = false, chiXemBanGiao = false, chiXemRaSoat = false, chiXemChuyenCap = false }) {
+export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoPhongHop, onMoHoSo, tuViecChoXuLy, chiXemPhanHoi = false, chiXemBanGiao = false, chiXemRaSoat = false, chiXemChuyenCap = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
-  const [cuocHopDangXem, setCuocHopDangXem] = useState(null)
+  const [cuocHopDangXem, setCuocHopNoiBo] = useState(null)
+  const setCuocHopDangXem = id => id != null && onMoHoSo ? onMoHoSo(id) : setCuocHopNoiBo(id)
   const [tuKhoa, setTuKhoa] = useState('')
   const [phamVi, setPhamVi] = useState('')
   const [trangThai, setTrangThai] = useState('')
