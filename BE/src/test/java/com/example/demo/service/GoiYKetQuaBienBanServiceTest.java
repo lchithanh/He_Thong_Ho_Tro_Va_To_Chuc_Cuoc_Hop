@@ -73,6 +73,21 @@ class GoiYKetQuaBienBanServiceTest {
     }
 
     @Test
+    void ghiNhanVongBauBiDungKhongSuyDienNguoiThang() {
+        var bq = mock(BieuQuyetService.class);
+        var bc = mock(BauChonService.class);
+        var v = new BauChonService.Vong(12, 3, null, 1, 1, 1, "DA_HUY", "EXACT_N", "Không đủ cử tri");
+        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện", v,
+                List.of(new BauChonService.UngVien(1, "Ứng viên A", 0, null)),
+                new BauChonService.ThongKeVong(0, 0), false, false)));
+        var ds = new GoiYKetQuaBienBanService(mock(CuocHopRepository.class),
+                mock(BienBanCuocHopRepository.class), mock(QuyenBienBanService.class), bq, bc).tongHopKetQua(1);
+        assertFalse(ds.getFirst().batThuong());
+        assertTrue(ds.getFirst().noiDung().contains("Lý do dừng: Không đủ cử tri"));
+        assertFalse(ds.getFirst().noiDung().contains("— được chọn"));
+    }
+
+    @Test
     void bienBanGhiNhanCaPhienKhongDuTyLeVaPhienLaiThanhCong() {
         var bq = mock(BieuQuyetService.class);
         var bc = mock(BauChonService.class);

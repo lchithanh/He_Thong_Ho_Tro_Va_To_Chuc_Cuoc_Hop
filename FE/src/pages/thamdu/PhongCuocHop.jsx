@@ -4,7 +4,8 @@ import { useTyLeHop } from './useTyLeHop.js'
 import { danhSachDiemDanh, tongHopDiemDanh } from './dieuHanh.js'
 import { ThoiLuong, TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
 import HopThongBao from '../../components/HopThongBao.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { MucPhongDaMo } from '../../components/MucPhongDaMo.jsx'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -212,11 +213,28 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   const nhomHienTai = mucQuyetDinh.some(m => m.id===mucHienTai.id) ? 'quyet-dinh' : mucHienTai.id
   function chonNhom(id) { chonMuc(id==='quyet-dinh' ? (nhomHienTai==='quyet-dinh' ? mucHienTai.id : mucQuyetDinh[0].id) : id) }
 
+  // Lưu tọa độ cuộn khi đổi mục; quay lại mục dài không phải cuộn lại từ đầu.
+  const viTriMuc = useRef(new Map())
+  const lanCuon = useRef(window.scrollY)
+  useEffect(() => {
+    const luu = () => { lanCuon.current = window.scrollY; viTriMuc.current.set(mucHienTai.id, window.scrollY) }
+    window.addEventListener('scroll', luu, { passive: true })
+    return () => window.removeEventListener('scroll', luu)
+  }, [mucHienTai.id])
+  const mucTruoc = useRef(mucHienTai.id)
+  useLayoutEffect(() => {
+    if (mucTruoc.current === mucHienTai.id) return
+    mucTruoc.current = mucHienTai.id
+    const y = viTriMuc.current.get(mucHienTai.id) ?? lanCuon.current
+    if (y > 0) window.scrollTo({ top: y, behavior: 'instant' })
+  }, [mucHienTai.id])
+
   function chonMuc(id) {
     const tab = id === 'ke-hoach-tai-lieu' ? 'tai-lieu' : id
+    viTriMuc.current.set(mucHienTai.id, window.scrollY)
+    lanCuon.current = window.scrollY
     if (onChonMuc) onChonMuc(tab)
     else setMucNoiBo(tab)
-    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   useEffect(() => {
@@ -239,7 +257,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   useEffect(() => {
     if (!phienDangMo) return undefined
     const duaDenPhien = () => {
-      const muc = document.getElementById(phienDangMo)
+      const muc = document.querySelector(`[data-muc-phong]:not([hidden]) [id="${phienDangMo}"]`)
       if (!muc) return false
       muc.scrollIntoView({ block: 'start' })
       muc.focus({ preventScroll: true })
@@ -252,7 +270,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
     const khung = document.getElementById('noi-dung-muc-phong-hop')
     if (!duaDenPhien() && khung) theoDoi.observe(khung, { childList: true, subtree: true })
     return () => theoDoi.disconnect()
-  }, [phienDangMo])
+  }, [phienDangMo, mucHienTai.id])
 
   function moPhien(phien) {
     setXacNhanKetThuc(false)
@@ -286,7 +304,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
               <span className="text-xs">Đã họp</span><ThoiLuong batDau={hop.thoiGianBatDau}/>
             </div>}
             <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-50 phong-toi:bg-phong-mat-noi px-3 py-2">
-              <HopThongBao token={token} onMoLienQuan={onMoThongBao} />
+              <HopThongBao token={token} onMoLienQuan={onMoThongBao} hienThongBaoBauChon={!chiXemHoSo} />
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-100 phong-toi:bg-phong-nhan-xanh text-sm font-bold text-blue-900 phong-toi:text-phong-xanh" aria-hidden="true">
                 {nguoiDung.hoTen?.trim().split(/\s+/).at(-1)?.slice(0, 1).toLocaleUpperCase('vi')}
               </span>
@@ -308,7 +326,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                 if (next === null) return
                 event.preventDefault()
                 chonNhom(cacNhom[next].id)
-                event.currentTarget.parentElement?.children[next]?.focus()
+                event.currentTarget.parentElement?.children[next]?.focus({ preventScroll: true })
               }} onClick={() => chonNhom(id)} className="em-live-tab">
               <Icon size={15} aria-hidden="true" />
               {ten}
@@ -428,7 +446,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                   <IconMuc size={21} className="shrink-0 text-blue-800 phong-toi:text-phong-xanh" aria-hidden="true" />
                   <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>
                 </div>
-                <div id="noi-dung-muc-phong-hop" role="tabpanel" aria-labelledby={`phong-hop-tab-${nhomHienTai}`} className={cheDoSoTay ? "min-w-0" : "min-w-0 p-4 sm:p-6"}>
+                <div id="noi-dung-muc-phong-hop" role="tabpanel" aria-labelledby={`phong-hop-tab-${nhomHienTai}`} className={cheDoSoTay ? "min-w-0" : "min-w-0 min-h-[60dvh] p-4 sm:p-6"}>
                   {nhomHienTai === 'quyet-dinh' && <nav aria-label="Nghiệp vụ quyết định" className="mb-4 flex flex-wrap gap-2">
                     {mucQuyetDinh.map(m => <button key={m.id} type="button" aria-pressed={m.id===mucHienTai.id}
                       className={'rounded-lg border px-3 py-2 text-sm font-semibold '+(m.id===mucHienTai.id?'border-blue-700 bg-blue-50 text-blue-800 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh':'border-slate-200 phong-toi:border-phong-vien')}
@@ -446,15 +464,15 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                       </section>
                     </div>
                   )}
-                  {mucHienTai.id === 'noi-dung' && coMat && dangHop && (
+                  {!chiXemHoSo && coMat && dangHop && <MucPhongDaMo id="noi-dung" kichHoat={mucHienTai.id === 'noi-dung'}>
                     <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} chiPhienDangMo />
-                  )}
-                  {mucHienTai.id === 'tai-lieu' && (
-                    <HoSoTaiLieuPhongHop key={mucHienTai.id} cuocHopId={cuocHopId} token={token}
-                      chiKeHoach={mucHienTai.id === 'ke-hoach-tai-lieu'}
+                  </MucPhongDaMo>}
+                  {cacMuc.some(m => m.id === 'tai-lieu') && <MucPhongDaMo id="tai-lieu" kichHoat={mucHienTai.id === 'tai-lieu'}>
+                    <HoSoTaiLieuPhongHop cuocHopId={cuocHopId} token={token}
+                      chiKeHoach={false}
                       hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
                       onQuanLyHoSo={laNguoiDieuHanh && onMoHoSo ? () => onMoHoSo(cuocHopId, laThuKy) : undefined} />
-                  )}
+                  </MucPhongDaMo>}
                   {laThuKy && dangHop && !chiXemHoSo && (
                     <div hidden={mucHienTai.id !== 'ghi-chu'}>
                       <GhiChuCuocHop key={[cuocHopId, nguoiDung.nguoiDungId].join(':')} nguoiDungId={nguoiDung.nguoiDungId} cuocHopId={cuocHopId} token={token}
@@ -467,20 +485,20 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
                         }} />
                     </div>
                   )}
-                  {mucHienTai.id === 'diem-danh' && <div className="space-y-4">
+                  {cacMuc.some(m=>m.id==='diem-danh') && <MucPhongDaMo id="diem-danh" kichHoat={mucHienTai.id === 'diem-danh'}><div className="space-y-4">
                     <DiemDanhThuKy hienTieuDe={false} cuocHopId={cuocHopId} token={token} readOnly={!laThuKy || !dangHop}
                        nguonPhong={theoDoi ? { danhSach: danhSachGoc, baoCao: tyLe, loi: loiThanhVien || (tyLe===null ? 'Chưa tải được tỷ lệ tham dự.' : '') } : undefined}
                        onCapNhat={()=>setLanTai(n=>n+1)}/>
                     {laNguoiDieuHanh && <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
                       laThuKy={laThuKy && dangHop} choPhepMoi={false} cheDoDiemDanh />}
-                  </div>}
-                  {mucHienTai.id === 'bau-chon' && <div className="space-y-4">
+                  </div></MucPhongDaMo>}
+                  {cacMuc.some(m=>m.id==='bau-chon') && <MucPhongDaMo id="bau-chon" kichHoat={mucHienTai.id === 'bau-chon'}><div className="space-y-4">
                     <BauChonCuocHop cuocHopId={cuocHopId} token={token} hienTieuDe={false} />
-                  </div>}
-                  {mucHienTai.id === 'nghi-quyet' && <NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} />}
-                  {mucHienTai.id === 'bieu-quyet' && (laChuTri
+                  </div></MucPhongDaMo>}
+                  {cacMuc.some(m=>m.id==='nghi-quyet') && <MucPhongDaMo id="nghi-quyet" kichHoat={mucHienTai.id === 'nghi-quyet'}><NghiQuyetCuocHop cuocHopId={cuocHopId} token={token} duocQuanLy={laNguoiDieuHanh} chuTri={laChuTri ? nguoiDung : undefined} hienTieuDe={false} /></MucPhongDaMo>}
+                  {cacMuc.some(m=>m.id==='bieu-quyet') && <MucPhongDaMo id="bieu-quyet" kichHoat={mucHienTai.id === 'bieu-quyet'}>{laChuTri
                     ? <TaoBieuQuyet nguoiDung={nguoiDung} cuocHopId={cuocHopId} />
-                    : <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />)}
+                    : <BieuQuyetThamDu token={token} cuocHopId={cuocHopId} />}</MucPhongDaMo>}
                 </div>
               </section>
               {hienThanhVien && <TrangThaiThanhVien thongKe={thongKe} moDanhSach={() => chonMuc('diem-danh')} />}

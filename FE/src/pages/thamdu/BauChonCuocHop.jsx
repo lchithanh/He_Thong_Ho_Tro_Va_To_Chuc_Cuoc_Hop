@@ -51,7 +51,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
   const gioiHan = vong.kieuLuaChon === "FREE" ? ungVien.length : soLuaChonMoiPhieu
   const phieuHopLe = daChon.length > 0 && daChon.length <= gioiHan && (vong.kieuLuaChon === "FREE" || vong.kieuLuaChon === "MAX_N" || daChon.length === gioiHan)
   const coTheBoPhieu = !chiXem && trangThai === 'DANG_MO' && duocBoPhieu && !daBoPhieu && !daGuiTaiCho
-  const hienKetQua = ['DA_CHOT', 'CHO_PHAN_DINH'].includes(trangThai)
+  const hienKetQua = ['DA_CHOT', 'CHO_PHAN_DINH'].includes(trangThai) || (trangThai === 'DA_HUY' && muc.thongKe?.soDaBoPhieu > 0)
   const soCuTri = muc.thongKe?.soCuTri
   const soDaBoPhieu = muc.thongKe?.soDaBoPhieu
   const soPhieu = soDaBoPhieu ?? Math.max(0, ...ungVien.map((muc) => muc.soLuotChon ?? 0))
@@ -92,7 +92,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
             </fieldset>
           </form>}
           {hienKetQua && <section aria-label="Kết quả vòng bầu" className="min-w-0 space-y-3">
-            <h5 className="font-bold">Kết quả vòng bầu</h5>
+            <h5 className="font-bold">{trangThai === 'DA_HUY' ? 'Thống kê phiếu đã nhận (không công bố người thắng)' : 'Kết quả vòng bầu'}</h5>
             <ul className="space-y-2">
               {ungVien.map((u) => <li className="rounded-lg border border-slate-200 p-2.5 phong-toi:border-phong-vien" key={u.ungVienId}>
                 <div className="flex flex-wrap items-center justify-between gap-2">

@@ -94,13 +94,14 @@ public class GoiYKetQuaBienBanService {
             var v = muc.vong();
             var t = muc.thongKe();
             String thamGia = t.soDaBoPhieu() + "/" + t.soCuTri() + " cử tri đã bỏ phiếu";
-            String ketQua = muc.ketQuaCuoi() ? "Kết quả cuối đã chốt"
+            boolean daDung = "DA_HUY".equals(v.trangThai());
+            String ketQua = daDung ? "Dừng khi chưa hoàn tất; không công bố kết quả vòng" : muc.ketQuaCuoi() ? "Kết quả cuối đã chốt"
                     : muc.phanDinh() ? "Vòng phân định đã chốt" : "Kết quả vòng đã chốt (không khẳng định kết quả cuối)";
             List<String> canhBao = new ArrayList<>();
-            if (t.soDaBoPhieu() == 0) canhBao.add("Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
-            if (t.soCuTri() == 0) canhBao.add("Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
+            if (!daDung && t.soDaBoPhieu() == 0) canhBao.add("Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
+            if (!daDung && t.soCuTri() == 0) canhBao.add("Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
             if (t.soDaBoPhieu() > t.soCuTri()) canhBao.add("Số người bỏ phiếu vượt số cử tri.");
-            if (muc.ungVien().stream().anyMatch(u -> u.soLuotChon() == null || u.soLuotChon() > t.soDaBoPhieu()))
+            if (muc.ungVien().stream().anyMatch(u -> u.soLuotChon() == null || u.soLuotChon() < 0 || u.soLuotChon() > t.soDaBoPhieu()))
                 canhBao.add("Có số lượt chọn ứng viên bất thường.");
             String tieuDe = muc.tieuDe() + " — vòng " + v.soVong() + (muc.phanDinh() ? " (phân định)" : "");
             StringBuilder noiDung = new StringBuilder("Bầu chọn #").append(v.vongBauId()).append(": ")
@@ -108,6 +109,7 @@ public class GoiYKetQuaBienBanService {
             muc.ungVien().forEach(u -> noiDung.append("\n- ").append(u.hoTen()).append(": ")
                     .append(u.soLuotChon()).append(" lượt chọn").append("DUOC_CHON".equals(u.ketQua()) ? " — được chọn" : ""));
             noiDung.append("\n").append(ketQua);
+            if (daDung) noiDung.append("\nLý do dừng: ").append(v.lyDoDung());
             ds.add(new GoiY("BC-" + v.vongBauId(), "BAU_CHON", tieuDe, thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
         return List.copyOf(ds);

@@ -77,7 +77,7 @@ public class BauChonService {
         return new DuLieu(laChuTri, laChuTri ? thanhVienCoMat(thanhVien) : List.of(),
                 laChuTri || cuocBau.stream().anyMatch(cb -> duocDeCu(cb, nguoiDungId, cuocHopId)) ? deCuService.danhSachUngVien() : List.of(),
                 cuocBau.stream().map(cb -> new ChiTietCuocBau(cb, vongService.cacVong(cb.cuocBauId()).stream()
-                        .map(vong -> new ChiTietVong(vong, vongService.ungVien(vong.vongBauId()),
+                        .map(vong -> new ChiTietVong(vong, ungVienHienThi(vong),
                                 phieuService.coQuyenBoPhieu(vong.vongBauId(), nguoiDungId),
                                 phieuService.daBoPhieu(vong.vongBauId(), nguoiDungId), phieuService.thongKeVong(vong.vongBauId()),
                                 laChuTri && "NHAP".equals(vong.trangThai()) && laBauPhu(cuocHopId, vong)
@@ -99,14 +99,23 @@ public class BauChonService {
             var vongs = vongService.cacVong(cb.cuocBauId());
             int soVongCuoi = vongs.stream().mapToInt(Vong::soVong).max().orElse(0);
             boolean daChotHet = vongs.stream().allMatch(v -> "DA_CHOT".equals(v.trangThai()));
-            return vongs.stream().filter(v -> "DA_CHOT".equals(v.trangThai())).map(v -> {
+            return vongs.stream().filter(v -> List.of("DA_CHOT", "DA_HUY").contains(v.trangThai())).map(v -> {
                 boolean phanDinh = vongs.stream().anyMatch(goc -> Objects.equals(goc.vongBauId(), v.vongTruocId())
                         && goc.soVong() == v.soVong());
-                return new TongHopVong(cb.tieuDe(), v, vongService.ungVien(v.vongBauId()),
+                return new TongHopVong(cb.tieuDe(), v, ungVienHienThi(v),
                         phieuService.thongKeVong(v.vongBauId()),
                         daChotHet && v.soVong() == soVongCuoi && !phanDinh, phanDinh);
             });
         }).toList();
+    }
+
+    private List<UngVien> ungVienHienThi(Vong vong) {
+        if ("DA_HUY".equals(vong.trangThai())) {
+            // Phiếu đã nhận được giữ nguyên; không suy diễn người trúng cử của vòng bị dừng.
+            return phieuService.xepHang(vong.vongBauId()).stream()
+                    .map(u -> new UngVien(u.ungVienId(), u.hoTen(), u.soLuotChon(), null)).toList();
+        }
+        return vongService.ungVien(vong.vongBauId());
     }
 
     private CuocBau timCuocBau(int hopId, int bauId) {
@@ -154,6 +163,10 @@ public class BauChonService {
         if (jdbc.sql("SELECT EXISTS(SELECT 1 FROM de_cu_ung_vien WHERE ung_vien_id=? AND nguoi_de_cu_id=?)")
                 .params(ungVienId,nguoiId).query(Boolean.class).single()) throw loi(HttpStatus.CONFLICT, "Bạn đã đề cử người này");
         jdbc.sql("INSERT INTO de_cu_ung_vien (ung_vien_id,nguoi_de_cu_id) VALUES (?,?)").params(ungVienId,nguoiId).update();
+        if (hop.getNguoiChuTri() != null) {
+            thongBao.gui(hop, nguoiId, "BAU_CHON_DE_CU_MOI", "Có đề cử ứng viên mới",
+                    cb.tieuDe() + " · " + ten, hop.getNguoiChuTri());
+        }
         realtime.baoCuocHop(hop,nguoiId);
     }
 
@@ -250,9 +263,13 @@ public class BauChonService {
         }
         for (Nguoi n : ungVien) deCuService.taoUngVien(cuocBauId, n.nguoiDungId(), n.hoTen(), "", "", "DA_DUYET");
         if (moDeCu) {
-            for (Nguoi n : chonNguoiCoMat(cuocHopId, cauHinhDeCu.cuTriIds(), "cử tri đề cử")) {
+            var cuTriDeCu = chonNguoiCoMat(cuocHopId, cauHinhDeCu.cuTriIds(), "cử tri đề cử");
+            for (Nguoi n : cuTriDeCu) {
                 jdbc.sql("INSERT INTO cu_tri_de_cu VALUES (?, ?)").params(cuocBauId, n.nguoiDungId()).update();
             }
+            thongBao.guiTheoId(hop, nguoiDungId, "BAU_CHON_DE_CU_MO", "Đã mở lượt đề cử",
+                    tieuDe.strip() + " · " + hop.getTieuDe() + " · Mời bạn đề cử ứng viên.",
+                    cuTriDeCu.stream().map(Nguoi::nguoiDungId).toList());
         } else vongService.taoVong(cuocBauId, null, 1, cacVong.getFirst(), deCuService.ungVienDaDuyet(cuocBauId));
         realtime.baoCuocHop(hop, nguoiDungId);
         return cuocBauId;
@@ -286,7 +303,7 @@ public class BauChonService {
         phieuService.ganCuTri(vongId, cuTri.stream().map(Nguoi::nguoiDungId).toList());
         vongService.capNhatTrangThai(vongId, "DANG_MO");
         thongBao.guiTheoId(hop, nguoiDungId, "BAU_CHON_MO", "Đã mở lượt bầu chọn",
-                hop.getTieuDe(), cuTri.stream().map(Nguoi::nguoiDungId).toList());
+                cb.tieuDe() + " · " + hop.getTieuDe() + " · Vòng " + vong.soVong(), cuTri.stream().map(Nguoi::nguoiDungId).toList());
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -326,6 +343,9 @@ public class BauChonService {
         var xepHang = phieuService.xepHang(vongId);
         if (vong.soNguoiDuocChon() < 1 || vong.soNguoiDuocChon() > xepHang.size()) {
             throw loi(HttpStatus.CONFLICT, "Cấu hình số suất không phù hợp với danh sách ứng viên");
+        }
+        if (!QuyTacKiemPhieuBau.duSoUngVienCoPhieu(xepHang, vong.soNguoiDuocChon())) {
+            throw loi(HttpStatus.CONFLICT, "Không đủ ứng viên có ít nhất một lượt chọn để lấp số suất. Tiếp tục nhận phiếu hoặc dừng cuộc bầu có lý do.");
         }
         var ketQua = QuyTacKiemPhieuBau.tinh(xepHang, vong.soNguoiDuocChon());
         for (var ungVien : ketQua.ungVien()) {

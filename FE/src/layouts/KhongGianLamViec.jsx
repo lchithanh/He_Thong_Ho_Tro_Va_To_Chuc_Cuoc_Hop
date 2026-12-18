@@ -61,9 +61,10 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   function moPhongHop(id) {
     const dich = docUrl('#cuoc-hop/'+id)
     if (dich.loai !== 'phong') return
-    diDen({...dich,tu:mucDangChon,hoSoTab:hoSoDangXem?.id===dich.id ? hoSoDangXem.tab : null,
-      chiXem:hoSoDangXem?.chiXem === true})
-    window.scrollTo(0,0)
+    const cungPhong = route.loai === 'phong' && route.id === dich.id
+    diDen({...dich,tu:mucDangChon,hoSoTab:cungPhong ? route.hoSoTab : hoSoDangXem?.id===dich.id ? hoSoDangXem.tab : null,
+      chiXem:cungPhong ? route.chiXem : hoSoDangXem?.chiXem === true})
+    if (route.loai !== 'phong' || route.id !== dich.id) window.scrollTo(0,0)
   }
 
   const roiPhongHop = useCallback(() => {

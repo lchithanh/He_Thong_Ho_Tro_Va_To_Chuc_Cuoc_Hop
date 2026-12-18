@@ -28,6 +28,15 @@ class QuyTacKiemPhieuBauTest {
     }
 
     @Test
+    void khongKiemPhieuKhiThieuUngVienCoPhieu() {
+        var ds = List.of(ungVien(1, 4), ungVien(2, 0), ungVien(3, 0));
+        assertFalse(QuyTacKiemPhieuBau.duSoUngVienCoPhieu(ds, 2));
+        assertTrue(QuyTacKiemPhieuBau.duSoUngVienCoPhieu(ds, 1));
+        assertThrows(IllegalArgumentException.class, () -> QuyTacKiemPhieuBau.tinh(ds, 2));
+        assertFalse(QuyTacKiemPhieuBau.duSoUngVienCoPhieu(List.of(ungVien(1, 0)), 1));
+    }
+
+    @Test
     void tuChoiSoSuatVuotQuaDanhSach() {
         assertThrows(IllegalArgumentException.class,
                 () -> QuyTacKiemPhieuBau.tinh(List.of(ungVien(1, 1)), 2));

@@ -1,4 +1,5 @@
 import { buttons } from './styles.js'
+import { MucPhongDaMo } from '../../components/MucPhongDaMo.jsx'
 
 const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'nghi-quyet':'Nghị quyết', 'bien-ban':'Tổng hợp', 'ai':'Trợ lý AI' }
 
@@ -19,7 +20,10 @@ export default function CongCuGhiChu({ muc, mucDuocMo, onChon, onDong, congCu, d
       </div>
     </header>
     <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-2 sm:p-3 [scrollbar-gutter:stable]">
-      {muc==='bien-ban' ? duThao : congCu[muc]}
+      {mucDuocMo.filter(id => id !== 'ai').map(id => <MucPhongDaMo key={id} id={'so-tay-'+id} kichHoat={id===muc}>
+        {id==='bien-ban' ? duThao : congCu[id]}
+      </MucPhongDaMo>)}
+      {muc==='ai' && congCu.ai}
     </div>
   </aside>
 }

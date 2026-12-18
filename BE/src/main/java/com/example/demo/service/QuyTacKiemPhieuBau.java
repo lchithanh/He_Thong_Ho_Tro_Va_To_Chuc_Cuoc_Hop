@@ -10,9 +10,16 @@ final class QuyTacKiemPhieuBau {
 
     record KetQua(List<UngVien> ungVien, int soSuatConLai) {}
 
+    static boolean duSoUngVienCoPhieu(List<UngVien> ungVien, int soSuat) {
+        return soSuat > 0 && ungVien.stream().filter(u -> u.soLuotChon() != null && u.soLuotChon() > 0).count() >= soSuat;
+    }
+
     static KetQua tinh(List<UngVien> ungVien, int soSuat) {
         if (soSuat < 1 || soSuat > ungVien.size()) {
             throw new IllegalArgumentException("Số suất không hợp lệ");
+        }
+        if (!duSoUngVienCoPhieu(ungVien, soSuat)) {
+            throw new IllegalArgumentException("Không đủ ứng viên có lượt chọn");
         }
         var xepHang = ungVien.stream()
                 .sorted(Comparator.comparingInt((UngVien u) -> u.soLuotChon()).reversed()
