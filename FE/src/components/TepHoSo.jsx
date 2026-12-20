@@ -19,7 +19,7 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
   const [loiTai, setLoiTai] = useState('')
   const layTepXemTruoc = useCallback(
     (_hoSo, _taiLieuId, _token, signal) => file ? Promise.resolve(file) : docTepHoSo(
-      /\/(ho-so-phong-hop|nghi-quyet|tep-chinh-thuc)\//.test(duongDan)
+      /\/(ho-so-phong-hop|nghi-quyet|tep-chinh-thuc|sau-phat-hanh\/tep)\//.test(duongDan)
         ? duongDan + (duongDan.includes('?') ? '&' : '?') + 'xemTruoc=true'
         : duongDan, token, maMoi, signal),
     [duongDan, token, maMoi, file],
