@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,7 +27,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChiTietLoiMoiCuocHopService {
     private final ThanhVienCuocHopRepository thanhVienRepository;
-    private final JdbcClient jdbc;
     private final NguoiDungHienTaiService nguoiDungHienTai;
     private final TaiLieuCuocHopService taiLieuDeXuat;
     private final TaiLieuKeHoachService taiLieuKeHoach;

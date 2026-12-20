@@ -2,33 +2,17 @@ package com.example.demo.service;
 
 import com.example.demo.dto.response.TomTatHoSoKetThucResponses.SoLieu;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.TomTatHoSoKetThucRepository;
 import org.springframework.stereotype.Service;
 
 /** Aggregate only: no note text or private ballot is exposed to the meeting operator. */
 @Service
 public class TomTatHoSoKetThuc {
-    private final JdbcClient jdbc;
+    private final TomTatHoSoKetThucRepository truyVanTomTatHoSoKetThuc;
 
-    public TomTatHoSoKetThuc(JdbcClient jdbc) { this.jdbc = jdbc; }
+    public TomTatHoSoKetThuc(TomTatHoSoKetThucRepository truyVanTomTatHoSoKetThuc) { this.truyVanTomTatHoSoKetThuc = truyVanTomTatHoSoKetThuc; }
 
     public SoLieu lay(int hop) {
-        return jdbc.sql("""
-                SELECT
-                    (SELECT COUNT(*) FROM ghi_chu_cuoc_hop WHERE cuoc_hop_id=:hop) AS ghi_chu,
-                    (SELECT COUNT(*) FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id=v.cuoc_bau_id
-                        WHERE b.cuoc_hop_id=:hop AND v.trang_thai='DA_CHOT') AS vong_chot,
-                    (SELECT COUNT(*) FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id=v.cuoc_bau_id
-                        WHERE b.cuoc_hop_id=:hop AND v.trang_thai='DA_HUY') AS vong_dung,
-                    (SELECT COUNT(*) FROM nghi_quyet WHERE cuoc_hop_id=:hop AND trang_thai='THONG_QUA') AS nq_thong_qua,
-                    (SELECT COUNT(*) FROM nghi_quyet WHERE cuoc_hop_id=:hop
-                        AND trang_thai IN ('NHAP','DANG_BIEU_QUYET','YEU_CAU_CHINH_SUA')) AS nq_chua_xu_ly,
-                    EXISTS(SELECT 1 FROM ket_qua_xu_ly_ai WHERE cuoc_hop_id=:hop
-                        AND loai_xu_ly='SOAN_THAO_BIEN_BAN' AND trang_thai='HOAN_THANH'
-                        AND CASE WHEN JSON_VALID(noi_dung_dau_vao)
-                            THEN JSON_UNQUOTE(JSON_EXTRACT(noi_dung_dau_vao,'$.cheDo')) END='NHAP_TRONG_HOP') AS co_nhap_ai
-                """).param("hop", hop).query((rs, row) -> new SoLieu(
-                rs.getLong("ghi_chu"), rs.getLong("vong_chot"), rs.getLong("vong_dung"),
-                rs.getLong("nq_thong_qua"), rs.getLong("nq_chua_xu_ly"), rs.getBoolean("co_nhap_ai"))).single();
+        return truyVanTomTatHoSoKetThuc.laySoLieu(hop);
     }
 }

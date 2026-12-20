@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.BauChonRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -39,7 +39,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class BauChonService {
-    private final JdbcClient jdbc;
+    private final BauChonRepository truyVanBauChon;
     private final PhieuBauChonService phieuService;
     private final VongBauChonService vongService;
     private final DeCuBauChonService deCuService;
@@ -60,9 +60,7 @@ public class BauChonService {
                 && nguoiDungId.equals(tv.getId().getNguoiDungId()))) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn cần có mặt tại cuộc họp để xem bầu chọn");
         }
-        var cuocBau = jdbc.sql("""
-                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu, che_do_bau_chon FROM cuoc_bau WHERE cuoc_hop_id = ? ORDER BY cuoc_bau_id DESC
-                """).param(cuocHopId).query(CuocBau.class).list();
+        var cuocBau = truyVanBauChon.layDanhSach(cuocHopId);
         return new DuLieu(laChuTri, laChuTri ? thanhVienCoMat(thanhVien) : List.of(),
                 laChuTri || cuocBau.stream().anyMatch(cb -> duocDeCu(cb, nguoiDungId, cuocHopId)) ? deCuService.danhSachUngVien() : List.of(),
                 cuocBau.stream().map(cb -> {
@@ -76,17 +74,14 @@ public class BauChonService {
                                 QuyTacCheDoBauChon.duocXemPhieuCongKhai(cb.cheDoBauChon(), vong.trangThai())
                                         ? phieuService.phieuCongKhai(vong.vongBauId()) : List.of()))
                         .toList(), deCuService.deCu(cb.cuocBauId(), nguoiDungId, laChuTri), duocDeCu(cb, nguoiDungId, cuocHopId),
-                        laChuTri ? jdbc.sql("SELECT nguoi_dung_id FROM cu_tri_de_cu WHERE cuoc_bau_id=?").param(cb.cuocBauId()).query(Integer.class).list() : List.of(),
+                        laChuTri ? truyVanBauChon.layCuTriDeCu(cb.cuocBauId()) : List.of(),
                         vongService.tongHopCuocBau(cb.cuocBauId(), vongs));
                 }).toList());
     }
 
     // Chỉ dùng sau khi đã kiểm tra quyền soạn biên bản.
     List<TongHopVong> layTongHopDaChot(Integer cuocHopId) {
-        var cacCuocBau = jdbc.sql("""
-                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu,
-                       kieu_de_cu, ly_do_huy_de_cu, che_do_bau_chon FROM cuoc_bau WHERE cuoc_hop_id = ? ORDER BY cuoc_bau_id
-                """).param(cuocHopId).query(CuocBau.class).list();
+        var cacCuocBau = truyVanBauChon.layCuocBauTongHop(cuocHopId);
         return cacCuocBau.stream().flatMap(cb -> {
             var vongs = vongService.cacVong(cb.cuocBauId());
             var tong = vongService.tongHopCuocBau(cb.cuocBauId(), vongs);
@@ -121,10 +116,7 @@ public class BauChonService {
     }
 
     private CuocBau timCuocBau(int hopId, int bauId) {
-        return jdbc.sql("""
-                SELECT cuoc_bau_id, tieu_de, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, ly_do_huy_de_cu, che_do_bau_chon
-                FROM cuoc_bau WHERE cuoc_bau_id=? AND cuoc_hop_id=?
-                """).params(bauId, hopId).query(CuocBau.class).optional()
+        return truyVanBauChon.timCuocBau(bauId, hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc bầu"));
     }
 
@@ -139,10 +131,7 @@ public class BauChonService {
         var cb = timCuocBau(hopId, bauId);
         if (!duocDeCu(cb, nguoiId, hopId)) throw loi(HttpStatus.FORBIDDEN, "Không có quyền đề cử hoặc đã đóng đề cử");
         if (request == null) throw loi(HttpStatus.BAD_REQUEST, "Thiếu ứng viên");
-        int count = jdbc.sql("""
-                SELECT COUNT(*) FROM de_cu_ung_vien d JOIN ung_vien_bau u ON u.ung_vien_id=d.ung_vien_id
-                WHERE u.cuoc_bau_id=? AND d.nguoi_de_cu_id=?
-                """).params(bauId, nguoiId).query(Integer.class).single();
+        int count = truyVanBauChon.demDeCu(bauId, nguoiId);
         if (count >= cb.gioiHanDeCu()) throw loi(HttpStatus.CONFLICT, "Đã hết lượt đề cử");
         Integer id = request.nguoiDungId();
         String ten, dv = "", cv = "";
@@ -150,21 +139,16 @@ public class BauChonService {
         if (id != null) {
             if ("MANUAL".equals(cb.kieuDeCu())) throw loi(HttpStatus.BAD_REQUEST, "Chỉ cho nhập tự do");
             ten = deCuService.chonUngVien(List.of(id)).getFirst().hoTen();
-            cu = jdbc.sql("SELECT ung_vien_id FROM ung_vien_bau WHERE cuoc_bau_id=? AND nguoi_dung_id=?")
-                    .params(bauId,id).query(Integer.class).optional();
+            cu = truyVanBauChon.timUngVienNoiBo(bauId, id);
         } else {
             if ("ACCOUNT".equals(cb.kieuDeCu())) throw loi(HttpStatus.BAD_REQUEST, "Chỉ cho chọn tài khoản");
             ten = deCuService.sach(request.hoTen(), true); dv = deCuService.sach(request.donVi(), true); cv = deCuService.sach(request.chucVu(), false);
             if (ten.length()+dv.length()+cv.length()+6>255) throw loi(HttpStatus.BAD_REQUEST,"Thông tin ứng viên quá dài");
-            cu = jdbc.sql("""
-                    SELECT ung_vien_id FROM ung_vien_bau WHERE cuoc_bau_id=? AND nguoi_dung_id IS NULL
-                    AND LOWER(ho_ten)=LOWER(?) AND LOWER(don_vi)=LOWER(?) AND LOWER(chuc_vu)=LOWER(?)
-                    """).params(bauId,ten,dv,cv).query(Integer.class).optional();
+            cu = truyVanBauChon.timUngVienNgoai(bauId, ten, dv, cv);
         }
         int ungVienId = cu.isPresent() ? cu.get() : deCuService.taoUngVien(bauId,id,ten,dv,cv,"CHO_DUYET");
-        if (jdbc.sql("SELECT EXISTS(SELECT 1 FROM de_cu_ung_vien WHERE ung_vien_id=? AND nguoi_de_cu_id=?)")
-                .params(ungVienId,nguoiId).query(Boolean.class).single()) throw loi(HttpStatus.CONFLICT, "Bạn đã đề cử người này");
-        jdbc.sql("INSERT INTO de_cu_ung_vien (ung_vien_id,nguoi_de_cu_id) VALUES (?,?)").params(ungVienId,nguoiId).update();
+        if (truyVanBauChon.daDeCu(ungVienId, nguoiId)) throw loi(HttpStatus.CONFLICT, "Bạn đã đề cử người này");
+        truyVanBauChon.ghiDeCu(ungVienId, nguoiId);
         if (hop.getNguoiChuTri() != null) {
             thongBao.gui(hop, nguoiId, "BAU_CHON_DE_CU_MOI", "Có đề cử ứng viên mới",
                     cb.tieuDe() + " · " + ten, hop.getNguoiChuTri());
@@ -177,9 +161,7 @@ public class BauChonService {
         CuocHop hop = khoaHop(hopId,nguoiId,true);
         if (!"DANG_DE_CU".equals(timCuocBau(hopId,bauId).trangThaiDeCu())) throw loi(HttpStatus.CONFLICT,"Đã đóng đề cử");
         if (!dongY && (lyDo == null || lyDo.isBlank() || lyDo.length()>500)) throw loi(HttpStatus.BAD_REQUEST,"Nhập lý do từ chối (tối đa 500 ký tự)");
-        int rows = jdbc.sql("UPDATE ung_vien_bau SET trang_thai=:tt, ly_do=:lydo WHERE cuoc_bau_id=:bau AND ung_vien_id=:uv AND trang_thai='CHO_DUYET'")
-                .param("tt",dongY?"DA_DUYET":"TU_CHOI").param("lydo",dongY?null:lyDo.strip(),java.sql.Types.VARCHAR)
-                .param("bau",bauId).param("uv",ungVienId).update();
+        int rows = truyVanBauChon.duyetUngVien(dongY?"DA_DUYET":"TU_CHOI", dongY?null:lyDo.strip(), bauId, ungVienId);
         if (rows!=1) throw loi(HttpStatus.CONFLICT,"Đề cử không còn chờ duyệt");
         realtime.baoCuocHop(hop,nguoiId);
     }
@@ -188,14 +170,12 @@ public class BauChonService {
     public void chotDeCu(int hopId, int bauId, int nguoiId) {
         CuocHop hop = khoaHop(hopId,nguoiId,true);
         if (!"DANG_DE_CU".equals(timCuocBau(hopId,bauId).trangThaiDeCu())) throw loi(HttpStatus.CONFLICT,"Đã đóng đề cử");
-        if (jdbc.sql("SELECT EXISTS(SELECT 1 FROM ung_vien_bau WHERE cuoc_bau_id=? AND trang_thai='CHO_DUYET')")
-                .param(bauId).query(Boolean.class).single()) throw loi(HttpStatus.CONFLICT,"Còn đề cử chưa xử lý");
+        if (truyVanBauChon.conChoDuyet(bauId)) throw loi(HttpStatus.CONFLICT,"Còn đề cử chưa xử lý");
         var ungVien = deCuService.ungVienDaDuyet(bauId);
-        var cfg = jdbc.sql("SELECT so_nguoi_duoc_chon,so_lua_chon_moi_phieu,kieu_lua_chon FROM cau_hinh_vong_bau WHERE cuoc_bau_id=? ORDER BY so_vong")
-                .param(bauId).query((rs,row)->new CauHinhVong(rs.getInt(1),rs.getInt(2),rs.getString(3))).list();
+        var cfg = truyVanBauChon.layCauHinhVong(bauId);
         vongService.kiemTraCauHinhVong(cfg,ungVien.size());
         vongService.taoVong(bauId,null,1,cfg.getFirst(),ungVien);
-        jdbc.sql("UPDATE cuoc_bau SET trang_thai_de_cu='DA_CHOT' WHERE cuoc_bau_id=?").param(bauId).update();
+        truyVanBauChon.chotDeCu(bauId);
         realtime.baoCuocHop(hop,nguoiId);
     }
 
@@ -204,36 +184,18 @@ public class BauChonService {
         CuocHop hop = khoaHop(hopId,nguoiId,true);
         if (!"DANG_DE_CU".equals(timCuocBau(hopId,bauId).trangThaiDeCu())) throw loi(HttpStatus.CONFLICT,"Đã đóng đề cử");
         if (lyDo == null || lyDo.isBlank() || lyDo.length()>500) throw loi(HttpStatus.BAD_REQUEST,"Nhập lý do hủy");
-        jdbc.sql("UPDATE cuoc_bau SET trang_thai_de_cu='DA_HUY',ly_do_huy_de_cu=? WHERE cuoc_bau_id=?").params(lyDo.strip(),bauId).update();
+        truyVanBauChon.huyDeCu(lyDo.strip(), bauId);
         realtime.baoCuocHop(hop,nguoiId);
     }
 
     List<CuocBau> layDeCuDangMo(int hopId) {
-        return jdbc.sql("""
-                SELECT cuoc_bau_id,tieu_de,cho_de_cu,trang_thai_de_cu,gioi_han_de_cu,kieu_de_cu,ly_do_huy_de_cu,che_do_bau_chon
-                FROM cuoc_bau WHERE cuoc_hop_id=? AND trang_thai_de_cu='DANG_DE_CU'
-                """).param(hopId).query(CuocBau.class).list();
+        return truyVanBauChon.layDeCuDangMo(hopId);
     }
 
     @Transactional(readOnly = true)
     public List<LuotCanBau> layLuotCanBau(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        return jdbc.sql("""
-                SELECT v.vong_bau_id AS vong_id, b.tieu_de,
-                    b.cuoc_hop_id
-                FROM cu_tri_vong_bau c JOIN vong_bau v ON v.vong_bau_id = c.vong_bau_id
-                JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                JOIN cuoc_hop ch ON ch.cuoc_hop_id = b.cuoc_hop_id
-                WHERE c.nguoi_dung_id = :nguoi AND v.trang_thai = 'DANG_MO'
-                    AND ch.trang_thai = 'DANG_DIEN_RA'
-                    AND c.da_bo_phieu_kin = 0
-                    AND NOT EXISTS (SELECT 1 FROM phieu_bau p WHERE p.vong_bau_id = v.vong_bau_id
-                        AND p.nguoi_bo_phieu_id = :nguoi)
-                    AND EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = ch.cuoc_hop_id
-                        AND tv.nguoi_dung_id = :nguoi AND tv.trang_thai_tham_du = 'CO_MAT'
-                        AND tv.thoi_gian_roi_cuoc_hop IS NULL)
-                ORDER BY v.vong_bau_id DESC
-                """).param("nguoi", nguoiDungId).query(LuotCanBau.class).list();
+        return truyVanBauChon.layLuotCanBau(nguoiDungId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -253,22 +215,29 @@ public class BauChonService {
         }
         vongService.kiemTraCauHinhVong(cacVong, moDeCu ? Integer.MAX_VALUE : ungVien.size());
         var khoa = new GeneratedKeyHolder();
-        jdbc.sql("INSERT INTO cuoc_bau (cuoc_hop_id, tieu_de, nguoi_tao_id, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, che_do_bau_chon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(cuocHopId, tieuDe.strip(), nguoiDungId, moDeCu, moDeCu ? "DANG_DE_CU" : "DA_CHOT",
-                        moDeCu ? cauHinhDeCu.gioiHanDeCu() : 1, moDeCu ? cauHinhDeCu.kieuDeCu() : "BOTH", cheDo).update(khoa, "cuoc_bau_id");
+        truyVanBauChon.taoCuocBau(cuocHopId,
+                tieuDe.strip(),
+                nguoiDungId,
+                moDeCu,
+                moDeCu ? "DANG_DE_CU" : "DA_CHOT",
+                moDeCu ? cauHinhDeCu.gioiHanDeCu() : 1,
+                moDeCu ? cauHinhDeCu.kieuDeCu() : "BOTH",
+                cheDo,
+                khoa);
         int cuocBauId = Objects.requireNonNull(khoa.getKey()).intValue();
         for (int i = 0; i < cacVong.size(); i++) {
             var cauHinh = cacVong.get(i);
-            jdbc.sql("""
-                    INSERT INTO cau_hinh_vong_bau (cuoc_bau_id, so_vong, so_nguoi_duoc_chon, so_lua_chon_moi_phieu, kieu_lua_chon)
-                    VALUES (?, ?, ?, ?, ?)
-                    """).params(cuocBauId, i + 1, cauHinh.soNguoiDuocChon(), "FREE".equals(cauHinh.kieuLuaChon()) ? Math.max(1,cauHinh.soLuaChonMoiPhieu()) : cauHinh.soLuaChonMoiPhieu(), cauHinh.kieuLuaChon()).update();
+            truyVanBauChon.luuCauHinhVong(cuocBauId,
+                i + 1,
+                cauHinh.soNguoiDuocChon(),
+                "FREE".equals(cauHinh.kieuLuaChon()) ? Math.max(1,cauHinh.soLuaChonMoiPhieu()) : cauHinh.soLuaChonMoiPhieu(),
+                cauHinh.kieuLuaChon());
         }
         for (Nguoi n : ungVien) deCuService.taoUngVien(cuocBauId, n.nguoiDungId(), n.hoTen(), "", "", "DA_DUYET");
         if (moDeCu) {
             var cuTriDeCu = chonNguoiCoMat(cuocHopId, cauHinhDeCu.cuTriIds(), "cử tri đề cử");
             for (Nguoi n : cuTriDeCu) {
-                jdbc.sql("INSERT INTO cu_tri_de_cu VALUES (?, ?)").params(cuocBauId, n.nguoiDungId()).update();
+                truyVanBauChon.themCuTriDeCu(cuocBauId, n.nguoiDungId());
             }
             thongBao.guiTheoId(hop, nguoiDungId, "BAU_CHON_DE_CU_MO", "Đã mở lượt đề cử",
                     tieuDe.strip() + " · " + hop.getTieuDe() + " · " + QuyTacCheDoBauChon.ten(cheDo) + " · Mời bạn đề cử ứng viên.",
@@ -388,10 +357,7 @@ public class BauChonService {
         }
         if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500)
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do dừng cuộc bầu (tối đa 500 ký tự)");
-        jdbc.sql("""
-                UPDATE vong_bau SET trang_thai = 'DA_HUY', ly_do_dung = :lyDo
-                WHERE cuoc_bau_id = :bau AND trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH')
-                """).param("lyDo", lyDo.strip()).param("bau", vong.cuocBauId()).update();
+        truyVanBauChon.dungCacVong(lyDo.strip(), vong.cuocBauId());
         thongBao.guiTheoId(hop, nguoiDungId, "BAU_CHON_MO", "Cuộc bầu dừng khi chưa hoàn tất",
                 hop.getTieuDe() + " · Lý do: " + lyDo.strip(),
                 thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId).stream()
@@ -401,31 +367,15 @@ public class BauChonService {
     }
 
     List<VongDangMo> layVongDangMo(Integer cuocHopId) {
-        return jdbc.sql("""
-                SELECT v.vong_bau_id, b.tieu_de, v.so_vong
-                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.trang_thai = 'DANG_MO' AND b.cuoc_hop_id = :hop
-                ORDER BY v.vong_bau_id
-                """).param("hop", cuocHopId).query(VongDangMo.class).list();
+        return truyVanBauChon.layVongDangMo(cuocHopId);
     }
 
     List<VongDangMo> layVongChoPhanDinh(Integer cuocHopId) {
-        return jdbc.sql("""
-                SELECT v.vong_bau_id, b.tieu_de, v.so_vong
-                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.trang_thai IN ('CHO_PHAN_DINH', 'NHAP') AND b.cuoc_hop_id = :hop
-                ORDER BY v.vong_bau_id
-                """).param("hop", cuocHopId).query(VongDangMo.class).list();
+        return truyVanBauChon.layVongChoPhanDinh(cuocHopId);
     }
 
     List<QuyTacKetThucCuocHopProjection.Luot> layVongCanXuLy(Integer cuocHopId) {
-        var ds = jdbc.sql("""
-                SELECT v.vong_bau_id, v.vong_truoc_id, v.cuoc_bau_id,
-                       b.tieu_de, v.so_vong, v.trang_thai
-                FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH') AND b.cuoc_hop_id = :hop
-                ORDER BY v.vong_bau_id
-                """).param("hop", cuocHopId).query(QuyTacKetThucCuocHopProjection.Luot.class).list();
+        var ds = truyVanBauChon.layVongCanXuLy(cuocHopId);
         return QuyTacKetThucCuocHop.luotCanXuLy(ds);
     }
 

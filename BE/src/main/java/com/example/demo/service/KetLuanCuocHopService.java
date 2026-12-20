@@ -33,7 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class KetLuanCuocHopService {
 
     private final CapNhatHoSoRealtime capNhatRealtime;
-    private final org.springframework.jdbc.core.simple.JdbcClient jdbc;
+    private final com.example.demo.repository.KetLuanCuocHopJdbcRepository truyVanKetLuanCuocHop;
     private final QuyenKetLuanService quyenKetLuanService;
     private final QuyTrinhKetLuanService quyTrinhKetLuanService;
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
@@ -119,7 +119,7 @@ public class KetLuanCuocHopService {
                 || !java.util.Objects.equals(request.noiDungGoc(),ketLuan.getNoiDung())))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Kết luận đã được cập nhật ở phiên khác. Hãy đối chiếu bản đang lưu trước khi sửa.");
         // Lưu bản cũ nếu dữ liệu có trước migration chưa có lịch sử.
-        if (jdbc.sql("SELECT COUNT(*) FROM phien_ban_ket_luan WHERE ket_luan_id = :id").param("id", ketLuan.getKetLuanId()).query(Long.class).single() == 0) {
+        if (truyVanKetLuanCuocHop.demPhienBan(ketLuan.getKetLuanId()) == 0) {
             luuPhienBan(ketLuan, ketLuan.getNguoiSoan().getNguoiDungId());
         }
         String tieuDeCu = ketLuan.getTieuDe();
@@ -134,11 +134,7 @@ public class KetLuanCuocHopService {
     }
 
     private void luuPhienBan(KetLuanCuocHop kl, Integer nd) {
-        jdbc.sql("""
-                INSERT INTO phien_ban_ket_luan (ket_luan_id, nguoi_sua_id, tieu_de, noi_dung)
-                VALUES (:id, :nd, :tieuDe, :noiDung)
-                """).param("id", kl.getKetLuanId()).param("nd", nd)
-                .param("tieuDe", kl.getTieuDe()).param("noiDung", kl.getNoiDung(), java.sql.Types.LONGVARCHAR).update();
+        truyVanKetLuanCuocHop.luuPhienBan(kl.getKetLuanId(), nd, kl.getTieuDe(), kl.getNoiDung());
     }
 
     @Transactional

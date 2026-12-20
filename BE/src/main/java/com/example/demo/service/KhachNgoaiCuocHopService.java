@@ -1,6 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.projection.KhachNgoaiCuocHopProjection.PhanHoiLichMoi;
 import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCoTheChiaSe;
 import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCongBo;
 import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TaiLieuCongBo;
@@ -10,7 +9,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Comparator;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.KhachNgoaiCuocHopRepository;
 import org.springframework.web.multipart.MultipartFile;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.entity.YeuCauPheDuyet;
@@ -61,7 +60,7 @@ public class KhachNgoaiCuocHopService {
         return Path.of(thuMucUploadRoot, "chia-se-khach-ngoai").toAbsolutePath().normalize();
     }
     private final LienKetLoiMoiKhachService lienKet;
-    private final JdbcClient jdbc;
+    private final KhachNgoaiCuocHopRepository truyVanKhachNgoaiCuocHop;
     private final NoiDungLoiMoiKhachService noiDungLoiMoi;
     private final LuuTaiLieuCuocHopService luuTaiLieu;
     private final TaiLieuCuocHopRepository taiLieuRepository;
@@ -214,11 +213,7 @@ public class KhachNgoaiCuocHopService {
         if (!hienTai.duocPhanHoiLichMoi() || !java.util.Objects.equals(lichHopId, hienTai.lichDoiId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Lịch này đã ngừng nhận phản hồi");
         }
-        jdbc.sql("""
-                UPDATE phan_hoi_doi_lich SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
-                WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
-                """).param("dongY", dongY).param("lich", lichHopId)
-                .param("khach", loiMoi.getKhachMoiCuocHopId()).update();
+        truyVanKhachNgoaiCuocHop.phanHoiDoiLich(dongY, lichHopId, loiMoi.getKhachMoiCuocHopId());
         capNhatRealtime.baoCuocHop(loiMoi.getCuocHop(), null);
         return taoLoiMoiKhach(loiMoi);
     }
@@ -245,11 +240,7 @@ public class KhachNgoaiCuocHopService {
         var lichDeXuat = choDoi ? hop.getDanhSachLichHop().stream()
                 .filter(muc -> muc.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(muc))
                 .max(Comparator.comparing(LichHop::getLichHopId)).orElse(null) : null;
-        var phanHoiLich = lichDeXuat == null ? null : jdbc.sql("""
-                SELECT dong_y FROM phan_hoi_doi_lich
-                WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
-                """).param("lich", lichDeXuat.getLichHopId()).param("khach", loiMoi.getKhachMoiCuocHopId())
-                .query(PhanHoiLichMoi.class).optional().orElse(null);
+        var phanHoiLich = lichDeXuat == null ? null : truyVanKhachNgoaiCuocHop.layPhanHoi(lichDeXuat.getLichHopId(), loiMoi.getKhachMoiCuocHopId()).orElse(null);
         boolean lichHieuLuc = lich != null && !choDoi && !"DA_HUY".equals(hop.getTrangThai());
         var hoSo = keHoachDaDuyet(hop.getCuocHopId());
         var banChup = hoSo == null ? null : thongTinThuMoi.docBanChup(hoSo);
@@ -333,10 +324,7 @@ public class KhachNgoaiCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
         var hop = cuocHopRepository.findByIdForUpdate(cuocHopId).orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
         var loiMoi = kiemTraChiaSe(hop, thuKyId, khachId);
-        jdbc.sql("""
-                DELETE FROM quyen_tai_lieu_khach
-                WHERE khach_moi_cuoc_hop_id = ? AND tai_lieu_id = ?
-                """).params(loiMoi.getKhachMoiCuocHopId(), taiLieuId).update();
+        truyVanKhachNgoaiCuocHop.thuHoiTep(loiMoi.getKhachMoiCuocHopId(), taiLieuId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -359,8 +347,7 @@ public class KhachNgoaiCuocHopService {
 
     private void capQuyenTaiLieu(KhachMoiCuocHop loiMoi, Integer taiLieuId) {
         if (!conQuyenNhanTaiLieu(loiMoi)) throw khongTimThayLoiMoi();
-        jdbc.sql("INSERT INTO quyen_tai_lieu_khach (khach_moi_cuoc_hop_id, tai_lieu_id) VALUES (?, ?)")
-                .params(loiMoi.getKhachMoiCuocHopId(), taiLieuId).update();
+        truyVanKhachNgoaiCuocHop.capQuyenTaiLieu(loiMoi.getKhachMoiCuocHopId(), taiLieuId);
         var lich = ThaoTacCuocHop.lichHienHanh(loiMoi.getCuocHop());
         lienKet.baoCapNhatChoKhach(loiMoi, lich == null ? null : lich.getLichHopId(),
                 "Bổ sung tài liệu cuộc họp", "Hồ sơ cuộc họp đã có tài liệu được chia sẻ cho bạn.");
@@ -380,11 +367,7 @@ public class KhachNgoaiCuocHopService {
     private List<TaiLieuCuocHop> taiLieuCongBo(KhachMoiCuocHop loiMoi) {
         if (!conQuyenNhanTaiLieu(loiMoi)) return List.of();
         Integer cuocHopId = loiMoi.getCuocHop().getCuocHopId();
-        var daChiaSe = jdbc.sql("""
-                SELECT q.tai_lieu_id FROM quyen_tai_lieu_khach q JOIN tai_lieu_cuoc_hop tl
-                  ON tl.tai_lieu_id = q.tai_lieu_id
-                WHERE q.khach_moi_cuoc_hop_id = ? AND tl.cuoc_hop_id = ?
-                """).params(loiMoi.getKhachMoiCuocHopId(), cuocHopId).query(Integer.class).set();
+        var daChiaSe = truyVanKhachNgoaiCuocHop.layTaiLieuDaChiaSe(loiMoi.getKhachMoiCuocHopId(), cuocHopId);
         return taiLieuRepository.findAllById(daChiaSe).stream()
                 .filter(this::coTheChiaSe)
                 .sorted(Comparator.comparing(TaiLieuCuocHop::getTaiLieuId)).toList();

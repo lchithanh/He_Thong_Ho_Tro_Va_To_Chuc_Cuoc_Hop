@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.KhoHoSoRepository;
+
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.Test;
@@ -8,7 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 class KhoHoSoServiceTest {
     final ThanhVienCuocHopService tv = mock(ThanhVienCuocHopService.class);
     final JdbcClient jdbc = mock(JdbcClient.class);
-    final KhoHoSoService kho = new KhoHoSoService(tv, jdbc);
+    final KhoHoSoService kho = new KhoHoSoService(tv, new KhoHoSoRepository(jdbc));
 
     @Test void kiemTraQuyenTruocKhiDocLichSu() {
         when(tv.layPhongHop(1, 2)).thenThrow(new IllegalStateException());

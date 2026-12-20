@@ -13,7 +13,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.NghiQuyetRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class NghiQuyetService {
     @Value("${app.upload.nghi-quyet-dir:uploads/nghi-quyet}")
     private String thuMucNghiQuyet;
-    private final JdbcClient jdbc;
+    private final NghiQuyetRepository truyVanNghiQuyet;
     private final PhanCongXuLyKeHoachService phanCong;
     private final LuuTaiLieuCuocHopService luuTaiLieu;
     private final TaiLieuCuocHopRepository taiLieuRepository;
@@ -42,36 +42,16 @@ public class NghiQuyetService {
     private final CapNhatHoSoRealtime realtime;
     private final ThongBaoService thongBao;
 
-    private static final String CHON_NGHI_QUYET = """
-            SELECT nq.*, (nq.trang_thai = 'NHAP' AND nq.ngay_cong_bo IS NULL
-                AND NOT EXISTS (SELECT 1 FROM nghi_quyet con WHERE con.nghi_quyet_cha_id = nq.nghi_quyet_id)
-                AND NOT EXISTS (SELECT 1 FROM bieu_quyet bq WHERE bq.nghi_quyet_id = nq.nghi_quyet_id)) AS co_the_xoa
-            FROM nghi_quyet nq
-            """;
-
     @Transactional(readOnly = true)
     public List<CuocHopCoNghiQuyet> cuaToi(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        return jdbc.sql("""
-                SELECT ch.cuoc_hop_id, ch.tieu_de FROM cuoc_hop ch
-                JOIN thanh_vien_cuoc_hop tv ON tv.cuoc_hop_id = ch.cuoc_hop_id
-                WHERE tv.nguoi_dung_id = ? AND ch.trang_thai <> 'DA_HUY'
-                  AND (tv.trang_thai_tham_du = 'CO_MAT'
-                       OR tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN'))
-                  AND EXISTS (SELECT 1 FROM nghi_quyet nq
-                    WHERE nq.cuoc_hop_id = ch.cuoc_hop_id AND nq.ngay_cong_bo IS NOT NULL)
-                ORDER BY ch.cuoc_hop_id DESC
-                """).param(nguoiDungId).query(CuocHopCoNghiQuyet.class).list();
+        return truyVanNghiQuyet.layCuocHop(nguoiDungId);
     }
 
     @Transactional(readOnly = true)
     public List<Muc> xem(Integer cuocHopId, Integer nguoiDungId) {
         CuocHop hop = xemCuocHop(cuocHopId, nguoiDungId);
-        return jdbc.sql(CHON_NGHI_QUYET + """
-                WHERE cuoc_hop_id = ?
-                AND (? OR ngay_cong_bo IS NOT NULL)
-                ORDER BY nghi_quyet_id
-                """).params(cuocHopId, duocQuanLy(hop, nguoiDungId)).query(Muc.class).list();
+        return truyVanNghiQuyet.layDanhSach(cuocHopId, duocQuanLy(hop, nguoiDungId));
     }
 
     private CuocHop xemCuocHop(Integer cuocHopId, Integer nguoiDungId) {
@@ -116,7 +96,7 @@ public class NghiQuyetService {
         if (!"NHAP".equals(muc.trangThai()) || muc.ngayCongBo() != null || muc.taiLieuId() == null) {
             throw loi(HttpStatus.CONFLICT, "Chỉ công bố nghị quyết nháp đã có tệp");
         }
-        jdbc.sql("UPDATE nghi_quyet SET ngay_cong_bo = CURRENT_TIMESTAMP WHERE nghi_quyet_id = ?").param(id).update();
+        truyVanNghiQuyet.congBo(id);
         thongBao.gui(hop, nguoiDungId, "NGHI_QUYET_CONG_BO", "Đã công bố nghị quyết",
                 muc.tieuDe(), realtime.nguoiDocVanBan(hop));
         realtime.baoCuocHop(hop, nguoiDungId);
@@ -131,12 +111,7 @@ public class NghiQuyetService {
         if (cap > 4) throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ đến cấp nghị quyết chắt");
         Integer taiLieuId = luuTep(hop, nguoiDungId, tep);
         var khoa = new GeneratedKeyHolder();
-        jdbc.sql("""
-                INSERT INTO nghi_quyet (cuoc_hop_id, nghi_quyet_cha_id, cap, tieu_de, noi_dung, tai_lieu_id)
-                VALUES (:hop, :cha, :cap, :tieuDe, '', :taiLieuId)
-                """).param("hop", cuocHopId).param("cha", chaId, java.sql.Types.INTEGER)
-                .param("cap", cap).param("tieuDe", request.tieuDe().strip()).param("taiLieuId", taiLieuId)
-                .update(khoa, "nghi_quyet_id");
+        truyVanNghiQuyet.tao(cuocHopId, chaId, cap, request.tieuDe().strip(), taiLieuId, khoa);
         realtime.baoCuocHop(hop, nguoiDungId);
         return Objects.requireNonNull(khoa.getKey()).intValue();
     }
@@ -153,10 +128,7 @@ public class NghiQuyetService {
         }
         Integer taiLieuId = tep == null || tep.isEmpty() ? muc.taiLieuId() : luuTep(hop, nguoiDungId, tep);
         if (taiLieuId == null) throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
-        jdbc.sql("""
-                UPDATE nghi_quyet SET tieu_de = ?, tai_lieu_id = ?, trang_thai = 'NHAP',
-                ly_do = NULL, ngay_cong_bo = NULL WHERE nghi_quyet_id = ?
-                """).params(request.tieuDe().strip(), taiLieuId, id).update();
+        truyVanNghiQuyet.capNhat(request.tieuDe().strip(), taiLieuId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -170,8 +142,7 @@ public class NghiQuyetService {
         if (!muc.coTheXoa()) {
             throw loi(HttpStatus.CONFLICT, "Không thể xóa nghị quyết có mục cấp dưới hoặc lịch sử biểu quyết");
         }
-        jdbc.sql("DELETE FROM nghi_quyet WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
-                .params(cuocHopId, id).update();
+        truyVanNghiQuyet.xoa(cuocHopId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -181,8 +152,7 @@ public class NghiQuyetService {
 
     void huyBanNhapBieuQuyet(Integer cuocHopId, Integer id, String ketQuaGoc) {
         String trangThai = "CHUA_DAT_DA_SO".equals(ketQuaGoc) ? "CHUA_DAT_DA_SO" : "NHAP";
-        jdbc.sql("UPDATE nghi_quyet SET trang_thai = ? WHERE cuoc_hop_id = ? AND nghi_quyet_id = ? AND trang_thai = 'DANG_BIEU_QUYET'")
-                .params(trangThai, cuocHopId, id).update();
+        truyVanNghiQuyet.datTrangThaiTheoCuocHop(trangThai, cuocHopId, id);
     }
 
     void chuanBiBieuQuyetLai(Integer cuocHopId, com.example.demo.entity.BieuQuyet goc) {
@@ -211,18 +181,14 @@ public class NghiQuyetService {
         if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do chỉnh sửa tối đa 500 ký tự");
         }
-        jdbc.sql("UPDATE nghi_quyet SET trang_thai = 'YEU_CAU_CHINH_SUA', ly_do = ? WHERE nghi_quyet_id = ?")
-                .params(lyDo.strip(), id).update();
+        truyVanNghiQuyet.yeuCauChinhSua(lyDo.strip(), id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
     // Bên gọi giữ khóa cuộc họp để nghị quyết và phiên biểu quyết được ghi cùng giao dịch.
     Muc ganVaoBieuQuyet(Integer cuocHopId, Integer id) {
         Muc muc = tim(cuocHopId, id);
-        int daGan = jdbc.sql("""
-                UPDATE nghi_quyet SET trang_thai = 'DANG_BIEU_QUYET'
-                WHERE nghi_quyet_id = ? AND cuoc_hop_id = ? AND trang_thai = 'NHAP' AND ngay_cong_bo IS NOT NULL AND tai_lieu_id IS NOT NULL
-                """).params(id, cuocHopId).update();
+        int daGan = truyVanNghiQuyet.ganBieuQuyet(id, cuocHopId);
         if (daGan != 1) {
             throw loi(HttpStatus.CONFLICT, "Cần công bố tệp nghị quyết trước khi tạo phiên biểu quyết");
         }
@@ -237,13 +203,12 @@ public class NghiQuyetService {
     }
 
     private Muc tim(Integer cuocHopId, Integer id) {
-        return jdbc.sql(CHON_NGHI_QUYET + " WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
-                .params(cuocHopId, id).query(Muc.class).optional()
+        return truyVanNghiQuyet.tim(cuocHopId, id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy nghị quyết trong cuộc họp"));
     }
 
     private void capNhatTrangThai(Integer id, String trangThai) {
-        jdbc.sql("UPDATE nghi_quyet SET trang_thai = ? WHERE nghi_quyet_id = ?").params(trangThai, id).update();
+        truyVanNghiQuyet.capNhatTrangThai(trangThai, id);
     }
 
     private CuocHop khoaHop(Integer cuocHopId, Integer nguoiDungId) {

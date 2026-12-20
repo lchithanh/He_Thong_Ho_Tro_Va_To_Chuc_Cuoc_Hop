@@ -11,7 +11,7 @@ import com.example.demo.ai.dto.AiNguCanhCuocHop;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
 import com.example.demo.service.GhiChuCuocHopService;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.ai.repository.AiSoanThaoBienBanRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,7 +32,7 @@ public class AiSoanThaoBienBanService {
     private final AiNguCanhCuocHopService context;
     private final AiGeminiClient client;
     private final AiGeminiConfig config;
-    private final JdbcClient jdbc;
+    private final AiSoanThaoBienBanRepository truyVanAiSoanThaoBienBan;
     private final ObjectMapper json = new ObjectMapper();
     private final Semaphore slots = new Semaphore(2);
     private final Set<Integer> active = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -46,14 +46,14 @@ public class AiSoanThaoBienBanService {
     public AiSoanThaoBienBanService(AiQuyenCuocHopService permissions,
             GhiChuCuocHopService notes, AiHoSoPhienAmService transcripts,
             AiNguCanhCuocHopService context, AiGeminiClient client,
-            AiGeminiConfig config, JdbcClient jdbc) {
+            AiGeminiConfig config, AiSoanThaoBienBanRepository truyVanAiSoanThaoBienBan) {
         this.permissions = permissions;
         this.notes = notes;
         this.transcripts = transcripts;
         this.context = context;
         this.client = client;
         this.config = config;
-        this.jdbc = jdbc;
+        this.truyVanAiSoanThaoBienBan = truyVanAiSoanThaoBienBan;
     }
 
     public DuThao taoDuThao(int hopId, int userId, boolean consent) {
@@ -196,16 +196,7 @@ public class AiSoanThaoBienBanService {
             if (canhBao != null) payload.put("canhBao", canhBao);
             String input = json.writeValueAsString(onDinh(payload));
             var key = new GeneratedKeyHolder();
-            jdbc.sql("""
-                INSERT INTO ket_qua_xu_ly_ai
-                    (cuoc_hop_id, nguoi_yeu_cau_id, loai_xu_ly, noi_dung_dau_vao,
-                     ket_qua_dau_ra, trang_thai, thoi_gian_ket_thuc)
-                VALUES (:hop, :user, 'SOAN_THAO_BIEN_BAN', :input, :output,
-                        'HOAN_THANH', CURRENT_TIMESTAMP)
-                """)
-                    .param("hop", hopId).param("user", userId)
-                    .param("input", input).param("output", draft)
-                    .update(key, "ket_qua_ai_id");
+            truyVanAiSoanThaoBienBan.luuDuThao(hopId, userId, input, draft, key);
             return new DuThao(key.getKey().intValue(), model, draft, nguon, local ? "DU_THAO_HE_THONG" : "DU_THAO_AI", mode, false, canhBao);
         } finally {
             if (!local) slots.release();
@@ -234,23 +225,15 @@ public class AiSoanThaoBienBanService {
     }
 
     private Optional<DuThao> timBanCu(int hopId, int userId, String fingerprint, Nguon nguon, String mode) {
-        return jdbc.sql("""
-            SELECT ket_qua_ai_id, ket_qua_dau_ra, noi_dung_dau_vao
-            FROM ket_qua_xu_ly_ai
-            WHERE cuoc_hop_id = :hop AND nguoi_yeu_cau_id = :user
-              AND loai_xu_ly = 'SOAN_THAO_BIEN_BAN' AND trang_thai = 'HOAN_THANH'
-              AND CASE WHEN JSON_VALID(noi_dung_dau_vao)
-                       THEN JSON_UNQUOTE(JSON_EXTRACT(noi_dung_dau_vao, '$.maSnapshot'))
-                  END = :fingerprint
-            ORDER BY ket_qua_ai_id DESC LIMIT 1
-            """).param("hop", hopId).param("user", userId).param("fingerprint", fingerprint)
-                 .query((rs, row) -> {
+        return truyVanAiSoanThaoBienBan.timBanCu(hopId,
+                userId,
+                fingerprint,
+                (rs, row) -> {
                     var meta = json.readTree(rs.getString("noi_dung_dau_vao"));
                     return new DuThao(rs.getInt("ket_qua_ai_id"), meta.path("modelThucTe").asText("Dự thảo đã lưu"),
                         rs.getString("ket_qua_dau_ra"), nguon, HE_THONG.equals(mode) ? "DU_THAO_HE_THONG" : "DU_THAO_AI",
                         mode, true, meta.path("canhBao").asText(null));
-                })
-                .optional().filter(d -> d.noiDung() != null && !d.noiDung().isBlank());
+                }).filter(d -> d.noiDung() != null && !d.noiDung().isBlank());
     }
 
     /** A deterministic compilation: preserve recorded speech and confirmed-note categories, never invent a conclusion. */
@@ -299,15 +282,9 @@ public class AiSoanThaoBienBanService {
 
     public List<DuThao> lichSu(int hopId, int userId) {
         permissions.kiemTra(hopId, userId);
-        return jdbc.sql("""
-            SELECT ket_qua_ai_id, noi_dung_dau_vao, ket_qua_dau_ra, thoi_gian_ket_thuc
-            FROM ket_qua_xu_ly_ai
-            WHERE cuoc_hop_id = :hop AND nguoi_yeu_cau_id = :user
-              AND loai_xu_ly = 'SOAN_THAO_BIEN_BAN' AND trang_thai = 'HOAN_THANH'
-            AND COALESCE(CASE WHEN JSON_VALID(noi_dung_dau_vao) THEN JSON_UNQUOTE(JSON_EXTRACT(noi_dung_dau_vao,'$.cheDo')) END,'') <> 'NHAP_TRONG_HOP'
-            ORDER BY ket_qua_ai_id DESC LIMIT 20
-            """).param("hop", hopId).param("user", userId)
-            .query((rs, row) -> {
+        return truyVanAiSoanThaoBienBan.lichSu(hopId,
+                userId,
+                (rs, row) -> {
                 try {
                     var input = json.readTree(rs.getString("noi_dung_dau_vao"));
                     var notes = input.path("ghiChu").size();
@@ -322,6 +299,6 @@ public class AiSoanThaoBienBanService {
                 } catch (Exception e) {
                     throw new IllegalStateException("Không đọc được lịch sử dự thảo AI.", e);
                 }
-            }).list();
+            });
     }
 }

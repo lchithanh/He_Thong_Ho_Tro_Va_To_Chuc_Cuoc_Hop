@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.GhiChuCuocHopRepository;
+
 import com.example.demo.dto.response.GhiChuCuocHopResponses;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,7 +32,7 @@ class GhiChuNguonBienBanTest {
         var bbRepo = mock(BienBanCuocHopRepository.class);
         var tvRepo = mock(ThanhVienCuocHopRepository.class);
         var khachRepo = mock(KhachMoiCuocHopRepository.class);
-        var service = new GhiChuCuocHopService(jdbc,hopRepo,mock(QuyenBienBanService.class),
+        var service = new GhiChuCuocHopService(new GhiChuCuocHopRepository(jdbc),hopRepo,mock(QuyenBienBanService.class),
                 bbRepo,tvRepo,mock(CapNhatHoSoRealtime.class),khachRepo);
         var hop = new CuocHop();
         hop.setCuocHopId(1); hop.setTieuDe("Họp kiểm thử"); hop.setTrangThai("DA_KET_THUC");

@@ -9,7 +9,8 @@ import com.example.demo.ai.dto.AiNguCanhCuocHop;
 import com.example.demo.service.GhiChuCuocHopService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
+import com.example.demo.ai.repository.AiSoanThaoBienBanRepository;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -34,7 +35,13 @@ class AiSoanThaoBienBanServiceTest {
     @Mock AiGeminiClient client;
     @Mock AiGeminiConfig config;
     @Mock JdbcClient jdbc;
-    @InjectMocks AiSoanThaoBienBanService service;
+    private AiSoanThaoBienBanService service;
+
+    @BeforeEach
+    void khoiTao() {
+        service = new AiSoanThaoBienBanService(permissions, notes, transcripts, context, client,
+                config, new AiSoanThaoBienBanRepository(jdbc));
+    }
 
     @Test
     void refusesToSendMeetingDataWithoutExplicitConsent() {

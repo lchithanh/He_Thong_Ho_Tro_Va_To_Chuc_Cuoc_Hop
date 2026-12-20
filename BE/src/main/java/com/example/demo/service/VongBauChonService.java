@@ -9,7 +9,7 @@ import com.example.demo.dto.response.BauChonResponses.UngVien;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.VongBauChonRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class VongBauChonService {
-    private final JdbcClient jdbc;
+    private final VongBauChonRepository truyVanVongBauChon;
 
     void chotVongGoc(Integer cuocHopId, Vong vongDaChot) {
         // Tính người qua vòng từ từng lượt; không ghi đè ket_qua của bất kỳ ứng viên nào.
@@ -32,10 +32,7 @@ public class VongBauChonService {
             if ("CHO_PHAN_DINH".equals(l.vong().trangThai())) capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
         }
         int soVongKe = kq.soVong() + 1;
-        var cauHinh = jdbc.sql("""
-                SELECT so_nguoi_duoc_chon, so_lua_chon_moi_phieu, kieu_lua_chon FROM cau_hinh_vong_bau
-                WHERE cuoc_bau_id = ? AND so_vong = ?
-                """).params(vongDaChot.cuocBauId(), soVongKe).query((rs, row) -> new CauHinhVong(rs.getInt("so_nguoi_duoc_chon"), rs.getInt("so_lua_chon_moi_phieu"), rs.getString("kieu_lua_chon"))).optional();
+        var cauHinh = truyVanVongBauChon.layCauHinh(vongDaChot.cuocBauId(), soVongKe);
         if (cauHinh.isPresent()) {
             var duocChon = kq.nguoiDuocChon().stream()
                     .map(u -> new UngVienVong(u.ungVienId(), u.hoTen())).toList();
@@ -45,8 +42,7 @@ public class VongBauChonService {
     }
 
     KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> vongs) {
-        int soVong = jdbc.sql("SELECT COUNT(*) FROM cau_hinh_vong_bau WHERE cuoc_bau_id=?")
-                .param(cuocBauId).query(Integer.class).single();
+        int soVong = truyVanVongBauChon.demSoVong(cuocBauId);
         return QuyTacTongHopBauChon.tongHop(vongs.stream()
                 .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId()))).toList(), soVong);
     }
@@ -70,41 +66,34 @@ public class VongBauChonService {
 
     void taoVong(Integer cuocBauId, Integer vongTruocId, int soVong, CauHinhVong cauHinh, List<UngVienVong> ungVien) {
         var khoa = new GeneratedKeyHolder();
-        jdbc.sql("""
-                INSERT INTO vong_bau (cuoc_bau_id, vong_truoc_id, so_vong, so_lua_chon_moi_phieu, so_nguoi_duoc_chon, kieu_lua_chon)
-                VALUES (:cuocBauId, :vongTruocId, :soVong, :soLuaChon, :soSuat, :kieu)
-                """).param("cuocBauId", cuocBauId).param("vongTruocId", vongTruocId, java.sql.Types.INTEGER)
-                .param("soVong", soVong).param("soSuat", cauHinh.soNguoiDuocChon())
-                .param("soLuaChon", "FREE".equals(cauHinh.kieuLuaChon()) ? ungVien.size() : cauHinh.soLuaChonMoiPhieu()).param("kieu", cauHinh.kieuLuaChon()).update(khoa, "vong_bau_id");
+        truyVanVongBauChon.taoVong(cuocBauId,
+                vongTruocId,
+                soVong,
+                cauHinh.soNguoiDuocChon(),
+                "FREE".equals(cauHinh.kieuLuaChon()) ? ungVien.size() : cauHinh.soLuaChonMoiPhieu(),
+                cauHinh.kieuLuaChon(),
+                khoa);
         int vongId = Objects.requireNonNull(khoa.getKey()).intValue();
         for (UngVienVong nguoi : ungVien) {
-            jdbc.sql("INSERT INTO ung_vien_vong_bau (vong_bau_id, ung_vien_id, ho_ten) VALUES (?, ?, ?)")
-                    .params(vongId, nguoi.ungVienId(), nguoi.hoTen()).update();
+            truyVanVongBauChon.themUngVien(vongId, nguoi.ungVienId(), nguoi.hoTen());
         }
     }
 
     List<Vong> cacVong(Integer cuocBauId) {
-        return jdbc.sql("SELECT * FROM vong_bau WHERE cuoc_bau_id = ? ORDER BY vong_bau_id")
-                .param(cuocBauId).query(Vong.class).list();
+        return truyVanVongBauChon.layCacVong(cuocBauId);
     }
 
     Vong timVong(Integer cuocHopId, Integer vongId) {
-        return jdbc.sql("""
-                SELECT v.* FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
-                WHERE v.vong_bau_id = ? AND b.cuoc_hop_id = ?
-                """).params(vongId, cuocHopId).query(Vong.class).optional()
+        return truyVanVongBauChon.timVong(vongId, cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy vòng bầu"));
     }
 
     List<UngVien> ungVien(Integer vongId) {
-        return jdbc.sql("""
-                SELECT ung_vien_id, ho_ten, so_luot_chon, ket_qua FROM ung_vien_vong_bau
-                WHERE vong_bau_id = ? ORDER BY so_luot_chon DESC, ho_ten, ung_vien_id
-                """).param(vongId).query(UngVien.class).list();
+        return truyVanVongBauChon.ungVien(vongId);
     }
 
     void capNhatTrangThai(Integer vongId, String trangThai) {
-        jdbc.sql("UPDATE vong_bau SET trang_thai = ? WHERE vong_bau_id = ?").params(trangThai, vongId).update();
+        truyVanVongBauChon.capNhatTrangThai(trangThai, vongId);
     }
 
     private ResponseStatusException loi(HttpStatus status, String message) {

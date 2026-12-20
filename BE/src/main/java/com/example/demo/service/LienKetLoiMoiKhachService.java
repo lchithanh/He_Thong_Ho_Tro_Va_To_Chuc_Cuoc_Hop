@@ -19,7 +19,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import com.example.demo.repository.LienKetLoiMoiKhachRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,17 +33,17 @@ public class LienKetLoiMoiKhachService {
     private static final SecureRandom NGUON_MA = new SecureRandom();
     private static final Set<String> TRANG_THAI_NHAN_CAP_NHAT = Set.of("CHO_PHAN_HOI", "DONG_Y");
 
-    private final JdbcClient jdbc;
+    private final LienKetLoiMoiKhachRepository truyVanLienKetLoiMoiKhach;
     private final KhachMoiCuocHopRepository loiMoiRepository;
     private final ApplicationEventPublisher suKien;
     private final TrangThaiEmailDoiLich trangThaiDoiLich;
     private final String urlCongKhai;
     private final boolean batGuiEmail;
 
-    public LienKetLoiMoiKhachService(JdbcClient jdbc, KhachMoiCuocHopRepository loiMoiRepository,
+    public LienKetLoiMoiKhachService(LienKetLoiMoiKhachRepository truyVanLienKetLoiMoiKhach, KhachMoiCuocHopRepository loiMoiRepository,
             ApplicationEventPublisher suKien, TrangThaiEmailDoiLich trangThaiDoiLich, @Value("${app.url-cong-khai:http://localhost:5173}") String urlCongKhai,
             @Value("${app.email.enabled:false}") boolean batGuiEmail) {
-        this.jdbc = jdbc;
+        this.truyVanLienKetLoiMoiKhach = truyVanLienKetLoiMoiKhach;
         this.loiMoiRepository = loiMoiRepository;
         this.suKien = suKien;
         this.trangThaiDoiLich = trangThaiDoiLich;
@@ -59,25 +59,18 @@ public class LienKetLoiMoiKhachService {
     }
 
     void ghiNhan(KhachMoiCuocHop loiMoi, MaMoi ma, String noiDung) {
-        jdbc.sql("""
-                INSERT INTO cap_nhat_loi_moi_khach (khach_moi_cuoc_hop_id, ma_truy_cap_sha256, noi_dung)
-                VALUES (?, ?, ?)
-                """).params(loiMoi.getKhachMoiCuocHopId(), ma.bam(), noiDung).update();
+        truyVanLienKetLoiMoiKhach.ghiNhan(loiMoi.getKhachMoiCuocHopId(), ma.bam(), noiDung);
     }
 
     Optional<KhachMoiCuocHop> timTheoMa(String ma) {
         if (ma == null || !ma.matches("[A-Za-z0-9_-]{43}")) return Optional.empty();
         String bam = bamMa(ma);
-        return jdbc.sql("SELECT khach_moi_cuoc_hop_id FROM cap_nhat_loi_moi_khach WHERE ma_truy_cap_sha256 = ?")
-                .param(bam).query(Integer.class).optional().flatMap(loiMoiRepository::findById)
+        return truyVanLienKetLoiMoiKhach.timIdTheoMa(bam).flatMap(loiMoiRepository::findById)
                 .or(() -> loiMoiRepository.findByMaTruyCapSha256(bam));
     }
 
     List<CapNhat> lichSu(KhachMoiCuocHop loiMoi) {
-        return jdbc.sql("""
-                SELECT cap_nhat_id, noi_dung, ngay_cap_nhat FROM cap_nhat_loi_moi_khach
-                WHERE khach_moi_cuoc_hop_id = ? ORDER BY cap_nhat_id DESC LIMIT 50
-                """).param(loiMoi.getKhachMoiCuocHopId()).query(CapNhat.class).list();
+        return truyVanLienKetLoiMoiKhach.lichSu(loiMoi.getKhachMoiCuocHopId());
     }
 
     void baoDeXuatDoiLich(LichHop lich, String tieuDe, String noiDung, boolean guiLai) {
