@@ -17,6 +17,7 @@ import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.GoiYLichHopRepository;
 import com.example.demo.repository.LichHopRepository;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.PhongHopRepository;
@@ -31,6 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class LichHopService {
     private final JdbcClient jdbc;
+    private final GoiYLichHopRepository goiYLichHopRepository;
     private final PhanHoiDoiLichService phanHoiService;
     private final NhatKyDoiLichService nhatKyDoiLichService;
     private final CapNhatHoSoRealtime capNhatRealtime;
@@ -110,58 +112,22 @@ public class LichHopService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn ngày hôm nay hoặc tương lai, thời lượng 15–480 phút");
         var cuocHop = cuocHopRepository.findById(hop).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean trucTuyen = "TRUC_TUYEN".equals(cuocHop.getLoaiHinh());
-        // Dùng cùng tiêu chí nhận diện thành viên bận với ThanhVienCuocHopRepository.timNguoiTrungLich.
-        // Tập hợp cả chủ trì và thư ký, kể cả khi chưa xuất hiện trong danh sách thành viên.
-        var thanhVien = jdbc.sql("""
-                SELECT DISTINCT nd.nguoi_dung_id
-                FROM nguoi_dung nd JOIN cuoc_hop ch ON (
-                    ch.nguoi_chu_tri_id = nd.nguoi_dung_id OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
-                    OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv
-                        WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = nd.nguoi_dung_id
-                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI'))
-                    OR EXISTS (SELECT 1 FROM thanh_phan_de_xuat tp
-                        WHERE tp.de_xuat_id = ch.de_xuat_id AND tp.nguoi_dung_id = nd.nguoi_dung_id
-                        AND NOT EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv0
-                            WHERE tv0.cuoc_hop_id = ch.cuoc_hop_id AND tv0.nguoi_dung_id = nd.nguoi_dung_id)))
-                WHERE ch.cuoc_hop_id = :hop
-                """).param("hop", hop).query(Integer.class).list();
-        int soKhach = jdbc.sql("""
-                SELECT COUNT(*) FROM khach_moi_cuoc_hop
-                WHERE cuoc_hop_id = :hop AND trang_thai_moi NOT IN ('TU_CHOI','DA_HUY')
-                """).param("hop", hop).query(Integer.class).single();
+        var thanhVien = goiYLichHopRepository.layThanhVienDuKien(hop);
+        int soKhach = goiYLichHopRepository.demKhachMoiDuKien(hop);
         var dau = ngay.atStartOfDay();
         var cuoi = ngay.plusDays(5).atStartOfDay();
-        java.util.List<BoXepHangLichHop.BanNguoi> lichNguoi = thanhVien.isEmpty() ? List.of() : jdbc.sql("""
-                SELECT DISTINCT nd.nguoi_dung_id AS id, l.thoi_gian_bat_dau AS bat_dau, l.thoi_gian_ket_thuc AS ket_thuc
-                FROM nguoi_dung nd JOIN cuoc_hop ch ON (
-                    ch.nguoi_chu_tri_id = nd.nguoi_dung_id OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
-                    OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv
-                        WHERE tv.cuoc_hop_id = ch.cuoc_hop_id AND tv.nguoi_dung_id = nd.nguoi_dung_id
-                        AND tv.trang_thai_moi IN ('DA_XAC_NHAN', 'CHO_PHAN_HOI'))
-                    OR EXISTS (SELECT 1 FROM thanh_phan_de_xuat tp
-                        WHERE tp.de_xuat_id = ch.de_xuat_id AND tp.nguoi_dung_id = nd.nguoi_dung_id
-                        AND NOT EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv0
-                            WHERE tv0.cuoc_hop_id = ch.cuoc_hop_id AND tv0.nguoi_dung_id = nd.nguoi_dung_id)))
-                JOIN lich_hop l ON l.cuoc_hop_id = ch.cuoc_hop_id
-                WHERE nd.nguoi_dung_id IN (:nguoi) AND ch.cuoc_hop_id <> :hop
-                    AND ch.trang_thai NOT IN ('DA_HUY','DA_KET_THUC')
-                    AND l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :cuoi AND l.thoi_gian_ket_thuc > :dau
-                """).param("nguoi", thanhVien).param("hop", hop).param("dau", dau).param("cuoi", cuoi)
-                .query((rs, i) -> new BoXepHangLichHop.BanNguoi(rs.getInt("id"),
-                        rs.getObject("bat_dau", LocalDateTime.class), rs.getObject("ket_thuc", LocalDateTime.class))).list();
-        var phong = trucTuyen ? List.<BoXepHangLichHop.Phong>of() : phongHopRepository.findAll().stream()
-                .filter(p -> "SAN_SANG".equals(p.getTrangThai()) && p.getSucChua() != null)
-                .map(p -> new BoXepHangLichHop.Phong(p.getPhongHopId(), p.getTenPhongHop(), p.getSucChua())).toList();
+        var lichNguoi = goiYLichHopRepository.layLichBanThanhVien(hop, thanhVien, dau, cuoi).stream()
+                .map(l -> new BoXepHangLichHop.BanNguoi(l.id(), l.batDau(), l.ketThuc())).toList();
+
+        var phong = trucTuyen ? List.<BoXepHangLichHop.Phong>of()
+                : phongHopRepository.findByTrangThaiAndSucChuaIsNotNull("SAN_SANG").stream()
+                        .map(p -> new BoXepHangLichHop.Phong(p.getPhongHopId(), p.getTenPhongHop(), p.getSucChua()))
+                        .toList();
         LichHop lichDangDung = trucTuyen ? null : xacNhanLichHopService.layLichDaXacNhan(hop);
         int lichDangDungId = lichDangDung == null ? -1 : lichDangDung.getLichHopId();
-        var lichPhong = trucTuyen ? List.<BoXepHangLichHop.BanPhong>of() : jdbc.sql("""
-                SELECT phong_hop_id AS id, thoi_gian_bat_dau AS bat_dau, thoi_gian_ket_thuc AS ket_thuc
-                FROM lich_hop
-                WHERE phong_hop_id IS NOT NULL AND lich_hop_id <> :lichCu AND trang_thai = 'DA_XAC_NHAN'
-                AND thoi_gian_bat_dau < :cuoi AND thoi_gian_ket_thuc > :dau
-                """).param("lichCu", lichDangDungId).param("dau", dau).param("cuoi", cuoi)
-                .query((rs, i) -> new BoXepHangLichHop.BanPhong(rs.getInt("id"),
-                        rs.getObject("bat_dau", LocalDateTime.class), rs.getObject("ket_thuc", LocalDateTime.class))).list();
+        var lichPhong = trucTuyen ? List.<BoXepHangLichHop.BanPhong>of()
+                : goiYLichHopRepository.layLichBanPhong(lichDangDungId, dau, cuoi).stream()
+                        .map(l -> new BoXepHangLichHop.BanPhong(l.id(), l.batDau(), l.ketThuc())).toList();
         return BoXepHangLichHop.xep(ngay, phut, bayGio, trucTuyen, thanhVien.size() + soKhach, phong, lichPhong, lichNguoi)
                 .stream().map(g -> new GoiYLich(g.batDau(), g.ketThuc(), g.phongId(), g.tenPhong(), g.soNguoiBan(),
                         g.sucChua(), thanhVien.size(), soKhach)).toList();

@@ -1,11 +1,14 @@
 package com.example.demo.repository;
 
+import java.util.List;
 import com.example.demo.entity.PhongHop;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PhongHopRepository extends JpaRepository<PhongHop, Integer> {
+
+    List<PhongHop> findByTrangThaiAndSucChuaIsNotNull(String trangThai);
 
     boolean existsByTenPhongHopIgnoreCase(String tenPhongHop);
 
