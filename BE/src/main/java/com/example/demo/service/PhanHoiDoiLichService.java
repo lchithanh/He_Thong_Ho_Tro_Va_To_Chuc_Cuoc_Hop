@@ -1,19 +1,19 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.projection.PhanHoiDoiLichProjection.NguoiNhanDoiLich;
+
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import com.example.demo.service.LichHopService.PhanHoiDoiLich;
-import com.example.demo.service.LichHopService.TienDoDoiLich;
+import com.example.demo.dto.response.LichHopResponses.PhanHoiDoiLich;
+import com.example.demo.dto.response.LichHopResponses.TienDoDoiLich;
 
 /** Data operations for rescheduling; the caller owns permission checks and the transaction. */
 @Service
 @RequiredArgsConstructor
 public class PhanHoiDoiLichService {
     private final JdbcClient jdbc;
-
-    record NguoiNhanDoiLich(Integer nguoiDungId, boolean batBuoc) {}
 
     List<NguoiNhanDoiLich> taoDanhSach(Integer lichHopId, Integer cuocHopId, Integer nguoiDungId, boolean chiThongBao) {
         jdbc.sql("""
@@ -100,7 +100,6 @@ public class PhanHoiDoiLichService {
                 ) p
                 """).param("lich", lichHopId).query(TienDoDoiLich.class).single();
     }
-
 
     void dongBoLoiMoiSauKhiDoiLich(Integer cuocHopId, Integer lichHopId) {
         jdbc.sql("""

@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.projection.NhacChuanBiCuocHopProjection.Nhac;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,8 +17,6 @@ public class NhacChuanBiCuocHop {
     private final JdbcClient jdbc;
     private final CuocHopRepository cuocHopRepository;
     private final ThongBaoService thongBao;
-
-    public record Nhac(Integer cuocHopId, Integer nguoiDungId, LocalDateTime mocHop, String loai) {}
 
     @Scheduled(fixedDelayString = "${app.nhac-hop.delay-ms:300000}")
     @Transactional

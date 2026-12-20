@@ -16,8 +16,7 @@ import com.example.demo.dto.response.TaiLieuBienBanResponse;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
-import com.example.demo.service.LuuTaiLieuCuocHopService.TepTaiLieu;
-
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 
 import lombok.RequiredArgsConstructor;
 

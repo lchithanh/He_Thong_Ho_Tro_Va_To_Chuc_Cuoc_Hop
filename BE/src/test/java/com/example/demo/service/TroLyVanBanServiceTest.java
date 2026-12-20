@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -40,8 +42,8 @@ class TroLyVanBanServiceTest {
     @Test void chiLayNoiDungChotVaMaGhiChu() {
         hopDaKetThuc();
         when(so.xem(1, 6)).thenReturn(List.of(
-                new GhiChuCuocHopService.GhiChu(7, "A", "Lan", "Nháp", "Chọn A", 2, List.of()),
-                new GhiChuCuocHopService.GhiChu(8, "B", "Lan", "Nháp", " ", 1)));
+                new GhiChuCuocHopResponses.GhiChu(7, "A", "Lan", "Nháp", "Chọn A", 2, List.of()),
+                new GhiChuCuocHopResponses.GhiChu(8, "B", "Lan", "Nháp", " ", 1)));
         var kq = service.tao(1, 6, "ket-luan", false, null);
         assertTrue(kq.noiDung().contains("[GC-7] Chọn A"));
         assertFalse(kq.noiDung().contains("GC-8"));
@@ -52,7 +54,7 @@ class TroLyVanBanServiceTest {
     @Test void ghiChuLapBatThuongChanGuiDuLieuChoAi() {
         hopDaKetThuc();
         when(so.xem(1, 6)).thenReturn(List.of(
-                new GhiChuCuocHopService.GhiChu(79, "Ghi chú", "Lan", "", "aaaaaaaaaaaaaaaaaa", 1)));
+                new GhiChuCuocHopResponses.GhiChu(79, "Ghi chú", "Lan", "", "aaaaaaaaaaaaaaaaaa", 1)));
         var kq = service.tao(1, 6, "ket-luan", false, null);
         assertFalse(kq.aiSanSang());
         assertTrue(kq.canhBao().contains("Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."));

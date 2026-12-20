@@ -1,14 +1,13 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TaiLieuCuocHopResponses.FileDeXuat;
+
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -106,11 +105,6 @@ public class TaiLieuCuocHopService {
     // =====================================================
     // TẢI XUỐNG
     // =====================================================
-
-    public record FileDeXuat(
-            byte[] noiDung,
-            String tenFile) {
-    }
 
     @Transactional(readOnly = true)
     public FileDeXuat taiXuongDeXuat(

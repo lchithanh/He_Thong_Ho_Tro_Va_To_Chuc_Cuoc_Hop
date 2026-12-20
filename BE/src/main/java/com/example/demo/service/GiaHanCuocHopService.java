@@ -1,8 +1,11 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GiaHanCuocHopResponses.DuLieu;
+import com.example.demo.dto.response.GiaHanCuocHopResponses.Lan;
+import com.example.demo.dto.request.GiaHanCuocHopRequests.YeuCau;
+
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -30,11 +33,6 @@ public class GiaHanCuocHopService {
     private final ThongBaoService thongBao;
     private final ThongBaoEmailCuocHop email;
     private final CapNhatHoSoRealtime realtime;
-
-    public record YeuCau(LocalDateTime ketThucDangHieuLuc, Integer soPhut, String lyDo) {}
-    public record Lan(String ketThucCu, String ketThucMoi, String lyDo, String thoiDiem, String nguoiThucHien) {}
-    public record DuLieu(String ketThucKeHoach, String ketThucHienHanh, String thoiDiemMayChu,
-            boolean coTheGiaHan, List<Lan> lichSu) {}
 
     @Transactional(readOnly = true)
     public DuLieu xem(Integer id, Integer actor) {

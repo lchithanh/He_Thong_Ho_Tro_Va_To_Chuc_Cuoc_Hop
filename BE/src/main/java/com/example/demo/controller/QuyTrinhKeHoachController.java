@@ -1,5 +1,9 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.MoLaiKeHoachResponses;
+import com.example.demo.dto.response.PheDuyetKeHoachResponses;
+import com.example.demo.dto.response.QuyTrinhKeHoachResponses;
+
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.core.Authentication;
@@ -52,13 +56,13 @@ public class QuyTrinhKeHoachController {
     }
 
     @GetMapping("/{cuocHopId}/chuan-bi-trinh")
-    public QuyTrinhKeHoachService.ChuanBiTrinh chuanBiTrinh(@PathVariable Integer cuocHopId,
+    public QuyTrinhKeHoachResponses.ChuanBiTrinh chuanBiTrinh(@PathVariable Integer cuocHopId,
             Authentication auth) {
         return quyTrinhKeHoachService.layChuanBiTrinh(cuocHopId, layNguoiDungId(auth));
     }
 
     @GetMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/doi-chieu")
-    public PheDuyetKeHoachService.DoiChieuLanTrinh doiChieu(@PathVariable Integer cuocHopId,
+    public PheDuyetKeHoachResponses.DoiChieuLanTrinh doiChieu(@PathVariable Integer cuocHopId,
             @PathVariable Integer yeuCauId, Authentication auth) {
         return pheDuyetKeHoachService.layDoiChieuLanTrinh(cuocHopId, yeuCauId, layNguoiDungId(auth));
     }
@@ -124,13 +128,13 @@ public class QuyTrinhKeHoachController {
     public record XuLyMoLaiRequest(Integer deNghiId, Boolean dongY, String yKien) { }
 
     @GetMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/mo-lai")
-    public MoLaiKeHoachService.TrangThaiMoLai trangThaiMoLai(@PathVariable Integer cuocHopId,
+    public MoLaiKeHoachResponses.TrangThaiMoLai trangThaiMoLai(@PathVariable Integer cuocHopId,
             @PathVariable Integer yeuCauId, Authentication auth) {
         return moLaiKeHoachService.layTrangThai(cuocHopId, yeuCauId, layNguoiDungId(auth));
     }
 
     @GetMapping("/mo-lai/cho-toi")
-    public List<MoLaiKeHoachService.HoSoChoMoLai> choMoLai(Authentication auth) {
+    public List<MoLaiKeHoachResponses.HoSoChoMoLai> choMoLai(Authentication auth) {
         return moLaiKeHoachService.layChoXuLy(layNguoiDungId(auth));
     }
 
@@ -182,6 +186,4 @@ public class QuyTrinhKeHoachController {
         return nguoiDungHienTaiService.layNguoiDungId(auth);
     }
 }
-
-
 

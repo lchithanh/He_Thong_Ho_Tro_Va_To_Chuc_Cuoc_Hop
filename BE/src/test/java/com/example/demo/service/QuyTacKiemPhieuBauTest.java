@@ -3,7 +3,7 @@ package com.example.demo.service;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import com.example.demo.service.BauChonService.UngVien;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
 
 class QuyTacKiemPhieuBauTest {
     private UngVien ungVien(int id, int votes) {

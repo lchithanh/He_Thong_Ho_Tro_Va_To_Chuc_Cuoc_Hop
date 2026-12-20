@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.QuyTrinhKeHoachResponses.ChuanBiTrinh;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -40,8 +42,6 @@ public class QuyTrinhKeHoachService {
     private final ThongBaoService thongBaoService;
 
     
-    public record ChuanBiTrinh(Integer yeuCauTruocId, String trangThaiLanTrinh,
-            Integer lichHopId, List<Integer> taiLieuIds) { }
 
     @Transactional(readOnly = true)
     public ChuanBiTrinh layChuanBiTrinh(Integer cuocHopId, Integer nguoiId) {

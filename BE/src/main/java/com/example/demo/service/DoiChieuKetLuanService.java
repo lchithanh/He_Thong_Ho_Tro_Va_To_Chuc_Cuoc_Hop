@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.BaoCao;
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.Muc;
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.NguonBienBan;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,12 +33,6 @@ public class DoiChieuKetLuanService {
     private final KetLuanCuocHopRepository ketLuanRepository;
     private final QuyenKetLuanService quyenKetLuanService;
     private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
-
-    public record NguonBienBan(Integer bienBanId, String tieuDe, String trangThai, int phienBan, String noiDung) {}
-    public record Muc(String ma, String loai, String tieuDe, String noiDungNguon,
-            String trangThai, boolean chan, List<String> canhBao) {}
-    public record BaoCao(String phuongPhap, boolean duocTrinh, NguonBienBan bienBan,
-            List<Muc> cacMuc, List<String> canhBao) {}
 
     private static final Pattern DAU_KHOI = Pattern.compile("^(Biểu quyết|Bầu chọn) #(\\d+):.*$");
     private static final Pattern SO_PHIEU = Pattern.compile("^(.+:)\\s*(\\d+)\\s+(phiếu|lượt chọn)(.*)$");
@@ -87,7 +86,7 @@ public class DoiChieuKetLuanService {
         return "DA_PHE_DUYET".equals(trangThai) || "DA_PHAT_HANH".equals(trangThai);
     }
 
-    static List<Muc> soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
+    static List<Muc> soSanh(String noiDung, List<GoiYKetQuaBienBanResponses.GoiY> nguon) {
         Map<String, List<List<String>>> khoi = new HashMap<>();
         List<String> hienTai = null;
         for (String dongGoc : DoiChieuBienBanService.chuanHoaBoMaNguon(noiDung).split("\\n")) {

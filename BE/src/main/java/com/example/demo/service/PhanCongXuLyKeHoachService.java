@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import java.util.List;
+import com.example.demo.model.PhanCongXuLyKeHoachModel.TrangThaiVanBan;
+
 import java.util.Objects;
 import java.util.Set;
 
@@ -114,12 +115,6 @@ public class PhanCongXuLyKeHoachService {
                 && yeuCau.getTrangThai() == TrangThai.DA_DUYET
                 && yeuCau.getThuKyBanGiao() != null
                 && Objects.equals(yeuCau.getThuKyBanGiao().getNguoiDungId(), nguoiDungId);
-    }
-
-    public record TrangThaiVanBan(String bienBan, String ketLuan) {
-        boolean daHoanTat() {
-            return "DA_PHAT_HANH".equals(bienBan) && "DA_PHAT_HANH".equals(ketLuan);
-        }
     }
 
     public TrangThaiVanBan layTrangThaiVanBan(CuocHop cuocHop) {

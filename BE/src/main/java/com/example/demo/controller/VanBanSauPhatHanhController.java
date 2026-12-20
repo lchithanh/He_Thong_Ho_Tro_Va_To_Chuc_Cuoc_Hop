@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses;
+
 import com.example.demo.service.VanBanSauPhatHanhService;
 import com.example.demo.service.LichSuVanBanPhatHanh;
 import com.example.demo.service.NguoiDungHienTaiService;
@@ -20,26 +23,26 @@ public class VanBanSauPhatHanhController {
     private final KhoHoSoService kho;
 
     @GetMapping("/quyen")
-    public VanBanSauPhatHanhService.Quyen quyen(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
+    public VanBanSauPhatHanhResponses.Quyen quyen(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
         return service.quyen(cuocHopId, nguoiDungService.layNguoiDungId(auth));
     }
 
     @PostMapping("/de-nghi")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void deNghi(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("loai") String loai,
-            @RequestBody VanBanSauPhatHanhService.DeNghi yc, Authentication auth) {
+            @RequestBody VanBanSauPhatHanhRequests.DeNghi yc, Authentication auth) {
         service.deNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public LichSuVanBanPhatHanh.HieuLuc xuLy(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("loai") String loai, @RequestBody VanBanSauPhatHanhService.YeuCau yc, Authentication auth) {
+            @PathVariable("loai") String loai, @RequestBody VanBanSauPhatHanhRequests.YeuCau yc, Authentication auth) {
         return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public LichSuVanBanPhatHanh.HieuLuc xuLyKemTep(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("loai") String loai, @RequestPart("yeuCau") VanBanSauPhatHanhService.YeuCau yc,
+            @PathVariable("loai") String loai, @RequestPart("yeuCau") VanBanSauPhatHanhRequests.YeuCau yc,
             @RequestPart("tep") MultipartFile tep, Authentication auth) {
         return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc, tep);
     }

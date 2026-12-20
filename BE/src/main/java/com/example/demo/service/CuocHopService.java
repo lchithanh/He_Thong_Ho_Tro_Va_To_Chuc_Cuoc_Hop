@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.CuocHopResponses.BaoCaoKetThuc;
+import com.example.demo.dto.response.CuocHopResponses.PhienCanDong;
+import com.example.demo.dto.response.CuocHopResponses.LuaChonKeHoach;
+import com.example.demo.dto.response.DieuKienBatDauResponses;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -37,12 +42,6 @@ public class CuocHopService {
     private final DieuKienBatDauService dieuKienBatDau;
     private final LichSuPheDuyetService lichSuPheDuyetService;
     private final TomTatHoSoKetThuc tomTatHoSoKetThuc;
-
-    public record LuaChonKeHoach(
-            List<NguoiCoTheMoiResponse> nguoiChuTri,
-            List<NguoiCoTheMoiResponse> lanhDaoDuyet,
-            boolean canChonLanhDao,
-            List<NguoiCoTheMoiResponse> thuKyCuocHop, boolean thuKyNhomCoDinh, String capDuyetCuoiNhom, Integer nguoiDuyetNhomId) {}
 
     @Transactional(readOnly = true)
     public LuaChonKeHoach layLuaChonKeHoach(Integer cuocHopId, Integer nguoiDungId) {
@@ -209,7 +208,7 @@ public class CuocHopService {
     }
 
     @Transactional(readOnly = true)
-    public DieuKienBatDauService.BaoCao layDieuKienBatDau(Integer cuocHopId, Integer nguoiDungId) {
+    public DieuKienBatDauResponses.BaoCao layDieuKienBatDau(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop hop = cuocHopRepository.findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -267,12 +266,6 @@ public class CuocHopService {
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
     }
 
-    public record PhienCanDong(Integer id, String loai, String ten, String quyenDong, String trangThai, String hanhDong) {
-        public PhienCanDong(Integer id, String loai, String ten, String quyenDong) {
-            this(id, loai, ten, quyenDong, null, null);
-        }
-    }
-
     @Transactional(readOnly = true)
     public List<PhienCanDong> layPhienCanDong(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
@@ -281,10 +274,6 @@ public class CuocHopService {
         kiemTraQuyenDieuHanhCuocHop(hop, nguoiDungId);
         return ThaoTacCuocHop.dangDienRa(hop) && "DANG_DIEN_RA".equals(hop.getTrangThai()) ? layPhienDangMo(cuocHopId) : List.of();
     }
-
-    public record BaoCaoKetThuc(boolean duocKetThuc, int tongMoi, int coMat,
-            long soBieuQuyetDaDong, long soBieuQuyetNhap, List<PhienCanDong> phienCanDong, List<String> canhBao,
-            TomTatHoSoKetThuc.SoLieu hoSoBanGiao) {}
 
     @Transactional(readOnly = true)
     public BaoCaoKetThuc layDieuKienKetThuc(Integer cuocHopId, Integer nguoiDungId) {

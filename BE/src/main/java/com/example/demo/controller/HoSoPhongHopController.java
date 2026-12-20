@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.HoSoPhongHopResponses;
+import com.example.demo.dto.response.KhoHoSoResponses;
+
 import com.example.demo.service.KhoHoSoService;
 
 import java.nio.charset.StandardCharsets;
@@ -36,7 +39,7 @@ public class HoSoPhongHopController {
     private final NguoiDungHienTaiService nguoiDungHienTai;
 
     @GetMapping
-    public HoSoPhongHopService.HoSo xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    public HoSoPhongHopResponses.HoSo xem(@PathVariable Integer cuocHopId, Authentication auth) {
         return hoSoPhongHop.xem(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth));
     }
 
@@ -48,10 +51,9 @@ public class HoSoPhongHopController {
     }
 
     @GetMapping("/lich-su-tai")
-    public java.util.List<KhoHoSoService.LanTai> lichSu(@PathVariable Integer cuocHopId, Authentication auth) {
+    public java.util.List<KhoHoSoResponses.LanTai> lichSu(@PathVariable Integer cuocHopId, Authentication auth) {
         return kho.lichSu(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth));
     }
-
 
     @GetMapping("/{nhom}/tep/{taiLieuId}")
     public ResponseEntity<byte[]> docTep(@PathVariable Integer cuocHopId, @PathVariable String nhom,

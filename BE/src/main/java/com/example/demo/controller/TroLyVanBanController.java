@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.TroLyVanBanResponses;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.service.TroLyVanBanService;
@@ -14,7 +16,7 @@ public class TroLyVanBanController {
     private final NguoiDungHienTaiService nguoiDung;
     public record YeuCau(String loai, boolean dungAi, String maNguon) {}
     @PostMapping
-    public TroLyVanBanService.GoiY goiY(@PathVariable Integer cuocHopId, @RequestBody YeuCau request, Authentication auth) {
+    public TroLyVanBanResponses.GoiY goiY(@PathVariable Integer cuocHopId, @RequestBody YeuCau request, Authentication auth) {
         return service.tao(cuocHopId, nguoiDung.layNguoiDungId(auth), request.loai(), request.dungAi(), request.maNguon());
     }
 }

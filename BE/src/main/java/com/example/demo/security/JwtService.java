@@ -1,7 +1,8 @@
 package com.example.demo.security;
 
+import com.example.demo.model.JwtModel.PhienJwt;
+
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -62,8 +63,6 @@ public class JwtService {
         }
         return new PhienJwt(claims.getSubject(), claims.getExpiration().toInstant(), claims.get("role", String.class));
     }
-
-    public record PhienJwt(String tenDangNhap, Instant hetHanLuc, String maVaiTro) {}
 
     // Kiểm tra token hợp lệ và chưa hết hạn
     public boolean isTokenValid(String token, String username) {

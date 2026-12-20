@@ -1,5 +1,9 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses;
+
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
@@ -50,20 +54,20 @@ class VanBanSauPhatHanhServiceTest {
         when(realtime.nguoiDocVanBan(hop)).thenReturn(new NguoiDung[0]);
         when(goiY.tongHopKetQua(1)).thenReturn(List.of());
 
-        var yeuCau = new VanBanSauPhatHanhService.YeuCau("DINH_CHINH", "Sửa lỗi", "Mới", "Nội dung mới", 1);
+        var yeuCau = new VanBanSauPhatHanhRequests.YeuCau("DINH_CHINH", "Sửa lỗi", "Mới", "Nội dung mới", 1);
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
                 () -> service.xuLy(1, "bien-ban", 3, yeuCau)).getStatusCode());
         var thuKy = new NguoiDung();
         thuKy.setNguoiDungId(3);
         thuKy.setHoTen("Thư ký");
         when(nguoiService.layTaiKhoanHoatDong(3)).thenReturn(thuKy);
-        var deNghi = new VanBanSauPhatHanhService.DeNghi("DINH_CHINH", "Kiểm tra tên", 1);
+        var deNghi = new VanBanSauPhatHanhRequests.DeNghi("DINH_CHINH", "Kiểm tra tên", 1);
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
                 () -> service.deNghi(1, "bien-ban", 3, deNghi)).getStatusCode());
         when(phanCong.laThuKyDuocBanGiaoHoSo(hop, 3)).thenReturn(true);
-        assertEquals(new VanBanSauPhatHanhService.Quyen(true, false), service.quyen(1, 2));
-        assertEquals(new VanBanSauPhatHanhService.Quyen(false, true), service.quyen(1, 3));
-        assertEquals(new VanBanSauPhatHanhService.Quyen(false, false), service.quyen(1, 4));
+        assertEquals(new VanBanSauPhatHanhResponses.Quyen(true, false), service.quyen(1, 2));
+        assertEquals(new VanBanSauPhatHanhResponses.Quyen(false, true), service.quyen(1, 3));
+        assertEquals(new VanBanSauPhatHanhResponses.Quyen(false, false), service.quyen(1, 4));
         service.deNghi(1, "bien-ban", 3, deNghi);
         assertNull(bb.getLichSuSauPhatHanh());
         verify(thongBao).gui(eq(hop), eq(3), eq("BIEN_BAN_DE_NGHI_DIEU_CHINH"),
@@ -93,15 +97,15 @@ class VanBanSauPhatHanhServiceTest {
         when(tepService.luu(hop, chuTri, "bien-ban", file)).thenReturn(meta);
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () ->
                 service.xuLy(1, "bien-ban", 2,
-                        new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai phiên bản", null, null, 1), file)).getStatusCode());
+                        new VanBanSauPhatHanhRequests.YeuCau("THU_HOI", "Sai phiên bản", null, null, 1), file)).getStatusCode());
         verifyNoInteractions(tepService);
         var thuHoi = service.xuLy(1, "bien-ban", 2,
-                new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai văn bản", null, null, 2), file);
+                new VanBanSauPhatHanhRequests.YeuCau("THU_HOI", "Sai văn bản", null, null, 2), file);
         assertEquals(meta, thuHoi.lichSu().getLast().tep());
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, () ->
                 service.taiTep(1, "bien-ban", 4, 3)).getStatusCode());
         when(hopRepo.coQuyenDocVanBanDaPhatHanh(eq(1), eq(3), any(), any())).thenReturn(true);
-        var bytes = new LuuTaiLieuCuocHopService.TepTaiLieu("thu-hoi.pdf", new byte[]{1});
+        var bytes = new LuuTaiLieuCuocHopResponses.TepTaiLieu("thu-hoi.pdf", new byte[]{1});
         when(tepService.tai(1, "bien-ban", meta)).thenReturn(bytes);
         assertEquals(bytes, service.taiTep(1, "bien-ban", 3, 3));
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () ->
@@ -109,9 +113,9 @@ class VanBanSauPhatHanhServiceTest {
         assertEquals("DA_THU_HOI", thuHoi.trangThai());
         assertNull(thuHoi.noiDung());
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () -> service.xuLy(1, "bien-ban", 2,
-                new VanBanSauPhatHanhService.YeuCau("DINH_CHINH", "Sửa", "Tên", "Nội dung", 3))).getStatusCode());
+                new VanBanSauPhatHanhRequests.YeuCau("DINH_CHINH", "Sửa", "Tên", "Nội dung", 3))).getStatusCode());
         var thayThe = service.xuLy(1, "bien-ban", 2,
-                new VanBanSauPhatHanhService.YeuCau("THAY_THE", "Phát hành lại", "Bản thay thế", "Nội dung thay thế", 3));
+                new VanBanSauPhatHanhRequests.YeuCau("THAY_THE", "Phát hành lại", "Bản thay thế", "Nội dung thay thế", 3));
         assertEquals("HIEN_HANH", thayThe.trangThai());
         assertEquals(4, thayThe.lichSu().size());
         assertEquals(meta, thayThe.lichSu().get(2).tep());

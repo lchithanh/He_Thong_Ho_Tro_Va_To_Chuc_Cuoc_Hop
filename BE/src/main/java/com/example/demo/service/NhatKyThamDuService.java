@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.NhatKyThamDuResponses.Moc;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,9 +20,6 @@ public class NhatKyThamDuService {
     private static final String DOI_TUONG = "THAM_DU_CUOC_HOP";
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private final NhatKyHeThongRepository repository;
-
-    public record Moc(Integer nguoiDungId, String hoTen, String hanhDong, String thoiDiem,
-            Integer nguoiGhiNhanId, String roiLucTruoc) {}
 
     void ghi(Integer cuocHopId, Integer nguoiDungId, Integer actorId, NguoiDung actor,
             ThanhVienCuocHop tv, String hanhDong, LocalDateTime now, LocalDateTime roiLucTruoc) {

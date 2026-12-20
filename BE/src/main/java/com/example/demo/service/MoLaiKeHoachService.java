@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import com.example.demo.dto.response.MoLaiKeHoachResponses.HoSoChoMoLai;
+import com.example.demo.dto.response.MoLaiKeHoachResponses.TrangThaiMoLai;
+
 import java.util.List;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
@@ -32,14 +34,6 @@ public class MoLaiKeHoachService {
     private final NguoiDungHienTaiService nguoiDungHienTai;
     private final LichSuPheDuyetService lichSu;
     private final ThongBaoService thongBao;
-
-    public record TrangThaiMoLai(String trangThai, Integer deNghiId,
-            String nguoiDeNghi, String lyDoDeNghi, LocalDateTime thoiGianDeNghi,
-            String nguoiQuyetDinh, String lyDoXuLy, LocalDateTime thoiGianXuLy,
-            boolean duocDeNghi, boolean duocXuLy) { }
-
-    public record HoSoChoMoLai(Integer cuocHopId, Integer yeuCauPheDuyetId, String tieuDe,
-            TrangThaiMoLai moLai) { }
 
     @Transactional(readOnly = true)
     public TrangThaiMoLai layTrangThai(Integer cuocHopId, Integer yeuCauId, Integer nguoiId) {

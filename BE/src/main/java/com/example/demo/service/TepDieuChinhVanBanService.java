@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
@@ -53,7 +55,7 @@ public class TepDieuChinhVanBanService {
         return new LichSuVanBanPhatHanh.Tep(id, file.getOriginalFilename(), sha256(data));
     }
 
-    LuuTaiLieuCuocHopService.TepTaiLieu tai(Integer hopId, String loai, LichSuVanBanPhatHanh.Tep meta) {
+    LuuTaiLieuCuocHopResponses.TepTaiLieu tai(Integer hopId, String loai, LichSuVanBanPhatHanh.Tep meta) {
         var tl = taiLieuRepository.findById(meta.taiLieuId())
                 .filter(t -> loaiTep(loai).equals(t.getLoaiTaiLieu())
                         && t.getCuocHop() != null && hopId.equals(t.getCuocHop().getCuocHopId()))

@@ -203,7 +203,7 @@ public class ThanhVienCuocHopController {
     }
 
     @GetMapping("/{cuocHopId}/thanh-vien/nhat-ky-tham-du")
-    public List<com.example.demo.service.NhatKyThamDuService.Moc> layNhatKyThamDu(
+    public List<com.example.demo.dto.response.NhatKyThamDuResponses.Moc> layNhatKyThamDu(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return thanhVienCuocHopService.layNhatKyThamDu(cuocHopId,
                 nguoiDungHienTaiService.layNguoiDungId(authentication));

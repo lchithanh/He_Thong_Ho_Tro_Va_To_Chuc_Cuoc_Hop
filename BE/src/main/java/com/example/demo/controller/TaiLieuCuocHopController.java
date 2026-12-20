@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.TaiLieuCuocHopResponses;
+
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -81,7 +83,7 @@ public class TaiLieuCuocHopController {
             @PathVariable("taiLieuId") Integer taiLieuId,
             Authentication authentication) {
 
-        TaiLieuCuocHopService.FileDeXuat file =
+        TaiLieuCuocHopResponses.FileDeXuat file =
                 taiLieuCuocHopService.taiXuongDeXuat(
                         cuocHopId,
                         taiLieuId,

@@ -1,5 +1,7 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiTacVuNenResponses.TacVu;
+
 import com.example.demo.ai.exception.AiGeminiException;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -18,8 +20,6 @@ import java.util.function.Supplier;
 @Service
 public class AiTacVuNenService {
     private static final Logger log = LoggerFactory.getLogger(AiTacVuNenService.class);
-    public record TacVu(String id, String trangThai, String cheDo, Instant capNhat,
-                        Object ketQua, Map<String, Object> loi) {}
     private record Khoa(int hop, int user, String loai) {}
     private final Map<Khoa, TacVu> jobs = new HashMap<>();
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(2, 2, 0L, TimeUnit.SECONDS,

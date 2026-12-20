@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.model.BieuQuyetModel;
+import com.example.demo.model.BauChonModel;
+import com.example.demo.dto.response.BauChonResponses;
+import com.example.demo.dto.response.DoiChieuKetLuanResponses;
+
 import com.example.demo.dto.response.KetQuaBieuQuyetResponse;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
@@ -25,11 +30,11 @@ class GoiYKetQuaBienBanServiceTest {
         var k = new KetQuaBieuQuyetResponse(3,"DA_DONG", 5, 4, 1, false,
                 List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1,"Đồng ý",3),
                         new KetQuaBieuQuyetResponse.KetQuaLuaChon(2,"Không đồng ý",1)), null, List.of("Riêng tư"), "CONG_KHAI", null);
-        when(bq.layTongHopDaDong(1)).thenReturn(List.of(new BieuQuyetService.TongHopDaDong("Kế hoạch","TAN_THANH",k)));
-        var v = new BauChonService.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
-        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện",v,
-                List.of(new BauChonService.UngVien(1,"Nguyễn A",3,"DUOC_CHON")),
-                new BauChonService.ThongKeVong(5,4),true,false)));
+        when(bq.layTongHopDaDong(1)).thenReturn(List.of(new BieuQuyetModel.TongHopDaDong("Kế hoạch","TAN_THANH",k)));
+        var v = new BauChonResponses.Vong(4, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
+        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonModel.TongHopVong("Bầu đại diện",v,
+                List.of(new BauChonResponses.UngVien(1,"Nguyễn A",3,"DUOC_CHON")),
+                new BauChonResponses.ThongKeVong(5,4),true,false)));
         var ds = new GoiYKetQuaBienBanService(hopRepo,bbRepo,quyen,bq,bc).layGoiY(1,2);
         verify(quyen).kiemTraQuyenSoan(hop,2);
         assertEquals(2,ds.size());
@@ -55,12 +60,12 @@ class GoiYKetQuaBienBanServiceTest {
                 List.of(new KetQuaBieuQuyetResponse.KetQuaLuaChon(1, "Đồng ý", 0)),
                 null, List.of(), "CONG_KHAI", null);
         when(bq.layTongHopDaDong(2)).thenReturn(List.of(
-                new BieuQuyetService.TongHopDaDong("Thông qua kế hoạch", "TAN_THANH", ketQua)));
-        var vong = new BauChonService.Vong(9, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
+                new BieuQuyetModel.TongHopDaDong("Thông qua kế hoạch", "TAN_THANH", ketQua)));
+        var vong = new BauChonResponses.Vong(9, 2, null, 1, 1, 1, "DA_CHOT", "EXACT_N", null);
         when(bc.layTongHopDaChot(2)).thenReturn(List.of(
-                new BauChonService.TongHopVong("Bầu đại diện", vong,
-                        List.of(new BauChonService.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),
-                        new BauChonService.ThongKeVong(4, 0), false, false)));
+                new BauChonModel.TongHopVong("Bầu đại diện", vong,
+                        List.of(new BauChonResponses.UngVien(1, "Nguyễn A", 0, "CHUA_DU_DIEU_KIEN")),
+                        new BauChonResponses.ThongKeVong(4, 0), false, false)));
 
         var ds = new GoiYKetQuaBienBanService(hopRepo, bbRepo, quyen, bq, bc).layGoiY(2, 3);
 
@@ -76,10 +81,10 @@ class GoiYKetQuaBienBanServiceTest {
     void ghiNhanVongBauBiDungKhongSuyDienNguoiThang() {
         var bq = mock(BieuQuyetService.class);
         var bc = mock(BauChonService.class);
-        var v = new BauChonService.Vong(12, 3, null, 1, 1, 1, "DA_HUY", "EXACT_N", "Không đủ cử tri");
-        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonService.TongHopVong("Bầu đại diện", v,
-                List.of(new BauChonService.UngVien(1, "Ứng viên A", 0, null)),
-                new BauChonService.ThongKeVong(0, 0), false, false)));
+        var v = new BauChonResponses.Vong(12, 3, null, 1, 1, 1, "DA_HUY", "EXACT_N", "Không đủ cử tri");
+        when(bc.layTongHopDaChot(1)).thenReturn(List.of(new BauChonModel.TongHopVong("Bầu đại diện", v,
+                List.of(new BauChonResponses.UngVien(1, "Ứng viên A", 0, null)),
+                new BauChonResponses.ThongKeVong(0, 0), false, false)));
         var ds = new GoiYKetQuaBienBanService(mock(CuocHopRepository.class),
                 mock(BienBanCuocHopRepository.class), mock(QuyenBienBanService.class), bq, bc).tongHopKetQua(1);
         assertFalse(ds.getFirst().batThuong());
@@ -99,8 +104,8 @@ class GoiYKetQuaBienBanServiceTest {
                         new KetQuaBieuQuyetResponse.KetQuaLuaChon(2, "Không đồng ý", 2)),
                 "THONG_QUA", List.of(), "CONG_KHAI", null, new java.math.BigDecimal("80"), true);
         when(bq.layTongHopDaDong(1)).thenReturn(List.of(
-                new BieuQuyetService.TongHopDaDong("Nghị quyết", "TAN_THANH", goc, null, 11),
-                new BieuQuyetService.TongHopDaDong("Nghị quyết", "TAN_THANH", moi, 10, null)));
+                new BieuQuyetModel.TongHopDaDong("Nghị quyết", "TAN_THANH", goc, null, 11),
+                new BieuQuyetModel.TongHopDaDong("Nghị quyết", "TAN_THANH", moi, 10, null)));
         var ds = new GoiYKetQuaBienBanService(mock(CuocHopRepository.class),
                 mock(BienBanCuocHopRepository.class), mock(QuyenBienBanService.class), bq, bc).tongHopKetQua(1);
         assertFalse(ds.get(0).batThuong());
@@ -109,7 +114,7 @@ class GoiYKetQuaBienBanServiceTest {
         assertTrue(ds.get(1).noiDung().contains("Biểu quyết lại từ phiên #10"));
         String noiDung = ds.get(0).noiDung() + "\n\n" + ds.get(1).noiDung();
         assertTrue(DoiChieuBienBanService.soSanh(noiDung, ds).duocTrinh());
-        assertTrue(DoiChieuKetLuanService.soSanh(noiDung, ds).stream().noneMatch(DoiChieuKetLuanService.Muc::chan));
+        assertTrue(DoiChieuKetLuanService.soSanh(noiDung, ds).stream().noneMatch(DoiChieuKetLuanResponses.Muc::chan));
         assertFalse(DoiChieuBienBanService.soSanh(noiDung.replace("tại #11", "tại #99"), ds).duocTrinh());
     }
 }

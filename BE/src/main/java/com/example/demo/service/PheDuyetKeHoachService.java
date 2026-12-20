@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.PheDuyetKeHoachResponses.DoiChieuLanTrinh;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -298,9 +300,6 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
                 .toList();
     }
 
-    public record DoiChieuLanTrinh(String trangThai, ChiTietKeHoachPheDuyetResponse truoc,
-            ChiTietKeHoachPheDuyetResponse sau, String lyDoTraLai, String nguoiTraLai, String giaiTrinh) { }
-
     @Transactional(readOnly = true)
     public DoiChieuLanTrinh layDoiChieuLanTrinh(Integer cuocHopId, Integer yeuCauId, Integer nguoiId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
@@ -398,6 +397,4 @@ public List<LichSuKeHoachResponse> layLichSuPheDuyetKeHoach(
                 nguoiTrinhId, ghiChuTrinh, lanhDaoDuyetId, taiLieuIds);
     }
 }
-
-
 

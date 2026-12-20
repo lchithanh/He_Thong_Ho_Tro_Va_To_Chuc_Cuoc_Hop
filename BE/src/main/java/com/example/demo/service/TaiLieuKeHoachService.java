@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TaiLieuKeHoachResponses.TepTaiXuong;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -59,8 +61,6 @@ public class TaiLieuKeHoachService {
 
     @Value("${app.upload.ke-hoach-dir:uploads/ke-hoach-cuoc-hop}")
     private String thuMucUpload;
-
-    public record TepTaiXuong(byte[] noiDung, String tenFile, String dinhDangFile) { }
 
     @Transactional
     public Integer taiLen(Integer cuocHopId, Integer nguoiId, MultipartFile file) {
@@ -394,6 +394,4 @@ public class TaiLieuKeHoachService {
         return new ResponseStatusException(status, message);
     }
 }
-
-
 

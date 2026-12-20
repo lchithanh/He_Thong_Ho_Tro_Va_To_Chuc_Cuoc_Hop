@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.NhatKyThamDuResponses;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -529,7 +531,7 @@ public class ThanhVienCuocHopService {
         diemDanhCuocHopService.ghiNhanQuayLai(cuocHopId, nguoiDungId, thuKyId);
     }
 
-    public java.util.List<NhatKyThamDuService.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
+    public java.util.List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
         return diemDanhCuocHopService.layNhatKyThamDu(cuocHopId, actorId);
     }
 

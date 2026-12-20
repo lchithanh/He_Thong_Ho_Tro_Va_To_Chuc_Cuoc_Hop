@@ -1,5 +1,7 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiTacVuNenResponses;
+
 import com.example.demo.ai.exception.AiGeminiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -9,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AiTacVuNenServiceTest {
-    private AiTacVuNenService.TacVu waitFor(AiTacVuNenService service, String state) throws Exception {
+    private AiTacVuNenResponses.TacVu waitFor(AiTacVuNenService service, String state) throws Exception {
         for (int i=0;i<200;i++) {
             var j=service.xem(176,1,"BIEN_BAN");
             if(j!=null && state.equals(j.trangThai())) return j;

@@ -1,8 +1,13 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.BauChonResponses.KetQuaCuocBau;
+import com.example.demo.dto.response.BauChonResponses.KetQuaVong;
+import com.example.demo.dto.response.BauChonResponses.NguoiTrungVong;
+import com.example.demo.dto.response.BauChonResponses.Vong;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
+
 import java.util.*;
 import java.util.stream.Collectors;
-import com.example.demo.service.BauChonService.*;
 
 /** Tái dựng kết quả từng lượt từ số phiếu đã ghi, rồi hợp nhất chuỗi phân định.
  * Không dùng ket_qua đã bị ghi đè ở dữ liệu lịch sử làm căn cứ chọn người. */

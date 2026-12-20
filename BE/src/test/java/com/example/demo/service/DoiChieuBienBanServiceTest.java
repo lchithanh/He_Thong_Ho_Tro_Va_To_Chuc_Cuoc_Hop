@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -7,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class DoiChieuBienBanServiceTest {
     private static final String NOI_DUNG = "Biểu quyết #7: Kế hoạch\n4/5 người đã bỏ phiếu\n- Đồng ý: 4 phiếu\nPhương án dẫn đầu: Đồng ý";
 
-    private GoiYKetQuaBienBanService.GoiY nguon(boolean batThuong) {
-        return new GoiYKetQuaBienBanService.GoiY("BQ-7", "BIEU_QUYET", "Kế hoạch",
+    private GoiYKetQuaBienBanResponses.GoiY nguon(boolean batThuong) {
+        return new GoiYKetQuaBienBanResponses.GoiY("BQ-7", "BIEU_QUYET", "Kế hoạch",
                 "4/5", "Đồng ý", NOI_DUNG, List.of(), batThuong);
     }
 
@@ -75,8 +77,8 @@ class DoiChieuBienBanServiceTest {
                 List.of()).cacMuc().get(0).trangThai());
     }
 
-    private GoiYKetQuaBienBanService.GoiY bau(String noiDung) {
-        return new GoiYKetQuaBienBanService.GoiY("BC-8", "BAU_CHON", "Bầu đại diện",
+    private GoiYKetQuaBienBanResponses.GoiY bau(String noiDung) {
+        return new GoiYKetQuaBienBanResponses.GoiY("BC-8", "BAU_CHON", "Bầu đại diện",
                 "3/3", "Kết quả", noiDung, List.of(), false);
     }
 
@@ -102,7 +104,7 @@ class DoiChieuBienBanServiceTest {
     @Test
     void giuDungHinhThucBoPhieu() {
         String goc = NOI_DUNG.replace("4/5 người đã bỏ phiếu", "4/5 người đã bỏ phiếu\nHình thức bỏ phiếu: Bỏ phiếu kín");
-        var kq = new GoiYKetQuaBienBanService.GoiY("BQ-7","BIEU_QUYET","Kế hoạch","4/5","Đồng ý",goc,List.of(),false);
+        var kq = new GoiYKetQuaBienBanResponses.GoiY("BQ-7","BIEU_QUYET","Kế hoạch","4/5","Đồng ý",goc,List.of(),false);
         assertTrue(DoiChieuBienBanService.soSanh(goc,List.of(kq)).duocTrinh());
         assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Bỏ phiếu kín","Công khai"),List.of(kq)).duocTrinh());
         assertFalse(DoiChieuBienBanService.soSanh(goc.replace("Hình thức bỏ phiếu: Bỏ phiếu kín\n",""),List.of(kq)).duocTrinh());

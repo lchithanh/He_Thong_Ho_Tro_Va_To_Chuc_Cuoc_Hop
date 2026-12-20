@@ -1,13 +1,13 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiLichSuPhanTichResponses.ChiTiet;
+
 import com.example.demo.ai.repository.AiKetQuaPhanTichRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.JsonNode;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,7 +18,6 @@ public class AiLichSuPhanTichService {
     public AiLichSuPhanTichService(AiQuyenCuocHopService permissions, AiKetQuaPhanTichRepository repository) {
         this.permissions = permissions; this.repository = repository;
     }
-    public record ChiTiet(int ketQuaAiId, LocalDateTime thoiGianKetThuc, JsonNode hoSo) {}
     @Transactional(readOnly = true)
     public List<AiKetQuaPhanTichRepository.LichSu> danhSach(int hopId, int userId, int page) {
         permissions.kiemTra(hopId, userId);

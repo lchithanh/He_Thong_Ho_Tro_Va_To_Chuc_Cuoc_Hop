@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import com.example.demo.dto.response.TheoDoiThongBaoHopResponses.Muc;
+
 import java.util.List;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
@@ -18,8 +19,6 @@ public class TheoDoiThongBaoHopService {
     private final ThongBaoRepository repository;
     private final NguoiDungHienTaiService nguoiDung;
     private final DieuKienBatDauService dieuKien;
-    public record Muc(Integer id, String hoTen, String tieuDe, String loai, LocalDateTime ngayTao,
-            boolean daDoc, LocalDateTime thoiGianDoc) {}
 
     @Transactional(readOnly = true)
     public List<Muc> xem(Integer id, Integer actor) {

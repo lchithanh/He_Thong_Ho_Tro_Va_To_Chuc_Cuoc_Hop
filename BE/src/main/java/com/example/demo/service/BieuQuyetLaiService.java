@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.BieuQuyetLaiResponses.Lan;
+import com.example.demo.dto.request.BieuQuyetLaiRequests.YeuCau;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -29,8 +32,6 @@ public class BieuQuyetLaiService {
     private final ThanhVienCuocHopRepository thanhVien;
     private final NhatKyHeThongRepository nhatKy;
     private final NguoiDungHienTaiService nguoiDung;
-    public record YeuCau(Integer thoiLuongPhut, String lyDo) {}
-    public record Lan(Integer phienGocId, Integer phienMoiId, String lyDo, String thoiDiem) {}
 
     @Transactional(readOnly = true)
     public List<Lan> lichSu(Integer hopId, Integer actor) {

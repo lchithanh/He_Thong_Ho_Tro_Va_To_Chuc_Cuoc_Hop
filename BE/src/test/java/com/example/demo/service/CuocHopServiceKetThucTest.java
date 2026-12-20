@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.BauChonResponses;
+import com.example.demo.dto.response.DieuKienBatDauResponses;
+import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection;
+import com.example.demo.dto.response.TomTatHoSoKetThucResponses;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -48,13 +53,13 @@ class CuocHopServiceKetThucTest {
 
     @Test void baoCaoBanGiaoKhongBatBuocAIHoacNghiQuyet() {
         when(hopRepo.findById(10)).thenReturn(Optional.of(hop));
-        var thamDu = mock(DieuKienBatDauService.BaoCao.class);
+        var thamDu = mock(DieuKienBatDauResponses.BaoCao.class);
         when(thamDu.datTyLe()).thenReturn(true);
         when(thamDu.coMat()).thenReturn(3);
         when(thamDu.tongMoi()).thenReturn(4);
         when(dieuKien.baoCao(eq(hop),eq(1),any(LocalDateTime.class))).thenReturn(thamDu);
         when(bqRepo.findByCuocHop_CuocHopId(10)).thenReturn(List.of());
-        when(tomTat.lay(10)).thenReturn(new TomTatHoSoKetThuc.SoLieu(0,0,0,0,2,false));
+        when(tomTat.lay(10)).thenReturn(new TomTatHoSoKetThucResponses.SoLieu(0,0,0,0,2,false));
         var bc=service.layDieuKienKetThuc(10,1);
         assertTrue(bc.duocKetThuc());
         assertFalse(bc.hoSoBanGiao().coNhapAI());
@@ -74,14 +79,14 @@ class CuocHopServiceKetThucTest {
 
     @Test void chanKhiConBauPhuChuaMo() {
         when(bau.layVongCanXuLy(10)).thenReturn(List.of(
-                new QuyTacKetThucCuocHop.Luot(3,2,1,"Bầu phụ",1,"NHAP")));
+                new QuyTacKetThucCuocHopProjection.Luot(3,2,1,"Bầu phụ",1,"NHAP")));
         assertThrows(ResponseStatusException.class, () -> service.ketThucCuocHop(10,1));
         assertNull(hop.getThoiGianKetThucThucTe());
         verifyNoInteractions(thongBao, realtime);
     }
 
     @Test void chanKhiConDeCu() {
-        when(bau.layDeCuDangMo(10)).thenReturn(List.of(new BauChonService.CuocBau(
+        when(bau.layDeCuDangMo(10)).thenReturn(List.of(new BauChonResponses.CuocBau(
                 4,"Đề cử mới",true,"DANG_DE_CU",1,"BOTH",null,"AN_DANH")));
         var ex = assertThrows(ResponseStatusException.class, () -> service.ketThucCuocHop(10,1));
         assertEquals(HttpStatus.CONFLICT,ex.getStatusCode());

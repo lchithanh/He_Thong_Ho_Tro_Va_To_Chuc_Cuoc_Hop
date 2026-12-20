@@ -1,11 +1,15 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.request.DongHoSoCuocHopRequests.YeuCau;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.TrangThaiHoSo;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.Moc;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.DieuKien;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichSuPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.*;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -33,11 +37,6 @@ public class DongHoSoCuocHopService {
     private final ThongBaoService thongBao;
     private final CapNhatHoSoRealtime realtime;
 
-    public record DieuKien(String ma, String ten, boolean dat, String chiTiet) {}
-    public record Moc(Integer id, String hanhDong, String nguoi, LocalDateTime thoiDiem, String ghiChu) {}
-    public record TrangThaiHoSo(String trangThai, boolean duocDong, boolean duocMoLai,
-            String phienKiemTra, List<DieuKien> dieuKien, List<Moc> lichSu) {}
-    public record YeuCau(String phienKiemTra, String lyDo) {}
     private record VanBan(Integer id, int phien, String trangThai, boolean hieuLuc) {}
     private record KiemTra(List<DieuKien> dk, String dauVet, List<LichSuPheDuyet> moc, String trangThai, String phien) {
         boolean duDieuKien() { return dk.stream().allMatch(DieuKien::dat); }

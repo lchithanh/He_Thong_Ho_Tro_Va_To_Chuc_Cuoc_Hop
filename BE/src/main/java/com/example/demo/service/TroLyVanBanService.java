@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+import com.example.demo.dto.response.TroLyVanBanResponses.GoiY;
+
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.repository.BienBanCuocHopRepository;
@@ -43,13 +46,12 @@ public class TroLyVanBanService {
     @Value("${EMEETING_AI_MODEL:}") private String model;
     private static final Pattern NOI_DUNG_LAP_BAT_THUONG = Pattern.compile("(?iu)(.)\\1{7,}");
 
-    public record GoiY(String cheDo, String noiDung, List<String> nguon, String canhBao, String maNguon, boolean aiSanSang, String bienBanThamChieu, String dichVu, List<LichSuTroLyService.Lan> lichSu) {}
     @Transactional
     public GoiY tao(Integer hopId, Integer nd, String loai, boolean dungAi, String maNguon) {
         var hop = hopRepository.findById(hopId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!"DA_KET_THUC".equals(hop.getTrangThai())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa kết thúc");
         String nguon;
-        List<GhiChuCuocHopService.GhiChu> ghiChuKetLuan = List.of();
+        List<GhiChuCuocHopResponses.GhiChu> ghiChuKetLuan = List.of();
         var refs = new ArrayList<String>();
         if ("bien-ban".equals(loai)) {
             nguon = ghiChu.taoDuLieuBanNhap(hopId, nd, false).noiDungChinhThuc();

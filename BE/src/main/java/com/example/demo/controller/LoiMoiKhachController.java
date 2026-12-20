@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses;
+
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -14,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.service.KhachNgoaiCuocHopService;
-import com.example.demo.service.KhachNgoaiCuocHopService.LoiMoiKhach;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.LoiMoiKhach;
 
 import lombok.RequiredArgsConstructor;
 
@@ -42,7 +44,7 @@ public class LoiMoiKhachController {
         return traTep(khachNgoai.taiGiayMoi(ma));
     }
 
-    private ResponseEntity<byte[]> traTep(KhachNgoaiCuocHopService.TepCongBo tep) {
+    private ResponseEntity<byte[]> traTep(KhachNgoaiCuocHopResponses.TepCongBo tep) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Content-Type-Options", "nosniff")
                 .contentType(MediaType.parseMediaType(tep.kieuTep())).body(tep.noiDung());
     }

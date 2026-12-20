@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.model.BieuQuyetModel.TongHopDaDong;
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.security.GeneralSecurityException;
@@ -851,16 +854,9 @@ public class BieuQuyetService {
     }
 
     @Transactional(readOnly = true)
-    public LuuTaiLieuCuocHopService.TepTaiLieu taiLieuNghiQuyet(Integer cuocHopId, Integer bieuQuyetId, Integer nguoiDungId) {
+    public LuuTaiLieuCuocHopResponses.TepTaiLieu taiLieuNghiQuyet(Integer cuocHopId, Integer bieuQuyetId, Integer nguoiDungId) {
         var bieuQuyet = timBieuQuyetDuocPhepXem(cuocHopId, bieuQuyetId, nguoiDungId);
         return nghiQuyetService.docTep(cuocHopId, bieuQuyet.getTaiLieuNghiQuyetId());
-    }
-
-    record TongHopDaDong(String tieuDe, String phuongThuc, KetQuaBieuQuyetResponse ketQua,
-            Integer phienGocId, Integer phienLaiDaDongId) {
-        TongHopDaDong(String tieuDe, String phuongThuc, KetQuaBieuQuyetResponse ketQua) {
-            this(tieuDe, phuongThuc, ketQua, null, null);
-        }
     }
 
     // Chỉ dùng khi bên gọi đã kiểm tra quyền soạn biên bản.

@@ -1,4 +1,5 @@
 package com.example.demo.ai.repository;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import java.util.List;

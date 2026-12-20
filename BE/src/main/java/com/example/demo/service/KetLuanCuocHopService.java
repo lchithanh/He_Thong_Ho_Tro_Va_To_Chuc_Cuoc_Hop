@@ -42,7 +42,6 @@ public class KetLuanCuocHopService {
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final YeuCauPheDuyetRepository yeuCauPheDuyetRepository;
 
-
     @Transactional
     public KetLuanCuocHopResponse taoKetLuanNhap(
             Integer cuocHopId,
@@ -58,7 +57,6 @@ public class KetLuanCuocHopService {
                     HttpStatus.BAD_REQUEST, "Mã cuộc họp không hợp lệ");
         }
         kiemTraNoiDungKetLuan(request);
-
 
         var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiSoan = nguoiDungHienTaiService
@@ -228,8 +226,6 @@ public class KetLuanCuocHopService {
         return toResponse(timKetLuanDuocXem(cuocHopId, nguoiDangNhapId));
     }
     
-    public record TepKetLuanTaiXuong(String tenFile, byte[] noiDung) {
-    }
 
     
     private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan) {

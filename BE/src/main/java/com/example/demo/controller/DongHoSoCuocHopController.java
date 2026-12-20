@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.request.DongHoSoCuocHopRequests;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses;
+
 import com.example.demo.service.DongHoSoCuocHopService;
 import com.example.demo.service.NguoiDungHienTaiService;
 import lombok.RequiredArgsConstructor;
@@ -14,13 +17,13 @@ public class DongHoSoCuocHopController {
     private final DongHoSoCuocHopService service;
     private final NguoiDungHienTaiService nguoiDung;
     @GetMapping
-    public DongHoSoCuocHopService.TrangThaiHoSo xem(@PathVariable("hop") int hop, Authentication auth) {
+    public DongHoSoCuocHopResponses.TrangThaiHoSo xem(@PathVariable("hop") int hop, Authentication auth) {
         return service.xem(hop,nguoiDung.layNguoiDungId(auth));
     }
     @PostMapping("/{thaoTac}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void xuLy(@PathVariable("hop") int hop,@PathVariable("thaoTac") String thaoTac,
-            @RequestBody DongHoSoCuocHopService.YeuCau yc,Authentication auth) {
+            @RequestBody DongHoSoCuocHopRequests.YeuCau yc,Authentication auth) {
         service.xuLy(hop,nguoiDung.layNguoiDungId(auth),thaoTac,yc);
     }
 }

@@ -3,7 +3,7 @@ package com.example.demo.service;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import com.example.demo.service.QuyTacKetThucCuocHop.Luot;
+import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection.Luot;
 
 class QuyTacKetThucCuocHopTest {
     private Luot l(int id, Integer prev, int election, int stage, String status) {

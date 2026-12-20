@@ -31,7 +31,6 @@ import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
-import com.example.demo.service.ThongBaoEmailCuocHop.EmailCanGui;
 import org.mockito.ArgumentCaptor;
 
 class ThanhVienCuocHopServiceTest {

@@ -1,6 +1,10 @@
 package com.example.demo.service;
 
-import java.util.List;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.DanhMucDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.PhongHopDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.NhanSuDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.PhongBanDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.NoiDungDeXuatGoc;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,9 +28,6 @@ public class DanhMucDeXuatService {
     private final PhongBanRepository phongBanRepository;
     private final PhanQuyenCuocHopService phanQuyenCuocHopService;
 
-    public record NoiDungDeXuatGoc(String tieuDe, String mucTieu, String noiDungDuKien, String loaiHinh,
-            Integer thoiLuongDuKienPhut, String tenNguoiDeXuat, ThongTinBoSungDeXuatDto thongTinDeXuat) {}
-
     @Transactional(readOnly = true)
     public NoiDungDeXuatGoc layNoiDungGoc(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
@@ -41,13 +42,6 @@ public class DanhMucDeXuatService {
                 deXuat.getLoaiHinh(), deXuat.getThoiLuongDuKienPhut(),
                 deXuat.getNguoiDeXuat().getHoTen(), ThongTinBoSungDeXuatDto.tu(deXuat.getThongTinBoSung()));
     }
-
-    public record PhongBanDeXuat(Integer phongBanId, String tenPhongBan) {}
-    public record NhanSuDeXuat(Integer nguoiDungId, String hoTen, Integer phongBanId, String tenPhongBan,
-            String chucVu, String capNhanSu) {}
-    public record PhongHopDeXuat(Integer phongHopId, String tenPhongHop, String viTri) {}
-    public record DanhMucDeXuat(List<NhanSuDeXuat> nhanSu, List<PhongBanDeXuat> phongBan,
-            List<PhongHopDeXuat> phongHop) {}
 
     @Transactional(readOnly = true)
     public DanhMucDeXuat layDanhMucDeXuat(Integer nguoiDungId) {

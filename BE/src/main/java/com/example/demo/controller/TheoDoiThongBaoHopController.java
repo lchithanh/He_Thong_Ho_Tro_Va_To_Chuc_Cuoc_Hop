@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.TheoDoiThongBaoHopResponses;
+
 import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +16,7 @@ public class TheoDoiThongBaoHopController {
     private final TheoDoiThongBaoHopService service;
     private final NguoiDungHienTaiService nguoiDung;
     @GetMapping
-    public List<TheoDoiThongBaoHopService.Muc> xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    public List<TheoDoiThongBaoHopResponses.Muc> xem(@PathVariable Integer cuocHopId, Authentication auth) {
         return service.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
 }

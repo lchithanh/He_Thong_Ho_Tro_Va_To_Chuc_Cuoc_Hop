@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TomTatHoSoKetThucResponses.SoLieu;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -9,9 +11,6 @@ public class TomTatHoSoKetThuc {
     private final JdbcClient jdbc;
 
     public TomTatHoSoKetThuc(JdbcClient jdbc) { this.jdbc = jdbc; }
-
-    public record SoLieu(long soGhiChu, long soVongBauDaChot, long soVongBauDaDung,
-            long soNghiQuyetThongQua, long soNghiQuyetChuaXuLy, boolean coNhapAI) {}
 
     public SoLieu lay(int hop) {
         return jdbc.sql("""

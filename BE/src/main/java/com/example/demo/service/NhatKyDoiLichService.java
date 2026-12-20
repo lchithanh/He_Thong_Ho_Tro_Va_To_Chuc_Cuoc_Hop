@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import com.example.demo.service.LichHopService.NhatKyDoiLich;
+import com.example.demo.dto.response.LichHopResponses.NhatKyDoiLich;
 
 /** Read model for rescheduling history, scoped to the requesting user. */
 @Service

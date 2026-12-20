@@ -2,7 +2,7 @@ package com.example.demo.service;
 
 import java.util.Comparator;
 import java.util.List;
-import com.example.demo.service.BauChonService.UngVien;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
 
 /** Pure ranking policy; no database access or transaction boundary. */
 final class QuyTacKiemPhieuBau {

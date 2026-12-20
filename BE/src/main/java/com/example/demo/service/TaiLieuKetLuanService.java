@@ -1,9 +1,7 @@
 package com.example.demo.service;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
+import com.example.demo.dto.response.TaiLieuKetLuanResponses.TepKetLuanTaiXuong;
+
 import java.nio.file.Path;
 import java.util.List;
 
@@ -44,8 +42,6 @@ public class TaiLieuKetLuanService {
     @Value("${app.upload.ket-luan-dir:uploads/ket-luan-cuoc-hop}")
     private String thuMucTaiLieuKetLuan;
     
-    public record TepKetLuanTaiXuong(String tenFile, byte[] noiDung) {
-    }
 
     @Transactional
     public Integer taiLenTaiLieuKetLuan(

@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.DoiChieuKetLuanResponses;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -19,13 +22,13 @@ class DoiChieuKetLuanServiceTest {
     private static final String BQ = "Biểu quyết #7: Kế hoạch\n4/5 người đã bỏ phiếu\n- Đồng ý: 4 phiếu\nPhương án dẫn đầu: Đồng ý";
     private static final String BC = "Bầu chọn #8: Vòng 1\n4/5 cử tri đã bỏ phiếu\n- An: 3 lượt chọn — được chọn\n- Bình: 1 lượt chọn\nKết quả cuối đã chốt";
 
-    private GoiYKetQuaBienBanService.GoiY bq(boolean batThuong) {
-        return new GoiYKetQuaBienBanService.GoiY("BQ-7", "BIEU_QUYET", "Kế hoạch",
+    private GoiYKetQuaBienBanResponses.GoiY bq(boolean batThuong) {
+        return new GoiYKetQuaBienBanResponses.GoiY("BQ-7", "BIEU_QUYET", "Kế hoạch",
                 "4/5", "Đồng ý", BQ, List.of(), batThuong);
     }
 
-    private GoiYKetQuaBienBanService.GoiY bc() {
-        return new GoiYKetQuaBienBanService.GoiY("BC-8", "BAU_CHON", "Vòng 1",
+    private GoiYKetQuaBienBanResponses.GoiY bc() {
+        return new GoiYKetQuaBienBanResponses.GoiY("BC-8", "BAU_CHON", "Vòng 1",
                 "4/5", "Đã chốt", BC, List.of(), false);
     }
 
@@ -33,8 +36,8 @@ class DoiChieuKetLuanServiceTest {
     void khoiChuanKhopNguonVaChapNhanCrLf() {
         var ds = DoiChieuKetLuanService.soSanh((BQ + "\n\n" + BC).replace("\n", "\r\n"),
                 List.of(bq(false), bc()));
-        assertEquals(List.of("KHOP", "KHOP"), ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
-        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanService.Muc::chan));
+        assertEquals(List.of("KHOP", "KHOP"), ds.stream().map(DoiChieuKetLuanResponses.Muc::trangThai).toList());
+        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanResponses.Muc::chan));
     }
 
     @Test
@@ -49,7 +52,7 @@ class DoiChieuKetLuanServiceTest {
     void nhanKhoiCoMaNguonTroLy() {
         var ds = DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ + "\n\n[BC-8] " + BC,
                 List.of(bq(false), bc()));
-        assertEquals(List.of("KHOP", "KHOP"), ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
+        assertEquals(List.of("KHOP", "KHOP"), ds.stream().map(DoiChieuKetLuanResponses.Muc::trangThai).toList());
         assertTrue(DoiChieuKetLuanService.soSanh("[BQ-7] " + BQ.replace("4 phiếu", "5 phiếu"),
                 List.of(bq(false))).getFirst().chan());
     }
@@ -78,8 +81,8 @@ class DoiChieuKetLuanServiceTest {
                 + "\nNội dung diễn giải không làm thay đổi số liệu đã chốt.";
         var ds = DoiChieuKetLuanService.soSanh(noiDung, List.of(bq(false), bc()));
         assertEquals(List.of("KHOP", "KHOP"),
-                ds.stream().map(DoiChieuKetLuanService.Muc::trangThai).toList());
-        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanService.Muc::chan));
+                ds.stream().map(DoiChieuKetLuanResponses.Muc::trangThai).toList());
+        assertFalse(ds.stream().anyMatch(DoiChieuKetLuanResponses.Muc::chan));
     }
 
     @Test

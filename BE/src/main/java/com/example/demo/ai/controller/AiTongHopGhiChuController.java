@@ -1,5 +1,8 @@
 package com.example.demo.ai.controller;
 
+import com.example.demo.ai.dto.response.AiTacVuNenResponses;
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.ai.exception.AiGeminiException;
@@ -50,9 +53,9 @@ public class AiTongHopGhiChuController {
     public record Nhap(int ketQuaAiId,int tongHopId,String noiDung,boolean canTongHopLai) {}
     private record BanLuu(int id,String input,String output) {}
     private ResponseStatusException bad(String s){return new ResponseStatusException(HttpStatus.BAD_REQUEST,s);}
-    private List<GhiChuCuocHopService.GhiChu> lay(int hop,int user,List<Nguon> src){
+    private List<GhiChuCuocHopResponses.GhiChu> lay(int hop,int user,List<Nguon> src){
         var all=notes.xem(hop,user);
-        var selected=new ArrayList<GhiChuCuocHopService.GhiChu>();
+        var selected=new ArrayList<GhiChuCuocHopResponses.GhiChu>();
         for(var n:src) selected.add(all.stream().filter(g->g.ghiChuId()==n.ghiChuId() && g.phienBan()==n.phienBan()).findFirst()
             .orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT,"Ghi chú đã thay đổi hoặc không tồn tại")));
         return selected;
@@ -125,7 +128,7 @@ public class AiTongHopGhiChuController {
         }finally{slots.release();active.remove(cuocHopId);}
     }
     @PostMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenService.TacVu> guiTacVu(@PathVariable int cuocHopId,@RequestBody YeuCau req,Authentication auth){
+    public ResponseEntity<AiTacVuNenResponses.TacVu> guiTacVu(@PathVariable int cuocHopId,@RequestBody YeuCau req,Authentication auth){
         int user=users.layNguoiDungId(auth);
         if(req==null||!req.dongY()||req.nguon()==null||req.nguon().isEmpty()||req.nguon().size()>100
                 ||req.nguon().stream().anyMatch(Objects::isNull))throw bad("Chọn 1–100 ghi chú và đồng ý gửi AI");
@@ -133,7 +136,7 @@ public class AiTongHopGhiChuController {
                 ()->tongHopChoNguoiDung(cuocHopId,user,req)));
     }
     @GetMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenService.TacVu> xemTacVu(@PathVariable int cuocHopId,Authentication auth){
+    public ResponseEntity<AiTacVuNenResponses.TacVu> xemTacVu(@PathVariable int cuocHopId,Authentication auth){
         var job=jobs.xem(cuocHopId,users.layNguoiDungId(auth),"TONG_HOP");
         return job==null?ResponseEntity.noContent().build():ResponseEntity.ok(job);
     }
@@ -253,8 +256,8 @@ public class AiTongHopGhiChuController {
         return Map.of("noiDung",AiSoanThaoBienBanService.ghepBienBan(meeting,draft.noiDung(),meeting.ketQuaDaChot()));
     }
 
-    static String taoNoiDungNhap(TongHop summary,List<GhiChuCuocHopService.GhiChu> selected){
-        var byId=new HashMap<Integer,GhiChuCuocHopService.GhiChu>();
+    static String taoNoiDungNhap(TongHop summary,List<GhiChuCuocHopResponses.GhiChu> selected){
+        var byId=new HashMap<Integer,GhiChuCuocHopResponses.GhiChu>();
         selected.forEach(n->byId.put(n.ghiChuId(),n));
         var body=new StringBuilder();
         for(var m:summary.thaoLuan())body.append(tenTheoNguon(m.nguon(),byId)).append(": ").append(m.noiDung()).append("\n");
@@ -269,7 +272,7 @@ public class AiTongHopGhiChuController {
         return body.toString();
     }
 
-    private static String tenTheoNguon(List<Integer> ids,Map<Integer,GhiChuCuocHopService.GhiChu> notes){
+    private static String tenTheoNguon(List<Integer> ids,Map<Integer,GhiChuCuocHopResponses.GhiChu> notes){
         var names=new LinkedHashSet<String>();
         for(int id:ids){
             var note=notes.get(id);

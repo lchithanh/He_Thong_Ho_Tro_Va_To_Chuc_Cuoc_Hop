@@ -17,7 +17,6 @@ import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
-
 @Service
 class ThongBaoEmailCuocHop {
     private static final Set<String> LOI_MOI_CON_HIEU_LUC = Set.of("CHO_PHAN_HOI", "DA_XAC_NHAN");
@@ -153,10 +152,4 @@ class ThongBaoEmailCuocHop {
         return moc == null ? "Chưa xác định" : DINH_DANG_GIO.format(moc);
     }
 
-    record EmailCanGui(Integer lichHopId, List<String> diaChi, String chuDe, String noiDung, TepThuMoi tep,
-            TrangThaiEmailDoiLich.LanGui lanGui) {
-        EmailCanGui(Integer lichHopId, List<String> diaChi, String chuDe, String noiDung, TepThuMoi tep) {
-            this(lichHopId, diaChi, chuDe, noiDung, tep, null);
-        }
-    }
 }

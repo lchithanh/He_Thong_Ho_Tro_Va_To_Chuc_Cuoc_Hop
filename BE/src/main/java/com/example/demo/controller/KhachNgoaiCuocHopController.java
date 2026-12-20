@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -59,7 +61,7 @@ public class KhachNgoaiCuocHopController {
     }
 
     @GetMapping("/tai-lieu")
-    public List<KhachNgoaiCuocHopService.TepCoTheChiaSe> taiLieu(@PathVariable Integer cuocHopId,
+    public List<KhachNgoaiCuocHopResponses.TepCoTheChiaSe> taiLieu(@PathVariable Integer cuocHopId,
             @RequestParam Integer khachId, Authentication auth) {
         return khachNgoaiService.taiLieuCoTheChiaSe(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId);
     }

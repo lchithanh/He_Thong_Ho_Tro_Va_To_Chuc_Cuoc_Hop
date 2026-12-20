@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.TaiLieuKeHoachResponses;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -79,14 +81,14 @@ public class TaiLieuKeHoachController {
                 yeuCauId, taiLieuId, layNguoiDungId(auth)));
     }
 
-    private ResponseEntity<byte[]> traBanXemTruoc(TaiLieuKeHoachService.TepTaiXuong tep) {
+    private ResponseEntity<byte[]> traBanXemTruoc(TaiLieuKeHoachResponses.TepTaiXuong tep) {
         byte[] pdf = xemTruocTaiLieuKeHoachService.taoPdf(tep);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().build().toString())
                 .cacheControl(CacheControl.noStore()).contentLength(pdf.length).body(pdf);
     }
 
-    private ResponseEntity<byte[]> traTep(TaiLieuKeHoachService.TepTaiXuong tep) {
+    private ResponseEntity<byte[]> traTep(TaiLieuKeHoachResponses.TepTaiXuong tep) {
         String contentType = switch (tep.dinhDangFile()) {
             case "pdf" -> "application/pdf";
             case "doc" -> "application/msword";

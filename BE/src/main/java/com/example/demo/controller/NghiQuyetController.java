@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.NghiQuyetResponses;
+import com.example.demo.dto.request.NghiQuyetRequests;
+
 import com.example.demo.service.KhoHoSoService;
 
 import java.util.List;
@@ -39,12 +42,12 @@ public class NghiQuyetController {
     public record YeuCauSua(String lyDo) {}
 
     @GetMapping("/nghi-quyet/cua-toi")
-    public List<NghiQuyetService.CuocHopCoNghiQuyet> cuaToi(Authentication auth) {
+    public List<NghiQuyetResponses.CuocHopCoNghiQuyet> cuaToi(Authentication auth) {
         return nghiQuyet.cuaToi(nguoiDung.layNguoiDungId(auth));
     }
 
     @GetMapping(NGHI_QUYET)
-    public List<NghiQuyetService.Muc> xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    public List<NghiQuyetResponses.Muc> xem(@PathVariable Integer cuocHopId, Authentication auth) {
         return nghiQuyet.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
 
@@ -54,7 +57,7 @@ public class NghiQuyetController {
             @RequestParam(required = false) Integer nghiQuyetChaId, @RequestParam String tieuDe,
             @RequestParam MultipartFile tep, Authentication auth) {
         return Map.of("nghiQuyetId", nghiQuyet.tao(cuocHopId, nguoiDung.layNguoiDungId(auth),
-                new NghiQuyetService.NoiDung(nghiQuyetChaId, tieuDe, null), tep));
+                new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null), tep));
     }
 
     @PutMapping(value = NGHI_QUYET + "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -63,7 +66,7 @@ public class NghiQuyetController {
             @RequestParam(required = false) Integer nghiQuyetChaId, @RequestParam String tieuDe,
             @RequestParam(required = false) MultipartFile tep, Authentication auth) {
         nghiQuyet.sua(cuocHopId, id, nguoiDung.layNguoiDungId(auth),
-                new NghiQuyetService.NoiDung(nghiQuyetChaId, tieuDe, null), tep);
+                new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null), tep);
     }
 
     @DeleteMapping(NGHI_QUYET + "/{id}")

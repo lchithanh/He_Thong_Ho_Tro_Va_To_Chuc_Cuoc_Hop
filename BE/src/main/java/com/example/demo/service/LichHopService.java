@@ -1,8 +1,19 @@
 package com.example.demo.service;
+
+import com.example.demo.dto.response.LichHopResponses.TienDoDoiLichResponse;
+import com.example.demo.dto.response.LichHopResponses.TrangThaiGuiEmailDoiLich;
+import com.example.demo.dto.response.LichHopResponses.DoiLichCanXuLy;
+import com.example.demo.dto.response.LichHopResponses.TienDoDoiLich;
+import com.example.demo.dto.response.LichHopResponses.NhatKyDoiLich;
+import com.example.demo.dto.response.LichHopResponses.LoiMoiDoiLich;
+import com.example.demo.dto.response.LichHopResponses.ChiTietLichCalendar;
+import com.example.demo.dto.response.LichHopResponses.GoiYLich;
+import com.example.demo.dto.response.LichHopResponses.LichBanPhong;
+import com.example.demo.dto.response.LichHopResponses.LuaChonPhongHop;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import com.example.demo.service.PhanHoiDoiLichService.NguoiNhanDoiLich;
+import com.example.demo.repository.projection.PhanHoiDoiLichProjection.NguoiNhanDoiLich;
 import org.springframework.stereotype.Service;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Isolation;
@@ -52,8 +63,6 @@ public class LichHopService {
     private final ThanhVienCuocHopRepository thanhVienCuocHopRepository;
 
     private final YeuCauPheDuyetRepository yeuCauPheDuyetRepository;
-    public record LuaChonPhongHop(Integer phongHopId, String tenPhongHop, String viTri,
-            Integer sucChua, String moTa, String trangThai, Boolean trungLich) {}
 
     @Transactional(readOnly = true)
     public List<LuaChonPhongHop> layPhongHopDeXuat(Integer cuocHopId, Integer nguoiDungId,
@@ -82,9 +91,6 @@ public class LichHopService {
         }
     }
 
-    public record LichBanPhong(Integer phongHopId, String tenPhongHop,
-            LocalDateTime batDau, LocalDateTime ketThuc, boolean lichCuaHoSo) {}
-
     @Transactional(readOnly = true)
     public List<LichBanPhong> layLichBanPhong(Integer cuocHopId, Integer nguoiDungId, java.time.LocalDate ngay) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
@@ -99,9 +105,6 @@ public class LichHopService {
                 """).param("hop", cuocHopId).param("batDau", ngay.atStartOfDay())
                 .param("ketThuc", ngay.plusDays(1).atStartOfDay()).query(LichBanPhong.class).list();
     }
-
-    public record GoiYLich(LocalDateTime batDau, LocalDateTime ketThuc, Integer phongHopId,
-            String tenPhongHop, int soNguoiBan, int sucChua, int soNguoiNoiBo, int soKhachNgoai) {}
 
     @Transactional(readOnly = true)
     public List<GoiYLich> goiYLich(Integer hop, Integer nd, java.time.LocalDate ngay, int phut) {
@@ -183,11 +186,6 @@ public class LichHopService {
         );
         return chuyenDoiResponse(lichHop);
     }
-    public record ChiTietLichCalendar(LichHopResponse lich, LuaChonPhongHop phong,
-            String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId,
-            String ghiChuTrinh, boolean duocXacNhan, boolean duocXemThanhVien,
-            boolean duocHuyLich, boolean duocHuyCuocHop, boolean duocGiuLichCu,
-            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {}
 
     @Transactional(readOnly = true)
     public ChiTietLichCalendar layChiTietCalendar(Integer lichHopId, Integer nguoiDungId) {
@@ -340,31 +338,11 @@ public class LichHopService {
         return chuyenDoiResponse(lichMoi);
     }
 
-
-    public record LoiMoiDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
-            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan,
-            String tenPhongCu, String tenPhongMoi, LocalDateTime hanPhanHoi, boolean batBuoc) {}
-
-    public record NhatKyDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe,
-            LocalDateTime batDauCu, LocalDateTime ketThucCu, String tenPhongCu,
-            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String tenPhongMoi,
-            String ketQua, LocalDateTime thoiDiemXuLy, String nguoiXuLy, String ghiChu, Boolean batBuoc) {}
-
     @Transactional(readOnly = true)
     public List<NhatKyDoiLich> nhatKyDoiLich(Integer nguoiDungId) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
         return nhatKyDoiLichService.layNhatKy(nguoiDungId);
     }
-
-    public record TienDoDoiLich(int tong, int dongY, int tuChoi) {
-        public boolean isDuocChot() {
-            return dongY == tong && tuChoi == 0;
-        }
-    }
-
-    public record PhanHoiDoiLich(Integer nguoiDungId, Integer khachMoiCuocHopId, String hoTen, Boolean dongY) {}
-    public record DoiLichCanXuLy(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime hanPhanHoi) {}
-    public record TrangThaiGuiEmailDoiLich(List<TrangThaiEmailDoiLich.KetQua> email, boolean duocGuiLai) {}
 
     @Transactional(readOnly = true)
     public TrangThaiGuiEmailDoiLich xemTrangThaiGuiEmailDoiLich(Integer lichHopId, Integer nguoiDungId) {
@@ -402,9 +380,6 @@ public class LichHopService {
         return lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich)
                 && ThaoTacLichHop.hanPhanHoiDoiLich(lich).isAfter(LocalDateTime.now());
     }
-
-    public record TienDoDoiLichResponse(int tong, int dongY, int tuChoi, boolean duocChot,
-            LocalDateTime hanPhanHoi, boolean conHan, List<PhanHoiDoiLich> phanHoiBatBuoc, List<PhanHoiDoiLich> chiThongBao) {}
 
     @Transactional(readOnly = true)
     public List<LoiMoiDoiLich> loiMoiDoiLich(Integer nguoiDungId) {

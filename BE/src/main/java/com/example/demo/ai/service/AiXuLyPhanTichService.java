@@ -1,5 +1,7 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiXuLyPhanTichResponses.KetQua;
+
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.ai.dto.AiHoSoPhanTich;
@@ -28,8 +30,6 @@ public class AiXuLyPhanTichService {
     private final ObjectMapper mapper = new ObjectMapper();
     private final Set<Integer> active = ConcurrentHashMap.newKeySet();
     private final Semaphore slots = new Semaphore(2);
-
-    public record KetQua(int ketQuaAiId, AiHoSoPhanTich hoSo) {}
 
     public AiXuLyPhanTichService(AiNguonPhienAmService source,
             AiNguCanhCuocHopService context, AiGeminiClient client,

@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.BauChonResponses;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
+
 import java.util.ArrayList;
 import java.util.List;
 import com.example.demo.repository.CuocHopRepository;
@@ -18,9 +21,6 @@ public class GoiYKetQuaBienBanService {
     private final QuyenBienBanService quyenBienBanService;
     private final BieuQuyetService bieuQuyetService;
     private final BauChonService bauChonService;
-
-    public record GoiY(String ma, String loai, String tieuDe, String thamGia, String ketQua,
-            String noiDung, List<String> canhBao, boolean batThuong) {}
 
     @Transactional(readOnly = true)
     public List<GoiY> layGoiY(Integer cuocHopId, Integer nguoiDungId) {
@@ -116,7 +116,7 @@ public class GoiYKetQuaBienBanService {
             noiDung.append("\n").append(ketQua);
             if (!muc.ketQuaHopNhat().isEmpty()) {
                 noiDung.append("\n").append(muc.ketQuaCuoi() ? "Kết quả chung cuộc: " : "Kết quả vòng sau phân định: ")
-                        .append(muc.ketQuaHopNhat().stream().map(BauChonService.NguoiTrungVong::hoTen)
+                        .append(muc.ketQuaHopNhat().stream().map(BauChonResponses.NguoiTrungVong::hoTen)
                                 .collect(java.util.stream.Collectors.joining("; ")));
             }
             if (daDung) noiDung.append("\nLý do dừng: ").append(java.util.Objects.toString(v.lyDoDung(), "").strip().replaceAll("\\s+", " "));

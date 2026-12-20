@@ -1,5 +1,7 @@
 package com.example.demo.security;
 
+import com.example.demo.model.JwtModel;
+
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -63,7 +65,7 @@ public class XacThucWebSocket implements ChannelInterceptor {
             throw new AccessDeniedException("Yêu cầu JWT hợp lệ để kết nối");
         }
 
-        JwtService.PhienJwt phien;
+        JwtModel.PhienJwt phien;
         try {
             phien = jwtService.docPhien(authorization.substring(7));
         } catch (JwtException | IllegalArgumentException ex) {

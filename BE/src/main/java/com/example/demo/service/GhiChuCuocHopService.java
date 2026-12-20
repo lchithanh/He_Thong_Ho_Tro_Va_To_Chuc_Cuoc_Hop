@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GhiChuCuocHopResponses.DuLieuBanNhap;
+import com.example.demo.dto.request.GhiChuCuocHopRequests.LuuGhiChu;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.NguonAi;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
+
 import java.util.List;
 import java.util.Objects;
 import tools.jackson.databind.ObjectMapper;
@@ -31,24 +36,7 @@ public class GhiChuCuocHopService {
     private final CapNhatHoSoRealtime realtime;
     private final com.example.demo.repository.KhachMoiCuocHopRepository khachMoiRepository;
 
-    public record GhiChu(Integer ghiChuId, String chuDe, String nguoiPhatBieu,
-            String yKienChinh, String noiDungChot, int phienBan, List<NguonAi> nguonAi) {
-        public GhiChu(Integer id, String chuDe, String nguoi, String yKien, String chot, int version) {
-            this(id, chuDe, nguoi, yKien, chot, version, List.of());
-        }
-    }
-
-    public record NguonAi(Integer phienAmId, Integer phienBan, Integer ketQuaAiId, String loai) {}
     private static final ObjectMapper JSON = new ObjectMapper();
-
-    public record LuuGhiChu(String chuDe, String nguoiPhatBieu, String yKienChinh,
-            String noiDungChot, Integer phienBan, List<NguonAi> nguonAi) {
-        public LuuGhiChu(String chuDe, String nguoi, String yKien, String chot, Integer version) {
-            this(chuDe, nguoi, yKien, chot, version, null);
-        }
-    }
-
-    public record DuLieuBanNhap(String noiDungGoc, String noiDungChinhThuc) {}
 
     @Transactional(readOnly = true)
     public List<GhiChu> xem(Integer cuocHopId, Integer nguoiDungId) {

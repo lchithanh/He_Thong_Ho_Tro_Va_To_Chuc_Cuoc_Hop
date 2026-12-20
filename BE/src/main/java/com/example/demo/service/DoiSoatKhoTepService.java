@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.DoiSoatKhoTepResponses.BaoCaoDoiSoat;
+import com.example.demo.dto.response.DoiSoatKhoTepResponses.MucDoiSoat;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,25 +51,6 @@ public class DoiSoatKhoTepService {
     private String thuMucChiaSeKhachNgoai;
     @Value("${app.upload.tai-lieu-trong-cuoc-hop-dir:uploads/tai-lieu-trong-cuoc-hop}")
     private String thuMucTaiLieuTrongCuocHop;
-
-    public record MucDoiSoat(
-            Integer taiLieuId,
-            Integer cuocHopId,
-            String loaiTaiLieu,
-            String tenFile,
-            String duongDanLuu,
-            Long kichThuocDatabase,
-            Long kichThuocThucTe,
-            String maVanDe,
-            String moTa) {}
-
-    public record BaoCaoDoiSoat(
-            long tongSoBanGhi,
-            long hopLe,
-            long canKiemTra,
-            Map<String, Long> thongKeVanDe,
-            List<MucDoiSoat> chiTiet,
-            boolean chiDoc) {}
 
     @Transactional(readOnly = true)
     public BaoCaoDoiSoat doiSoat() {

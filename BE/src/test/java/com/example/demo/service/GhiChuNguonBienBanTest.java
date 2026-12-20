@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -19,10 +21,10 @@ class GhiChuNguonBienBanTest {
     void khongCoGhiChuVanLayDuLieuDiemDanhVaThongTinHop() {
         var jdbc = mock(JdbcClient.class);
         var statement = mock(JdbcClient.StatementSpec.class);
-        JdbcClient.MappedQuerySpec<GhiChuCuocHopService.GhiChu> query = mock(JdbcClient.MappedQuerySpec.class);
+        JdbcClient.MappedQuerySpec<GhiChuCuocHopResponses.GhiChu> query = mock(JdbcClient.MappedQuerySpec.class);
         when(jdbc.sql(anyString())).thenReturn(statement);
         when(statement.param(eq("hop"), eq(1))).thenReturn(statement);
-        when(statement.query(org.mockito.ArgumentMatchers.<RowMapper<GhiChuCuocHopService.GhiChu>>any())).thenReturn(query);
+        when(statement.query(org.mockito.ArgumentMatchers.<RowMapper<GhiChuCuocHopResponses.GhiChu>>any())).thenReturn(query);
         when(query.list()).thenReturn(List.of());
         var hopRepo = mock(CuocHopRepository.class);
         var bbRepo = mock(BienBanCuocHopRepository.class);

@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.TepPhatHanhResponses;
+
 import com.example.demo.service.KhoHoSoService;
 
 import com.example.demo.service.NguoiDungHienTaiService;
@@ -20,7 +22,7 @@ public class TepPhatHanhController {
     private final NguoiDungHienTaiService nguoi;
 
     @GetMapping
-    public TepPhatHanhService.DanhSach xem(@PathVariable("hop") int hop, @PathVariable("loai") String loai, Authentication auth) {
+    public TepPhatHanhResponses.DanhSach xem(@PathVariable("hop") int hop, @PathVariable("loai") String loai, Authentication auth) {
         return service.danhSach(hop, loai, nguoi.layNguoiDungId(auth));
     }
 

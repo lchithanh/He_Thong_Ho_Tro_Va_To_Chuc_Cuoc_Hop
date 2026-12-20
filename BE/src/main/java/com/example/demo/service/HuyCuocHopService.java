@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.HuyCuocHopResponses.HoSoDeNghiHuy;
+import com.example.demo.dto.response.HuyCuocHopResponses.TrangThaiDeNghiHuy;
+
 import java.util.Comparator;
 import java.util.List;
 
@@ -39,12 +42,6 @@ public class HuyCuocHopService {
     boolean duocHuy(CuocHop cuocHop, Integer nguoiDungId) {
         return coTheHuy(cuocHop) && coQuyenHuy(cuocHop, nguoiDungId);
     }
-
-    public record TrangThaiDeNghiHuy(String trangThai, Integer deNghiId, Integer lichHopId,
-            String nguoiDeNghi, String lyDo, String nguoiXuLy, String yKien,
-            boolean duocDeNghi, boolean duocQuyetDinh, boolean duocRut) {}
-
-    public record HoSoDeNghiHuy(Integer cuocHopId, String tieuDe, TrangThaiDeNghiHuy deNghi) {}
 
     @Transactional(readOnly = true)
     public List<HoSoDeNghiHuy> layDeNghiHuyChoToi(Integer actor) {

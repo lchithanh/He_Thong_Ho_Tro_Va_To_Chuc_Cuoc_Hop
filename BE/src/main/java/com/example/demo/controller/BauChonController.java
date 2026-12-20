@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.BauChonResponses;
+import com.example.demo.dto.request.BauChonRequests;
+
 import java.util.List;
 import java.util.Map;
 
@@ -25,17 +28,17 @@ public class BauChonController {
     private final BauChonService bauChon;
     private final NguoiDungHienTaiService nguoiDung;
 
-    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonService.CauHinhVong> cacVong, BauChonService.CauHinhDeCu cauHinhDeCu, String cheDoBauChon) {}
+    public record Tao(String tieuDe, List<Integer> ungVienIds, List<BauChonRequests.CauHinhVong> cacVong, BauChonRequests.CauHinhDeCu cauHinhDeCu, String cheDoBauChon) {}
     public record Mo(List<Integer> cuTriIds) {}
     public record Gui(List<Integer> ungVienIds) {}
 
     @GetMapping("/bau-chon/can-bo-phieu")
-    public List<BauChonService.LuotCanBau> layLuotCanBau(Authentication auth) {
+    public List<BauChonResponses.LuotCanBau> layLuotCanBau(Authentication auth) {
         return bauChon.layLuotCanBau(nguoiDung.layNguoiDungId(auth));
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/bau-chon")
-    public BauChonService.DuLieu xem(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
+    public BauChonResponses.DuLieu xem(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
         return bauChon.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
 
@@ -51,7 +54,7 @@ public class BauChonController {
     @PostMapping("/cuoc-hop/{cuocHopId}/bau-chon/{bauId}/de-cu")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deCu(@PathVariable("cuocHopId") int hopId, @PathVariable("bauId") int bauId,
-            @RequestBody BauChonService.NguoiDeCu request, Authentication auth) {
+            @RequestBody BauChonRequests.NguoiDeCu request, Authentication auth) {
         bauChon.guiDeCu(hopId,bauId,nguoiDung.layNguoiDungId(auth),request);
     }
 

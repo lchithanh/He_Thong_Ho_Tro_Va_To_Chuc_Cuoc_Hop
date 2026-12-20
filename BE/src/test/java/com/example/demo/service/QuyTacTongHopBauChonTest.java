@@ -1,9 +1,12 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.BauChonResponses.NguoiTrungVong;
+import com.example.demo.dto.response.BauChonResponses.Vong;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
+
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import com.example.demo.service.BauChonService.*;
 
 class QuyTacTongHopBauChonTest {
     private UngVien u(int id, int count, String status) {

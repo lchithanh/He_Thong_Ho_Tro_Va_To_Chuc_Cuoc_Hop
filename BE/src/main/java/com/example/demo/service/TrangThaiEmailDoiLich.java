@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses.KetQua;
+import com.example.demo.model.TrangThaiEmailDoiLichModel.LanGui;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -15,9 +18,6 @@ import lombok.RequiredArgsConstructor;
 public class TrangThaiEmailDoiLich {
     private final JdbcClient jdbc;
     private final ApplicationEventPublisher suKien;
-
-    record LanGui(int lichHopId, String loai, int nguoiNhanId, int lanGui) {}
-    public record KetQua(String loai, Integer nguoiNhanId, String hoTen, String trangThai) {}
 
     void xepGui(int lichHopId, String loai, int nguoiNhanId, String diaChi,
             String chuDe, String noiDung, boolean guiLai) {
@@ -42,7 +42,7 @@ public class TrangThaiEmailDoiLich {
                 SELECT lan_gui FROM lich_su_gui_thong_bao
                 WHERE su_kien = 'DOI_LICH' AND lich_hop_id = ? AND loai = ? AND nguoi_nhan_id = ?
                 """).params(lichHopId, loai, nguoiNhanId).query(Integer.class).single();
-        suKien.publishEvent(new ThongBaoEmailCuocHop.EmailCanGui(lichHopId, List.of(diaChi.strip()), chuDe, noiDung,
+        suKien.publishEvent(new EmailCanGui(lichHopId, List.of(diaChi.strip()), chuDe, noiDung,
                 null, new LanGui(lichHopId, loai, nguoiNhanId, lanGui)));
     }
 

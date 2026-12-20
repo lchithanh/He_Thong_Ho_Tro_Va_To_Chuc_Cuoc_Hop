@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.DoiSoatKhoTepResponses;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +25,7 @@ public class DoiSoatKhoTepController {
     private final PhanQuyenCuocHopService phanQuyenService;
 
     @GetMapping("/doi-soat")
-    public DoiSoatKhoTepService.BaoCaoDoiSoat doiSoat(Authentication authentication) {
+    public DoiSoatKhoTepResponses.BaoCaoDoiSoat doiSoat(Authentication authentication) {
         Integer nguoiDungId = nguoiDungHienTaiService.layNguoiDungId(authentication);
         if (!phanQuyenService.coVaiTro(nguoiDungId, "ADMIN")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,

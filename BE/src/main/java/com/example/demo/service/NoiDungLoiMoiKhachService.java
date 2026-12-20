@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.request.NoiDungThuMoi;
 import com.example.demo.entity.KhachMoiCuocHop;
-import com.example.demo.service.KhachNgoaiCuocHopService.ThuMoiCongBo;
-import com.example.demo.service.KhachNgoaiCuocHopService.TepCongBo;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.ThuMoiCongBo;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCongBo;
 import lombok.RequiredArgsConstructor;
 
 /** Persistence of invitation content and attachments within the guest invitation. */

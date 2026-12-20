@@ -1,5 +1,10 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests.YeuCau;
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests.DeNghi;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses.Quyen;
+
 import java.time.LocalDateTime;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -25,9 +30,6 @@ public class VanBanSauPhatHanhService {
     private final GoiYKetQuaBienBanService goiYKetQua;
     private final PhanCongXuLyKeHoachService phanCong;
     private final TepDieuChinhVanBanService tepDieuChinh;
-
-    public record Quyen(boolean dieuChinh, boolean deNghi) {}
-    public record DeNghi(String thaoTac, String lyDo, Integer phienBan) {}
 
     @Transactional(readOnly = true)
     public Quyen quyen(Integer cuocHopId, Integer nguoiId) {
@@ -75,8 +77,6 @@ public class VanBanSauPhatHanhService {
                         + "\nLý do: " + yc.lyDo().strip() + "\nChưa thay đổi hiệu lực. Chủ trì kiểm tra trước khi quyết định.",
                 hop.getNguoiChuTri());
     }
-
-    public record YeuCau(String thaoTac, String lyDo, String tieuDe, String noiDung, Integer phienBan) {}
 
     @Transactional
     public LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc) {
@@ -142,7 +142,7 @@ public class VanBanSauPhatHanhService {
     }
 
     @Transactional(readOnly = true)
-    public LuuTaiLieuCuocHopService.TepTaiLieu taiTep(Integer cuocHopId, String loai, Integer nguoiId, int phienBan) {
+    public LuuTaiLieuCuocHopResponses.TepTaiLieu taiTep(Integer cuocHopId, String loai, Integer nguoiId, int phienBan) {
         nguoiDungService.layTaiKhoanHoatDong(nguoiId);
         if (!cuocHopRepository.coQuyenDocVanBanDaPhatHanh(cuocHopId, nguoiId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET))
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền đọc văn bản");

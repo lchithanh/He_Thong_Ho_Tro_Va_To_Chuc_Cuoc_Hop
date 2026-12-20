@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.DeXuatCuocHopResponses.PhongBanChuTriLuaChon;
+
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -47,8 +49,6 @@ public class DeXuatCuocHopService {
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
     private final ThongTinThuMoiDaDuyet thongTinThuMoiDaDuyet;
     private final TaiLieuCuocHopService taiLieuCuocHopService;
-
-    public record PhongBanChuTriLuaChon(Integer phongBanId, String tenPhongBan) {}
 
     @Transactional(readOnly = true)
     public List<PhongBanChuTriLuaChon> layPhongBanChuTriCoTheChon(Integer nguoiDungId) {
@@ -756,6 +756,4 @@ public class DeXuatCuocHopService {
         return null;
     }
 }
-
-
 

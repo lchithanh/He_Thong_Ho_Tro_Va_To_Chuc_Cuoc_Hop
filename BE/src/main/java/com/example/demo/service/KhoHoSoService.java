@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import com.example.demo.dto.response.KhoHoSoResponses.LanTai;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -11,8 +12,6 @@ import org.springframework.stereotype.Service;
 public class KhoHoSoService {
     private final ThanhVienCuocHopService thanhVien;
     private final JdbcClient jdbc;
-
-    public record LanTai(String loai, String ten, LocalDateTime luc) {}
 
     public void ghi(int hop, int nd, String ten, boolean xem) {
         jdbc.sql("""

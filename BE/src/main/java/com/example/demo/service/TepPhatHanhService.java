@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
+import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
@@ -31,8 +34,6 @@ public class TepPhatHanhService {
     private final CapNhatHoSoRealtime realtime;
     private final TepDieuChinhVanBanService kho;
 
-    public record Tep(int phienBan, String tenTep, String sha256, String nguoiTai, LocalDateTime ngayTai) {}
-    public record DanhSach(int phienBan, boolean duocTaiLen, List<Tep> tep, boolean khoDaCauHinh) {}
     private record Ban(CuocHop hop, String loai, NguoiDung nguoi, String lichSu, LocalDateTime ngayPhatHanh,
             LichSuVanBanPhatHanh.HieuLuc hl, Consumer<String> capNhatLichSu) {}
 

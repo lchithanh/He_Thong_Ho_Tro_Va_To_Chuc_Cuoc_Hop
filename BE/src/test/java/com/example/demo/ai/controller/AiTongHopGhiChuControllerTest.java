@@ -14,7 +14,7 @@ class AiTongHopGhiChuControllerTest {
         assertEquals("",result.nhiemVu().getFirst().thoiHan());
     }
     @Test void draftUsesSpeakerFromSourceNotTaskOwner(){
-        var source=new com.example.demo.service.GhiChuCuocHopService.GhiChu(71,"","Nguyễn Thị Lan","Đề xuất","",1,java.util.List.of());
+        var source=new com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu(71,"","Nguyễn Thị Lan","Đề xuất","",1,java.util.List.of());
         var result=AiTongHopGhiChuController.parseSummary("""
           {"thaoLuan":[{"noiDung":"Đề xuất phương án","nguon":[71]}],"ketLuan":[],"nhiemVu":[{"noiDung":"Rà soát","phuTrach":"Trần Văn Minh","nguon":[71]}],"canhBao":[]}
           """,Set.of(71));

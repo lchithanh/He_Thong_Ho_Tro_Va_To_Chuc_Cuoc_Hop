@@ -1,5 +1,10 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.CuocHopResponses;
+import com.example.demo.dto.response.DanhMucDeXuatResponses;
+import com.example.demo.dto.response.DeXuatCuocHopResponses;
+import com.example.demo.dto.response.HuyCuocHopResponses;
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -52,13 +57,13 @@ public class CuocHopController {
     private final com.example.demo.service.QuyTrinhKeHoachService quyTrinhKeHoachService;
 
     @GetMapping("/{cuocHopId}/de-xuat/noi-dung-goc")
-    public DanhMucDeXuatService.NoiDungDeXuatGoc layNoiDungDeXuatGoc(
+    public DanhMucDeXuatResponses.NoiDungDeXuatGoc layNoiDungDeXuatGoc(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return danhMucDeXuatService.layNoiDungGoc(cuocHopId, layNguoiDungId(authentication));
     }
 
     @GetMapping("/de-xuat/danh-muc")
-    public DanhMucDeXuatService.DanhMucDeXuat layDanhMucDeXuat(Authentication authentication) {
+    public DanhMucDeXuatResponses.DanhMucDeXuat layDanhMucDeXuat(Authentication authentication) {
         return danhMucDeXuatService.layDanhMucDeXuat(layNguoiDungId(authentication));
     }
 
@@ -68,7 +73,7 @@ public class CuocHopController {
     }
 
     @GetMapping("/de-xuat/phong-ban-chu-tri")
-    public List<DeXuatCuocHopService.PhongBanChuTriLuaChon> layPhongBanChuTriCoTheChon(
+    public List<DeXuatCuocHopResponses.PhongBanChuTriLuaChon> layPhongBanChuTriCoTheChon(
             Authentication authentication) {
         return deXuatCuocHopService.layPhongBanChuTriCoTheChon(layNguoiDungId(authentication));
     }
@@ -171,7 +176,7 @@ public class CuocHopController {
     }
 
     @GetMapping("/{cuocHopId}/ke-hoach/lua-chon")
-    public CuocHopService.LuaChonKeHoach layLuaChonKeHoach(
+    public CuocHopResponses.LuaChonKeHoach layLuaChonKeHoach(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return cuocHopService.layLuaChonKeHoach(cuocHopId, layNguoiDungId(authentication));
     }
@@ -321,32 +326,32 @@ public class CuocHopController {
     public record XuLyDeNghiHuyRequest(Integer deNghiId, String thaoTac, String lyDo) {}
 
     @GetMapping("/de-nghi-huy/cho-toi")
-    public List<HuyCuocHopService.HoSoDeNghiHuy> layDeNghiHuyChoToi(Authentication authentication) {
+    public List<HuyCuocHopResponses.HoSoDeNghiHuy> layDeNghiHuyChoToi(Authentication authentication) {
         return huyCuocHopService.layDeNghiHuyChoToi(layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/de-nghi-huy")
-    public HuyCuocHopService.TrangThaiDeNghiHuy layDeNghiHuy(
+    public HuyCuocHopResponses.TrangThaiDeNghiHuy layDeNghiHuy(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return huyCuocHopService.layDeNghiHuy(cuocHopId, layNguoiDungId(authentication));
     }
 
     @PostMapping("/{cuocHopId}/de-nghi-huy")
-    public HuyCuocHopService.TrangThaiDeNghiHuy deNghiHuy(
+    public HuyCuocHopResponses.TrangThaiDeNghiHuy deNghiHuy(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestBody DeNghiHuyRequest request, Authentication authentication) {
         return huyCuocHopService.deNghiHuy(cuocHopId, layNguoiDungId(authentication), request.lichHopId(), request.lyDo());
     }
 
     @PostMapping("/{cuocHopId}/de-nghi-huy/xu-ly")
-    public HuyCuocHopService.TrangThaiDeNghiHuy xuLyDeNghiHuy(
+    public HuyCuocHopResponses.TrangThaiDeNghiHuy xuLyDeNghiHuy(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestBody XuLyDeNghiHuyRequest request, Authentication authentication) {
         return huyCuocHopService.xuLyDeNghiHuy(cuocHopId, layNguoiDungId(authentication), request.deNghiId(), request.thaoTac(), request.lyDo());
     }
 
     @GetMapping("/{cuocHopId}/dieu-kien-bat-dau")
-    public com.example.demo.service.DieuKienBatDauService.BaoCao layDieuKienBatDau(
+    public com.example.demo.dto.response.DieuKienBatDauResponses.BaoCao layDieuKienBatDau(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return cuocHopService.layDieuKienBatDau(cuocHopId, layNguoiDungId(authentication));
     }
@@ -384,13 +389,13 @@ public class CuocHopController {
     }
 
     @GetMapping("/{cuocHopId}/phien-can-dong")
-    public List<CuocHopService.PhienCanDong> layPhienCanDong(
+    public List<CuocHopResponses.PhienCanDong> layPhienCanDong(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return cuocHopService.layPhienCanDong(cuocHopId, layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/dieu-kien-ket-thuc")
-    public CuocHopService.BaoCaoKetThuc layDieuKienKetThuc(
+    public CuocHopResponses.BaoCaoKetThuc layDieuKienKetThuc(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
         return cuocHopService.layDieuKienKetThuc(cuocHopId, layNguoiDungId(authentication));
     }
@@ -412,6 +417,4 @@ public class CuocHopController {
                         "SAU_CUOC_HOP"));
     }
 }
-
-
 

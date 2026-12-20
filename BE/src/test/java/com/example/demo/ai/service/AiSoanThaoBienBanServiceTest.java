@@ -1,5 +1,8 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses;
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.ai.dto.AiNguCanhCuocHop;
@@ -17,7 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import com.example.demo.ai.exception.AiGeminiException;
 import com.example.demo.ai.repository.AiPhienAmRepository.PhienAm;
-import com.example.demo.service.GoiYKetQuaBienBanService.GoiY;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
 import java.util.Map;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.Mockito.*;
@@ -68,7 +71,7 @@ class AiSoanThaoBienBanServiceTest {
     @Test
     void fastModeSendsNotesButNotTranscriptsOrOfficialResults() {
         when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))));
-        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopResponses.GhiChu(
                 1, "Chủ đề", "Thư ký", "Ghi chú kiểm thử", "", 1, List.of())));
         when(config.enabled()).thenReturn(true);
         when(config.apiKey()).thenReturn("test");
@@ -137,13 +140,13 @@ class AiSoanThaoBienBanServiceTest {
         when(notes.xem(10, 20)).thenReturn(List.of());
         var stmt = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         @SuppressWarnings("unchecked")
-        JdbcClient.MappedQuerySpec<AiSoanThaoBienBanService.DuThao> query =
+        JdbcClient.MappedQuerySpec<AiSoanThaoBienBanResponses.DuThao> query =
                 mock(JdbcClient.MappedQuerySpec.class);
         when(jdbc.sql(anyString())).thenReturn(stmt);
-        when(stmt.query(org.mockito.ArgumentMatchers.<org.springframework.jdbc.core.RowMapper<AiSoanThaoBienBanService.DuThao>>any()))
+        when(stmt.query(org.mockito.ArgumentMatchers.<org.springframework.jdbc.core.RowMapper<AiSoanThaoBienBanResponses.DuThao>>any()))
                 .thenReturn(query);
-        var existing = new AiSoanThaoBienBanService.DuThao(42, "Dự thảo đã lưu", "Bản đã tạo",
-                new AiSoanThaoBienBanService.Nguon(0, 0, 1, 0, List.of("BQ-8")),
+        var existing = new AiSoanThaoBienBanResponses.DuThao(42, "Dự thảo đã lưu", "Bản đã tạo",
+                new AiSoanThaoBienBanResponses.Nguon(0, 0, 1, 0, List.of("BQ-8")),
                 "DU_THAO_AI", "NHANH", true);
         when(query.optional()).thenReturn(java.util.Optional.of(existing));
 
@@ -157,7 +160,7 @@ class AiSoanThaoBienBanServiceTest {
     @Test
     void sourceChangeWhileGeneratingPreventsSaving() {
         when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))), endedMeeting(List.of()));
-        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopResponses.GhiChu(
                 1, "Chủ đề", "Thư ký", "Ghi chú kiểm thử", "", 1, List.of())));
         when(config.enabled()).thenReturn(true);
         when(config.apiKey()).thenReturn("test");
@@ -172,8 +175,8 @@ class AiSoanThaoBienBanServiceTest {
     @Test
     void systemDraftUsesRecordedSpeakersAndDoesNotInventConclusions() {
         var data = List.of(
-                new GhiChuCuocHopService.GhiChu(1, "Chủ đề", "Nguyễn Thị Lan", "Ý kiến", "", 1, List.of()),
-                new GhiChuCuocHopService.GhiChu(2, "", "", "Chưa rõ người nói", "", 1, List.of()));
+                new GhiChuCuocHopResponses.GhiChu(1, "Chủ đề", "Nguyễn Thị Lan", "Ý kiến", "", 1, List.of()),
+                new GhiChuCuocHopResponses.GhiChu(2, "", "", "Chưa rõ người nói", "", 1, List.of()));
         String result = AiSoanThaoBienBanService.tongHopHeThong(data);
         assertTrue(result.contains("Nguyễn Thị Lan [GC-1]: Ý kiến"));
         assertTrue(result.contains("Chưa xác định người phát biểu [GC-2]"));
@@ -183,7 +186,7 @@ class AiSoanThaoBienBanServiceTest {
     @Test
     void systemDraftRequiresPermissionsButNotExternalConsentOrGemini() {
         when(context.lay(10, 20)).thenReturn(endedMeeting(List.of(result(false))));
-        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopService.GhiChu(
+        when(notes.xem(10, 20)).thenReturn(List.of(new GhiChuCuocHopResponses.GhiChu(
                 1, "", "Thư ký", "Ý kiến", "", 1, List.of())));
         var stmt = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         when(jdbc.sql(anyString())).thenReturn(stmt);

@@ -1,5 +1,8 @@
 package com.example.demo.ai.controller;
 
+import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses;
+import com.example.demo.ai.dto.response.AiTacVuNenResponses;
+
 import com.example.demo.ai.exception.AiGeminiException;
 import com.example.demo.ai.service.AiSoanThaoBienBanService;
 import com.example.demo.ai.service.AiTacVuNenService;
@@ -28,7 +31,7 @@ public class AiSoanThaoBienBanController {
     public record YeuCau(boolean dongYGuiAI, String cheDo, boolean taoLai) {}
 
     @PostMapping("/du-thao")
-    public AiSoanThaoBienBanService.DuThao taoDuThao(
+    public AiSoanThaoBienBanResponses.DuThao taoDuThao(
             @PathVariable int cuocHopId,
             @RequestBody YeuCau request,
             Authentication authentication) {
@@ -39,7 +42,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @PostMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenService.TacVu> guiTacVu(@PathVariable int cuocHopId,
+    public ResponseEntity<AiTacVuNenResponses.TacVu> guiTacVu(@PathVariable int cuocHopId,
             @RequestBody YeuCau request, Authentication auth) {
         int user = users.layNguoiDungId(auth);
         if (request == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu yêu cầu dự thảo.");
@@ -52,13 +55,13 @@ public class AiSoanThaoBienBanController {
     }
 
     @GetMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenService.TacVu> xemTacVu(@PathVariable int cuocHopId, Authentication auth) {
+    public ResponseEntity<AiTacVuNenResponses.TacVu> xemTacVu(@PathVariable int cuocHopId, Authentication auth) {
         var job = jobs.xem(cuocHopId, users.layNguoiDungId(auth), "BIEN_BAN");
         return job == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(job);
     }
 
     @GetMapping("/du-thao")
-    public List<AiSoanThaoBienBanService.DuThao> lichSu(
+    public List<AiSoanThaoBienBanResponses.DuThao> lichSu(
             @PathVariable int cuocHopId, Authentication authentication) {
         return service.lichSu(cuocHopId, users.layNguoiDungId(authentication));
     }

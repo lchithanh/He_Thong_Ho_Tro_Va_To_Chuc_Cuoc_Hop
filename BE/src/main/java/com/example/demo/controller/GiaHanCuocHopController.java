@@ -1,5 +1,8 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.GiaHanCuocHopResponses;
+import com.example.demo.dto.request.GiaHanCuocHopRequests;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.example.demo.service.GiaHanCuocHopService;
@@ -13,12 +16,12 @@ public class GiaHanCuocHopController {
     private final GiaHanCuocHopService service;
     private final NguoiDungHienTaiService nguoiDung;
     @GetMapping
-    public GiaHanCuocHopService.DuLieu xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    public GiaHanCuocHopResponses.DuLieu xem(@PathVariable Integer cuocHopId, Authentication auth) {
         return service.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
     @PostMapping
-    public GiaHanCuocHopService.DuLieu giaHan(@PathVariable Integer cuocHopId,
-            @RequestBody GiaHanCuocHopService.YeuCau request, Authentication auth) {
+    public GiaHanCuocHopResponses.DuLieu giaHan(@PathVariable Integer cuocHopId,
+            @RequestBody GiaHanCuocHopRequests.YeuCau request, Authentication auth) {
         return service.giaHan(cuocHopId, nguoiDung.layNguoiDungId(auth), request);
     }
 }

@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.LichHopResponses;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -55,7 +57,7 @@ public class LichHopController {
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/phong-hop")
-    public List<LichHopService.LuaChonPhongHop> layPhongHopDeXuat(
+    public List<LichHopResponses.LuaChonPhongHop> layPhongHopDeXuat(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam(value = "batDau", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime batDau,
             @RequestParam(value = "ketThuc", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ketThuc,
@@ -64,14 +66,14 @@ public class LichHopController {
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/lich-ban-phong")
-    public List<LichHopService.LichBanPhong> lichBanPhong(@PathVariable("cuocHopId") Integer cuocHopId,
+    public List<LichHopResponses.LichBanPhong> lichBanPhong(@PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
             Authentication auth) {
         return lichHopService.layLichBanPhong(cuocHopId, layNguoiDungId(auth), ngay);
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/goi-y")
-    public List<LichHopService.GoiYLich> goiY(@PathVariable("cuocHopId") Integer cuocHopId,
+    public List<LichHopResponses.GoiYLich> goiY(@PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
             @RequestParam("phut") int phut, Authentication auth) {
         return lichHopService.goiYLich(cuocHopId, layNguoiDungId(auth), ngay, phut);
@@ -84,7 +86,7 @@ public class LichHopController {
     }
 
     @GetMapping("/{lichHopId}/chi-tiet-calendar")
-    public LichHopService.ChiTietLichCalendar layChiTietCalendar(
+    public LichHopResponses.ChiTietLichCalendar layChiTietCalendar(
             @PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
         return lichHopService.layChiTietCalendar(lichHopId, layNguoiDungId(auth));
     }
@@ -125,32 +127,32 @@ public class LichHopController {
     public record PhanHoiDoiLichRequest(Boolean dongY) {}
 
     @GetMapping("/doi-lich/cua-toi")
-    public java.util.List<LichHopService.LoiMoiDoiLich> loiMoiDoiLich(Authentication auth) {
+    public java.util.List<LichHopResponses.LoiMoiDoiLich> loiMoiDoiLich(Authentication auth) {
         return lichHopService.loiMoiDoiLich(layNguoiDungId(auth));
     }
 
     @GetMapping("/doi-lich/nhat-ky")
-    public List<LichHopService.NhatKyDoiLich> nhatKyDoiLich(Authentication auth) {
+    public List<LichHopResponses.NhatKyDoiLich> nhatKyDoiLich(Authentication auth) {
         return lichHopService.nhatKyDoiLich(layNguoiDungId(auth));
     }
 
     @GetMapping("/doi-lich/can-xu-ly")
-    public List<LichHopService.DoiLichCanXuLy> doiLichCanXuLy(Authentication auth) {
+    public List<LichHopResponses.DoiLichCanXuLy> doiLichCanXuLy(Authentication auth) {
         return lichHopService.layDoiLichCanXuLy(layNguoiDungId(auth));
     }
 
     @GetMapping("/{lichHopId}/doi-lich/email")
-    public LichHopService.TrangThaiGuiEmailDoiLich xemEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TrangThaiGuiEmailDoiLich xemEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
         return lichHopService.xemTrangThaiGuiEmailDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @PostMapping("/{lichHopId}/doi-lich/email/gui-lai")
-    public LichHopService.TrangThaiGuiEmailDoiLich guiLaiEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TrangThaiGuiEmailDoiLich guiLaiEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
         return lichHopService.guiLaiEmailDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @GetMapping("/{lichHopId}/doi-lich/phan-hoi")
-    public LichHopService.TienDoDoiLichResponse tienDoDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TienDoDoiLichResponse tienDoDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
         return lichHopService.xemTienDoDoiLich(lichHopId, layNguoiDungId(auth));
     }
 

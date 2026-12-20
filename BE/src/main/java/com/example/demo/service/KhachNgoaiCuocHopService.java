@@ -1,5 +1,11 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.projection.KhachNgoaiCuocHopProjection.PhanHoiLichMoi;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCoTheChiaSe;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCongBo;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TaiLieuCongBo;
+import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.LoiMoiKhach;
+
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -63,17 +69,6 @@ public class KhachNgoaiCuocHopService {
     private String thuMucKeHoach;
     @Value("${app.upload.de-xuat-dir:uploads/de-xuat-cuoc-hop}")
     private String thuMucDeXuat;
-
-    public record LoiMoiKhach(String hoTen, String tieuDe, String noiDung, String chuTri, String loaiHinh,
-            String diaDiem, String duongDanHop, LocalDateTime batDau, LocalDateTime ketThuc,
-            String trangThaiLich, String trangThaiMoi, boolean duocPhanHoi, String maCuocHop, String mucTieu,
-            LocalDateTime batDauDeXuat, LocalDateTime ketThucDeXuat, Integer lichDoiId,
-            String lyDoDoiLich, LocalDateTime hanPhanHoiDoiLich, Boolean dongYLichMoi, boolean duocPhanHoiLichMoi, ThuMoiCongBo thuMoi, List<TaiLieuCongBo> taiLieu, List<LienKetLoiMoiKhachService.CapNhat> lichSu) {}
-    public record ThuMoiCongBo(String tieuDe, String noiDung, String tenTep, String kieuTep) {}
-    public record TaiLieuCongBo(Integer taiLieuId, String tenTaiLieu, String dinhDang, String nhom) {}
-    public record TepCongBo(String kieuTep, byte[] noiDung) {}
-    public record TepCoTheChiaSe(Integer taiLieuId, String tenTaiLieu, boolean daChiaSe) {}
-
 
     private final CuocHopRepository cuocHopRepository;
     private final YeuCauPheDuyetRepository yeuCauPheDuyetRepository;
@@ -227,8 +222,6 @@ public class KhachNgoaiCuocHopService {
         capNhatRealtime.baoCuocHop(loiMoi.getCuocHop(), null);
         return taoLoiMoiKhach(loiMoi);
     }
-
-    private record PhanHoiLichMoi(Boolean dongY) {}
 
     private KhachMoiCuocHop timLoiMoi(String ma) {
         var loiMoi = lienKet.timTheoMa(ma)

@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -119,7 +121,7 @@ class TepPhatHanhServiceTest {
         bb.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghi(bb.getLichSuSauPhatHanh(),"Biên bản","Nội dung",null,1,"Lan",
                 new LichSuVanBanPhatHanh.Lan(2,"THU_HOI","Sai","Biên bản",null,1,"Lan","2026-12-18")));
         assertFalse(service.danhSach(7,"bien-ban",1).duocTaiLen());
-        when(kho.tai(7,"bien-ban",meta)).thenReturn(new LuuTaiLieuCuocHopService.TepTaiLieu("A.pdf",pdf));
+        when(kho.tai(7,"bien-ban",meta)).thenReturn(new LuuTaiLieuCuocHopResponses.TepTaiLieu("A.pdf",pdf));
         assertArrayEquals(pdf,service.tai(7,"bien-ban",1,1));
         assertEquals(404,assertThrows(ResponseStatusException.class, () -> service.tai(7,"bien-ban",1,2)).getStatusCode().value());
     }

@@ -1,11 +1,14 @@
 package com.example.demo.service;
 
+import com.example.demo.model.LienKetLoiMoiKhachModel.MaMoi;
+import com.example.demo.dto.response.LienKetLoiMoiKhachResponses.CapNhat;
+import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses;
+
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
@@ -48,9 +51,6 @@ public class LienKetLoiMoiKhachService {
         this.batGuiEmail = batGuiEmail;
     }
 
-    public record CapNhat(long capNhatId, String noiDung, LocalDateTime ngayCapNhat) {}
-    record MaMoi(String duongDan, String bam) {}
-
     MaMoi taoMa() {
         byte[] duLieu = new byte[32];
         NGUON_MA.nextBytes(duLieu);
@@ -86,7 +86,7 @@ public class LienKetLoiMoiKhachService {
                 lich.getCuocHop().getCuocHopId());
         var canGuiLai = guiLai ? trangThaiDoiLich.layKetQua(lich.getLichHopId()).stream()
                 .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
-                .map(TrangThaiEmailDoiLich.KetQua::nguoiNhanId).collect(java.util.stream.Collectors.toSet()) : Set.<Integer>of();
+                .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId).collect(java.util.stream.Collectors.toSet()) : Set.<Integer>of();
         for (var khach : loiMoi) {
             if (!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
                     || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
@@ -117,7 +117,7 @@ public class LienKetLoiMoiKhachService {
         String email = loiMoi.getKhachMoi().getEmail();
         if (batGuiEmail && TRANG_THAI_NHAN_CAP_NHAT.contains(loiMoi.getTrangThaiMoi()) && email != null
                 && !email.toLowerCase(Locale.ROOT).endsWith(".invalid")) {
-            suKien.publishEvent(new ThongBaoEmailCuocHop.EmailCanGui(lichHopId, List.of(email),
+            suKien.publishEvent(new EmailCanGui(lichHopId, List.of(email),
                     "[Họp hành chính] " + tieuDe, noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), null));
         }
     }

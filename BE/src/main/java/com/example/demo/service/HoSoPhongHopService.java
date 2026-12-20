@@ -1,9 +1,12 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
+import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
+import com.example.demo.dto.response.HoSoPhongHopResponses.TaiLieu;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -21,7 +24,7 @@ import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
-import com.example.demo.service.LuuTaiLieuCuocHopService.TepTaiLieu;
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 
 import lombok.RequiredArgsConstructor;
 
@@ -43,14 +46,6 @@ public class HoSoPhongHopService {
     private final TaiLieuKetLuanService taiLieuKetLuanService;
     private final LuuTaiLieuCuocHopService luuTaiLieuService;
     private final CapNhatHoSoRealtime realtime;
-
-    public record TaiLieu(Integer taiLieuId, String ten, String dinhDang, Long dungLuongByte,
-            String nguoiTaiLen, LocalDateTime ngayTaiLen, String duongDan, String ghiChu) {}
-
-    public record VanBan(String tieuDe, String noiDung, String trangThai, boolean coTheXem, List<TaiLieu> taiLieu, LichSuVanBanPhatHanh.HieuLuc hieuLuc) {}
-
-    public record HoSo(String noiDungDuKien, List<TaiLieu> keHoach, List<NghiQuyetService.Muc> nghiQuyet,
-            List<TaiLieu> chiaSe, VanBan bienBan, VanBan ketLuan, boolean coTheTaiLen) {}
 
     @Transactional(readOnly = true)
     public HoSo xem(Integer cuocHopId, Integer nguoiDungId) {

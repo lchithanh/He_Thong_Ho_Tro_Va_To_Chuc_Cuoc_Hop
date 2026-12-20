@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.request.DongHoSoCuocHopRequests;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -46,7 +48,7 @@ class DongHoSoCuocHopServiceTest {
         var tt = service.xem(7,1);
         assertEquals("SAN_SANG_DONG",tt.trangThai());
         assertTrue(tt.duocDong());
-        service.xuLy(7,1,"dong",new DongHoSoCuocHopService.YeuCau(tt.phienKiemTra(),null));
+        service.xuLy(7,1,"dong",new DongHoSoCuocHopRequests.YeuCau(tt.phienKiemTra(),null));
         verify(ghi).ghiNhan(7,null,null,1,"CUOC_HOP","DONG_HO_SO","BB=12:1;KL=13:1");
     }
     @Test void thanhVienKhongDuocDongVaNguoiNgoaiKhongDuocXem() {
@@ -59,9 +61,9 @@ class DongHoSoCuocHopServiceTest {
         var tt = service.xem(7,1);
         assertFalse(tt.duocDong());
         assertEquals(409,assertThrows(ResponseStatusException.class,()->service.xuLy(7,1,"dong",
-                new DongHoSoCuocHopService.YeuCau(tt.phienKiemTra(),null))).getStatusCode().value());
+                new DongHoSoCuocHopRequests.YeuCau(tt.phienKiemTra(),null))).getStatusCode().value());
         assertEquals(409,assertThrows(ResponseStatusException.class,()->service.xuLy(7,1,"dong",
-                new DongHoSoCuocHopService.YeuCau("cu",null))).getStatusCode().value());
+                new DongHoSoCuocHopRequests.YeuCau("cu",null))).getStatusCode().value());
         verifyNoInteractions(ghi);
     }
     @Test void thayDoiPhienBanSauDongCanXacNhanLai() {

@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.service.GhiChuCuocHopService;
-import com.example.demo.service.GhiChuCuocHopService.DuLieuBanNhap;
-import com.example.demo.service.GhiChuCuocHopService.GhiChu;
-import com.example.demo.service.GhiChuCuocHopService.LuuGhiChu;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.DuLieuBanNhap;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
+import com.example.demo.dto.request.GhiChuCuocHopRequests.LuuGhiChu;
 import com.example.demo.service.NguoiDungHienTaiService;
 
 import lombok.RequiredArgsConstructor;

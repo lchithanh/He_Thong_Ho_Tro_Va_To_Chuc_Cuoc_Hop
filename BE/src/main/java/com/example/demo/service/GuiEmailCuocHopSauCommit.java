@@ -16,8 +16,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.example.demo.service.ThongBaoEmailCuocHop.EmailCanGui;
-
 import jakarta.annotation.PreDestroy;
 import jakarta.mail.MessagingException;
 

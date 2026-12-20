@@ -1,10 +1,11 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.Set;
@@ -124,8 +125,6 @@ public class LuuTaiLieuCuocHopService {
                     ex);
         }
     }
-
-    public record TepTaiLieu(String tenFile, byte[] noiDung) {}
 
     TepTaiLieu docTep(TaiLieuCuocHop taiLieu, Path thuMucUpload) {
         Path file = duongDanTep.resolve(thuMucUpload, taiLieu.getDuongDanFile(), true);

@@ -1,6 +1,8 @@
 
 package com.example.demo.security;
 
+import com.example.demo.model.JwtModel;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -47,7 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void xacThuc(HttpServletRequest request, String token) {
-        JwtService.PhienJwt phien;
+        JwtModel.PhienJwt phien;
         try {
             phien = jwtService.docPhien(token);
         } catch (JwtException | IllegalArgumentException ex) {

@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses;
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
@@ -28,12 +30,12 @@ public class ChiTietLoiMoiCuocHopController {
     private final NguoiDungHienTaiService nguoiDungHienTai;
 
     @GetMapping("/thanh-vien/loi-moi")
-    public List<ChiTietLoiMoiCuocHopService.TomTat> danhSach(Authentication authentication) {
+    public List<ChiTietLoiMoiCuocHopResponses.TomTat> danhSach(Authentication authentication) {
         return loiMoi.danhSach(nguoiDungHienTai.layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/thanh-vien/loi-moi")
-    public ChiTietLoiMoiCuocHopService.ChiTiet xem(@PathVariable Integer cuocHopId, Authentication authentication) {
+    public ChiTietLoiMoiCuocHopResponses.ChiTiet xem(@PathVariable Integer cuocHopId, Authentication authentication) {
         return loiMoi.xem(cuocHopId, nguoiDungHienTai.layNguoiDungId(authentication));
     }
 

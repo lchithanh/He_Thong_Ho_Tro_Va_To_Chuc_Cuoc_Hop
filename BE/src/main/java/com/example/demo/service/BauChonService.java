@@ -1,5 +1,22 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.projection.BauChonProjection.VongDangMo;
+import com.example.demo.dto.response.BauChonResponses.LuotCanBau;
+import com.example.demo.model.BauChonModel.TongHopVong;
+import com.example.demo.dto.response.BauChonResponses.DuLieu;
+import com.example.demo.dto.response.BauChonResponses.ChiTietCuocBau;
+import com.example.demo.dto.response.BauChonResponses.NguoiTrungVong;
+import com.example.demo.dto.response.BauChonResponses.ChiTietVong;
+import com.example.demo.dto.response.BauChonResponses.Vong;
+import com.example.demo.model.BauChonModel.UngVienVong;
+import com.example.demo.dto.request.BauChonRequests.NguoiDeCu;
+import com.example.demo.dto.request.BauChonRequests.CauHinhDeCu;
+import com.example.demo.dto.response.BauChonResponses.CuocBau;
+import com.example.demo.dto.request.BauChonRequests.CauHinhVong;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
+import com.example.demo.dto.response.BauChonResponses.Nguoi;
+import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -32,38 +49,6 @@ public class BauChonService {
     private final CapNhatHoSoRealtime realtime;
     private final ThongBaoService thongBao;
 
-    public record Nguoi(Integer nguoiDungId, String hoTen) {}
-    public record UngVien(Integer ungVienId, String hoTen, Integer soLuotChon, String ketQua) {}
-    public record CauHinhVong(int soNguoiDuocChon, int soLuaChonMoiPhieu, String kieuLuaChon) {
-        public CauHinhVong(int soNguoiDuocChon, int soLuaChonMoiPhieu) {
-            this(soNguoiDuocChon, soLuaChonMoiPhieu, "EXACT_N");
-        }
-        public CauHinhVong {
-            if (kieuLuaChon == null) kieuLuaChon = "EXACT_N";
-        }
-    }
-    public record CuocBau(Integer cuocBauId, String tieuDe, boolean choDeCu, String trangThaiDeCu,
-            int gioiHanDeCu, String kieuDeCu, String lyDoHuyDeCu, String cheDoBauChon) {}
-    public record DeCu(Integer ungVienId, Integer nguoiDungId, String hoTen, String donVi, String chucVu,
-            String trangThai, String lyDo, int soNguoiDeCu, boolean doToiDeCu) {}
-    public record CauHinhDeCu(boolean choDeCu, int gioiHanDeCu, String kieuDeCu, List<Integer> cuTriIds) {}
-    public record NguoiDeCu(Integer nguoiDungId, String hoTen, String donVi, String chucVu) {}
-    record UngVienVong(Integer ungVienId, String hoTen) {}
-    public record Vong(Integer vongBauId, Integer cuocBauId, Integer vongTruocId,
-            int soVong, int soLuaChonMoiPhieu, int soNguoiDuocChon, String trangThai, String kieuLuaChon, String lyDoDung) {}
-    public record ThongKeVong(int soCuTri, int soDaBoPhieu) {}
-    public record PhieuCongKhai(Integer nguoiDungId, String hoTen, Integer ungVienId) {}
-    public record ChiTietVong(Vong vong, List<UngVien> ungVien, boolean duocBoPhieu, boolean daBoPhieu, ThongKeVong thongKe, List<Integer> cuTriBauPhu, List<PhieuCongKhai> phieuCongKhai) {
-        public ChiTietVong(Vong vong, List<UngVien> ungVien, boolean duocBoPhieu, boolean daBoPhieu, ThongKeVong thongKe) {
-            this(vong, ungVien, duocBoPhieu, daBoPhieu, thongKe, List.of(), List.of());
-        }
-    }
-    public record NguoiTrungVong(Integer ungVienId, String hoTen, Integer vongXacDinhId) {}
-    public record KetQuaVong(int soVong, Integer vongGocId, String trangThai, List<NguoiTrungVong> nguoiDuocChon, List<Integer> luotIds, String loi) {}
-    public record KetQuaCuocBau(List<KetQuaVong> cacVong, boolean daHoanTat, List<NguoiTrungVong> ketQuaCuoi, String loi) {}
-    public record ChiTietCuocBau(CuocBau cuocBau, List<ChiTietVong> cacVong, List<DeCu> deCu, boolean duocDeCu, List<Integer> cuTriDeCuIds, KetQuaCuocBau ketQuaTongHop) {}
-    public record DuLieu(boolean laChuTri, List<Nguoi> thanhVien, List<Nguoi> ungVienCoTheChon, List<ChiTietCuocBau> cuocBau) {}
-
     @Transactional(readOnly = true)
     public DuLieu xem(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
@@ -94,16 +79,6 @@ public class BauChonService {
                         laChuTri ? jdbc.sql("SELECT nguoi_dung_id FROM cu_tri_de_cu WHERE cuoc_bau_id=?").param(cb.cuocBauId()).query(Integer.class).list() : List.of(),
                         vongService.tongHopCuocBau(cb.cuocBauId(), vongs));
                 }).toList());
-    }
-
-    record TongHopVong(String tieuDe, Vong vong, List<UngVien> ungVien, ThongKeVong thongKe,
-            boolean ketQuaCuoi, boolean phanDinh, String cheDoBauChon, List<NguoiTrungVong> ketQuaHopNhat, String loiTongHop) {
-        TongHopVong(String tieuDe, Vong vong, List<UngVien> ungVien, ThongKeVong thongKe, boolean ketQuaCuoi, boolean phanDinh, String cheDoBauChon) {
-            this(tieuDe, vong, ungVien, thongKe, ketQuaCuoi, phanDinh, cheDoBauChon, List.of(), null);
-        }
-        TongHopVong(String tieuDe, Vong vong, List<UngVien> ungVien, ThongKeVong thongKe, boolean ketQuaCuoi, boolean phanDinh) {
-            this(tieuDe, vong, ungVien, thongKe, ketQuaCuoi, phanDinh, "LICH_SU");
-        }
     }
 
     // Chỉ dùng sau khi đã kiểm tra quyền soạn biên bản.
@@ -239,8 +214,6 @@ public class BauChonService {
                 FROM cuoc_bau WHERE cuoc_hop_id=? AND trang_thai_de_cu='DANG_DE_CU'
                 """).param(hopId).query(CuocBau.class).list();
     }
-
-    public record LuotCanBau(Integer vongId, String tieuDe, Integer cuocHopId) {}
 
     @Transactional(readOnly = true)
     public List<LuotCanBau> layLuotCanBau(Integer nguoiDungId) {
@@ -427,8 +400,6 @@ public class BauChonService {
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
-    record VongDangMo(Integer vongBauId, String tieuDe, Integer soVong) {}
-
     List<VongDangMo> layVongDangMo(Integer cuocHopId) {
         return jdbc.sql("""
                 SELECT v.vong_bau_id, b.tieu_de, v.so_vong
@@ -447,14 +418,14 @@ public class BauChonService {
                 """).param("hop", cuocHopId).query(VongDangMo.class).list();
     }
 
-    List<QuyTacKetThucCuocHop.Luot> layVongCanXuLy(Integer cuocHopId) {
+    List<QuyTacKetThucCuocHopProjection.Luot> layVongCanXuLy(Integer cuocHopId) {
         var ds = jdbc.sql("""
                 SELECT v.vong_bau_id, v.vong_truoc_id, v.cuoc_bau_id,
                        b.tieu_de, v.so_vong, v.trang_thai
                 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
                 WHERE v.trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH') AND b.cuoc_hop_id = :hop
                 ORDER BY v.vong_bau_id
-                """).param("hop", cuocHopId).query(QuyTacKetThucCuocHop.Luot.class).list();
+                """).param("hop", cuocHopId).query(QuyTacKetThucCuocHopProjection.Luot.class).list();
         return QuyTacKetThucCuocHop.luotCanXuLy(ds);
     }
 

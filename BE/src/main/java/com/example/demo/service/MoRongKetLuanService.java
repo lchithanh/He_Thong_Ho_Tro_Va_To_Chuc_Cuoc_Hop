@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import com.example.demo.dto.response.MoRongKetLuanResponses.PhienBan;
+
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,6 @@ public class MoRongKetLuanService {
     private final JdbcClient jdbc;
     private final KetLuanCuocHopService ketLuanService;
     private final QuyenKetLuanService quyen;
-
-    public record PhienBan(Integer phienBanId, String hoTen, String tieuDe, String noiDung, LocalDateTime ngayTao) {}
 
     @Transactional(readOnly = true)
     public List<PhienBan> lichSu(Integer hop, Integer nd) {

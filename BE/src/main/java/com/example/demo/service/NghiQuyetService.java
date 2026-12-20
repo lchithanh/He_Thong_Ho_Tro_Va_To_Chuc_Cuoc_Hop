@@ -1,7 +1,11 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+import com.example.demo.dto.response.NghiQuyetResponses.CuocHopCoNghiQuyet;
+import com.example.demo.dto.response.NghiQuyetResponses.Muc;
+import com.example.demo.dto.request.NghiQuyetRequests.NoiDung;
+
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -38,19 +42,12 @@ public class NghiQuyetService {
     private final CapNhatHoSoRealtime realtime;
     private final ThongBaoService thongBao;
 
-    public record NoiDung(Integer nghiQuyetChaId, String tieuDe, String noiDung) {}
-    public record Muc(Integer nghiQuyetId, Integer nghiQuyetChaId, int cap,
-            String tieuDe, String noiDung, String trangThai, String lyDo, Integer taiLieuId,
-            LocalDateTime ngayCongBo, boolean coTheXoa) {}
-
     private static final String CHON_NGHI_QUYET = """
             SELECT nq.*, (nq.trang_thai = 'NHAP' AND nq.ngay_cong_bo IS NULL
                 AND NOT EXISTS (SELECT 1 FROM nghi_quyet con WHERE con.nghi_quyet_cha_id = nq.nghi_quyet_id)
                 AND NOT EXISTS (SELECT 1 FROM bieu_quyet bq WHERE bq.nghi_quyet_id = nq.nghi_quyet_id)) AS co_the_xoa
             FROM nghi_quyet nq
             """;
-
-    public record CuocHopCoNghiQuyet(Integer cuocHopId, String tieuDe) {}
 
     @Transactional(readOnly = true)
     public List<CuocHopCoNghiQuyet> cuaToi(Integer nguoiDungId) {
@@ -95,7 +92,7 @@ public class NghiQuyetService {
     }
 
     @Transactional(readOnly = true)
-    public LuuTaiLieuCuocHopService.TepTaiLieu taiTep(Integer cuocHopId, Integer id, Integer nguoiDungId) {
+    public LuuTaiLieuCuocHopResponses.TepTaiLieu taiTep(Integer cuocHopId, Integer id, Integer nguoiDungId) {
         var hop = xemCuocHop(cuocHopId, nguoiDungId);
         var muc = tim(cuocHopId, id);
         if (muc.ngayCongBo() == null && !duocQuanLy(hop, nguoiDungId)) {
@@ -104,7 +101,7 @@ public class NghiQuyetService {
         return docTep(cuocHopId, muc.taiLieuId());
     }
 
-    LuuTaiLieuCuocHopService.TepTaiLieu docTep(Integer cuocHopId, Integer taiLieuId) {
+    LuuTaiLieuCuocHopResponses.TepTaiLieu docTep(Integer cuocHopId, Integer taiLieuId) {
         if (taiLieuId == null) throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
         var taiLieu = taiLieuRepository.findById(taiLieuId)
                 .filter(tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId()) && "NGHI_QUYET".equals(tl.getLoaiTaiLieu()))

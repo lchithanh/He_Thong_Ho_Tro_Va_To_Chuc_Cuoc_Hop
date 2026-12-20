@@ -1,5 +1,9 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.DoiChieuBienBanResponses.BaoCao;
+import com.example.demo.dto.response.DoiChieuBienBanResponses.Muc;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+
 import java.text.Normalizer;
 import java.util.List;
 import java.util.ArrayList;
@@ -30,10 +34,6 @@ public class DoiChieuBienBanService {
     private final BienBanCuocHopRepository bienBanRepository;
     private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
 
-    public record Muc(String ma, String loai, String tieuDe, String trangThai,
-            String noiDungNguon, List<String> canhBao) {}
-    public record BaoCao(String phuongPhap, boolean duocTrinh, List<Muc> cacMuc) {}
-
     @Transactional(readOnly = true)
     public BaoCao kiemTraBanDaLuu(Integer bienBanId, Integer nguoiDungId) {
         var bb = bienBanRepository.findById(bienBanId).orElseThrow(() ->
@@ -51,7 +51,7 @@ public class DoiChieuBienBanService {
         return soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(cuocHopId));
     }
 
-    static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
+    static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanResponses.GoiY> nguon) {
         String vanBan = chuanHoaBoMaNguon(noiDung);
         List<Muc> ds = new ArrayList<>();
         for (var muc : nguon) {
@@ -71,7 +71,7 @@ public class DoiChieuBienBanService {
             else trangThai = "KHOP";
             ds.add(new Muc(muc.ma(), muc.loai(), muc.tieuDe(), trangThai, muc.noiDung(), muc.canhBao()));
         }
-        var maNguon = nguon.stream().map(GoiYKetQuaBienBanService.GoiY::ma)
+        var maNguon = nguon.stream().map(GoiYKetQuaBienBanResponses.GoiY::ma)
                 .collect(java.util.stream.Collectors.toSet());
         var thamChieu = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #([0-9]+):").matcher(vanBan);
         var daBao = new java.util.HashSet<String>();

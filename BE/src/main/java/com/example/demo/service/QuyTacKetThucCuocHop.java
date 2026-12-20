@@ -1,14 +1,13 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection.Luot;
+
 import java.util.List;
 import java.util.Objects;
 
 /** Chỉ rút gọn danh sách hiển thị; không thay đổi trạng thái hay kết quả bỏ phiếu. */
 final class QuyTacKetThucCuocHop {
     private QuyTacKetThucCuocHop() {}
-
-    record Luot(Integer vongBauId, Integer vongTruocId, Integer cuocBauId,
-            String tieuDe, Integer soVong, String trangThai) {}
 
     static List<Luot> luotCanXuLy(List<Luot> cacLuot) {
         var ds = cacLuot.stream().filter(l -> List.of("NHAP", "DANG_MO", "CHO_PHAN_DINH")

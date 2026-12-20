@@ -1,10 +1,14 @@
 package com.example.demo.ai.service;
 
+import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses.DuThao;
+import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses.Nguon;
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
 import com.example.demo.ai.exception.AiGeminiException;
 import com.example.demo.ai.dto.AiNguCanhCuocHop;
-import com.example.demo.service.GoiYKetQuaBienBanService.GoiY;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
 import com.example.demo.service.GhiChuCuocHopService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,15 +37,6 @@ public class AiSoanThaoBienBanService {
     private final Semaphore slots = new Semaphore(2);
     private final Set<Integer> active = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Set<Integer> activeLocal = java.util.concurrent.ConcurrentHashMap.newKeySet();
-
-    public record Nguon(int soGhiChu, int soPhienAm, int soKetQuaBQBC,
-                        int tongKyTu, List<String> maNguon) {}
-    public record DuThao(int ketQuaAiId, String model, String noiDung,
-                         Nguon nguon, String trangThai, String cheDo, boolean taiSuDung, String canhBao) {
-        public DuThao(int ketQuaAiId, String model, String noiDung, Nguon nguon, String trangThai, String cheDo, boolean taiSuDung) {
-            this(ketQuaAiId, model, noiDung, nguon, trangThai, cheDo, taiSuDung, null);
-        }
-    }
 
     private static final String NHANH = "NHANH";
     private static final String CHUYEN_SAU = "CHUYEN_SAU";
@@ -259,7 +254,7 @@ public class AiSoanThaoBienBanService {
     }
 
     /** A deterministic compilation: preserve recorded speech and confirmed-note categories, never invent a conclusion. */
-    static String tongHopHeThong(List<GhiChuCuocHopService.GhiChu> rows) {
+    static String tongHopHeThong(List<GhiChuCuocHopResponses.GhiChu> rows) {
         var discussion = new StringBuilder();
         var conclusions = new StringBuilder();
         for (var n : rows) {

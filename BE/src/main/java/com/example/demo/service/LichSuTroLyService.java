@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
-import java.time.LocalDateTime;
+import com.example.demo.dto.response.LichSuTroLyResponses.Lan;
+
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -10,8 +11,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class LichSuTroLyService {
     private final JdbcClient jdbc;
-
-    public record Lan(int id, LocalDateTime lucTao, String maNguon, String noiDung) {}
 
     private static String loaiXuLy(String loai) {
         return switch (loai) {

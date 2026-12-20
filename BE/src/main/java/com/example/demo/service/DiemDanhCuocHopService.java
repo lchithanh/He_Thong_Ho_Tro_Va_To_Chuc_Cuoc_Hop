@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.response.NhatKyThamDuResponses;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -70,7 +72,6 @@ public class DiemDanhCuocHopService {
         return bayGio;
     }
 
-
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void diemDanhThanhVien(Integer cuocHopId, Integer nguoiDuocDiemDanhId,
             Integer thuKyId, boolean coMat) {
@@ -124,7 +125,6 @@ public class DiemDanhCuocHopService {
         capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDuocDiemDanhId);
     }
 
-
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanRoiSom(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         NguoiDung actor = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
@@ -158,7 +158,6 @@ public class DiemDanhCuocHopService {
         }
     }
 
-
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanQuayLai(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         NguoiDung actor = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
@@ -184,7 +183,7 @@ public class DiemDanhCuocHopService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<NhatKyThamDuService.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
+    public java.util.List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actorId);
         CuocHop hop = cuocHopRepository.findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
