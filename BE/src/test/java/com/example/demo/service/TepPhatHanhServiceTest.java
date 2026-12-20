@@ -21,8 +21,16 @@ class TepPhatHanhServiceTest {
     private final NguoiDung nguoi = mock(NguoiDung.class);
     private final CapNhatHoSoRealtime realtime = mock(CapNhatHoSoRealtime.class);
     private final CuocHop hop = mock(CuocHop.class);
-    private final TepPhatHanhService service = new TepPhatHanhService(hops, bienBan, ketLuan, taiKhoan, giao, realtime);
-
+    private final TepPhatHanhService service =
+    	    new TepPhatHanhService(
+    	        hops,
+    	        bienBan,
+    	        ketLuan,
+    	        taiKhoan,
+    	        giao,
+    	        realtime,
+    	        kho
+    	    );
     private BienBanCuocHop chuanBi() {
         when(hops.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
         when(hops.findById(7)).thenReturn(Optional.of(hop));
