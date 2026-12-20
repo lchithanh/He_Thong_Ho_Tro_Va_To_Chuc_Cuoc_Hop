@@ -309,6 +309,13 @@ class DieuKienBatDauServiceTest {
         phong.setTrangThai("SAN_SANG");
         lich.setPhongHop(phong);
         assertTrue(service.baoCao(hop, 2, gioHop).duocBatDau());
+        phong.setTrangThai("BAO_TRI");
+        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "cheDoDemo", true);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraBatDau(hop, 2, gioHop, "Kiểm thử")).getStatusCode());
+        phong.setTrangThai("NGUNG_SU_DUNG");
+        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
 
     @Test

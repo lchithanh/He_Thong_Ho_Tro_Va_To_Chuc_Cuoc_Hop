@@ -29,6 +29,20 @@ public interface LichHopRepository
     Optional<LichHop> findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
             Integer cuocHopId, String trangThai);
 
+    // Lịch chưa kết thúc (kể cả cuộc họp đang diễn ra quá giờ) và còn có thể sử dụng phòng.
+    @Query("""
+            SELECT l FROM LichHop l JOIN FETCH l.cuocHop ch
+            WHERE l.phongHop.phongHopId = :phongId
+              AND ch.trangThai NOT IN ('DA_HUY', 'DA_KET_THUC', 'TU_CHOI')
+              AND ch.thoiGianKetThucThucTe IS NULL
+              AND l.trangThai IN ('DE_XUAT', 'DA_XAC_NHAN')
+              AND (l.thoiGianKetThuc > :now OR
+                   (ch.thoiGianBatDauThucTe IS NOT NULL AND l.trangThai = 'DA_XAC_NHAN'))
+            ORDER BY l.thoiGianBatDau, l.lichHopId
+            """)
+    List<LichHop> timLichBiAnhHuongBoiPhong(@Param("phongId") Integer phongId,
+            @Param("now") LocalDateTime now);
+
     // Đọc trạng thái đã commit gần nhất sau khi khóa phòng, kể cả với REPEATABLE READ.
     @Query(value = """
             SELECT lich_hop_id FROM lich_hop

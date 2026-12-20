@@ -167,6 +167,9 @@ public class ChuyenCapPheDuyetService {
         if (!"THU_KY_LANH_DAO_XU_LY".equals(ch.getBuocXuLyHienTai())) {
             throw loi(HttpStatus.CONFLICT, "Phải tiếp nhận hồ sơ trước khi trình duyệt");
         }
+        xacNhanLichHopService.kiemTraLichCuaLanTrinh(ch, yc.getLichHop(),
+                hoSoPheDuyet.lichHienHanhSauDuyet(ch,
+                        phanCongXuLyKeHoachService.layLanDuyetCoLichDaXacNhan(cuocHopId)), HttpStatus.CONFLICT);
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.trinhNguoiDuyetSauRaSoat(ch, phanQuyenPheDuyet.buocChoNguoiDuyet(yc)));
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, thuKyId,
                 "KE_HOACH", "TRINH_DUYET", ghiChu, yc);

@@ -19,7 +19,16 @@ public final class LichHopResponses {
             String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId,
             String ghiChuTrinh, boolean duocXacNhan, boolean duocXemThanhVien,
             boolean duocHuyLich, boolean duocHuyCuocHop, boolean duocGiuLichCu,
-            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {}
+            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh, boolean duocDeXuatLaiDoiLich) {
+        public ChiTietLichCalendar(LichHopResponse lich, LuaChonPhongHop phong,
+                String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId, String ghiChuTrinh,
+                boolean duocXacNhan, boolean duocXemThanhVien, boolean duocHuyLich, boolean duocHuyCuocHop,
+                boolean duocGiuLichCu, boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {
+            this(lich, phong, mucTieu, noiDungDuKien, yeuCauPheDuyetId, ghiChuTrinh, duocXacNhan,
+                    duocXemThanhVien, duocHuyLich, duocHuyCuocHop, duocGiuLichCu, duocSuaLich,
+                    duocDoiLich, loaiHinh, false);
+        }
+    }
 
     public record LoiMoiDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
             LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan,

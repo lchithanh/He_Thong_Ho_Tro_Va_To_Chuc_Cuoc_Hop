@@ -285,6 +285,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
           )}
           {id && loai === 'meeting-rooms' && (
             <form className="adm-subform" onSubmit={(event) => luuThaoTac(event, 'status', 'trangThai', false, 'Đã cập nhật trạng thái phòng.')}>
+              <p className="text-sm">Khi phòng không sẵn sàng, hệ thống cảnh báo người phụ trách và người được mời của các lịch đã công bố. Lịch đã xác nhận vẫn được lưu để xử lý đổi phòng hoặc dời lịch.</p>
               <LuaChon ten="trangThai" nhan="Trạng thái phòng" giaTri={mucChon.trangThai}
                 trong={TRANG_THAI_PHONG_CO_THE_LUU.includes(mucChon.trangThai) ? undefined : 'Chọn trạng thái mới'}
                 tuyChon={TRANG_THAI_PHONG_CO_THE_LUU.map((ma) => [ma, TRANG_THAI_PHONG[ma][0]])} disabled={dangLuu} required />

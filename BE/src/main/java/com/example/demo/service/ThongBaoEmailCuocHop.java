@@ -57,7 +57,8 @@ class ThongBaoEmailCuocHop {
     void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao, boolean guiLai) {
         String tieuDe = "Cuộc họp đang chờ dời lịch";
         String huongDan = "Bạn thuộc nhóm bắt buộc phản hồi. Mở mục Dời lịch họp để xác nhận; khách ngoài dùng liên kết lời mời. Lý do: "
-                + lich.getLyDoThayDoi() + "\nHạn phản hồi: " + gio(ThaoTacLichHop.hanPhanHoiDoiLich(lich));
+                + lich.getLyDoThayDoi() + "\nHạn phản hồi: " + gio(ThaoTacLichHop.hanPhanHoiDoiLich(lich))
+                + "\n" + huongDanLichCu(lich);
         String noiDung = noiDungLich(lich, tieuDe, huongDan);
         lienKet.baoDeXuatDoiLich(lich, tieuDe, noiDung, guiLai);
         if (!batGuiEmail) return;
@@ -65,11 +66,29 @@ class ThongBaoEmailCuocHop {
             trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
                     "[Họp hành chính] " + tieuDe, noiDung, guiLai);
         }
-        String thongBao = noiDungLich(lich, "Có đề xuất dời lịch", "Bạn thuộc nhóm chỉ nắm bắt thông tin, không cần phản hồi. Lịch cũ vẫn có hiệu lực cho tới khi có quyết định; bạn sẽ nhận thông báo kết quả. Lý do: " + lich.getLyDoThayDoi());
+        String thongBao = noiDungLich(lich, "Có đề xuất dời lịch", "Bạn thuộc nhóm chỉ nắm bắt thông tin, không cần phản hồi. "
+                + huongDanLichCu(lich) + " Bạn sẽ nhận thông báo kết quả. Lý do: " + lich.getLyDoThayDoi());
         for (NguoiDung nd : chiThongBao) {
             trangThaiDoiLich.xepGui(lich.getLichHopId(), "NOI_BO", nd.getNguoiDungId(), nd.getEmail(),
                     "[Họp hành chính] Có đề xuất dời lịch", thongBao, guiLai);
         }
+    }
+
+    static String huongDanLichCu(LichHop lich) {
+        return ThaoTacLichHop.coTheGiuLichCu(lich.getCuocHop(), lich.getLichThayThe(), LocalDateTime.now())
+                ? "Lịch cũ vẫn có hiệu lực cho tới khi có quyết định."
+                : "Lịch cũ không đủ điều kiện sử dụng. Vui lòng chờ thông báo chính thức trước khi tham dự.";
+    }
+
+    void baoTrangThaiPhong(LichHop lich, String tinhTrang, String huongDan, boolean sanSang) {
+        bao(lich, nguoiDuocMoi(lich), sanSang ? "Phòng họp sẵn sàng trở lại" : "Phòng họp không sẵn sàng",
+                "Phòng họp " + tinhTrang + ". " + huongDan);
+    }
+
+    void deXuatDoiLichKhongThanhCong(LichHop lich, String lyDo) {
+        bao(lich, nguoiDuocMoi(lich), "Cần đề xuất lại lịch họp",
+                "Đề xuất dời lịch chưa được thông qua. Lịch cũ không đủ điều kiện sử dụng. "
+                        + "Vui lòng chờ thông báo mới. Lý do: " + lyDo);
     }
 
     void giaHanLich(LichHop lich, String lyDo) {

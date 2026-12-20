@@ -9,7 +9,7 @@ import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
-import { CHIEU_CAO_GIO, congNgay, dauThang, maNgay, trangThaiLich, xepLichTrongNgay, danhSachNgayLich, chuyenKhoangLich, chuanHoaTimKiem } from './lichHopHienThi.js'
+import { CHIEU_CAO_GIO, congNgay, dauThang, maNgay, trangThaiLich, canhBaoPhongLich, xepLichTrongNgay, danhSachNgayLich, chuyenKhoangLich, chuanHoaTimKiem } from './lichHopHienThi.js'
 
 const NGAY_DAY_DU = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full' })
 const THU_NGAN = new Intl.DateTimeFormat('vi-VN', { weekday: 'short' })
@@ -113,7 +113,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
                 </div>
               ))}
               {lichTungNgay[i].map(({ lich, batDau, ketThuc, cot, soCot }) => (
-                <button key={lich.lichHopId} type="button" title={[lich.tieuDeCuocHop, lich.thoiGianBatDau.slice(11,16) + ' – ' + lich.thoiGianKetThuc.slice(11,16), lich.tenPhongHop].filter(Boolean).join(' · ')}
+                <button key={lich.lichHopId} type="button" title={[lich.tieuDeCuocHop, lich.thoiGianBatDau.slice(11,16) + ' – ' + lich.thoiGianKetThuc.slice(11,16), lich.tenPhongHop, canhBaoPhongLich(lich)].filter(Boolean).join(' · ')}
                   aria-label={'Xem chi tiết ' + (lich.tieuDeCuocHop || 'lịch #' + lich.lichHopId)}
                   onClick={() => onXemLich(ngay, lich.lichHopId)}
                   className={'absolute z-[1] overflow-hidden em-event em-week-event border px-1.5 py-0.5 text-left text-[11px] leading-tight hover:brightness-95 focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-blue-600 ' + trangThaiLich(lich).the}
@@ -121,7 +121,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
                     left: cot * 100 / soCot + '%', width: 100 / soCot + '%' }}>
                   <span className="block truncate tabular-nums font-semibold">{lich.thoiGianBatDau.slice(11,16)} – {lich.thoiGianKetThuc.slice(11,16)}</span>
                   <span className="em-week-event-title block font-semibold">{lich.tieuDeCuocHop || 'Lịch #' + lich.lichHopId}</span>
-                  <span className="block truncate">{lich.tenPhongHop || trangThaiLich(lich).ten}</span>
+                  <span className="block truncate">{canhBaoPhongLich(lich) || lich.tenPhongHop || trangThaiLich(lich).ten}</span>
                 </button>
               ))}
               {maNgay(ngay) === ngayHienTai && (
@@ -274,7 +274,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
                     className="block w-full rounded-lg bg-slate-50 px-2.5 py-2 text-left text-xs hover:bg-blue-50 aria-pressed:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
                     <span className="block text-slate-600">{lich.thoiGianBatDau.slice(11, 16)} – {lich.thoiGianKetThuc.slice(11, 16)}</span>
                     <span className="mt-0.5 block break-words font-semibold text-slate-900">{lich.tieuDeCuocHop || 'Lịch #' + lich.lichHopId}</span>
-                    <span className="mt-0.5 block text-slate-600">{lich.tenPhongHop || trangThaiLich(lich).ten}</span>
+                    <span className="mt-0.5 block text-slate-600">{[lich.tenPhongHop, canhBaoPhongLich(lich)].filter(Boolean).join(' · ') || trangThaiLich(lich).ten}</span>
                   </button>
                 </li>
               ))}

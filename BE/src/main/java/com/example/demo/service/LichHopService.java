@@ -189,10 +189,13 @@ public class LichHopService {
         var yc = yeuCauPheDuyetRepository
                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
                         cuocHopId, LoaiYeuCau.KE_HOACH_CUOC_HOP).orElse(null);
-        boolean duocGiuLichCu = lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich)
-                && lich.getLichThayThe() != null && ThaoTacLichHop.daXacNhan(lich.getLichThayThe())
-                && lich.getLichThayThe().getThoiGianBatDau().isAfter(LocalDateTime.now())
+        boolean duocXuLyDoiLich = lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich)
+                && ThaoTacCuocHop.coTheLapLich(ch)
                 && quyTrinhKeHoachService.coQuyenXacNhanLich(ch, nguoiDungId);
+        boolean lichCuSuDungDuoc = ThaoTacLichHop.coTheGiuLichCu(ch, lich.getLichThayThe(), LocalDateTime.now());
+        boolean duocGiuLichCu = duocXuLyDoiLich && lichCuSuDungDuoc;
+        boolean duocDeXuatLai = duocXuLyDoiLich && !lichCuSuDungDuoc && lich.getLichThayThe() != null
+                && ThaoTacLichHop.daXacNhan(lich.getLichThayThe());
         boolean duocXacNhan = ThaoTacCuocHop.coTheLapLich(ch) && ThaoTacLichHop.coTheXacNhan(lich)
                 && lich.getThoiGianBatDau() != null && lich.getThoiGianBatDau().isAfter(LocalDateTime.now())
                 && (lich.isLaLichDoi()
@@ -222,7 +225,7 @@ public class LichHopService {
                 xemKeHoach ? ch.getMucTieu() : null, xemKeHoach ? ch.getNoiDungDuKien() : null,
                 xemTep ? yc.getYeuCauPheDuyetId() : null,
                 xemTep ? yc.getGhiChuTrinh() : null, duocXacNhan, xemThanhVien,
-                duocHuy, huyCuocHopService.duocHuy(ch, nguoiDungId), duocGiuLichCu, duocSua, duocDoi, ch.getLoaiHinh());
+                duocHuy, huyCuocHopService.duocHuy(ch, nguoiDungId), duocGiuLichCu, duocSua, duocDoi, ch.getLoaiHinh(), duocDeXuatLai);
     }
 
     boolean duocLamLaiLichBiTuChoi(LichHop lich, YeuCauPheDuyet yc, Integer nguoiDungId) {
@@ -259,7 +262,9 @@ public class LichHopService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nhập lý do dời lịch tối đa 500 ký tự");
         }
         kiemTraThoiGian(request.thoiGianBatDau(), request.thoiGianKetThuc());
-        PhongHop phongMoi = request.phongHopId() == null ? lichCu.getPhongHop() : timPhongHop(request.phongHopId());
+        PhongHop phongMoi = request.phongHopId() == null
+                ? (lichCu.getPhongHop() == null ? null : timPhongHop(lichCu.getPhongHop().getPhongHopId()))
+                : timPhongHop(request.phongHopId());
         if (java.util.Objects.equals(phongMoi == null ? null : phongMoi.getPhongHopId(),
                 lichCu.getPhongHop() == null ? null : lichCu.getPhongHop().getPhongHopId())
                 && request.thoiGianBatDau().equals(lichCu.getThoiGianBatDau())
@@ -303,15 +308,18 @@ public class LichHopService {
                 .map(NguoiNhanDoiLich::nguoiDungId).toList();
         var batBuoc = nguoiDungRepository.findAllById(batBuocIds);
         var chiThongBao = nguoiDungRepository.findAllById(chiThongBaoIds);
-        String noiDung = "Giờ đề xuất: " + lichMoi.getThoiGianBatDau() + ". " + lichMoi.getLyDoThayDoi();
+        String noiDung = "Giờ đề xuất: " + lichMoi.getThoiGianBatDau()
+                + (phongMoi == null ? " · Trực tuyến" : " · Phòng " + phongMoi.getTenPhongHop())
+                + ". " + lichMoi.getLyDoThayDoi();
         if (!batBuoc.isEmpty()) {
             thongBao.gui(hop, nguoiDungId, "DOI_LICH", "Bắt buộc phản hồi dời lịch",
-                    noiDung + "\nBạn cần xác nhận đồng ý hoặc không đồng ý trước hạn: " + lichMoi.getHanPhanHoiDoiLich(),
+                    noiDung + "\nBạn cần xác nhận đồng ý hoặc không đồng ý trước hạn: " + lichMoi.getHanPhanHoiDoiLich()
+                            + ". " + ThongBaoEmailCuocHop.huongDanLichCu(lichMoi),
                     batBuoc.toArray(NguoiDung[]::new));
         }
         if (!chiThongBao.isEmpty()) {
             thongBao.gui(hop, nguoiDungId, "DOI_LICH_NAM_THONG_TIN", "Dời lịch — chỉ nắm bắt thông tin",
-                    noiDung + "\nBạn không cần phản hồi. Lịch cũ vẫn có hiệu lực cho đến khi có quyết định.",
+                    noiDung + "\nBạn không cần phản hồi. " + ThongBaoEmailCuocHop.huongDanLichCu(lichMoi),
                     chiThongBao.toArray(NguoiDung[]::new));
         }
         // Người duyệt cần mở hồ sơ xử lý; không gửi trùng nếu đã là người nhận đề xuất.
@@ -401,7 +409,8 @@ public class LichHopService {
         LocalDateTime hanPhanHoi = ThaoTacLichHop.hanPhanHoiDoiLich(lich);
         LocalDateTime hienTai = LocalDateTime.now();
         boolean dangDeXuat = ThaoTacLichHop.dangDeXuat(lich);
-        boolean duocChot = dangDeXuat && lich.getThoiGianBatDau().isAfter(hienTai) && tongHop.isDuocChot();
+        boolean duocChot = dangDeXuat && lich.getThoiGianBatDau().isAfter(hienTai)
+                && ThaoTacLichHop.phongSanSang(lich.getCuocHop(), lich) && tongHop.isDuocChot();
         return new TienDoDoiLichResponse(tongHop.tong(), dongY, tuChoi, duocChot,
                 hanPhanHoi, dangDeXuat && hanPhanHoi.isAfter(hienTai), phanHoi,
                 phanHoiService.layNguoiChiThongBao(lichHopId));
@@ -499,8 +508,8 @@ public class LichHopService {
         LichHop lichCu = lich.getLichThayThe();
         var lanDuyet = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
         NguoiDung nguoiDuyet = lanDuyet == null ? null : lanDuyet.getNguoiDuyet();
-        if (lichCu != null && ThaoTacLichHop.daXacNhan(lichCu)
-                && lichCu.getThoiGianBatDau().isAfter(LocalDateTime.now())) {
+        khoaPhongLichCu(lichCu);
+        if (ThaoTacLichHop.coTheGiuLichCu(hop, lichCu, LocalDateTime.now())) {
             String lyDo = "Hết hạn phản hồi và lịch mới chưa đủ điều kiện chốt. Hệ thống giữ lịch cũ.";
             // Giữ lại lý do đề xuất ban đầu. Kết quả xử lý được lưu trong lịch sử.
             ThaoTacLichHop.tuChoi(lich, null, lich.getLyDoThayDoi());
@@ -509,6 +518,11 @@ public class LichHopService {
             thongBaoEmail.giuLichCu(lichCu, lyDo);
             thongBao.guiTheoId(hop, null, "DOI_LICH_KET_QUA", "Hệ thống đã giữ lịch họp cũ",
                     lyDo, capNhatRealtime.nguoiNhanCapNhatLich(hop, lich, true));
+        } else if (lichCu != null && ThaoTacLichHop.daXacNhan(lichCu)) {
+            // Không giữ lịch cũ không sử dụng được; đóng đề xuất thất bại để thư ký có thể lập lịch khác.
+            String lyDo = "Hết hạn phản hồi hoặc lịch mới không đủ điều kiện chốt; lịch cũ không còn sử dụng được.";
+            ThaoTacLichHop.tuChoi(lich, null, lich.getLyDoThayDoi());
+            baoDeXuatLaiDoiLich(lich, null, "TU_DE_XUAT_LAI", lyDo);
         } else {
             lich.setDaBaoDoiLichHetHan(LocalDateTime.now());
             thongBao.gui(hop, null, "DOI_LICH_CAN_XU_LY", "Cần xử lý dời lịch quá hạn",
@@ -516,6 +530,22 @@ public class LichHopService {
                     nguoiDuyet, hop.getNguoiChuTri(), lich.getNguoiDeXuat(), hop.getNguoiDeXuat());
         }
         capNhatRealtime.baoCuocHop(hop, null);
+    }
+
+    private void khoaPhongLichCu(LichHop lichCu) {
+        if (lichCu != null && lichCu.getPhongHop() != null) {
+            lichHopRepository.khoaPhongHop(lichCu.getPhongHop());
+        }
+    }
+
+    private void baoDeXuatLaiDoiLich(LichHop lich, Integer nguoiXuLyId, String hanhDong, String lyDo) {
+        var hop = lich.getCuocHop();
+        lichSuPheDuyetService.ghiNhan(hop.getCuocHopId(), lich.getLichHopId(), null,
+                nguoiXuLyId, "LICH_HOP", hanhDong, lyDo);
+        thongBao.guiTheoId(hop, nguoiXuLyId, "DOI_LICH_CAN_XU_LY", "Cần đề xuất lại lịch họp",
+                lyDo + " Thư ký có thể đề xuất lịch khác. Vui lòng chờ lịch mới.",
+                capNhatRealtime.nguoiNhanCapNhatLich(hop, lich, true));
+        thongBaoEmail.deXuatDoiLichKhongThanhCong(lich.getLichThayThe(), lyDo);
     }
 
     // =====================================================
@@ -554,13 +584,25 @@ public class LichHopService {
         if (lyDoTuChoi == null || lyDoTuChoi.isBlank()) throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do xử lý lịch");
         if (lich.isLaLichDoi()) {
-            if (!"TU_CHOI".equals(hanhDong)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Chọn giữ lịch cũ hoặc hủy cuộc họp");
+            if (!ThaoTacCuocHop.coTheLapLich(lich.getCuocHop())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp không ở bước tổ chức lịch");
             }
             LichHop lichCu = lich.getLichThayThe();
-            if (lichCu == null || !ThaoTacLichHop.daXacNhan(lichCu)
-                    || !lichCu.getThoiGianBatDau().isAfter(LocalDateTime.now())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Lịch cũ đã qua hoặc hết hiệu lực. Chọn hủy cuộc họp.");
+            khoaPhongLichCu(lichCu);
+            boolean giuDuoc = ThaoTacLichHop.coTheGiuLichCu(lich.getCuocHop(), lichCu, LocalDateTime.now());
+            if ("YEU_CAU_CHINH_SUA".equals(hanhDong) && !giuDuoc
+                    && lichCu != null && ThaoTacLichHop.daXacNhan(lichCu)) {
+                // Tra lại đề xuất dời lịch, không gửi thông báo giữ lịch cũ.
+                ThaoTacLichHop.tuChoi(lich, timNguoiDung(nguoiXacNhanId), lich.getLyDoThayDoi());
+                LichHop daLuu = lichHopRepository.save(lich);
+                baoDeXuatLaiDoiLich(lich, nguoiXacNhanId, hanhDong, lyDoTuChoi.strip());
+                capNhatRealtime.baoCuocHop(lich.getCuocHop(), nguoiXacNhanId);
+                return chuyenDoiResponse(daLuu);
+            }
+            if (!"TU_CHOI".equals(hanhDong) || !giuDuoc) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, giuDuoc
+                        ? "Chọn giữ lịch cũ hoặc hủy cuộc họp"
+                        : "Lịch cũ đã qua hoặc phòng không sẵn sàng. Hãy yêu cầu đề xuất lại lịch hoặc hủy cuộc họp.");
             }
             thongBaoEmail.giuLichCu(lichCu, lyDoTuChoi.strip());
             thongBao.guiTheoId(lich.getCuocHop(), nguoiXacNhanId, "DOI_LICH_KET_QUA", "Giữ lịch họp cũ",
@@ -872,6 +914,7 @@ LichHop saved = lichHopRepository.save(lichHop);
         kiemTraMaHopLe(phongHopId, "phòng họp");
         PhongHop phongHop = phongHopRepository.findById(phongHopId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy phòng họp"));
+        lichHopRepository.khoaPhongHop(phongHop);
         if (!"SAN_SANG".equals(phongHop.getTrangThai())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Phòng họp hiện không ở trạng thái sẵn sàng");
         }
@@ -914,7 +957,9 @@ LichHop saved = lichHopRepository.save(lichHop);
                 lichThayThe != null
                         ? lichThayThe.getLichHopId() : null,
                 lichHop.getNgayTao(),
-                lichHop.isLaLichDoi()
+                lichHop.isLaLichDoi(),
+                phongHop == null || cuocHop != null && (ThaoTacCuocHop.daKetThuc(cuocHop)
+                        || !ThaoTacCuocHop.coTheTiepTucXuLy(cuocHop)) ? null : phongHop.getTrangThai()
         );
     }
     private boolean duocHuyLich(LichHop lich, Integer nguoiDungId) {

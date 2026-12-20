@@ -66,7 +66,8 @@ public class LichSuPheDuyetService {
         }
 
         if (nguoiPheDuyetId == null && !("LICH_HOP".equals(loaiPheDuyet)
-                && ("TU_CHOT_LICH_MOI".equals(hanhDong) || "TU_GIU_LICH_CU".equals(hanhDong)))) {
+                && ("TU_CHOT_LICH_MOI".equals(hanhDong) || "TU_GIU_LICH_CU".equals(hanhDong)
+                        || "TU_DE_XUAT_LAI".equals(hanhDong)))) {
             throw new RuntimeException("Mã người phê duyệt không được để trống");
         }
 
@@ -162,7 +163,7 @@ public class LichSuPheDuyetService {
                 throw new RuntimeException("Đề nghị hủy phải gắn lịch và lần duyệt kế hoạch");
             }
         }
-        case "XEP_LICH", "TU_CHOT_LICH_MOI", "TU_GIU_LICH_CU" -> {
+        case "XEP_LICH", "TU_CHOT_LICH_MOI", "TU_GIU_LICH_CU", "TU_DE_XUAT_LAI" -> {
             if (!"LICH_HOP".equals(loaiPheDuyet)) {
                 throw new RuntimeException("Thao tác này chỉ áp dụng cho lịch họp");
             }

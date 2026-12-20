@@ -32,6 +32,22 @@ class XacNhanLichHopServiceTest {
     private final XacNhanLichHopService service = new XacNhanLichHopService(
             lichHopRepository, lichSuPheDuyetService, thongBaoEmail);
     @Test
+    void lichDaXacNhanKhongThePheDuyetLaiKhiPhongBaoTri() {
+        CuocHop hop = new CuocHop();
+        hop.setCuocHopId(1);
+        hop.setLoaiHinh("TRUC_TIEP");
+        LichHop lich = taoLichDeXuat(hop, LocalDateTime.now().plusDays(1));
+        lich.setTrangThai("DA_XAC_NHAN");
+        PhongHop phong = new PhongHop();
+        phong.setTrangThai("BAO_TRI");
+        lich.setPhongHop(phong);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraLichCuaLanTrinh(hop, lich, lich, HttpStatus.CONFLICT));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals("DA_XAC_NHAN", lich.getTrangThai());
+    }
+
+    @Test
     void finalApprovalConfirmsTheSubmittedScheduleAndReplacesThePreviousOne() {
         CuocHop cuocHop = new CuocHop();
         cuocHop.setCuocHopId(1);

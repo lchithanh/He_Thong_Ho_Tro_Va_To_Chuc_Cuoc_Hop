@@ -11,6 +11,7 @@ import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 const KET_QUA = {
   DA_CHOT: ['Đã chốt lịch mới', 'luc'],
   GIU_LICH_CU: ['Đã giữ lịch cũ', 'vang'],
+  CAN_DE_XUAT_LAI: ['Cần đề xuất lại lịch', 'do'],
   DA_HUY: ['Cuộc họp đã hủy', 'do'],
   LICH_DA_HUY: ['Lịch đã bị hủy', 'do'],
 }
@@ -141,7 +142,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                 {dong.ghiChu && <p className="whitespace-pre-wrap wrap-anywhere text-sm">{dong.ghiChu}</p>}
               </> : <>
                 {dong.lyDo && <p className="whitespace-pre-wrap wrap-anywhere text-sm"><strong>Lý do dời lịch</strong> · {dong.lyDo}</p>}
-                {chiNamThongTin ? <p className="em-reschedule-info">Bạn chỉ nhận thông tin, không cần đồng ý hoặc từ chối. Lịch cũ vẫn có hiệu lực cho đến khi lịch mới được chốt hoặc có thông báo hủy.</p> : <p className="em-reschedule-required">{dong.hanPhanHoi ? 'Hạn phản hồi: ' + dinhDangNgayGio(dong.hanPhanHoi) : 'Bạn thuộc nhóm bắt buộc phản hồi.'}</p>}
+                {chiNamThongTin ? <p className="em-reschedule-info">Bạn chỉ nhận thông tin, không cần đồng ý hoặc từ chối. Vui lòng kiểm tra tình trạng lịch cũ và theo dõi thông báo chốt lịch hoặc yêu cầu đề xuất lại.</p> : <p className="em-reschedule-required">{dong.hanPhanHoi ? 'Hạn phản hồi: ' + dinhDangNgayGio(dong.hanPhanHoi) : 'Bạn thuộc nhóm bắt buộc phản hồi.'}</p>}
                 {!chiNamThongTin && dong.conHan && <div className="flex flex-wrap gap-2">
                   <button type="button" className={LOP_NUT_CHINH} disabled={dangGui != null || dong.dongY === true}
                     onClick={() => gui(dong.lichHopId, true)}>Đồng ý lịch mới</button>

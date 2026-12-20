@@ -1,3 +1,4 @@
+import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
@@ -150,12 +151,13 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
                 {new Date(lich.thoiGianBatDau).toLocaleString('vi-VN')} –{' '}
                 {new Date(lich.thoiGianKetThuc).toLocaleString('vi-VN')}
               </p>
+              {canhBaoPhongLich(lich) && <p role="status" className="text-sm font-semibold text-amber-800">{canhBaoPhongLich(lich)}. Cần đề xuất lịch khác.</p>}
             </div>
 
             {lich.trangThai === 'DE_XUAT' && (
               <button
                 type="button"
-                disabled={lichDangXuLy !== null}
+                disabled={lichDangXuLy !== null || Boolean(canhBaoPhongLich(lich))}
                 onClick={() => xuLyXacNhan(lich.lichHopId)}
                 className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
