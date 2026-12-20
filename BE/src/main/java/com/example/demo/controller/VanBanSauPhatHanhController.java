@@ -24,6 +24,12 @@ public class VanBanSauPhatHanhController {
         return service.quyen(cuocHopId, nguoiDungService.layNguoiDungId(auth));
     }
 
+    @GetMapping("/de-nghi")
+    public java.util.List<com.example.demo.service.ThongBaoService.DeNghiVanBan> danhSachDeNghi(
+            @PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("loai") String loai, Authentication auth) {
+        return service.danhSachDeNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth));
+    }
+
     @PostMapping("/de-nghi")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void deNghi(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("loai") String loai,
@@ -46,10 +52,11 @@ public class VanBanSauPhatHanhController {
 
     @GetMapping("/tep/{phienBan}")
     public ResponseEntity<byte[]> taiTep(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("loai") String loai, @PathVariable("phienBan") int phienBan, Authentication auth) {
+            @PathVariable("loai") String loai, @PathVariable("phienBan") int phienBan,
+            @RequestParam(defaultValue = "false") boolean xemTruoc, Authentication auth) {
         int nd = nguoiDungService.layNguoiDungId(auth);
         var tep = service.taiTep(cuocHopId, loai, nd, phienBan);
-        kho.ghi(cuocHopId, nd, loai + "-v" + phienBan + "-" + tep.tenFile(), false);
+        kho.ghi(cuocHopId, nd, loai + "-v" + phienBan + "-" + tep.tenFile(), xemTruoc);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())

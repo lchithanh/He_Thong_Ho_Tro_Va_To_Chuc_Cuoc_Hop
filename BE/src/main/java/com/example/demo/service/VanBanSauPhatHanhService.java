@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,19 @@ public class VanBanSauPhatHanhService {
         if (hop == null) return new Quyen(false, false);
         boolean chuTri = ThaoTacCuocHop.laNguoiChuTri(hop, nguoiId);
         return new Quyen(chuTri, !chuTri && phanCong.laThuKyDuocBanGiaoHoSo(hop, nguoiId));
+    }
+
+    /** Chỉ chủ trì được đọc các đề nghị riêng gửi cho mình, đúng cuộc họp và loại văn bản. */
+    @Transactional(readOnly = true)
+    public List<ThongBaoService.DeNghiVanBan> danhSachDeNghi(Integer cuocHopId, String loai, Integer nguoiId) {
+        if (!quyen(cuocHopId, nguoiId).dieuChinh())
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được xem các đề nghị gửi riêng cho mình");
+        String loaiThongBao = switch (loai) {
+            case "bien-ban" -> "BIEN_BAN_DE_NGHI_DIEU_CHINH";
+            case "ket-luan" -> "KET_LUAN_DE_NGHI_DIEU_CHINH";
+            default -> throw loi(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
+        };
+        return thongBao.deNghiVanBan(cuocHopId, nguoiId, loaiThongBao);
     }
 
     /** Đề nghị chỉ gửi thông báo riêng cho chủ trì, không sửa bản đã phát hành. */

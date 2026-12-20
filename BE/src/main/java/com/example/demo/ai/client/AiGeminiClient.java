@@ -280,12 +280,7 @@ public class AiGeminiClient {
                 + model
                 + ":generateContent";
 
-        Map<String, Object> requestBody = Map.of(
-                "contents",
-                List.of(
-                        Map.of("parts", parts)
-                )
-        );
+        Map<String, Object> requestBody = requestBody(model, parts);
 
         try {
 
@@ -440,6 +435,19 @@ public class AiGeminiClient {
                     0
             );
         }
+    }
+
+    // Dedicated transcription models consume audio only, not a generic text instruction.
+    // Keep the existing request shape for normal multimodal analysis/minutes calls.
+    static Map<String, Object> requestBody(String model, List<Map<String, Object>> parts) {
+        boolean transcription = model.equals("gemini-transcribe-1") || model.equals("gemini-3.5-transcribe");
+        var audioParts = parts.stream().filter(part -> part.get("inlineData") instanceof Map<?, ?> data
+                && data.get("mimeType") instanceof String mime && mime.startsWith("audio/")).toList();
+        if (transcription && !audioParts.isEmpty()) {
+            return Map.of("contents", List.of(Map.of("parts", audioParts)),
+                    "generationConfig", Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")));
+        }
+        return Map.of("contents", List.of(Map.of("parts", parts)));
     }
 
     // ==================================================
@@ -650,6 +658,7 @@ public class AiGeminiClient {
             throw new AiGeminiException("Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.", 0, "AI_CONTENT_BLOCKED");
         }
         if (!"STOP".equals(candidate.get("finishReason"))) {
+            log.warn("Gemini incomplete response: model={}, finishReason={}", model, finishReason);
 
             throw new AiGeminiException(
                     "AI không trả về kết quả hoàn chỉnh.",
@@ -669,6 +678,7 @@ public class AiGeminiClient {
 
         if (!(content.get("parts")
                 instanceof List<?> parts)) {
+            log.warn("Gemini response without parts: model={}, finishReason={}", model, finishReason);
 
             throw new AiGeminiException(
                     "Không tìm thấy nội dung phản hồi AI. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
@@ -719,6 +729,7 @@ public class AiGeminiClient {
                 text.toString().strip();
 
         if (resultText.isBlank()) {
+            log.warn("Gemini response has no transcript text: model={}, finishReason={}, parts={}", model, finishReason, parts.size());
 
             throw new AiGeminiException(
                     "AI trả về nội dung rỗng. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",

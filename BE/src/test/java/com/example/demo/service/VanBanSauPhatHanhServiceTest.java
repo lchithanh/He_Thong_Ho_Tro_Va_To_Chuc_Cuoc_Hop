@@ -64,6 +64,13 @@ class VanBanSauPhatHanhServiceTest {
         assertEquals(new VanBanSauPhatHanhService.Quyen(true, false), service.quyen(1, 2));
         assertEquals(new VanBanSauPhatHanhService.Quyen(false, true), service.quyen(1, 3));
         assertEquals(new VanBanSauPhatHanhService.Quyen(false, false), service.quyen(1, 4));
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> service.danhSachDeNghi(1, "bien-ban", 3)).getStatusCode());
+        var thongBaoDeNghi = new ThongBaoService.DeNghiVanBan(30, "Đề nghị đính chính biên bản", "Kiểm tra tên", null, false);
+        when(thongBao.deNghiVanBan(1, 2, "BIEN_BAN_DE_NGHI_DIEU_CHINH")).thenReturn(List.of(thongBaoDeNghi));
+        assertEquals(List.of(thongBaoDeNghi), service.danhSachDeNghi(1, "bien-ban", 2));
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> service.danhSachDeNghi(1, "khac", 2)).getStatusCode());
         service.deNghi(1, "bien-ban", 3, deNghi);
         assertNull(bb.getLichSuSauPhatHanh());
         verify(thongBao).gui(eq(hop), eq(3), eq("BIEN_BAN_DE_NGHI_DIEU_CHINH"),

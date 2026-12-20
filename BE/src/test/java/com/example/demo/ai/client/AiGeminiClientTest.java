@@ -389,6 +389,20 @@ class AiGeminiClientTest {
     // ==================================================
 
     @Test
+    void dedicatedTranscriptionUsesAudioOnlyAndVerbatimConfig() {
+        var audio = Map.<String, Object>of("inlineData", Map.of("mimeType", "audio/webm", "data", "abc"));
+        var parts = List.of(Map.<String, Object>of("text", "Transcribe"), audio);
+        for (var model : List.of(PRIMARY, FALLBACK)) {
+            var body = AiGeminiClient.requestBody(model, parts);
+            assertEquals(List.of(Map.of("parts", List.of(audio))), body.get("contents"));
+            assertEquals(Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")), body.get("generationConfig"));
+        }
+        var general = AiGeminiClient.requestBody("gemini-3.8-flash", parts);
+        assertEquals(List.of(Map.of("parts", parts)), general.get("contents"));
+        assertFalse(general.containsKey("generationConfig"));
+    }
+
+    @Test
     void shouldRejectEmptyResponse() {
 
         assertThrows(
