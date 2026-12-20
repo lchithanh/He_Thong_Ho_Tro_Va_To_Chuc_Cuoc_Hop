@@ -1,3 +1,4 @@
+import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs'
@@ -230,8 +231,9 @@ function NhomVanBan({ vanBan, token, ten, loai, cuocHopId }) {
         {!vanBan && <p className={LOP_PHU}>Chưa có {tenThuong}.</p>}
         {vanBan?.coTheXem && (
           <>
-            <h4 className="wrap-anywhere font-semibold">{vanBan.tieuDe}</h4>
-            {vanBan.noiDung && <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed">{vanBan.noiDung}</p>}
+            <h4 className="wrap-anywhere font-semibold">{vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe}</h4>
+            {vanBan.hieuLuc?.trangThai==='DA_THU_HOI' ? <p className="text-sm font-semibold text-rose-700">Văn bản đã thu hồi, không còn hiệu lực.</p> :
+              (vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung) && <p className="whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed">{vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung}</p>}
           </>
         )}
         {vanBan && !vanBan.coTheXem && <p className={LOP_PHU}>
@@ -313,7 +315,7 @@ export default function HoSoTaiLieuPhongHop({
   cuocHopId, token, onQuanLyHoSo, hienTongHopSauHop = false, chiKeHoach = false,
 }) {
   const phienDongBo = useDongBoDuLieu()
-  const [nhomTaiLieu, setNhom] = useState('bienBan')
+  const [nhomTaiLieu, setNhom] = useState('keHoach')
   const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
   const [hoSo, setHoSo] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -387,7 +389,7 @@ export default function HoSoTaiLieuPhongHop({
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {!chiKeHoach && <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
-          {CAC_NHOM.filter(({ id }) => id !== 'keHoach').map(({ id, ten }) => {
+          {CAC_NHOM.map(({ id, ten }) => {
             const soTep = demSoTaiLieu(hoSo, id)
             return (
               <button key={id} type="button" aria-label={ten} aria-pressed={nhom === id} onClick={() => setNhom(id)}
@@ -409,7 +411,8 @@ export default function HoSoTaiLieuPhongHop({
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {!hoSo && !loiTai && <p role="status" className={LOP_PHU}>Đang tải hồ sơ cuộc họp…</p>}
       {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
-        <TongHopSauHop key={cuocHopId} cuocHopId={cuocHopId} token={token} />
+        <><DongHoSoCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}/>
+        <TongHopSauHop key={'tong-'+cuocHopId} cuocHopId={cuocHopId} token={token} /></>
       )}
       {hoSo && nhom === 'keHoach' && (
         <div className="space-y-4">

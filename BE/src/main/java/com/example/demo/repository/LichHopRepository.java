@@ -46,6 +46,43 @@ public interface LichHopRepository
             @Param("batDau") LocalDateTime batDau,
             @Param("ketThuc") LocalDateTime ketThuc);
 
+    @Query(value = """
+            SELECT COUNT(*) + (SELECT COUNT(*) FROM khach_moi_cuoc_hop km
+                WHERE km.cuoc_hop_id = :hop AND km.trang_thai_moi NOT IN ('TU_CHOI','DA_HUY'))
+            FROM nguoi_dung nd JOIN cuoc_hop ch ON ch.cuoc_hop_id = :hop
+            WHERE nd.trang_thai = 'HOAT_DONG' AND (
+                nd.nguoi_dung_id IN (ch.nguoi_chu_tri_id, ch.thu_ky_cuoc_hop_id,
+                    (SELECT yc.thu_ky_ban_giao_id FROM yeu_cau_phe_duyet yc WHERE yc.cuoc_hop_id = :hop
+                        AND yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP' ORDER BY yc.yeu_cau_phe_duyet_id DESC LIMIT 1))
+                OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = :hop
+                    AND tv.nguoi_dung_id = nd.nguoi_dung_id AND tv.trang_thai_moi IN ('DA_XAC_NHAN','CHO_PHAN_HOI'))
+                OR EXISTS (SELECT 1 FROM thanh_phan_de_xuat tp WHERE tp.de_xuat_id = ch.de_xuat_id
+                    AND tp.nguoi_dung_id = nd.nguoi_dung_id
+                    AND NOT EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv0 WHERE tv0.cuoc_hop_id = :hop
+                        AND tv0.nguoi_dung_id = nd.nguoi_dung_id)))
+            """, nativeQuery = true)
+    int demNguoiDuKien(@Param("hop") Integer cuocHopId);
+
+    @Query(value = """
+            SELECT DISTINCT nd.ho_ten FROM nguoi_dung nd
+            JOIN cuoc_hop ch ON ch.cuoc_hop_id = :hop
+            JOIN cuoc_hop khac ON khac.cuoc_hop_id <> :hop
+            JOIN lich_hop l ON l.cuoc_hop_id = khac.cuoc_hop_id
+            WHERE nd.nguoi_dung_id IN (ch.nguoi_chu_tri_id,
+                COALESCE((SELECT yc.thu_ky_ban_giao_id FROM yeu_cau_phe_duyet yc WHERE yc.cuoc_hop_id = :hop
+                    AND yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP' ORDER BY yc.yeu_cau_phe_duyet_id DESC LIMIT 1), ch.thu_ky_cuoc_hop_id))
+              AND khac.trang_thai NOT IN ('DA_HUY','DA_KET_THUC','TU_CHOI')
+              AND l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :ketThuc AND l.thoi_gian_ket_thuc > :batDau
+              AND (nd.nguoi_dung_id IN (khac.nguoi_chu_tri_id,
+                    COALESCE((SELECT yc.thu_ky_ban_giao_id FROM yeu_cau_phe_duyet yc WHERE yc.cuoc_hop_id = khac.cuoc_hop_id
+                        AND yc.loai_yeu_cau = 'KE_HOACH_CUOC_HOP' ORDER BY yc.yeu_cau_phe_duyet_id DESC LIMIT 1), khac.thu_ky_cuoc_hop_id))
+                OR EXISTS (SELECT 1 FROM thanh_vien_cuoc_hop tv WHERE tv.cuoc_hop_id = khac.cuoc_hop_id
+                    AND tv.nguoi_dung_id = nd.nguoi_dung_id AND tv.trang_thai_moi = 'DA_XAC_NHAN'
+                    AND (tv.loai_tham_du IS NULL OR tv.loai_tham_du <> 'NAM_THONG_TIN')))
+            """, nativeQuery = true)
+    List<String> timNguoiDieuHanhTrungLich(@Param("hop") Integer cuocHopId,
+            @Param("batDau") LocalDateTime batDau, @Param("ketThuc") LocalDateTime ketThuc);
+
     // Kiểm tra trùng với lịch đã xác nhận, bỏ qua lịch đang xử lý.
     @Query("""
             SELECT COUNT(l) > 0

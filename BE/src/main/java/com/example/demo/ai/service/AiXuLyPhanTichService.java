@@ -45,8 +45,10 @@ public class AiXuLyPhanTichService {
     public KetQua phanTich(int hopId, int userId, int paId, int version) {
         var input = source.lay(hopId, userId, paId, version);
         var snapshot = context.lay(hopId, userId);
-        if (!config.enabled() || config.apiKey() == null || config.apiKey().isBlank())
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "AI chua san sang");
+        if (!config.enabled())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chức năng AI chưa được bật.");
+        if (config.apiKey() == null || config.apiKey().isBlank())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình Gemini API Key.");
         if (!active.add(hopId)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Dang phan tich");
         try {
             if (!slots.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI dang ban");
@@ -60,11 +62,11 @@ public class AiXuLyPhanTichService {
                     if (result.text() == null || result.text().length() > 200000) throw new IllegalArgumentException();
                     envelope = mapper.readTree(result.text());
                 } catch (RuntimeException e) {
-                    throw new com.example.demo.ai.exception.AiGeminiException("Ket qua AI sai cau truc", 502);
+                    throw new com.example.demo.ai.exception.AiGeminiException("Kết quả phân tích AI sai cấu trúc.", 0, "AI_RESPONSE_INVALID");
                 }
                 if (envelope == null || !envelope.isObject() || envelope.size() != 2
                         || !envelope.has("duThao") || !envelope.has("soLieu"))
-                    throw new com.example.demo.ai.exception.AiGeminiException("Ket qua AI sai cau truc", 502);
+                    throw new com.example.demo.ai.exception.AiGeminiException("Kết quả phân tích AI sai cấu trúc.", 0, "AI_RESPONSE_INVALID");
                 var validated = validator.kiemTra(mapper.writeValueAsString(envelope.get("duThao")));
                 var extracted = numbers.kiemTra(mapper.writeValueAsString(envelope.get("soLieu")));
                 var output = new AiHoSoPhanTich(paId, version, AiPhanTichPrompt.VERSION,

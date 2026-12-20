@@ -175,6 +175,87 @@ public class AiGeminiClient {
         }
     }
 
+    /**
+     * Minutes drafting has a shared latency budget. On an explicit transient
+     * provider HTTP error, switch once to the configured fallback model without
+     * repeating the primary model or waiting between attempts.
+     */
+    private int minutesFailures;
+    private long minutesBlockedUntil;
+    private boolean minutesProbe;
+    private long minutesQuotaUntil;
+
+    private synchronized void beforeMinutes() {
+        long now = System.nanoTime();
+        if (minutesQuotaUntil != 0 && now - minutesQuotaUntil < 0)
+            throw new AiGeminiException("Gemini đã báo vượt hạn mức (HTTP 429). Tạm ngừng yêu cầu mới trong 30 giây; hạn mức có thể cần thời gian lâu hơn để phục hồi.", 0, "AI_RATE_LIMIT_COOLDOWN");
+        if (minutesBlockedUntil != 0) {
+            if (now - minutesBlockedUntil < 0 || minutesProbe)
+                throw new AiGeminiException("Gemini vừa lỗi nhiều lần. Hãy chờ tối đa 30 giây hoặc dùng bản dự thảo hệ thống.", 0, "AI_CIRCUIT_OPEN");
+            minutesProbe = true;
+        }
+    }
+
+    private synchronized void finishMinutes(AiGeminiException error) {
+        if (error != null && "AI_RATE_LIMIT".equals(error.code()))
+            minutesQuotaUntil = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        if (error == null) {
+            minutesFailures = 0;
+            minutesBlockedUntil = 0;
+        } else if (error.transientProviderFailure() || "AI_CONNECTION".equals(error.code())
+                || "AI_TIMEOUT".equals(error.code())) {
+            if (++minutesFailures >= 3 || minutesProbe)
+                minutesBlockedUntil = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        } else if (minutesProbe) {
+            minutesFailures = 0;
+            minutesBlockedUntil = 0;
+        }
+        minutesProbe = false;
+    }
+
+    public AiGeminiResult generateMinutes(String model, List<Map<String, Object>> parts,
+            boolean deep) {
+        validateRequest(model, parts);
+        beforeMinutes();
+        AiGeminiException failure = null;
+        try {
+            return generateMinutesWithinBudget(model, parts, deep);
+        } catch (AiGeminiException e) {
+            failure = e;
+            throw e;
+        } finally {
+            finishMinutes(failure);
+        }
+    }
+
+    private AiGeminiResult generateMinutesWithinBudget(String model, List<Map<String, Object>> parts,
+            boolean deep) {
+        Duration budget = Duration.ofSeconds(deep ? 120 : 45);
+        long start = System.nanoTime();
+        try {
+            return generateOnce(model, parts, budget);
+        } catch (AiGeminiException error) {
+            if (!error.transientProviderFailure()) throw error;
+            String fallbackModel = config.fallbackModelFor(model);
+            Duration remaining = budget.minusNanos(System.nanoTime() - start);
+            if (!AiGeminiRetryPolicy.canFallback(model, fallbackModel)
+                    || remaining.compareTo(Duration.ofSeconds(1)) < 0) throw error;
+            log.warn("Gemini minutes switching model: primary={}, fallback={}, HTTP={}, remainingMs={}",
+                    model, fallbackModel, error.providerStatus(), remaining.toMillis());
+            try {
+                var result = generateOnce(fallbackModel, parts, remaining);
+                return new AiGeminiResult(result.model(), result.text(), result.promptTokens(),
+                        result.outputTokens(), result.totalTokens(),
+                        "Model chính " + model + " gặp lỗi: " + error.diagnostic()
+                                + ". Đã dùng model dự phòng " + result.model() + ".");
+            } catch (AiGeminiException fallbackError) {
+                throw new AiGeminiException("Model chính " + model + ": " + error.diagnostic()
+                        + ". Model dự phòng " + fallbackModel + ": " + fallbackError.getMessage(),
+                        fallbackError.providerStatus(), fallbackError.code());
+            }
+        }
+    }
+
     // ==================================================
     // 3. GUI MOT YEU CAU DEN GEMINI
     // ==================================================
@@ -183,7 +264,11 @@ public class AiGeminiClient {
             String model,
             List<Map<String, Object>> parts
     ) {
+        return generateOnce(model, parts, REQUEST_TIMEOUT);
+    }
 
+    private AiGeminiResult generateOnce(String model, List<Map<String, Object>> parts,
+            Duration timeout) {
         validateRequest(model, parts);
 
         long startTime = System.currentTimeMillis();
@@ -224,7 +309,7 @@ public class AiGeminiClient {
                                     "Accept",
                                     "application/json"
                             )
-                            .timeout(REQUEST_TIMEOUT)
+                            .timeout(timeout)
                             .POST(
                                     HttpRequest.BodyPublishers
                                             .ofString(
@@ -271,16 +356,12 @@ public class AiGeminiClient {
 
             if (status < 200 || status >= 300) {
 
-                logProviderError(
-                        model,
-                        status,
-                        response.body()
-                );
-
-                throw new AiGeminiException(
-                        describeStatus(status),
-                        status
-                );
+                String reason = logProviderError(model, status, response.body());
+                if ("API_KEY_INVALID".equals(reason) || "API_KEY_EXPIRED".equals(reason))
+                    throw new AiGeminiException("Gemini từ chối API Key (" + reason + "). Kiểm tra lại khóa API.", status, "AI_AUTHENTICATION");
+                String message = describeStatus(status);
+                if (!"UNKNOWN".equals(reason)) message += " (" + reason + ")";
+                throw new AiGeminiException(message, status);
             }
 
             // ------------------------------------------
@@ -322,8 +403,13 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Yêu cầu xử lý AI đã bị gián đoạn.",
-                    0
+                    0, "AI_INTERRUPTED"
             );
+
+        } catch (java.net.http.HttpTimeoutException e) {
+            log.warn("Gemini request timed out: model={}, durationMs={}",
+                    model, System.currentTimeMillis() - startTime);
+            throw new AiGeminiException("AI đã hết thời gian chờ. Hãy thử lại sau.", 0, "AI_TIMEOUT");
 
         } catch (IOException e) {
 
@@ -336,9 +422,8 @@ public class AiGeminiClient {
             );
 
             throw new AiGeminiException(
-                    "Không thể kết nối dịch vụ AI "
-                            + "hoặc yêu cầu đã hết thời gian chờ.",
-                    0
+                    "Không thể kết nối dịch vụ AI. Kiểm tra kết nối mạng phía máy chủ.",
+                    0, "AI_CONNECTION"
             );
 
         } catch (RuntimeException e) {
@@ -370,7 +455,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Chức năng AI chưa được bật.",
-                    503
+                    0, "AI_DISABLED"
             );
         }
 
@@ -379,7 +464,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Chưa cấu hình Gemini API Key.",
-                    503
+                    0, "AI_KEY_MISSING"
             );
         }
 
@@ -388,7 +473,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Tên model Gemini không hợp lệ.",
-                    0
+                    0, "AI_MODEL_INVALID"
             );
         }
 
@@ -396,7 +481,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Không có dữ liệu gửi đến AI.",
-                    0
+                    0, "AI_INPUT_EMPTY"
             );
         }
     }
@@ -405,7 +490,7 @@ public class AiGeminiClient {
     // 5. GHI NHAN LOI TU GOOGLE
     // ==================================================
 
-    private void logProviderError(
+    private String logProviderError(
             String model,
             int httpStatus,
             String body
@@ -459,6 +544,7 @@ public class AiGeminiClient {
                 providerStatus,
                 reason
         );
+        return reason;
     }
 
     private static String safeCode(Object value) {
@@ -561,7 +647,7 @@ public class AiGeminiClient {
             }
         }
         if (blocked) {
-            throw new AiGeminiException("Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.", 0);
+            throw new AiGeminiException("Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.", 0, "AI_CONTENT_BLOCKED");
         }
         if (!"STOP".equals(candidate.get("finishReason"))) {
 
@@ -577,7 +663,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "AI không trả về nội dung hợp lệ. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    502
+                    0, "AI_RESPONSE_INVALID"
             );
         }
 
@@ -586,7 +672,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Không tìm thấy nội dung phản hồi AI. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    502
+                    0, "AI_RESPONSE_INVALID"
             );
         }
 
@@ -636,7 +722,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "AI trả về nội dung rỗng. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    502
+                    0, "AI_RESPONSE_INVALID"
             );
         }
 

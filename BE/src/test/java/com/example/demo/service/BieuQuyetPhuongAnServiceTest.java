@@ -28,6 +28,7 @@ import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.ThanhVienCuocHopId;
 import com.example.demo.repository.BieuQuyetRepository;
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.NhatKyHeThongRepository;
 import com.example.demo.repository.LuaChonBieuQuyetRepository;
 import com.example.demo.repository.PhieuBieuQuyetRepository;
 import com.example.demo.repository.ThanhVienBieuQuyetRepository;
@@ -41,9 +42,10 @@ class BieuQuyetPhuongAnServiceTest {
     private final PhieuBieuQuyetRepository phieuRepository = mock(PhieuBieuQuyetRepository.class);
     private final ThanhVienCuocHopRepository thanhVienRepository = mock(ThanhVienCuocHopRepository.class);
     private final ThanhVienBieuQuyetRepository cuTriRepository = mock(ThanhVienBieuQuyetRepository.class);
+    private final NhatKyHeThongRepository nhatKy = mock(NhatKyHeThongRepository.class);
     private final BieuQuyetService service = new BieuQuyetService(mock(CapNhatHoSoRealtime.class),
             mock(NghiQuyetService.class), cuocHopRepository, bieuQuyetRepository, luaChonRepository,
-            nguoiDungService, phieuRepository, thanhVienRepository, cuTriRepository, mock(ThongBaoService.class));
+            nguoiDungService, phieuRepository, thanhVienRepository, cuTriRepository, mock(ThongBaoService.class), nhatKy);
 
     private final NguoiDung chuTri = new NguoiDung();
     private final CuocHop cuocHop = new CuocHop();
@@ -71,6 +73,13 @@ class BieuQuyetPhuongAnServiceTest {
     }
 
     @Test
+    void nguongThamGiaTinhTheoSoCuTriKhongLamTron() {
+        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("67")));
+        org.junit.jupiter.api.Assertions.assertTrue(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("66.66")));
+        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(0, 0, new java.math.BigDecimal("50")));
+    }
+
+    @Test
     void luuCacPhuongAnTheoThuTuDaNhap() {
         when(bieuQuyetRepository.save(any(BieuQuyet.class))).thenAnswer(yeuCau -> {
             BieuQuyet banNhap = yeuCau.getArgument(0);
@@ -87,6 +96,20 @@ class BieuQuyetPhuongAnServiceTest {
                 cacPhuongAn.getValue().stream().map(LuaChonBieuQuyet::getNoiDungLuaChon).toList());
         assertEquals(List.of(1, 2, 3),
                 cacPhuongAn.getValue().stream().map(LuaChonBieuQuyet::getThuTuHienThi).toList());
+    }
+
+    @Test
+    void taoPhienChonMotAnDanh() {
+        when(bieuQuyetRepository.save(any(BieuQuyet.class))).thenAnswer(req -> {
+            BieuQuyet phien = req.getArgument(0);
+            assertEquals("CHON_MOT", phien.getPhuongThuc());
+            assertEquals("AN_DANH", phien.getCheDoBieuQuyet());
+            phien.setBieuQuyetId(5);
+            return phien;
+        });
+        var request = new TaoBieuQuyetRequest("Chọn phương án", null, "AN_DANH",
+                null, batDau, ketThuc, List.of(2), null, "CHON_MOT", List.of("A", "B"));
+        assertEquals(5, service.taoBieuQuyet(1, request, 2));
     }
 
     @Test
@@ -212,6 +235,18 @@ class BieuQuyetPhuongAnServiceTest {
         assertEquals(2, ds.size());
         org.junit.jupiter.api.Assertions.assertNull(ds.getFirst().daBoPhieu());
         assertEquals(false, ds.getLast().daBoPhieu());
+    }
+
+    @Test
+    void khongChoSuaCauHinhPhienBieuQuyetLai() {
+        cuocHop.setTrangThai("DANG_DIEN_RA");
+        var row = new com.example.demo.entity.NhatKyHeThong();
+        row.setChiTiet("{\"phienGocId\":4,\"phienMoiId\":5,\"lyDo\":\"Đồng phiếu\",\"thoiDiem\":\"2026-12-17T10:00:00\"}");
+        when(nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc("BIEU_QUYET_LAI", 1)).thenReturn(List.of(row));
+        var loi = assertThrows(ResponseStatusException.class,
+                () -> service.capNhatBieuQuyet(1, 5, yeuCau(List.of("A mới", "B mới")), 2));
+        assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
+        verify(bieuQuyetRepository, never()).save(any(BieuQuyet.class));
     }
 
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {

@@ -1,6 +1,7 @@
 import TepChinhThuc from './TepChinhThuc.jsx'
 import SoSanhPhatHanh from './SoSanhPhatHanh.jsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
 import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
@@ -13,46 +14,142 @@ export function nhanHieuLuc(vanBan, macDinh = 'Đã phát hành') {
   return hl.trangThai === 'DA_THU_HOI' ? 'Đã thu hồi' : `Hiện hành · Bản ${hl.phienBan}`
 }
 
-export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepDieuChinh = false, onDaXuLy }) {
+export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy }) {
+  const phienDongBo = useDongBoDuLieu()
   const hl = vanBan?.hieuLuc
   const [tuKhoa, setTuKhoa] = useState('')
   const [dangMo, setDangMo] = useState(false)
+  const [phienMo, setPhienMo] = useState(null)
+  const [quyen, setQuyen] = useState(null)
+  const [loiQuyen, setLoiQuyen] = useState('')
+  const [lanQuyen, setLanQuyen] = useState(0)
+  const khoaGui = useRef(false)
+  const coHieuLuc = Boolean(hl)
+  const url = `/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`
+  useEffect(()=>{setQuyen(null);setDangMo(false);setPhienMo(null);setLoi('');setThongBao('')},[url,token])
+  useEffect(() => {
+    setLoiQuyen('')
+    if (!coHieuLuc || !token || !cuocHopId || !loai) return
+    const c = new AbortController()
+    goiApi(url + '/quyen', { token, signal: c.signal })
+      .then(r => docPhanHoiJson(r, 'Không kiểm tra được quyền điều chỉnh.'))
+      .then(q => { if (!c.signal.aborted) setQuyen(q) })
+      .catch(e => { if (!c.signal.aborted) { setQuyen(null);setLoiQuyen(e.message) } })
+    return () => c.abort()
+  }, [url, token, coHieuLuc, lanQuyen, phienDongBo])
   const [thaoTac, setThaoTac] = useState('DINH_CHINH')
   const [dangGui, setDangGui] = useState(false)
   const [loi, setLoi] = useState('')
   const [thongBao, setThongBao] = useState('')
+  const [dangTaiTep, setDangTaiTep] = useState(null)
+  const [loiTep, setLoiTep] = useState('')
   if (!hl) return null
   const loc = tuKhoa.trim().toLocaleLowerCase('vi')
   const lichSu = (hl.lichSu ?? []).filter(m =>
     !loc || ['Bản ' + m.phienBan, TEN[m.thaoTac], m.hoTen, m.lyDo, m.tieuDe, m.thoiDiem]
       .join(' ').toLocaleLowerCase('vi').includes(loc))
   const daThuHoi = hl.trangThai === 'DA_THU_HOI'
-  const hanhDong = daThuHoi ? 'THAY_THE' : thaoTac
+  const hanhDong = thaoTac
+  const deNghi = !quyen?.dieuChinh && quyen?.deNghi
+  const duocThaoTac = quyen?.dieuChinh || deNghi
+  const phienCu = dangMo && phienMo !== hl.phienBan
+  const moBieuMau = tacVu => {
+    setThaoTac(tacVu); setPhienMo(hl.phienBan); setDangMo(true); setLoi(''); setThongBao('')
+  }
   async function gui(event) {
     event.preventDefault()
+    if (khoaGui.current || phienCu || !duocThaoTac) return
     const form = new FormData(event.currentTarget)
-    if (!window.confirm(`Xác nhận ${TEN[hanhDong].toLowerCase()} văn bản? Người được đọc văn bản sẽ nhận thông báo.`)) return
+    if (!String(form.get('lyDo') || '').trim()) { setLoi('Nhập lý do điều chỉnh.'); return }
+    const tep = deNghi ? null : form.get('tep')
+    const coTep = Boolean(tep?.name)
+    if (coTep && (!/\.(pdf|docx)$/i.test(tep.name) || tep.size <= 0 || tep.size > 10 * 1024 * 1024 || tep.name.length > 180)) {
+      setLoi('Chọn tệp PDF hoặc Word (.docx) tối đa 10 MB, tên tối đa 180 ký tự.'); return
+    }
+    if (!window.confirm(deNghi ? 'Gửi đề nghị riêng cho chủ trì? Văn bản chưa thay đổi hiệu lực.' :
+      `Xác nhận ${TEN[hanhDong].toLowerCase()} bản ${hl.phienBan}? Người được đọc văn bản sẽ nhận thông báo. Hồ sơ đã đóng sẽ cần được xác nhận lại.`)) return
+    khoaGui.current = true
     setDangGui(true); setLoi(''); setThongBao('')
     try {
-      const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/sau-phat-hanh`, {
-        token, method: 'POST', duLieu: { thaoTac: hanhDong, lyDo: form.get('lyDo'), tieuDe: form.get('tieuDe'),
-          noiDung: form.get('noiDung'), phienBan: hl.phienBan },
-      })
+      const yeuCau = { thaoTac: hanhDong, lyDo: form.get('lyDo'), tieuDe: form.get('tieuDe'),
+        noiDung: form.get('noiDung'), phienBan: phienMo }
+      const payload = { token, method: 'POST' }
+      if (coTep) {
+        const body = new FormData()
+        body.append('yeuCau', new Blob([JSON.stringify(yeuCau)], {type: 'application/json'}))
+        body.append('tep', tep)
+        payload.body = body
+      } else payload.duLieu = yeuCau
+      const response = await goiApi(url + (deNghi ? '/de-nghi' : ''), payload)
       const duLieu = await docPhanHoiJson(response, 'Không thể điều chỉnh văn bản')
-      onDaXuLy?.(duLieu)
-      setDangMo(false); setThongBao('Đã ghi nhận điều chỉnh và lưu lịch sử.')
-    } catch (error) { setLoi(error.message) }
-    finally { setDangGui(false) }
+      if (!deNghi) onDaXuLy?.(duLieu)
+      setDangMo(false)
+      setThongBao(deNghi ? 'Đã gửi đề nghị cho chủ trì. Văn bản vẫn giữ nguyên hiệu lực.' : 'Đã ghi nhận điều chỉnh và lưu lịch sử.')
+    } catch (error) { setLoi(error.message + (error.status ? ' (HTTP ' + error.status + ')' : '')) }
+    finally { khoaGui.current = false; setDangGui(false) }
   }
+  async function taiTep(lan) {
+    if (!lan?.tep || dangTaiTep != null) return
+    setDangTaiTep(lan.phienBan); setLoiTep('')
+    try {
+      const r = await goiApi(url + '/tep/' + lan.phienBan, { token })
+      if (!r.ok) await docPhanHoiJson(r, 'Không tải được tệp phiên bản.')
+      if (!r.headers.get('Content-Disposition')?.includes('attachment')) throw new Error('Máy chủ không trả tệp đính kèm.')
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(await r.blob())
+      a.download = lan.tep.tenTep
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href), 60000)
+    } catch (e) { setLoiTep(e.message) }
+    finally { setDangTaiTep(null) }
+  }
+  const mocHienTai = hl.lichSu?.find(lan=>lan.phienBan===hl.phienBan)
+  const nhanTep = lan => lan.thaoTac === 'THU_HOI' ? 'Thông báo / quyết định thu hồi' : 'Tệp văn bản phiên bản ' + lan.phienBan
   return <section className="space-y-3 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
     <div className="flex flex-wrap items-center gap-2">
       <strong>Hiệu lực văn bản</strong>
       <span className={`rounded-md px-2 py-1 text-xs font-semibold ${daThuHoi ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>{nhanHieuLuc(vanBan)}</span>
     </div>
     {daThuHoi && <p className="text-sm font-medium text-rose-700 phong-toi:text-phong-do">Văn bản đã thu hồi, không còn hiệu lực. Bản trước và tệp gốc chỉ dùng để tra cứu lịch sử.</p>}
-    {!daThuHoi && hl.phienBan > 1 && <p className="text-sm">Tệp đính kèm ban đầu thuộc bản 1. PDF chính thức được lưu riêng theo từng phiên bản.</p>}
+    {!daThuHoi && hl.phienBan > 1 && <p className="text-sm">Tệp đính kèm ban đầu thuộc bản 1; không phải tài liệu của phiên bản mới.</p>}
+    {loiQuyen && <p role="status" className="text-sm">{loiQuyen} <button type="button" className="underline" onClick={()=>setLanQuyen(n=>n+1)}>Kiểm tra lại quyền</button></p>}
+    {duocThaoTac && <div className="space-y-3 rounded-lg border border-slate-200 p-3">
+      <h4 className="font-semibold">{deNghi ? 'Đề nghị chủ trì xử lý' : 'Điều chỉnh sau phát hành'}</h4>
+      <p className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">{deNghi ? 'Đề nghị gửi đến chủ trì qua thông báo nội bộ, không tự thay đổi văn bản.' : 'Kiểm tra nội dung, ghi chú gốc và kết quả đã chốt. Không thay đổi kết quả bầu chọn hoặc biểu quyết.'}</p>
+      <div className="flex flex-wrap gap-2">
+        {(daThuHoi ? ['THAY_THE'] : ['DINH_CHINH','THAY_THE','THU_HOI']).map(t => <button key={t} type="button" disabled={dangGui}
+          aria-pressed={dangMo && hanhDong===t && !phienCu} className={LOP_NUT_PHU + (t==='THU_HOI' ? ' text-rose-700' : '')}
+          onClick={()=>{if(dangMo && hanhDong===t && !phienCu) return; if(dangMo && !window.confirm('Bỏ nội dung biểu mẫu đang nhập để chọn thao tác khác?')) return; moBieuMau(t)}}>{TEN[t]}</button>)}
+      </div>
+      {dangMo && <form className="space-y-3" onSubmit={gui} key={phienMo + ':' + hanhDong}>
+        <p className="font-medium">{deNghi ? 'Đề nghị ' : ''}{TEN[hanhDong]} · Bản {phienMo}</p>
+        {phienCu && <p role="alert" className="text-rose-700">Văn bản đã thay đổi phiên bản. Đóng biểu mẫu và chọn lại sau khi đối chiếu bản mới.</p>}
+        <fieldset disabled={dangGui || phienCu} className="space-y-3">
+          <label className="block text-sm font-medium">Lý do bắt buộc<textarea name="lyDo" className={LOP_TRUONG} required maxLength={1000} rows={3}/></label>
+          {!deNghi && hanhDong !== 'THU_HOI' && <>
+            <label className="block text-sm font-medium">Tiêu đề bản mới<input className={LOP_TRUONG} name="tieuDe" defaultValue={hl.tieuDe} required maxLength={255}/></label>
+            <label className="block text-sm font-medium">Toàn bộ nội dung hiện hành mới<textarea className={LOP_TRUONG} name="noiDung" defaultValue={hl.noiDung ?? hl.lichSu?.findLast(m => m.noiDung)?.noiDung ?? ''} required maxLength={200000} rows={12}/></label>
+          </>}
+          {!deNghi && <label className="block rounded-lg border border-slate-200 p-3 text-sm font-medium">
+            {hanhDong==='THU_HOI' ? 'Tệp thông báo / quyết định thu hồi' : 'Tệp văn bản mới đính kèm'} (không bắt buộc)
+            <input name="tep" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="mt-2 block w-full text-sm"/>
+            <span className="mt-1 block text-xs font-normal text-slate-600">PDF hoặc Word (.docx), tối đa 10 MB. Tệp gắn với phiên bản này, không ghi đè bản trước. {hanhDong!=='THU_HOI' && 'Nội dung bên trên vẫn phải được kiểm tra và khớp văn bản tải lên.'}</span>
+          </label>}
+          {!deNghi && hanhDong==='THU_HOI' && <p className="text-sm text-rose-700">Văn bản ngừng hiệu lực. Bản gốc vẫn được giữ để tra cứu; muốn sử dụng lại phải phát hành bản thay thế.</p>}
+          <button type="submit" disabled={dangGui || phienCu} className={LOP_NUT_CHINH}>{dangGui ? 'Đang xử lý…' : deNghi ? 'Gửi đề nghị cho chủ trì' : 'Xác nhận ' + TEN[hanhDong].toLowerCase()}</button>
+        </fieldset>
+        <button type="button" disabled={dangGui} className={LOP_NUT_PHU} onClick={()=>{setDangMo(false);setLoi('')}}>Đóng biểu mẫu</button>
+      </form>}
+    </div>}
+    {mocHienTai?.tep && <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+      <p className="font-semibold">{nhanTep(mocHienTai)}</p>
+      <button type="button" disabled={dangTaiTep!=null} className={LOP_NUT_PHU} onClick={()=>taiTep(mocHienTai)}>{dangTaiTep===mocHienTai.phienBan ? 'Đang tải…' : 'Tải '+mocHienTai.tep.tenTep}</button>
+      <p className="text-xs text-slate-600">Tệp do người có thẩm quyền tải lên. Chưa tự động xác minh chữ ký hoặc đối chiếu nội dung tệp.</p>
+    </div>}
+    {loiTep && <p role="alert" className="text-sm text-rose-700">{loiTep}</p>}
     {token && loai && cuocHopId && <TepChinhThuc key={JSON.stringify([cuocHopId, loai, hl.phienBan, token])}
       token={token} cuocHopId={cuocHopId} loai={loai} hl={hl}/>}
+    {!hl.lichSu?.length && <p className="text-xs text-slate-600">Bản 1 · Phát hành lần đầu. Chưa có điều chỉnh.</p>}
     {hl.lichSu?.length > 1 && <SoSanhPhatHanh key={hl.phienBan} lichSu={hl.lichSu}/>}
     {hl.lichSu?.length > 0 && <details className="rounded-lg border p-3 phong-toi:border-phong-vien">
       <summary className="cursor-pointer font-semibold">Lịch sử sau phát hành ({hl.lichSu.length} mốc)</summary>
@@ -64,29 +161,16 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, choPhepD
           <p className="font-medium">Bản {lan.phienBan} · {TEN[lan.thaoTac] ?? lan.thaoTac} {lan.phienBan !== hl.phienBan && '· Lưu lịch sử'}</p>
           <p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">{[lan.hoTen, lan.thoiDiem && new Date(lan.thoiDiem).toLocaleString('vi-VN')].filter(Boolean).join(' · ')}</p>
           {lan.lyDo && <p className="mt-1 text-sm">Lý do: {lan.lyDo}</p>}
+          {lan.tep && <div className="mt-2 text-sm">
+            <p>{nhanTep(lan)} {lan.phienBan!==hl.phienBan && '· Tệp lịch sử'}</p>
+            <button type="button" disabled={dangTaiTep!=null} className="break-all font-semibold text-teal-700 underline" onClick={()=>taiTep(lan)}>{dangTaiTep===lan.phienBan ? 'Đang tải…' : 'Tải '+lan.tep.tenTep}</button>
+            <details className="text-xs"><summary>Mã kiểm tra SHA-256</summary><code className="break-all">{lan.tep.sha256}</code></details>
+          </div>}
           {lan.noiDung && <details className="mt-2 text-sm"><summary className="cursor-pointer">Xem nội dung phiên bản</summary>
             <p className="my-2 font-semibold">{lan.tieuDe}</p><NoiDungSoanThao noiDung={lan.noiDung} /></details>}
         </li>)}
       </ol>
     </details>}
-    {choPhepDieuChinh && <>
-      <button type="button" className={LOP_NUT_PHU} aria-expanded={dangMo} onClick={() => {setDangMo(v => !v); setLoi('')}}>{dangMo ? 'Đóng biểu mẫu' : 'Điều chỉnh sau phát hành'}</button>
-      {dangMo && <form className="space-y-3" onSubmit={gui} key={hl.phienBan}>
-        <label className="block text-sm font-medium">Thao tác
-          <select className={LOP_TRUONG} value={hanhDong} onChange={e => setThaoTac(e.target.value)}>
-            {!daThuHoi && <><option value="DINH_CHINH">Đính chính</option><option value="THU_HOI">Thu hồi</option></>}
-            <option value="THAY_THE">Phát hành thay thế</option>
-          </select>
-        </label>
-        <label className="block text-sm font-medium">Lý do bắt buộc<textarea name="lyDo" className={LOP_TRUONG} required maxLength={1000} rows={2}/></label>
-        {hanhDong !== 'THU_HOI' && <>
-          <label className="block text-sm font-medium">Tiêu đề bản mới<input className={LOP_TRUONG} name="tieuDe" defaultValue={hl.tieuDe} required maxLength={255}/></label>
-          <label className="block text-sm font-medium">Toàn bộ nội dung hiện hành mới<textarea className={LOP_TRUONG} name="noiDung" defaultValue={hl.noiDung ?? hl.lichSu?.findLast(m => m.noiDung)?.noiDung ?? ''} required maxLength={200000} rows={8}/></label>
-        </>}
-        <p className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">Giữ bản gốc và tệp đính kèm. Không tự thay đổi văn bản khác của cuộc họp.</p>
-        <button type="submit" disabled={dangGui} className={LOP_NUT_CHINH}>{dangGui ? 'Đang xử lý…' : 'Xác nhận điều chỉnh'}</button>
-      </form>}
-    </>}
     {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
     {thongBao && <p role="status" className="text-sm text-emerald-700">{thongBao}</p>}
   </section>

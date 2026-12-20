@@ -15,6 +15,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
@@ -86,12 +87,45 @@ public class CapNhatHoSoRealtime {
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
         var nguoiNhan = new ArrayList<>(thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
-                .stream().map(thanhVien -> thanhVien.getNguoiDung()).toList());
+                .stream().filter(thanhVien -> !"DA_HUY".equals(thanhVien.getTrangThaiMoi()))
+                .map(thanhVien -> thanhVien.getNguoiDung()).toList());
         nguoiNhan.add(cuocHop.getThuKyCuocHop());
+        nguoiNhan.add(cuocHop.getNguoiChuTri());
         yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
                 cuocHop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)
                 .ifPresent(yc -> nguoiNhan.add(yc.getThuKyBanGiao()));
         return nguoiNhan.toArray(NguoiDung[]::new);
+    }
+
+    /**
+     * Người liên quan trực tiếp đến lịch. Bản nháp chưa công bố chỉ báo cho
+     * người phụ trách; lịch đã công bố còn báo cho lời mời đang có hiệu lực.
+     */
+    Set<Integer> nguoiNhanCapNhatLich(CuocHop cuocHop, LichHop lich, boolean daCongBo) {
+        Set<Integer> ids = nguoiPhuTrach(cuocHop);
+        if (lich != null) {
+            themId(ids, lich.getNguoiDeXuat());
+            themId(ids, lich.getNguoiXacNhan());
+        }
+        var cacLan = yeuCauRepository.findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
+                cuocHop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP);
+        if (!cacLan.isEmpty()) {
+            var yc = cacLan.getFirst();
+            themId(ids, yc.getNguoiTrinh());
+            themId(ids, yc.getNguoiDuyet());
+            themId(ids, yc.getThuKyTiepNhan());
+            themId(ids, yc.getThuKyBanGiao());
+        }
+        if (daCongBo) {
+            for (var tv : thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())) {
+                if ("CHO_PHAN_HOI".equals(tv.getTrangThaiMoi()) || "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
+                        || "CHU_TRI".equals(tv.getVaiTroTaiCuocHop()) || "THU_KY".equals(tv.getVaiTroTaiCuocHop())
+                        || "THU_KY_CUOC_HOP".equals(tv.getVaiTroTaiCuocHop())) {
+                    ids.add(tv.getId().getNguoiDungId());
+                }
+            }
+        }
+        return ids;
     }
 
     private Set<Integer> nguoiPhuTrach(CuocHop cuocHop) {

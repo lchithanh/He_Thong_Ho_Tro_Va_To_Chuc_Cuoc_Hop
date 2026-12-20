@@ -16,7 +16,7 @@ const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 pho
 const CAC_MOC_PHUT = [5, 10, 15, 30]
 const PHUONG_AN_TRONG = [{ id: 1, noiDung: '' }, { id: 2, noiDung: '' }]
 
-export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, nghiQuyetGoc }) {
+export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, nghiQuyetGoc, phienCanMo }) {
   const phienDongBo = useDongBoDuLieu()
   const [cuocHop, setCuocHop] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -148,10 +148,11 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
       const duLieu = {
         tieuDe,
         noiDung: duLieuForm.get('noiDung')?.trim() || null,
-        cheDoBieuQuyet: phuongThuc === 'TAN_THANH' ? duLieuForm.get('cheDoBieuQuyet') : 'CONG_KHAI',
+        cheDoBieuQuyet: duLieuForm.get('cheDoBieuQuyet'),
         phuongThuc,
         phuongAn,
         thoiLuongPhut,
+        tyLeThamGiaToiThieu: Number(duLieuForm.get('tyLeThamGiaToiThieu')),
         moNgay,
         choPhepSuaPhieu: duLieuForm.get("choPhepSuaPhieu") === "on",
         nguoiDuocBieuQuyetIds,
@@ -332,19 +333,12 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
               )}
 
               <div className="grid gap-3 sm:grid-cols-2">
-                {phuongThuc === 'TAN_THANH' ? (
-                  <label className="block font-medium">Chế độ
-                    <select name="cheDoBieuQuyet" className={LOP_TRUONG} defaultValue={banSua?.cheDoBieuQuyet ?? 'CONG_KHAI'}>
-                      <option value="CONG_KHAI">Công khai</option>
-                      <option value="AN_DANH">Ẩn danh</option>
-                    </select>
-                  </label>
-                ) : (
-                  <div>
-                    <p className="font-medium">Chế độ</p>
-                    <p className="mt-2 text-slate-700 phong-toi:text-phong-chu-phu">Công khai</p>
-                  </div>
-                )}
+                <label className="block font-medium">Hình thức bỏ phiếu
+                  <select name="cheDoBieuQuyet" className={LOP_TRUONG} defaultValue={banSua?.cheDoBieuQuyet ?? 'CONG_KHAI'}>
+                    <option value="CONG_KHAI">Công khai</option>
+                    <option value="AN_DANH">Bỏ phiếu kín (ẩn danh)</option>
+                  </select>
+                </label>
 
                 <div>
                   <label className="block font-medium">Thời lượng
@@ -363,6 +357,10 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
                 </div>
               </div>
 
+              <label className="block font-medium">Tỷ lệ cử tri gửi phiếu tối thiểu (%)
+                <input type="number" required min="0" max="100" step="0.01" name="tyLeThamGiaToiThieu" defaultValue={banSua ? (banSua.tyLeThamGiaToiThieu ?? 0) : 50} className={LOP_TRUONG} />
+                <span className="mt-1 block text-xs text-slate-600">Tính trên danh sách cử tri đã chốt khi mở. 0% là không đặt ngưỡng; ngưỡng này khác tỷ lệ đồng ý thông qua.</span>
+              </label>
               <label className="flex items-center gap-2 text-sm font-medium">
                 <input type="checkbox" name="choPhepSuaPhieu" defaultChecked={Boolean(banSua?.choPhepSuaPhieu)} />
                 Cho phép thành viên sửa phiếu của chính mình khi phiên đang mở
@@ -470,6 +468,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
         token={token}
         dangDienRa={cuocHopHienTai.trangThai === 'DANG_DIEN_RA'}
         lanTao={lanTao}
+        phienCanMo={phienCanMo}
         nghiQuyetId={nghiQuyetGoc?.nghiQuyetId}
         onSua={moBanSua}
         />

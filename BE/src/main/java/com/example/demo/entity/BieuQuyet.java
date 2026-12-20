@@ -96,6 +96,9 @@ public class BieuQuyet {
     @OneToMany(mappedBy = "bieuQuyet", fetch = FetchType.LAZY)
     private List<PhieuBieuQuyet> danhSachPhieu = new ArrayList<>();
 
+    @Column(name = "dat_ty_le_tham_gia_khi_dong")
+    private Boolean datTyLeThamGiaKhiDong;
+
     @Column(name = "so_thanh_vien_co_mat_khi_dong")
     private Long soThanhVienCoMatKhiDong;
 }

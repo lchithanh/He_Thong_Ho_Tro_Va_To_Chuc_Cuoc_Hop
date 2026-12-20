@@ -10,4 +10,7 @@ import lombok.Setter;
 public class TrinhBienBanRequest {
 
     private String ghiChuTrinh;
+    private Boolean kiemTraBanGoc;
+    private String tieuDeGoc;
+    private String noiDungGoc;
 }

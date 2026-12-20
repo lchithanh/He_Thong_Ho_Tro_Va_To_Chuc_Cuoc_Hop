@@ -33,7 +33,7 @@ const THONG_BAO = {
   DA_HUY: 'Cuộc họp đã được hủy.',
 }
 
-const MUC_DAI = new Set(['Mục đích', 'Lý do gửi dưới 72 giờ', 'Kết quả kỳ vọng', 'Chương trình dự kiến', 'Yêu cầu chuẩn bị trước', 'Bắt buộc tham dự', 'Tham dự để nắm thông tin', 'Hướng dẫn tham gia', 'Lý do tiếp tục khi thiếu người'])
+const MUC_DAI = new Set(['Mục đích', 'Lý do gửi dưới 72 giờ', 'Kết quả kỳ vọng', 'Chương trình dự kiến', 'Yêu cầu chuẩn bị trước', 'Bắt buộc tham dự', 'Tham dự để nắm thông tin', 'Hướng dẫn tham gia', 'Lý do bắt đầu theo ngoại lệ'])
 
 const HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 

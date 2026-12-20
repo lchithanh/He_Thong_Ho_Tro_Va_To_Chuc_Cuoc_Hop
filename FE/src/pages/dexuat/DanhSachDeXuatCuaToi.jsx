@@ -43,7 +43,7 @@ function khopTrangThai(boLoc, trangThai) {
 }
 
 export default function DanhSachDeXuatCuaToi({
-  danhSach, loiTai, loi, thongBao, dangGui, coThuKy, onTao, onTaiLai, onXemCuocHop, onGui, onSua, onXoa, nutTao,
+  danhSach, loiTai, loi, thongBao, dangGui, coThuKy, onTao, onTaiLai, onXemCuocHop, onGui, onSua, onXoa, onSaoChep, nutTao,
 }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('tat-ca')
@@ -109,6 +109,8 @@ export default function DanhSachDeXuatCuaToi({
                 <div className="flex max-w-full flex-wrap items-center gap-2">
                   {onXemCuocHop && <button type="button" className={LOP_NUT_PHU}
                     onClick={() => onXemCuocHop(muc.cuocHopId)}>Xem chi tiết</button>}
+                  {onSaoChep && <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
+                    onClick={() => onSaoChep(muc)}>Tạo từ mẫu này</button>}
                   {muc.trangThai === 'NHAP' && <>
                     <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => onSua(muc)}>Sửa nháp</button>
                     <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => onXoa(muc)}>Xóa nháp</button>

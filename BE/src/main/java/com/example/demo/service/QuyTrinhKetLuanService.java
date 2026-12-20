@@ -37,6 +37,12 @@ public class QuyTrinhKetLuanService {
             Integer cuocHopId,
             String ghiChuTrinh,
             Integer nguoiTrinhId) {
+        return trinhDuyetKetLuan(cuocHopId,ghiChuTrinh,nguoiTrinhId,false,null,null);
+    }
+
+    @Transactional
+    public Integer trinhDuyetKetLuan(Integer cuocHopId, String ghiChuTrinh, Integer nguoiTrinhId,
+            boolean kiemTraBanGoc, String tieuDeGoc, String noiDungGoc) {
         CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -51,6 +57,8 @@ public class QuyTrinhKetLuanService {
                 .findByCuocHop_CuocHopId(cuocHopId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Cuộc họp chưa có kết luận"));
+        if (kiemTraBanGoc && (!Objects.equals(tieuDeGoc,ketLuan.getTieuDe()) || !Objects.equals(noiDungGoc,ketLuan.getNoiDung())))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Kết luận đã thay đổi sau khi lưu. Hãy xem lại bản mới nhất trước khi trình.");
         if (!"NHAP".equals(ketLuan.getTrangThai())
                 && !"BI_TRA_LAI".equals(ketLuan.getTrangThai())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -96,6 +104,7 @@ public class QuyTrinhKetLuanService {
                 cuocHop.getNguoiChuTri());
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiTrinhId,
                 "KET_LUAN", "TRINH_DUYET", ghiChuTrinh, yeuCau);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop,nguoiTrinhId);
         return yeuCau.getYeuCauPheDuyetId();
     }
 
@@ -142,6 +151,7 @@ public class QuyTrinhKetLuanService {
                     ketLuan.getNguoiSoan());
             lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiDuyetId,
                     "KET_LUAN", "YEU_CAU_CHINH_SUA", yKien, yeuCau);
+            capNhatRealtime.baoNguoiPhuTrach(cuocHop,nguoiDuyetId);
             return;
         }
         if (!"phe-duyet".equals(thaoTac)) {
@@ -154,6 +164,7 @@ public class QuyTrinhKetLuanService {
         thongBaoChoThuKy(cuocHop, nguoiDuyetId, ketLuan);
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, nguoiDuyetId,
                 "KET_LUAN", "PHE_DUYET", yKien, yeuCau);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop,nguoiDuyetId);
     }
 
     @Transactional
@@ -210,10 +221,14 @@ public class QuyTrinhKetLuanService {
         ketLuan.setNguoiPhatHanh(nguoiPhatHanh);
         ketLuan.setNgayPhatHanh(LocalDateTime.now());
         ketLuan.setTrangThai("DA_PHAT_HANH");
+        ketLuan.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghiPhatHanhLanDau(
+                ketLuan.getLichSuSauPhatHanh(),ketLuan.getTieuDe(),ketLuan.getNoiDung(),
+                ketLuan.getNgayPhatHanh(),nguoiDangNhapId,nguoiPhatHanh == null ? null : nguoiPhatHanh.getHoTen()));
         thongBaoService.gui(cuocHop, nguoiDangNhapId, "KET_LUAN_DA_PHAT_HANH",
                 "Kết luận cuộc họp đã được phát hành",
                 ketLuan.getTieuDe(), capNhatRealtime.nguoiDocVanBan(cuocHop));
 
+        capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
         return ketLuan;
     }
 

@@ -26,14 +26,15 @@ final class ThaoTacLichHop {
 
     static LocalDateTime chonHanPhanHoiDoiLich(LocalDateTime hienTai, LocalDateTime batDauCu,
             LocalDateTime batDauMoi, LocalDateTime hanYeuCau) {
-        LocalDateTime gioSomNhat = batDauCu.isBefore(batDauMoi) ? batDauCu : batDauMoi;
+        // Nếu giờ cũ đã qua mà cuộc họp chưa mở, vẫn cho lập lịch thay thế.
+        LocalDateTime gioSomNhat = batDauCu.isAfter(hienTai) && batDauCu.isBefore(batDauMoi) ? batDauCu : batDauMoi;
         LocalDateTime han = hanYeuCau == null ? gioSomNhat.minusMinutes(15) : hanYeuCau;
         if (hanYeuCau == null && !han.isAfter(hienTai)) {
             han = hienTai.plus(java.time.Duration.between(hienTai, gioSomNhat).dividedBy(2))
                     .withNano(0);
         }
         if (!han.isAfter(hienTai) || !han.isBefore(gioSomNhat)) {
-            throw new IllegalArgumentException("Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của cả hai lịch.");
+            throw new IllegalArgumentException("Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.");
         }
         return han;
     }

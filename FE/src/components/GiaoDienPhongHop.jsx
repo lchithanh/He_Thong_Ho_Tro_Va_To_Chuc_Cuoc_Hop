@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { useKichHoatMucPhong } from './MucPhongDaMo.jsx'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { LOP_HOP_THOAI, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
@@ -73,11 +74,13 @@ export function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, kho
 export function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, thaoTac, rong = false, gon = false, children }) {
   const dialog = useRef(null)
   const id = useId()
+  const kichHoat = useKichHoatMucPhong()
   useEffect(() => {
+    if (!kichHoat) return
     const phanTu = dialog.current
     phanTu.showModal()
     return () => phanTu.close()
-  }, [])
+  }, [kichHoat])
 
   const lopKichThuoc = gon ? ' !w-[min(64rem,calc(100vw-1rem))] !max-w-none !max-h-[84dvh]'
     : rong ? ' !w-[min(92rem,96vw)] !max-w-none' : ''

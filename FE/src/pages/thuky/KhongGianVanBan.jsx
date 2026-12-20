@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../style/VanBanWorkspace.css'
+import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
 
-export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false }) {
-  const [boCuc, setBoCuc] = useState(chiDoc ? 'xem' : 'song-song')
+export default function KhongGianVanBan({ children, banXem, coCheDo = false, tenLoai = 'Biên bản', trangThai, mucNguon = [], cheDoDoc = false, chiDoc = false, anDieuHuong = false }) {
+  const [boCuc, setBoCuc] = useState(() => chiDoc ? 'xem' : typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'soan' : 'song-song')
   const [muc, setMuc] = useState('noi-dung')
   const [diDen, setDiDen] = useState(null)
   const [toanManHinh, setToanManHinh] = useState(false)
@@ -11,11 +12,17 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
 
   useEffect(() => {
     if (!diDen) return
-    const el = khung.current?.querySelector('[data-vb-muc="' + diDen + '"]')
+    // Ưu tiên form/nội dung thực thay vì vỏ bọc trùng data-vb-muc.
+    const els = khung.current?.querySelectorAll('[data-vb-muc="' + diDen + '"]')
+    const el = els?.length ? els[els.length - 1] : null
     if (el) {
       if (el.tagName === 'DETAILS') el.open = true
-      el.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    }
+      for (let cha = el.parentElement; cha && cha !== khung.current; cha = cha.parentElement) {
+        if (cha.tagName === 'DETAILS') cha.open = true
+      }
+      el.scrollIntoView({ block: 'start', behavior: 'instant' })
+      setLoiMoRong('')
+    } else setLoiMoRong('Mục này hiện chưa có dữ liệu hoặc chưa mở được trong trạng thái văn bản hiện tại.')
     setDiDen(null)
   }, [diDen, boCuc])
 
@@ -37,18 +44,22 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
 
   function moMuc(id) {
     setMuc(id)
-    if (id === 'xem-truoc' || id === 'doi-chieu') {
-      if (boCuc === 'soan') setBoCuc('song-song')
-    } else if (boCuc === 'xem') setBoCuc('song-song')
+    const manHinhNho = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+    // Đối chiếu có thể nằm trong cột đọc hoặc cột soạn tùy loại văn bản.
+    const oDoiChieu = khung.current?.querySelector('[data-vb-muc="doi-chieu"]')
+    const namTrongBanXem = id === 'xem-truoc' || (id === 'doi-chieu' && !!oDoiChieu?.closest('.em-drafting-preview'))
+    if (namTrongBanXem) {
+      if (boCuc === 'soan') setBoCuc(manHinhNho ? 'xem' : 'song-song')
+    } else if (boCuc === 'xem') setBoCuc(manHinhNho ? 'soan' : 'song-song')
     setDiDen(id)
   }
 
   if (!coCheDo) return (
     <div className="khung-khong-gian-van-ban">
-      <div className={banXem ? 'khong-gian-van-ban' : undefined}>
+      <ChiaKhungVanBan className={banXem ? 'khong-gian-van-ban' : ''} haiCot={Boolean(banXem)} tyLeMacDinh={48} khoaLuu="tep-dinh-kem">
         <div className="min-w-0 space-y-4">{children}</div>
         {banXem}
-      </div>
+      </ChiaKhungVanBan>
     </div>
   )
 
@@ -56,7 +67,7 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
   return <div ref={khung} className={"em-document-workspace em-drafting" + (cheDoDoc ? " em-review-workspace" : "")}>
     <header className="em-workspace-toolbar">
       <div className="min-w-0"><strong>{tenLoai} cuộc họp</strong>
-        <p>{trangThai || 'Soạn thảo'} · Nguồn dữ liệu và nội dung được đối chiếu trước khi trình.</p>
+        <p><span className="em-document-status">{trangThai || 'Soạn thảo'}</span>{cheDoDoc ? ' · Kiểm tra văn bản trước khi quyết định' : ' · Nội dung, đối chiếu nguồn và trình duyệt'}</p>
       </div>
       <div className="em-workspace-toolbar-actions">
       {banXem && <div className="em-view-switch" role="group" aria-label={'Bố cục ' + tenLoai.toLowerCase()}>
@@ -70,13 +81,15 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
       {loiMoRong && <p role="status" className="basis-full">{loiMoRong}</p>}
     </header>
     <div className="em-drafting-layout">
-      <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
+      {!anDieuHuong && <nav aria-label={'Nguồn và công cụ ' + tenLoai.toLowerCase()} className="em-drafting-nav">
         {cacMuc.map(([id, ten])=><button key={id} type="button" aria-pressed={muc===id} onClick={()=>moMuc(id)}>{ten}</button>)}
-      </nav>
-      <div className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}>
+      </nav>}
+      <ChiaKhungVanBan className={'em-document-workspace-grid em-workspace-' + (banXem ? boCuc : 'soan')}
+        haiCot={Boolean(banXem) && boCuc==='song-song'} daoCot={cheDoDoc} tyLeMacDinh={cheDoDoc ? 64 : 62}
+        khoaLuu={tenLoai + (cheDoDoc ? '-duyet' : '-soan')}>
         <div className="em-drafting-pane min-w-0 space-y-3" hidden={Boolean(banXem) && boCuc==='xem'}><div data-vb-muc="noi-dung">{children}</div></div>
         {banXem && <div className="em-drafting-preview min-w-0" data-vb-muc="xem-truoc" hidden={boCuc==='soan'}>{banXem}</div>}
-      </div>
+      </ChiaKhungVanBan>
     </div>
   </div>
 }

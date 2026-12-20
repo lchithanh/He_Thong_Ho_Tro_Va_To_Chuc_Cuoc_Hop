@@ -18,7 +18,7 @@ public class AiGeminiConfig {
     // 1. CAU HINH CHUNG
     // ==================================================
 
-    @Value("${ai.gemini.enabled:false}")
+    @Value("${ai.gemini.enabled:true}")
     private boolean enabled;
 
     @Value("${ai.gemini.api-key:${GEMINI_API_KEY:}}")

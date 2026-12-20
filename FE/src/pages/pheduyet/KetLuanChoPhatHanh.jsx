@@ -13,6 +13,7 @@ import {
   xuLyDuyetKetLuan,
 } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
+import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from '../thuky/DoiChieuKetLuan.jsx'
 import KhongGianVanBan from '../thuky/KhongGianVanBan.jsx'
@@ -45,14 +46,14 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
     return () => controller.abort()
   }, [token, lanTai, phienDongBo])
 
-  async function xuLyPhatHanh(ketLuan) {
+  async function xuLyPhatHanh(ketLuan, tep) {
     if (dangPhatHanhId !== null) return
 
     setNutDangXuLy({ id: ketLuan.ketLuanId, thaoTac: 'phat-hanh' })
     setLoi('')
 
     try {
-      await phatHanhKetLuan(ketLuan.cuocHopId, token)
+      await phatHanhKetLuan(ketLuan.cuocHopId, token, tep)
       setDanhSach((hienTai) =>
         hienTai.filter((muc) => muc.ketLuanId !== ketLuan.ketLuanId),
       )
@@ -183,17 +184,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
               </form>
             )}
             {ketLuan.trangThai === 'DA_DUYET' && (
-              <button
-                type="button"
-                disabled={dangPhatHanhId !== null}
-                aria-busy={dangPhatHanhId === ketLuan.ketLuanId}
-                onClick={() => xuLyPhatHanh(ketLuan)}
-                className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-              >
-                {dangPhatHanhId === ketLuan.ketLuanId
-                  ? 'Đang phát hành…'
-                  : 'Phát hành kết luận'}
-              </button>
+              <PhatHanhKemTep tenLoai="kết luận" dangXuLy={dangPhatHanhId !== null} onPhatHanh={tep => xuLyPhatHanh(ketLuan, tep)} />
             )}
           </div>
           </KhongGianVanBan>

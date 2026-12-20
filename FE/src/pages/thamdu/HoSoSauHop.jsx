@@ -1,6 +1,8 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import KhoTaiLieuSauHop from './KhoTaiLieuSauHop.jsx'
+import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import { useEffect, useState } from 'react'
 import { layDanhSachDeXuat } from '../../api/cuocHopApi.js'
 import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
@@ -18,16 +20,21 @@ function moTaVanBan(trangThai, loai, hop) {
   }
   if (trangThai === 'CHO_DUYET' && hop.chuTri) return 'Chờ ' + hop.chuTri + ' duyệt'
   return { DA_THU_HOI: 'Đã thu hồi', CHUA_SOAN: 'Chưa soạn', NHAP: 'Đang soạn', CHO_DUYET: 'Chờ chủ trì duyệt',
-    TRA_LAI: 'Cần chỉnh sửa', DA_PHAT_HANH: 'Đã phát hành' }[trangThai] ?? trangThai
+    TRA_LAI: 'Cần chỉnh sửa', BI_TRA_LAI: 'Cần chỉnh sửa', DA_PHAT_HANH: 'Đã phát hành' }[trangThai] ?? trangThai
 }
 
-export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
+export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao }) {
   const phienDongBo = useDongBoDuLieu()
   const [ketQua, setKetQua] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
   const [mo, setMo] = useState(null)
+  useEffect(()=>{
+    if(dichThongBao?.cuocHopId != null) {
+      setMo(Number(dichThongBao.cuocHopId));setTuKhoa('');setBoLoc('');setKhoangNgay({})
+    }
+  },[dichThongBao?.cuocHopId,dichThongBao?.id])
   const daLoc = ketQua?.danhSach.filter((hop) => khopTuKhoa([hop.tieuDe, hop.ma, hop.chuTri, hop.tenVanBan].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(hop.ketThuc, khoangNgay)
     && (!boLoc || (boLoc === 'thuHoi' ? hop.thuHoi : boLoc === 'du' ? hop.coBienBan && hop.coKetLuan : !(hop.coBienBan && hop.coKetLuan))))
@@ -66,24 +73,21 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
             ketThuc: muc.cuocHop?.thoiGianKetThucThucTe,
           }
           const thuHoi = muc.hieuLuc?.trangThai === 'DA_THU_HOI'
-          if (thuHoi) hop[truong === 'coBienBan' ? 'trangThaiBienBan' : 'trangThaiKetLuan'] = 'DA_THU_HOI'
+          hop[truong === 'coBienBan' ? 'trangThaiBienBan' : 'trangThaiKetLuan'] = thuHoi ? 'DA_THU_HOI' : 'DA_PHAT_HANH'
           hop.chuTri ??= muc.cuocHop?.tenNguoiChuTri
           hop.tenVanBan = [hop.tenVanBan, muc.hieuLuc?.tieuDe ?? muc.tieuDe].filter(Boolean).join(' ')
           danhSach.set(hop.id, { ...hop, [truong]: !thuHoi, thuHoi: hop.thuHoi || thuHoi })
         }
       }
-      for (const hop of danhSach.values()) {
-        if (hop.trangThaiBienBan === 'DA_PHAT_HANH') hop.coBienBan = true
-        if (hop.trangThaiKetLuan === 'DA_PHAT_HANH') hop.coKetLuan = true
-      }
+      // Chỉ đánh dấu còn hiệu lực từ API văn bản đã phát hành, không suy từ trạng thái hồ sơ gốc.
       setKetQua({
         danhSach: [...danhSach.values()].sort((a, b) =>
-          Date.parse(b.ketThuc || 0) - Date.parse(a.ketThuc || 0) || b.id - a.id),
+          Date.parse(b.ketThuc || 0) - Date.parse(a.ketThuc || 0) || b.id - a.id).sort((a,b)=>Number(String(b.id)===String(dichThongBao?.cuocHopId))-Number(String(a.id)===String(dichThongBao?.cuocHopId))),
         loi: [hoSo, bienBan, ketLuan].filter((muc) => muc.status === 'rejected').length,
       })
     })
     return () => controller.abort()
-  }, [token, nguoiDungId, phienDongBo])
+  }, [token, nguoiDungId, phienDongBo,dichThongBao?.cuocHopId])
 
   return (
     <section className={LOP_THE + ' space-y-4'}>
@@ -92,7 +96,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
       {ketQua?.loi > 0 && <p role="alert" className="text-sm">Một phần danh sách chưa tải được.</p>}
       {ketQua?.danhSach.length === 0 && ketQua.loi === 0 && <p>Chưa có hồ sơ sau họp.</p>}
       {ketQua?.danhSach.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm cuộc họp, mã, chủ trì hoặc văn bản"
-        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={[['', 'Tất cả'], ['du', 'Đủ văn bản'], ['thieu', 'Chưa đủ văn bản'], ['thuHoi', 'Có văn bản thu hồi']]}
+        boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={[['', 'Tất cả'], ['du', 'Hai văn bản còn hiệu lực'], ['thieu', 'Chưa đủ văn bản'], ['thuHoi', 'Có văn bản thu hồi']]}
         khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày kết thúc cuộc họp" />}
       {ketQua?.danhSach.length > 0 && !daLoc.length && <p>Không tìm thấy hồ sơ phù hợp.</p>}
       {daLoc?.length > 0 && (
@@ -111,7 +115,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
                     ['Kết luận', 'ket-luan', hop.coKetLuan ? 'DA_PHAT_HANH' : hop.trangThaiKetLuan],
                   ].filter(([, , trangThai]) => trangThai).map(([ten, tab, trangThai]) => (
                     <li key={tab}>
-                      {hop.dieuHanh && onMoVanBan && trangThai !== 'DA_PHAT_HANH'
+                      {hop.dieuHanh && onMoVanBan
                         ? <button type="button" className="rounded py-1 text-left text-blue-900 hover:underline"
                             onClick={() => onMoVanBan(hop.id, tab)}><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</button>
                         : <span><strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}</span>}
@@ -121,13 +125,16 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan }) {
               </div>
               <button type="button" className="ml-auto rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
                 aria-expanded={mo === hop.id} onClick={() => setMo(mo === hop.id ? null : hop.id)}>
-                {mo === hop.id ? 'Đóng kho' : 'Kho tài liệu'}
+                {mo === hop.id ? 'Thu gọn' : 'Kiểm tra hồ sơ'}
               </button>
-              <a href={`#cuoc-hop/${hop.id}/tai-lieu`}
+              <a href={taoUrl({loai:'phong',id:hop.id,tab:'luu-tru',tu:'ho-so-sau-hop'})}
                 className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh">
                 Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
               </a>
-              {mo === hop.id && <KhoTaiLieuSauHop hop={hop.id} token={token} />}
+              {mo === hop.id && <div className="w-full space-y-3">
+                <DongHoSoCuocHop key={hop.id} cuocHopId={hop.id} token={token}/>
+                <KhoTaiLieuSauHop hop={hop.id} token={token} />
+              </div>}
             </li>
           ))}
         </ul>

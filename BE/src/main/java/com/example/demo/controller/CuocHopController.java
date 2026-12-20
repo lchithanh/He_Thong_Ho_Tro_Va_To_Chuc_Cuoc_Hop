@@ -317,6 +317,34 @@ public class CuocHopController {
                 "Đã hủy cuộc họp", cuocHopId, "DA_HUY", "DA_HUY"));
     }
 
+    public record DeNghiHuyRequest(Integer lichHopId, String lyDo) {}
+    public record XuLyDeNghiHuyRequest(Integer deNghiId, String thaoTac, String lyDo) {}
+
+    @GetMapping("/de-nghi-huy/cho-toi")
+    public List<HuyCuocHopService.HoSoDeNghiHuy> layDeNghiHuyChoToi(Authentication authentication) {
+        return huyCuocHopService.layDeNghiHuyChoToi(layNguoiDungId(authentication));
+    }
+
+    @GetMapping("/{cuocHopId}/de-nghi-huy")
+    public HuyCuocHopService.TrangThaiDeNghiHuy layDeNghiHuy(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return huyCuocHopService.layDeNghiHuy(cuocHopId, layNguoiDungId(authentication));
+    }
+
+    @PostMapping("/{cuocHopId}/de-nghi-huy")
+    public HuyCuocHopService.TrangThaiDeNghiHuy deNghiHuy(
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestBody DeNghiHuyRequest request, Authentication authentication) {
+        return huyCuocHopService.deNghiHuy(cuocHopId, layNguoiDungId(authentication), request.lichHopId(), request.lyDo());
+    }
+
+    @PostMapping("/{cuocHopId}/de-nghi-huy/xu-ly")
+    public HuyCuocHopService.TrangThaiDeNghiHuy xuLyDeNghiHuy(
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            @RequestBody XuLyDeNghiHuyRequest request, Authentication authentication) {
+        return huyCuocHopService.xuLyDeNghiHuy(cuocHopId, layNguoiDungId(authentication), request.deNghiId(), request.thaoTac(), request.lyDo());
+    }
+
     @GetMapping("/{cuocHopId}/dieu-kien-bat-dau")
     public com.example.demo.service.DieuKienBatDauService.BaoCao layDieuKienBatDau(
             @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {

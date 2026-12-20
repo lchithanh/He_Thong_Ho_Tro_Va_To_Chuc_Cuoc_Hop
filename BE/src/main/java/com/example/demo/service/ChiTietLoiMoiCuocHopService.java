@@ -32,7 +32,10 @@ public class ChiTietLoiMoiCuocHopService {
 
     public record TomTat(Integer cuocHopId, String maCuocHop, String tieuDe, String trangThaiMoi,
             LocalDateTime ngayMoi, LocalDateTime thoiGianBatDau, LocalDateTime thoiGianKetThuc,
-            String tenPhongHop, String loaiHinh, String tenNguoiChuTri, boolean coTheXemChiTiet, String tenNhom) {}
+            String tenPhongHop, String loaiHinh, String tenNguoiChuTri, boolean coTheXemChiTiet, String tenNhom,
+            String trangThaiCuocHop, String trangThaiLich, String lyDoHuyLich, boolean coThePhanHoi,
+            String loaiThamDu, String loaiPhanHoi, String lyDoPhanHoi, LocalDateTime thoiGianPhanHoi,
+            int phienBanLoiMoi) {}
 
     public record Tep(Integer taiLieuId, String ten, String dinhDang, String duongDan) {}
 
@@ -44,9 +47,12 @@ public class ChiTietLoiMoiCuocHopService {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiDungId);
         return thanhVienRepository.findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoiIn(
                 nguoiDungId, "THAM_DU", List.of("CHO_PHAN_HOI", "DA_XAC_NHAN", "TU_CHOI", "DA_HUY")).stream()
-                .filter(tv -> !"CHO_PHAN_HOI".equals(tv.getTrangThaiMoi()) || thanhVienService.coLichKeHoachDaDuyet(tv.getCuocHop()))
+                .filter(tv -> !"CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())
+                        || ThaoTacCuocHop.lichHienHanh(tv.getCuocHop()) != null
+                        || lichDaCongBoBiHuy(tv) != null || "DA_HUY".equals(tv.getCuocHop().getTrangThai()))
                 .sorted(Comparator.comparing(ThanhVienCuocHop::getNgayMoi, Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(tv -> tomTat(tv, List.of("CHO_PHAN_HOI", "DA_XAC_NHAN").contains(tv.getTrangThaiMoi())))
+                .map(tv -> tomTat(tv, "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
+                        || ("CHO_PHAN_HOI".equals(tv.getTrangThaiMoi()) && thanhVienService.coLichKeHoachDaDuyet(tv.getCuocHop()))))
                 .toList();
     }
 
@@ -90,11 +96,25 @@ public class ChiTietLoiMoiCuocHopService {
     private TomTat tomTat(ThanhVienCuocHop thanhVien, boolean coTheXem) {
         var cuocHop = thanhVien.getCuocHop();
         LichHop lich = ThaoTacCuocHop.lichHienHanh(cuocHop);
+        if (lich == null) lich = lichDaCongBoBiHuy(thanhVien);
+        boolean hopDaHuy = "DA_HUY".equals(cuocHop.getTrangThai());
+        boolean coThePhanHoi = !hopDaHuy && QuyTacLoiMoiHop.coThePhanHoi(thanhVien)
+                && thanhVienService.coLichKeHoachDaDuyet(cuocHop);
         return new TomTat(cuocHop.getCuocHopId(), cuocHop.getMaCuocHop(), cuocHop.getTieuDe(),
                 thanhVien.getTrangThaiMoi(), thanhVien.getNgayMoi(), lich == null ? null : lich.getThoiGianBatDau(),
                 lich == null ? null : lich.getThoiGianKetThuc(),
                 lich == null || lich.getPhongHop() == null ? null : lich.getPhongHop().getTenPhongHop(),
-                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, null);
+                cuocHop.getLoaiHinh(), hoTen(cuocHop.getNguoiChuTri()), coTheXem, null,
+                cuocHop.getTrangThai(), lich == null ? null : lich.getTrangThai(),
+                lich != null && ThaoTacLichHop.daHuy(lich) ? lich.getLyDoThayDoi() : null, coThePhanHoi,
+                thanhVienService.loaiThamDu(thanhVien), thanhVien.getLoaiPhanHoi(), thanhVien.getLyDoPhanHoi(),
+                thanhVien.getThoiGianPhanHoi(), thanhVien.getPhienBanLoiMoi());
+    }
+
+    private LichHop lichDaCongBoBiHuy(ThanhVienCuocHop tv) {
+        return tv.getCuocHop().getDanhSachLichHop().stream()
+                .filter(lich -> ThaoTacLichHop.daHuy(lich) && lich.getThoiGianXacNhan() != null)
+                .max(Comparator.comparing(LichHop::getThoiGianXacNhan)).orElse(null);
     }
 
     private List<Tep> danhSachTep(Integer cuocHopId, String nhom, List<TaiLieuCuocHop> taiLieu) {

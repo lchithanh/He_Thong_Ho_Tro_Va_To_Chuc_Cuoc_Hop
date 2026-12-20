@@ -39,6 +39,12 @@ public class CuocHop {
     @Column(name = "ty_le_tham_du_toi_thieu", nullable = false)
     private int tyLeThamDuToiThieu = 0;
 
+    @Column(name = "tong_tinh_ty_le_khi_bat_dau")
+    private Integer tongTinhTyLeKhiBatDau;
+
+    @Column(name = "co_mat_tinh_ty_le_khi_bat_dau")
+    private Integer coMatTinhTyLeKhiBatDau;
+
     @Column(name = "tong_moi_khi_bat_dau")
     private Integer tongMoiKhiBatDau;
     @Column(name = "co_mat_khi_bat_dau")

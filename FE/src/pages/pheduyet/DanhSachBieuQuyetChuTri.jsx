@@ -7,7 +7,7 @@ import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
-  dongBieuQuyet,
+  dongBieuQuyet, layLichSuBieuQuyetLai, taoBieuQuyetLai,
   layDanhSachBieuQuyetCuaChuTri,
   layKetQuaBieuQuyet,
   moBieuQuyet,
@@ -16,7 +16,7 @@ import {
 const BO_LOC = [['', 'Tất cả'], ...Object.entries(TRANG_THAI_BIEU_QUYET)]
 
 export default function DanhSachBieuQuyetChuTri({
-  cuocHopId, token, dangDienRa, lanTao, nghiQuyetId, onSua,
+  cuocHopId, token, dangDienRa, lanTao, nghiQuyetId, onSua, phienCanMo,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
@@ -24,11 +24,17 @@ export default function DanhSachBieuQuyetChuTri({
   const [idDangMo, setIdDangMo] = useState(null)
   const [idDangXuLyKetQua, setIdDangXuLyKetQua] = useState(null)
   const [ketQuaDangXem, setKetQuaDangXem] = useState(null)
+  const [lichSuLai, setLichSuLai] = useState([])
+  const [luotTai, setLuotTai] = useState(0)
+  const [thongBao, setThongBao] = useState('')
   const [dangXoa, setDangXoa] = useState(false)
   const dangXuLy = idDangMo !== null || idDangXuLyKetQua !== null || dangXoa
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
+  useEffect(() => {
+    if (phienCanMo?.startsWith('bieu-quyet-')) { setTuKhoa(''); setBoLoc(''); setKhoangNgay({}) }
+  }, [phienCanMo])
   const danhSachLoc = nghiQuyetId == null ? danhSach : danhSach?.filter((muc) => muc.nghiQuyetId === nghiQuyetId)
 
   const hienThi = danhSachLoc?.filter((muc) => (!boLoc || muc.trangThai === boLoc) && khopTuKhoa(muc.tieuDe, tuKhoa)
@@ -61,8 +67,21 @@ export default function DanhSachBieuQuyetChuTri({
         if (!controller.signal.aborted) setLoi(loiTai.message)
       })
 
+    layLichSuBieuQuyetLai(cuocHopId, token, controller.signal)
+      .then(d => { if (!controller.signal.aborted) setLichSuLai(d) })
+      .catch(() => {})
     return () => controller.abort()
-  }, [cuocHopId, token, lanTao, phienDongBo])
+  }, [cuocHopId, token, lanTao, phienDongBo, luotTai])
+
+  async function xuLyLai(id, duLieu) {
+    if (dangXuLy) return
+    setIdDangXuLyKetQua(id); setLoi(''); setThongBao('')
+    try {
+      const moi = await taoBieuQuyetLai(cuocHopId, id, duLieu, token)
+      setThongBao('Đã tạo bản nháp biểu quyết lại #'+moi.bieuQuyetId+'. Kiểm tra cử tri rồi mở phiên mới.')
+      setKetQuaDangXem(null); setBoLoc('NHAP'); setTuKhoa(''); setKhoangNgay({}); setLuotTai(n=>n+1)
+    } catch(e) {setLoi(e.message)} finally {setIdDangXuLyKetQua(null)}
+  }
 
   async function xuLyMo(bieuQuyetId) {
     if (dangXuLy) return
@@ -118,6 +137,7 @@ export default function DanhSachBieuQuyetChuTri({
         {danhSachLoc?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biểu quyết"
           boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={BO_LOC}
           khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />}
+        {thongBao && <p role="status" className="text-sm text-emerald-700">{thongBao}</p>}
         {loi && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loi}</p>}
         {!loi && danhSach === null && <p role="status" className={LOP_CHU_PHU}>Đang tải biểu quyết…</p>}
         {hienThi?.length === 0 && <p role="status" className={LOP_CHU_PHU}>
@@ -127,6 +147,8 @@ export default function DanhSachBieuQuyetChuTri({
 
       {hienThi?.map((muc) => (
         <ThePhienBieuQuyet key={muc.bieuQuyetId} id={`bieu-quyet-${muc.bieuQuyetId}`} muc={muc}>
+          {lichSuLai.filter(l=>l.phienMoiId===muc.bieuQuyetId).map(l=><p key={l.phienGocId} className={LOP_CHU_PHU}>Biểu quyết lại từ phiên #{l.phienGocId} · {l.lyDo}</p>)}
+          {lichSuLai.filter(l=>l.phienGocId===muc.bieuQuyetId && danhSach?.some(b=>b.bieuQuyetId===l.phienMoiId)).map(l=><p key={l.phienMoiId} className={LOP_CHU_PHU}>Đã có phiên biểu quyết lại #{l.phienMoiId}</p>)}
           <div className="flex flex-wrap gap-2">
             {dangDienRa && muc.trangThai === 'NHAP' && (
               <button type="button" disabled={dangXuLy} onClick={() => xuLyMo(muc.bieuQuyetId)} className={LOP_NUT_CHINH}>
@@ -135,7 +157,9 @@ export default function DanhSachBieuQuyetChuTri({
             )}
             {onSua && muc.trangThai === 'NHAP' && (
               <>
-                <button type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} className={LOP_NUT_PHU}>Cập nhật</button>
+                {lichSuLai.some(l => l.phienMoiId === muc.bieuQuyetId)
+                  ? <span className={LOP_CHU_PHU}>Đã khóa cấu hình biểu quyết lại. Xóa bản nháp và tạo lại nếu cần đổi thời lượng.</span>
+                  : <button type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} className={LOP_NUT_PHU}>Cập nhật</button>}
                 <button type="button" disabled={dangXuLy} onClick={() => xuLyXoa(muc)} className={LOP_NUT_XOA}>Xóa bản nháp</button>
               </>
             )}
@@ -151,10 +175,29 @@ export default function DanhSachBieuQuyetChuTri({
             <div className={LOP_NOI + ' space-y-3 text-sm'}>
               <p className="font-semibold">Kết quả biểu quyết</p>
               <BangKetQuaBieuQuyet ketQua={ketQuaDangXem.duLieu} hienLyDo />
+              {dangDienRa && !lichSuLai.some(l=>l.phienGocId===muc.bieuQuyetId && danhSach?.some(b=>b.bieuQuyetId===l.phienMoiId))
+                && (muc.nghiQuyetId != null ? ['KHONG_DU_DIEU_KIEN','CHUA_DAT_DA_SO'].includes(ketQuaDangXem.duLieu.ketQuaNghiQuyet)
+                  : (!ketQuaDangXem.duLieu.datTyLeThamGia || ketQuaDangXem.duLieu.hoaPhieu || ketQuaDangXem.duLieu.tongSoPhieu===0 || ketQuaDangXem.duLieu.luaChonThangId==null))
+                && <FormBieuQuyetLai key={muc.bieuQuyetId} dangXuLy={dangXuLy} gui={d=>xuLyLai(muc.bieuQuyetId,d)}/>}
+
             </div>
           )}
         </ThePhienBieuQuyet>
       ))}
     </div>
   )
+}
+
+function FormBieuQuyetLai({dangXuLy, gui}) {
+  const [lyDo,setLyDo] = useState('')
+  const [phut,setPhut] = useState(5)
+  return <details className="border-t border-slate-200 pt-3">
+    <summary className="cursor-pointer font-semibold">Tạo lần biểu quyết lại</summary>
+    <form className="mt-2 space-y-2" onSubmit={e=>{e.preventDefault(); if(lyDo.trim()) gui({lyDo:lyDo.trim(),thoiLuongPhut:Number(phut)})}}>
+      <p className={LOP_CHU_PHU}>Giữ nguyên kết quả và phiếu cũ. Tạo bản nháp mới từ nội dung và cử tri cũ; kiểm tra trước khi mở.</p>
+      <label className="block">Lý do <textarea className="w-full rounded-lg border p-2" rows={2} required maxLength={500} value={lyDo} onChange={e=>setLyDo(e.target.value)}/></label>
+      <label className="block">Thời lượng (phút) <input type="number" min={1} max={120} required className="rounded-lg border p-1" value={phut} onChange={e=>setPhut(e.target.value)}/></label>
+      <button className={LOP_NUT_CHINH} disabled={dangXuLy||!lyDo.trim()}>Tạo bản nháp biểu quyết lại</button>
+    </form>
+  </details>
 }

@@ -1,0 +1,43 @@
+package com.example.demo.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.NhatKyHeThong;
+import com.example.demo.entity.ThanhVienCuocHop;
+import com.example.demo.repository.NhatKyHeThongRepository;
+import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Nhật ký điểm danh nội bộ, lưu cùng giao dịch nghiệp vụ trong bảng nhật ký hệ thống hiện có. */
+@Service
+@RequiredArgsConstructor
+public class NhatKyThamDuService {
+    private static final String DOI_TUONG = "THAM_DU_CUOC_HOP";
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private final NhatKyHeThongRepository repository;
+
+    public record Moc(Integer nguoiDungId, String hoTen, String hanhDong, String thoiDiem,
+            Integer nguoiGhiNhanId, String roiLucTruoc) {}
+
+    void ghi(Integer cuocHopId, Integer nguoiDungId, Integer actorId, NguoiDung actor,
+            ThanhVienCuocHop tv, String hanhDong, LocalDateTime now, LocalDateTime roiLucTruoc) {
+        var nd = tv.getNguoiDung();
+        var moc = new Moc(nguoiDungId, nd == null ? null : nd.getHoTen(), hanhDong,
+                now.toString(), actorId, roiLucTruoc == null ? null : roiLucTruoc.toString());
+        var row = new NhatKyHeThong();
+        row.setNguoiDung(actor);
+        row.setDoiTuong(DOI_TUONG);
+        row.setDoiTuongId(cuocHopId);
+        row.setHanhDong(hanhDong);
+        row.setChiTiet(JSON.writeValueAsString(moc));
+        repository.save(row);
+    }
+
+    List<Moc> lay(Integer cuocHopId) {
+        return repository.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHopId)
+                .stream().map(row -> JSON.readValue(row.getChiTiet(), Moc.class)).toList();
+    }
+}

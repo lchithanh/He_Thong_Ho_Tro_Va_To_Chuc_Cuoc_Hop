@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { layDieuKienBatDau } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { tongHopTyLe } from './dieuKienToChuc.js'
 
 const tyLe = (coMat, tong) => tong ? (100 * coMat / tong).toFixed(1) : '0.0'
 
@@ -24,12 +25,13 @@ export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false,
   }, [cuocHopId, token, phienDongBo, daKetThuc])
 
   if (!baoCao) return <p role="status" className="text-sm text-slate-600">{loi || 'Đang tải tỷ lệ tham dự…'}</p>
-  const { coMat, tongMoi, tyLeToiThieu, datTyLe, lichSuGiamTyLe = [] } = baoCao
+  const { coMat, tong, hienThi } = tongHopTyLe(baoCao)
+  const { tyLeToiThieu, datTyLe, lichSuGiamTyLe = [] } = baoCao
   return (
     <section className={'space-y-2 border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(gon?'px-3 py-2 text-xs':'rounded-xl p-4')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Tỷ lệ tham dự {daKetThuc ? 'ghi nhận cuối' : 'hiện tại'}</h3>
-        <span className="font-semibold">{coMat}/{tongMoi} · {tyLe(coMat, tongMoi)}% (ngưỡng {tyLeToiThieu}%)</span>
+        <span className="font-semibold">{coMat}/{tong} · {hienThi}% (ngưỡng {tyLeToiThieu}%)</span>
       </div>
       {!datTyLe && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">
         Chưa đạt tỷ lệ tối thiểu. {daKetThuc ? 'Xem lịch sử biến động bên dưới.' : 'Cuộc họp vẫn có thể tiếp tục; chủ trì theo dõi và quyết định.'}

@@ -1,3 +1,4 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { Fragment } from 'react'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
@@ -10,6 +11,7 @@ import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
 import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from '../thuky/TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from '../thuky/BanXemTruocVanBan.jsx'
+import ChiaKhungVanBan from '../thuky/ChiaKhungVanBan.jsx'
 import LichCuaHoSo from '../thuky/LichCuaHoSo.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 
@@ -32,7 +34,7 @@ function dinhDangThoiGian(giaTri) {
   return giaTri ? new Date(giaTri).toLocaleString('vi-VN') : null
 }
 
-function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
+function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
   const { cuocHopId, cuocHop, taiLieu } = bienBan
   const thongTin = [
     ['Cuộc họp', bienBan.tieuDeCuocHop],
@@ -42,24 +44,27 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token }) {
     ['Phạm vi', TEN_PHAM_VI[cuocHop?.phamViCuocHop] || cuocHop?.phamViCuocHop],
     ['Bắt đầu thực tế', dinhDangThoiGian(cuocHop?.thoiGianBatDauThucTe)],
     ['Kết thúc thực tế', dinhDangThoiGian(cuocHop?.thoiGianKetThucThucTe)],
-    ['Phiên bản', bienBan.soPhienBan],
+    ['Phiên bản', bienBan.hieuLuc?.phienBan ?? bienBan.soPhienBan],
     ['Thời điểm duyệt', dinhDangThoiGian(bienBan.ngayDuyet)],
   ].filter(([, giaTri]) => giaTri != null && giaTri !== '')
 
   return (
-    <div className="space-y-4">
-      <BanXemTruocVanBan cheDoDoc
+    <div className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
+      <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh
         tenLoai="Biên bản cuộc họp"
-        tieuDe={bienBan.tieuDe}
-        noiDung={bienBan.noiDungChinhThuc}
+        tieuDe={bienBan.hieuLuc?.tieuDe ?? bienBan.tieuDe}
+        noiDung={bienBan.hieuLuc ? bienBan.hieuLuc.noiDung : bienBan.noiDungChinhThuc}
         trangThai={nhanHieuLuc(bienBan)}
         ngayPhatHanh={bienBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan.ngayPhatHanh}
         tenNguoiKy={cuocHop?.tenNguoiChuTri}
         thongTin={thongTin}
       />
-      <LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token} />
-      <TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu} />
-    </div>
+      <aside className="em-published-side"><div className="em-published-side-body space-y-3">
+        <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" onDaXuLy={onDaXuLy}/>
+        <details className="em-document-tools"><summary>Lịch cuộc họp</summary><LichCuaHoSo cuocHopId={cuocHopId} loaiHinh={cuocHop?.loaiHinh} token={token}/></details>
+        <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan loai="bien-ban" cuocHopId={cuocHopId} token={token} danhSachCoSan={taiLieu}/></details>
+      </div></aside>
+    </ChiaKhungVanBan></div>
   )
 }
 
@@ -74,8 +79,9 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   const idDangXem = idDaChon === undefined ? dich?.[truongId] : idDaChon
   const [tuKhoa, setTuKhoa] = useState('')
   const [khoangNgay, setKhoangNgay] = useState({})
-  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
-    && khopKhoangNgay(muc.ngayPhatHanh, khoangNgay))
+  const [locHieuLuc, setLocHieuLuc] = useState('')
+  const daLoc = danhSach?.filter((muc) => khopTuKhoa([muc.hieuLuc?.tieuDe ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
+    && khopKhoangNgay(muc.ngayPhatHanh, khoangNgay) && (!locHieuLuc || muc.hieuLuc?.trangThai === locHieuLuc))
 
   if (dich && daLoc.includes(dich)) {
     daLoc.splice(daLoc.indexOf(dich), 1)
@@ -118,7 +124,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
       )}
 
       {danhSach?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên văn bản hoặc cuộc họp"
-        cacMuc={[]} khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày phát hành" />}
+        boLoc={locHieuLuc} onBoLoc={setLocHieuLuc} cacMuc={ [['','Tất cả'],['HIEN_HANH','Hiện hành'],['DA_THU_HOI','Đã thu hồi']] } khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày phát hành" />}
       {danhSach?.length > 0 && !daLoc.length && <p>Không tìm thấy văn bản phù hợp.</p>}
       {daLoc?.length > 0 && <div className="em-registry"><table>
         <thead><tr><th>Cuộc họp</th><th>Hiệu lực</th><th>Ngày phát hành</th><th>Thao tác</th></tr></thead>
@@ -142,7 +148,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
             </button>
 
             {vanBan.cuocHopId && (
-              <a href={`#cuoc-hop/${vanBan.cuocHopId}/tai-lieu`}
+              <a href={taoUrl({loai:'phong',id:vanBan.cuocHopId,tab:'luu-tru',tu:'van-ban-da-phat-hanh'})}
                 className="ml-4 inline-block text-sm font-semibold text-blue-800 underline">
                 Hồ sơ và tài liệu
               </a>
@@ -150,19 +156,21 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
             </td></tr>
             {dangXem && <tr><td colSpan={4}>
               <div className="mt-3 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6">
-                <HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={vanBan.cuocHopId} loai={loai} />
-                {vanBan.hieuLuc?.trangThai === 'DA_THU_HOI' ? <p>Văn bản đã thu hồi.</p> : loai === 'bien-ban' ? (
-                  <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} />
+                {loai === 'bien-ban' ? (
+                  <ChiTietBienBanDaPhatHanh bienBan={vanBan} token={token} onDaXuLy={hl=>setDanhSach(ds=>(ds??[]).map(v=>v[truongId]===id?{...v,hieuLuc:hl}:v))}/>
                 ) : (
-                  <>
-                    <BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp"
-                      tieuDe={vanBan.tieuDe} noiDung={vanBan.noiDung}
+                  <div className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="ket-luan-phat-hanh">
+                    <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh tenLoai="Kết luận cuộc họp"
+                      tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe} noiDung={vanBan.hieuLuc ? vanBan.hieuLuc.noiDung : vanBan.noiDung}
                       trangThai={nhanHieuLuc(vanBan)}
                       ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
                       thongTin={[['Cuộc họp', vanBan.tieuDeCuocHop]]} />
-                    {!vanBan.noiDung && <p>Xem nội dung trong tệp đính kèm.</p>}
-                    <TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token} />
-                  </>
+                    <aside className="em-published-side"><div className="em-published-side-body space-y-3">
+                      <HieuLucVanBan vanBan={vanBan} token={token} cuocHopId={vanBan.cuocHopId} loai={loai}
+                        onDaXuLy={hl=>setDanhSach(ds=>ds.map(v=>v[truongId]===id?{...v,hieuLuc:hl}:v))}/>
+                      <details className="em-document-tools"><summary>Tệp đính kèm gốc</summary><TaiLieuKetLuan cuocHopId={vanBan.cuocHopId} token={token}/></details>
+                    </div></aside>
+                  </ChiaKhungVanBan></div>
                 )}
               </div>
             </td></tr>}
@@ -173,8 +181,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   )
 }
 
-export default function VanBanDaPhatHanh({ token, dichThongBao }) {
-  const [loai, setLoai] = useState(dichThongBao?.loai === 'bien-ban' ? 'bien-ban' : 'ket-luan')
+export default function VanBanDaPhatHanh({ token, dichThongBao, mucVanBanBanDau, onChonTabVanBan }) {
+  const [loaiNoiBo, setLoaiNoiBo] = useState(dichThongBao?.loai === 'bien-ban' ? 'bien-ban' : 'ket-luan')
+  const loai = onChonTabVanBan ? (mucVanBanBanDau === 'bien-ban' ? 'bien-ban' : 'ket-luan') : loaiNoiBo
+  const setLoai = id => onChonTabVanBan ? onChonTabVanBan(id) : setLoaiNoiBo(id)
 
   return (
     <div className="space-y-4">

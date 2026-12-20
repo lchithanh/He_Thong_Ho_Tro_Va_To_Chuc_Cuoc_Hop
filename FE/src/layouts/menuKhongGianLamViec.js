@@ -46,7 +46,7 @@ const MUC_LICH_HOP = { id: 'lich-hop', ten: 'Lịch họp', Trang: LichHopCaNhan
 const MUC_THAM_DU = [
   { id: 'bau-chon', ten: 'Bầu chọn', Trang: BauChonCuaToi, BieuTuong: Vote },
   { id: 'loi-moi', ten: 'Lời mời họp', Trang: PhanHoiLoiMoi, BieuTuong: Mail },
-  { id: 'phan-hoi-doi-lich', ten: 'Phản hồi dời lịch', Trang: PhanHoiDoiLich, BieuTuong: CalendarDays },
+  { id: 'phan-hoi-doi-lich', ten: 'Dời lịch họp', Trang: PhanHoiDoiLich, BieuTuong: CalendarDays },
   { id: 'tham-gia-bieu-quyet', ten: 'Biểu quyết và kết quả', Trang: BieuQuyetThamDu, BieuTuong: Vote },
   {
   id: 'ho-so-sau-hop',

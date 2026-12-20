@@ -516,7 +516,8 @@ public class DeXuatCuocHopService {
                 ch.getMucTieu(),
                 ch.getNoiDungDuKien(),
                 ch.getThoiLuongDuKienPhut(),
-                laChiTiet ? ThongTinBoSungDeXuatDto.tu(ch.getThongTinDeXuat()) : null,
+                laChiTiet ? (ch.getDeXuat() == null ? ThongTinBoSungDeXuatDto.tu(ch.getThongTinDeXuat())
+                        : ThongTinBoSungDeXuatDto.tuDeXuat(ch.getDeXuat())) : null,
                 ch.getLoaiHinh(),
                 ch.getPhamViCuocHop(),
                 ch.getPhongBanChuTri() != null
@@ -613,6 +614,15 @@ public class DeXuatCuocHopService {
         if (yeuCau == null || (yeuCau.getTrangThai() != TrangThai.TRA_LAI
                 && yeuCau.getTrangThai() != TrangThai.TU_CHOI)) {
             return null;
+        }
+        if (yeuCau.getTrangThai() == TrangThai.TU_CHOI && ThaoTacCuocHop.dangLapKeHoach(ch)) {
+            var moLai = lichSuPheDuyetRepository
+                    .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                            yeuCau.getYeuCauPheDuyetId(), "KE_HOACH", QuyTacMoLaiKeHoach.DONG_Y).orElse(null);
+            if (moLai != null) {
+                return new PhanHoiKeHoach(yeuCau.getYeuCauPheDuyetId(), "MO_LAI", moLai.getYKien(),
+                        moLai.getNguoiPheDuyet().getHoTen(), moLai.getThoiGianPheDuyet());
+            }
         }
         String hanhDong = yeuCau.getTrangThai() == TrangThai.TRA_LAI ? "YEU_CAU_CHINH_SUA" : "TU_CHOI";
         var lichSu = lichSuPheDuyetRepository

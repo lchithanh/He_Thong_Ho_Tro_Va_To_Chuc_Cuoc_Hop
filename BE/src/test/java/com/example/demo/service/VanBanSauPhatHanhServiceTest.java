@@ -2,12 +2,14 @@ package com.example.demo.service;
 
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,8 +26,11 @@ class VanBanSauPhatHanhServiceTest {
         var realtime = mock(CapNhatHoSoRealtime.class);
         var thongBao = mock(ThongBaoService.class);
         var goiY = mock(GoiYKetQuaBienBanService.class);
-        var service = new VanBanSauPhatHanhService(hopRepo, bbRepo, mock(KetLuanCuocHopRepository.class),
-                nguoiService, thongBao, realtime, mock(DoiChieuKetLuanService.class), goiY);
+        var phanCong = mock(PhanCongXuLyKeHoachService.class);
+        var klRepo = mock(KetLuanCuocHopRepository.class);
+        var tepService = mock(TepDieuChinhVanBanService.class);
+        var service = new VanBanSauPhatHanhService(hopRepo, bbRepo, klRepo,
+                nguoiService, thongBao, realtime, mock(DoiChieuKetLuanService.class), goiY, phanCong, tepService);
         var hop = new CuocHop();
         hop.setCuocHopId(1);
         var chuTri = new NguoiDung();
@@ -39,6 +44,7 @@ class VanBanSauPhatHanhServiceTest {
         bb.setNoiDungChinhThuc("Nội dung gốc");
         bb.setNgayPhatHanh(LocalDateTime.of(2026, 12, 7, 9, 0));
         when(hopRepo.findByIdForUpdate(1)).thenReturn(Optional.of(hop));
+        when(hopRepo.findById(1)).thenReturn(Optional.of(hop));
         when(bbRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
         when(nguoiService.layTaiKhoanHoatDong(2)).thenReturn(chuTri);
         when(realtime.nguoiDocVanBan(hop)).thenReturn(new NguoiDung[0]);
@@ -47,6 +53,31 @@ class VanBanSauPhatHanhServiceTest {
         var yeuCau = new VanBanSauPhatHanhService.YeuCau("DINH_CHINH", "Sửa lỗi", "Mới", "Nội dung mới", 1);
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
                 () -> service.xuLy(1, "bien-ban", 3, yeuCau)).getStatusCode());
+        var thuKy = new NguoiDung();
+        thuKy.setNguoiDungId(3);
+        thuKy.setHoTen("Thư ký");
+        when(nguoiService.layTaiKhoanHoatDong(3)).thenReturn(thuKy);
+        var deNghi = new VanBanSauPhatHanhService.DeNghi("DINH_CHINH", "Kiểm tra tên", 1);
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> service.deNghi(1, "bien-ban", 3, deNghi)).getStatusCode());
+        when(phanCong.laThuKyDuocBanGiaoHoSo(hop, 3)).thenReturn(true);
+        assertEquals(new VanBanSauPhatHanhService.Quyen(true, false), service.quyen(1, 2));
+        assertEquals(new VanBanSauPhatHanhService.Quyen(false, true), service.quyen(1, 3));
+        assertEquals(new VanBanSauPhatHanhService.Quyen(false, false), service.quyen(1, 4));
+        service.deNghi(1, "bien-ban", 3, deNghi);
+        assertNull(bb.getLichSuSauPhatHanh());
+        verify(thongBao).gui(eq(hop), eq(3), eq("BIEN_BAN_DE_NGHI_DIEU_CHINH"),
+                anyString(), contains("Kiểm tra tên"), eq(chuTri));
+        var kl = new KetLuanCuocHop();
+        kl.setTrangThai("DA_PHAT_HANH");
+        kl.setTieuDe("Kết luận gốc");
+        kl.setNoiDung("Nội dung kết luận");
+        when(klRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(kl));
+        service.deNghi(1, "ket-luan", 3, deNghi);
+        assertNull(kl.getLichSuSauPhatHanh());
+        verify(thongBao).gui(eq(hop), eq(3), eq("KET_LUAN_DE_NGHI_DIEU_CHINH"),
+                anyString(), contains("Kết luận gốc"), eq(chuTri));
+
         var moi = service.xuLy(1, "bien-ban", 2, yeuCau);
         assertEquals(2, moi.phienBan());
         assertEquals("Nội dung mới", moi.noiDung());
@@ -55,8 +86,26 @@ class VanBanSauPhatHanhServiceTest {
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
                 () -> service.xuLy(1, "bien-ban", 2, yeuCau)).getStatusCode());
 
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.deNghi(1, "bien-ban", 3, deNghi)).getStatusCode());
+        var file = new MockMultipartFile("tep", "thu-hoi.pdf", "application/pdf", new byte[]{1});
+        var meta = new LichSuVanBanPhatHanh.Tep(18, "thu-hoi.pdf", "hash");
+        when(tepService.luu(hop, chuTri, "bien-ban", file)).thenReturn(meta);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () ->
+                service.xuLy(1, "bien-ban", 2,
+                        new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai phiên bản", null, null, 1), file)).getStatusCode());
+        verifyNoInteractions(tepService);
         var thuHoi = service.xuLy(1, "bien-ban", 2,
-                new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai văn bản", null, null, 2));
+                new VanBanSauPhatHanhService.YeuCau("THU_HOI", "Sai văn bản", null, null, 2), file);
+        assertEquals(meta, thuHoi.lichSu().getLast().tep());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class, () ->
+                service.taiTep(1, "bien-ban", 4, 3)).getStatusCode());
+        when(hopRepo.coQuyenDocVanBanDaPhatHanh(eq(1), eq(3), any(), any())).thenReturn(true);
+        var bytes = new LuuTaiLieuCuocHopService.TepTaiLieu("thu-hoi.pdf", new byte[]{1});
+        when(tepService.tai(1, "bien-ban", meta)).thenReturn(bytes);
+        assertEquals(bytes, service.taiTep(1, "bien-ban", 3, 3));
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class, () ->
+                service.taiTep(1, "bien-ban", 3, 2)).getStatusCode());
         assertEquals("DA_THU_HOI", thuHoi.trangThai());
         assertNull(thuHoi.noiDung());
         assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class, () -> service.xuLy(1, "bien-ban", 2,
@@ -65,6 +114,8 @@ class VanBanSauPhatHanhServiceTest {
                 new VanBanSauPhatHanhService.YeuCau("THAY_THE", "Phát hành lại", "Bản thay thế", "Nội dung thay thế", 3));
         assertEquals("HIEN_HANH", thayThe.trangThai());
         assertEquals(4, thayThe.lichSu().size());
+        assertEquals(meta, thayThe.lichSu().get(2).tep());
+        assertNull(thayThe.lichSu().getLast().tep());
         assertEquals("Nội dung gốc", bb.getNoiDungChinhThuc());
     }
 }

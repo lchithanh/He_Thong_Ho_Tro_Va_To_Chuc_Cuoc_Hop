@@ -52,6 +52,6 @@ public class GhiChuCuocHopController {
 
     @GetMapping("/ban-nhap-bien-ban")
     public DuLieuBanNhap layDuLieuBanNhap(@PathVariable Integer cuocHopId, Authentication auth) {
-        return ghiChuService.taoDuLieuBanNhap(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
+        return ghiChuService.taoDuLieuBanNhap(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), false);
     }
 }

@@ -39,6 +39,7 @@ class XacNhanLichHopService {
             throw loi(HttpStatus.CONFLICT, "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
         }
 
+        kiemTraNguoiVaSucChua(cuocHop, lich, HttpStatus.CONFLICT);
         ThaoTacCuocHop.thucHien(() -> {
             if (lichCu != null) {
                 ThaoTacLichHop.ganVoiLichBiThayThe(lich, lichCu);
@@ -97,6 +98,20 @@ class XacNhanLichHopService {
                             lichCuId, lich.getLichHopId(), lich.getThoiGianBatDau(), lich.getThoiGianKetThuc())) {
                 throw loi(HttpStatus.CONFLICT, "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
             }
+        }
+        kiemTraNguoiVaSucChua(cuocHop, lich, status);
+    }
+
+    private void kiemTraNguoiVaSucChua(CuocHop hop, LichHop lich, HttpStatus status) {
+        var trung = lichHopRepository.timNguoiDieuHanhTrungLich(hop.getCuocHopId(),
+                lich.getThoiGianBatDau(), lich.getThoiGianKetThuc());
+        if (!trung.isEmpty()) throw loi(status, "Chủ trì hoặc thư ký trùng lịch: " + String.join(", ", trung)
+                + ". Chọn thời gian khác.");
+        if (lich.getPhongHop() != null) {
+            int soNguoi = lichHopRepository.demNguoiDuKien(hop.getCuocHopId());
+            Integer sucChua = lich.getPhongHop().getSucChua();
+            if (sucChua == null || soNguoi > sucChua)
+                throw loi(status, "Phòng họp không đủ sức chứa (" + soNguoi + " người dự kiến / " + sucChua + " chỗ).");
         }
     }
 

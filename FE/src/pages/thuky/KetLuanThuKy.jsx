@@ -31,6 +31,9 @@ const TEN_TRANG_THAI = {
 
 export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri }) {
   const oNoiDung = useRef(null)
+  const banGoc = useRef(null)
+  const coSua = useRef(false)
+  const [lanBieuMau,setLanBieuMau] = useState(0)
   const phienDongBo = useDongBoDuLieu()
   const [ketLuan, setKetLuan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
@@ -44,12 +47,23 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const coTheSua = ketLuan === null
     || ['NHAP', 'BI_TRA_LAI'].includes(ketLuan?.trangThai)
 
+  useEffect(()=>{
+    coSua.current=false;banGoc.current=null
+    setKetLuan(undefined);setBanNhapXemTruoc(null);setLanBieuMau(n=>n+1)
+    setLoiLuu('');setCoTepChuaLuu(false)
+  },[cuocHopId,token])
+
   useEffect(() => {
     const controller = new AbortController()
 
     layKetLuanTheoCuocHop(cuocHopId, token, controller.signal)
       .then((duLieu) => {
-        if (!controller.signal.aborted) { setKetLuan(duLieu); setLoiTai('') }
+        if (controller.signal.aborted) return
+        if (!coSua.current && (banGoc.current?.tieuDe !== duLieu?.tieuDe || banGoc.current?.noiDung !== duLieu?.noiDung || banGoc.current?.ketLuanId !== duLieu?.ketLuanId)) {
+          banGoc.current = duLieu
+          setLanBieuMau(n=>n+1)
+        }
+        setKetLuan(duLieu); setLoiTai('')
       })
       .catch((loi) => {
         if (controller.signal.aborted) return
@@ -62,6 +76,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
   function capNhatBanXemTruoc(form) {
     const duLieu = new FormData(form)
+    coSua.current = true
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDung') })
   }
 
@@ -105,11 +120,15 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     setNutDangLuu(thaoTac === 'trinh' ? 'trinh' : 'luu')
 
     try {
-      const duLieu = { tieuDe, noiDung: noiDung || null }
+      const duLieu = { tieuDe, noiDung: noiDung || null,
+        ...(ketLuan?.ketLuanId ? {kiemTraBanGoc:true,tieuDeGoc:banGoc.current?.tieuDe ?? null,noiDungGoc:banGoc.current?.noiDung ?? null} : {}) }
       const ketLuanMoi = ketLuan?.ketLuanId
         ? await capNhatKetLuanNhap(cuocHopId, duLieu, token)
         : await taoKetLuanNhap(cuocHopId, duLieu, token)
+      banGoc.current = ketLuanMoi
+      coSua.current = false
       setKetLuan(ketLuanMoi)
+      setLanBieuMau(n=>n+1)
       setLanDoiChieu((lan) => lan + 1)
       setBanNhapXemTruoc(null)
       if (thaoTac === 'trinh') {
@@ -122,7 +141,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             : 'Cần biên bản đã duyệt và còn hiệu lực.'))
           return
         }
-        const ketQuaTrinh = await trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token)
+        const ketQuaTrinh = await trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token, ketLuanMoi)
         setKetLuan((hienTai) => ({
           ...hienTai,
           trangThai: ketQuaTrinh.trangThai,
@@ -154,11 +173,11 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
 
 
       <KhongGianVanBan coCheDo tenLoai="Kết luận" trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
-        mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
+        mucNguon={[...(coTheSua ? [['tro-ly','Trợ lý soạn thảo'],['trinh','Lưu / trình duyệt']] : []),...(ketLuan !== undefined ? [['doi-chieu','Nguồn và đối chiếu']] : []),...(ketLuan ? [['thong-tin','Thông tin văn bản'],['lich-su','Lịch sử phiên bản'],['tai-lieu','Tệp đính kèm']] : [])]}
         banXem={ketLuan !== undefined && (
-        <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
-          tieuDe={ketLuan?.hieuLuc?.tieuDe ?? banNhapXemTruoc?.tieuDe ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
-          noiDung={ketLuan?.hieuLuc ? ketLuan.hieuLuc.noiDung : banNhapXemTruoc?.noiDung ?? ketLuan?.noiDung}
+        <div className="min-w-0 space-y-3"><BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh={ketLuan?.trangThai === 'DA_PHAT_HANH'} tenLoai="Kết luận cuộc họp" tenNguoiKy={tenChuTri}
+          tieuDe={ketLuan?.hieuLuc?.tieuDe ?? (coTheSua ? banNhapXemTruoc?.tieuDe : null) ?? ketLuan?.tieuDe ?? tieuDeCuocHop}
+          noiDung={ketLuan?.hieuLuc ? ketLuan.hieuLuc.noiDung : (coTheSua ? banNhapXemTruoc?.noiDung : null) ?? ketLuan?.noiDung}
           trangThai={nhanHieuLuc(ketLuan, TEN_TRANG_THAI[ketLuan?.trangThai] || 'Bản nháp')}
           ngayPhatHanh={ketLuan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? ketLuan?.ngayPhatHanh} />
         <div data-vb-muc="doi-chieu"><DoiChieuKetLuan key={`${cuocHopId}-${lanDoiChieu}`} cuocHopId={cuocHopId} token={token}
@@ -167,13 +186,18 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           chenNoiDung={coTheSua ? chenNoiDung : undefined} /></div>
         </div>
       )}>
-      <HieuLucVanBan vanBan={ketLuan} token={token} cuocHopId={cuocHopId} loai="ket-luan" />
+      <HieuLucVanBan vanBan={ketLuan} token={token} cuocHopId={cuocHopId} loai="ket-luan" onDaXuLy={hl=>setKetLuan(cu=>({...cu,hieuLuc:hl}))} />
 
       {loiTai && <p role="alert" className="text-sm text-red-800">{loiTai}</p>}
       {ketLuan === undefined ? (
         !loiTai && <ChoDuLieu>Đang tải kết luận…</ChoDuLieu>
       ) : coTheSua ? (
-        <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
+        <form key={cuocHopId+'-'+lanBieuMau} data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
+          {coSua.current && (ketLuan?.tieuDe !== banGoc.current?.tieuDe || ketLuan?.noiDung !== banGoc.current?.noiDung) &&
+            <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              Bản lưu trên máy chủ đã thay đổi. Nội dung đang soạn được giữ lại, máy chủ sẽ từ chối ghi đè bản mới.
+              <button type="button" className="ml-2 underline font-semibold" onClick={()=>{if(window.confirm('Bỏ nội dung chưa lưu và tải bản mới?')){coSua.current=false;banGoc.current=ketLuan;setBanNhapXemTruoc(null);setLanBieuMau(n=>n+1);setLoiLuu('')}}}>Tải bản mới</button>
+            </div>}
           {ketLuan?.trangThai === 'BI_TRA_LAI' && ketLuan.ghiChuPhanHoi && (
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
               Lý do trả lại: {ketLuan.ghiChuPhanHoi}
@@ -205,7 +229,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
           </details>
 
-          <div className="em-drafting-save"><button
+          <div className="em-drafting-save" data-vb-muc="trinh"><span className="em-document-action-hint">Lưu nháp để bổ sung, hoặc lưu và trình duyệt sau khi đối chiếu nguồn.</span><button
             type="submit"
             value="luu" aria-busy={nutDangLuu === 'luu'}
             disabled={dangLuu || coTepChuaLuu}
@@ -224,6 +248,10 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
         </form>
       ) : (
         <div data-vb-muc="noi-dung" className="space-y-3">
+          {banNhapXemTruoc && coSua.current && <details className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            <summary className="font-semibold">Kết luận đã chuyển trạng thái, vẫn giữ nội dung chưa lưu để sao chép</summary>
+            <textarea readOnly rows={5} value={banNhapXemTruoc.noiDung || ''} className="mt-2 w-full border p-2"/>
+          </details>}
           <p className="text-sm text-slate-600">
             Kết luận #{ketLuan.ketLuanId} ·{' '}
             {TEN_TRANG_THAI[ketLuan.trangThai] ?? ketLuan.trangThai}

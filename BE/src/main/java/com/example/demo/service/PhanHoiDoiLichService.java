@@ -19,8 +19,9 @@ public class PhanHoiDoiLichService {
         jdbc.sql("""
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, nguoi_dung_id, bat_buoc)
                 SELECT :lich, nd.nguoi_dung_id,
-                    CASE WHEN :chiThongBao
-                         AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
+                    CASE WHEN tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
+                         AND (tv.loai_tham_du = 'NAM_THONG_TIN'
+                              OR (tv.loai_tham_du IS NULL AND :chiThongBao))
                          AND nd.nguoi_dung_id <> :nguoiTaoLich
                          AND NOT (nd.nguoi_dung_id <=> ch.nguoi_chu_tri_id)
                          AND NOT (nd.nguoi_dung_id <=> ch.thu_ky_cuoc_hop_id)
@@ -79,6 +80,15 @@ public class PhanHoiDoiLichService {
                 """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
     }
 
+    List<PhanHoiDoiLich> layNguoiChiThongBao(Integer lichHopId) {
+        return jdbc.sql("""
+                SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
+                FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
+                WHERE p.lich_hop_id = :lich AND p.bat_buoc = 0
+                ORDER BY nd.ho_ten
+                """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+    }
+
     TienDoDoiLich demPhanHoiDoiLich(Integer lichHopId) {
         return jdbc.sql("""
                 SELECT COUNT(*) AS tong, COUNT(CASE WHEN dong_y = 1 THEN 1 END) AS dong_y,
@@ -97,8 +107,12 @@ public class PhanHoiDoiLichService {
                 UPDATE thanh_vien_cuoc_hop tv
                 JOIN phan_hoi_doi_lich p ON p.nguoi_dung_id = tv.nguoi_dung_id
                 SET tv.trang_thai_moi = CASE p.dong_y
-                    WHEN 1 THEN 'DA_XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
-                WHERE tv.cuoc_hop_id = :hop AND p.lich_hop_id = :lich AND p.bat_buoc = 1
+                    WHEN 1 THEN 'DA_XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END,
+                    tv.loai_phan_hoi = CASE p.dong_y WHEN 1 THEN 'XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE NULL END,
+                    tv.ly_do_phan_hoi = NULL,
+                    tv.thoi_gian_phan_hoi = p.thoi_gian_phan_hoi,
+                    tv.phien_ban_loi_moi = tv.phien_ban_loi_moi + 1
+                WHERE tv.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
                   AND tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
                   AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN')
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
@@ -110,6 +124,16 @@ public class PhanHoiDoiLichService {
                 WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
                   AND km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
+        // Lịch mới phải điểm danh lại, không dùng điểm danh chuẩn bị của lịch cũ.
+        jdbc.sql("""
+                UPDATE thanh_vien_cuoc_hop SET trang_thai_tham_du = 'CHUA_DIEM_DANH',
+                    thoi_gian_diem_danh = NULL, thoi_gian_doi_chieu_diem_danh = NULL
+                WHERE cuoc_hop_id = :hop AND thoi_gian_tu_diem_danh IS NULL AND thoi_gian_roi_cuoc_hop IS NULL
+                """).param("hop", cuocHopId).update();
+        jdbc.sql("""
+                UPDATE khach_moi_cuoc_hop SET trang_thai_tham_du = 'CHUA_DIEM_DANH', thoi_gian_diem_danh = NULL
+                WHERE cuoc_hop_id = :hop
+                """).param("hop", cuocHopId).update();
     }
 
 }

@@ -11,6 +11,8 @@ import { HopThoaiHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 import ComboboxDeXuat from './ComboboxDeXuat.jsx'
 import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
+import { mauDeXuatTuHoSo, kiemTraGioGui } from './mauDeXuat.js'
+import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
 import { LOP_KHOI, LOP_TRUONG } from '../../components/lopBieuMau.js'
 import {
@@ -59,6 +61,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   const [lanTai, setLanTai] = useState(0)
   const [moForm, setMoForm] = useState(false)
   const [banNhapSua, setBanNhapSua] = useState(null)
+  const [banNhapGui, setBanNhapGui] = useState(null)
+  const [mauSaoChep, setMauSaoChep] = useState(null)
+  const [khoaForm, setKhoaForm] = useState(0)
   const [lanTao, setLanTao] = useState(0)
   const tieuDeForm = useRef(null)
   const nutTao = useRef(null)
@@ -220,12 +225,74 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     }
   }
 
+  async function saoChepDeXuat(muc) {
+    if (dangGui) return
+    setDangGui(true)
+    setLoi('')
+    try {
+      const chiTiet = await layChiTietDeXuat(muc.cuocHopId, token)
+      const mau = mauDeXuatTuHoSo(chiTiet)
+      setMauSaoChep(mau)
+      setKhoaForm(k => k + 1)
+      setLoaiHinh(mau.loaiHinh)
+      setPhamVi(mau.phamVi)
+      setSoKhungGio(1)
+      setPhongHopChon('')
+      setTepDeXuat([])
+      setBatBuoc([])
+      setNamThongTin([])
+      setThuKyChon(null)
+      setLocPhong('')
+      setLocVaiTro('')
+      setLocPhongThuKy('')
+      chuyenManHinh(true)
+    } catch (error) {
+      setLoi(error.message)
+    } finally { setDangGui(false) }
+  }
+
+  async function moXacNhanGui(id) {
+    if (dangGui) return
+    setDangGui(true)
+    setLoi('')
+    setThongBao('')
+    try {
+      const chiTiet = await layChiTietDeXuat(id, token)
+      if (chiTiet.trangThai !== 'NHAP') throw new Error('Đề xuất không còn ở trạng thái bản nháp.')
+      if (!kiemTraGioGui(chiTiet.thongTinDeXuat?.khungGioDeXuat).hopLe) {
+        setBanNhapSua(chiTiet)
+        setLoi('Cập nhật tất cả khung giờ họp sang thời điểm trong tương lai trước khi gửi.')
+        return
+      }
+      setBanNhapGui(chiTiet)
+    } catch (error) { setLoi(error.message) }
+    finally { setDangGui(false) }
+  }
+
+  function xacNhanGui(event) {
+    event.preventDefault()
+    const gio = kiemTraGioGui(banNhapGui.thongTinDeXuat?.khungGioDeXuat)
+    if (!gio.hopLe) {
+      setBanNhapSua(banNhapGui)
+      setBanNhapGui(null)
+      setLoi('Khung giờ đã qua. Vui lòng cập nhật thời gian.')
+      return
+    }
+    const lyDo = String(new FormData(event.currentTarget).get('lyDoGuiMuon') ?? '').trim()
+    if (gio.guiMuon && !lyDo) { setLoi('Nhập lý do gửi dưới 72 giờ.'); return }
+    xuLyDeXuat(async () => {
+      const kq = await guiDeXuatCuocHop(banNhapGui.cuocHopId, token, lyDo || null)
+      setBanNhapGui(null)
+      return kq
+    })
+  }
+
   function luuBanNhap(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const doc = (name) => form.get(name).trim() || null
-    if (!doc('tieuDe') || !doc('mucTieu')) {
-      setLoi('Nhập tên và mục tiêu cuộc họp.')
+    const doc = (name) => String(form.get(name) ?? '').trim() || null
+    if (!doc('tieuDe')) {
+      setLoi('Nhập tên cuộc họp.')
       return
     }
     const {
@@ -240,6 +307,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         thoiLuongDuKienPhut: Number(form.get('thoiLuongDuKienPhut')) || null,
         thongTinDeXuat: {
           ...thongTinDeXuat, ketQuaKyVong: doc('ketQuaKyVong'), yeuCauChuanBi: doc('yeuCauChuanBi'),
+          khungGioDeXuat: [...new Set(form.getAll('khungGioDeXuat').filter(Boolean))],
         },
       }, token)
       setBanNhapSua(null)
@@ -277,12 +345,13 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
     const guiNgay = event.nativeEvent.submitter?.value === 'gui'
     if (chuaCoPhongBan || (guiNgay && !coThuKy)) return
     const mocGio = duLieu.getAll('khungGioDeXuat').filter(Boolean)
-    if (guiNgay && (!mocGio.length || mocGio.some(g => new Date(g).getTime() <= Date.now()))) {
+    const gioGui = kiemTraGioGui(mocGio)
+    if (guiNgay && !gioGui.hopLe) {
       setLoi('Chọn thời gian họp trong tương lai.')
       return
     }
     const doc = (ten) => duLieu.get(ten)?.trim() || null
-    if (guiNgay && mocGio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000) && !doc('lyDoGuiMuon')) {
+    if (guiNgay && gioGui.guiMuon && !doc('lyDoGuiMuon')) {
       setLoi('Đề xuất dưới 72 giờ: vui lòng nhập lý do.'); return
     }
     const thanhPhanBatBuoc = batBuoc.map((muc) => muc.giaTri).join('\n')
@@ -299,7 +368,8 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
       const ketQua = await taoDeXuatCuocHop({
         lyDoGuiMuon: doc('lyDoGuiMuon'),
         tieuDe: duLieu.get('tieuDe').trim(),
-        mucTieu: duLieu.get('mucTieu').trim(),
+        mucTieu: doc('mucTieu'),
+        noiDungDuKien: doc('noiDungDuKien'),
         thoiLuongDuKienPhut: Number(duLieu.get('thoiLuongDuKienPhut')) || null,
         loaiHinh,
         thongTinDeXuat: {
@@ -311,6 +381,8 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           huongDanTrucTuyen: doc('huongDanTrucTuyen'),
           thanhPhanBatBuoc: thanhPhanBatBuoc || null,
           thanhPhanTuyChon: thanhPhanTuyChon || null,
+          idsBatBuoc: batBuoc.map(muc => muc.nguoiDungId ?? null),
+          idsNamThongTin: namThongTin.map(muc => muc.nguoiDungId ?? null),
           yeuCauChuanBi: doc('yeuCauChuanBi'),
         },
         phamViCuocHop: phamVi,
@@ -322,6 +394,8 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         guiNgay,
       }, token, tepDeXuat)
       form.reset()
+      setMauSaoChep(null)
+      setKhoaForm(k => k + 1)
       setTepDeXuat([])
       setSoKhungGio(1)
       setLoaiHinh('TRUC_TIEP')
@@ -345,24 +419,32 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}
           onTao={() => chuyenManHinh(true)} onTaiLai={() => setLanTai((lan) => lan + 1)}
-          onXemCuocHop={onXemCuocHop} onSua={moBanNhapSua}
+          onXemCuocHop={onXemCuocHop} onSua={moBanNhapSua} onSaoChep={saoChepDeXuat}
           onXoa={(muc) => {
             if (window.confirm(`Xóa bản nháp “${muc.tieuDe}”?`)) {
               xuLyDeXuat(() => xoaBanNhapDeXuat(muc.cuocHopId, token))
             }
           }}
-          onGui={(id) => xuLyDeXuat(async () => {
-            const chiTiet = await layChiTietDeXuat(id, token)
-            const gio = chiTiet.thongTinDeXuat?.khungGioDeXuat || []
-            if (!gio.length || gio.some(g => new Date(g).getTime() <= Date.now())) throw new Error('Chọn thời gian họp trong tương lai.')
-            let lyDo = null
-            if (gio.some(g => new Date(g).getTime() < Date.now() + 72*60*60*1000)) {
-              lyDo = window.prompt('Đề xuất dưới 72 giờ. Nhập lý do gửi muộn:')
-              if (!lyDo?.trim() || lyDo.trim().length > 1000) throw new Error('Chưa gửi: cần lý do từ 1–1000 ký tự.')
-            }
-            return guiDeXuatCuocHop(id, token, lyDo)
-          })} />
+          onGui={moXacNhanGui} />
       </div>
+      {banNhapGui && <HopThoaiHoSo tieuDe="Gửi đề xuất cho thư ký" Icon={Send}
+        dangLuu={dangGui} onDong={() => { setBanNhapGui(null); setLoi('') }}>
+        <form onSubmit={xacNhanGui} className="space-y-3">
+          <p className="font-semibold">{banNhapGui.tieuDe}</p>
+          <p className="text-sm">Khung giờ đề xuất: {(banNhapGui.thongTinDeXuat?.khungGioDeXuat ?? []).map(gio => dinhDangNgayGio(gio)).join(' · ')}</p>
+          <p className="text-sm text-slate-600">Thư ký sẽ tiếp nhận hồ sơ. Sau khi gửi, bạn không thể sửa như bản nháp.</p>
+          {kiemTraGioGui(banNhapGui.thongTinDeXuat?.khungGioDeXuat).guiMuon && <label className="block text-sm font-semibold">
+            Lý do gửi dưới 72 giờ (bắt buộc)
+            <textarea name="lyDoGuiMuon" className={LOP_TRUONG} rows={3} required maxLength={1000} />
+          </label>}
+          {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
+              onClick={() => { setBanNhapSua(banNhapGui); setBanNhapGui(null); setLoi('') }}>Sửa bản nháp</button>
+            <button type="submit" className={LOP_NUT_CHINH} disabled={dangGui}>{dangGui ? 'Đang gửi…' : 'Xác nhận gửi'}</button>
+          </div>
+        </form>
+      </HopThoaiHoSo>}
       {banNhapSua && <HopThoaiHoSo tieuDe="Sửa bản nháp đề xuất" Icon={FileText}
         dangLuu={dangGui} onDong={() => { setBanNhapSua(null); setLoi('') }}>
         <form onSubmit={luuBanNhap} className="space-y-3">
@@ -370,7 +452,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             <input className={LOP_TRUONG} name="tieuDe" defaultValue={banNhapSua.tieuDe} required maxLength={255} />
           </label>
           <label className="block text-sm font-semibold">Mục tiêu
-            <textarea className={LOP_TRUONG} name="mucTieu" defaultValue={banNhapSua.mucTieu ?? ''} required rows={2} />
+            <textarea className={LOP_TRUONG} name="mucTieu" defaultValue={banNhapSua.mucTieu ?? ''} rows={2} />
           </label>
           <label className="block text-sm font-semibold">Nội dung dự kiến
             <textarea className={LOP_TRUONG} name="noiDungDuKien" defaultValue={banNhapSua.noiDungDuKien ?? ''} rows={3} />
@@ -385,8 +467,17 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
                 rows={2} maxLength={4000} />
             </label>
           </div>
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="text-sm font-semibold">Khung giờ đề xuất (tối đa 3)</legend>
+            {[0, 1, 2].map(i => <label key={i} className="block text-sm">
+              {i === 0 ? 'Phương án ưu tiên' : 'Phương án ' + (i + 1)}
+              <input className={LOP_TRUONG} name="khungGioDeXuat" type="datetime-local" step="1"
+                defaultValue={banNhapSua.thongTinDeXuat?.khungGioDeXuat?.[i]?.slice(0, 19) ?? ''} />
+            </label>)}
+          </fieldset>
+          <p className="text-xs text-slate-600">Thành phần, tài liệu và thông tin tổ chức hiện tại được giữ nguyên.</p>
           <label className="block text-sm font-semibold">Thời lượng dự kiến (phút)
-            <input className={LOP_TRUONG} name="thoiLuongDuKienPhut" type="number" min="1" step="1"
+            <input className={LOP_TRUONG} name="thoiLuongDuKienPhut" type="number" min="1" step="1" max="2147483647"
               defaultValue={banNhapSua.thoiLuongDuKienPhut ?? ''} />
           </label>
           {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
@@ -397,7 +488,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           </div>
         </form>
       </HopThoaiHoSo>}
-      <form className="em-proposal" hidden={!moForm} onSubmit={taoDeXuat}>
+      <form key={khoaForm} className="em-proposal" hidden={!moForm} onSubmit={taoDeXuat}>
         <div className={LOP_KHOI}>
           <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => chuyenManHinh(false)}>
             <ArrowLeft size={16} aria-hidden="true" /> Về danh sách đề xuất
@@ -406,6 +497,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             <span ref={tieuDeForm} tabIndex={-1} className="text-lg">Tạo đề xuất cuộc họp</span>
           </TieuDeHoSo>
         </div>
+        {mauSaoChep && <p role="status" className={LOP_TOM_TAT + ' text-sm'}>Đã sao chép nội dung từ hồ sơ cũ. Chọn lại ngày giờ, phòng, thành phần, thư ký và tài liệu trước khi gửi. Hồ sơ cũ không bị thay đổi.</p>}
         <section className={LOP_NHOM} aria-label="Thông tin đề xuất">
           <TieuDeHoSo Icon={FileText} cap="h2">Thông tin đề xuất</TieuDeHoSo>
           <dl className={LOP_TOM_TAT + ' grid gap-3 text-sm sm:grid-cols-3'}>
@@ -421,7 +513,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             ))}
           </dl>
           <label className="block text-sm font-semibold">Tên cuộc họp
-            <input className={LOP_TRUONG} name="tieuDe" required maxLength={255}
+            <input className={LOP_TRUONG} name="tieuDe" required maxLength={255} defaultValue={mauSaoChep?.tieuDe ?? ''}
               placeholder="Ví dụ: Họp rà soát tiến độ thực hiện kế hoạch công tác" />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -475,14 +567,18 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           <TieuDeHoSo Icon={FileText} cap="h2">Nội dung và thời gian dự kiến</TieuDeHoSo>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">Mục đích tổ chức
-              <textarea className={LOP_TRUONG} name="mucTieu" rows={2} placeholder="Nêu mục đích hoặc yêu cầu cần giải quyết" />
+              <textarea className={LOP_TRUONG} name="mucTieu" rows={2} defaultValue={mauSaoChep?.mucTieu ?? ''} placeholder="Nêu mục đích hoặc yêu cầu cần giải quyết" />
             </label>
             <label className="block text-sm font-medium">Kết quả cần đạt
-              <textarea className={LOP_TRUONG} name="ketQuaKyVong" rows={2} maxLength={4000}
+              <textarea className={LOP_TRUONG} name="ketQuaKyVong" rows={2} maxLength={4000} defaultValue={mauSaoChep?.ketQuaKyVong ?? ''}
                 placeholder="Nội dung cần thống nhất hoặc quyết định" />
             </label>
           </div>
 
+          <label className="block text-sm font-medium">Nội dung thảo luận dự kiến
+            <textarea className={LOP_TRUONG} name="noiDungDuKien" rows={3}
+              defaultValue={mauSaoChep?.noiDungDuKien ?? ''} placeholder="Liệt kê các vấn đề cần trình bày, thảo luận hoặc thống nhất" />
+          </label>
           <p className="text-sm text-slate-600">Khuyến nghị gửi trước ít nhất 72 giờ; nếu muộn hơn, nhập lý do. Thư ký chuẩn bị trước 2 ngày và hồ sơ nên được duyệt trước ít nhất 1 ngày.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {Array.from({ length: soKhungGio }, (_, i) => (
@@ -493,7 +589,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
             ))}
             <label className="block min-w-0 text-sm font-medium">Thời lượng dự kiến (phút)
               <input className={LOP_TRUONG} name="thoiLuongDuKienPhut" type="number" min="1" step="1"
-                max="2147483647" placeholder="Ví dụ 60" />
+                max="2147483647" defaultValue={mauSaoChep?.thoiLuongDuKienPhut ?? ''} placeholder="Ví dụ 60" />
             </label>
           </div>
           <label className="block text-sm font-medium">Lý do gửi dưới 72 giờ (nếu có)
@@ -602,7 +698,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           <TieuDeHoSo Icon={ListChecks} cap="h2">Tài liệu chuẩn bị</TieuDeHoSo>
           <fieldset disabled={dangGui} className="space-y-3">
             <label className="block text-sm font-medium">Yêu cầu chuẩn bị trước
-              <textarea className={LOP_TRUONG} name="yeuCauChuanBi" rows={2} maxLength={4000}
+              <textarea className={LOP_TRUONG} name="yeuCauChuanBi" rows={2} maxLength={4000} defaultValue={mauSaoChep?.yeuCauChuanBi ?? ''}
                 placeholder="Ghi rõ đơn vị hoặc cá nhân chuẩn bị và tài liệu cần gửi" />
             </label>
             <label className="block text-sm font-semibold">

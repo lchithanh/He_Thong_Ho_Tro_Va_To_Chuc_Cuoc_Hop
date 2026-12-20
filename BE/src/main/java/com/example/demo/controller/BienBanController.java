@@ -107,7 +107,7 @@ public class BienBanController {
                         cuocHopId,
                         nguoiDungId);
 
-        return ResponseEntity.ok(response);
+        return response == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(response);
     }
 
     @GetMapping("/cho-toi-phat-hanh")

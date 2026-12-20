@@ -23,6 +23,8 @@ public interface NhatKyHeThongRepository
     List<NhatKyHeThong> findByDoiTuong(String doiTuong);
 
     // Lấy nhật ký của một bản ghi cụ thể
+    List<NhatKyHeThong> findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(String doiTuong, Integer doiTuongId);
+
     List<NhatKyHeThong> findByDoiTuongAndDoiTuongId(
             String doiTuong,
             Integer doiTuongId

@@ -31,6 +31,13 @@ const THE_NHAN_TRANG_THAI = {
   DA_HUY: 'bg-red-50 phong-toi:bg-phong-nhan-do text-red-800 phong-toi:text-phong-do',
 }
 
+function rutGonMaHoSo(ma) {
+  if (!ma) return ''
+  const giaTri = String(ma)
+  if (giaTri.length <= 24) return giaTri
+  return `${giaTri.slice(0, 13)}…${giaTri.slice(-8)}`
+}
+
 function useLich(token, phienDongBo, coLichHop) {
   const [lich, setLich] = useState(null)
   const [hienTai, setHienTai] = useState(0)
@@ -167,8 +174,7 @@ export default function TongQuanCuocHop({
         ))}
       </section>
 
-      {danhSach && !loi && <BaoCaoCuocHop danhSach={danhSach} nguoiDung={nguoiDung}
-        lich={duLieuLich.loi || !coLichHop ? null : duLieuLich.lich} />}
+
 
       <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
         <div className="min-w-0 space-y-4">
@@ -211,7 +217,7 @@ export default function TongQuanCuocHop({
                       const duocXuLy = cuocHop.duocLapKeHoach || cuocHop.duocToChuc || cuocHop.yeuCauChoGuiCapTrenId != null
                       return (
                         <tr key={cuocHop.cuocHopId}>
-                          <td>{cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}</td>
+                          <td><span className="em-dashboard-record-id" title={cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}>{rutGonMaHoSo(cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`)}</span></td>
                           <td>
                             {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
                               ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
@@ -265,6 +271,8 @@ export default function TongQuanCuocHop({
         </section>
       )}
 
+      {danhSach && !loi && <BaoCaoCuocHop danhSach={danhSach} nguoiDung={nguoiDung}
+        lich={duLieuLich.loi || !coLichHop ? null : duLieuLich.lich} />}
     </div>
   )
 }

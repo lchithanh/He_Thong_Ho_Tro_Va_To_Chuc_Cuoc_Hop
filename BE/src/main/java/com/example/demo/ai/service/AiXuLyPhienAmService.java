@@ -92,15 +92,10 @@ public class AiXuLyPhienAmService {
         }
 
         // 5. Kiem tra cau hinh Gemini.
-        if (!config.enabled()
-                || config.apiKey() == null
-                || config.apiKey().isBlank()) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "AI chưa được cấu hình"
-            );
-        }
+        if (!config.enabled())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chức năng AI chưa được bật.");
+        if (config.apiKey() == null || config.apiKey().isBlank())
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình Gemini API Key.");
 
         // 6. Ngan yeu cau xu ly trung cung ban ghi am.
         if (!active.add(id)) {

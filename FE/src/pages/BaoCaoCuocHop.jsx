@@ -11,13 +11,14 @@ const luaChon = { '': 'Tất cả hồ sơ được xem', nguoiDeXuatId: 'Tôi �
   thuKyCuocHopId: 'Tôi làm thư ký' }
 
 function BangThongKe({ tieuDe, duLieu }) {
-  return <section className="min-w-0">
+  const tong = duLieu.reduce((sum, [, so]) => sum + so, 0)
+  return <section className="em-report-breakdown min-w-0">
     <h3 className="mb-2 font-semibold text-slate-800">{tieuDe}</h3>
     <div className="overflow-x-auto rounded-lg border border-slate-200">
       <table className="w-full text-left text-sm">
         <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-2">Nhóm</th><th className="px-3 py-2 text-right">Số hồ sơ</th></tr></thead>
         <tbody>{duLieu.length ? duLieu.map(([nhan, so]) => <tr key={nhan} className="border-t border-slate-100">
-          <td className="px-3 py-2">{nhan}</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{so}</td>
+          <td className="px-3 py-2"><span>{nhan}</span>{tong > 0 && <div className="em-report-bar" aria-hidden="true"><span style={{ width: (so / tong * 100) + '%' }} /></div>}</td><td className="px-3 py-2 text-right font-semibold tabular-nums">{so}{tong > 0 && <small className="block font-normal text-slate-500">{Math.round(so / tong * 100)}%</small>}</td>
         </tr>) : <tr><td colSpan="2" className="px-3 py-3 text-slate-500">Không có dữ liệu.</td></tr>}</tbody>
       </table>
     </div>
@@ -38,6 +39,7 @@ export default function BaoCaoCuocHop(props) {
 
 function NoiDung({ danhSach = [], lich, nguoiDung }) {
   const [ky, setKy] = useState('thang')
+  const [mocNgay, setMocNgay] = useState('tao')
   const [ngay, setNgay] = useState(ngayVN)
   const [pb, setPb] = useState('')
   const [vai, setVai] = useState('')
@@ -47,9 +49,9 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
   const [xuat, setXuat] = useState('')
   const khoangNgay = khoang(ngay, ky)
   const bc = tongHop(danhSach, lich, khoangNgay, pb, vai, nguoiDung?.nguoiDungId,
-    nguoiDung?.maVaiTro, { trangThai, phamVi, loaiHinh })
+    nguoiDung?.maVaiTro, { trangThai, phamVi, loaiHinh, mocNgay })
   const nhan = [
-    ky === 'tat' ? 'Mọi ngày tạo' : 'Ngày tạo từ ' + khoangNgay.join(' đến '),
+    (mocNgay === 'lich' ? 'Ngày họp theo lịch' : 'Ngày tạo hồ sơ') + (ky === 'tat' ? ' · Tất cả' : ' từ ' + khoangNgay.join(' đến ')),
     pb || 'Mọi phòng ban',
     phamVi ? TEN_PHAM_VI[phamVi] || phamVi : 'Mọi phạm vi',
     loaiHinh || 'Mọi hình thức',
@@ -70,12 +72,19 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
     }
   }
 
+  function xoaLoc() { setMocNgay('tao'); setKy('thang'); setNgay(ngayVN()); setPb(''); setVai(''); setTrangThai(''); setPhamVi(''); setLoaiHinh('') }
   return <div className="space-y-4 border-t border-slate-200 p-4 text-sm">
+    <div className="em-report-filter-heading"><h3 className="font-semibold">Phạm vi báo cáo</h3><button type="button" className={lop} onClick={xoaLoc}>Về bộ lọc mặc định</button></div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Kỳ báo cáo</span>
         <select className={lop + ' w-full'} value={ky} onChange={e => setKy(e.target.value)}>
           <option value="ngay">Ngày</option><option value="thang">Tháng</option><option value="quy">Quý</option>
           <option value="nam">Năm</option><option value="tat">Tất cả</option>
+        </select>
+      </label>
+      <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Thống kê theo</span>
+        <select className={lop+' w-full'} value={mocNgay} onChange={e=>setMocNgay(e.target.value)}>
+          <option value="tao">Ngày tạo hồ sơ</option><option value="lich" disabled={!lich}>Ngày họp theo lịch xác nhận</option>
         </select>
       </label>
       {ky !== 'tat' && <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Ngày trong kỳ</span>
@@ -110,7 +119,8 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
           {Object.entries(luaChon).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </label>
-      <div className="flex items-end gap-2">
+      </div>
+      <div className="em-report-export"><div className="min-w-0"><strong role="status">{bc.dong.length} hồ sơ trong báo cáo</strong><p className="mt-1 text-xs text-slate-600 wrap-anywhere">{nhan}</p></div><div className="flex flex-wrap items-end gap-2">
         <button type="button" disabled={!bc.dong.length || !!xuat} aria-busy={xuat === 'Excel'}
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white disabled:opacity-50"
           onClick={() => tai('Excel')}><FileSpreadsheet size={16} />{xuat === 'Excel' ? 'Đang tạo…' : 'Xuất Excel'}</button>
@@ -119,7 +129,6 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
           onClick={() => tai('PDF')}><FileDown size={16} />{xuat === 'PDF' ? 'Đang tạo…' : 'Xuất PDF'}</button>
       </div>
     </div>
-    <p className="text-xs text-slate-500">{nhan}</p>
     {!bc.dong.length ? <p role="status" className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">Không có hồ sơ trong phạm vi đã chọn.</p> : <>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-4">
         {bc.so.map(([ten, so]) => <div key={ten} className="rounded-lg border border-slate-200 bg-slate-50 p-3">

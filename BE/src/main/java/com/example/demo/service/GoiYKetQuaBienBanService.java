@@ -54,12 +54,22 @@ public class GoiYKetQuaBienBanService {
         for (var muc : bieuQuyetService.layTongHopDaDong(cuocHopId)) {
             var k = muc.ketQua();
             String thamGia = k.tongSoPhieu() + "/" + k.soNguoiDuocBieuQuyet() + " người đã bỏ phiếu";
-            String ketQua = k.ketQuaNghiQuyet() != null ? "Kết quả nghị quyết: " + k.ketQuaNghiQuyet()
+            String ketQua = !k.datTyLeThamGia() ? "Kết quả biểu quyết: Không đủ tỷ lệ tham gia"
+                    : k.tongSoPhieu() == 0 ? "Kết quả biểu quyết: Không ghi nhận phiếu"
+                    : k.ketQuaNghiQuyet() != null ? "Kết quả nghị quyết: " + k.ketQuaNghiQuyet()
                     : k.hoaPhieu() ? "Đồng phiếu"
                     : k.luaChon().stream().filter(l -> l.luaChonId().equals(k.luaChonThangId()))
-                            .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Không có phương án dẫn đầu");
+                            .map(l -> "Phương án dẫn đầu: " + l.noiDung()).findFirst().orElse("Kết quả biểu quyết: Không có phương án dẫn đầu");
             List<String> canhBao = new ArrayList<>();
+            if (!k.datTyLeThamGia()) canhBao.add(muc.phienLaiDaDongId() != null
+                    ? "Phiên lịch sử không đủ tỷ lệ tham gia; xem kết quả lần biểu quyết lại."
+                    : "Không đủ tỷ lệ cử tri gửi phiếu; cần tổ chức phiên mới nếu muốn thông qua.");
             if (k.tongSoPhieu() == 0) canhBao.add("Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
+            // Chỉ chặn số liệu nguồn mâu thuẫn; không đủ tỷ lệ hoặc không có phiếu là diễn biến hợp lệ để ghi nhận.
+            boolean batThuong = k.soNguoiDuocBieuQuyet() <= 0 || k.tongSoPhieu() < 0
+                    || k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()
+                    || k.luaChon().stream().anyMatch(l -> l.soPhieu() < 0 || l.soPhieu() > k.tongSoPhieu())
+                    || (!"CHON_NHIEU".equals(muc.phuongThuc()) && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu());
             if (k.soNguoiDuocBieuQuyet() == 0) canhBao.add("Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) canhBao.add("Số người bỏ phiếu vượt số người có quyền.");
             if (!"CHON_NHIEU".equals(muc.phuongThuc()) && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu())
@@ -67,28 +77,49 @@ public class GoiYKetQuaBienBanService {
             if (k.hoaPhieu()) canhBao.add("Đồng phiếu; cần ghi nhận đúng quyết định của chủ trì.");
             StringBuilder noiDung = new StringBuilder("Biểu quyết #").append(k.bieuQuyetId()).append(": ")
                     .append(muc.tieuDe()).append("\n").append(thamGia);
+            if (List.of("CONG_KHAI", "AN_DANH").contains(java.util.Objects.toString(k.cheDoBieuQuyet(), "")))
+                noiDung.append("\nHình thức bỏ phiếu: ").append(QuyTacCheDoBauChon.ten(k.cheDoBieuQuyet()));
             k.luaChon().forEach(l -> noiDung.append("\n- ").append(l.noiDung()).append(": ").append(l.soPhieu()).append(" phiếu"));
             noiDung.append("\n").append(ketQua);
-            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
+            if (muc.phienGocId() != null) noiDung.append("\nBiểu quyết lại từ phiên #").append(muc.phienGocId());
+            if (muc.phienLaiDaDongId() != null) {
+                noiDung.append("\nHiệu lực phiên: Lịch sử; đã biểu quyết lại tại #").append(muc.phienLaiDaDongId());
+            } else if (muc.phienGocId() != null) {
+                noiDung.append("\nHiệu lực phiên: Lần cuối đã đóng; ").append(
+                        BieuQuyetLaiService.coTheBieuQuyetLai(k, k.ketQuaNghiQuyet() != null)
+                        ? "chưa có kết quả hợp lệ" : "kết quả đã xác định");
+            }
+            String ketQuaHienThi = muc.phienLaiDaDongId() != null ? "Lịch sử (đã biểu quyết lại #" + muc.phienLaiDaDongId() + "): " + ketQua : ketQua;
+            ds.add(new GoiY("BQ-" + k.bieuQuyetId(), "BIEU_QUYET", muc.tieuDe(), thamGia, ketQuaHienThi, noiDung.toString(), canhBao, batThuong));
         }
         for (var muc : bauChonService.layTongHopDaChot(cuocHopId)) {
             var v = muc.vong();
             var t = muc.thongKe();
             String thamGia = t.soDaBoPhieu() + "/" + t.soCuTri() + " cử tri đã bỏ phiếu";
-            String ketQua = muc.ketQuaCuoi() ? "Kết quả cuối đã chốt"
+            boolean daDung = "DA_HUY".equals(v.trangThai());
+            String ketQua = daDung ? "Dừng khi chưa hoàn tất; không công bố kết quả vòng" : muc.ketQuaCuoi() ? "Kết quả cuối đã chốt"
                     : muc.phanDinh() ? "Vòng phân định đã chốt" : "Kết quả vòng đã chốt (không khẳng định kết quả cuối)";
             List<String> canhBao = new ArrayList<>();
-            if (t.soDaBoPhieu() == 0) canhBao.add("Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
-            if (t.soCuTri() == 0) canhBao.add("Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
+            if (muc.loiTongHop() != null) canhBao.add("Không xác minh được chuỗi bầu: " + muc.loiTongHop());
+            if (!daDung && t.soDaBoPhieu() == 0) canhBao.add("Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
+            if (!daDung && t.soCuTri() == 0) canhBao.add("Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
             if (t.soDaBoPhieu() > t.soCuTri()) canhBao.add("Số người bỏ phiếu vượt số cử tri.");
-            if (muc.ungVien().stream().anyMatch(u -> u.soLuotChon() == null || u.soLuotChon() > t.soDaBoPhieu()))
+            if (muc.ungVien().stream().anyMatch(u -> u.soLuotChon() == null || u.soLuotChon() < 0 || u.soLuotChon() > t.soDaBoPhieu()))
                 canhBao.add("Có số lượt chọn ứng viên bất thường.");
             String tieuDe = muc.tieuDe() + " — vòng " + v.soVong() + (muc.phanDinh() ? " (phân định)" : "");
             StringBuilder noiDung = new StringBuilder("Bầu chọn #").append(v.vongBauId()).append(": ")
                     .append(tieuDe).append("\n").append(thamGia);
+            if (QuyTacCheDoBauChon.hopLeKhiTao(muc.cheDoBauChon()))
+                noiDung.append("\nHình thức bỏ phiếu: ").append(QuyTacCheDoBauChon.ten(muc.cheDoBauChon()));
             muc.ungVien().forEach(u -> noiDung.append("\n- ").append(u.hoTen()).append(": ")
-                    .append(u.soLuotChon()).append(" lượt chọn").append("DUOC_CHON".equals(u.ketQua()) ? " — được chọn" : ""));
+                    .append(u.soLuotChon()).append(" lượt chọn").append("DUOC_CHON".equals(u.ketQua()) ? " — được chọn" : "DONG_PHIEU".equals(u.ketQua()) ? " — đồng phiếu" : ""));
             noiDung.append("\n").append(ketQua);
+            if (!muc.ketQuaHopNhat().isEmpty()) {
+                noiDung.append("\n").append(muc.ketQuaCuoi() ? "Kết quả chung cuộc: " : "Kết quả vòng sau phân định: ")
+                        .append(muc.ketQuaHopNhat().stream().map(BauChonService.NguoiTrungVong::hoTen)
+                                .collect(java.util.stream.Collectors.joining("; ")));
+            }
+            if (daDung) noiDung.append("\nLý do dừng: ").append(java.util.Objects.toString(v.lyDoDung(), "").strip().replaceAll("\\s+", " "));
             ds.add(new GoiY("BC-" + v.vongBauId(), "BAU_CHON", tieuDe, thamGia, ketQua, noiDung.toString(), canhBao, canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
         return List.copyOf(ds);

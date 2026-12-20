@@ -1,3 +1,6 @@
+import BangKiemTraKetThuc from '../thamdu/BangKiemTraKetThuc.jsx'
+import { docNhap, khoaNhap } from '../../features/ghi-chu/nhapSoTay.js'
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -17,6 +20,7 @@ import FormKeHoachThuKy from './FormKeHoachThuKy.jsx'
 import TheoDoiTyLeThamDu from './TheoDoiTyLeThamDu.jsx'
 import DiemDanhThuKy from './DiemDanhThuKy.jsx'
 import DieuKienBatDau from './DieuKienBatDau.jsx'
+import DeNghiHuyCuocHop from './DeNghiHuyCuocHop.jsx'
 import BienBanThuKy from './BienBanThuKy.jsx'
 import KetLuanThuKy from './KetLuanThuKy.jsx'
 import ThanhVienCuocHopThuKy from './ThanhVienCuocHopThuKy.jsx'
@@ -26,6 +30,7 @@ import TaoBieuQuyet from '../pheduyet/TaoBieuQuyet.jsx'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
 import { layNhanTrangThaiHoSo } from './hienThiDeXuat.js'
 import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
+import DeNghiMoLaiKeHoach from './DeNghiMoLaiKeHoach.jsx'
 import ThongTinCuocHop from './ThongTinCuocHop.jsx'
 import TaiLieuTongQuanCuocHop from './TaiLieuTongQuanCuocHop.jsx'
 import LichCuaHoSo from './LichCuaHoSo.jsx'
@@ -55,7 +60,7 @@ const TABS = [
   { id: 'lich-su', ten: 'Lịch sử xử lý' },
 ]
 
-export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, chiXem = false }) {
+export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, onDaTiepNhan, onLapLich, onMoPhongHop, tabBanDau, onChonTab, chiXem = false }) {
   const phienDongBo = useDongBoDuLieu()
   const [chiTiet, setChiTiet] = useState(null)
   const [loi, setLoi] = useState('')
@@ -65,12 +70,29 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const [moLichTaiHoSo, setMoLichTaiHoSo] = useState(false)
   const [lichMoiTao, setLichMoiTao] = useState(null)
   const tieuDeFormLich = useRef(null)
+  const formKeHoachRef = useRef(null)
+  const phanLichRef = useRef(null)
+  const phanLoiMoiRef = useRef(null)
   const [thongBaoTiepNhan, setThongBaoTiepNhan] = useState('')
   const [dangBatDau, setDangBatDau] = useState(false)
+  const [lanCapNhatDieuKien, setLanCapNhatDieuKien] = useState(0)
   const [loiBatDau, setLoiBatDau] = useState('')
   const [dangKetThuc, setDangKetThuc] = useState(false)
   const [loiKetThuc, setLoiKetThuc] = useState('')
-  const [tabHienTai, setTabHienTai] = useState(tabBanDau)
+  const [moKiemTraKetThuc,setMoKiemTraKetThuc]=useState(false)
+  const [baoCaoKetThuc,setBaoCaoKetThuc]=useState(null)
+  const [lanKiemTraKetThuc,setLanKiemTraKetThuc]=useState(0)
+  const khoaKetThuc=useRef(false)
+  useEffect(()=>{
+    if(!moKiemTraKetThuc || chiTiet?.trangThai!=='DANG_DIEN_RA')return
+    const c=new AbortController()
+    setBaoCaoKetThuc(null);setLoiKetThuc('')
+    layDieuKienKetThuc(cuocHopId,token,c.signal).then(bc=>{if(!c.signal.aborted)setBaoCaoKetThuc(bc)}).catch(e=>{if(!c.signal.aborted)setLoiKetThuc(e.message)})
+    return ()=>c.abort()
+  },[moKiemTraKetThuc,chiTiet?.trangThai,cuocHopId,token,phienDongBo,lanKiemTraKetThuc])
+  const [tabNoiBo, setTabNoiBo] = useState(tabBanDau)
+  const tabHienTai = onChonTab ? tabBanDau : tabNoiBo
+  const setTabHienTai = tab => onChonTab ? onChonTab(tab) : setTabNoiBo(tab)
   const [moThongTinVanBan, setMoThongTinVanBan] = useState(false)
   const [luaChonKeHoach, setLuaChonKeHoach] = useState(null)
   const [loiLuaChon, setLoiLuaChon] = useState('')
@@ -209,31 +231,23 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   async function xuLyKetThuc() {
-    if (dangKetThuc || chiTiet?.trangThai !== 'DANG_DIEN_RA') return
-
+    if (khoaKetThuc.current || chiTiet?.trangThai !== 'DANG_DIEN_RA' || !baoCaoKetThuc?.duocKetThuc) return
+    if(docNhap(khoaNhap(nguoiDung?.nguoiDungId,cuocHopId)))return
+    khoaKetThuc.current=true
     setDangKetThuc(true)
     setLoiKetThuc('')
-
     try {
-      const baoCao = await layDieuKienKetThuc(cuocHopId, token)
-      if (!baoCao.duocKetThuc) {
-        setLoiKetThuc('Cần xử lý trước khi kết thúc: ' + (baoCao.phienCanDong?.map(p => p.ten).join('; ') || 'Cuộc họp không còn đang diễn ra.'))
-        return
-      }
-      const tomTat = [`Có mặt: ${baoCao.coMat}/${baoCao.tongMoi}`, `Biểu quyết đã đóng: ${baoCao.soBieuQuyetDaDong}`,
-        ...(baoCao.canhBao ?? []), 'Xác nhận kết thúc cuộc họp?'].join('\n')
-      if (!window.confirm(tomTat)) return
       const ketQua = await ketThucCuocHop(cuocHopId, token)
-      const thayDoi = {
-        trangThai: ketQua.trangThai,
-        buocXuLyHienTai: ketQua.buocXuLyHienTai,
-      }
-
-      setChiTiet((hienTai) => ({ ...hienTai, ...thayDoi }))
-      onDaTiepNhan?.(cuocHopId, thayDoi)
+      const thayDoi = {trangThai:ketQua.trangThai,buocXuLyHienTai:ketQua.buocXuLyHienTai}
+      setChiTiet(hienTai=>({...hienTai,...thayDoi}))
+      setMoKiemTraKetThuc(false)
+      onDaTiepNhan?.(cuocHopId,thayDoi)
+      setTabHienTai('bien-ban')
     } catch (loi) {
       setLoiKetThuc(loi.message)
+      setBaoCaoKetThuc(null)
     } finally {
+      khoaKetThuc.current=false
       setDangKetThuc(false)
     }
   }
@@ -325,6 +339,20 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
     }
   }
 
+  function moPhanXuLy(tab, ref, capNhat = false) {
+    if (capNhat) setMoFormCapNhatKeHoach(true)
+    setTabHienTai(tab)
+    requestAnimationFrame(() => { ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); ref.current?.focus({ preventScroll: true }) })
+  }
+
+  function taiLaiSauXuLyHuy() {
+    setLanCapNhatDieuKien(lan => lan + 1)
+    layChiTietDeXuat(cuocHopId, token).then(muc => {
+      setChiTiet(muc)
+      onDaTiepNhan?.(cuocHopId, muc)
+    }).catch(error => setLoi(error.message))
+  }
+
   return (
     <div className={laTabVanBan ? "em-ho-so-van-ban min-w-0 space-y-2" : "space-y-5"}>
       <button
@@ -399,8 +427,19 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
               {coQuyenBatDau && (
                 <div className="px-5 pt-4 sm:px-7">
-                  <DieuKienBatDau key={cuocHopId} cuocHopId={cuocHopId} token={token}
-                    dangBatDau={dangBatDau} onBatDau={xuLyBatDau} />
+                  <DieuKienBatDau key={`${cuocHopId}/${lanCapNhatDieuKien}`} cuocHopId={cuocHopId} token={token}
+                    dangBatDau={dangBatDau} onBatDau={xuLyBatDau}
+                    onMoLich={!chiXem && laThuKy ? () => moPhanXuLy('ke-hoach', phanLichRef) : undefined}
+                    onMoLoiMoi={hienThanhVien ? () => moPhanXuLy('loi-moi', phanLoiMoiRef) : undefined}
+                    onCapNhatPhanCong={!chiXem && laThuKy && !chiTiet.choXuLyDoiLich ? () => moPhanXuLy('ke-hoach', formKeHoachRef, true) : undefined}
+                    onMoHuy={laThuKy || chiTiet.duocHuyCuocHop ? () => { const el = document.getElementById('xu-ly-de-nghi-huy'); el?.scrollIntoView({ block: 'start', behavior: 'smooth' }); el?.focus({ preventScroll: true }) } : undefined} />
+                </div>
+              )}
+
+              {dangToChuc && (laThuKy || chiTiet.duocHuyCuocHop || laChuTri) && (
+                <div className="px-5 pt-4 sm:px-7">
+                  <DeNghiHuyCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token}
+                    duocHuy={chiTiet.duocHuyCuocHop} onDaCapNhat={taiLaiSauXuLyHuy} />
                 </div>
               )}
 
@@ -434,7 +473,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
               {dangDienRa && (laChuTri || laThuKy) && (
                 <div className="px-5 pt-4 sm:px-7">
-                  <a href={`#cuoc-hop/${cuocHopId}`}
+                  <a href={taoUrl({loai:'phong',id:cuocHopId})}
                     onClick={onMoPhongHop ? (event) => {
                       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                       event.preventDefault()
@@ -471,7 +510,23 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
               )}
 
               {chiTiet.phanHoiKeHoach && (
-                <div className="px-5 pt-3"><NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach} /></div>
+                <div className="space-y-3 px-5 pt-3">
+                  <NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach}
+                    onChinhSua={!chiXem && dangLapKeHoach
+                      ? () => { setTabHienTai('ke-hoach'); requestAnimationFrame(() => formKeHoachRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+                      : undefined} />
+                  {chiTiet.trangThai === 'TU_CHOI' && chiTiet.phanHoiKeHoach.yeuCauPheDuyetId != null && (
+                    <DeNghiMoLaiKeHoach key={chiTiet.phanHoiKeHoach.yeuCauPheDuyetId} cuocHopId={cuocHopId}
+                      yeuCauId={chiTiet.phanHoiKeHoach.yeuCauPheDuyetId} token={token} chiXem={chiXem}
+                      onDaXuLy={async (thongBao) => {
+                        const moi = await layChiTietDeXuat(cuocHopId, token)
+                        setChiTiet(moi)
+                        setThongBaoTiepNhan(thongBao)
+                        onDaTiepNhan?.(cuocHopId, moi)
+                        setTabHienTai('ke-hoach')
+                      }} />
+                  )}
+                </div>
               )}
 
               {dangToChuc && hienThanhVien && laThuKy && !chiXem && tabHienThi !== 'loi-moi' && (
@@ -528,23 +583,16 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                     {chiTiet.daHoanTatHoSo && <p className="text-sm font-semibold text-emerald-800">Đã hoàn tất hồ sơ.</p>}
 
                     {!onMoPhongHop && !chiXem && laThuKy && dangDienRa && (
-                      <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-                        <p className="text-sm font-semibold text-rose-950">Cuộc họp đang diễn ra</p>
-                        <p className="mt-1 text-sm text-rose-800">Kết thúc cuộc họp sau khi hoàn tất nội dung và biểu quyết.</p>
-                        {loiKetThuc && <p role="alert" className="mt-3 text-sm text-red-800">{loiKetThuc}</p>}
-                        <button
-                          type="button"
-                          onClick={xuLyKetThuc}
-                          disabled={dangKetThuc}
-                          className="mt-4 rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:opacity-60"
-                        >
-                          {dangKetThuc ? 'Đang kết thúc…' : 'Kết thúc cuộc họp'}
-                        </button>
-                      </div>
+                      moKiemTraKetThuc ? <BangKiemTraKetThuc baoCao={baoCaoKetThuc} loi={loiKetThuc} dangXuLy={dangKetThuc}
+                        ghiChuChuaLuu={!!docNhap(khoaNhap(nguoiDung?.nguoiDungId,cuocHopId))} laChuTri={laChuTri}
+                        onMoPhien={p=>{setMoKiemTraKetThuc(false);setTabHienTai(p.loai==='bieu-quyet'?'bieu-quyet':'bau-chon')}}
+                        onMoSoThuKy={()=>{window.location.hash=taoUrl({loai:'phong',id:cuocHopId,tab:'ghi-chu'})}}
+                        onTaiLai={()=>setLanKiemTraKetThuc(n=>n+1)} onDong={()=>setMoKiemTraKetThuc(false)} onXacNhan={xuLyKetThuc}/>
+                        : <button type="button" className={LOP_NUT_PHU} onClick={()=>setMoKiemTraKetThuc(true)}>Kết thúc cuộc họp</button>
                     )}
 
                     {!coTheTiepNhan && loiTiepNhan && <p role="alert" className="text-sm text-red-800">{loiTiepNhan}</p>}
-                    {thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
+                    {chiTiet.trangThai !== 'TU_CHOI' && thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
                   </>
                 )}
 
@@ -614,6 +662,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         Hủy cập nhật
                       </button>
                     )}
+                    <div ref={phanLichRef} tabIndex={-1} className="scroll-mt-24">
                     <LichCuaHoSo
                       key={cuocHopId + '/' + chiTiet.trangThai}
                       cuocHopId={cuocHopId}
@@ -638,6 +687,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         ))
                       }}
                     />
+                    </div>
 
                     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
                       <section className="min-w-0 space-y-4 rounded-xl border border-blue-200 bg-blue-50/55 p-3 sm:p-4 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-mat-noi">
@@ -655,6 +705,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                         {hienFormKeHoach ? (
                           <>
                             {loiLuaChon && <p role="alert" className="text-sm text-red-800">{loiLuaChon}</p>}
+                            <div ref={formKeHoachRef} tabIndex={-1} className="scroll-mt-24">
                             <FormKeHoachThuKy
                               luaChonChuTri={luaChonKeHoach?.nguoiChuTri}
                               luaChonThuKy={luaChonKeHoach?.thuKyCuocHop}
@@ -678,6 +729,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                                 onDaTiepNhan?.(cuocHopId, thayDoi)
                               }}
                             />
+                            </div>
                             <TaiLieuKeHoachThuKy
                               luaChonKeHoach={luaChonKeHoach}
                               lichHopIdKeHoachDaDuyet={chiTiet.lichHopIdKeHoachDaDuyet}
@@ -689,6 +741,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                               lichMoiTaoId={lichMoiTao?.lichHopId}
                               vaiTroNguoiDeXuat={chiTiet.vaiTroNguoiDeXuat}
                               choPhepThaoTac={dangLapKeHoach && choDoiLich === false}
+                              phanHoiKeHoach={chiTiet.phanHoiKeHoach}
                               choDoiLich={choDoiLich === true}
                               onDaTrinh={(chiTietMoi) => {
                                 setChiTiet(chiTietMoi)
@@ -749,13 +802,12 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
 
                 {tabHienThi === 'lich-su' && (
                   <>
-                    {chiTiet.phanHoiKeHoach && <NoiDungPhanHoi phanHoi={chiTiet.phanHoiKeHoach} />}
                     <LichSuKeHoach cuocHopId={cuocHopId} token={token} />
                   </>
                 )}
 
                 {tabHienThi === 'loi-moi' && (
-                  <div className="em-invite-grid">
+                  <div ref={phanLoiMoiRef} tabIndex={-1} className="em-invite-grid scroll-mt-24">
                     <aside><DeXuatGoc key={cuocHopId} cuocHopId={cuocHopId} token={token} chiThanhPhan /></aside>
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.02]">
                       <div className="mb-4">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { layDanhSachDeXuat, layHoSoThuKyLanhDao, layKeHoachChoToiDuyet } from '../api/cuocHopApi.js'
+import { canPhanHoiDoiLich, trangThaiHienThi } from '../utils/trangThaiLichMoi.js'
+import { layDanhSachDeXuat, layHoSoThuKyLanhDao, layKeHoachChoToiDuyet, layDeNghiMoLaiChoToi, layDeNghiHuyChoToi } from '../api/cuocHopApi.js'
 import { layBienBanChoToiDuyet, layBienBanChoToiPhatHanh } from '../api/bienBanApi.js'
 import { layKetLuanChoToiPhatHanh } from '../api/ketLuanCuocHopApi.js'
 import { layDanhSachLoiMoi } from '../api/thanhVienCuocHopApi.js'
@@ -12,6 +13,8 @@ const NGUON = [
   ['de-xuat', layDanhSachDeXuat, ['de-xuat', 'ho-so-chuyen-cap', 'cuoc-hop-duoc-giao', 'phan-hoi-ke-hoach']],
   ['ra-soat', layHoSoThuKyLanhDao, ['ho-so-ra-soat']],
   ['ke-hoach', layKeHoachChoToiDuyet, ['ho-so-cho-duyet']],
+  ['mo-lai', layDeNghiMoLaiChoToi, ['ho-so-cho-duyet']],
+  ['de-nghi-huy', layDeNghiHuyChoToi, ['ho-so-cho-duyet']],
   ['bien-ban-duyet', layBienBanChoToiDuyet, ['ho-so-cho-duyet']],
   ['bien-ban-phat-hanh', layBienBanChoToiPhatHanh, ['van-ban-cho-phat-hanh']],
   ['ket-luan', layKetLuanChoToiPhatHanh, ['ho-so-cho-duyet', 'van-ban-cho-phat-hanh']],
@@ -25,16 +28,25 @@ const NGUON = [
 export function useSoViecChoXuLy(token, cacMuc) {
   const phien = useDongBoDuLieu()
   const khoa = cacMuc.map(({ id }) => id).join(',')
-  const [nguon, setNguon] = useState({})
+  const [trangThaiNguon, setTrangThaiNguon] = useState({ token: null, khoa: '', duLieu: {} })
+  // Don't display another account's pending work during role/account changes.
+  const nguon = trangThaiNguon.token === token && trangThaiNguon.khoa === khoa ? trangThaiNguon.duLieu : {}
   useEffect(() => {
     const controller = new AbortController()
     const hienThi = new Set(khoa.split(','))
+    const ghiNguon = (id, muc) => {
+      if (controller.signal.aborted) return
+      setTrangThaiNguon(cu => ({
+        token, khoa,
+        duLieu: { ...(cu.token === token && cu.khoa === khoa ? cu.duLieu : {}), [id]: muc },
+      }))
+    }
     for (const [id, api, menu] of NGUON) {
       if (!menu.some((muc) => hienThi.has(muc))) continue
       api(token, controller.signal).then((hoSo) => {
-        if (!controller.signal.aborted) setNguon((cu) => ({ ...cu, [id]: { hoSo } }))
+        ghiNguon(id, { hoSo })
       }).catch(() => {
-        if (!controller.signal.aborted) setNguon((cu) => ({ ...cu, [id]: { loi: true } }))
+        ghiNguon(id, { loi: true })
       })
     }
     return () => controller.abort()
@@ -50,9 +62,9 @@ export function useSoViecChoXuLy(token, cacMuc) {
     'cuoc-hop-duoc-giao': loc('de-xuat', canChuanBiCuocHopDuocGiao),
     'phan-hoi-ke-hoach': loc('de-xuat', canChinhSuaKeHoach),
     'de-xuat': loc('de-xuat', (muc) => muc.trangThai === 'CHO_TIEP_NHAN' && muc.duocLapKeHoach),
-    'loi-moi': loc('loi-moi', (muc) => muc.trangThaiMoi === 'CHO_PHAN_HOI'),
-    'phan-hoi-doi-lich': loc('phan-hoi-doi-lich', (muc) => muc.conHan && muc.dongY == null),
-    'bieu-quyet': loc('bieu-quyet', (muc) => !muc.daBoPhieu),
+    'loi-moi': loc('loi-moi', (muc) => trangThaiHienThi(muc) === 'CHO_PHAN_HOI'),
+    'phan-hoi-doi-lich': loc('phan-hoi-doi-lich', canPhanHoiDoiLich),
+    'bieu-quyet': loc('bieu-quyet', (muc) => muc.daBoPhieu === false),
     'ho-so-ra-soat': nguon['ra-soat'],
     'ket-luan-duyet': loc('ket-luan', (muc) => muc.trangThai === 'CHO_DUYET'),
     'ket-luan-phat-hanh': loc('ket-luan', (muc) => muc.trangThai === 'DA_DUYET'),
@@ -68,14 +80,14 @@ export function useSoViecChoXuLy(token, cacMuc) {
       'ho-so-chuyen-cap': dem('ho-so-chuyen-cap'),
       'phan-hoi-ke-hoach': dem('phan-hoi-ke-hoach'),
       'cuoc-hop-duoc-giao': dem('cuoc-hop-duoc-giao'),
-      'ho-so-cho-duyet': tong('ke-hoach', 'bien-ban-duyet', 'ket-luan-duyet'),
+      'ho-so-cho-duyet': tong('ke-hoach', 'mo-lai', 'de-nghi-huy', 'bien-ban-duyet', 'ket-luan-duyet'),
       'van-ban-cho-phat-hanh': tong('bien-ban-phat-hanh', 'ket-luan-phat-hanh'),
       'loi-moi': dem('loi-moi'),
       'phan-hoi-doi-lich': tong('phan-hoi-doi-lich', 'doi-lich-can-xu-ly'),
       'tham-gia-bieu-quyet': dem('bieu-quyet'),
       'bau-chon': dem('bau-chon'),
     },
-    soTab: Object.fromEntries(['ke-hoach', 'bien-ban-duyet', 'bien-ban-phat-hanh', 'ket-luan-duyet', 'ket-luan-phat-hanh']
+    soTab: Object.fromEntries(['ke-hoach', 'mo-lai', 'de-nghi-huy', 'bien-ban-duyet', 'bien-ban-phat-hanh', 'ket-luan-duyet', 'ket-luan-phat-hanh']
       .map((id) => [id, dem(id)])),
   }
 }

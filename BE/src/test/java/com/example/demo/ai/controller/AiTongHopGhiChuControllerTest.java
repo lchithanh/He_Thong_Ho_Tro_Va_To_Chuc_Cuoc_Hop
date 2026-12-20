@@ -13,6 +13,16 @@ class AiTongHopGhiChuControllerTest {
         assertEquals("",result.nhiemVu().getFirst().phuTrach());
         assertEquals("",result.nhiemVu().getFirst().thoiHan());
     }
+    @Test void draftUsesSpeakerFromSourceNotTaskOwner(){
+        var source=new com.example.demo.service.GhiChuCuocHopService.GhiChu(71,"","Nguyễn Thị Lan","Đề xuất","",1,java.util.List.of());
+        var result=AiTongHopGhiChuController.parseSummary("""
+          {"thaoLuan":[{"noiDung":"Đề xuất phương án","nguon":[71]}],"ketLuan":[],"nhiemVu":[{"noiDung":"Rà soát","phuTrach":"Trần Văn Minh","nguon":[71]}],"canhBao":[]}
+          """,Set.of(71));
+        var draft=AiTongHopGhiChuController.taoNoiDungNhap(result,java.util.List.of(source));
+        assertTrue(draft.contains("Nguyễn Thị Lan: Đề xuất phương án"));
+        assertTrue(draft.contains("Nguyễn Thị Lan: Rà soát — Phụ trách: Trần Văn Minh"));
+        assertTrue(draft.contains("CẦN THƯ KÝ BỔ SUNG"));
+    }
     @Test void rejectsUnknownSource(){
         assertThrows(IllegalArgumentException.class,()->AiTongHopGhiChuController.parseSummary(VALID,Set.of(72)));
     }

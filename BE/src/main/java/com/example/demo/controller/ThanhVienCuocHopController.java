@@ -45,20 +45,45 @@ public class ThanhVienCuocHopController {
         thanhVienCuocHopService.moiThanhVien(
                 cuocHopId,
                 request.nguoiDuocMoiId(),
-                thuKyId, request.thuMoi()
+                thuKyId, request.thuMoi(), request.loaiThamDu()
         );
 
         return ResponseEntity.noContent().build();
     }
     
-    public record MoiDanhSachRequest(List<Integer> nguoiDuocMoiIds, @NotNull @Valid NoiDungThuMoi thuMoi) {}
+    public record MoiDanhSachRequest(List<Integer> nguoiDuocMoiIds, @NotNull @Valid NoiDungThuMoi thuMoi,
+            java.util.Map<Integer, String> loaiThamDuTheoNguoi) {}
 
     @PostMapping("/{cuocHopId}/thanh-vien/moi-nhieu")
     public ResponseEntity<Void> moiDanhSachThanhVien(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @Valid @RequestBody MoiDanhSachRequest request, Authentication auth) {
         thanhVienCuocHopService.moiDanhSachThanhVien(
-                cuocHopId, request.nguoiDuocMoiIds(), nguoiDungHienTaiService.layNguoiDungId(auth), request.thuMoi());
+                cuocHopId, request.nguoiDuocMoiIds(), nguoiDungHienTaiService.layNguoiDungId(auth), request.thuMoi(), request.loaiThamDuTheoNguoi());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record MoiLaiRequest(@NotNull @Valid NoiDungThuMoi thuMoi,
+            @jakarta.validation.constraints.Size(max = 25) String loaiThamDu,
+            @NotNull @jakarta.validation.constraints.PositiveOrZero Integer phienBanLoiMoi) {}
+
+    @PostMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/moi-lai")
+    public ResponseEntity<Void> moiLai(
+            @PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("nguoiDungId") Integer nguoiDungId,
+            @Valid @RequestBody MoiLaiRequest request, Authentication auth) {
+        thanhVienCuocHopService.moiLai(cuocHopId, nguoiDungId, nguoiDungHienTaiService.layNguoiDungId(auth),
+                request.thuMoi(), request.loaiThamDu(), request.phienBanLoiMoi());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record PhanLoaiLoiMoiRequest(@NotNull String loaiThamDu, @NotNull @jakarta.validation.constraints.PositiveOrZero Integer phienBanLoiMoi) {}
+
+    @PutMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/phan-loai")
+    public ResponseEntity<Void> phanLoaiLoiMoi(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("nguoiDungId") Integer nguoiDungId,
+            @Valid @RequestBody PhanLoaiLoiMoiRequest request, Authentication auth) {
+        thanhVienCuocHopService.phanLoaiLoiMoiCu(cuocHopId, nguoiDungId, nguoiDungHienTaiService.layNguoiDungId(auth),
+                request.loaiThamDu(), request.phienBanLoiMoi());
         return ResponseEntity.noContent().build();
     }
 
@@ -108,7 +133,7 @@ public class ThanhVienCuocHopController {
         Integer nguoiDungId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
         thanhVienCuocHopService.phanHoiLoiMoi(
-                cuocHopId, nguoiDungId, request.thamDu());
+                cuocHopId, nguoiDungId, request.thamDu(), request.lyDo(), request.phienBanLoiMoi());
 
         return ResponseEntity.noContent().build();
     }
@@ -169,5 +194,20 @@ public class ThanhVienCuocHopController {
 
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/quay-lai")
+    public ResponseEntity<Void> ghiNhanQuayLai(@PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("nguoiDungId") Integer nguoiDungId, Authentication authentication) {
+        thanhVienCuocHopService.ghiNhanQuayLai(cuocHopId, nguoiDungId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{cuocHopId}/thanh-vien/nhat-ky-tham-du")
+    public List<com.example.demo.service.NhatKyThamDuService.Moc> layNhatKyThamDu(
+            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+        return thanhVienCuocHopService.layNhatKyThamDu(cuocHopId,
+                nguoiDungHienTaiService.layNguoiDungId(authentication));
+    }
+
     // Dùng lại hàm layNguoiDungId(Authentication) từ LichHopController.
 }

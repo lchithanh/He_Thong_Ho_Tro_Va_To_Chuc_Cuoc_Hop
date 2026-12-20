@@ -23,7 +23,8 @@ function capNhatKhiDangXem() {
 }
 
 export function capNhatKhiMayChuBaoThayDoi() {
-  capNhatKhiDangXem()
+  // WebSocket cập nhật cả tab đang chạy nền; polling vẫn chỉ chạy khi đang xem.
+  henCapNhat()
 }
 
 export function docPhienDongBo() {

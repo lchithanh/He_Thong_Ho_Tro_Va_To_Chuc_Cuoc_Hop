@@ -21,11 +21,11 @@ public class DoiChieuBienBanService {
             "^(?:(?:Số người (?:tham gia bỏ phiếu|đã bỏ phiếu|bỏ phiếu))\\s*:?\\s*)?(\\d+)\\s*/\\s*(\\d+)\\s*(?:người|cử tri)?(?:\\s+đã bỏ phiếu)?\\.?$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern PHUONG_AN_CO_DAU_HAI_CHAM = Pattern.compile(
-            "^(.+?):\\s*(\\d+)\\s+(phiếu|lượt chọn)(?:\\b.*)?$", Pattern.CASE_INSENSITIVE);
+            "^(.+?):\\s*(\\d+)\\s+(phiếu|lượt chọn)(.*)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PHUONG_AN_DIEN_GIAI = Pattern.compile(
             "^(?:có|ghi nhận)\\s+(\\d+)\\s+(phiếu|lượt chọn)\\s+(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PHUONG_AN_DAO_CAU = Pattern.compile(
-            "^(.+?)\\s+(?:có|đạt)\\s+(\\d+)\\s+(phiếu|lượt chọn)$", Pattern.CASE_INSENSITIVE);
+            "^(.+?)\\s+(?:có|đạt)\\s+(\\d+)\\s+(phiếu|lượt chọn)(.*)$", Pattern.CASE_INSENSITIVE);
 
     private final BienBanCuocHopRepository bienBanRepository;
     private final GoiYKetQuaBienBanService goiYKetQuaBienBanService;
@@ -44,6 +44,11 @@ public class DoiChieuBienBanService {
     // Dùng cùng nguồn dữ liệu với gợi ý. Không gửi dữ liệu sang AI/dịch vụ ngoài.
     BaoCao doiChieu(Integer cuocHopId, Integer nguoiDungId, String noiDung) {
         return soSanh(noiDung, goiYKetQuaBienBanService.layGoiY(cuocHopId, nguoiDungId));
+    }
+
+    // Chỉ dùng sau khi QuyTrinhBienBanService đã xác minh quyền chủ trì và phiên bản đang chờ duyệt.
+    BaoCao doiChieuPhienBanDaTrinh(Integer cuocHopId, String noiDung) {
+        return soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(cuocHopId));
     }
 
     static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanService.GoiY> nguon) {
@@ -78,7 +83,14 @@ public class DoiChieuBienBanService {
                         List.of("Không có kết quả đã chốt tương ứng trong cuộc họp này.")));
             }
         }
-        return new BaoCao("DOI_CHIEU_KHOI_KET_QUA_V2", ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())), List.copyOf(ds));
+        // Sau khi bỏ mã hợp lệ, mã còn gắn với tiêu đề là mã sai hoặc không đúng loại.
+        var maSai = Pattern.compile("(?m)^\\[(BQ|BC)-([0-9]+)\\] +(?:Biểu quyết|Bầu chọn) #[0-9]+:").matcher(vanBan);
+        while (maSai.find()) {
+            String ma = maSai.group(1) + "-" + maSai.group(2);
+            ds.add(new Muc(ma, "BQ".equals(maSai.group(1)) ? "BIEU_QUYET" : "BAU_CHON", maSai.group(),
+                    "MA_NGUON_SAI", "", List.of("Mã nguồn không khớp loại hoặc ID của tiêu đề kết quả.")));
+        }
+        return new BaoCao("DOI_CHIEU_KHOI_KET_QUA_V3", ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())), List.copyOf(ds));
     }
 
     // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.
@@ -111,23 +123,43 @@ public class DoiChieuBienBanService {
         if (thamGia.matches()) return "THAM_GIA:" + thamGia.group(1) + "/" + thamGia.group(2);
 
         Matcher phuongAn = PHUONG_AN_CO_DAU_HAI_CHAM.matcher(s);
-        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(1)) + ":" + phuongAn.group(2) + ":" + donVi(phuongAn.group(3));
+        if (phuongAn.matches()) return duLieuPhuongAn(phuongAn.group(1), phuongAn.group(2), phuongAn.group(3), phuongAn.group(4));
 
         phuongAn = PHUONG_AN_DIEN_GIAI.matcher(s);
-        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(3)) + ":" + phuongAn.group(1) + ":" + donVi(phuongAn.group(2));
+        if (phuongAn.matches()) {
+            String[] tenVaNhan = phuongAn.group(3).split("\\s+—\\s+", 2);
+            return duLieuPhuongAn(tenVaNhan[0], phuongAn.group(1), phuongAn.group(2),
+                    tenVaNhan.length == 2 ? tenVaNhan[1] : "");
+        }
 
         phuongAn = PHUONG_AN_DAO_CAU.matcher(s);
-        if (phuongAn.matches()) return khoaPhuongAn(phuongAn.group(1)) + ":" + phuongAn.group(2) + ":" + donVi(phuongAn.group(3));
+        if (phuongAn.matches()) return duLieuPhuongAn(phuongAn.group(1), phuongAn.group(2), phuongAn.group(3), phuongAn.group(4));
 
         String ketQua = chuanHoaChu(s);
+        if (ketQua.startsWith("hình thức bỏ phiếu:")) return "HINH_THUC:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("lý do dừng:")) return "LY_DO_DUNG:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.equals("dừng khi chưa hoàn tất; không công bố kết quả vòng")) return "BAU_DA_DUNG";
+        if (ketQua.startsWith("kết quả chung cuộc:") || ketQua.startsWith("kết quả vòng sau phân định:")) return ketQua;
         if (ketQua.startsWith("phương án dẫn đầu:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("kết quả nghị quyết:")) return "NGHI_QUYET:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("kết quả biểu quyết:")) return "KET_QUA_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("hiệu lực phiên:")) return "HIEU_LUC_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
+        if (ketQua.startsWith("biểu quyết lại từ phiên #")) return ketQua;
         if (ketQua.startsWith("phương án được chọn:")) return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
         if (ketQua.startsWith("đồng phiếu")) return "DONG_PHIEU";
         if (ketQua.equals("kết quả cuối đã chốt")) return "KET_QUA_CUOI_DA_CHOT";
         if (ketQua.startsWith("kết quả vòng đã chốt")) return "KET_QUA_VONG_DA_CHOT";
         if (ketQua.equals("vòng phân định đã chốt")) return "VONG_PHAN_DINH_DA_CHOT";
         return null;
+    }
+
+    private static String duLieuPhuongAn(String ten, String so, String dv, String hauTo) {
+        String kq = khoaPhuongAn(ten) + ":" + so + ":" + donVi(dv);
+        if (!"LUOT_CHON".equals(donVi(dv))) return kq;
+        // Giữ nhãn kết quả, kể cả nhãn lạ; số phiếu đúng không đủ chứng minh người trúng vòng.
+        String nhan = chuanHoaChu(hauTo).replaceFirst("^[-—–]\\s*", "")
+                .replaceAll("[.!;,:]+$", "").replaceAll("\\s+", " ").strip();
+        return kq + ":NHAN:" + nhan;
     }
 
     private static String donVi(String s) {

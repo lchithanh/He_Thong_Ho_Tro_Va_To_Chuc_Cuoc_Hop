@@ -100,6 +100,40 @@ export async function trinhLaiLichSauHuy(cuocHopId, lichHopId, token, ghiChuTrin
   return docPhanHoiJson(response, 'Không trình duyệt lại được lịch.')
 }
 
+export async function layChuanBiTrinhKeHoach(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/chuan-bi-trinh`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được thông tin lần trình trước.')
+}
+
+export async function layDoiChieuLanTrinh(cuocHopId, yeuCauId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/doi-chieu`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đối chiếu lần trình.')
+}
+
+export async function layTrangThaiMoLaiKeHoach(cuocHopId, yeuCauId, token, signal) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/mo-lai`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được tình trạng đề nghị mở lại.')
+}
+
+export async function layDeNghiMoLaiChoToi(token, signal) {
+  const response = await goiApi('/api/quy-trinh-ke-hoach/mo-lai/cho-toi', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị mở lại chờ xử lý.')
+}
+
+export async function deNghiMoLaiKeHoach(cuocHopId, yeuCauId, yKien, token) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/de-nghi-mo-lai`, {
+    method: 'POST', token, duLieu: { yKien },
+  })
+  return docPhanHoiJson(response, 'Không gửi được đề nghị mở lại.')
+}
+
+export async function xuLyMoLaiKeHoach(cuocHopId, yeuCauId, duLieu, token) {
+  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/xu-ly-mo-lai`, {
+    method: 'POST', token, duLieu,
+  })
+  return docPhanHoiJson(response, 'Không xử lý được đề nghị mở lại.')
+}
+
 export async function trinhKeHoach(cuocHopId, duLieu, token) {
   const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, {
     method: 'POST',
@@ -156,7 +190,7 @@ export function layTrangThaiHienThiCuocHop(cuocHop) {
   if (
     cuocHop.trangThai === 'DANG_CHUAN_BI'
     && cuocHop.buocXuLyHienTai === 'LAP_KE_HOACH'
-    && cuocHop.phanHoiKeHoach?.trangThai === 'TRA_LAI'
+    && ['TRA_LAI', 'MO_LAI'].includes(cuocHop.phanHoiKeHoach?.trangThai)
   ) {
     return 'TRA_LAI'
   }
@@ -496,4 +530,33 @@ export async function layLichBanPhong(cuocHopId, token, ngay, signal) {
   const query = new URLSearchParams({ ngay })
   const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/lich-ban-phong?${query}`, { token, signal })
   return docPhanHoiJson(response, 'Không tải được lịch sử dụng phòng.')
+}
+
+export async function layDeNghiHuyCuocHop(cuocHopId, token, signal) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cuộc họp.')
+}
+export async function guiDeNghiHuyCuocHop(cuocHopId, lichHopId, lyDo, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, {
+    method: 'POST', token, duLieu: { lichHopId, lyDo },
+  })
+  return docPhanHoiJson(response, 'Không gửi được đề nghị hủy.')
+}
+export async function xuLyDeNghiHuyCuocHop(cuocHopId, deNghiId, thaoTac, lyDo, token) {
+  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy/xu-ly`, {
+    method: 'POST', token, duLieu: { deNghiId, thaoTac, lyDo },
+  })
+  return docPhanHoiJson(response, 'Không xử lý được đề nghị hủy.')
+}
+
+export async function layDeNghiHuyChoToi(token, signal) {
+  const response = await goiApi('/api/cuoc-hop/de-nghi-huy/cho-toi', { token, signal })
+  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cần xử lý.')
+}
+
+export async function layGiaHanCuocHop(id, token, signal) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { token, signal }), 'Không tải được thời gian họp.')
+}
+export async function giaHanCuocHop(id, data, token) {
+  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { method: 'POST', token, duLieu: data }), 'Không gia hạn được cuộc họp.')
 }

@@ -34,24 +34,30 @@ const DINH_DANG_NGAY = new Intl.DateTimeFormat('vi-VN', {
 export default function TongQuanQuanTri({ token, onChonMuc }) {
   const [duLieu, setDuLieu] = useState({})
   const [loi, setLoi] = useState('')
+  const [loiDanhMuc, setLoiDanhMuc] = useState([])
+  const [dangTai, setDangTai] = useState(true)
   const [lanTai, setLanTai] = useState(0)
   const [ngay] = useState(() => DINH_DANG_NGAY.format(new Date()))
   const phienDongBo = useDongBoDuLieu()
 
   useEffect(() => {
     const controller = new AbortController()
+    setDangTai(true)
     Promise.allSettled(DANH_MUC.map(({ id }) => goiApiQuanTri(id, token, { signal: controller.signal })))
       .then((ketQua) => {
         if (controller.signal.aborted) return
         const moi = {}
         const loiTai = []
+        const loiIds = []
         ketQua.forEach((muc, index) => {
           const { id, ten } = DANH_MUC[index]
           if (muc.status === 'fulfilled') moi[id] = muc.value
-          else loiTai.push(ten.toLocaleLowerCase('vi'))
+          else { loiTai.push(ten.toLocaleLowerCase('vi')); loiIds.push(id) }
         })
         setDuLieu((cu) => ({ ...cu, ...moi }))
-        setLoi(loiTai.length ? `Chưa tải được ${loiTai.join(', ')}.` : '')
+        setLoi(loiTai.length ? `Chưa tải được ${loiTai.join(', ')}. Số liệu cũ được giữ lại nếu có.` : '')
+        setLoiDanhMuc(loiIds)
+        setDangTai(false)
       })
     return () => controller.abort()
   }, [token, lanTai, phienDongBo])
@@ -64,9 +70,10 @@ export default function TongQuanQuanTri({ token, onChonMuc }) {
           <h1>Bảng điều khiển</h1>
           <p>Theo dõi nhân sự, phòng họp và thiết bị.</p>
         </div>
-        <button type="button" className="adm-btn adm-hero-action" onClick={() => onChonMuc('cuoc-hop')}>
-          Hoạt động cuộc họp <ArrowRight size={17} aria-hidden="true" />
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="adm-btn adm-hero-action" disabled={dangTai} onClick={() => setLanTai(lan => lan + 1)}>{dangTai ? 'Đang cập nhật…' : 'Làm mới số liệu'}</button>
+          <button type="button" className="adm-btn adm-hero-action" onClick={() => onChonMuc('cuoc-hop')}>Hoạt động cuộc họp <ArrowRight size={17} aria-hidden="true" /></button>
+        </div>
       </header>
       <PhanHoi loi={loi} onTaiLai={() => setLanTai((lan) => lan + 1)} />
 
@@ -84,6 +91,7 @@ export default function TongQuanQuanTri({ token, onChonMuc }) {
               <span className="adm-stat-label">{ten}</span>
               <span className="adm-stat-value">{danhSach ? DINH_DANG_SO.format(danhSach.length) : '—'}</span>
               <span className="adm-stat-note">{danhSach ? `${DINH_DANG_SO.format(soLuong)} ${nhan.toLocaleLowerCase('vi')}` : 'Chưa có số liệu'}</span>
+              {loiDanhMuc.includes(id) && <span className="em-admin-stale">{danhSach ? 'Số liệu lần tải trước' : 'Chưa tải được'}</span>}
             </button>
           )
         })}
@@ -111,13 +119,14 @@ export default function TongQuanQuanTri({ token, onChonMuc }) {
                         aria-valuetext={`${soSanSang} trên ${danhSach.length}`}>
                         <span style={{ width: `${tyLe}%` }} />
                       </div>
-                      <p className="adm-progress-caption">{soSanSang}/{danhSach.length} {bang[sanSang][0].toLocaleLowerCase('vi')}</p>
+                      <p className="adm-progress-caption">{soSanSang}/{danhSach.length} {bang[sanSang][0].toLocaleLowerCase('vi')} · {canTheoDoi.length} mục cần theo dõi {loiDanhMuc.includes(id) && <span className="em-admin-stale">(Số liệu cũ)</span>}</p>
                       {canTheoDoi.length > 0 ? <ul className="adm-watch-list">
                         {canTheoDoi.slice(0, 3).map((muc) => {
                           const [nhan, mau] = bang[muc[trangThai]] ?? [muc[trangThai] || 'Chưa cập nhật']
                           return <li key={muc[khoa]}><span>{muc[tenMuc]}</span><TrangThai ten={nhan} mau={mau} /></li>
                         })}
                       </ul> : <p className="adm-muted">{danhSach.length ? 'Không có mục cần theo dõi.' : 'Chưa có dữ liệu.'}</p>}
+                      {canTheoDoi.length > 3 && <button type="button" className="adm-link" onClick={() => onChonMuc(id)}>Xem tất cả {canTheoDoi.length} mục cần theo dõi <ArrowRight size={14} /></button>}
                     </>
                   ) : <p className="adm-muted">{loi ? 'Dữ liệu chưa có sẵn.' : 'Đang tải…'}</p>}
                 </div>

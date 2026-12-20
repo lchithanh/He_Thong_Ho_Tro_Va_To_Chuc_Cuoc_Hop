@@ -10,7 +10,10 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layChiTietBieuQuyet, layDanhSachBieuQuyetDaDongCuaToi, layDanhSachBieuQuyetThamDu } from '../../api/bieuQuyetApi.js'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
-const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]
+const LOC_PHIEN = [['', 'Tất cả', 'xanh'], ['CAN_BO_PHIEU', 'Cần bỏ phiếu', 'vang'], ['DANG_MO', 'Đang mở', 'vang'], ['DA_DONG', 'Đã đóng', 'luc']]
+const canBoPhieu = muc => muc.trangThai === 'DANG_MO' && muc.daBoPhieu === false
+const daXacMinhPhieu = muc => typeof muc.daBoPhieu === 'boolean'
+const khopLocPhien = (muc, loc) => !loc || (loc === 'CAN_BO_PHIEU' ? canBoPhieu(muc) : muc.trangThai === loc)
 const MAU_THE = {
   xanh: 'border-blue-200 bg-blue-50 text-blue-950 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh',
   vang: 'border-amber-200 bg-amber-50 text-amber-950 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang',
@@ -56,7 +59,7 @@ function PhieuDangMo({ token, muc, onDaGui }) {
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
     <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
       <h5 className="font-bold">Phiếu biểu quyết</h5>
-      {daBoPhieu && !muc.choPhepSuaPhieu ? <p role="status"><NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo></p>
+      {daBoPhieu && !muc.choPhepSuaPhieu ? <p role="status"><NhanHoSo mau="luc">Phiếu của bạn: Đã gửi</NhanHoSo></p>
         : hetHan ? <p role="status">Đã hết thời gian nhận phiếu.</p>
           : loi ? <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
             <p>{loi}</p><button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại phương án</button>
@@ -72,7 +75,7 @@ function PhieuDangMo({ token, muc, onDaGui }) {
       <p className={LOP_CHU_PHU + ' mt-2'}>Thời gian còn lại</p>
       <DongHo ketThuc={muc.thoiGianKetThuc} onHetHan={() => setHetHan(true)} />
       {muc.soPhieuDaGui != null && <>
-        <p className="mt-2 font-semibold tabular-nums">{muc.soPhieuDaGui}{tongCuTri ? `/${tongCuTri}` : ''} đã gửi phiếu</p>
+        <p className="mt-2 font-semibold tabular-nums">Toàn phiên: {muc.soPhieuDaGui}{tongCuTri ? `/${tongCuTri}` : ''} cử tri đã gửi phiếu</p>
         {tongCuTri && <progress aria-label="Tiến độ gửi phiếu" value={muc.soPhieuDaGui} max={tongCuTri} className="w-full accent-blue-700" />}
       </>}
       <p className={LOP_CHU_PHU + ' mt-2'}>Kết quả từng phương án hiển thị sau khi phiên đóng.</p>
@@ -101,7 +104,19 @@ function ChiTietPhienDaDong({ token, muc }) {
   </div>
 }
 
-export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = false }) {
+// Reset personal ballot state when the authenticated session or meeting changes,
+// not when switching tabs inside the same meeting.
+export default function BieuQuyetThamDu(props) {
+  const { token, cuocHopId, nghiQuyetId, chiPhienDangMo } = props
+  const [scope, setScope] = useState(() => ({ token, cuocHopId, nghiQuyetId, chiPhienDangMo, version: 0 }))
+  if (scope.token !== token || scope.cuocHopId !== cuocHopId || scope.nghiQuyetId !== nghiQuyetId || scope.chiPhienDangMo !== chiPhienDangMo) {
+    setScope({ token, cuocHopId, nghiQuyetId, chiPhienDangMo, version: scope.version + 1 })
+    return null
+  }
+  return <DanhSachPhieuCaNhan key={scope.version} {...props} />
+}
+
+function DanhSachPhieuCaNhan({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = false, hienKhiTrong = false }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState({})
   const [tuKhoa, setTuKhoa] = useState('')
@@ -141,20 +156,22 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
   const locNen = danhSach.filter((muc) =>
     khopTuKhoa([muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
-  const daLoc = locNen.filter((muc) => !boLoc || muc.trangThai === boLoc).sort((a, b) =>
+  const daLoc = locNen.filter((muc) => khopLocPhien(muc, boLoc)).sort((a, b) =>
+    Number(canBoPhieu(b)) - Number(canBoPhieu(a)) ||
     (sapXep === 'cu' ? 1 : -1) * (Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau) || a.bieuQuyetId - b.bieuQuyetId))
   const loi = [duLieu.DANG_MO?.loi, !chiPhienDangMo && duLieu.DA_DONG?.loi].filter(Boolean)
   const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
-  if (chiPhienDangMo && !loi.length && !mo.length) return null
+  if (chiPhienDangMo && !hienKhiTrong && !loi.length && !mo.length) return null
 
   return <section className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
     <TieuDeHoSo Icon={Vote} cap={cuocHopId ? 'h3' : 'h2'}>
-      {chiPhienDangMo ? 'Phiên biểu quyết đang mở' : 'Biểu quyết và kết quả'}
+      {chiPhienDangMo ? 'Phiếu biểu quyết của bạn' : 'Biểu quyết và kết quả'}
     </TieuDeHoSo>
     {!chiPhienDangMo && <>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['', 'Tổng số phiên', dangTai || loi.length ? null : danhSach.length, 'xanh'],
+          ['CAN_BO_PHIEU', 'Cần bỏ phiếu', duLieu.DANG_MO?.ds ? mo.filter(canBoPhieu).length : null, 'vang'],
           ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? mo.length : null, 'vang'],
           ['DA_DONG', 'Đã đóng', duLieu.DA_DONG?.ds ? dong.length : null, 'luc'],
         ].map(([ma, ten, so, mau]) => (
@@ -166,12 +183,12 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
         ))}
       </div>
       <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm phiên hoặc cuộc họp" boLoc={boLoc} onBoLoc={setBoLoc}
-        cacMuc={LOC_PHIEN.map(([ma, ten]) => [ma, ten, locNen.filter((muc) => !ma || muc.trangThai === ma).length])}
+        cacMuc={LOC_PHIEN.map(([ma, ten]) => [ma, ten, locNen.filter((muc) => khopLocPhien(muc, ma)).length])}
         khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày mở biểu quyết" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">Danh sách phiên biểu quyết ({daLoc.length})</h3>
         <select className={LOP_TRUONG + ' w-auto'} aria-label="Sắp xếp phiên biểu quyết" value={sapXep} onChange={(event) => setSapXep(event.target.value)}>
-          <option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option>
+          <option value="moi">Mới nhất trước (ưu tiên chưa bỏ phiếu)</option><option value="cu">Cũ nhất trước (ưu tiên chưa bỏ phiếu)</option>
         </select>
       </div>
     </>}
@@ -179,29 +196,32 @@ export default function BieuQuyetThamDu({ token, cuocHopId, nghiQuyetId, chiPhie
       {[...new Set(loi)].join(' ')}<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
     </div>}
     {dangTai && <p role="status">Đang tải biểu quyết…</p>}
-    {!dangTai && !loi.length && !daLoc.length && <p className={LOP_CHU_PHU}>Không có phiên biểu quyết phù hợp.</p>}
+    {!dangTai && !loi.length && !daLoc.length && <p className={LOP_CHU_PHU}>{chiPhienDangMo ? 'Bạn không có phiên đang mở mà mình được quyền bỏ phiếu.' : 'Không có phiên biểu quyết phù hợp.'}</p>}
     <PhanTrangCuocHop key={JSON.stringify([boLoc, tuKhoa, khoangNgay, sapXep])} danhSach={daLoc}>
       {(trang) => <div className="space-y-3">
         {trang.map((muc) => {
           const dangMo = muc.trangThai === 'DANG_MO'
           const dangXem = phienDangXem === muc.bieuQuyetId
           const thoiLuong = soPhutGiuaHaiMoc(muc.thoiGianBatDau, muc.thoiGianKetThuc)
-          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} hienDongHo={!dangXem || muc.daBoPhieu == null}
+          return <ThePhienBieuQuyet key={muc.bieuQuyetId} muc={muc} hienDongHo={!dangXem || !daXacMinhPhieu(muc)}
             benPhai={!dangMo && <KetQuaBieuQuyetThamDu token={token} cuocHopId={muc.cuocHopId} bieuQuyetId={muc.bieuQuyetId} />}>
             {(!cuocHopId && muc.tieuDeCuocHop) && <p className={LOP_CHU_PHU}>{muc.tieuDeCuocHop}</p>}
             {dangMo && !dangXem && muc.soPhieuDaGui != null && muc.soCuTri > 0 && <div className="flex items-center gap-3 text-sm">
               <progress aria-label="Tiến độ biểu quyết" value={muc.soPhieuDaGui} max={muc.soCuTri} className="h-2 flex-1 accent-teal-600"/>
-              <strong>{muc.soPhieuDaGui}/{muc.soCuTri} đã gửi phiếu</strong>
+              <strong>Toàn phiên: {muc.soPhieuDaGui}/{muc.soCuTri} cử tri đã gửi phiếu</strong>
             </div>}
             {thoiLuong > 0 && <p className={LOP_CHU_PHU}>Thời lượng {thoiLuong} phút</p>}
             {dangMo && <>
-              {muc.daBoPhieu == null ? <p role="alert" className="text-sm text-amber-800 phong-toi:text-phong-vang">Phiên kín chưa được cấu hình khóa hợp lệ. Liên hệ quản trị; không thể gửi phiếu lúc này.</p> : muc.daBoPhieu && !muc.choPhepSuaPhieu
-                ? <NhanHoSo mau="luc">Bạn đã gửi phiếu</NhanHoSo>
-                : <button type="button" className={dangXem ? LOP_NUT_PHU : LOP_NUT_CHINH} aria-expanded={dangXem}
-                    onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
-                    {dangXem ? 'Đóng phiếu' : muc.daBoPhieu ? 'Sửa phiếu đã gửi' : 'Bỏ phiếu'}
-                  </button>}
-              {dangXem && muc.daBoPhieu != null && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
+              {!daXacMinhPhieu(muc) ? <p role="alert" className="text-sm text-amber-800 phong-toi:text-phong-vang">Chưa xác minh được phiếu cá nhân. Hãy tải lại hoặc liên hệ quản trị nếu lỗi tiếp diễn.</p> : muc.daBoPhieu === true && !muc.choPhepSuaPhieu
+                ? <NhanHoSo mau="luc">Phiếu của bạn: Đã gửi</NhanHoSo>
+                : <div className="flex flex-wrap items-center gap-2">
+                    <NhanHoSo mau={muc.daBoPhieu ? 'luc' : 'vang'}>{muc.daBoPhieu ? 'Phiếu của bạn: Đã gửi' : 'Phiếu của bạn: Chưa gửi'}</NhanHoSo>
+                    <button type="button" className={dangXem ? LOP_NUT_PHU : LOP_NUT_CHINH} aria-expanded={dangXem}
+                      onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
+                      {dangXem ? 'Đóng phiếu' : muc.daBoPhieu ? 'Sửa phiếu đã gửi' : 'Bỏ phiếu'}
+                    </button>
+                  </div>}
+              {dangXem && daXacMinhPhieu(muc) && <PhieuDangMo token={token} muc={muc} onDaGui={() => daGuiPhieu(muc.bieuQuyetId)} />}
             </>}
             {!dangMo && <>
               {muc.daBoPhieu == null && <p className={LOP_CHU_PHU}>Chưa thể xác minh trạng thái phiếu ẩn danh cá nhân.</p>}

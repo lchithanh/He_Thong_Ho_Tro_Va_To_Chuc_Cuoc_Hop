@@ -5,9 +5,12 @@ import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import SoanThaoVanBan, { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
-import { useEffect, useState } from 'react'
+import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
+import BienBanDaPhatHanh from './BienBanDaPhatHanh.jsx'
+import { useEffect, useRef, useState } from 'react'
 import {
   capNhatBienBan,
   doiChieuBienBan,
@@ -19,8 +22,9 @@ import {
   trinhDuyetBienBan,
 } from '../../api/bienBanApi.js'
 import { layGhiChuCuocHop, layGhiChuChoBienBan } from '../../api/ghiChuCuocHopApi.js'
-import { daCoKetQua, daCoGhiChu } from '../../utils/chenNguonVanBan.js'
+import { daCoKetQua, chenMucNguonConThieu, chenKetQuaConThieu } from '../../utils/chenNguonVanBan.js'
 import { aiApi } from '../../api/aiApi.js'
+import { useTacVuAI } from '../../services/useTacVuAI.js'
 import { docNoiDungDocx, soSanhNoiDungVanBan, taiXuongDocx } from '../../utils/docxBienBan.js'
 
 const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
@@ -35,6 +39,7 @@ const TEN_TRANG_THAI = {
 
 export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
   const phienDongBo = useDongBoDuLieu()
+  const [lanTaiGhiChu, setLanTaiGhiChu] = useState(0)
   const [ghiChuGoc, setGhiChuGoc] = useState(null)
   const [loiGhiChuGoc, setLoiGhiChuGoc] = useState('')
   useEffect(() => {
@@ -45,7 +50,7 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
       .then(ds => { if (!controller.signal.aborted) setGhiChuGoc(ds) })
       .catch(e => { if (!controller.signal.aborted) setLoiGhiChuGoc(e.message) })
     return () => controller.abort()
-  }, [cuocHopId, token])
+  }, [cuocHopId, token, lanTaiGhiChu])
   const [bienBan, setBienBan] = useState(undefined)
   const [banNhapXemTruoc, setBanNhapXemTruoc] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -60,6 +65,14 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [dangTaiGoiY, setDangTaiGoiY] = useState(false)
   const [loiGoiY, setLoiGoiY] = useState('')
   const [dangSua, setDangSua] = useState(false)
+  const [tabBB,setTabBB]=useState('xem-truoc')
+  const [boCucBB,setBoCucBB]=useState('song-song')
+  const sidebarBB=useRef(null)
+  function moTabBB(id){
+    setTabBB(id)
+    setBoCucBB('song-song')
+    requestAnimationFrame(()=>{const el=sidebarBB.current;if(el && el.offsetWidth>=el.parentElement.clientWidth-4)el.scrollIntoView({block:'start',behavior:'instant'})})
+  }
   const [phienBan, setPhienBan] = useState([])
   const [loiPhienBan, setLoiPhienBan] = useState('')
   const [lanLuu, setLanLuu] = useState(0)
@@ -75,12 +88,39 @@ const [loiTrinh, setLoiTrinh] = useState('')
 const [baoCaoDoiChieu, setBaoCaoDoiChieu] = useState(null)
 const [dangDoiChieu, setDangDoiChieu] = useState(false)
 const [yeuCauPheDuyetId, setYeuCauPheDuyetId] = useState(null)
-const [dangTaoDuThaoAI, setDangTaoDuThaoAI] = useState(false)
+
 const [xacNhanGuiAI, setXacNhanGuiAI] = useState(false)
+const [cheDoAI, setCheDoAI] = useState('NHANH')
+const [taoLaiAI, setTaoLaiAI] = useState(false)
 const [duThaoAI, setDuThaoAI] = useState(null)
+const [nhapTrongHop, setNhapTrongHop] = useState(null)
+const [dangDungNhap, setDangDungNhap] = useState(false)
 const [loiDuThaoAI, setLoiDuThaoAI] = useState('')
 const [lichSuDuThaoAI, setLichSuDuThaoAI] = useState([])
 const [dangTaiLichSuAI, setDangTaiLichSuAI] = useState(false)
+const phienAI = useRef(null)
+const tacVuBB = useTacVuAI(cuocHopId, token, 'BIEN_BAN', ketQua => {
+  if (!ketQua) return
+  setDuThaoAI(ketQua)
+  setLichSuDuThaoAI(ds => [ketQua, ...ds.filter(m => m.ketQuaAiId !== ketQua.ketQuaAiId)].slice(0,20))
+  setTaoLaiAI(false)
+}, setLoiDuThaoAI, bienBan === null || coTheSua)
+const dangTaoDuThaoAI = tacVuBB.busy
+const dangTongHopHeThong = tacVuBB.job?.cheDo === 'HE_THONG' && tacVuBB.busy
+useEffect(() => {
+  const scope = { cuocHopId, token }
+  phienAI.current = scope
+  setDangTaiLichSuAI(false)
+  setDuThaoAI(null)
+  setNhapTrongHop(null)
+  setDangDungNhap(false)
+  aiApi.summaryDraft(cuocHopId, token).then(ds => { if (phienAI.current === scope) setNhapTrongHop(ds[0] || null) }).catch(loi => { if (phienAI.current === scope) setLoiDuThaoAI(loi.message) })
+  setLichSuDuThaoAI([])
+  setLoiDuThaoAI('')
+  setXacNhanGuiAI(false)
+  setTaoLaiAI(false)
+  return () => { if (phienAI.current === scope) phienAI.current = null }
+}, [cuocHopId, token])
 const [docxDoiChieu, setDocxDoiChieu] = useState(null)
 const [dangDocx, setDangDocx] = useState(false)
 const [loiDocx, setLoiDocx] = useState('')
@@ -124,7 +164,7 @@ const [loiDocx, setLoiDocx] = useState('')
     setBanNhapXemTruoc({ tieuDe: duLieu.get('tieuDe'), noiDung: duLieu.get('noiDungChinhThuc') })
   }
 
-  async function nhapGhiChu(event) {
+  async function nhapGhiChu(event, chenGhiChuVaoChinhThuc = false) {
     const form = event.currentTarget.form
     setDangNhapGhiChu(true)
     setLoiLuu('')
@@ -134,17 +174,22 @@ const [loiDocx, setLoiDocx] = useState('')
       if (!form.isConnected) return
       let daChen = 0
       let daCo = 0
-      for (const tenTruong of ['noiDungGoc', 'noiDungChinhThuc']) {
+      const cacTruong = chenGhiChuVaoChinhThuc ? [['noiDungChinhThuc', 'noiDungGoc']] :
+        [['noiDungGoc', 'noiDungGoc'], ['noiDungChinhThuc', 'noiDungChinhThuc']]
+      for (const [tenTruong, tenNguon] of cacTruong) {
         const truong = form.elements.namedItem(tenTruong)
-        const hienTai = truong.value.trimEnd()
-        if (duLieu[tenTruong] && !hienTai.includes(duLieu[tenTruong]) && !daCoGhiChu(hienTai)) {
-          daChen++
-          truong.value = [hienTai, duLieu[tenTruong]].filter(Boolean).join('\n\n')
+        const kq = chenMucNguonConThieu(truong.value, duLieu[tenNguon])
+        daChen += kq.daChen
+        daCo += kq.daCo
+        if (kq.daChen) {
+          truong.value = kq.noiDung
           truong.dispatchEvent(new Event('input', { bubbles: true }))
-        } else if (duLieu[tenTruong]) daCo++
+        }
       }
       capNhatBanXemTruoc(form)
-      setThongBaoGhiChu(daChen ? 'Đã đưa ghi chú vào trường chưa có dữ liệu. ' + (daCo ? 'Giữ nguyên trường đã có ghi chú/điểm danh để tránh trùng. ' : '') + 'Kiểm tra rồi lưu biên bản.' : 'Bản nháp đã có ghi chú hoặc điểm danh. Không chèn lại; bạn có thể sửa trực tiếp nội dung.')
+      setThongBaoGhiChu(daChen ? `Đã chèn ${daChen} mục nguồn; giữ nguyên ${daCo} mục đã có. Kiểm tra rồi lưu biên bản.` :
+        'Các mục nguồn đã có trong bản nháp. Không chèn trùng hoặc ghi đè nội dung đang soạn.')
+
     } catch (loi) {
       baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
       setLoiLuu(loi.message)
@@ -186,58 +231,74 @@ const [loiDocx, setLoiDocx] = useState('')
     setLoiGoiY('')
   }
 
-  async function taoDuThaoAI(event) {
+  function chenTatCaKetQua(event) {
     const form = event.currentTarget.form
-    const truong = form?.elements.namedItem('noiDungChinhThuc')
-    if (!truong || dangTaoDuThaoAI || !xacNhanGuiAI) return
-    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI mới? Nội dung hiện tại chưa lưu sẽ bị thay thế.')) return
-    const noiDungTruocKhiGui = truong.value
-    setDangTaoDuThaoAI(true)
-    setLoiDuThaoAI('')
-    setDuThaoAI(null)
-    try {
-      const ketQua = await aiApi.createMinutesDraft(cuocHopId, token)
-      const noiDungBiThayDoiTrongLucCho = truong.value !== noiDungTruocKhiGui
-      const duocThayThe = !noiDungBiThayDoiTrongLucCho
-        || window.confirm('Trong lúc AI xử lý, nội dung biên bản đã được chỉnh sửa. Bạn có muốn thay nội dung hiện tại bằng dự thảo AI mới không?')
-      if (duocThayThe) {
-        truong.value = ketQua.noiDung
-        truong.dispatchEvent(new Event('input', { bubbles: true }))
-        capNhatBanXemTruoc(form)
-        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + '. Hãy kiểm tra và biên tập trước khi lưu.')
-      } else {
-        setThongBaoGhiChu('AI đã tạo dự thảo #' + ketQua.ketQuaAiId + ', nhưng nội dung bạn vừa chỉnh sửa được giữ nguyên. Có thể khôi phục dự thảo từ lịch sử sau khi kiểm tra.')
-      }
-      setDuThaoAI(ketQua)
-    } catch (loi) {
-      setLoiDuThaoAI(loi.message)
-    } finally {
-      setDangTaoDuThaoAI(false)
+    const truong = form.elements.namedItem('noiDungChinhThuc')
+    const kq = chenKetQuaConThieu(truong.value, goiY ?? [])
+    if (kq.daChen) {
+      truong.value = kq.noiDung
+      truong.dispatchEvent(new Event('input', { bubbles: true }))
+      capNhatBanXemTruoc(form)
     }
+    setLoiGoiY(`Đã chèn ${kq.daChen} kết quả; ${kq.daCo} đã có; ${kq.batThuong} nguồn bất thường không tự chèn. Hãy đối chiếu trước khi trình.`)
+  }
+
+  function taoDuThaoAI(event, heThong = false) {
+    if (!event.currentTarget.form || dangTaoDuThaoAI || dangDungNhap || (!heThong && !xacNhanGuiAI)) return
+    if (!heThong) setLoiDuThaoAI('')
+    void tacVuBB.start(heThong ? 'HE_THONG' : cheDoAI, heThong ? false : taoLaiAI)
   }
 
   async function taiLichSuDuThaoAI() {
     if (dangTaiLichSuAI) return
+    const scope = phienAI.current
+    if (!scope) return
     setDangTaiLichSuAI(true)
     setLoiDuThaoAI('')
     try {
-      setLichSuDuThaoAI(await aiApi.minutesDraftHistory(cuocHopId, token))
+      const ds = await aiApi.minutesDraftHistory(cuocHopId, token)
+      if (phienAI.current === scope) setLichSuDuThaoAI(ds)
     } catch (loi) {
-      setLoiDuThaoAI(loi.message)
+      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
     } finally {
-      setDangTaiLichSuAI(false)
+      if (phienAI.current === scope) setDangTaiLichSuAI(false)
     }
   }
 
-  function phucHoiDuThaoAI(muc) {
-    const form = document.querySelector('form[data-vb-muc="noi-dung"]')
+  async function dungNhapTrongHop(event) {
+    const form = event.currentTarget.form
+    const truong = form?.elements.namedItem('noiDungChinhThuc')
+    if (!truong || dangDungNhap) return
+    const scope = phienAI.current
+    const banDau = truong.value
+    setDangDungNhap(true)
+    setLoiDuThaoAI('')
+    try {
+      const muc = await aiApi.minutesFromSummary(cuocHopId, token)
+      if (phienAI.current !== scope || !truong.isConnected) return
+      if (truong.value !== banDau) {setLoiDuThaoAI('Nội dung đang soạn đã thay đổi. Hãy chọn lại bản nháp.');return}
+      if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng nháp AI đã lưu trong cuộc họp?')) return
+      truong.value = muc.noiDung
+      truong.dispatchEvent(new Event('input', { bubbles: true }))
+      capNhatBanXemTruoc(form)
+      setThongBaoGhiChu('Đã ghép nháp AI trong cuộc họp với điểm danh và kết quả bỏ phiếu đã chốt. Hãy rà soát trước khi lưu.')
+    } catch (loi) {
+      if (phienAI.current === scope) setLoiDuThaoAI(loi.message)
+    } finally {
+      if (phienAI.current === scope) setDangDungNhap(false)
+    }
+  }
+
+  function phucHoiDuThaoAI(muc, event) {
+    const form = event.currentTarget.form
     const truong = form?.elements.namedItem('noiDungChinhThuc')
     if (!truong) return
-    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo AI #' + muc.ketQuaAiId + '?')) return
+    if (truong.value.trim() && !window.confirm('Thay nội dung đang soạn bằng dự thảo #' + muc.ketQuaAiId + '?')) return
     truong.value = muc.noiDung
     truong.dispatchEvent(new Event('input', { bubbles: true }))
     capNhatBanXemTruoc(form)
-    setThongBaoGhiChu('Đã khôi phục dự thảo AI #' + muc.ketQuaAiId + '. Hãy kiểm tra và lưu thành phiên bản biên bản.')
+    setDuThaoAI(null)
+    setThongBaoGhiChu('Đã khôi phục dự thảo #' + muc.ketQuaAiId + '. Hãy kiểm tra và lưu thành phiên bản biên bản.')
   }
 
   async function docxDuocChon(event) {
@@ -420,12 +481,12 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 }
 
 
-  async function xuLyPhatHanh() {
+  async function xuLyPhatHanh(tep) {
     if (dangPhatHanh || bienBan?.trangThai !== 'DA_PHE_DUYET') return
     setDangPhatHanh(true)
     setLoiPhatHanh('')
     try {
-      setBienBan(await phatHanhBienBan(cuocHopId, token))
+      setBienBan(await phatHanhBienBan(cuocHopId, token, tep))
       baoKetQua('Đã phát hành biên bản.')
       onPhatHanh?.()
     } catch (error) {
@@ -436,6 +497,16 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
     }
   }
 
+  if (bienBan?.trangThai === 'DA_PHAT_HANH') return <BienBanDaPhatHanh key={cuocHopId} bienBan={bienBan} cuocHopId={cuocHopId} token={token} tenChuTri={tenChuTri} phienBan={phienBan} loiPhienBan={loiPhienBan} ghiChuGoc={ghiChuGoc} loiGhiChuGoc={loiGhiChuGoc} lanTai={lanTai} onTaiLai={()=>{setLanTai(n=>n+1);setLanTaiGhiChu(n=>n+1)}} onTaiGhiChu={()=>setLanTaiGhiChu(n=>n+1)}/>
+  const dangSoanBB = bienBan === null || (dangSua && coTheSua)
+  const banXemBB = bienBan !== undefined && (
+        <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
+          tieuDe={dangSoanBB ? (banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? `Biên bản cuộc họp: ${tieuDeCuocHop || cuocHopId}`.slice(0,255)) : (bienBan?.hieuLuc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop)}
+          noiDung={dangSoanBB ? (banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc) : (bienBan?.hieuLuc?.noiDung ?? bienBan?.noiDungChinhThuc)}
+          trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
+          ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
+
+  )
   return (
     <section className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -446,33 +517,41 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       <KhongGianVanBan coCheDo tenLoai="Biên bản" trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
         mucNguon={bienBan === null || (dangSua && coTheSua)
-          ? [['ghi-chu','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
+          ? [['ghi-chu-goc','Ghi chú gốc'],['ket-qua','Kết quả bỏ phiếu'],['trinh','Lưu / trình duyệt'],...(bienBanId ? [['lich-su','Lịch sử phiên bản']] : [])]
           : bienBanId ? [['thong-tin','Thông tin văn bản'],['tai-lieu','Tệp đính kèm'],...(coTheSua ? [['trinh','Trình duyệt']] : []),['lich-su','Lịch sử phiên bản']] : []}
-        banXem={bienBan !== undefined && (
-        <BanXemTruocVanBan cheDoDoc tenLoai="Biên bản cuộc họp" tenNguoiKy={tenChuTri}
-          tieuDe={bienBan?.hieuLuc?.tieuDe ?? banNhapXemTruoc?.tieuDe ?? bienBan?.tieuDe ?? tieuDeCuocHop}
-          noiDung={bienBan?.hieuLuc ? bienBan.hieuLuc.noiDung : banNhapXemTruoc?.noiDung ?? bienBan?.noiDungChinhThuc}
-          trangThai={nhanHieuLuc(bienBan, TEN_TRANG_THAI[bienBan?.trangThai] || 'Bản nháp')}
-          ngayPhatHanh={bienBan?.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? bienBan?.ngayPhatHanh} />
-      )}>
-      <details className="em-document-tools">
+        anDieuHuong={dangSoanBB} banXem={dangSoanBB ? undefined : banXemBB}>
+      {!dangSoanBB && (<details data-vb-muc="ghi-chu-goc" className="em-document-tools">
         <summary>Nhật ký ghi chú gốc · Chỉ đọc</summary>
         <p className="text-xs text-slate-500">Dữ liệu ghi nhận trong cuộc họp, không chỉnh sửa từ biên bản.</p>
         {loiGhiChuGoc && <p role="alert">{loiGhiChuGoc}</p>}
         {!loiGhiChuGoc && ghiChuGoc === null && <p>Đang tải…</p>}
         {ghiChuGoc?.length === 0 && <p>Chưa có ghi chú.</p>}
         {ghiChuGoc?.map(g => <article key={g.ghiChuId} className="border-b py-2 text-sm">
-          <strong>{g.chuDe} · {g.nguoiPhatBieu}</strong>
-          <p className="whitespace-pre-wrap">{g.yKien}</p>
-          <p className="whitespace-pre-wrap">{g.ketLuanChuTri}</p>
+          <strong>{g.nguoiPhatBieu || 'Chưa chỉ định'}</strong>{g.chuDe && <p className="text-xs text-slate-500">{g.chuDe}</p>}
+          <p className="whitespace-pre-wrap">{g.yKienChinh}</p>
+          <p className="whitespace-pre-wrap">{g.noiDungChot}</p>
         </article>)}
-      </details>
+      </details>)}
       <HieuLucVanBan vanBan={bienBan} token={token} cuocHopId={cuocHopId} loai="bien-ban" />
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
       {bienBan === undefined ? (
         !loiTai && <ChoDuLieu>Đang tải biên bản…</ChoDuLieu>
       ) : bienBan === null || (dangSua && coTheSua) ? (
-        <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
+        <form data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="em-bb-form">
+          <div className="em-bb-viewbar">
+            <div role="group" aria-label="Bố cục soạn biên bản">
+              {[['song-song','Hai cột'],['soan','Soạn rộng'],['xem','Đọc rộng']].map(([id,ten])=><button type="button" key={id} aria-pressed={boCucBB===id} onClick={()=>{setBoCucBB(id);if(id==='xem')setTabBB('xem-truoc')}}>{ten}</button>)}
+            </div>
+            <div className="em-bb-quick">
+              <button type="button" className="em-bb-ai-shortcut" onClick={()=>moTabBB('ai')}>{dangTaoDuThaoAI ? "Đang tạo dự thảo…" : duThaoAI ? "Đã có dự thảo" : nhapTrongHop ? "✦ Nháp AI đã lưu" : "✦ Trợ lý AI"}</button>
+              <button type="button" onClick={()=>moTabBB('nguon')}>Công cụ &amp; nguồn</button>
+            </div>
+          </div>
+          {thongBaoGhiChu && <p role="status" className="em-bb-notice">{thongBaoGhiChu}</p>}
+          {loiLuu && <p role="alert" className="em-bb-notice em-bb-error">{loiLuu}</p>}
+          <ChiaKhungVanBan className={'em-bb-grid em-bb-'+boCucBB} haiCot={boCucBB==='song-song'} tyLeMacDinh={59} khoaLuu="bien-ban-soan">
+            <section className="em-bb-editor" hidden={boCucBB==='xem'}>
+
           {bienBan?.trangThai === 'BI_TRA_LAI' && bienBan.yKienPhanHoi && (
             <p className="rounded-lg bg-amber-50 phong-toi:bg-phong-nhan-vang p-3 text-sm text-amber-950 phong-toi:text-phong-vang">
               Lý do trả lại: {bienBan.yKienPhanHoi}
@@ -492,52 +571,179 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             />
           </label>
 
-          <div className="em-draft-sources">
-            <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
-              className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
-              {dangNhapGhiChu ? 'Đang lấy ghi chú…' : 'Lấy ghi chú gốc và điểm danh'}
-            </button>
-            <button type="button" disabled={dangTaiGoiY || dangLuu} onClick={event=>{const el=event.currentTarget.form.querySelector('[data-vb-muc="ket-qua"]'); if(el) {el.open=true;el.scrollIntoView({block:'nearest'})};taiGoiY(event)}} className="border px-3 py-2 text-sm font-semibold">Lấy kết quả bỏ phiếu</button>
-            {thongBaoGhiChu && <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-luc">{thongBaoGhiChu}</p>}
-          </div>
 
-          <section className="space-y-3 rounded-lg border border-teal-200 bg-teal-50/60 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
+          <p className="text-xs text-slate-500">Đối chiếu dữ kiện và kết quả bỏ phiếu trước khi trình duyệt.</p>
+          <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
+            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={24} required onDinhDang={capNhatBanXemTruoc} />
+
+
+          {dangSua && (
+            <label className="block text-sm font-medium">
+              Ghi chú thay đổi
+              <input name="ghiChuThayDoi" className={LOP_TRUONG} />
+            </label>
+          )}
+
+
+          <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
+            <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
+          </details>
+
+            </section>
+            <aside className="em-bb-sidebar" ref={sidebarBB} hidden={boCucBB==='soan'}>
+              <div className="em-bb-tabs" role="group" aria-label="Công cụ hỗ trợ soạn biên bản">
+                {[
+                  ['xem-truoc','Xem trước'],['ai','✦ AI'],['nguon','Nguồn'],['ket-qua','Bỏ phiếu'],['docx','Word']
+                ].map(([id,ten])=><button key={id} type="button" aria-pressed={tabBB===id} onClick={()=>{setTabBB(id);if(boCucBB==='xem'&&id!=='xem-truoc')setBoCucBB('song-song')}}>{ten}</button>)}
+              </div>
+              <div className="em-bb-tool-body">
+                <div hidden={tabBB!=='xem-truoc'}>{banXemBB}</div>
+                <div hidden={tabBB!=='ai'}>
+          <section className="space-y-3">
             <div>
-              <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ AI soạn thảo biên bản từ toàn bộ dữ liệu</h3>
-              <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">AI kết hợp ghi chú đã lưu, phiên âm đã có, điểm danh và kết quả biểu quyết/bầu chọn đã chốt. Nội dung trả về chỉ là dự thảo để thư ký kiểm tra.</p>
+              <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ Trợ lý soạn thảo</h3>
+              <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">AI tổng hợp thảo luận; hệ thống ghép dữ liệu điểm danh và bỏ phiếu.</p>
             </div>
+            {nhapTrongHop && <div className="space-y-2 rounded-lg border border-teal-300 p-3 text-sm">
+              <strong>Nháp trong cuộc họp · Bản #{nhapTrongHop.tongHopId}</strong>
+              {nhapTrongHop.canTongHopLai ? <p className="text-xs text-amber-700">Nguồn ghi chú thay đổi hoặc chưa đầy đủ. Hãy tạo dự thảo mới bên dưới.</p> : <p className="text-xs">Ghép ngay với điểm danh và kết quả bỏ phiếu cuối cùng, không gọi Gemini.</p>}
+              <details><summary className="cursor-pointer text-xs">Xem nội dung nháp</summary><p className="whitespace-pre-wrap max-h-60 overflow-auto text-xs">{nhapTrongHop.noiDung}</p></details>
+              <button type="button" onClick={dungNhapTrongHop} disabled={nhapTrongHop.canTongHopLai || dangDungNhap || dangLuu || dangTrinh || dangTaoDuThaoAI} className="rounded border px-3 py-2 text-xs font-semibold">{dangDungNhap?'Đang ghép…':'Dùng nháp AI đã lưu'}</button>
+            </div>}
+            <details className="em-document-tools"><summary>Tạo dự thảo AI mới</summary><div className="mt-2 space-y-3">
+            <fieldset disabled={dangTaoDuThaoAI || dangDungNhap} className="grid gap-2">
+              <legend className="sr-only">Chế độ soạn thảo</legend>
+              {[
+                ['NHANH', 'Soạn thảo nhanh', 'Chỉ tổng hợp ghi chú; không gửi phiên âm.'],
+                ['CHUYEN_SAU', 'Soạn thảo chuyên sâu', 'Tổng hợp cả ghi chú và phiên âm đã lưu.'],
+              ].map(([ma, ten, moTa]) => <label key={ma} className={'flex cursor-pointer items-start gap-2 rounded-lg border p-3 ' + (cheDoAI === ma ? 'border-teal-600 bg-teal-50 phong-toi:bg-phong-mat' : 'border-slate-200 phong-toi:border-phong-vien')}>
+                <input type="radio" name="cheDoAI" value={ma} checked={cheDoAI===ma} onChange={()=>{setCheDoAI(ma);setXacNhanGuiAI(false)}} />
+                <span><strong className="block text-sm">{ten}</strong><span className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">{moTa}</span></span>
+              </label>)}
+            </fieldset>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={taoLaiAI} onChange={e=>setTaoLaiAI(e.target.checked)} disabled={dangTaoDuThaoAI}/>
+              Tạo bản mới thay vì dùng lại dự thảo khi nguồn không đổi
+            </label>
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" checked={xacNhanGuiAI} onChange={e=>setXacNhanGuiAI(e.target.checked)} disabled={dangTaoDuThaoAI} />
-              <span>Tôi xác nhận có quyền và đồng ý gửi dữ liệu cuộc họp (ghi chú, phiên âm và kết quả liên quan) đến nhà cung cấp AI để tạo dự thảo.</span>
+              <span>Tôi xác nhận có quyền và đồng ý gửi ghi chú{cheDoAI === 'CHUYEN_SAU' ? ' và phiên âm' : ''} đến nhà cung cấp AI. Điểm danh và kết quả bỏ phiếu được ghép tại hệ thống.</span>
             </label>
-            <button type="button" onClick={taoDuThaoAI} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangLuu || dangTrinh}
+            <button type="button" onClick={event => taoDuThaoAI(event, false)} disabled={!xacNhanGuiAI || dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
               aria-busy={dangTaoDuThaoAI}
               className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-              {dangTaoDuThaoAI ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}
+              {dangTaoDuThaoAI && !dangTongHopHeThong ? 'Đang chờ AI hoàn tất…' : 'Tạo dự thảo biên bản bằng AI'}
             </button>
+            </div></details>
             {dangTaoDuThaoAI && <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-teal-200 bg-white/80 p-3 text-sm text-teal-900 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-xanh">
               <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-teal-700 border-t-transparent" />
-              <span><strong>Đang gửi dữ liệu và chờ phản hồi từ AI.</strong><br />Yêu cầu đang được xử lý. Không đóng trang hoặc bấm tạo lại; nội dung bạn đang chỉnh sửa vẫn được giữ nguyên trong lúc chờ.</span>
+              <span><strong>Đang xử lý dự thảo ({dangTongHopHeThong ? 'dữ liệu hệ thống, không Gemini' : cheDoAI === 'NHANH' ? 'nhanh' : 'chuyên sâu'}).</strong><br />Bạn có thể tiếp tục soạn hoặc rời trang. Nội dung hiện tại không tự bị thay thế.</span>
             </div>}
-            {loiDuThaoAI && <p role="alert" className="text-sm text-red-700">{loiDuThaoAI}</p>}
-            {duThaoAI && <p role="status" className="text-xs text-teal-800 phong-toi:text-phong-xanh">Dự thảo AI #{duThaoAI.ketQuaAiId} · {duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Đã đưa nội dung vào ô biên bản, chưa lưu thành biên bản chính thức.</p>}
+            {tacVuBB.job?.trangThai==='CHO_XU_LY' && <p role="status" className="text-xs">Đang xếp hàng chờ xử lý.</p>}
+            {tacVuBB.loiKetNoi && <p role="status" className="text-xs text-amber-700">Chưa nhận được trạng thái mới: {tacVuBB.loiKetNoi}. Hệ thống sẽ kiểm tra lại.</p>}
+            {loiDuThaoAI && <div role="alert" className="space-y-1 rounded-lg border border-rose-300 p-3 text-sm text-red-700">
+              <strong>Lỗi xử lý AI</strong><p>{loiDuThaoAI}</p>
+              <p className="text-xs">Nội dung đang soạn không bị thay đổi. Bạn có thể sử dụng dự thảo đã lưu hoặc tạo bản từ dữ liệu hệ thống.</p>
+            </div>}
+            <div className="space-y-2 rounded-lg border p-3 text-sm">
+              <strong>Soạn thảo không cần Gemini</strong>
+              <p className="text-xs">Tập hợp ghi chú gốc, người phát biểu, kết luận đã ghi nhận, điểm danh và kết quả bỏ phiếu. Không gửi dữ liệu ra ngoài.</p>
+              <button type="button" onClick={event => taoDuThaoAI(event, true)} disabled={dangTaoDuThaoAI || dangDungNhap || dangLuu || dangTrinh}
+                className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">{dangTongHopHeThong ? 'Đang ghép dữ liệu…' : 'Tạo dự thảo từ dữ liệu hệ thống'}</button>
+            </div>
+            {duThaoAI && <div role="status" className="space-y-2 rounded-lg border border-teal-200 p-3 text-sm phong-toi:border-phong-vien">
+              <p className="font-semibold text-teal-800 phong-toi:text-phong-xanh">{duThaoAI.cheDo === 'HE_THONG' ? 'Dự thảo hệ thống (không dùng Gemini)' : duThaoAI.taiSuDung ? 'Đã tìm thấy dự thảo phù hợp' : 'Đã hoàn thành dự thảo'} #{duThaoAI.ketQuaAiId}</p>
+              <p className="text-xs">{duThaoAI.model} · {duThaoAI.nguon?.soGhiChu ?? 0} ghi chú · {duThaoAI.nguon?.soPhienAm ?? 0} phiên âm · {duThaoAI.nguon?.soKetQuaBQBC ?? 0} kết quả BQ/BC. Chưa thay đổi nội dung biên bản.</p>
+              {duThaoAI.canhBao && <p role="alert" className="rounded border border-amber-300 p-2 text-xs text-amber-700">{duThaoAI.canhBao}</p>}
+              <button type="button" onClick={e=>phucHoiDuThaoAI(duThaoAI,e)} disabled={dangLuu || dangTrinh} className="rounded border px-3 py-2 text-xs font-semibold">Dùng dự thảo này</button>
+            </div>}
             <details className="text-sm">
               <summary className="cursor-pointer font-semibold" onClick={()=>{if(!lichSuDuThaoAI.length) taiLichSuDuThaoAI()}}>Lịch sử dự thảo AI</summary>
               <div className="mt-2 space-y-2">
                 <button type="button" onClick={taiLichSuDuThaoAI} disabled={dangTaiLichSuAI}
                   className="rounded-lg border px-3 py-1.5 text-xs">{dangTaiLichSuAI ? 'Đang tải…' : 'Tải lịch sử dự thảo'}</button>
                 {lichSuDuThaoAI.map(muc=><div key={muc.ketQuaAiId} className="flex flex-wrap items-center gap-2 rounded border p-2">
-                  <span className="min-w-0 flex-1 text-xs">Dự thảo AI #{muc.ketQuaAiId} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
-                  <button type="button" onClick={()=>phucHoiDuThaoAI(muc)} className="rounded border px-2 py-1 text-xs">Dùng bản này</button>
+                  <span className="min-w-0 flex-1 text-xs">Dự thảo #{muc.ketQuaAiId} · {muc.cheDo === 'HE_THONG' ? 'Hệ thống · không Gemini' : muc.cheDo === 'NHANH' ? 'Nhanh' : muc.cheDo === 'CHUYEN_SAU' ? 'Chuyên sâu' : 'Bản cũ'} · {muc.nguon?.soGhiChu ?? 0} ghi chú · {muc.nguon?.soPhienAm ?? 0} phiên âm</span>
+                  {muc.canhBao && <p className="basis-full text-xs text-amber-700">{muc.canhBao}</p>}
+                  <button type="button" onClick={e=>phucHoiDuThaoAI(muc,e)} disabled={dangLuu || dangTrinh} className="rounded border px-2 py-1 text-xs">Dùng bản này</button>
                 </div>)}
                 {!dangTaiLichSuAI && lichSuDuThaoAI.length===0 && <p className="text-xs text-slate-500">Chưa có dự thảo AI được lưu.</p>}
               </div>
             </details>
           </section>
-          <section className="space-y-3 rounded-lg border p-3">
+
+                </div>
+                <div hidden={tabBB!=='nguon'} className="space-y-3">
+                  <h3 className="font-semibold">Nguồn dữ liệu cuộc họp</h3>
+          <div className="em-bb-source-actions">
+            <button type="button" onClick={nhapGhiChu} disabled={dangNhapGhiChu || dangLuu}
+              className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold disabled:opacity-60">
+              {dangNhapGhiChu ? 'Đang lấy dữ liệu…' : 'Lấy thông tin, điểm danh & ghi chú'}
+            </button>
+            <button type="button" disabled={dangNhapGhiChu || dangLuu || !ghiChuGoc?.length}
+              onClick={event => nhapGhiChu(event, true)} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-60">
+              Chèn ghi chú gốc
+            </button>
+          </div>
+
+
+      <details data-vb-muc="ghi-chu-goc" className="em-document-tools">
+        <summary>Nhật ký ghi chú gốc · Chỉ đọc</summary>
+        <p className="text-xs text-slate-500">Dữ liệu ghi nhận trong cuộc họp, không chỉnh sửa từ biên bản.</p>
+        {loiGhiChuGoc && <p role="alert">{loiGhiChuGoc}</p>}
+        {!loiGhiChuGoc && ghiChuGoc === null && <p>Đang tải…</p>}
+        {ghiChuGoc?.length === 0 && <p>Chưa có ghi chú.</p>}
+        {ghiChuGoc?.map(g => <article key={g.ghiChuId} className="border-b py-2 text-sm">
+          <strong>{g.chuDe} · {g.nguoiPhatBieu}</strong>
+          <p className="whitespace-pre-wrap">{g.yKienChinh}</p>
+          <p className="whitespace-pre-wrap">{g.noiDungChot}</p>
+        </article>)}
+      </details>
+
+          <details data-vb-muc="ghi-chu" className="em-document-tools">
+            <summary>Ghi chú kèm biên bản</summary>
+            <SoanThaoVanBan nhan="Ghi chú kèm biên bản" name="noiDungGoc"
+              defaultValue={bienBan?.noiDungGoc ?? ''} rows={8} />
+          </details>
+
+
+                </div>
+                <div hidden={tabBB!=='ket-qua'}>
+            <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">Nhập / xuất DOCX và đối chiếu phiên bản</h3>
-              <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu || dangTaoDuThaoAI}
+              <div>
+                <h3 className="font-semibold">Kết quả bỏ phiếu</h3>
+                <p className="text-sm text-slate-500">Chỉ nguồn đã chốt hoặc đã đóng.</p>
+              </div>
+              <button type="button" onClick={taiGoiY} disabled={dangTaiGoiY || dangLuu}
+                className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-60">
+                {dangTaiGoiY ? 'Đang đối chiếu…' : goiY === null ? 'Xem gợi ý kết quả' : 'Tải lại kết quả'}
+              </button>
+            </div>
+            {loiGoiY && <p role="status" className="text-sm text-amber-700">{loiGoiY}</p>}
+            {goiY?.length === 0 && <p className="text-sm">Chưa có kết quả đủ điều kiện tổng hợp.</p>}
+            {goiY?.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+              <span>{goiY.length} khối kết quả · {goiY.filter(m => m.batThuong).length} nguồn cần kiểm tra</span>
+              <button type="button" disabled={dangLuu || dangTaiGoiY || !goiY.some(m => !m.batThuong)}
+                onClick={chenTatCaKetQua} className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">Chèn tất cả kết quả còn thiếu</button>
+            </div>}
+            {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
+                <button type="button" disabled={dangLuu || muc.batThuong}
+                  onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
+              </div>
+              <details className="em-bb-result-detail"><summary className="cursor-pointer text-xs font-semibold">Xem chi tiết kết quả</summary><p className="mt-2 whitespace-pre-wrap text-sm">{muc.noiDung}</p></details>
+              {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
+            </div>)}
+            </section>
+
+                </div>
+                <div hidden={tabBB!=='docx'}>
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">Nhập / xuất Word</h3>
+              <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu}
                 className="rounded-lg border px-3 py-2 text-sm font-semibold">Xuất bản đang soạn (.docx)</button>
             </div>
             <label className="block text-sm">
@@ -561,64 +767,20 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
               </div>
             </div>}
           </section>
-          <p className="text-xs text-slate-500">Thư ký được tự do diễn đạt, bổ sung câu dẫn và giải thích; không được làm sai lệch dữ kiện, kết quả BQ/BC hoặc kết luận đã xác nhận.</p>
-          <SoanThaoVanBan nhan="Nội dung chính thức" name="noiDungChinhThuc"
-            defaultValue={bienBan?.noiDungChinhThuc ?? ''} rows={24} required onDinhDang={capNhatBanXemTruoc} />
 
-          <details data-vb-muc="ghi-chu" className="em-document-tools">
-            <summary>Ghi chú gốc</summary>
-            <SoanThaoVanBan nhan="Ghi chú gốc" name="noiDungGoc"
-              defaultValue={bienBan?.noiDungGoc ?? ''} rows={8} />
-          </details>
-
-          <details data-vb-muc="ket-qua" className="em-document-tools">
-            <summary>Đối chiếu và chèn kết quả biểu quyết / bầu chọn</summary>
-            <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="font-semibold">Đối chiếu kết quả bầu chọn và biểu quyết</h3>
-                <p className="text-sm text-slate-500">Chỉ kết quả đã chốt hoặc đã đóng. Kiểm tra trước khi đưa vào biên bản.</p>
+                </div>
               </div>
-              <button type="button" onClick={taiGoiY} disabled={dangTaiGoiY || dangLuu}
-                className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-60">
-                {dangTaiGoiY ? 'Đang đối chiếu…' : goiY === null ? 'Xem gợi ý kết quả' : 'Tải lại kết quả'}
-              </button>
-            </div>
-            {loiGoiY && <p role="status" className="text-sm text-amber-700">{loiGoiY}</p>}
-            {goiY?.length === 0 && <p className="text-sm">Chưa có kết quả đủ điều kiện tổng hợp.</p>}
-            {goiY?.map(muc => <div key={muc.ma} className="space-y-2 rounded-lg border p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{muc.loai === 'BAU_CHON' ? 'Bầu chọn' : 'Biểu quyết'} · {muc.tieuDe}</strong>
-                <button type="button" disabled={dangLuu || muc.batThuong}
-                  onClick={event => chenGoiY(event, muc)} className="rounded-lg border px-3 py-1.5 text-sm disabled:opacity-50">Đưa vào biên bản</button>
-              </div>
-              <p className="whitespace-pre-wrap text-sm">{muc.noiDung}</p>
-              {muc.canhBao.map(c => <p key={c} className="text-sm text-amber-700">{c}</p>)}
-            </div>)}
-            </section>
-          </details>
-
-          {dangSua && (
-            <label className="block text-sm font-medium">
-              Ghi chú thay đổi
-              <input name="ghiChuThayDoi" className={LOP_TRUONG} />
-            </label>
-          )}
-
-          {loiLuu && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiLuu}</p>}
-
-          <details className="em-document-tools"><summary>Ghi chú trình duyệt (không bắt buộc)</summary>
-            <textarea name="ghiChuTrinh" aria-label="Ghi chú trình duyệt" rows={2} className={LOP_TRUONG}/>
-          </details>
-          <div className="em-drafting-save"><button value="luu" aria-busy={nutDangLuu === 'luu'}
+            </aside>
+          </ChiaKhungVanBan>
+          <div hidden={boCucBB==='xem'} className="em-drafting-save em-bb-save" data-vb-muc="trinh"><span className="em-bb-save-status">{dangLuu || dangTrinh ? "Đang xử lý…" : banNhapXemTruoc ? "Có nội dung đang soạn" : bienBanId ? "Bản đã lưu" : "Chưa lưu biên bản"}</span><button value="luu" aria-busy={nutDangLuu === 'luu'}
             type="submit"
             disabled={dangLuu || dangTrinh || dangNhapGhiChu}
-            className="border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {nutDangLuu === 'luu' ? 'Đang lưu…' : dangSua ? 'Lưu chỉnh sửa' : 'Lưu nháp biên bản'}
           </button>
           <button type="submit" value="trinh" aria-busy={nutDangLuu === 'trinh'} disabled={dangLuu || dangTrinh || dangNhapGhiChu || coTepChuaLuu}
-            className="border border-teal-700 bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            className="rounded-lg border border-teal-700 bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
             {dangTrinh ? 'Đang trình…' : nutDangLuu === 'trinh' ? 'Đang lưu và trình…' : 'Lưu và trình duyệt'}
           </button>
           {dangSua && <button type="button" className="em-action" disabled={dangLuu || dangNhapGhiChu}
@@ -663,7 +825,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
             <button
               type="button"
               disabled={coTepChuaLuu || dangTrinh || dangLuu}
-              onClick={() => setDangSua(true)}
+              onClick={() => { setBoCucBB('song-song'); setTabBB('xem-truoc'); setDangSua(true) }}
               className="rounded-lg border border-slate-300 phong-toi:border-phong-vien px-4 py-2 text-sm font-semibold"
             >
               Sửa biên bản
@@ -689,12 +851,12 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
                       {dangDoiChieu ? 'Đang kiểm tra…' : 'Kiểm tra bản đã lưu'}
                     </button>
                   </div>
-                  <p className="text-sm text-slate-500">Kiểm tra các khối kết quả theo dữ liệu gốc; chưa phân tích ngữ nghĩa bằng AI.</p>
+                  <p className="text-sm text-slate-500">Kiểm tra mã nguồn, số phiếu, hình thức bỏ phiếu, nhãn trúng vòng và kết quả chung cuộc. Thông tin họp, điểm danh và diễn giải cần thư ký tự đối chiếu.</p>
                   {baoCaoDoiChieu && <>
                     <p role="status" className="text-sm font-semibold">{baoCaoDoiChieu.duocTrinh ? 'Các khối kết quả đều khớp.' : 'Có mục cần sửa trước khi trình.'}</p>
                     {baoCaoDoiChieu.cacMuc.length === 0 && <p className="text-sm">Không có kết quả đã chốt cần đối chiếu.</p>}
-                    {baoCaoDoiChieu.cacMuc.map(muc => <details key={muc.ma} className="rounded border p-2 text-sm">
-                      <summary className="cursor-pointer">{muc.tieuDe} · {({KHOP:'Khớp', THIEU:'Thiếu', TRUNG:'Trùng', KHONG_KHOP:'Không khớp', NGUON_BAT_THUONG:'Nguồn bất thường', KHONG_CO_NGUON:'Không có nguồn'})[muc.trangThai]}</summary>
+                    {baoCaoDoiChieu.cacMuc.map((muc, i) => <details key={muc.ma + '-' + i} className="rounded border p-2 text-sm">
+                      <summary className="cursor-pointer">{muc.tieuDe} · {({KHOP:'Khớp', THIEU:'Thiếu', TRUNG:'Trùng', KHONG_KHOP:'Không khớp', NGUON_BAT_THUONG:'Nguồn bất thường', KHONG_CO_NGUON:'Không có nguồn', MA_NGUON_SAI:'Sai mã nguồn'})[muc.trangThai]}</summary>
                       <p className="mt-2 whitespace-pre-wrap">{muc.noiDungNguon}</p>
                       {muc.canhBao.map(c => <p key={c} className="text-amber-700">{c}</p>)}
                     </details>)}
@@ -725,10 +887,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
       {bienBan?.trangThai === 'DA_PHE_DUYET' && (
         <div className="space-y-2">
-          <button type="button" onClick={xuLyPhatHanh} disabled={dangPhatHanh} aria-busy={dangPhatHanh}
-            className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            {dangPhatHanh ? 'Đang phát hành…' : 'Phát hành biên bản'}
-          </button>
+          <PhatHanhKemTep tenLoai="biên bản" dangXuLy={dangPhatHanh} onPhatHanh={xuLyPhatHanh} />
           {loiPhatHanh && <p role="alert" className="text-sm text-red-800">{loiPhatHanh}</p>}
         </div>
       )}

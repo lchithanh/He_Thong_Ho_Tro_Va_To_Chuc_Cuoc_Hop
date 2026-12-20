@@ -3,16 +3,17 @@ import { useState } from 'react'
 
 export default function BanXemTruocVanBan({
   tenLoai, tieuDe, noiDung, trangThai, thongTin = [],
-  tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN, tenNguoiKy, ngayPhatHanh, cheDoDoc = false,
+  tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN, tenNguoiKy, ngayPhatHanh, cheDoDoc = false, vanBanDaPhatHanh = false,
 }) {
   const [dangXuat, setDangXuat] = useState(false)
   const [loiXuat, setLoiXuat] = useState(false)
   async function xuat(kieu) {
+    if (trangThai === 'Đã thu hồi') return
     setDangXuat(true)
     setLoiXuat(false)
     try {
       const { taoBanSao } = await import('./xuatVanBan.js')
-      const blob = await taoBanSao({tenLoai, tieuDe, noiDung, trangThai}, kieu)
+      const blob = await taoBanSao({tenLoai, tieuDe, noiDung, trangThai, tenCoQuan, tenNguoiKy, ngayPhatHanh, thongTin}, kieu)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = 'Ban-sao-' + tenLoai + '.' + kieu
@@ -25,7 +26,9 @@ export default function BanXemTruocVanBan({
     }
   }
   const [hienViTriDau, setHienViTriDau] = useState(false)
-  const [xemA4, setXemA4] = useState(!cheDoDoc)
+  const [xemA4, setXemA4] = useState(true)
+  const coTieuDeTrongNoiDung = vanBanDaPhatHanh && /^\s*BIÊN BẢN CUỘC HỌP\s*(?:\r?\n|$)/i.test(noiDung || '')
+  const coChuKyTrongNoiDung = vanBanDaPhatHanh && /Chủ trì cuộc họp\s+Thư ký cuộc họp/i.test(noiDung || '')
   const tieuDeVanBan = tieuDe?.trim() || 'Chưa có tiêu đề'
   const ngay = ngayPhatHanh ? new Date(ngayPhatHanh) : null
   const diaDanh = import.meta.env.VITE_DIA_DANH_VAN_BAN?.trim()
@@ -48,17 +51,17 @@ export default function BanXemTruocVanBan({
           className="rounded-md border border-slate-300 phong-toi:border-phong-vien px-2 py-1 text-xs font-semibold text-slate-700 phong-toi:text-phong-chu-phu aria-pressed:border-red-300 aria-pressed:bg-red-50 aria-pressed:text-red-800">
           Vị trí con dấu
         </button>}
-        {noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
-          <span>{dangXuat ? 'Đang xuất…' : 'Tải bản sao'}</span>
+        {trangThai !== 'Đã thu hồi' && noiDung?.trim() && <div className="flex items-center gap-2 text-xs">
+          <span>{dangXuat ? 'Đang xuất…' : vanBanDaPhatHanh ? 'Tải bản sao A4 (không phải PDF chính thức)' : 'Tải bản sao A4'}</span>
           {['docx','pdf'].map(kieu => <button key={kieu} type="button" disabled={dangXuat}
             className="rounded border px-2 py-1 font-semibold hover:border-teal-600"
             onClick={()=>xuat(kieu)}>{kieu === 'docx' ? 'Word' : 'PDF'}</button>)}
         </div>}
         {loiXuat && <p role="alert">Không thể xuất văn bản. Hãy thử lại.</p>}
       </header>
-      {!xemA4 ? <article className="em-reading-view bg-white px-4 py-4 text-sm leading-relaxed phong-toi:bg-phong-mat">
-        <p className="text-xs font-medium uppercase text-slate-500 phong-toi:text-phong-chu-phu">{tenLoai}</p>
-        <h5 className="mb-3 mt-1 break-words font-bold">{tieuDeVanBan}</h5>
+      {trangThai === 'Đã thu hồi' ? <p role="status" className="bg-rose-50 p-5 text-sm font-semibold text-rose-800">Văn bản đã thu hồi, không còn hiệu lực. Xem bản gốc trong lịch sử phát hành.</p> : !xemA4 ? <article className="em-reading-view bg-white px-4 py-4 text-sm leading-relaxed phong-toi:bg-phong-mat">
+        {!coTieuDeTrongNoiDung && <><p className="text-xs font-medium uppercase text-slate-500 phong-toi:text-phong-chu-phu">{tenLoai}</p>
+        <h5 className="mb-3 mt-1 break-words font-bold">{tieuDeVanBan}</h5></>}
         {thongTin.length>0 && <dl className="mb-4 border-b border-slate-200 pb-3 text-xs phong-toi:border-phong-vien">
           {thongTin.map(([nhan,giaTri])=><div key={nhan} className="flex flex-wrap gap-x-2 py-0.5"><dt className="font-semibold">{nhan}:</dt><dd className="break-words">{giaTri}</dd></div>)}
         </dl>}
@@ -88,8 +91,8 @@ export default function BanXemTruocVanBan({
               </div>
             </header>
             <header className="mb-5 mt-7 text-center">
-              <p className="font-bold uppercase">{tenLoai}</p>
-              <h5 className="mt-1 break-words font-bold">{tieuDeVanBan}</h5>
+              {!coTieuDeTrongNoiDung && <><p className="font-bold uppercase">{tenLoai}</p>
+              <h5 className="mt-1 break-words font-bold">{tieuDeVanBan}</h5></>}
               {(trangThai === 'Đã thu hồi' || trangThai?.startsWith('Hiện hành · Bản')) &&
                 <p className="mt-2 text-sm font-semibold">{trangThai}</p>}
             </header>
@@ -104,7 +107,7 @@ export default function BanXemTruocVanBan({
               </dl>
             )}
             <NoiDungSoanThao noiDung={noiDung || 'Chưa có nội dung văn bản.'} />
-            <footer className="ml-auto mt-8 w-full max-w-52 text-center">
+            {!coChuKyTrongNoiDung && <footer className="ml-auto mt-8 w-full max-w-52 text-center">
               <p className="font-bold">Chủ trì cuộc họp</p>
               <div className="relative mx-auto mt-2 flex h-12 w-28 items-end justify-center border-b border-slate-300 text-[0.72em] italic text-slate-600">
                 Vị trí ký
@@ -115,7 +118,7 @@ export default function BanXemTruocVanBan({
                 )}
               </div>
               {tenNguoiKy && <p className="mt-2 break-words font-bold">{tenNguoiKy}</p>}
-            </footer>
+            </footer>}
           </article>
         </div>
       </div>}

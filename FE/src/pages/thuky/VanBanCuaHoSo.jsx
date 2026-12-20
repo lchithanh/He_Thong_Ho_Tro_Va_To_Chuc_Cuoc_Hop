@@ -9,6 +9,7 @@ import {
 } from '../../api/bienBanApi.js'
 import { layKetLuanTheoCuocHop, phatHanhKetLuan, xuLyDuyetKetLuan } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
+import PhatHanhKemTep from '../../components/PhatHanhKemTep.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import KhongGianVanBan from './KhongGianVanBan.jsx'
 
@@ -72,14 +73,14 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     }
   }
 
-  async function xuLyPhatHanh() {
+  async function xuLyPhatHanh(tep) {
     if (!coThePhatHanh || dangXuLy) return
     setDangXuLy(true)
     setLoiXuLy('')
     setThongBao('')
     try {
       const phatHanh = laKetLuan ? phatHanhKetLuan : phatHanhBienBan
-      setVanBan(await phatHanh(cuocHopId, token))
+      setVanBan(await phatHanh(cuocHopId, token, tep))
       onPhatHanh?.()
     } catch (error) {
       setLoiXuLy(error.message)
@@ -91,7 +92,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     const controller = new AbortController()
     const tai = laKetLuan ? layKetLuanTheoCuocHop : layBienBanTheoCuocHop
     tai(cuocHopId, token, controller.signal)
-      .then((duLieu) => { if (!controller.signal.aborted) setVanBan(duLieu) })
+      .then((duLieu) => { if (!controller.signal.aborted) { setVanBan(duLieu); setLoi('') } })
       .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
     return () => controller.abort()
   }, [cuocHopId, token, laKetLuan, phienDongBo])
@@ -103,7 +104,8 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
     <KhongGianVanBan coCheDo cheDoDoc chiDoc={!choPhepXuLy && !choPhepDieuChinh} tenLoai={laKetLuan ? 'Kết luận' : 'Biên bản'} trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai])} banXem={(
       <BanXemTruocVanBan cheDoDoc
         tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
-        tieuDe={vanBan.tieuDe}
+        vanBanDaPhatHanh={vanBan.trangThai === 'DA_PHAT_HANH'}
+        tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe}
         trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}
         tenNguoiKy={tenChuTri}
         ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
@@ -118,7 +120,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       />
     )}>
       <HieuLucVanBan vanBan={vanBan} loai={loai} cuocHopId={cuocHopId} token={token} choPhepDieuChinh={choPhepDieuChinh}
-        onDaXuLy={hieuLuc => setVanBan(cu => ({...cu, hieuLuc, tieuDe: hieuLuc.tieuDe, noiDung: hieuLuc.noiDung, noiDungChinhThuc: hieuLuc.noiDung}))} />
+        onDaXuLy={hieuLuc => setVanBan(cu => ({...cu, hieuLuc}))} />
       <TaiLieuKetLuan loai={loai} cuocHopId={cuocHopId} token={token} />
       {loiXuLy && <p role="alert" className="text-sm text-red-800">{loiXuLy}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
@@ -145,10 +147,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
         </form>
       )}
       {coThePhatHanh && (
-        <button type="button" disabled={dangXuLy} onClick={xuLyPhatHanh}
-          className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {dangXuLy ? 'Đang phát hành…' : laKetLuan ? 'Phát hành kết luận' : 'Phát hành biên bản'}
-        </button>
+        <PhatHanhKemTep tenLoai={laKetLuan ? 'kết luận' : 'biên bản'} dangXuLy={dangXuLy} onPhatHanh={xuLyPhatHanh} />
       )}
     </KhongGianVanBan>
   )

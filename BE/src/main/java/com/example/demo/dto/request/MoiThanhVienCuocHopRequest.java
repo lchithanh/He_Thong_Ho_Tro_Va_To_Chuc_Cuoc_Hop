@@ -8,6 +8,8 @@ public record MoiThanhVienCuocHopRequest(
         @NotNull(message = "Vui lòng chọn người tham dự")
         @Positive(message = "ID người tham dự phải lớn hơn 0")
         Integer nguoiDuocMoiId,
-        @NotNull @Valid NoiDungThuMoi thuMoi
+        @NotNull @Valid NoiDungThuMoi thuMoi,
+        @jakarta.validation.constraints.Size(max = 25) String loaiThamDu
 ) {
+    public MoiThanhVienCuocHopRequest(Integer nguoiDuocMoiId, NoiDungThuMoi thuMoi) { this(nguoiDuocMoiId, thuMoi, null); }
 }

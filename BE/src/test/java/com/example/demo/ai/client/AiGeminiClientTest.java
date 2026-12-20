@@ -477,4 +477,105 @@ class AiGeminiClientTest {
                 result.text()
         );
     }
+
+    @Test
+    void minutesFastModeSwitchesOnceWithinSharedBudget() throws Exception {
+        var unavailable = response(503, "{}");
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable, success);
+        var result = client.generateMinutes(PRIMARY, PARTS, false);
+        assertEquals(FALLBACK, result.model());
+        assertTrue(result.canhBao().contains("Gemini HTTP 503"));
+        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(2)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+        var calls = requests.getAllValues();
+        assertTrue(calls.get(0).uri().toString().contains(PRIMARY + ":generateContent"));
+        assertTrue(calls.get(1).uri().toString().contains(FALLBACK + ":generateContent"));
+        assertEquals(java.time.Duration.ofSeconds(45), calls.get(0).timeout().orElseThrow());
+        assertTrue(calls.get(1).timeout().orElseThrow().compareTo(java.time.Duration.ofSeconds(45)) < 0);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {400, 401, 403, 404, 429})
+    void minutesDoesNotRetryPermanentProviderErrors(int status) throws Exception {
+        var error = response(status, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(error);
+        assertEquals(status, assertThrows(AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void minutesStopsAfterFallbackFailure() throws Exception {
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        verify(http, times(2)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void minutesWithoutFallbackKeepsOriginalError() throws Exception {
+        when(config.fallbackModelFor(PRIMARY)).thenReturn(null);
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        assertEquals(503, assertThrows(AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void minutesDeepModeUsesIndependentTimeout() throws Exception {
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(success);
+        assertEquals(PRIMARY, client.generateMinutes(PRIMARY, PARTS, true).model());
+        ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+        assertEquals(java.time.Duration.ofSeconds(120), requests.getValue().timeout().orElseThrow());
+    }
+    @Test
+    void minutesTemporarilyStopsAfterRepeatedProviderFailures() throws Exception {
+        var unavailable = response(503, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        for (int i = 0; i < 3; i++)
+            assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_CIRCUIT_OPEN", blocked.code());
+        verify(http, times(6)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void quotaErrorIsExplicitAndStopsRepeatedRequests() throws Exception {
+        var quota = response(429, "{}");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(quota);
+        var first = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_RATE_LIMIT", first.code());
+        assertEquals(429, first.safeBody().get("providerStatus"));
+        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_RATE_LIMIT_COOLDOWN", blocked.code());
+        assertEquals(429, blocked.httpStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void timeoutHasDistinctCodeAndIsNotRetried() throws Exception {
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenThrow(new java.net.http.HttpTimeoutException("test"));
+        var failure = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_TIMEOUT", failure.code());
+        assertEquals(504, failure.httpStatus());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void invalidApiKeyReasonIsNotConfusedWithInvalidPrompt() throws Exception {
+        var invalid = response(400, """
+            {"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}
+            """);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(invalid);
+        var error = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        assertEquals("AI_AUTHENTICATION", error.code());
+        assertEquals(400, error.safeBody().get("providerStatus"));
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
 }

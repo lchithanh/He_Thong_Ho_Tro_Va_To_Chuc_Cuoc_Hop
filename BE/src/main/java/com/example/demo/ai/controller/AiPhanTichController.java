@@ -38,8 +38,7 @@ public class AiPhanTichController {
         return history.chiTiet(cuocHopId, users.layNguoiDungId(auth), id);
     }
     @ExceptionHandler(AiGeminiException.class)
-    public ResponseEntity<Map<String,String>> providerError(AiGeminiException e) {
-        return ResponseEntity.status(e.providerStatus()==429 ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY)
-            .body(Map.of("message", e.getMessage()));
+    public ResponseEntity<Map<String, Object>> providerError(AiGeminiException e) {
+        return ResponseEntity.status(e.httpStatus()).body(e.safeBody());
     }
 }

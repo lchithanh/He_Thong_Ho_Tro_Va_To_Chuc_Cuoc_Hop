@@ -191,7 +191,8 @@ public class ChuyenCapPheDuyetService {
         lichSuPheDuyetService.ghiNhan(cuocHopId, null, null, thuKyId, "KE_HOACH", "TU_CHOI", lyDo.trim(), yc);
         thongBaoService.gui(ch, thuKyId, "KE_HOACH_TU_CHOI_TIEP_NHAN",
                 "Người rà soát đã từ chối tiếp nhận hồ sơ",
-                lyDo.trim(), yc.getNguoiTrinh(), ch.getNguoiDeXuat());
+                lyDo.trim(), yc.getNguoiTrinh(), ch.getNguoiDeXuat(),
+                phanCongXuLyKeHoachService.layThuKyBanDau(cuocHopId), yc.getThuKyBanGiao());
     }
 
     private void ganThuKyLanhDao(CuocHop ch, NguoiDung thuKy) {

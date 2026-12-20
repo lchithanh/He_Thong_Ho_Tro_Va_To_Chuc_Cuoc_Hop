@@ -89,7 +89,19 @@ class QuyTrinhKetLuanServiceTest {
         assertSame(kl, ketQua);
         assertEquals("DA_PHAT_HANH", kl.getTrangThai());
         assertNotNull(kl.getNgayPhatHanh());
+        var lichSu = LichSuVanBanPhatHanh.doc(kl.getLichSuSauPhatHanh());
+        assertEquals(1,lichSu.size());
+        assertEquals(2,lichSu.getFirst().nguoiDungId());
         verify(doiChieu).kiemTraBatBuoc(hop, "Nội dung");
+    }
+
+    @Test
+    void tuChoiTrinhKhiBanGocKhacBanDaLuu() {
+        kl.setTieuDe("Tiêu đề mới");
+        assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,()->
+                service.trinhDuyetKetLuan(1,null,3,true,"Tiêu đề cũ","Nội dung")).getStatusCode());
+        assertEquals("NHAP",kl.getTrangThai());
+        verify(yeuCauRepo,never()).save(any());
     }
 
     @Test

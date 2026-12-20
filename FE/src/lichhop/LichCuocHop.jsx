@@ -2,6 +2,8 @@ import './lichNgang.css'
 import LichNgang from './LichNgang.jsx'
 import { LichThang, LichDanhSach } from './LichMoRong.jsx'
 import { useEffect, useRef, useState } from 'react'
+import { LocKhoangNgay } from '../components/GiaoDienPhongHop.jsx'
+import { khopKhoangNgay } from '../utils/thoiGianCuocHop.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
@@ -136,7 +138,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
   )
 }
 
-export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, onMoDeXuat, renderChiTiet }) {
+export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, onMoDeXuat, renderChiTiet, khoangNgay, onKhoangNgay }) {
   const [boCuc, setBoCuc] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 680px)').matches ? 'danh-sach' : 'cot-ngay')
   const [cheDo, setCheDo] = useState('tuan-lam-viec')
   const [phongLoc, setPhongLoc] = useState('')
@@ -150,7 +152,8 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   const ngayHienThi = danhSachNgayLich(ngayChon, cheDo)
   const tuKhoaChuan = chuanHoaTimKiem(tuKhoa)
   const cacPhong = [...new Set((danhSach ?? []).map(l => l.tenPhongHop).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'vi'))
-  const danhSachLoc = (danhSach ?? []).filter((lich) => (!phongLoc || lich.tenPhongHop === phongLoc) && (!trangThaiLoc || lich.trangThai === trangThaiLoc) &&
+  const cacTrangThai = [...new Set(['DE_XUAT', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_HUY', 'THAY_THE', ...(danhSach ?? []).map(lich => lich.trangThai).filter(Boolean)])]
+  const danhSachLoc = (danhSach ?? []).filter((lich) => (!khoangNgay || khopKhoangNgay(lich.thoiGianBatDau, khoangNgay)) && (!phongLoc || lich.tenPhongHop === phongLoc) && (!trangThaiLoc || lich.trangThai === trangThaiLoc) &&
     chuanHoaTimKiem([lich.tieuDeCuocHop, lich.tenPhongHop, lich.tenNguoiDeXuat].join(' ')).includes(tuKhoaChuan),
   )
   const ngayCanHienThi = cheDo === 'thang' && boCuc === 'danh-sach' ? ngayHienThi.filter(n => n.getMonth() === ngayChon.getMonth()) : ngayHienThi
@@ -158,11 +161,24 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   const lichNgayChon = xepLichTrongNgay(danhSachLoc, ngayChon).map(({ lich }) => lich)
   const lichDangXem = lichNgayChon.find(({ lichHopId }) => lichHopId === lichDangXemId)
   const laHomNay = maNgay(ngayChon) === maNgay(bayGio)
-  const khoangNgay = cheDo === 'thang' ? THANG_NAM.format(ngayChon)
+  const nhanKhoangLich = cheDo === 'thang' ? THANG_NAM.format(ngayChon)
     : cheDo === 'ngay' ? ngayChon.toLocaleDateString('vi-VN')
     : NGAY_THANG.format(ngayHienThi[0]) + ' – ' + ngayHienThi.at(-1).toLocaleDateString('vi-VN')
-  const soCuocHop = new Set(lichTungNgay.flatMap((ds,i) => cheDo === 'thang' && ngayCanHienThi[i].getMonth() !== ngayChon.getMonth() ? [] : ds.map(m => m.lich.lichHopId))).size
-  const coBoLoc = Boolean(tuKhoaChuan || phongLoc || trangThaiLoc)
+  const lichTrongKhoang = [...new Map(lichTungNgay.flatMap((ds, i) => cheDo === 'thang' && ngayCanHienThi[i].getMonth() !== ngayChon.getMonth() ? [] : ds.map(({ lich }) => [lich.lichHopId, lich]))).values()]
+  const soCuocHop = lichTrongKhoang.length
+  const coBoLoc = Boolean(tuKhoa || phongLoc || trangThaiLoc || khoangNgay?.tuNgay || khoangNgay?.denNgay)
+  const soDaXacNhan = lichTrongKhoang.filter(lich => lich.trangThai === 'DA_XAC_NHAN').length
+  const soDeXuat = lichTrongKhoang.filter(lich => lich.trangThai === 'DE_XUAT').length
+
+  function doiKhoangNgay(moc) {
+    setLichDangXemId(null)
+    onKhoangNgay?.(moc)
+  }
+
+  function xoaBoLoc() {
+    setPhongLoc(''); setTrangThaiLoc(''); setTuKhoa(''); setLichDangXemId(null)
+    onKhoangNgay?.({})
+  }
 
   useEffect(() => {
     const timer = setInterval(() => setBayGio(new Date()), 60000)
@@ -193,19 +209,26 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   return (
     <section aria-label="Lịch họp" className="em-calendar min-w-0">
       <div className="em-calendar-title mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h1>Lịch họp cơ quan</h1><p className="text-sm text-slate-500">Theo dõi và quản lý lịch họp, phòng họp và trạng thái.</p></div>
+        <div><h1>Lịch họp cơ quan</h1><p className="text-sm text-slate-500">{NGAY_DAY_DU.format(bayGio)}</p></div>
         {onMoDeXuat && <button type="button" className="em-action inline-flex items-center gap-2" onClick={() => onMoDeXuat(ngayChon, 8)}><Plus size={17} aria-hidden="true"/> Đề xuất lịch họp</button>}
       </div>
-      <div className="em-calendar-filters flex flex-wrap items-end gap-3 mb-3">
+      <div className="em-calendar-filters em-calendar-unified-filters flex flex-wrap items-end gap-3 mb-3">
         <label className="text-xs font-semibold flex-[1.5] min-w-44">Tìm cuộc họp
           <span className="em-field mt-1 flex items-center gap-2"><Search size={15} aria-hidden="true"/><input type="search" aria-label="Tìm cuộc họp hoặc phòng" placeholder="Tên họp, phòng, người đề xuất" value={tuKhoa} onChange={e => {setTuKhoa(e.target.value);setLichDangXemId(null)}} className="min-w-0 w-full outline-none"/></span>
         </label>
         <label className="text-xs font-semibold flex-1 min-w-36">Phòng họp<select className="em-field w-full block mt-1" value={phongLoc} onChange={e => {setPhongLoc(e.target.value);setLichDangXemId(null)}}><option value="">Tất cả phòng</option>{cacPhong.map(p => <option key={p}>{p}</option>)}</select></label>
-        <label className="text-xs font-semibold flex-1 min-w-36">Trạng thái<select className="em-field block w-full mt-1" value={trangThaiLoc} onChange={e => {setTrangThaiLoc(e.target.value);setLichDangXemId(null)}}><option value="">Tất cả trạng thái</option>{['DE_XUAT','DA_XAC_NHAN','TU_CHOI','DA_HUY','THAY_THE'].map(t => <option key={t} value={t}>{trangThaiLich({trangThai:t}).ten}</option>)}</select></label>
-        <button type="button" className="em-action" disabled={!coBoLoc} onClick={() => {setPhongLoc('');setTrangThaiLoc('');setTuKhoa('');setLichDangXemId(null)}}>Xóa bộ lọc</button>
+        <label className="text-xs font-semibold flex-1 min-w-36">Trạng thái<select className="em-field block w-full mt-1" value={trangThaiLoc} onChange={e => {setTrangThaiLoc(e.target.value);setLichDangXemId(null)}}><option value="">Tất cả trạng thái</option>{cacTrangThai.map(t => <option key={t} value={t}>{trangThaiLich({trangThai:t}).ten}</option>)}</select></label>
+        <button type="button" className="em-action em-calendar-reset" disabled={!coBoLoc} onClick={xoaBoLoc}>Xóa bộ lọc</button>
+        {khoangNgay && onKhoangNgay && <div className="em-calendar-date-filter"><LocKhoangNgay khoangNgay={khoangNgay} onKhoangNgay={doiKhoangNgay} ten="Ngày bắt đầu lịch họp" /></div>}
       </div>
       {loiTai && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loiTai}</p>}
       {danhSach === null && !loiTai && <p role="status" className="mb-3 text-sm text-slate-600">Đang tải lịch…</p>}
+      {!loiTai && danhSach !== null && <div className="em-calendar-summary" aria-live="polite">
+        <div><span>Lịch trong {cheDo === 'thang' ? 'tháng' : cheDo === 'ngay' ? 'ngày' : 'tuần'} đang xem</span><strong>{soCuocHop}</strong></div>
+        <div><span>Đã xác nhận</span><strong className="em-calendar-confirmed-count">{soDaXacNhan}</strong></div>
+        <div><span>Đề xuất</span><strong className="em-calendar-proposed-count">{soDeXuat}</strong></div>
+      </div>}
+      {!loiTai && danhSach !== null && coBoLoc && soCuocHop === 0 && <p role="status" className="mb-3 text-sm text-slate-600">Không có lịch phù hợp trong khoảng đang xem. Hãy đổi khoảng lịch hoặc xóa bộ lọc.</p>}
       <div className="em-calendar-paper min-w-0 rounded-xl border border-slate-200 bg-white">
         <div className={`bo-cuc-lich-hop grid min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white ${moLichTrongNgay ? 'em-calendar-day-open' : ''}`}>
         {moLichTrongNgay && <aside id="em-calendar-day-panel" aria-label="Lịch trong ngày" className="min-w-0 border-b border-slate-200 px-4 py-3">
@@ -265,7 +288,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
             <button type="button" aria-label={cheDo === 'thang' ? 'Tháng trước' : cheDo === 'ngay' ? 'Ngày trước' : 'Tuần trước'} onClick={() => chuyenKhoang(-1)} className={LOP_NUT + ' w-8'}><ChevronLeft size={18} /></button>
             <button type="button" aria-label={cheDo === 'thang' ? 'Tháng sau' : cheDo === 'ngay' ? 'Ngày sau' : 'Tuần sau'} onClick={() => chuyenKhoang(1)} className={LOP_NUT + ' w-8'}><ChevronRight size={18} /></button>
             </div>
-            <h2 className="em-calendar-range capitalize" aria-live="polite">{khoangNgay}</h2>
+            <h2 className="em-calendar-range capitalize" aria-live="polite">{nhanKhoangLich}</h2>
             <div className="em-calendar-modes">
               <button type="button" aria-expanded={moLichTrongNgay} aria-controls={moLichTrongNgay ? "em-calendar-day-panel" : undefined} onClick={() => setMoLichTrongNgay(v => !v)} className={LOP_NUT + ' em-cal-button gap-1 px-2'}><CalendarDays size={15} aria-hidden="true"/> Lịch trong ngày</button>
               <select aria-label="Bố cục lịch" value={boCuc} onChange={(event) => setBoCuc(event.target.value)}
@@ -302,7 +325,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
         <section ref={vungChiTiet} tabIndex={-1} aria-label="Chi tiết lịch họp" className="mt-4 scroll-mt-24 rounded-xl border border-slate-200 bg-white p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-semibold">{lichDangXem.tieuDeCuocHop || 'Lịch #' + lichDangXem.lichHopId}</h2>
+              <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold wrap-anywhere">{lichDangXem.tieuDeCuocHop || 'Lịch #' + lichDangXem.lichHopId}</h2><span className={'em-calendar-detail-status ' + trangThaiLich(lichDangXem).the}>{trangThaiLich(lichDangXem).ten}</span></div>
               <p className="mt-1 text-sm text-slate-600">
                 {new Date(lichDangXem.thoiGianBatDau).toLocaleString('vi-VN')} – {new Date(lichDangXem.thoiGianKetThuc).toLocaleString('vi-VN')}
               </p>

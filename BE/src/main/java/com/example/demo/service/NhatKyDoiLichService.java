@@ -18,6 +18,8 @@ public class NhatKyDoiLichService {
                     c.thoi_gian_bat_dau AS bat_dau_cu, c.thoi_gian_ket_thuc AS ket_thuc_cu, pc.ten_phong_hop AS ten_phong_cu,
                     l.thoi_gian_bat_dau AS bat_dau_moi, l.thoi_gian_ket_thuc AS ket_thuc_moi, pm.ten_phong_hop AS ten_phong_moi,
                     CASE
+                        WHEN l.trang_thai = 'DA_HUY' AND ch.trang_thai = 'DA_HUY' THEN 'DA_HUY'
+                        WHEN l.trang_thai = 'DA_HUY' THEN 'LICH_DA_HUY'
                         WHEN ls.hanh_dong IN ('PHE_DUYET', 'TU_CHOT_LICH_MOI')
                             OR l.trang_thai IN ('DA_XAC_NHAN', 'THAY_THE') THEN 'DA_CHOT'
                         WHEN ls.hanh_dong IN ('TU_CHOI', 'TU_GIU_LICH_CU') OR l.trang_thai = 'TU_CHOI' THEN 'GIU_LICH_CU'
@@ -26,7 +28,8 @@ public class NhatKyDoiLichService {
                     COALESCE(ls.thoi_gian_phe_duyet, l.thoi_gian_xac_nhan, ch.ngay_cap_nhat, l.ngay_tao) AS thoi_diem_xu_ly,
                     CASE WHEN ls.hanh_dong IN ('TU_CHOT_LICH_MOI', 'TU_GIU_LICH_CU') THEN 'Hệ thống'
                         ELSE nd.ho_ten END AS nguoi_xu_ly,
-                    COALESCE(ls.y_kien, l.ly_do_thay_doi) AS ghi_chu
+                    COALESCE(ls.y_kien, l.ly_do_thay_doi) AS ghi_chu,
+                    (SELECT p.bat_buoc FROM phan_hoi_doi_lich p WHERE p.lich_hop_id = l.lich_hop_id AND p.nguoi_dung_id = :nguoi) AS bat_buoc
                 FROM lich_hop l JOIN lich_hop c ON c.lich_hop_id = l.lich_thay_the_id
                 JOIN cuoc_hop ch ON ch.cuoc_hop_id = l.cuoc_hop_id
                 LEFT JOIN phong_hop pc ON pc.phong_hop_id = c.phong_hop_id
@@ -34,7 +37,7 @@ public class NhatKyDoiLichService {
                 LEFT JOIN lich_su_phe_duyet ls ON ls.lich_su_phe_duyet_id = (
                     SELECT m.lich_su_phe_duyet_id FROM lich_su_phe_duyet m
                     WHERE m.lich_hop_id = l.lich_hop_id AND m.loai_phe_duyet = 'LICH_HOP'
-                        AND m.hanh_dong IN ('PHE_DUYET', 'TU_CHOT_LICH_MOI', 'TU_CHOI', 'TU_GIU_LICH_CU')
+                        AND m.hanh_dong IN ('PHE_DUYET', 'TU_CHOT_LICH_MOI', 'TU_CHOI', 'TU_GIU_LICH_CU', 'HUY')
                     ORDER BY m.lich_su_phe_duyet_id DESC LIMIT 1
                 )
                 LEFT JOIN nguoi_dung nd ON nd.nguoi_dung_id = COALESCE(ls.nguoi_phe_duyet_id, l.nguoi_xac_nhan_id)

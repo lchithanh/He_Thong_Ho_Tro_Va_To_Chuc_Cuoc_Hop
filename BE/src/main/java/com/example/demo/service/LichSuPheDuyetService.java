@@ -148,6 +148,20 @@ public class LichSuPheDuyetService {
                 "YEU_CAU_CHINH_SUA", "HUY", "DOI_LICH" -> {
             // Hành động phê duyệt hợp lệ
         }
+        case "DONG_HO_SO", "MO_LAI_HO_SO" -> {
+            if (!"CUOC_HOP".equals(loaiPheDuyet) || lichHop != null || bienBan != null || yeuCauPheDuyet != null)
+                throw new RuntimeException("Mốc đóng hồ sơ chỉ gắn trực tiếp với cuộc họp");
+        }
+        case "DE_NGHI_MO_LAI", "CHO_PHEP_MO_LAI", "KHONG_DONG_Y_MO_LAI" -> {
+            if (!"KE_HOACH".equals(loaiPheDuyet) || yeuCauPheDuyet == null) {
+                throw new RuntimeException("Thao tác mở lại phải gắn với lần trình kế hoạch");
+            }
+        }
+        case "DE_NGHI_HUY", "DONG_Y_HUY", "TU_CHOI_HUY", "RUT_DE_NGHI_HUY" -> {
+            if (!"LICH_HOP".equals(loaiPheDuyet) || lichHop == null || yeuCauPheDuyet == null) {
+                throw new RuntimeException("Đề nghị hủy phải gắn lịch và lần duyệt kế hoạch");
+            }
+        }
         case "XEP_LICH", "TU_CHOT_LICH_MOI", "TU_GIU_LICH_CU" -> {
             if (!"LICH_HOP".equals(loaiPheDuyet)) {
                 throw new RuntimeException("Thao tác này chỉ áp dụng cho lịch họp");
@@ -175,6 +189,13 @@ public class LichSuPheDuyetService {
         lichSu.setYKien(yKien == null || yKien.isBlank() ? null : yKien.trim());
 
         return lichSuPheDuyetRepository.save(lichSu);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean daChoPhepMoLai(Integer yeuCauId) {
+        return lichSuPheDuyetRepository
+                .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                        yeuCauId, "KE_HOACH", QuyTacMoLaiKeHoach.DONG_Y).isPresent();
     }
 
     @Transactional(readOnly = true)

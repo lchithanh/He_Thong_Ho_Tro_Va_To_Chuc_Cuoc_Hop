@@ -11,6 +11,7 @@ import com.example.demo.dto.request.GuiKeHoachCapTrenRequest;
 import com.example.demo.service.PheDuyetKeHoachService;
 import com.example.demo.service.QuyTrinhKeHoachService;
 import com.example.demo.service.NguoiDungHienTaiService;
+import com.example.demo.service.MoLaiKeHoachService;
 import lombok.RequiredArgsConstructor;
 
 /** API bổ sung; ID người thực hiện lấy từ tài khoản JWT, không lấy từ body. */
@@ -21,6 +22,7 @@ public class QuyTrinhKeHoachController {
     private final QuyTrinhKeHoachService quyTrinhKeHoachService;
     private final PheDuyetKeHoachService pheDuyetKeHoachService;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
+    private final MoLaiKeHoachService moLaiKeHoachService;
 
     public record YKienRequest(String yKien) { }
 
@@ -47,6 +49,18 @@ public class QuyTrinhKeHoachController {
             @RequestBody TrinhKeHoachRequest request, Authentication auth) {
         return quyTrinhKeHoachService.trinhLaiLichSauHuy(
                 cuocHopId, request.getLichHopId(), layNguoiDungId(auth), request.getGhiChuTrinh());
+    }
+
+    @GetMapping("/{cuocHopId}/chuan-bi-trinh")
+    public QuyTrinhKeHoachService.ChuanBiTrinh chuanBiTrinh(@PathVariable Integer cuocHopId,
+            Authentication auth) {
+        return quyTrinhKeHoachService.layChuanBiTrinh(cuocHopId, layNguoiDungId(auth));
+    }
+
+    @GetMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/doi-chieu")
+    public PheDuyetKeHoachService.DoiChieuLanTrinh doiChieu(@PathVariable Integer cuocHopId,
+            @PathVariable Integer yeuCauId, Authentication auth) {
+        return pheDuyetKeHoachService.layDoiChieuLanTrinh(cuocHopId, yeuCauId, layNguoiDungId(auth));
     }
 
     @PostMapping("/{cuocHopId}/trinh")
@@ -105,6 +119,38 @@ public class QuyTrinhKeHoachController {
         quyTrinhKeHoachService.tuChoiKeHoach(cuocHopId, yeuCauId,
                 layNguoiDungId(auth), yKien(request));
         return Map.of("message", "Đã từ chối kế hoạch");
+    }
+
+    public record XuLyMoLaiRequest(Integer deNghiId, Boolean dongY, String yKien) { }
+
+    @GetMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/mo-lai")
+    public MoLaiKeHoachService.TrangThaiMoLai trangThaiMoLai(@PathVariable Integer cuocHopId,
+            @PathVariable Integer yeuCauId, Authentication auth) {
+        return moLaiKeHoachService.layTrangThai(cuocHopId, yeuCauId, layNguoiDungId(auth));
+    }
+
+    @GetMapping("/mo-lai/cho-toi")
+    public List<MoLaiKeHoachService.HoSoChoMoLai> choMoLai(Authentication auth) {
+        return moLaiKeHoachService.layChoXuLy(layNguoiDungId(auth));
+    }
+
+    @PostMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/de-nghi-mo-lai")
+    public Map<String, String> deNghiMoLai(@PathVariable Integer cuocHopId,
+            @PathVariable Integer yeuCauId, @RequestBody YKienRequest request, Authentication auth) {
+        moLaiKeHoachService.deNghi(cuocHopId, yeuCauId, layNguoiDungId(auth), yKien(request));
+        return Map.of("message", "Đã gửi đề nghị mở lại hồ sơ");
+    }
+
+    @PostMapping("/{cuocHopId}/yeu-cau/{yeuCauId}/xu-ly-mo-lai")
+    public Map<String, String> xuLyMoLai(@PathVariable Integer cuocHopId,
+            @PathVariable Integer yeuCauId, @RequestBody XuLyMoLaiRequest request, Authentication auth) {
+        if (request.dongY() == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Chọn quyết định xử lý đề nghị mở lại");
+        }
+        moLaiKeHoachService.xuLy(cuocHopId, yeuCauId, request.deNghiId(), layNguoiDungId(auth),
+                request.dongY(), request.yKien());
+        return Map.of("message", request.dongY() ? "Đã mở lại hồ sơ để chỉnh sửa" : "Đã từ chối đề nghị mở lại");
     }
 
     @PostMapping("/{cuocHopId}/mo-lai-bo-sung-khach-ngoai")

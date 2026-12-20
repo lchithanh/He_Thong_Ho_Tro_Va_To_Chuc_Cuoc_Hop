@@ -96,6 +96,20 @@ class XacNhanLichHopServiceTest {
     }
 
     @Test
+    void moderatorConflictBlocksConfirmation() {
+        CuocHop hop = new CuocHop();
+        hop.setCuocHopId(1);
+        hop.setLoaiHinh("TRUC_TUYEN");
+        LichHop lich = taoLichDeXuat(hop, LocalDateTime.now().plusDays(1));
+        when(lichHopRepository.timNguoiDieuHanhTrungLich(1, lich.getThoiGianBatDau(), lich.getThoiGianKetThuc()))
+                .thenReturn(List.of("Chủ trì A"));
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.xacNhan(hop, lich, new NguoiDung(), new YeuCauPheDuyet())).getStatusCode());
+        assertEquals("DE_XUAT", lich.getTrangThai());
+        verifyNoInteractions(lichSuPheDuyetService, thongBaoEmail);
+    }
+
+    @Test
     void rejectingUpdatedPlanCancelsPublishedScheduleAndNotifiesInvitees() {
         CuocHop hop = new CuocHop();
         hop.setCuocHopId(1);
