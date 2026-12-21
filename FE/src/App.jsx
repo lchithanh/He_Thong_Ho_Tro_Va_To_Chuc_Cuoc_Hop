@@ -173,6 +173,7 @@ export default function App() {
               </p>
             )}
 
+            <a href="/khach" className="mb-4 block rounded-xl border border-emerald-700 py-3 text-center font-semibold text-emerald-800">Đăng nhập dành cho khách mời</a>
             <form onSubmit={xuLyDangNhap} className="space-y-5">
               <label className="block text-sm font-semibold text-slate-800">
                 Tên đăng nhập hoặc email

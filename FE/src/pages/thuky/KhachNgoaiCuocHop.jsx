@@ -5,7 +5,7 @@ import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import TepThuMoiFields from './TepThuMoiFields.jsx'
 import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from './taoGiayMoi.js'
 import { chiaSeTaiLieuKhach, capNhatChiaSeTep, taiLieuCoTheChiaSe, layKhachNgoaiCuocHop, moiKhachNgoaiQuaEmail, thuHoiLoiMoiKhach } from '../../api/khachNgoaiCuocHopApi.js'
@@ -23,6 +23,16 @@ const TRUONG_LOC = [['donViCongTac', 'Đơn vị công tác'], ['chucVu', 'Chứ
 const O_NHAP = 'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
 
 export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMoi, trucTuyen, thongTinCuocHop, cheDoDiemDanh = false }) {
+  const formMoi = useRef(null)
+  function moiLai(khach) {
+    const form = formMoi.current
+    if (!form) return
+    form.reset()
+    for (const key of ['hoTen','email','donViCongTac','chucVu','loaiKhach']) {
+      form.elements.namedItem(key).value = khach[key] || ''
+    }
+    form.elements.namedItem('lyDoMoiLai').focus()
+  }
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
   const [loiDanhSach, setLoiDanhSach] = useState('')
@@ -50,13 +60,13 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   }, [cuocHopId, token, phienDongBo])
 
   function docThongTinKhach(duLieu) {
-    return Object.fromEntries(['hoTen', 'email', 'donViCongTac', 'chucVu', 'truSo', 'duongDanHop']
+    return Object.fromEntries(['hoTen', 'email', 'donViCongTac', 'chucVu', 'truSo', 'duongDanHop', 'loaiKhach', 'lyDoMoiLai']
       .map((ten) => [ten, duLieu.get(ten)?.trim() || '']))
   }
 
   function layThongTin(duLieu) {
     const khach = docThongTinKhach(duLieu)
-    return thongTinGiayMoi(thongTinCuocHop, tenNguoiNhanGiayMoi(khach), khach.duongDanHop)
+    return thongTinGiayMoi(thongTinCuocHop, tenNguoiNhanGiayMoi(khach), trucTuyen ? 'Đăng nhập cổng khách và xác nhận để xem phòng trực tuyến' : khach.duongDanHop)
   }
 
   async function guiThuMoi(event) {
@@ -175,6 +185,10 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
     <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold text-slate-900">Khách mời bên ngoài</h2>
       {loiDanhSach && <p role="alert" className="text-sm text-red-700">{loiDanhSach}</p>}
+      {danhSach?.length > 0 && <p className="text-sm font-medium">
+        Khách có mặt {danhSach.filter(k=>k.trangThaiMoi!=='DA_HUY' && k.trangThaiThamDu==='CO_MAT').length}/{danhSach.filter(k=>k.trangThaiMoi!=='DA_HUY').length}
+        {' · '}Bắt buộc {danhSach.filter(k=>k.trangThaiMoi!=='DA_HUY' && k.loaiKhach==='BAT_BUOC').length}
+      </p>}
       {!danhSach && !loiDanhSach && <p role="status" className="text-sm text-slate-600">Đang tải khách mời…</p>}
       {danhSach?.length === 0 && <p className="text-sm text-slate-600">Chưa có khách mời bên ngoài.</p>}
       {danhSach?.length > 0 && <>
@@ -189,7 +203,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
               </span>
               <div className="min-w-36 flex-1">
                 <p className="wrap-anywhere text-sm font-semibold text-slate-900">{khach.hoTen}</p>
-                <p className="text-xs text-slate-600">Đã mời · {dinhDangNgayGio(khach.ngayMoi)}</p>
+                <p className="text-xs text-slate-600">{khach.loaiKhach==='BAT_BUOC'?'Bắt buộc':khach.loaiKhach==='DU_THINH'?'Dự thính':'Thông thường'} · {dinhDangNgayGio(khach.ngayMoi)}</p>
                 <dl className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
                   <div className="wrap-anywhere"><dt className="inline font-semibold">Đơn vị công tác: </dt><dd className="inline">{khach.donViCongTac || 'Chưa cập nhật'}</dd></div>
                   <div className="wrap-anywhere"><dt className="inline font-semibold">Chức vụ: </dt><dd className="inline">{khach.chucVu || 'Chưa cập nhật'}</dd></div>
@@ -206,7 +220,9 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
                     className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold"
                     onClick={() => diemDanh(khach)}>{khach.trangThaiThamDu === 'CO_MAT' ? 'Ghi vắng mặt' : 'Xác nhận có mặt'}</button>}
                 </>}
-                {choPhepMoi && ['CHO_PHAN_HOI', 'DONG_Y'].includes(khach.trangThaiMoi) && (
+                {choPhepMoi && khach.trangThaiMoi === 'DA_HUY' &&
+                  <button type="button" className="text-sm font-semibold text-emerald-800" disabled={dangGui} onClick={()=>moiLai(khach)}>Mời lại</button>}
+                {choPhepMoi && khach.trangThaiMoi !== 'DA_HUY' && (
                   <button type="button" disabled={dangGui} className="text-xs font-semibold text-rose-800 underline"
                     aria-label={`Thu hồi lời mời của ${khach.hoTen}`} onClick={() => thuHoi(khach)}>Thu hồi lời mời</button>
                 )}
@@ -219,7 +235,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
         <p className="text-sm text-slate-600">Có thể gửi thư sau khi lịch được xác nhận và trước khi cuộc họp bắt đầu.</p>
       )}
       {choPhepMoi && (
-        <form className="space-y-3 border-t border-slate-100 pt-3" onSubmit={guiThuMoi}>
+        <form ref={formMoi} className="space-y-3 border-t border-slate-100 pt-3" onSubmit={guiThuMoi}>
           <fieldset disabled={dangGui || danhSach === null} className="space-y-3">
             <label className="block text-sm font-medium">
               Họ và tên
@@ -247,9 +263,21 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
                 <input className={O_NHAP} name="duongDanHop" type="url" maxLength={500} placeholder="https://" required />
               </label>
             )}
+            <label className="block text-sm font-medium">Hình thức tham dự
+              <select name="loaiKhach" className={O_NHAP}>
+                <option value="">Giữ loại hiện có · Khách mới mặc định thông thường</option>
+                <option value="THONG_THUONG">Thông thường · Không tính tỷ lệ</option>
+                <option value="DU_THINH">Dự thính · Không tính tỷ lệ</option>
+                <option value="BAT_BUOC">Bắt buộc · Tính vào tỷ lệ bắt đầu họp</option>
+              </select>
+            </label>
+            <label className="block text-sm font-medium">Lý do mời lại khi đã thu hồi (khách sẽ thấy)
+              <input name="lyDoMoiLai" maxLength={250} className={O_NHAP}/>
+            </label>
+            <p className="text-sm text-slate-600">Nhập lại cùng email để mời lại khách đã thu hồi. Cần chia sẻ lại tài liệu. Khách chưa đặt mật khẩu sẽ nhận mật khẩu tạm mới qua email.</p>
             <TepThuMoiFields layThongTin={layThongTin} thongTinCuocHop={thongTinCuocHop} />
             <button type="submit" className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
-              {dangGui ? 'Đang xử lý…' : 'Gửi thư mời hoặc gửi bản cập nhật'}
+              {dangGui ? 'Đang xử lý…' : 'Gửi thư mời / Mời lại / Cập nhật'}
             </button>
           </fieldset>
         </form>

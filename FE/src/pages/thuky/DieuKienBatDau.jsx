@@ -74,7 +74,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau,
         <div>
           <h2 className="text-base font-bold text-slate-900">Kiểm tra trước khi bắt đầu</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Có thể bắt đầu từ 30 phút trước giờ họp. Các cảnh báo tham dự cần người có thẩm quyền xác nhận; người nắm thông tin không tính vào tỷ lệ.
+            Có thể bắt đầu từ 30 phút trước giờ họp. Các cảnh báo tham dự cần người có thẩm quyền xác nhận; người nắm thông tin, khách thường và khách dự thính không tính vào tỷ lệ.
           </p>
         </div>
         <button type="button" disabled={dangLuu || dangTai || dangBatDau} onClick={() => setLanTai(x => x + 1)}
@@ -104,7 +104,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau,
                 <div>
                   <p className="text-xs font-medium text-slate-500">{muc.vaiTro} · {({TU_CHOI: "Từ chối", DA_XAC_NHAN: "Đã nhận lời", DONG_Y: "Đã nhận lời", CHO_PHAN_HOI: "Chưa phản hồi", PHAN_CONG: "Được phân công"})[muc.trangThaiMoi] || muc.trangThaiMoi}</p>
                   <p className="font-semibold">{muc.hoTen || 'Chưa phân công'}</p>
-                  {muc.loaiThamDu && muc.trangThaiMoi !== 'PHAN_CONG' && <p className="text-xs text-slate-600">{{BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Nắm thông tin · không tính tỷ lệ', CHUA_PHAN_LOAI: 'Chưa phân loại · tính tỷ lệ'}[muc.loaiThamDu]}</p>}
+                  {muc.loaiThamDu && muc.trangThaiMoi !== 'PHAN_CONG' && <p className="text-xs text-slate-600">{{THONG_THUONG:'Khách thường · không tính tỷ lệ', DU_THINH:'Dự thính · không tính tỷ lệ', BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Nắm thông tin · không tính tỷ lệ', CHUA_PHAN_LOAI: 'Chưa phân loại · tính tỷ lệ'}[muc.loaiThamDu]}</p>}
                   {muc.trangThaiMoi === 'TU_CHOI' && <p className="text-xs text-amber-700">Cần xác nhận lại lời mời trước khi điểm danh.</p>}
                   <span className={muc.daCoMat ? 'text-sm text-emerald-700' : 'text-sm text-amber-700'}>
                     {muc.daCoMat ? 'Đã xác nhận có mặt' : muc.hoatDong ? 'Chưa xác nhận có mặt' : 'Chưa có người hợp lệ'}

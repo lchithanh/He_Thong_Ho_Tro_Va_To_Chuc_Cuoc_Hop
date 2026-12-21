@@ -52,7 +52,7 @@ public class KhachMoiCuocHop {
     @Column(name = "ghi_chu", length = 500)
     private String ghiChu;
 
-    @Column(name = "ngay_moi", nullable = false, updatable = false)
+    @Column(name = "ngay_moi", nullable = false)
     private LocalDateTime ngayMoi;
 
     @Column(name = "ma_truy_cap_sha256", length = 64)
@@ -77,6 +77,15 @@ public class KhachMoiCuocHop {
     public LocalDateTime getHanTruyCap() {
         return hanTruyCap;
     }
+
+    @Column(name="loai_khach",nullable=false,length=24)
+    private String loaiKhach = "THONG_THUONG";
+    @Column(name="nhan_doi_lich",nullable=false)
+    private boolean nhanDoiLich;
+    public boolean isNhanDoiLich() { return nhanDoiLich; }
+    public void setNhanDoiLich(boolean value) { nhanDoiLich=value; }
+    public String getLoaiKhach() { return loaiKhach; }
+    public void setLoaiKhach(String value) { loaiKhach=value; }
 
     public KhachMoiCuocHop() {
     }

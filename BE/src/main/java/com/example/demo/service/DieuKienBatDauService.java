@@ -171,13 +171,12 @@ public class DieuKienBatDauService {
             ds.add(new NguoiThamDu(khach.getKhachMoiCuocHopId(), true, khach.getKhachMoi().getHoTen(),
                     "Khách ngoài", khach.getTrangThaiMoi(), true,
                     !"TU_CHOI".equals(khach.getTrangThaiMoi()) && "CO_MAT".equals(khach.getTrangThaiThamDu())
-                    && (trongHoacSauHop || diemDanhHopLe(lich, khach.getThoiGianDiemDanh(), now)), "CHUA_PHAN_LOAI", !"TU_CHOI".equals(khach.getTrangThaiMoi())));
+                    && (trongHoacSauHop || diemDanhHopLe(lich, khach.getThoiGianDiemDanh(), now)), khach.getLoaiKhach(), !"TU_CHOI".equals(khach.getTrangThaiMoi())));
         }
         int tong = ds.size(), coMat = (int) ds.stream().filter(NguoiThamDu::daCoMat).count();
         int nguong = hop.getTyLeThamDuToiThieu();
-        // Chỉ người được phân loại rõ là nắm thông tin không tính vào điều kiện.
-        // Lời mời cũ chưa phân loại và khách ngoài giữ cách tính thận trọng trước đây.
-        var tinhTyLe = ds.stream().filter(m -> !QuyTacLoiMoiHop.NAM_THONG_TIN.equals(m.loaiThamDu())).toList();
+        // Khách chỉ tính ngưỡng khi được mời bắt buộc.
+        var tinhTyLe = ds.stream().filter(m -> m.khachNgoai() ? "BAT_BUOC".equals(m.loaiThamDu()) : !QuyTacLoiMoiHop.NAM_THONG_TIN.equals(m.loaiThamDu())).toList();
         int tongTinhTyLe = tinhTyLe.size(), coMatTinhTyLe = (int) tinhTyLe.stream().filter(NguoiThamDu::daCoMat).count();
         // Người bắt buộc vẫn được báo riêng; chỉ người có thẩm quyền mới xác nhận bắt đầu khi thiếu.
         var thieuBatBuoc = new java.util.LinkedHashMap<Integer, ThieuBatBuoc>();
@@ -206,6 +205,10 @@ public class DieuKienBatDauService {
                         : tv != null && "DA_HUY".equals(tv.getTrangThaiMoi()) ? "DA_HUY" : "CHUA_MOI";
                 thieuBatBuoc.put(id, new ThieuBatBuoc(id, hoTen, trangThai));
             }
+        }
+        for (var m : ds) {
+            if (m.khachNgoai() && "BAT_BUOC".equals(m.loaiThamDu()) && !m.daCoMat())
+                thieuBatBuoc.put(-m.id(), new ThieuBatBuoc(-m.id(),"Khách · "+m.hoTen(),m.trangThaiMoi()));
         }
         String lyDoBatBuoc = "Còn " + thieuBatBuoc.size() + " người bắt buộc chưa có mặt. Kiểm tra lời mời hoặc dời lịch.";
         themDieuKien(dieuKien, canhBao, "BAT_BUOC", "Thành phần bắt buộc có mặt",

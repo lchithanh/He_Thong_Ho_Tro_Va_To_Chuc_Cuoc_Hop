@@ -26,7 +26,26 @@ import lombok.RequiredArgsConstructor;
 public class LoiMoiKhachController {
     private final KhachNgoaiCuocHopService khachNgoai;
 
-    public record PhanHoi(Boolean thamDu, Integer lichHopId) {}
+    private final com.example.demo.service.TaiKhoanKhachService taiKhoan;
+
+    public record DangNhap(String email, String matKhau, String matKhauMoi) {}
+    public record PhanHoi(Boolean thamDu, Integer lichHopId, boolean nhanDoiLich, String trangThaiCu) {}
+
+    @PostMapping("/dang-nhap")
+    public ResponseEntity<?> dangNhap(@RequestBody DangNhap form) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(taiKhoan.dangNhap(form.email(),form.matKhau(),form.matKhauMoi()));
+    }
+
+    @GetMapping("/danh-sach")
+    public ResponseEntity<?> danhSach(@RequestHeader("X-Ma-Loi-Moi") String token) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(khachNgoai.danhSachCuaToi(token));
+    }
+
+    @PostMapping("/dang-xuat")
+    public void dangXuat(@RequestHeader("X-Ma-Loi-Moi") String token) {
+        taiKhoan.dangXuat(token);
+    }
 
     @GetMapping
     public ResponseEntity<LoiMoiKhach> xem(@RequestHeader(value = "X-Ma-Loi-Moi", required = false) String ma) {
@@ -56,7 +75,7 @@ public class LoiMoiKhachController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn tham dự hoặc từ chối");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(phanHoi.lichHopId() == null ? khachNgoai.phanHoi(ma, phanHoi.thamDu())
+                .body(phanHoi.lichHopId() == null ? khachNgoai.phanHoi(ma, phanHoi.thamDu(), phanHoi.nhanDoiLich(), phanHoi.trangThaiCu())
                         : khachNgoai.phanHoiLichMoi(ma, phanHoi.lichHopId(), phanHoi.thamDu()));
     }
 }

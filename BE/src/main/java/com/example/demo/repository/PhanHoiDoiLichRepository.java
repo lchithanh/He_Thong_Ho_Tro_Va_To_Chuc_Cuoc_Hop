@@ -42,7 +42,7 @@ public class PhanHoiDoiLichRepository {
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, khach_moi_cuoc_hop_id, bat_buoc)
                 SELECT :lich, tv.khach_moi_cuoc_hop_id, NULL
                 FROM khach_moi_cuoc_hop tv JOIN khach_moi km ON km.khach_moi_id = tv.khach_moi_id
-                WHERE tv.cuoc_hop_id = :hop AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
+                WHERE tv.cuoc_hop_id = :hop AND (tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y') OR (tv.trang_thai_moi='TU_CHOI' AND tv.nhan_doi_lich=1))
                   AND km.trang_thai = 'HOAT_DONG'
                 """).param("lich", lichHopId).param("hop", cuocHopId).update();
     }
@@ -126,9 +126,9 @@ public class PhanHoiDoiLichRepository {
                 UPDATE khach_moi_cuoc_hop km
                 JOIN phan_hoi_doi_lich p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
                 SET km.trang_thai_moi = CASE p.dong_y
-                    WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
+                    WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE IF(km.trang_thai_moi='TU_CHOI','TU_CHOI','CHO_PHAN_HOI') END
                 WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
-                  AND km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
+                  AND (km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y') OR (km.trang_thai_moi='TU_CHOI' AND km.nhan_doi_lich=1))
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
     }
 

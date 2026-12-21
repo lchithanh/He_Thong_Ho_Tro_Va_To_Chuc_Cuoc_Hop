@@ -25,23 +25,13 @@ function tuLucCapNhat(giaTri, bayGio) {
   return TUONG_DOI.format(-Math.floor(phut / 1440), 'day')
 }
 
-export default function LoiMoiKhachNgoai() {
+export default function LoiMoiKhachNgoai({ ma }) {
   const [loiMoi, setLoiMoi] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [lanTai, setLanTai] = useState(0)
   const [bayGio, setBayGio] = useState(Date.now)
-  const [ma, setMa] = useState(() => window.location.hash.slice(1))
-
-  useEffect(() => {
-    function doiLienKet() {
-      setLoiMoi(null)
-      setLoi('')
-      setMa(window.location.hash.slice(1))
-    }
-    window.addEventListener('hashchange', doiLienKet)
-    return () => window.removeEventListener('hashchange', doiLienKet)
-  }, [])
+  const [nhan, setNhan] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -54,7 +44,7 @@ export default function LoiMoiKhachNgoai() {
       })
       .catch((error) => {
         if (controller.signal.aborted) return
-        if ([403, 404].includes(error.status)) setLoiMoi(null)
+        if ([401, 403, 404].includes(error.status)) setLoiMoi(null)
         setLoi(error.message)
       })
     return () => controller.abort()
@@ -70,8 +60,9 @@ export default function LoiMoiKhachNgoai() {
     setDangGui(true)
     setLoi('')
     try {
-      setLoiMoi(await phanHoiLoiMoiKhach(ma, thamDu, lichHopId))
+      setLoiMoi(await phanHoiLoiMoiKhach(ma, thamDu, lichHopId, nhan ?? loiMoi.nhanDoiLich, loiMoi.trangThaiMoi))
     } catch (error) {
+      if (error.status===409) setLanTai(n=>n+1)
       setLoi(error.message)
     } finally {
       setDangGui(false)
@@ -88,12 +79,6 @@ export default function LoiMoiKhachNgoai() {
 
   return (
     <main translate="no" lang="vi" className="em-guest min-h-[var(--chieu-cao-khong-gian)] bg-[var(--em-bg)] text-slate-950">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
-          <span className="text-lg font-bold text-blue-900">eMeeting</span>
-          <span className="text-sm text-slate-600">Cổng thông tin khách mời</span>
-        </div>
-      </div>
       <article className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
         <header className="em-panel space-y-2 rounded-lg border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-600">Thư mời tham dự cuộc họp{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
@@ -141,11 +126,15 @@ export default function LoiMoiKhachNgoai() {
                   onClick={() => phanHoi(false, loiMoi.lichDoiId)}>Không đồng ý</button>
               </div>
             </div>}
+            {loiMoi.duocPhanHoi && <label className="flex gap-2 text-sm">
+              <input type="checkbox" checked={nhan ?? loiMoi.nhanDoiLich} onChange={e=>setNhan(e.target.checked)}/>
+              Nếu từ chối, báo tôi khi có đề xuất dời lịch
+            </label>}
             {loiMoi.duocPhanHoi && <div className="flex flex-wrap gap-2">
-              <button className={NUT + ' bg-emerald-800 text-white'} type="button" disabled={dangGui}
+              <button className={NUT + ' bg-emerald-800 text-white'} type="button" disabled={dangGui || loiMoi.trangThaiMoi==="DONG_Y"}
                 onClick={() => phanHoi(true)}>Xác nhận tham dự</button>
               <button className={NUT} type="button" disabled={dangGui}
-                onClick={() => phanHoi(false)}>Từ chối tham dự</button>
+                onClick={() => phanHoi(false)}>{loiMoi.trangThaiMoi==='TU_CHOI'?'Lưu tùy chọn từ chối':'Từ chối tham dự'}</button>
             </div>}
             {loiMoi.trangThaiMoi === 'DONG_Y' && <p role="status">Bạn đã xác nhận tham dự.</p>}
             {loiMoi.trangThaiMoi === 'TU_CHOI' && <p role="status">Bạn đã từ chối tham dự.</p>}

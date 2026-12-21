@@ -10,11 +10,11 @@ import './style/eMeetingUxRefresh.css'
 import ThongBaoThaoTac from './components/ThongBaoThaoTac.jsx'
 import App from './App.jsx'
 import KhungLoiGiaoDien from './components/KhungLoiGiaoDien.jsx'
-import LoiMoiKhachNgoai from './pages/thamdu/LoiMoiKhachNgoai.jsx'
+import CongKhach from './pages/thamdu/CongKhach.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <KhungLoiGiaoDien>{window.location.pathname === '/loi-moi-khach' ? <LoiMoiKhachNgoai /> : <App />}</KhungLoiGiaoDien>
+    <KhungLoiGiaoDien>{['/khach','/loi-moi-khach'].includes(window.location.pathname) ? <CongKhach /> : <App />}</KhungLoiGiaoDien>
     <ThongBaoThaoTac />
   </StrictMode>,
 )

@@ -8,7 +8,7 @@ public final class KhachNgoaiCuocHopResponses {
 
     public record LoiMoiKhach(String hoTen, String tieuDe, String noiDung, String chuTri, String loaiHinh,
             String diaDiem, String duongDanHop, LocalDateTime batDau, LocalDateTime ketThuc,
-            String trangThaiLich, String trangThaiMoi, boolean duocPhanHoi, String maCuocHop, String mucTieu,
+            String trangThaiLich, String trangThaiMoi, boolean duocPhanHoi, boolean nhanDoiLich, String loaiKhach, String maCuocHop, String mucTieu,
             LocalDateTime batDauDeXuat, LocalDateTime ketThucDeXuat, Integer lichDoiId,
             String lyDoDoiLich, LocalDateTime hanPhanHoiDoiLich, Boolean dongYLichMoi, boolean duocPhanHoiLichMoi, ThuMoiCongBo thuMoi, List<TaiLieuCongBo> taiLieu, List<LienKetLoiMoiKhachResponses.CapNhat> lichSu) {}
 
