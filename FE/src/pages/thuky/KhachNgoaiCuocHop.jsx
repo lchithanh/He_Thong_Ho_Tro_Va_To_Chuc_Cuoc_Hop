@@ -1,3 +1,4 @@
+import DieuHanhKhach from '../../components/DieuHanhKhach.jsx'
 import { diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
 import Contact from 'lucide-react/dist/esm/icons/contact.mjs'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -184,6 +185,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   return (
     <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold text-slate-900">Khách mời bên ngoài</h2>
+      {!cheDoDiemDanh && <DieuHanhKhach hop={cuocHopId} token={token}/>}
       {loiDanhSach && <p role="alert" className="text-sm text-red-700">{loiDanhSach}</p>}
       {danhSach?.length > 0 && <p className="text-sm font-medium">
         Khách có mặt {danhSach.filter(k=>k.trangThaiMoi!=='DA_HUY' && k.trangThaiThamDu==='CO_MAT').length}/{danhSach.filter(k=>k.trangThaiMoi!=='DA_HUY').length}
@@ -282,7 +284,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
           </fieldset>
         </form>
       )}
-      {laThuKy && !cheDoDiemDanh && khachNhanTaiLieu.length > 0 && (
+      {laThuKy && khachNhanTaiLieu.length > 0 && (
         <div className="space-y-3 border-t pt-3">
           <label className="block text-sm font-semibold">
             Khách nhận tài liệu

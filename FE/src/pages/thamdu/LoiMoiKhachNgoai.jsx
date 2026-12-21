@@ -1,3 +1,4 @@
+import PhongKhach from './PhongKhach.jsx'
 import { useEffect, useState } from 'react'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { phanHoiLoiMoiKhach, xemLoiMoiKhach } from '../../api/nghiepVuCuocHopApi.js'
@@ -25,7 +26,7 @@ function tuLucCapNhat(giaTri, bayGio) {
   return TUONG_DOI.format(-Math.floor(phut / 1440), 'day')
 }
 
-export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi }) {
+export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi, giaiDoan, thoat }) {
   const [loiMoi, setLoiMoi] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
@@ -83,7 +84,8 @@ export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi }) {
         {loi && <p role="alert" className="rounded-lg bg-white p-4 text-red-800">{loi}</p>}
         {!loiMoi && !loi && <p role="status">Đang tải hồ sơ cuộc họp…</p>}
         {loiMoi && <>
-          <div className="em-guest-grid">
+          <PhongKhach ma={ma} phien={phien+lanTai} moi={loiMoi} thoat={thoat}/>
+          {!(loiMoi.trangThaiMoi==='DONG_Y' && ['DANG_HOP','KET_THUC'].includes(giaiDoan)) && <div className="em-guest-grid">
           <section className={KHUNG + " em-guest-schedule"}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -169,7 +171,7 @@ export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi }) {
                 </li>)}
               </ul> : <p>Chưa có cập nhật được ghi lại.</p>}
             </aside>
-          </div>
+          </div>}
         </>}
       </article>
     </main>

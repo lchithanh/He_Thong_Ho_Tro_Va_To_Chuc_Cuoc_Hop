@@ -1,3 +1,4 @@
+import DieuHanhKhach from './DieuHanhKhach.jsx'
 import { useEffect, useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
@@ -75,6 +76,8 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     </div>}
     {ds && !thuHoi && !ds.tep.some(t => t.phienBan === hl.phienBan) && <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>}
     {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
+    {!thuHoi && ds?.tep.some(t=>t.phienBan===hl.phienBan) &&
+      <DieuHanhKhach hop={cuocHopId} token={token} loai={loai} ban={hl.phienBan}/>}
     {ds?.tep.map(t => <div key={t.phienBan} className="space-y-1 border-t pt-2">
       <TepHoSo duongDan={url + '/' + t.phienBan} token={token} ten={t.tenTep} dinhDang="pdf"
         tomTat={<div className="min-w-0 flex-1"><span className={`rounded px-2 py-1 text-xs font-semibold ${!thuHoi && t.phienBan===hl.phienBan?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-700'}`}>{!thuHoi && t.phienBan===hl.phienBan?'Hiện hành':'Lịch sử'} · Bản {t.phienBan}</span><p className="mt-2 font-medium break-all">{t.tenTep}</p></div>}/>

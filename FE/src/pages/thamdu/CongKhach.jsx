@@ -31,7 +31,7 @@ export default function CongKhach() {
     return () => clearTimeout(timer)
   }, [token])
 
-  const phien=useDongBoKhach(token)
+  const {phien,online}=useDongBoKhach(token)
   const [lan,setLan]=useState(0)
   const [loiTai,setLoiTai]=useState('')
   useEffect(()=>{
@@ -39,7 +39,7 @@ export default function CongKhach() {
     const controller=new AbortController()
     api('danh-sach',token,null,controller.signal).then(list=>{
       if(controller.signal.aborted) return
-      setDs(list)
+      setDs(list.sort((a,b)=>Number(b.giaiDoan==="DANG_HOP")-Number(a.giaiDoan==="DANG_HOP")))
       setLoiTai('')
       setId(old=>list.some(m=>m.id===old)?old:null)
     }).catch(err=>{
@@ -97,6 +97,7 @@ export default function CongKhach() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
         <strong className="text-xl text-emerald-900">eMeeting</strong>
         <span className="text-sm text-slate-600">Cổng khách mời</span>
+        {token && <span className="text-xs text-slate-600" role="status">{online?'● Trực tuyến':'Đồng bộ định kỳ'}</span>}
         <div className="ml-auto flex gap-4 text-sm font-semibold text-emerald-800">
           {token ? <><button onClick={tai} disabled={ban}>{id ? '← Danh sách cuộc họp':'Tải lại'}</button>
             <button onClick={thoat}>Đăng xuất</button></> : <a href="/">Đăng nhập nội bộ</a>}
@@ -118,14 +119,14 @@ export default function CongKhach() {
         <button type="button" onClick={()=>setDoi(false)}>Quay lại</button></>}
       {loi && <p role="alert" className="text-sm text-red-700">{loi}</p>}
       <button disabled={ban} className={nut+' w-full'}>{ban?'Đang kiểm tra…':doi?'Lưu và vào cổng khách':'Đăng nhập'}</button>
-    </form> : id ? <LoiMoiKhachNgoai key={id} phien={phien+lan} coTheMoi={uuTien.some(m=>m.id===id)} ma={token+':'+id}/> :
+    </form> : id ? <LoiMoiKhachNgoai thoat={tai} giaiDoan={ds.find(m=>m.id===id)?.giaiDoan} key={id} phien={phien+lan} coTheMoi={uuTien.some(m=>m.id===id)} ma={token+':'+id}/> :
       <main className="mx-auto max-w-4xl space-y-4 px-5 py-9">
         <h1 className="text-2xl font-bold">Cuộc họp của tôi</h1>
 
         {!ds.length && !loi && <p>{ban?'Đang tải…':'Không có lời mời còn quyền truy cập.'}</p>}
         {ds.map(m=><button className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-emerald-600" key={m.id} onClick={()=>{setLoi('');setId(m.id)}}>
-          <span><strong className="block">{m.tieuDe}</strong><span className="text-sm text-slate-600">{m.loaiKhach==='BAT_BUOC'?'Bắt buộc':m.loaiKhach==='DU_THINH'?'Dự thính':'Khách mời thông thường'}</span></span>
-          <span className="text-sm font-semibold text-emerald-800">{m.deXuat ? m.deXuat.dongY===true?'Đã đồng ý lịch mới':m.deXuat.dongY===false?'Không đồng ý lịch mới':m.deXuat.conHan?'Cần phản hồi lịch mới':'Đã hết hạn phản hồi' : ten[m.trangThai] || m.trangThai} →</span>
+          <span><span className="text-xs font-bold uppercase tracking-wide text-emerald-800">{{DANG_HOP:'● Đang diễn ra',KET_THUC:'Đã kết thúc',DA_HUY:'Đã hủy'}[m.giaiDoan]}</span><strong className="block">{m.tieuDe}</strong><span className="text-sm text-slate-600">{m.loaiKhach==='BAT_BUOC'?'Bắt buộc':m.loaiKhach==='DU_THINH'?'Dự thính':'Khách mời thông thường'}</span></span>
+          <span className="text-sm font-semibold text-emerald-800">{m.giaiDoan==='DANG_HOP' && m.trangThai==='DONG_Y' ? 'Vào phòng họp' : m.giaiDoan==='KET_THUC'?'Xem sau họp':m.giaiDoan==='DA_HUY'?'Xem thông báo':m.deXuat ? m.deXuat.dongY===true?'Đã đồng ý lịch mới':m.deXuat.dongY===false?'Không đồng ý lịch mới':m.deXuat.conHan?'Cần phản hồi lịch mới':'Đã hết hạn phản hồi' : ten[m.trangThai] || m.trangThai} →</span>
         </button>)}
       </main>}
   </div>

@@ -140,6 +140,7 @@ public class KhachNgoaiCuocHopService {
             loiMoi.setTrangThaiThamDu("CHUA_DIEM_DANH");
             loiMoi.setThoiGianDiemDanh(null);
             loiMoi.setNgayMoi(LocalDateTime.now());
+            loiMoi.setTuongTacKhach(null);
             loiMoi.setNhanDoiLich(false);
         }
         if (chuanHoa(request.loaiKhach())!=null) {
@@ -202,6 +203,8 @@ public class KhachNgoaiCuocHopService {
                     "Chỉ thu hồi lời mời còn hiệu lực trước khi cuộc họp bắt đầu và khi không chờ chốt dời lịch");
         }
         loiMoi.setTrangThaiMoi("DA_HUY");
+        loiMoi.setTuongTacKhach(null);
+        capNhatRealtime.baoCuocHop(loiMoi.getCuocHop(), null);
         truyVanKhachNgoaiCuocHop.thuHoiHet(khachId);
         lienKet.ghiNhan(loiMoi,lienKet.taoMa(),"Đã thu hồi lời mời");
         capNhatRealtime.baoNguoiPhuTrach(cuocHop);
@@ -228,6 +231,7 @@ public class KhachNgoaiCuocHopService {
         if (thamDu && "TU_CHOI".equals(trangThaiCu))
             kiemTraCho(loiMoi.getCuocHop(),ThaoTacCuocHop.lichHienHanh(loiMoi.getCuocHop()));
         loiMoi.setTrangThaiMoi(thamDu ? "DONG_Y" : "TU_CHOI");
+        if (!thamDu) loiMoi.setTuongTacKhach(null);
         loiMoi.setNhanDoiLich(!thamDu && nhanDoiLich);
         lienKet.ghiNhan(loiMoi,lienKet.taoMa(),thamDu ? "Đã xác nhận tham dự" :
                 nhanDoiLich ? "Từ chối, muốn nhận lịch mới" : "Từ chối tham dự");
@@ -253,7 +257,7 @@ public class KhachNgoaiCuocHopService {
         return taoLoiMoiKhach(loiMoi);
     }
 
-    public record MucMoi(int id, String tieuDe, String trangThai, String loaiKhach, DeXuatKhach deXuat) {}
+    public record MucMoi(int id, String tieuDe, String trangThai, String loaiKhach, DeXuatKhach deXuat, String giaiDoan, String diemDanh) {}
 
     public record DeXuatKhach(Integer lichHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
             String tenPhongCu, LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String tenPhongMoi,
@@ -287,10 +291,11 @@ public class KhachNgoaiCuocHopService {
         return khachMoiCuocHopRepository.findByKhachMoi_KhachMoiIdOrderByNgayMoiDesc(id).stream()
                 .filter(m -> !"DA_HUY".equals(m.getTrangThaiMoi()) && conHan(m))
                 .map(m -> new MucMoi(m.getKhachMoiCuocHopId(),m.getCuocHop().getTieuDe(),
-                    m.getTrangThaiMoi(),m.getLoaiKhach(),deXuatKhach(m))).toList();
+                    m.getTrangThaiMoi(),m.getLoaiKhach(),deXuatKhach(m),
+                    PhongKhachService.giaiDoan(m.getCuocHop()),m.getTrangThaiThamDu())).toList();
     }
 
-    private KhachMoiCuocHop timLoiMoi(String ma) {
+    KhachMoiCuocHop timLoiMoi(String ma) {
         if (ma==null || !ma.matches("[A-Za-z0-9_-]{43}:[1-9][0-9]{0,9}")) throw TaiKhoanKhachService.tuChoi();
         int id=taiKhoan.chuPhien(ma.substring(0,43));
         long khach=Long.parseLong(ma.substring(44));
@@ -335,7 +340,7 @@ public class KhachNgoaiCuocHopService {
                 banChup == null ? null : banChup.noiDungDuKien(),
                 banChup == null ? null : banChup.tenChuTri(), hop.getLoaiHinh(),
                 duLieu == null ? null : duLieu.diaDiem(),
-                lichHieuLuc && duLieu != null && "DONG_Y".equals(loiMoi.getTrangThaiMoi()) ? loiMoi.getDuongDanHop() : null,
+                lichHieuLuc && !ThaoTacCuocHop.daKetThuc(hop) && duLieu != null && "DONG_Y".equals(loiMoi.getTrangThaiMoi()) ? loiMoi.getDuongDanHop() : null,
                 duLieu == null ? null : duLieu.thoiGianBatDau(), duLieu == null ? null : duLieu.thoiGianKetThuc(),
                 choDoi ? "CHO_DOI_LICH" : duLieu == null ? "DA_HUY" : "DA_XAC_NHAN",
                 loiMoi.getTrangThaiMoi(), duocPhanHoi, loiMoi.isNhanDoiLich(), loiMoi.getLoaiKhach(), hop.getMaCuocHop(), banChup == null ? null : banChup.mucTieu(),
@@ -408,6 +413,7 @@ public class KhachNgoaiCuocHopService {
         var hop = cuocHopRepository.findByIdForUpdate(cuocHopId).orElseThrow(KhachNgoaiCuocHopService::khongTimThayLoiMoi);
         var loiMoi = kiemTraChiaSe(hop, thuKyId, khachId);
         truyVanKhachNgoaiCuocHop.thuHoiTep(loiMoi.getKhachMoiCuocHopId(), taiLieuId);
+        capNhatRealtime.baoCuocHop(hop, thuKyId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

@@ -64,7 +64,11 @@ public class TaiKhoanKhachService {
         repo.taoPhien(hash(key),c.id());
         return new KetQua(key,false);
     }
-    int chuPhien(String token) {
+    public java.util.function.BooleanSupplier kiemTraKenh(String token, int id) {
+        String digest = hash(token);
+        return () -> repo.chuPhien(digest).filter(i -> i == id).isPresent();
+    }
+    public int chuPhien(String token) {
         if (token==null || !token.matches("[A-Za-z0-9_-]{43}")) throw tuChoi();
         return repo.chuPhien(hash(token)).orElseThrow(TaiKhoanKhachService::tuChoi);
     }

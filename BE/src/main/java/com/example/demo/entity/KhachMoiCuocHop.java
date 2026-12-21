@@ -87,6 +87,12 @@ public class KhachMoiCuocHop {
     public String getLoaiKhach() { return loaiKhach; }
     public void setLoaiKhach(String value) { loaiKhach=value; }
 
+    @Column(name="tuong_tac_khach", columnDefinition="LONGTEXT")
+    private String tuongTacKhach;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public String getTuongTacKhach() { return tuongTacKhach; }
+    public void setTuongTacKhach(String data) { tuongTacKhach = data; }
+
     public KhachMoiCuocHop() {
     }
 

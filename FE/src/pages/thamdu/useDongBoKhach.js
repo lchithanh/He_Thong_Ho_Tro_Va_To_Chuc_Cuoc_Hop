@@ -1,51 +1,51 @@
 import { useEffect, useState } from 'react'
+import { Client } from '@stomp/stompjs'
 
-// Kênh chỉ báo dữ liệu thay đổi. Token không đi vào URL hay lịch sử trình duyệt.
 export function useDongBoKhach(token) {
   const [phien,setPhien]=useState(0)
+  const [online,setOnline]=useState(false)
   useEffect(()=>{
     if (!token) return
-    const abort=new AbortController()
-    const { signal }=abort
-    let retry, debounce
+    let dung=false, debounce, client
     function capNhat() {
-      if (signal.aborted || document.hidden) return
+      if (dung || document.hidden) return
       clearTimeout(debounce)
       debounce=setTimeout(()=>setPhien(n=>n+1),120)
     }
-    async function nghe() {
-      try {
-        const res=await fetch('/api/loi-moi-khach/cap-nhat',{
-          headers:{'X-Ma-Loi-Moi':token,Accept:'text/event-stream'},cache:'no-store',signal,
-        })
-        if (!res.ok || !res.body || !res.headers.get('content-type')?.includes('text/event-stream')) {
-          capNhat()
-          return
-        }
-        const reader=res.body.getReader()
-        while (!signal.aborted) {
-          const {done}=await reader.read()
-          if (done) break
-          capNhat()
-        }
-      } catch {
-        // Khi mất kết nối, vẫn cập nhật định kỳ và khi quay lại tab.
-      } finally {
-        if (!signal.aborted) retry=setTimeout(nghe,4000)
-      }
+    if (typeof window.WebSocket==='function') {
+      client=taoKenhKhach(token,location.href,capNhat,state=>{if(!dung) setOnline(state)})
+      client.activate()
     }
-    nghe()
     const timer=setInterval(capNhat,15000)
     document.addEventListener('visibilitychange',capNhat)
     window.addEventListener('online',capNhat)
     return ()=>{
-      abort.abort()
-      clearTimeout(retry)
+      dung=true
+      if (client) void client.deactivate({force:true})
       clearTimeout(debounce)
       clearInterval(timer)
       document.removeEventListener('visibilitychange',capNhat)
       window.removeEventListener('online',capNhat)
     }
   },[token])
-  return phien
+  return {phien,online}
+}
+
+export function taoKenhKhach(token,href,capNhat,trangThai) {
+  const url=new URL('/ws',href)
+  url.protocol=url.protocol==='https:'?'wss:':'ws:'
+  const matKetNoi=()=>{trangThai(false);capNhat()}
+  const client=new Client({
+    brokerURL:url.toString(),connectHeaders:{'X-Ma-Loi-Moi':token},
+    reconnectDelay:4000,connectionTimeout:8000,heartbeatIncoming:10000,heartbeatOutgoing:10000,
+    onConnect() {
+      if (!client.active) return
+      client.subscribe('/user/queue/cap-nhat',m=>{ if (m.body==='KHACH_CAP_NHAT') capNhat() })
+      trangThai(true)
+      capNhat()
+    },
+    onWebSocketClose:matKetNoi,
+    onStompError:matKetNoi,
+  })
+  return client
 }

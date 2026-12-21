@@ -10,6 +10,16 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Service
 @RequiredArgsConstructor
 public class DongBoKhach {
+    private final org.springframework.messaging.simp.SimpMessagingTemplate stomp;
+    private final org.springframework.jdbc.core.simple.JdbcClient db;
+    public record Hop(Integer id) {}
+
+    @TransactionalEventListener(fallbackExecution=true)
+    public void capNhatHop(Hop e) {
+        db.sql("SELECT DISTINCT khach_moi_id FROM khach_moi_cuoc_hop WHERE cuoc_hop_id=? AND trang_thai_moi <> 'DA_HUY'")
+            .param(e.id()).query(Integer.class).list().forEach(id -> sauKhiLuu(new ThayDoi(id)));
+    }
+
     private final TaiKhoanKhachService taiKhoan;
     private final ConcurrentHashMap<SseEmitter,Integer> kenh = new ConcurrentHashMap<>();
     public record ThayDoi(Integer khachId) {}
@@ -28,6 +38,8 @@ public class DongBoKhach {
     // Không gửi dữ liệu cuộc họp trên kênh này. API tải lại luôn xác thực phiên và quyền.
     @TransactionalEventListener(fallbackExecution=true)
     public void sauKhiLuu(ThayDoi e) {
+        try { stomp.convertAndSendToUser("khach-"+e.khachId(), "/queue/cap-nhat", "KHACH_CAP_NHAT"); }
+        catch (org.springframework.messaging.MessagingException ignored) { /* Client tự đồng bộ định kỳ. */ }
         kenh.forEach((s,id)->{ if (id.equals(e.khachId())) gui(s,"refresh"); });
     }
 
