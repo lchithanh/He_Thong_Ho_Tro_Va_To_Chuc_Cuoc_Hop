@@ -34,6 +34,7 @@ class TepPhatHanhServiceTest {
     	        kho
     	    );
     private BienBanCuocHop chuanBi() {
+        when(hop.getCuocHopId()).thenReturn(7);
         when(hops.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
         when(hops.findById(7)).thenReturn(Optional.of(hop));
         when(taiKhoan.layTaiKhoanHoatDong(1)).thenReturn(nguoi);
@@ -123,6 +124,8 @@ class TepPhatHanhServiceTest {
         assertFalse(service.danhSach(7,"bien-ban",1).duocTaiLen());
         when(kho.tai(7,"bien-ban",meta)).thenReturn(new LuuTaiLieuCuocHopResponses.TepTaiLieu("A.pdf",pdf));
         assertArrayEquals(pdf,service.tai(7,"bien-ban",1,1));
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.taiChoKhach(hop, "bien-ban", 1)).getStatusCode().value());
         assertEquals(404,assertThrows(ResponseStatusException.class, () -> service.tai(7,"bien-ban",1,2)).getStatusCode().value());
     }
 
