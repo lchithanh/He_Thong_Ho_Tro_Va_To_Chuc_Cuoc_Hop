@@ -29,7 +29,7 @@ public class LoiMoiKhachController {
     private final com.example.demo.service.TaiKhoanKhachService taiKhoan;
 
     public record DangNhap(String email, String matKhau, String matKhauMoi) {}
-    public record PhanHoi(Boolean thamDu, Integer lichHopId, boolean nhanDoiLich, String trangThaiCu) {}
+    public record PhanHoi(Boolean thamDu, Integer lichHopId, Boolean nhanDoiLich, String trangThaiCu) {}
 
     @PostMapping("/dang-nhap")
     public ResponseEntity<?> dangNhap(@RequestBody DangNhap form) {
@@ -83,7 +83,7 @@ public class LoiMoiKhachController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn tham dự hoặc từ chối");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(phanHoi.lichHopId() == null ? khachNgoai.phanHoi(ma, phanHoi.thamDu(), phanHoi.nhanDoiLich(), phanHoi.trangThaiCu())
+                .body(phanHoi.lichHopId() == null ? khachNgoai.phanHoi(ma, phanHoi.thamDu(), Boolean.TRUE.equals(phanHoi.nhanDoiLich()), phanHoi.trangThaiCu())
                         : khachNgoai.phanHoiLichMoi(ma, phanHoi.lichHopId(), phanHoi.thamDu()));
     }
 }

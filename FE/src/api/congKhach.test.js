@@ -17,3 +17,15 @@ test('Đổi phản hồi kèm đăng ký nhận lịch mới và trạng thái 
   assert.deepEqual(JSON.parse(mock.mock.calls[0].arguments[1].body),
     { thamDu:false, lichHopId:null, nhanDoiLich:true, trangThaiCu:'DONG_Y' })
 })
+
+test('Phản hồi nhanh lịch mới luôn gửi giá trị boolean kể cả khi thiếu tùy chọn nhận lịch', async t => {
+  const mock = t.mock.method(globalThis,'fetch',async()=>Response.json({}))
+  for (const y of [true,false]) {
+    await phanHoiLoiMoiKhach('session:8',y,42)
+    await phanHoiLoiMoiKhach('session:8',y,42,null)
+    for (const call of mock.mock.calls.slice(-2)) {
+      assert.equal(call.arguments[0],'/api/loi-moi-khach/phan-hoi')
+      assert.deepEqual(JSON.parse(call.arguments[1].body),{thamDu:y,lichHopId:42,nhanDoiLich:false})
+    }
+  }
+})

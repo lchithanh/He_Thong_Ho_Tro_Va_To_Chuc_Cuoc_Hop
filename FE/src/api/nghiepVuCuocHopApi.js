@@ -19,7 +19,7 @@ export function xemLoiMoiKhach(ma, signal) {
 
 export function phanHoiLoiMoiKhach(ma, thamDu, lichHopId, nhanDoiLich, trangThaiCu) {
   return goi('/api/loi-moi-khach/phan-hoi', {
-    method: 'POST', headers: { 'X-Ma-Loi-Moi': ma }, duLieu: { thamDu, lichHopId, nhanDoiLich, trangThaiCu },
+    method: 'POST', headers: { 'X-Ma-Loi-Moi': ma }, duLieu: { thamDu, lichHopId, nhanDoiLich: nhanDoiLich ?? false, trangThaiCu },
   })
 }
 
