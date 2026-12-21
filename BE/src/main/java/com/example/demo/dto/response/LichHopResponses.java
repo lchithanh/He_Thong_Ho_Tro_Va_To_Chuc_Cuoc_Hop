@@ -47,7 +47,10 @@ public final class LichHopResponses {
 
     public record PhanHoiDoiLich(Integer nguoiDungId, Integer khachMoiCuocHopId, String hoTen, Boolean dongY) {}
 
-    public record DoiLichCanXuLy(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime hanPhanHoi) {}
+    public record DoiLichCanXuLy(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime hanPhanHoi,
+            boolean duocChot, int tong, int dongY, int tuChoi, String lyDo,
+            LocalDateTime batDauCu, LocalDateTime ketThucCu, String tenPhongCu,
+            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String tenPhongMoi) {}
 
     public record TrangThaiGuiEmailDoiLich(List<TrangThaiEmailDoiLichResponses.KetQua> email, boolean duocGuiLai) {}
 

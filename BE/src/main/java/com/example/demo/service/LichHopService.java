@@ -472,16 +472,36 @@ public class LichHopService {
     @Transactional(readOnly = true)
     public List<DoiLichCanXuLy> layDoiLichCanXuLy(Integer nguoiDungId) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
-        return truyVanLichHop.layIdDoiLichCanXuLy().stream().map(this::timLichHop)
-                .filter(lich -> {
-                    var hop = lich.getCuocHop();
-                    return phanCong.laThuKyToChuc(hop, nguoiDungId)
-                            || quyTrinhKeHoachService.coQuyenXacNhanLich(hop, nguoiDungId)
-                            || huyCuocHopService.duocHuy(hop, nguoiDungId);
-                })
-                .map(lich -> new DoiLichCanXuLy(lich.getLichHopId(), lich.getCuocHop().getCuocHopId(),
-                        lich.getCuocHop().getTieuDe(), ThaoTacLichHop.hanPhanHoiDoiLich(lich)))
-                .toList();
+        var ketQua = new java.util.ArrayList<DoiLichCanXuLy>();
+        for (var id : truyVanLichHop.layIdDoiLichCanXuLy()) {
+            var lich = timLichHop(id);
+            var hop = lich.getCuocHop();
+            if (!lich.isLaLichDoi() || !ThaoTacLichHop.dangDeXuat(lich)) continue;
+            boolean coQuyen = quyTrinhKeHoachService.coQuyenXacNhanLich(hop, nguoiDungId);
+            boolean canXuLy = lich.getDaBaoDoiLichHetHan() != null && (coQuyen
+                    || phanCong.laThuKyToChuc(hop, nguoiDungId) || huyCuocHopService.duocHuy(hop, nguoiDungId));
+            if (!canXuLy && !coQuyen) continue;
+            var td = phanHoiService.demPhanHoiDoiLich(id);
+            var cu = lich.getLichThayThe();
+            boolean duocChot = coQuyen && cu != null && ThaoTacCuocHop.coTheLapLich(hop)
+                    && ThaoTacLichHop.coTheXacNhan(lich) && lich.getThoiGianBatDau() != null
+                    && lich.getThoiGianBatDau().isAfter(LocalDateTime.now())
+                    && ThaoTacLichHop.phongSanSang(hop, lich) && td.isDuocChot();
+            if (!duocChot && !canXuLy) continue;
+            ketQua.add(new DoiLichCanXuLy(id, hop.getCuocHopId(), hop.getTieuDe(),
+                    ThaoTacLichHop.hanPhanHoiDoiLich(lich), duocChot, td.tong(), td.dongY(), td.tuChoi(),
+                    lich.getLyDoThayDoi(), cu == null ? null : cu.getThoiGianBatDau(),
+                    cu == null ? null : cu.getThoiGianKetThuc(), diaDiemChot(cu),
+                    lich.getThoiGianBatDau(), lich.getThoiGianKetThuc(), diaDiemChot(lich)));
+        }
+        return ketQua;
+    }
+
+    private String diaDiemChot(LichHop lich) {
+        if (lich == null) return "Chưa có lịch";
+        var phong = lich.getPhongHop();
+        if (phong == null) return "TRUC_TUYEN".equals(lich.getCuocHop().getLoaiHinh()) ? "Trực tuyến" : "Chưa có phòng";
+        return phong.getTenPhongHop() + (phong.getViTri() == null || phong.getViTri().isBlank() ? "" : " · " + phong.getViTri());
     }
 
     private boolean doiLichCanTuXuLy(LichHop lich) {

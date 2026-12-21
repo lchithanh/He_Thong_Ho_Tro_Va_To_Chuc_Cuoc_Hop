@@ -1,3 +1,4 @@
+import ChotLichNhanh from '../components/ChotLichNhanh.jsx'
 import DeXuatDoiLich from '../components/DeXuatDoiLich.jsx'
 import { phanHoiDoiLich as guiYKienChuTri } from '../api/nghiepVuCuocHopApi.js'
 import { xepDoiLich } from '../utils/uuTienDoiLich.js'
@@ -220,6 +221,8 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
         {canDoiLich.length>1 && <button type="button" className="text-sm font-semibold underline" onClick={()=>chonMuc('phan-hoi-doi-lich',true)}>Xem cả {canDoiLich.length} đề xuất cần phản hồi</button>}
       </div>}
       {(!hopLeMuc || route.loai === 'loi' || route.loai === 'quan-tri') && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Địa chỉ không khả dụng trong không gian hiện tại. Đang hiển thị tổng quan.</p>}
+      {oTongQuan && <ChotLichNhanh token={token} danhSach={duLieu['doi-lich-can-xu-ly']?.hoSo}
+        onMo={id=>setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })} />}
       {oTongQuan && (
         <TieuDeTongQuanCuocHop
           nguoiDung={nguoiDung}

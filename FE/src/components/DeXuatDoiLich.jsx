@@ -27,6 +27,19 @@ export default function DeXuatDoiLich({ muc, gui, mo }) {
       <span className="rounded-lg bg-amber-50 px-3 py-1 text-amber-950">Hạn {dinhDangNgayGio(muc.hanPhanHoi)}{!het && phut>0 && phut<=60 ? ' · Còn '+phut+' phút':''}</span>
     </div>
     <h2 className="text-lg font-bold break-words">{muc.tieuDe}</h2>
+    <SoSanhLich muc={muc}/>
+    <p className="text-sm text-slate-600">Lịch mới chưa được chốt. Vui lòng chờ thông báo chính thức.</p>
+    {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
+    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+      {!het && <><button type="button" disabled={ban||muc.dongY===true} onClick={()=>chon(true)} className="rounded-lg bg-emerald-800 px-4 py-3 text-white disabled:opacity-50">Đồng ý lịch mới</button>
+      <button type="button" disabled={ban||muc.dongY===false} onClick={()=>chon(false)} className="rounded-lg border border-rose-300 px-4 py-3 text-rose-800 disabled:opacity-50">Không đồng ý</button></>}
+      {mo && <button type="button" className="px-2 py-2 text-blue-800 underline" onClick={mo}>Xem chi tiết</button>}
+    </div>
+  </section>
+}
+
+export function SoSanhLich({ muc }) {
+  return <>
     <div className="grid gap-2 sm:grid-cols-2">
       {[false,true].map(moi=>{
         const bat=moi?muc.batDauMoi:muc.batDauCu
@@ -39,12 +52,5 @@ export default function DeXuatDoiLich({ muc, gui, mo }) {
       })}
     </div>
     {muc.lyDo && <p className="text-sm break-words"><strong>Lý do</strong> · {muc.lyDo}</p>}
-    <p className="text-sm text-slate-600">Lịch mới chưa được chốt. Vui lòng chờ thông báo chính thức.</p>
-    {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
-    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-      {!het && <><button type="button" disabled={ban||muc.dongY===true} onClick={()=>chon(true)} className="rounded-lg bg-emerald-800 px-4 py-3 text-white disabled:opacity-50">Đồng ý lịch mới</button>
-      <button type="button" disabled={ban||muc.dongY===false} onClick={()=>chon(false)} className="rounded-lg border border-rose-300 px-4 py-3 text-rose-800 disabled:opacity-50">Không đồng ý</button></>}
-      {mo && <button type="button" className="px-2 py-2 text-blue-800 underline" onClick={mo}>Xem chi tiết</button>}
-    </div>
-  </section>
+  </>
 }

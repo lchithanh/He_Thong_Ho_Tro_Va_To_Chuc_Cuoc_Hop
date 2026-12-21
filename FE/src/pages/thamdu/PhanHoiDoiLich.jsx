@@ -1,3 +1,4 @@
+import ChotLichNhanh from '../../components/ChotLichNhanh.jsx'
 import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -103,19 +104,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
           </button>
         ))}
       </nav>}
-      {!laNhatKy && onMoDoiLich && doiLichCanXuLy.length > 0 && (
-        <section className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang">
-          <h3 className="font-semibold">Cần xử lý dời lịch ({doiLichCanXuLy.length})</h3>
-          <ul className="divide-y divide-amber-200 phong-toi:divide-phong-vien">
-            {doiLichCanXuLy.map((dong) => <li key={dong.lichHopId} className="py-1.5">
-              <button type="button" onClick={() => onMoDoiLich(dong.cuocHopId)}
-                className="flex w-full justify-between gap-2 rounded py-1 text-left text-sm hover:underline">
-                <strong>{dong.tieuDe}</strong><span>Hết hạn {dinhDangNgayGio(dong.hanPhanHoi)}</span>
-              </button>
-            </li>)}
-          </ul>
-        </section>
-      )}
+      {!laNhatKy && <ChotLichNhanh token={token} danhSach={doiLichCanXuLy} onMo={onMoDoiLich} />}
       {hoSoId != null && <button type="button" className={LOP_NUT_PHU} onClick={() => setHoSoId(null)}>Xem tất cả cuộc họp của tôi</button>}
       {(loi || loiGui) && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-rose-800 phong-toi:text-phong-do">
         {loi || loiGui}<button type="button" className={LOP_NUT_PHU} onClick={() => { setLoiGui(''); setLanTai((lan) => lan + 1) }}>Tải lại</button>
