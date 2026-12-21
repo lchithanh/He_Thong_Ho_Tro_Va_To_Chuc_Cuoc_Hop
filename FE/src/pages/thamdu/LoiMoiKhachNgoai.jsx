@@ -25,7 +25,7 @@ function tuLucCapNhat(giaTri, bayGio) {
   return TUONG_DOI.format(-Math.floor(phut / 1440), 'day')
 }
 
-export default function LoiMoiKhachNgoai({ ma }) {
+export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi }) {
   const [loiMoi, setLoiMoi] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
@@ -34,6 +34,7 @@ export default function LoiMoiKhachNgoai({ ma }) {
   const [nhan, setNhan] = useState(null)
 
   useEffect(() => {
+    if (dangGui) return
     const controller = new AbortController()
     xemLoiMoiKhach(ma, controller.signal)
       .then((duLieu) => {
@@ -48,13 +49,7 @@ export default function LoiMoiKhachNgoai({ ma }) {
         setLoi(error.message)
       })
     return () => controller.abort()
-  }, [ma, lanTai])
-
-  useEffect(() => {
-    if (dangGui) return
-    const hen = setInterval(() => setLanTai((lan) => lan + 1), 60000)
-    return () => clearInterval(hen)
-  }, [dangGui])
+  }, [ma, lanTai, phien, dangGui])
 
   async function phanHoi(thamDu, lichHopId) {
     setDangGui(true)
@@ -116,7 +111,7 @@ export default function LoiMoiKhachNgoai({ ma }) {
             {loiMoi.duongDanHop && <a href={loiMoi.duongDanHop} target="_blank" rel="noreferrer"
               className="font-semibold text-emerald-800 underline">Mở phòng họp trực tuyến</a>}
             {loiMoi.lyDoDoiLich && <p className="whitespace-pre-wrap text-sm">Lý do dời lịch · {loiMoi.lyDoDoiLich}</p>}
-            {loiMoi.duocPhanHoiLichMoi && <div className="space-y-2 rounded-lg bg-blue-50 p-3">
+            {!coTheMoi && loiMoi.duocPhanHoiLichMoi && <div className="space-y-2 rounded-lg bg-blue-50 p-3">
               <p role="status">{loiMoi.dongYLichMoi == null ? 'Bạn có thể tham dự theo lịch mới không?'
                 : loiMoi.dongYLichMoi ? 'Bạn đã đồng ý lịch mới.' : 'Bạn không đồng ý lịch mới.'}</p>
               <div className="flex flex-wrap gap-2">
@@ -136,8 +131,8 @@ export default function LoiMoiKhachNgoai({ ma }) {
               <button className={NUT} type="button" disabled={dangGui}
                 onClick={() => phanHoi(false)}>{loiMoi.trangThaiMoi==='TU_CHOI'?'Lưu tùy chọn từ chối':'Từ chối tham dự'}</button>
             </div>}
-            {loiMoi.trangThaiMoi === 'DONG_Y' && <p role="status">Bạn đã xác nhận tham dự.</p>}
-            {loiMoi.trangThaiMoi === 'TU_CHOI' && <p role="status">Bạn đã từ chối tham dự.</p>}
+            {!loiMoi.lichDoiId && loiMoi.trangThaiMoi === 'DONG_Y' && <p role="status">Bạn đã xác nhận tham dự.</p>}
+            {!loiMoi.lichDoiId && loiMoi.trangThaiMoi === 'TU_CHOI' && <p role="status">Bạn đã từ chối tham dự.</p>}
           </section>
             <div className="em-guest-letter space-y-4">
               {(loiMoi.mucTieu || loiMoi.noiDung) && <section className={KHUNG}>

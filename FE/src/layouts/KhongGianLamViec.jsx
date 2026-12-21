@@ -1,3 +1,6 @@
+import DeXuatDoiLich from '../components/DeXuatDoiLich.jsx'
+import { phanHoiDoiLich as guiYKienChuTri } from '../api/nghiepVuCuocHopApi.js'
+import { xepDoiLich } from '../utils/uuTienDoiLich.js'
 import { docNhap, khoaNhap } from '../features/ghi-chu/nhapSoTay.js'
 import { dichXuLy, menuCanBo } from './dieuHuongTheoViec.js'
 import { useCallback, useState } from 'react'
@@ -41,6 +44,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     noiDung:thongBaoHuy?.id === route.thongBao ? thongBaoHuy.noiDung : route.daHuy ? 'Lịch hoặc cuộc họp đã thay đổi/hủy. Xem thông báo gốc để biết chi tiết.' : undefined,
   } : null
 
+  const [xacNhanLich, setXacNhanLich] = useState(null)
   const { duLieu, soMuc, soTab, hoSoDuocXem } = useSoViecChoXuLy(token, mucTheoVaiTro)
   const cacMuc = maVaiTro === 'CAN_BO' && !laQuanLy
     ? menuCanBo(mucTheoVaiTro, hoSoDuocXem, soMuc, nguoiDung.nguoiDungId, mucDangChon)
@@ -188,6 +192,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     </KhungLoiGiaoDien>
   }
 
+  const canDoiLich = (duLieu['phan-hoi-doi-lich']?.hoSo || []).filter(m=>m.laChuTri).sort(xepDoiLich)
   const oTongQuan = !hoSoDangXem && !TrangHienTai
 
   return (
@@ -201,6 +206,19 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       onChonMuc={chonMuc}
       onMoThongBao={moThongBao}
     >
+      {xacNhanLich && <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+        <span>Đã ghi nhận phản hồi “{xacNhanLich.y ? 'Đồng ý' : 'Không đồng ý'}” cho cuộc họp <strong>{xacNhanLich.ten}</strong>.</span>
+        <button type="button" className="font-semibold underline" onClick={()=>setXacNhanLich(null)}>Đóng</button>
+      </div>}
+      {mucDangChon !== 'phan-hoi-doi-lich' && canDoiLich.length>0 && <div className="space-y-2">
+        <DeXuatDoiLich key={canDoiLich[0].lichHopId} muc={canDoiLich[0]}
+          gui={async y=>{
+            await guiYKienChuTri(canDoiLich[0].lichHopId,y,token)
+            setXacNhanLich({y,ten:canDoiLich[0].tieuDe})
+          }}
+          mo={()=>chonMuc('phan-hoi-doi-lich',true)}/>
+        {canDoiLich.length>1 && <button type="button" className="text-sm font-semibold underline" onClick={()=>chonMuc('phan-hoi-doi-lich',true)}>Xem cả {canDoiLich.length} đề xuất cần phản hồi</button>}
+      </div>}
       {(!hopLeMuc || route.loai === 'loi' || route.loai === 'quan-tri') && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Địa chỉ không khả dụng trong không gian hiện tại. Đang hiển thị tổng quan.</p>}
       {oTongQuan && (
         <TieuDeTongQuanCuocHop

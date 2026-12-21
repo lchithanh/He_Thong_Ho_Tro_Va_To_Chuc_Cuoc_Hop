@@ -362,11 +362,11 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
               <legend className="font-semibold text-sm">Phản hồi lịch mới theo loại tham dự</legend>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="false" defaultChecked />
-                <span><strong>Người chưa phân loại cũng cần phản hồi</strong><small>Người bắt buộc, chủ trì, thư ký và khách ngoài phải phản hồi; người nắm thông tin chỉ nhận thông báo.</small></span>
+                <span><strong>Người chưa phân loại cũng cần phản hồi</strong><small>Chủ trì, khách ngoài và thành viên bắt buộc cần phản hồi. Thư ký tạo đề xuất chỉ theo dõi tiến độ.</small></span>
               </label>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="true" />
-                <span><strong>Người chưa phân loại chỉ nhận thông báo</strong><small>Chỉ áp dụng với lời mời cũ chưa phân loại; người bắt buộc, người tổ chức và khách ngoài vẫn phải phản hồi.</small></span>
+                <span><strong>Người chưa phân loại chỉ nhận thông báo</strong><small>Chỉ áp dụng với lời mời cũ chưa phân loại; chủ trì, khách ngoài và người bắt buộc vẫn phản hồi. Thư ký tạo đề xuất không cần phản hồi.</small></span>
               </label>
             </fieldset>
           )}

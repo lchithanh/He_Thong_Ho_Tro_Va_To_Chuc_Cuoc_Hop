@@ -56,7 +56,7 @@ class ThongBaoEmailCuocHop {
 
     void deXuatDoiLich(LichHop lich, List<NguoiDung> batBuoc, List<NguoiDung> chiThongBao, boolean guiLai) {
         String tieuDe = "Cuộc họp đang chờ dời lịch";
-        String huongDan = "Bạn thuộc nhóm bắt buộc phản hồi. Mở mục Dời lịch họp để xác nhận; khách ngoài dùng liên kết lời mời. Lý do: "
+        String huongDan = "Bạn thuộc nhóm bắt buộc phản hồi. Mở mục Dời lịch họp để xác nhận; khách ngoài đăng nhập cổng khách mời để phản hồi. Lý do: "
                 + lich.getLyDoThayDoi() + "\nHạn phản hồi: " + gio(ThaoTacLichHop.hanPhanHoiDoiLich(lich))
                 + "\n" + huongDanLichCu(lich);
         String noiDung = noiDungLich(lich, tieuDe, huongDan);

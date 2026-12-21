@@ -59,6 +59,7 @@ public class LienKetLoiMoiKhachService {
     }
 
     void ghiNhan(KhachMoiCuocHop loiMoi, MaMoi ma, String noiDung) {
+        suKien.publishEvent(new DongBoKhach.ThayDoi(loiMoi.getKhachMoi().getKhachMoiId()));
         truyVanLienKetLoiMoiKhach.ghiNhan(loiMoi.getKhachMoiCuocHopId(), ma.bam(), noiDung);
     }
 

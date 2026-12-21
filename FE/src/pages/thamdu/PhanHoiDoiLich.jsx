@@ -1,3 +1,4 @@
+import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
 import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -85,6 +86,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   const locNen = ds?.filter((dong) => (hoSoId == null || String(dong.cuocHopId) === String(hoSoId))
     && khopTuKhoa(dong.tieuDe, tuKhoa) && khopKhoangNgay(laNhatKy ? dong.thoiDiemXuLy : dong.batDauMoi, khoangNgay))
   const daLoc = locNen?.filter((dong) => khopLoc(dong, boLoc))
+  if (!laNhatKy) daLoc?.sort(xepDoiLich)
   if (!hienTrangTrong && !ds?.length && !loi) return null
   return (
     <section className={LOP_THE + ' space-y-4'}>
@@ -133,7 +135,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                   : !dong.conHan ? ['Hết hạn phản hồi', 'vang'] : ['Chưa phản hồi', 'vang']
             return <article key={dong.lichHopId} className="em-flow-card em-invitation em-schedule-response space-y-3">
               <header className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold wrap-anywhere">{dong.tieuDe}</h3><div className="flex flex-wrap gap-2">{dong.batBuoc != null && <NhanHoSo mau={chiNamThongTin ? 'xanh' : 'vang'}>{chiNamThongTin ? 'Chỉ nắm bắt thông tin' : 'Bắt buộc phản hồi'}</NhanHoSo>}<NhanHoSo mau={mau}>{nhan}</NhanHoSo></div>
+                <h3 className="font-bold wrap-anywhere">{dong.tieuDe}</h3><div className="flex flex-wrap gap-2">{dong.batBuoc != null && <NhanHoSo mau={chiNamThongTin ? 'xanh' : 'vang'}>{chiNamThongTin ? 'Chỉ nắm bắt thông tin' : dong.laChuTri ? 'Chủ trì · Cần phản hồi' : 'Bắt buộc phản hồi'}</NhanHoSo>}<NhanHoSo mau={mau}>{nhan}</NhanHoSo></div>
               </header>
               <SoSanhLich muc={dong} />
               <aside>

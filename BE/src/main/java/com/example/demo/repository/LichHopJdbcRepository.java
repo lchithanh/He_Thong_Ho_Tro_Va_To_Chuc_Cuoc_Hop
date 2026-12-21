@@ -36,7 +36,10 @@ public class LichHopJdbcRepository {
                        c.thoi_gian_ket_thuc AS ket_thuc_cu, l.thoi_gian_bat_dau AS bat_dau_moi,
                        l.thoi_gian_ket_thuc AS ket_thuc_moi, l.ly_do_thay_doi AS ly_do, p.dong_y,
                        (%1$s > :hienTai) AS con_han,
-                       pc.ten_phong_hop AS ten_phong_cu, pm.ten_phong_hop AS ten_phong_moi, %1$s AS han_phan_hoi, p.bat_buoc
+                       pc.ten_phong_hop AS ten_phong_cu, pm.ten_phong_hop AS ten_phong_moi, %1$s AS han_phan_hoi,
+                       CASE WHEN l.nguoi_de_xuat_id = p.nguoi_dung_id AND NOT (ch.nguoi_chu_tri_id <=> p.nguoi_dung_id)
+                            THEN 0 ELSE p.bat_buoc END AS bat_buoc,
+                       (p.nguoi_dung_id <=> ch.nguoi_chu_tri_id) AS la_chu_tri
                 FROM phan_hoi_doi_lich p JOIN lich_hop l ON l.lich_hop_id = p.lich_hop_id
                 JOIN lich_hop c ON c.lich_hop_id = l.lich_thay_the_id
                 JOIN cuoc_hop ch ON ch.cuoc_hop_id = l.cuoc_hop_id

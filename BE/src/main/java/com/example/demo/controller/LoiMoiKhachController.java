@@ -37,6 +37,14 @@ public class LoiMoiKhachController {
                 .body(taiKhoan.dangNhap(form.email(),form.matKhau(),form.matKhauMoi()));
     }
 
+    private final com.example.demo.service.DongBoKhach dongBo;
+
+    @GetMapping(value="/cap-nhat", produces=MediaType.TEXT_EVENT_STREAM_VALUE)
+    public org.springframework.web.servlet.mvc.method.annotation.SseEmitter capNhat(
+            @RequestHeader("X-Ma-Loi-Moi") String token) {
+        return dongBo.theoDoi(token);
+    }
+
     @GetMapping("/danh-sach")
     public ResponseEntity<?> danhSach(@RequestHeader("X-Ma-Loi-Moi") String token) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(khachNgoai.danhSachCuaToi(token));

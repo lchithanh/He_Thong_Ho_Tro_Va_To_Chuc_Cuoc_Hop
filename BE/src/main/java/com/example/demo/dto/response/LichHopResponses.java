@@ -32,7 +32,7 @@ public final class LichHopResponses {
 
     public record LoiMoiDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
             LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan,
-            String tenPhongCu, String tenPhongMoi, LocalDateTime hanPhanHoi, boolean batBuoc) {}
+            String tenPhongCu, String tenPhongMoi, LocalDateTime hanPhanHoi, boolean batBuoc, boolean laChuTri) {}
 
     public record NhatKyDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe,
             LocalDateTime batDauCu, LocalDateTime ketThucCu, String tenPhongCu,

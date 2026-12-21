@@ -246,12 +246,40 @@ public class KhachNgoaiCuocHopService {
         if (!hienTai.duocPhanHoiLichMoi() || !java.util.Objects.equals(lichHopId, hienTai.lichDoiId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Lịch này đã ngừng nhận phản hồi");
         }
-        truyVanKhachNgoaiCuocHop.phanHoiDoiLich(dongY, lichHopId, loiMoi.getKhachMoiCuocHopId());
+        if (truyVanKhachNgoaiCuocHop.phanHoiDoiLich(dongY, lichHopId, loiMoi.getKhachMoiCuocHopId())!=1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Không thể lưu phản hồi lịch này");
+        lienKet.ghiNhan(loiMoi,lienKet.taoMa(),dongY ? "Đã đồng ý lịch đề xuất" : "Không đồng ý lịch đề xuất");
         capNhatRealtime.baoCuocHop(loiMoi.getCuocHop(), null);
         return taoLoiMoiKhach(loiMoi);
     }
 
-    public record MucMoi(int id, String tieuDe, String trangThai, String loaiKhach) {}
+    public record MucMoi(int id, String tieuDe, String trangThai, String loaiKhach, DeXuatKhach deXuat) {}
+
+    public record DeXuatKhach(Integer lichHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
+            String tenPhongCu, LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String tenPhongMoi,
+            String lyDo, LocalDateTime hanPhanHoi, Boolean dongY, boolean conHan) {}
+
+    private String tenPhong(LichHop l) {
+        if (l == null) return null;
+        var p=l.getPhongHop();
+        if (p==null) return "Trực tuyến";
+        return p.getTenPhongHop()+(chuanHoa(p.getViTri())==null ? "" : " · "+p.getViTri());
+    }
+
+    private DeXuatKhach deXuatKhach(KhachMoiCuocHop m) {
+        CuocHop h=m.getCuocHop();
+        if (!ThaoTacCuocHop.choXacNhanDoiLich(h) || "DA_HUY".equals(h.getTrangThai())
+            || ("TU_CHOI".equals(m.getTrangThaiMoi()) && !m.isNhanDoiLich())) return null;
+        var l=h.getDanhSachLichHop().stream().filter(x -> x.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(x))
+                .max(Comparator.comparing(LichHop::getLichHopId)).orElse(null);
+        if (l==null || l.getLichThayThe()==null) return null;
+        var cu=l.getLichThayThe();
+        var han=ThaoTacLichHop.hanPhanHoiDoiLich(l);
+        return truyVanKhachNgoaiCuocHop.layPhanHoi(l.getLichHopId(),m.getKhachMoiCuocHopId())
+                .map(p -> new DeXuatKhach(l.getLichHopId(),h.getTieuDe(),cu.getThoiGianBatDau(),cu.getThoiGianKetThuc(),
+                    tenPhong(cu),l.getThoiGianBatDau(),l.getThoiGianKetThuc(),tenPhong(l),l.getLyDoThayDoi(),
+                    han,p.dongY(),han.isAfter(LocalDateTime.now()))).orElse(null);
+    }
 
     @Transactional(readOnly=true)
     public List<MucMoi> danhSachCuaToi(String token) {
@@ -259,7 +287,7 @@ public class KhachNgoaiCuocHopService {
         return khachMoiCuocHopRepository.findByKhachMoi_KhachMoiIdOrderByNgayMoiDesc(id).stream()
                 .filter(m -> !"DA_HUY".equals(m.getTrangThaiMoi()) && conHan(m))
                 .map(m -> new MucMoi(m.getKhachMoiCuocHopId(),m.getCuocHop().getTieuDe(),
-                    m.getTrangThaiMoi(),m.getLoaiKhach())).toList();
+                    m.getTrangThaiMoi(),m.getLoaiKhach(),deXuatKhach(m))).toList();
     }
 
     private KhachMoiCuocHop timLoiMoi(String ma) {
