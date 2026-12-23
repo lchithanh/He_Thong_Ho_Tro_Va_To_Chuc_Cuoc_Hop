@@ -22,7 +22,7 @@ export default function BauChonCuaToi(props) {
           </ul>
         </section>
       )}
-      <CuocHopDangDienRa token={props.token} onMoPhongHop={(id) => props.onMoPhongHop(`${id}/bau-chon`)} />
+      <CuocHopDangDienRa oTongQuan token={props.token} onMoPhongHop={(id) => props.onMoPhongHop(`${id}/bau-chon`)} />
     </div>
   )
 }
