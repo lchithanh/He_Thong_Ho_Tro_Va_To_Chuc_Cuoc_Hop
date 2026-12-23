@@ -9,7 +9,7 @@ export default function ThanhBen({
   nhomMenu, nhomThuGon, setNhomThuGon, soMuc,
 }) {
   return (
-    <aside className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
+    <aside data-giao-dien={import.meta.env.DEV ? 'layouts/khung-chung/ThanhBen.jsx' : undefined} className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
       <nav id="dieu-huong-chinh" aria-label="Điều hướng chính" onKeyDown={dongKhiNhanEscape}>
         <div className="em-nav-home">
           <div className="em-nav-caption"><span>Tổng quan</span>

@@ -3,7 +3,7 @@ import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 
 export default function TimKiemChucNang({ cacMuc, tuKhoa, setTuKhoa, oTimKiem, denMuc }) {
   return (
-    <div className="em-search min-w-0">
+    <div data-giao-dien={import.meta.env.DEV ? 'layouts/khung-chung/TimKiemChucNang.jsx' : undefined} className="em-search min-w-0">
       <form onSubmit={(event) => {
         event.preventDefault()
         const ketQua = cacMuc.find(({ ten }) => khopTuKhoa(ten, tuKhoa))

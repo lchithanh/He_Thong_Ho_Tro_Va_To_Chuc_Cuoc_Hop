@@ -23,6 +23,16 @@ Tất cả đường dẫn dưới đây tính từ `FE/src/`.
 | Tải dữ liệu lịch sắp tới | Tổng quan | `pages/tong-quan/useLichSapToi.js` |
 | Việc chờ xử lý | Tổng quan | `pages/ViecChoXuLy.jsx` (chưa di chuyển) |
 
+## Xác định file ngay trên giao diện khi review
+
+Khi chạy `npm run dev`, các vùng đã refactor có thuộc tính HTML `data-giao-dien` chứa đường dẫn file tính từ `FE/src/`. Mở Chrome/Edge DevTools (F12), chọn công cụ kiểm tra phần tử (Ctrl+Shift+C), bấm vùng cần chỉnh và xem thuộc tính này trên phần tử hoặc phần tử cha. Ví dụ:
+
+```html
+<header data-giao-dien="layouts/khung-chung/ThanhDauTrang.jsx">
+```
+
+Sao chép đường dẫn và mở file trong VS Code. Dấu nhận diện này chỉ xuất hiện ở chế độ phát triển (DEV), không thêm chữ lên màn hình cho người sử dụng bản build sản xuất.
+
 ## Bộ giao diện dùng chung
 
 | Thành phần | File |

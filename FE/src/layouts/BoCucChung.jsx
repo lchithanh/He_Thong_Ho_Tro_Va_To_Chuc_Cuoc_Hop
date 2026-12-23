@@ -66,7 +66,7 @@ export default function BoCucChung({
   const nhomMenu = taoNhomDieuHuong(dieuHuong)
 
   return (
-    <div className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
+    <div data-giao-dien={import.meta.env.DEV ? 'layouts/BoCucChung.jsx' : undefined} className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
       <ThanhDauTrang nguoiDung={nguoiDung} onDangXuat={onDangXuat} onMoThongBao={onMoThongBao}
         vaiTro={vaiTro} chuCaiDau={chuCaiDau} ngayHienTai={ngayHienTai}
         mucDangChon={mucDangChon} tenTrang={tenTrang} tenMucDangChon={tenMucDangChon} cacMuc={cacMuc}

@@ -17,7 +17,7 @@ export default function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, thaoTac, r
   const lopKichThuoc = gon ? ' !w-[min(64rem,calc(100vw-1rem))] !max-w-none !max-h-[84dvh]'
     : rong ? ' !w-[min(92rem,96vw)] !max-w-none' : ''
   return (
-    <dialog ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI + lopKichThuoc}
+    <dialog data-giao-dien={import.meta.env.DEV ? 'components/giao-dien/HopThoaiHoSo.jsx' : undefined} ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI + lopKichThuoc}
       onCancel={(event) => {
         event.preventDefault()
         if (!dangLuu) onDong()

@@ -4,7 +4,7 @@ export default function TieuDeTongQuan({ nguoiDung, coDeXuat, coLichHop, thuKyMa
     : coLichHop ? ['lich-hop', 'Mở lịch họp'] : null
 
   return (
-    <section className="em-dashboard-hero">
+    <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/TieuDeTongQuan.jsx' : undefined} className="em-dashboard-hero">
       <div className="em-dashboard-hero-content">
         <div className="min-w-0">
           <h1>{nguoiDung?.hoTen ? `Xin chào, ${nguoiDung.hoTen}` : 'Tổng quan cuộc họp'}</h1>

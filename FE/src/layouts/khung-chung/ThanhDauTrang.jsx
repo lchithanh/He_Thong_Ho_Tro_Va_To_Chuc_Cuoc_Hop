@@ -13,7 +13,7 @@ export default function ThanhDauTrang({
   tuKhoa, setTuKhoa, oTimKiem, denMuc,
 }) {
   return (
-    <header className="em-header">
+    <header data-giao-dien={import.meta.env.DEV ? 'layouts/khung-chung/ThanhDauTrang.jsx' : undefined} className="em-header">
       <div className="em-header-location">
         <button type="button" className="em-header-action em-mobile-menu focus-visible:outline-2 focus-visible:outline-blue-600" ref={nutMenuDienThoai}
           onKeyDown={dongKhiNhanEscape}

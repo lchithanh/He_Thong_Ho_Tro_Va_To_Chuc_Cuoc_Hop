@@ -4,7 +4,7 @@ import LocKhoangNgay from './LocKhoangNgay.jsx'
 
 export default function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, khoangNgay, onKhoangNgay, tenKhoangNgay }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div data-giao-dien={import.meta.env.DEV ? 'components/giao-dien/LocHoSo.jsx' : undefined} className="flex flex-wrap items-center justify-between gap-3">
       {cacMuc.length > 0 && <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
         {cacMuc.map(([ma, ten, soLuong]) => (
           <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => onBoLoc(ma)}

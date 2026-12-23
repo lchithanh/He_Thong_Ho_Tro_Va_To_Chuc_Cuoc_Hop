@@ -4,7 +4,7 @@ import NutBam from './NutBam.jsx'
 export default function LocKhoangNgay({ khoangNgay, onKhoangNgay, ten = 'Khoảng ngày' }) {
   const { tuNgay = '', denNgay = '' } = khoangNgay
   return (
-    <fieldset aria-label={ten} className="flex flex-wrap items-end gap-2">
+    <fieldset data-giao-dien={import.meta.env.DEV ? 'components/giao-dien/LocKhoangNgay.jsx' : undefined} aria-label={ten} className="flex flex-wrap items-end gap-2">
       <label className="grid gap-1 text-xs font-medium">
         Từ ngày
         <input className={LOP_TRUONG} type="date" value={tuNgay} max={denNgay || undefined}

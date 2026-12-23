@@ -3,7 +3,7 @@ import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
 
 export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
   return (
-    <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#eef3f8] p-4 sm:p-6 lg:grid lg:place-items-center">
+    <main data-giao-dien={import.meta.env.DEV ? 'pages/dang-nhap/TrangDangNhap.jsx' : undefined} className="min-h-[var(--chieu-cao-khong-gian)] bg-[#eef3f8] p-4 sm:p-6 lg:grid lg:place-items-center">
       <div className="mx-auto grid min-h-[min(720px,calc(100vh-3rem))] w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.12)] lg:grid-cols-[1.08fr_0.92fr]">
         <section className="relative hidden overflow-hidden bg-[#123d74] p-10 text-white lg:flex lg:flex-col lg:justify-between lg:gap-16 xl:p-14">
           <div className="absolute -right-24 -top-24 size-96 rounded-full border border-white/10" />

@@ -10,7 +10,7 @@ export default function LichSapToi({ duLieu, onXemLich }) {
   }, [duLieu.lich, hienTai])
 
   return (
-    <section className="em-dashboard-card">
+    <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/LichSapToi.jsx' : undefined} className="em-dashboard-card">
       <div className="em-dashboard-card-head">
         <h2>Lịch họp sắp tới</h2>
         <button type="button" className="em-dashboard-link" onClick={onXemLich}>Mở lịch họp</button>

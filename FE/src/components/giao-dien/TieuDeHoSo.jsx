@@ -1,6 +1,6 @@
 export default function TieuDeHoSo({ Icon, children, phu, thaoTac, cap: TieuDe = 'h3' }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    <div data-giao-dien={import.meta.env.DEV ? 'components/giao-dien/TieuDeHoSo.jsx' : undefined} className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 flex-1 basis-44 items-start gap-3">
         <span className="em-flow-icon grid size-9 shrink-0 place-items-center rounded-lg bg-blue-100 text-blue-900 phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh">
           <Icon size={18} aria-hidden="true" />

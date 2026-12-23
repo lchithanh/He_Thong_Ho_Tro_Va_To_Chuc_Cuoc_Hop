@@ -103,7 +103,7 @@ export default function TrangTongQuan({
   const coLichHop = cacMucXuLy.includes('lich-hop')
   const duLieuLich = useLichSapToi(token, phienDongBo, coLichHop)
   return (
-    <div className="space-y-4">
+    <div data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/TrangTongQuan.jsx' : undefined} className="space-y-4">
       {loi && (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{loi}</p>
       )}
