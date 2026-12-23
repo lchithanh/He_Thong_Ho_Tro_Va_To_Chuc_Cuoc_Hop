@@ -38,10 +38,10 @@ public class AiGeminiConfig {
     // 3. MODEL PHAN TICH
     // ==================================================
 
-    @Value("${ai.gemini.analysis-model:gemini-3.8-flash}")
+    @Value("${ai.gemini.analysis-model:gemini-3.5-flash-lite}")
     private String analysisModel;
 
-    @Value("${ai.gemini.analysis-fallback-model:gemini-3.5-flash}")
+    @Value("${ai.gemini.analysis-fallback-model:gemini-3.1-flash-lite}")
     private String analysisFallbackModel;
 
     // ==================================================
