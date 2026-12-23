@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layTepKeHoach } from '../../api/cuocHopApi.js'
 
@@ -77,7 +76,7 @@ export default function TrangWord({ taiLieuId, cuocHopId, yeuCauId, token, tenTe
   return (
     <>
       {loi ? (
-        <div {...dauGiaoDien(import.meta.url)} className="space-y-2 p-4 text-sm">
+        <div className="space-y-2 p-4 text-sm">
           <p role="alert" className="text-red-800">{loi}</p>
           <button type="button" className="font-semibold text-blue-900 underline" onClick={() => {
             setLoi('')

@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TaiLenTaiLieuKeHoach from './TaiLenTaiLieuKeHoach.jsx'
 
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -222,7 +221,7 @@ export default function TaiLieuKeHoachThuKy({
   }
   return (
     <XemTruocTepKeHoach danhSach={danhSach} cuocHopId={cuocHopId} token={token} loiDanhSach={loiDanhSach}>
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
+    <section className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
       <TieuDeHoSo Icon={Paperclip}>Tài liệu kế hoạch</TieuDeHoSo>
 
       {lichDaXacNhan && <div className="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 phong-toi:border-phong-vien phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc">

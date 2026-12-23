@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { ThoiLuong } from './DieuHanhTrucTiep.jsx'
 import HopThongBao from '../../components/HopThongBao.jsx'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
@@ -16,7 +15,7 @@ export default function DauTrangPhongHop({
   vaiTro,
 }) {
   return (
-    <header {...dauGiaoDien(import.meta.url)} className={(cheDoSoTay?'bg-white phong-toi:bg-phong-mat text-slate-900 phong-toi:text-phong-chu border-slate-200 phong-toi:border-phong-vien':'em-live-header border-slate-200 bg-white phong-toi:bg-phong-mat phong-toi:text-phong-chu phong-toi:border-phong-vien')+' border-b'}>
+    <header className={(cheDoSoTay?'bg-white phong-toi:bg-phong-mat text-slate-900 phong-toi:text-phong-chu border-slate-200 phong-toi:border-phong-vien':'em-live-header border-slate-200 bg-white phong-toi:bg-phong-mat phong-toi:text-phong-chu phong-toi:border-phong-vien')+' border-b'}>
       <div className={'mx-auto flex flex-wrap items-center justify-between gap-3 px-4 '+(cheDoSoTay?'py-2.5':'max-w-[124rem] py-4 sm:px-6 lg:px-8')}>
         {cheDoSoTay && onQuayLai && <button type="button" onClick={onQuayLai} className="flex shrink-0 items-center gap-2 border-r border-slate-200 phong-toi:border-phong-vien pr-3 text-sm font-medium text-slate-500 phong-toi:text-phong-chu-phu"><ArrowLeft size={18}/> Danh sách cuộc họp</button>}
         <div className={'min-w-0 grow sm:basis-64 '+(cheDoSoTay?'flex flex-wrap items-center gap-x-3 gap-y-1':'')}>

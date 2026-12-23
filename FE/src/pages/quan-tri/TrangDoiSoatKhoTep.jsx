@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import AlertTriangle from 'lucide-react/dist/esm/icons/alert-triangle.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
@@ -74,7 +73,7 @@ export default function DoiSoatKhoTep({ token }) {
     .sort(([a], [b]) => (NHAN_VAN_DE[a] || a).localeCompare(NHAN_VAN_DE[b] || b, 'vi'))
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="adm-page grid min-w-0 gap-5">
+    <div className="adm-page grid min-w-0 gap-5">
       <header className="adm-page-title flex flex-wrap items-center justify-between gap-[13px]">
         <div>
           <h1>Đối soát kho tệp</h1>

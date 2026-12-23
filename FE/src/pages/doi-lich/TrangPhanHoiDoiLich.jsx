@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongDoiLich from './DieuHuongDoiLich.jsx'
 import ChotLichNhanh from '../../components/ChotLichNhanh.jsx'
 import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
@@ -93,7 +92,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   if (!laNhatKy) daLoc?.sort(xepDoiLich)
   if (!hienTrangTrong && !ds?.length && !loi) return null
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'}>
+    <section className={LOP_THE + ' space-y-4'}>
       <TieuDeHoSo Icon={CalendarDays} cap="h2" phu="Theo dõi đề xuất thay đổi lịch và phản hồi khi được yêu cầu.">Dời lịch họp</TieuDeHoSo>
       {!laNhatKy && ds && <div className="em-reschedule-summary"><div><span>Cần bạn phản hồi</span><strong>{canPhanHoi ?? 0}</strong></div><div><span>Chỉ nắm bắt thông tin</span><strong>{chiThongBao ?? 0}</strong></div></div>}
       {hienTrangTrong && <DieuHuongDoiLich

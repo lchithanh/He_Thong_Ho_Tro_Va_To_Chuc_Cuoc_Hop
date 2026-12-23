@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhieuBauChon from './PhieuBauChon.jsx'
 import KetQuaVongBau from './KetQuaVongBau.jsx'
 import BieuMauDeCu from './BieuMauDeCu.jsx'
@@ -24,7 +23,7 @@ const TRANG_THAI = { NHAP: 'Chưa mở', DANG_MO: 'Đang nhận phiếu', DA_CHO
 
 function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false }) {
   return (
-    <ul {...dauGiaoDien(import.meta.url)} className={theUngVien ? 'grid gap-2 sm:grid-cols-2' : 'grid max-h-64 gap-1 overflow-auto rounded-lg border border-slate-200 p-2 phong-toi:border-phong-vien sm:grid-cols-2'}>
+    <ul className={theUngVien ? 'grid gap-2 sm:grid-cols-2' : 'grid max-h-64 gap-1 overflow-auto rounded-lg border border-slate-200 p-2 phong-toi:border-phong-vien sm:grid-cols-2'}>
       {danhSach.map(({ nguoiDungId, hoTen }) => (
         <li key={nguoiDungId}>
           <label className={`flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 has-checked:border-blue-500
@@ -49,7 +48,7 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
 function TongHopBauChon({ ketQua }) {
   if (!ketQua.cacVong?.length) return null
   const dung = ketQua.cacVong.some(v => v.trangThai === 'DA_HUY')
-  return <section {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' space-y-2'} aria-label="Kết quả tổng hợp cuộc bầu">
+  return <section className={LOP_NOI + ' space-y-2'} aria-label="Kết quả tổng hợp cuộc bầu">
     <h5 className="font-semibold">Kết quả tổng hợp</h5>
     {ketQua.loi ? <p role="alert" className="text-rose-800">Chưa xác minh được kết quả: {ketQua.loi}</p> :
       ketQua.daHoanTat ? <div><p className="font-semibold">Kết quả chung cuộc</p><ul className="list-disc pl-5">
@@ -87,7 +86,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
   const soDaBoPhieu = muc.thongKe?.soDaBoPhieu
   const soPhieu = soDaBoPhieu ?? Math.max(0, ...ungVien.map((muc) => muc.soLuotChon ?? 0))
   return (
-    <section {...dauGiaoDien(import.meta.url)} id={`bau-chon-${vongBauId}`} tabIndex={-1} className="em-flow-card em-ballot scroll-mt-32 space-y-3">
+    <section id={`bau-chon-${vongBauId}`} tabIndex={-1} className="em-flow-card em-ballot scroll-mt-32 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold">{lanBauPhu ? `Bầu phụ vòng ${soVong} · Lượt ${lanBauPhu}` : `Vòng ${soVong}`}</h4>
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
@@ -195,7 +194,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
   const daDeCu = deCu.filter(u => u.doToiDeCu).length
   const dangMo = cuocBau.trangThaiDeCu === 'DANG_DE_CU'
   if (!cuocBau.choDeCu) return null
-  return <section {...dauGiaoDien(import.meta.url)} id={'de-cu-'+cuocBau.cuocBauId} tabIndex={-1} className={LOP_NOI + ' space-y-3'}>
+  return <section id={'de-cu-'+cuocBau.cuocBauId} tabIndex={-1} className={LOP_NOI + ' space-y-3'}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h4 className="font-semibold">Danh sách đề cử</h4>
       <NhanHoSo mau={dangMo ? 'vang' : 'luc'}>{dangMo ? 'Đang đề cử' : cuocBau.trangThaiDeCu === 'DA_HUY' ? 'Đã hủy' : 'Đã chốt danh sách'}</NhanHoSo>
@@ -318,7 +317,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
   }
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4 text-sm">
+    <div className="space-y-4 text-sm">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Award} cap={hienTieuDe ? 'h2' : 'h3'}
           thaoTac={duLieu?.laChuTri && !chiXem && <NutTaoHoSo disabled={dangGui} onClick={() => {

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function TroLyBienBan({
   nhapTrongHop,
   dungNhapTrongHop,
@@ -23,7 +22,7 @@ export default function TroLyBienBan({
   dangTaiLichSuAI,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-3">
+    <section className="space-y-3">
       <div>
         <h3 className="font-semibold text-teal-900 phong-toi:text-phong-xanh">✦ Trợ lý soạn thảo</h3>
         <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">AI tổng hợp thảo luận; hệ thống ghép dữ liệu điểm danh và bỏ phiếu.</p>

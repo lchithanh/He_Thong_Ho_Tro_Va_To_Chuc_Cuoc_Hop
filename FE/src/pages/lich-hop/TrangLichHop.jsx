@@ -1,5 +1,4 @@
 import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauDeXuatLich from './BieuMauDeXuatLich.jsx'
 import KhungDeXuatLich from './KhungDeXuatLich.jsx'
 import NoiDungChiTietLich from './NoiDungChiTietLich.jsx'
@@ -224,7 +223,7 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
   }
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-5">
+    <div className="space-y-5">
       {onQuayLaiHoSo && (
         <button type="button" onClick={onQuayLaiHoSo}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">

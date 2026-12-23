@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
@@ -91,7 +90,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
   }, [token, nguoiDungId, phienDongBo,dichThongBao?.cuocHopId])
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'}>
+    <section className={LOP_THE + ' space-y-4'}>
       <div className="em-page-title"><h1>Hồ sơ sau họp</h1></div>
       {!ketQua && <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu>}
       {ketQua?.loi > 0 && <p role="alert" className="text-sm">Một phần danh sách chưa tải được.</p>}

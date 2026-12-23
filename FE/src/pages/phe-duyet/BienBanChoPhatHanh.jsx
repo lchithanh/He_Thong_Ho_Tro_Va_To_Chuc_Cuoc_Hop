@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -29,7 +28,7 @@ export default function BienBanChoPhatHanh({ dichThongBao, token }) {
   }, [token, phienDongBo])
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-semibold">Biên bản chờ phát hành</h2>
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}

@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import { deNghiMoLaiKeHoach, layTrangThaiMoLaiKeHoach, xuLyMoLaiKeHoach } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -62,7 +61,7 @@ export default function DeNghiMoLaiKeHoach({ cuocHopId, yeuCauId, token, chiXem,
     DA_MO_LAI: 'Đã cho phép mở lại', KHONG_DONG_Y: 'Không đồng ý mở lại' }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-slate-900">Đề nghị mở lại hồ sơ</h3>
         {trangThai && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${pending ? 'bg-amber-50 text-amber-900'

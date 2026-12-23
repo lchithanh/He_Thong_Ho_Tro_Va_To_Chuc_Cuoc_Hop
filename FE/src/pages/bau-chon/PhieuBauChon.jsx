@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { LOP_CHU_PHU } from '../../components/giaoDienPhongHop.js'
 
 export default function PhieuBauChon({
@@ -19,7 +18,7 @@ export default function PhieuBauChon({
   NUT,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} className="space-y-3" onSubmit={(event) => {
+    <form className="space-y-3" onSubmit={(event) => {
     event.preventDefault()
     if (!phieuHopLe || dangGui) return
     if (!xacNhan) { setXacNhan(true); return }

@@ -1,5 +1,4 @@
 import NutBam from './giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { ChoDuLieu } from './TrangThaiCho.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
@@ -51,7 +50,7 @@ function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
   const chiSo = [...new Set([0, trang - 1, trang, trang + 1, soTrang - 1])]
     .filter((muc) => muc >= 0 && muc < soTrang).sort((a, b) => a - b)
   return (
-    <footer {...dauGiaoDien(import.meta.url)} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
+    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
       <span className={LOP_CHU_PHU}>Hiển thị {tong ? trang * coTrang + 1 : 0}–{Math.min((trang + 1) * coTrang, tong)} / {tong}</span>
       <nav aria-label="Phân trang thông báo" className="flex flex-wrap items-center gap-1">
         <NutBam type="button" kieu="phu" disabled={trang === 0} onClick={() => onTrang(trang - 1)}>Trước</NutBam>
@@ -202,27 +201,27 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
   }
 
   return <>
-    <button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setTinBauChon(null); setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
+    <button type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setTinBauChon(null); setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
       aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : tieuDe} title={tieuDe}>
       <Bell ref={chuong} style={{ transformOrigin: "50% 15%" }} size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
       {chuaDoc > 0 && <span key={chuaDoc} aria-hidden="true" className="em-unread-count em-bell-count absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
         {chuaDoc > 99 ? '99+' : chuaDoc}
       </span>}
     </button>
-    {hienThongBaoBauChon && tinBauChon && !mo && <aside {...dauGiaoDien(import.meta.url)} role="status" className="fixed right-4 top-20 z-[70] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-blue-200 bg-white p-4 text-slate-900 shadow-lg">
+    {hienThongBaoBauChon && tinBauChon && !mo && <aside role="status" className="fixed right-4 top-20 z-[70] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-blue-200 bg-white p-4 text-slate-900 shadow-lg">
       <div className="flex items-start justify-between gap-3"><strong>{tinBauChon.tieuDe}</strong><button type="button" aria-label="Ẩn thông báo" onClick={()=>setTinBauChon(null)}><X size={18}/></button></div>
       <p className="mt-2 text-sm wrap-anywhere">{tinBauChon.noiDung}</p>
       {coDich(tinBauChon) && <button type="button" className={LOP_NUT_PHU + ' mt-3'} disabled={dangLuu} onClick={async()=>{const tin=tinBauChon;if (!tin.daDoc && !await doc(tin.id)) return;setTinBauChon(null);onMoLienQuan(tin)}}>Mở bầu chọn</button>}
     </aside>}
     {mo && <HopThoaiHoSo gon tieuDe={tieuDe} Icon={Bell} dangLuu={dangLuu} onDong={() => setMo(false)}
       thaoTac={<>
-        <button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU} disabled={dangLuu || dangTai || !danhSach || !chuaDoc} onClick={() => doc()}>
+        <button type="button" className={LOP_NUT_PHU} disabled={dangLuu || dangTai || !danhSach || !chuaDoc} onClick={() => doc()}>
           Đánh dấu tất cả đã đọc
         </button>
-        <button {...dauGiaoDien(import.meta.url)} type="button" aria-label="Đóng thông báo" className={LOP_NUT_PHU} disabled={dangLuu}
+        <button type="button" aria-label="Đóng thông báo" className={LOP_NUT_PHU} disabled={dangLuu}
           onClick={() => setMo(false)}><X size={18} aria-hidden="true" /></button>
       </>}>
-      <div {...dauGiaoDien(import.meta.url)} className="space-y-4 text-sm">
+      <div className="space-y-4 text-sm">
         {loi && <p role="alert" className="text-rose-800 phong-toi:text-phong-do">{loi}</p>}
         {loiTai && <div role="alert" className="flex flex-wrap items-center gap-3 text-rose-800 phong-toi:text-phong-do">
           {loiTai}<NutBam type="button" kieu="phu" onClick={() => { setLoiTai(''); setDangTai(true); setLanTai((lan) => lan + 1) }}>Tải lại</NutBam>

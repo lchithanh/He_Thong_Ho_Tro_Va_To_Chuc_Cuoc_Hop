@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useMemo } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -11,7 +10,7 @@ export default function LichSapToi({ duLieu, onXemLich }) {
   }, [duLieu.lich, hienTai])
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="em-dashboard-card">
+    <section className="em-dashboard-card">
       <div className="em-dashboard-card-head flex min-h-[54px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-[15px] py-[11px]">
         <h2>Lịch họp sắp tới</h2>
         <button type="button" className="em-dashboard-link" onClick={onXemLich}>Mở lịch họp</button>

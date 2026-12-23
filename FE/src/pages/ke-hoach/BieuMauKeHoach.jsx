@@ -1,6 +1,5 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -66,7 +65,7 @@ export default function FormKeHoachThuKy({
   }
 
   return (
-    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyLuu} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
+    <form onSubmit={xuLyLuu} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
       <TieuDeHoSo Icon={FileText}>{laBanCapNhat ? 'Cập nhật kế hoạch đã duyệt' : 'Nội dung kế hoạch'}</TieuDeHoSo>
 
       <label className="block text-sm font-medium">

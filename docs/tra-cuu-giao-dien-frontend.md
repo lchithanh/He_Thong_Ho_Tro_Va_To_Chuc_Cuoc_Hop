@@ -23,17 +23,9 @@ Tất cả đường dẫn dưới đây tính từ `FE/src/`.
 | Tải dữ liệu lịch sắp tới | Tổng quan | `pages/tong-quan/useLichSapToi.js` |
 | Việc chờ xử lý | Tổng quan | `pages/tong-quan/ViecChoXuLy.jsx` |
 
-## Xác định file ngay trên giao diện khi review
+## Xác định file khi review
 
-Khi chạy `npm run dev`, các vùng đã refactor có thuộc tính HTML `data-giao-dien` chứa đường dẫn file tính từ `FE/src/`. Mở Chrome/Edge DevTools (F12), chọn công cụ kiểm tra phần tử (Ctrl+Shift+C), bấm vùng cần chỉnh và xem thuộc tính này trên phần tử hoặc phần tử cha. Ví dụ:
-
-```html
-<header data-giao-dien="layouts/khung-chung/ThanhDauTrang.jsx">
-```
-
-Sao chép đường dẫn và mở file trong VS Code. Dấu nhận diện này chỉ xuất hiện ở chế độ phát triển (DEV), không thêm chữ lên màn hình cho người sử dụng bản build sản xuất.
-
-Từ đợt chuẩn hóa dùng chung, toàn bộ dấu nhận diện được tạo bởi `utils/dauGiaoDien.js`. Component dùng `{...dauGiaoDien(import.meta.url)}`, nên không phải nhập hoặc sửa tên đường dẫn thủ công khi di chuyển file.
+Dùng bảng tra cứu URL bên dưới, hoặc tìm nhãn hiển thị trên giao diện bằng Ctrl+Shift+F trong VS Code (giới hạn thư mục `FE/src`). Từ trang, lần theo import đến component, hook và API liên quan. Có thể dùng React Developer Tools để xem tên component đang render. Không cần thêm thuộc tính nhận diện đường dẫn vào DOM.
 
 ## Bộ giao diện dùng chung
 

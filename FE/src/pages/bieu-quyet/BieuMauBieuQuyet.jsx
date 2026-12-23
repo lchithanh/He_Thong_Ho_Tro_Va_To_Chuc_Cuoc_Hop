@@ -1,7 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
-
-
 export default function BieuMauBieuQuyet({
   banSua,
   xuLyTao,
@@ -37,7 +34,7 @@ export default function BieuMauBieuQuyet({
   dongForm,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="em-vote-editor" aria-labelledby="em-vote-heading">
+    <section className="em-vote-editor" aria-labelledby="em-vote-heading">
       <h2 id="em-vote-heading">{banSua ? 'Cập nhật biểu quyết' : 'Tạo phiếu biểu quyết'}</h2>
       <form key={banSua?.bieuQuyetId ?? 'tao'} onSubmit={xuLyTao} className="space-y-4">
         <fieldset disabled={dangLuu} className="space-y-4 text-sm">

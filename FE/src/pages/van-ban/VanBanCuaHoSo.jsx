@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -127,7 +126,7 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
       {choDuyet && !laKetLuan && !coTheDuyet && <p role="status" className="text-sm">{loiQuyen || (quyenDuyet===null ? 'Đang xác minh yêu cầu duyệt…' : 'Không có yêu cầu biên bản đang chờ bạn duyệt.')}</p>}
       {coTheDuyet && (
-        <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyDuyet} className="space-y-3 rounded-lg border border-slate-200 p-3">
+        <form onSubmit={xuLyDuyet} className="space-y-3 rounded-lg border border-slate-200 p-3">
           <h3 className="font-semibold">Xử lý phê duyệt {laKetLuan ? 'kết luận' : 'biên bản'}</h3>
           <p className="text-xs text-slate-500">Kiểm tra nội dung trước khi duyệt. Trả lại nếu cần chỉnh sửa.</p>
           <label className="block text-sm font-medium">

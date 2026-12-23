@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function KetQuaBoPhieu({
   taiGoiY,
   dangTaiGoiY,
@@ -9,7 +8,7 @@ export default function KetQuaBoPhieu({
   chenGoiY,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-3">
+    <section className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 className="font-semibold">Kết quả bỏ phiếu</h3>

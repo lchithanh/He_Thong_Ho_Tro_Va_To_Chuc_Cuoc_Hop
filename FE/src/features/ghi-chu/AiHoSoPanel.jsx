@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { aiApi } from '../../api/aiApi.js'
 import PhienAmHieuChinh from './PhienAmHieuChinh.jsx'
@@ -55,7 +54,7 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
     return () => { alive.current = false }
   }, [cuocHopId, token, refresh])
   const choose=id=>{S(id);Edit(false);O(false);setStep('phien-am')}
-  const section=(title,items)=> <section {...dauGiaoDien(import.meta.url)} className="ai-phan-noi-dung space-y-2">
+  const section=(title,items)=> <section className="ai-phan-noi-dung space-y-2">
     <h4 className="font-semibold">{title}</h4>
     {items?.filter(Boolean).length ? <ul className="space-y-2">{items.filter(Boolean).map((x,i)=><li key={i} className="whitespace-pre-wrap text-sm">{x}</li>)}</ul> : <p className="text-xs text-slate-500">Chưa có nội dung.</p>}
   </section>
@@ -66,7 +65,7 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
   const tenTruong={tongMoiKhiBatDau:'Số người được mời khi bắt đầu',coMatKhiBatDau:'Số người có mặt khi bắt đầu',noiDungCanDoiChieu:'Thông tin từ phiên âm'}
   const tenTrangThai={KHOP:'Khớp',SAI_LECH:'Sai lệch',THIEU_DU_LIEU:'AI thiếu dữ liệu',KHONG_CO_NGUON:'Thiếu nguồn hệ thống',CAN_XAC_NHAN:'Cần xác nhận'}
   const buoc=[['ghi-am','Ghi âm',recordings.length],['phien-am','Phiên âm',transcripts.length],['ket-qua','Phân tích',k ? 1 : 0],['lich-su','Lịch sử',history.length]]
-  return <div {...dauGiaoDien(import.meta.url)} className="ai-ho-so space-y-3 text-sm">
+  return <div className="ai-ho-so space-y-3 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">AI hỗ trợ ghi chú, không thay thế kết luận chính thức.</p>
       <button type="button" className={buttons.secondary+' !min-h-8 !text-xs'} disabled={!!busy||recordingActive} onClick={()=>run('Đang tải…',refresh)}>Tải lại</button>

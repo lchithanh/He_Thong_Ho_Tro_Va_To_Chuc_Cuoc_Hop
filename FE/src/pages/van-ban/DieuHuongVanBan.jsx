@@ -1,11 +1,10 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function DieuHuongVanBan({
   LOAI_VAN_BAN,
   loai,
   setLoai,
 }) {
   return (
-    <header {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
+    <header className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
       <h1 className="text-xl font-bold text-slate-900">Văn bản đã phát hành</h1>
       <nav aria-label="Loại văn bản đã phát hành" className="mt-3 flex flex-wrap gap-2">
         {Object.entries(LOAI_VAN_BAN).map(([id, { ten }]) => (

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import UserPlus from 'lucide-react/dist/esm/icons/user-plus.mjs'
 import TepThuMoiFields from './TruongTepThuMoi.jsx'
@@ -28,7 +27,7 @@ export default function BieuMauMoiThanhVien({
   giayMoiCho,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyMoi} className="space-y-3">
+    <form onSubmit={xuLyMoi} className="space-y-3">
       <label className="block text-sm font-semibold text-slate-700">
         Tìm thành viên
         <input type="search" value={tuKhoa} onChange={(event) => setTuKhoa(event.target.value)}

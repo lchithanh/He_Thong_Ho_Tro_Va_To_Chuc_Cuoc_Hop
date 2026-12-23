@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DanhSachRaSoat from './DanhSachRaSoat.jsx'
 import DanhSachPhanHoi from './DanhSachPhanHoi.jsx'
 import DanhSachChuyenCap from './DanhSachChuyenCap.jsx'
@@ -94,7 +93,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
   }
 
   function boLocHoSo(tenNgay, cacMuc = []) {
-    return <div {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-white p-3">
+    return <div className="rounded-xl border border-slate-200 bg-white p-3">
       <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm theo tên cuộc họp"
         boLoc={trangThai} onBoLoc={setTrangThai} cacMuc={cacMuc}
         khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay={tenNgay} />
@@ -170,7 +169,7 @@ export default function DanhSachDeXuatThuKy({ token, nguoiDung, onLapLich, onMoP
   })
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-5">
+    <div className="space-y-5">
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

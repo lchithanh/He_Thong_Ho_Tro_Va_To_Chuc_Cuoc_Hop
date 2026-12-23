@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { guiDeNghiHuyCuocHop, huyCuocHop, layDeNghiHuyCuocHop, xuLyDeNghiHuyCuocHop } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -53,7 +52,7 @@ export default function DeNghiHuyCuocHop({ cuocHopId, token, duocHuy, onDaCapNha
   }
 
   if (!tt && !loi) return <p role="status" className="text-sm text-slate-500">Đang kiểm tra quyền xử lý hủy…</p>
-  return <section {...dauGiaoDien(import.meta.url)} id="xu-ly-de-nghi-huy" className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-4" tabIndex={-1}>
+  return <section id="xu-ly-de-nghi-huy" className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-4" tabIndex={-1}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-semibold text-slate-900">Xử lý khi không thể tổ chức</h3>
       {tt && TRANG_THAI[tt.trangThai] && <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900">{TRANG_THAI[tt.trangThai]}</span>}

@@ -1,5 +1,4 @@
 import { LOP_TRUONG_BIEU_MAU_TOI as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TrinhSoanThaoBienBan from './TrinhSoanThaoBienBan.jsx'
 import TroLyBienBan from './TroLyBienBan.jsx'
 import KetQuaBoPhieu from './KetQuaBoPhieu.jsx'
@@ -513,7 +512,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
   )
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-2">
+    <section className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="sr-only">Biên bản cuộc họp</h3>
         {!dangSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"

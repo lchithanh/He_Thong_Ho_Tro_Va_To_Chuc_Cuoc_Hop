@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useRef, useState } from 'react'
 import ClipboardCheck from 'lucide-react/dist/esm/icons/clipboard-check.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -121,7 +120,7 @@ export default function ThaoTacKeHoach({
   if (!cacThaoTac || yeuCauPheDuyetId == null) return null
 
   return (
-    <section {...dauGiaoDien(import.meta.url)}
+    <section
       aria-label="Xử lý kế hoạch"
       className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5"
     >

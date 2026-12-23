@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { LocKhoangNgay } from '../../components/GiaoDienPhongHop.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -21,7 +20,7 @@ export default function BangDeXuatDuocGiao({
   setCuocHopDangXem,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:p-5">
+    <section className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.02] sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900">Danh sách cuộc họp</h2>

@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
@@ -31,7 +30,7 @@ export default function TienDoDoiLich({
   coTheXuLy,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} aria-label="Tiến độ dời lịch" className={LOP_THE + ' space-y-3'}>
+    <section aria-label="Tiến độ dời lịch" className={LOP_THE + ' space-y-3'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Đề xuất dời lịch</h3>
         <NhanHoSo mau={daXuLy ? 'luc' : 'vang'}>{daXuLy ? 'Đã xử lý' : tienDo?.conHan === false ? 'Hết hạn phản hồi · Chờ xử lý' : 'Chờ chốt'}</NhanHoSo>

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BangPhanCong from './BangPhanCong.jsx'
 import ThietLapThuKy from './ThietLapThuKy.jsx'
 import { useEffect, useState } from 'react'
@@ -84,7 +83,7 @@ export default function PhanCongThuKy({ token }) {
   )
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="adm-page grid min-w-0 gap-5">
+    <section className="adm-page grid min-w-0 gap-5">
       <TieuDeTrang ten="Phân công thư ký" moTa="Chọn thư ký mặc định cho từng lãnh đạo hoặc trưởng phòng." />
       <PhanHoi loi={loiTai} onTaiLai={() => setLanTai((lan) => lan + 1)} />
       <PhanHoi loi={loi} thongBao={thongBao} />

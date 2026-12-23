@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import ChotLichNhanh from '../components/ChotLichNhanh.jsx'
 import DeXuatDoiLich from '../components/DeXuatDoiLich.jsx'
 import { phanHoiDoiLich as guiYKienChuTri } from '../api/nghiepVuCuocHopApi.js'
@@ -207,11 +206,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       onChonMuc={chonMuc}
       onMoThongBao={moThongBao}
     >
-      {xacNhanLich && <div {...dauGiaoDien(import.meta.url)} role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+      {xacNhanLich && <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
         <span>Đã ghi nhận phản hồi “{xacNhanLich.y ? 'Đồng ý' : 'Không đồng ý'}” cho cuộc họp <strong>{xacNhanLich.ten}</strong>.</span>
         <button type="button" className="font-semibold underline" onClick={()=>setXacNhanLich(null)}>Đóng</button>
       </div>}
-      {mucDangChon !== 'phan-hoi-doi-lich' && canDoiLich.length>0 && <div {...dauGiaoDien(import.meta.url)} className="space-y-2">
+      {mucDangChon !== 'phan-hoi-doi-lich' && canDoiLich.length>0 && <div className="space-y-2">
         <DeXuatDoiLich key={canDoiLich[0].lichHopId} muc={canDoiLich[0]}
           gui={async y=>{
             await guiYKienChuTri(canDoiLich[0].lichHopId,y,token)
@@ -234,7 +233,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       )}
       {!oTongQuan && mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} />}
       {oTongQuan && hopVuaKetThuc && (
-        <section {...dauGiaoDien(import.meta.url)} aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
+        <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p><button type="button" className="text-xs underline" onClick={()=>setHopVuaKetThuc(null)}>Ẩn thông báo</button></div>
           <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">{dinhDangNgayGio(hopVuaKetThuc.thoiGianKetThucThucTe)}</p>
           <a href={taoUrl({loai:'phong',id:hopVuaKetThuc.cuocHopId,tab:'luu-tru'})}

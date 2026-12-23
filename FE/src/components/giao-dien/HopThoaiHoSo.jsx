@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useId, useRef } from 'react'
 import { useKichHoatMucPhong } from '../MucPhongDaMo.jsx'
 import { LOP_HOP_THOAI } from './quyChuanGiaoDien.js'
@@ -18,7 +17,7 @@ export default function HopThoaiHoSo({ tieuDe, Icon, dangLuu, onDong, thaoTac, r
   const lopKichThuoc = gon ? ' !w-[min(64rem,calc(100vw-1rem))] !max-w-none !max-h-[84dvh]'
     : rong ? ' !w-[min(92rem,96vw)] !max-w-none' : ''
   return (
-    <dialog {...dauGiaoDien(import.meta.url)} ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI + lopKichThuoc}
+    <dialog ref={dialog} aria-labelledby={id} className={LOP_HOP_THOAI + lopKichThuoc}
       onCancel={(event) => {
         event.preventDefault()
         if (!dangLuu) onDong()

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { coTheXacNhanKetThuc, thongKePhienKetThuc } from '../thamdu/ketThucCuocHop.js'
 
@@ -11,7 +10,7 @@ export default function BangKiemTraKetThuc({ baoCao, loi, dangXuLy, ghiChuChuaLu
   const dauVet = JSON.stringify(baoCao ?? null)
   useEffect(() => setDaDoiChieu(false), [dauVet, ghiChuChuaLuu])
   const duoc = coTheXacNhanKetThuc({baoCao,daDoiChieu,dangXuLy,loi,ghiChuChuaLuu})
-  return <section {...dauGiaoDien(import.meta.url)} aria-label="Kiểm tra kết thúc cuộc họp" className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm phong-toi:border-phong-vien phong-toi:bg-phong-mat">
+  return <section aria-label="Kiểm tra kết thúc cuộc họp" className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm phong-toi:border-phong-vien phong-toi:bg-phong-mat">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><h3 className="text-base font-bold">Kết thúc &amp; bàn giao hồ sơ</h3><p className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">Kiểm tra dữ liệu trước khi chuyển sang soạn biên bản và kết luận.</p></div>
       <button type="button" className={nutPhu} disabled={dangXuLy} onClick={onTaiLai}>Kiểm tra lại</button>

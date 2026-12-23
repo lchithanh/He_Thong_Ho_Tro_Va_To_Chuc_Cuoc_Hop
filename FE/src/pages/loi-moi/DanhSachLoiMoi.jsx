@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
@@ -38,7 +37,7 @@ export default function DanhSachLoiMoi({
   moTrang,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'}>
+    <section className={LOP_THE + ' space-y-4'}>
       <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</NutBam>}>
         Lời mời họp của tôi
       </TieuDeHoSo>

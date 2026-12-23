@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { SU_KIEN_THONG_BAO } from '../services/thongBaoThaoTac.js'
@@ -25,7 +24,7 @@ export default function ThongBaoThaoTac() {
   if (!thongBao) return null
 
   return createPortal(
-    <div {...dauGiaoDien(import.meta.url)}
+    <div
       role={thongBao.thanhCong ? 'status' : 'alert'}
       className={`em-feedback fixed right-4 bottom-4 left-4 z-[2147483645] flex items-start
         justify-between gap-4 rounded-xl border bg-white p-4 text-sm

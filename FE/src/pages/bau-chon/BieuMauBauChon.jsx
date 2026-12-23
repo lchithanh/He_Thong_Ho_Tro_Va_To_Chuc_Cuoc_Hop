@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauBauChon({
@@ -34,7 +33,7 @@ export default function BieuMauBauChon({
   NUT,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} className="space-y-3 text-sm" onSubmit={async (event) => {
+    <form className="space-y-3 text-sm" onSubmit={async (event) => {
       event.preventDefault()
       const form = event.currentTarget
       if (await gui('', { tieuDe: new FormData(form).get('tieuDe'), cheDoBauChon, ungVienIds: ungVienDaChon, cauHinhDeCu:{choDeCu,gioiHanDeCu,kieuDeCu,cuTriIds:cuTriDeCu}, cacVong: cacVong.map((v, i) => ({ ...v, soLuaChonMoiPhieu: v.kieuLuaChon === "FREE" ? (i === 0 ? Math.max(1,ungVienDaChon.length) : cacVong[i-1].soNguoiDuocChon) : v.soLuaChonMoiPhieu })) })) {

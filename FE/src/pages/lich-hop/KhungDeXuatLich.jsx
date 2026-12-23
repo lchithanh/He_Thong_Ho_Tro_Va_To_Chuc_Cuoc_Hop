@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function KhungDeXuatLich({
   vungDeXuat,
   setMoForm,
@@ -17,7 +16,7 @@ export default function KhungDeXuatLich({
   setNgayChon,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex justify-between gap-2">
         <h3 ref={vungDeXuat} tabIndex={-1} className="scroll-mt-24 font-semibold">Đề xuất lịch họp</h3>
         <button type="button" onClick={() => { setMoForm(false); setKhungGio(null) }} className="text-sm font-semibold">Đóng</button>

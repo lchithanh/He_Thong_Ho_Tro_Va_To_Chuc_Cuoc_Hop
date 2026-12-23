@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 
@@ -25,7 +24,7 @@ export default function BieuMauKetLuan({
   coTepChuaLuu,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} key={cuocHopId+'-'+lanBieuMau} data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
+    <form key={cuocHopId+'-'+lanBieuMau} data-vb-muc="noi-dung" onSubmit={xuLyLuu} onChange={(event) => capNhatBanXemTruoc(event.currentTarget)} className="space-y-4">
       {coSua.current && (ketLuan?.tieuDe !== banGoc.current?.tieuDe || ketLuan?.noiDung !== banGoc.current?.noiDung) &&
         <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
           Bản lưu trên máy chủ đã thay đổi. Nội dung đang soạn được giữ lại, máy chủ sẽ từ chối ghi đè bản mới.

@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { useEffect, useState } from 'react'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -58,7 +57,7 @@ function PhieuDangMo({ token, muc, onDaGui }) {
   const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
   const daBoPhieu = muc.daBoPhieu
   const tongCuTri = muc.soCuTri > 0 ? muc.soCuTri : null
-  return <div {...dauGiaoDien(import.meta.url)} className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
+  return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
     <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
       <h5 className="font-bold">Phiếu biểu quyết</h5>
       {daBoPhieu && !muc.choPhepSuaPhieu ? <p role="status"><NhanHoSo mau="luc">Phiếu của bạn: Đã gửi</NhanHoSo></p>
@@ -96,7 +95,7 @@ function ChiTietPhienDaDong({ token, muc }) {
     return () => controller.abort()
   }, [muc.cuocHopId, muc.bieuQuyetId, token])
 
-  return <div {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' space-y-2 text-sm'}>
+  return <div className={LOP_NOI + ' space-y-2 text-sm'}>
     <h5 className="font-bold">Nội dung phiên</h5>
     {loi ? <p role="alert">{loi}</p> : !chiTiet ? <p role="status">Đang tải nội dung…</p>
       : <>
@@ -165,7 +164,7 @@ function DanhSachPhieuCaNhan({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = f
   const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
   if (chiPhienDangMo && !hienKhiTrong && !loi.length && !mo.length) return null
 
-  return <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
+  return <section className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
     <TieuDeHoSo Icon={Vote} cap={cuocHopId ? 'h3' : 'h2'}>
       {chiPhienDangMo ? 'Phiếu biểu quyết của bạn' : 'Biểu quyết và kết quả'}
     </TieuDeHoSo>

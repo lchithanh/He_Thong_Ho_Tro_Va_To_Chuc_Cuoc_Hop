@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -22,7 +21,7 @@ export default function ChiTietKeHoachChoDuyet({ keHoach, token, onDong, onDaXuL
   useEffect(() => { tieuDe.current?.focus() }, [])
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4" aria-labelledby="ten-ho-so-duyet">
+    <section className="space-y-4" aria-labelledby="ten-ho-so-duyet">
       <button type="button" onClick={onDong} disabled={dangXuLy} className={LOP_NUT_PHU + ' bg-white'}>
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách chờ duyệt
       </button>

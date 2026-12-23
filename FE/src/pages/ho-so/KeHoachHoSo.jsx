@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { layChiTietDeXuat } from '../../api/cuocHopApi.js'
 import TaiLieuKeHoachThuKy from '../ke-hoach/TaiLieuKeHoach.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
@@ -54,7 +53,7 @@ export default function KeHoachHoSo({
   loiTiepNhan,
 }) {
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-6">
+    <div className="space-y-6">
       {thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
       {dangLapKeHoach && !chiXem && choDoiLich === false && (
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">

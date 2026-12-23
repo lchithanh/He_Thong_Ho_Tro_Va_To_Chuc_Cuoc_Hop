@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NoiDungXemTruoc } from '../ke-hoach/XemTruocTepKeHoach.jsx'
 import { layTepGiayMoi } from '../thuky/taoGiayMoi.js'
@@ -48,7 +47,7 @@ export default function TepThuMoiFields({ layThongTin, thongTinCuocHop, disabled
   }
 
   return (
-    <fieldset {...dauGiaoDien(import.meta.url)} ref={nhomTruong} disabled={disabled}
+    <fieldset ref={nhomTruong} disabled={disabled}
       className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
       <label className="block text-sm font-semibold">
         Giấy mời đính kèm

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
 export default function DanhSachRaSoat({
@@ -9,7 +8,7 @@ export default function DanhSachRaSoat({
   setCuocHopDangXem,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <section className="space-y-4">
       <h1 className="text-2xl font-bold">Hồ sơ chờ rà soát</h1>
       {loi ? <p role="alert">{loi}</p> : !danhSach ? <p role="status">Đang tải hồ sơ…</p>
         : !danhSach.length && <p>Chưa có hồ sơ chờ rà soát.</p>}

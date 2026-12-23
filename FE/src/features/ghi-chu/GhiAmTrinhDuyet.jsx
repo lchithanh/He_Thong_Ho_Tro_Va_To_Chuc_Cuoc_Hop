@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import SongGhiAm from './SongGhiAm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons } from './styles.js'
@@ -140,7 +139,7 @@ export default function GhiAmTrinhDuyet({disabled, onFile, onStatusChange}) {
     } finally { starting.current = false }
   }
 
-  return <div {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border p-3">
+  return <div className="space-y-3 rounded-xl border p-3">
     <h4 className="font-semibold">Ghi âm trực tiếp</h4>
     <label className="block text-sm font-medium">Nguồn âm thanh
       <select className="mt-1 block w-full rounded-lg border p-2" disabled={disabled || status !== 'idle'} value={source} onChange={e => { setSource(e.target.value); E('') }}>

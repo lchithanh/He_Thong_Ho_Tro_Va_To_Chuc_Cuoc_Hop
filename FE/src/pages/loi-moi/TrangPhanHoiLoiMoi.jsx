@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanHoiThamDu from './PhanHoiThamDu.jsx'
 import DanhSachLoiMoi from './DanhSachLoiMoi.jsx'
 
@@ -38,7 +37,7 @@ const DINH_DANG_GIO = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute
 
 function CanhBaoHuyLich({ loiMoi }) {
   if (loiMoi.trangThaiCuocHop !== 'DA_HUY' && loiMoi.trangThaiLich !== 'DA_HUY') return null
-  return <div {...dauGiaoDien(import.meta.url)} className="em-cancelled-notice" role="status">
+  return <div className="em-cancelled-notice" role="status">
     <strong>{loiMoi.trangThaiCuocHop === 'DA_HUY' ? 'Cuộc họp đã bị hủy.' : 'Lịch họp đã bị hủy. Vui lòng chờ lịch mới.'}</strong>
     {loiMoi.lyDoHuyLich && <p className="whitespace-pre-wrap wrap-anywhere">Lý do: {loiMoi.lyDoHuyLich}</p>}
     {loiMoi.thoiGianBatDau && <p>Lịch đã hủy: {moTaLich(loiMoi)}</p>}
@@ -54,7 +53,7 @@ function NhanLoaiThamDu({ loai, chiTiet = false }) {
   const batBuoc = loai === 'BAT_BUOC'
   const namThongTin = loai === 'NAM_THONG_TIN'
   const ten = tenLoaiThamDu(loai)
-  return <div {...dauGiaoDien(import.meta.url)} className={chiTiet ? 'rounded-xl border border-slate-200 p-3' : ''}>
+  return <div className={chiTiet ? 'rounded-xl border border-slate-200 p-3' : ''}>
     <NhanHoSo mau={batBuoc ? 'vang' : namThongTin ? 'xanh' : undefined}>{ten}</NhanHoSo>
     {chiTiet && <p className={LOP_CHU_PHU + ' mt-2'}>{batBuoc ? 'Bạn là thành phần bắt buộc của cuộc họp. Nếu không thể tham dự, cần báo lý do cho thư ký và chủ trì.' : namThongTin ? 'Bạn được mời để nắm thông tin. Vui lòng xác nhận khả năng tham dự để thư ký chuẩn bị.' : 'Lời mời cũ chưa xác định được loại tham dự. Hãy liên hệ thư ký nếu cần làm rõ.'}</p>}
   </div>
@@ -62,7 +61,7 @@ function NhanLoaiThamDu({ loai, chiTiet = false }) {
 
 function LichSuPhanHoi({ loiMoi }) {
   if (!loiMoi.thoiGianPhanHoi && !loiMoi.lyDoPhanHoi) return null
-  return <div {...dauGiaoDien(import.meta.url)} className="rounded-lg bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi">
+  return <div className="rounded-lg bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi">
     {loiMoi.thoiGianPhanHoi && <p className={LOP_CHU_PHU}>Phản hồi gần nhất: {dinhDangNgayGio(loiMoi.thoiGianPhanHoi)}</p>}
     {loiMoi.lyDoPhanHoi && <p className="mt-1 whitespace-pre-wrap wrap-anywhere"><strong>Lý do {loiMoi.loaiPhanHoi === 'XIN_VANG' ? 'xin vắng' : 'từ chối'}:</strong> {loiMoi.lyDoPhanHoi}</p>}
   </div>
@@ -92,7 +91,7 @@ function ThongTin({ danhSach }) {
 
 function NhomTep({ ten, danhSach, token }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3'}>
+    <section className={LOP_THE + ' space-y-3'}>
       <TieuDeHoSo Icon={FileText}>{ten}</TieuDeHoSo>
       {danhSach.length === 0 && <p className={LOP_CHU_PHU}>Chưa có tệp đính kèm.</p>}
       <ul className="space-y-2">
@@ -159,7 +158,7 @@ function ChiTietLoiMoi({ loiMoiBanDau, token, phienDongBo, onPhanHoi, onQuayLai 
   const daXacNhan = loiMoi.trangThaiMoi === 'DA_XAC_NHAN'
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       <NutBam type="button" disabled={dangGui} onClick={onQuayLai} kieu="phu">
         <ArrowLeft size={16} aria-hidden="true" /> Về danh sách lời mời
       </NutBam>
@@ -304,7 +303,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
 
   const thongBaoPhanHoi = thongBao && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-900">{thongBao}</p>
   if (dangXem?.loai === 'loi-moi') {
-    return <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    return <div className="space-y-4">
       {thongBaoPhanHoi}
       <ChiTietLoiMoi key={dangXem.muc.cuocHopId} loiMoiBanDau={danhSach?.find(muc => muc.cuocHopId === dangXem.muc.cuocHopId) ?? dangXem.muc} token={token}
         phienDongBo={phienDongBo} onPhanHoi={daPhanHoi} onQuayLai={() => moTrang(null)} />
@@ -315,7 +314,7 @@ export default function PhanHoiLoiMoi({ token, dichThongBao }) {
     && khopTuKhoa(muc.tieuDe, tuKhoa)
     && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay))
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       {thongBaoPhanHoi}
       {dichThongBao?.daHuy && <div role="status" className="em-cancelled-notice whitespace-pre-wrap wrap-anywhere"><strong>Thông báo thay đổi lịch</strong><p>{dichThongBao.noiDung}</p></div>}
       <DanhSachLoiMoi

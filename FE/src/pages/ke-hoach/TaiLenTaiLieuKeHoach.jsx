@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 
 
@@ -10,7 +9,7 @@ export default function TaiLenTaiLieuKeHoach({
   dangTaiLen,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyTaiLen} className="flex flex-wrap items-end gap-3">
+    <form onSubmit={xuLyTaiLen} className="flex flex-wrap items-end gap-3">
       <label className="grid gap-1 text-sm font-medium">
         Chọn tài liệu
         <input

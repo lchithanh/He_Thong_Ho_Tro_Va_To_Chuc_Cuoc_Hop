@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function TrinhDuyetBienBan({
   xuLyTrinh,
   dangTrinh,
@@ -11,7 +10,7 @@ export default function TrinhDuyetBienBan({
   dangLuu,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} data-vb-muc="trinh" onSubmit={xuLyTrinh} className="space-y-3 border-t border-slate-200 phong-toi:border-phong-vien pt-4">
+    <form data-vb-muc="trinh" onSubmit={xuLyTrinh} className="space-y-3 border-t border-slate-200 phong-toi:border-phong-vien pt-4">
         <label className="block text-sm font-medium">
         Ghi chú trình duyệt
         <textarea

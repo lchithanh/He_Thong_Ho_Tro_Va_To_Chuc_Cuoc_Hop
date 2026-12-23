@@ -1,11 +1,10 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { LOP_TRUONG } from './quyChuanGiaoDien.js'
 import LocKhoangNgay from './LocKhoangNgay.jsx'
 
 export default function LocHoSo({ tuKhoa, onTuKhoa, nhanTim, boLoc, onBoLoc, cacMuc, khoangNgay, onKhoangNgay, tenKhoangNgay }) {
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       {cacMuc.length > 0 && <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
         {cacMuc.map(([ma, ten, soLuong]) => (
           <button type="button" key={ma} aria-pressed={boLoc === ma} onClick={() => onBoLoc(ma)}

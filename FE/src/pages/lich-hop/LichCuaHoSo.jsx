@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauDoiLich from './BieuMauDoiLich.jsx'
 import TienDoDoiLich from './TienDoDoiLich.jsx'
 import DoiChieuLichHop from './DoiChieuLichHop.jsx'
@@ -30,7 +29,7 @@ function dinhDangThoiGian(thoiGian) {
 
 function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
   return (
-    <ul {...dauGiaoDien(import.meta.url)} className="divide-y divide-slate-100">
+    <ul className="divide-y divide-slate-100">
       {lich.map((muc) => (
         <li key={muc.lichHopId} className="space-y-1.5 py-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -146,7 +145,7 @@ export default function LichCuaHoSo({
   }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3 text-sm'}>
+    <section className={LOP_THE + ' space-y-3 text-sm'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">Lịch họp</h2>
@@ -206,7 +205,7 @@ export default function LichCuaHoSo({
 
 function KhungGio({ nhan, lich, loaiHinh }) {
   return (
-    <div {...dauGiaoDien(import.meta.url)} className={LOP_NOI}>
+    <div className={LOP_NOI}>
       <p className="text-xs font-semibold">{nhan}</p>
       {lich ? (
         <>
@@ -303,11 +302,11 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
 
   return (
     <HopThoaiHoSo tieuDe={laSuaLich ? 'Cập nhật lịch đề xuất' : 'Đổi phòng / dời lịch họp'} Icon={CalendarDays} onDong={onDong} dangLuu={dangGui} rong={moLich}
-      thaoTac={<button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
+      thaoTac={<button type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
         onClick={() => setMoLich((cu) => !cu)}><CalendarDays size={16} aria-hidden="true" />
         {moLich ? 'Ẩn lịch đối chiếu' : 'Mở lịch họp'}
       </button>}>
-      <div {...dauGiaoDien(import.meta.url)} className={moLich ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,1fr)]' : undefined}>
+      <div className={moLich ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,1fr)]' : undefined}>
       <BieuMauDoiLich
         gui={gui}
         KhungGio={KhungGio}

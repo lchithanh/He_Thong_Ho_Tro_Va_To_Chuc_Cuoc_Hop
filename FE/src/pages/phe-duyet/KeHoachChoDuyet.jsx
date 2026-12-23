@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
@@ -71,7 +70,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
   }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' em-approval-workspace space-y-4'}>
+    <section className={LOP_THE + ' em-approval-workspace space-y-4'}>
       <TieuDeHoSo Icon={FileClock} cap="h2" phu={danhSach && `${danhSach.length} hồ sơ được giao cho bạn`}>
         Kế hoạch và lịch chờ duyệt
       </TieuDeHoSo>

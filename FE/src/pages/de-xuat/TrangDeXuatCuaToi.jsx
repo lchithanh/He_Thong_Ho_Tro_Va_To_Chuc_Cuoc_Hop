@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import ThongTinDeXuat from './ThongTinDeXuat.jsx'
 import NoiDungVaThoiGian from './NoiDungVaThoiGian.jsx'
 import ThanhPhanDuKien from './ThanhPhanDuKien.jsx'
@@ -418,7 +417,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   }
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="w-full">
+    <div className="w-full">
       <div hidden={moForm}>
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}

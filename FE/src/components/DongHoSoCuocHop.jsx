@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
@@ -47,7 +46,7 @@ export default function DongHoSoCuocHop({cuocHopId,token}) {
   const dk=duLieu?.dieuKien??[]
   const daDat=dk.filter(d=>d.dat).length
   const daDong=duLieu?.trangThai==='DA_DONG'
-  return <section {...dauGiaoDien(import.meta.url)} className="w-full space-y-3 rounded-xl border border-slate-200 bg-white p-4 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Hoàn tất hồ sơ">
+  return <section className="w-full space-y-3 rounded-xl border border-slate-200 bg-white p-4 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Hoàn tất hồ sơ">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="text-base font-bold">Hoàn tất hồ sơ cuộc họp</h3>
       {duLieu&&<span className={'rounded-full px-3 py-1 text-xs font-semibold '+(daDong?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900')}>{TEN[duLieu.trangThai]??duLieu.trangThai}</span>}

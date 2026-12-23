@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import '../../style/VanBanWorkspace.css'
 import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
@@ -56,7 +55,7 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
   }
 
   if (!coCheDo) return (
-    <div {...dauGiaoDien(import.meta.url)} className="khung-khong-gian-van-ban">
+    <div className="khung-khong-gian-van-ban">
       <ChiaKhungVanBan className={banXem ? 'khong-gian-van-ban' : ''} haiCot={Boolean(banXem)} tyLeMacDinh={48} khoaLuu="tep-dinh-kem">
         <div className="min-w-0 space-y-4">{children}</div>
         {banXem}
@@ -65,7 +64,7 @@ export default function KhongGianVanBan({ children, banXem, coCheDo = false, ten
   )
 
   const cacMuc = [['noi-dung', cheDoDoc ? 'Thông tin và xử lý' : 'Nội dung văn bản'], ...mucNguon, ...(banXem ? [['xem-truoc', 'Xem trước văn bản']] : [])]
-  return <div {...dauGiaoDien(import.meta.url)} ref={khung} className={"em-document-workspace em-drafting" + (cheDoDoc ? " em-review-workspace" : "")}>
+  return <div ref={khung} className={"em-document-workspace em-drafting" + (cheDoDoc ? " em-review-workspace" : "")}>
     <header className="em-workspace-toolbar">
       <div className="min-w-0"><strong>{tenLoai} cuộc họp</strong>
         <p><span className="em-document-status">{trangThai || 'Soạn thảo'}</span>{cheDoDoc ? ' · Kiểm tra văn bản trước khi quyết định' : ' · Nội dung, đối chiếu nguồn và trình duyệt'}</p>

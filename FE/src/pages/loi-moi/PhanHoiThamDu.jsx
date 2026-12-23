@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
@@ -18,7 +17,7 @@ export default function PhanHoiThamDu({
   gui,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3'}>
+    <section className={LOP_THE + ' space-y-3'}>
     <TieuDeHoSo Icon={Mail}>{daXacNhan ? 'Thay đổi phản hồi' : 'Phản hồi lời mời'}</TieuDeHoSo>
     {xacNhanTuChoi ? <>
     <p className={LOP_CHU_PHU}>{daXacNhan ? 'Báo xin vắng sẽ thay đổi xác nhận tham dự thành không tham dự.' : 'Bạn xác nhận không thể tham dự cuộc họp?'} Thư ký và chủ trì sẽ nhận được thông báo cùng lý do.</p>

@@ -1,5 +1,4 @@
 import NutBam from './giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
 import { NhanHoSo } from './GiaoDienPhongHop.jsx'
@@ -46,13 +45,13 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     }
   }
 
-  if (daGui) return <div {...dauGiaoDien(import.meta.url)} className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <NutBam type="button" kieu="chinh" onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</NutBam>}</div>
+  if (daGui) return <div className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <NutBam type="button" kieu="chinh" onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</NutBam>}</div>
   if (chiTiet.trangThai !== 'DANG_MO') {
     return <p>Biểu quyết hiện không nhận phiếu.</p>
   }
 
   return (
-    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
+    <form onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
       <fieldset disabled={dangGui}>
         <legend className={hienTieuDe ? "font-semibold" : "sr-only"}>{chiTiet.tieuDe}</legend>
         {chiTiet.noiDung && <p className="my-2 whitespace-pre-wrap break-words">{chiTiet.noiDung}</p>}

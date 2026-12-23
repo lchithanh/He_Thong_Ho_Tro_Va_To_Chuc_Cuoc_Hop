@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongKhach from './DieuHuongKhach.jsx'
 import { useState, useEffect } from 'react'
 import { phongKhach, dangCho, thoiLuong } from '../../api/phongKhach.js'
@@ -52,7 +51,7 @@ export default function PhongKhach({ma,phien,moi,thoat}) {
   const noi=p.phatBieu==='MOI_NOI'
   const tabs=['Nội dung','Tài liệu',...(p.choGopY||p.yKien.length?['Ý kiến']:[]),'Thông báo']
   const muc=tabs.includes(tab)?tab:'Nội dung'
-  return <section {...dauGiaoDien(import.meta.url)} className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm">
+  return <section className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm">
     <div className="flex flex-wrap items-center justify-between gap-4 bg-emerald-950 px-5 py-4 text-white">
       <div>
         <h2 role="status" className="flex items-center gap-2 text-lg font-semibold"><span className={'size-2.5 rounded-full '+(live?'bg-emerald-300':'bg-amber-200')}/>{ten[p.giaiDoan]}</h2>

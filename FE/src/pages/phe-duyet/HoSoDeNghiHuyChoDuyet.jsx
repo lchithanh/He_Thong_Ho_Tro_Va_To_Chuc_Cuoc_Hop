@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDeNghiHuyChoToi } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -24,7 +23,7 @@ export default function HoSoDeNghiHuyChoDuyet({ token, nguoiDung }) {
     token={token} nguoiDung={nguoiDung} tabBanDau="ke-hoach"
     onQuayLai={() => { setDangXem(null); setLanTai(lan => lan + 1) }} />
 
-  return <section {...dauGiaoDien(import.meta.url)} className="space-y-3">
+  return <section className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-lg font-semibold">Đề nghị hủy cần xử lý</h2>
       <NutBam type="button" kieu="phu" onClick={() => setLanTai(lan => lan + 1)}>Tải lại</NutBam>

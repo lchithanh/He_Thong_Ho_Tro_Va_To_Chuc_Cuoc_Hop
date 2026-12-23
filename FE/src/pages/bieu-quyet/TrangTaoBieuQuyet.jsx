@@ -1,5 +1,4 @@
 import { LOP_TRUONG_BIEU_MAU_TOI as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauBieuQuyet from './BieuMauBieuQuyet.jsx'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -217,7 +216,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
   const coTheTao = !nghiQuyetGoc || (nghiQuyetGoc.ngayCongBo && nghiQuyetGoc.trangThai === 'NHAP')
   const hienForm = moForm && Boolean(coTheTao || banSua) && Boolean(cuocHop?.length)
   return (
-    <div {...dauGiaoDien(import.meta.url)} className={hienForm ? "em-vote-workbench" : "space-y-5"}>
+    <div className={hienForm ? "em-vote-workbench" : "space-y-5"}>
       {coTheTao && (
         <div className={LOP_THE}>
           <TieuDeHoSo Icon={Vote} thaoTac={<NutTaoHoSo disabled={hienForm || dangLuu || !cuocHop?.length} onClick={() => setMoForm(true)}>

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 
 export default function TrinhSoanThaoBienBan({
@@ -11,7 +10,7 @@ export default function TrinhSoanThaoBienBan({
   dangSua,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="em-bb-editor" hidden={boCucBB==='xem'}>
+    <section className="em-bb-editor" hidden={boCucBB==='xem'}>
     
     {bienBan?.trangThai === 'BI_TRA_LAI' && bienBan.yKienPhanHoi && (
     <p className="rounded-lg bg-amber-50 phong-toi:bg-phong-nhan-vang p-3 text-sm text-amber-950 phong-toi:text-phong-vang">

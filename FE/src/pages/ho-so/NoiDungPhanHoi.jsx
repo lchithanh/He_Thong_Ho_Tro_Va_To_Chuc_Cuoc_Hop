@@ -1,10 +1,9 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function NoiDungPhanHoi({ phanHoi, onChinhSua }) {
   const daMoLai = phanHoi.trangThai === 'MO_LAI'
   const biTraLai = phanHoi.trangThai === 'TRA_LAI'
   const biTuChoi = phanHoi.trangThai === 'TU_CHOI'
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={`space-y-2 rounded-xl border p-4 text-sm ${biTuChoi
+    <section className={`space-y-2 rounded-xl border p-4 text-sm ${biTuChoi
       ? 'border-red-200 bg-red-50 text-red-950' : biTraLai || daMoLai
         ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-slate-200 bg-slate-50 text-slate-900'}`}>
       <p className="font-semibold">{daMoLai ? 'Đã cho phép mở lại hồ sơ'

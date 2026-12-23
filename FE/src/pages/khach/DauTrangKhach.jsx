@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function DauTrangKhach({
   token,
   online,
@@ -8,7 +7,7 @@ export default function DauTrangKhach({
   thoat,
 }) {
   return (
-    <header {...dauGiaoDien(import.meta.url)} className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-6 py-4">
         <strong className="text-xl text-emerald-900">eMeeting</strong>
         <span className="text-sm text-slate-600">Cổng khách mời</span>

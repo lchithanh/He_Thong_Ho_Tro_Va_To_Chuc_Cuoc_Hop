@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepThuMoiFields from './TruongTepThuMoi.jsx'
 
 export default function BieuMauMoiKhach({
@@ -12,7 +11,7 @@ export default function BieuMauMoiKhach({
   thongTinCuocHop,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} ref={formMoi} className="space-y-3 border-t border-slate-100 pt-3" onSubmit={guiThuMoi}>
+    <form ref={formMoi} className="space-y-3 border-t border-slate-100 pt-3" onSubmit={guiThuMoi}>
       <fieldset disabled={dangGui || danhSach === null} className="space-y-3">
         <label className="block text-sm font-medium">
           Họ và tên

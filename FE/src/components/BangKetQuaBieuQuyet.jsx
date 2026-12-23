@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import LockKeyhole from 'lucide-react/dist/esm/icons/lock-keyhole.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 
@@ -26,7 +25,7 @@ export default function BangKetQuaBieuQuyet({ ketQua, hienLyDo = false }) {
   const laCongKhai = cheDoBieuQuyet === 'CONG_KHAI'
   const laAnDanh = cheDoBieuQuyet === 'AN_DANH'
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-3">
+    <div className="space-y-3">
       {(laAnDanh || laCongKhai) && (
         <div className={'rounded-lg border px-3 py-2.5 ' + (laAnDanh
           ? 'border-amber-200 bg-amber-50 text-amber-950 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang'

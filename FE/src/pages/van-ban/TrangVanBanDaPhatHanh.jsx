@@ -1,5 +1,4 @@
 import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongVanBan from './DieuHuongVanBan.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
@@ -51,7 +50,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
   ].filter(([, giaTri]) => giaTri != null && giaTri !== '')
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
+    <div className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
       <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.hieuLuc?.tieuDe ?? bienBan.tieuDe}
@@ -111,7 +110,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   }, [token, layDanhSach, phienDongBo])
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold">{ten} đã phát hành</h2>
 
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
@@ -189,7 +188,7 @@ export default function VanBanDaPhatHanh({ token, dichThongBao, mucVanBanBanDau,
   const setLoai = id => onChonTabVanBan ? onChonTabVanBan(id) : setLoaiNoiBo(id)
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       <DieuHuongVanBan
         LOAI_VAN_BAN={LOAI_VAN_BAN}
         loai={loai}

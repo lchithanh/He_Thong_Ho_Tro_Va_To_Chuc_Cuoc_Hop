@@ -1,11 +1,10 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useId, useRef } from 'react'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
 
 export function TieuDeTrang({ ten, moTa, children }) {
   return (
-    <header {...dauGiaoDien(import.meta.url)} className="adm-page-title flex flex-wrap items-center justify-between gap-[13px]">
+    <header className="adm-page-title flex flex-wrap items-center justify-between gap-[13px]">
       <div><h1>{ten}</h1>{moTa && <p>{moTa}</p>}</div>
       {children}
     </header>
@@ -14,7 +13,7 @@ export function TieuDeTrang({ ten, moTa, children }) {
 
 export function TimKiem({ tuKhoa, onDoi, nhan = 'Tìm kiếm' }) {
   return (
-    <label {...dauGiaoDien(import.meta.url)} className="adm-search flex w-[min(100%,290px)] items-center gap-2 rounded-lg border border-[var(--adm-line)] bg-white px-2.5 text-[var(--adm-muted)]">
+    <label className="adm-search flex w-[min(100%,290px)] items-center gap-2 rounded-lg border border-[var(--adm-line)] bg-white px-2.5 text-[var(--adm-muted)]">
       <Search size={17} aria-hidden="true" />
       <input type="search" aria-label={nhan} placeholder={nhan} value={tuKhoa}
         onChange={(event) => onDoi(event.target.value)} />
@@ -29,7 +28,7 @@ export function TrangThai({ ten, mau = 'xam' }) {
 export function PhanHoi({ loi, thongBao, onTaiLai }) {
   return (
     <>
-      {loi && <div {...dauGiaoDien(import.meta.url)} className="adm-feedback m-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-transparent px-3 py-[9px] adm-error">
+      {loi && <div className="adm-feedback m-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-transparent px-3 py-[9px] adm-error">
         <span role="alert">{loi}</span>
         {onTaiLai && <button type="button" onClick={onTaiLai}>Thử lại</button>}
       </div>}
@@ -49,7 +48,7 @@ export function NganChinhSua({ tieuDe, moTa, dangLuu, onDong, oGiua = false, chi
   }, [])
 
   return (
-    <dialog {...dauGiaoDien(import.meta.url)} ref={cuaSo} className={oGiua ? 'adm-drawer adm-dialog' : 'adm-drawer'} aria-labelledby={id}
+    <dialog ref={cuaSo} className={oGiua ? 'adm-drawer adm-dialog' : 'adm-drawer'} aria-labelledby={id}
       onCancel={(event) => { event.preventDefault(); if (!dangLuu) onDong() }}>
       <header>
         <div>

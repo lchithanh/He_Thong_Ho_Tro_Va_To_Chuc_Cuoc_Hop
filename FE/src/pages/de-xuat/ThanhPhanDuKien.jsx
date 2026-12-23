@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 
@@ -41,7 +40,7 @@ export default function ThanhPhanDuKien({
   loiTaiThuKy,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_NHOM} aria-label="Thành phần dự kiến">
+    <section className={LOP_NHOM} aria-label="Thành phần dự kiến">
       <TieuDeHoSo Icon={Users} cap="h2">Thành phần dự kiến</TieuDeHoSo>
       <div className={LOP_TOM_TAT + ' grid gap-3 sm:grid-cols-2'}>
         <label className="text-sm font-medium">Phòng ban

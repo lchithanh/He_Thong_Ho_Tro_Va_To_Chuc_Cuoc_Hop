@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import {useState} from 'react'
 import TongHopGemini from './TongHopGemini.jsx'
 import { nhomXemTruoc } from './soTay.js'
@@ -12,7 +11,7 @@ export default function XemTruocBienBan({ danhSach, hop, thanhVien, onDong, onMo
   const soChot = nhom.reduce((sum,n)=>sum+n.chot.length,0)
   const coMat = (thanhVien??[]).filter(n=>n.trangThaiThamDu==='CO_MAT').length
   const congCu = [['bieu-quyet','Biểu quyết'],['bau-chon','Bầu chọn']].filter(([id])=>mucDuocMo.includes(id))
-  return <aside {...dauGiaoDien(import.meta.url)} aria-label="Tổng hợp nội dung cuộc họp" className={trongCongCu ? 'min-w-0' : 'flex min-h-0 min-w-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat'}>
+  return <aside aria-label="Tổng hợp nội dung cuộc họp" className={trongCongCu ? 'min-w-0' : 'flex min-h-0 min-w-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat'}>
     <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-3">
       <div><strong className="text-sm">Tổng hợp nội dung cuộc họp</strong><p className="mt-1 text-xs text-slate-500 phong-toi:text-phong-chu-phu">Tổng hợp tự động từ ghi chú đã lưu</p></div>
       {!trongCongCu && onDong && <button type="button" className={buttons.secondary+' !min-h-8 !py-1'} onClick={onDong}>Đóng</button>}

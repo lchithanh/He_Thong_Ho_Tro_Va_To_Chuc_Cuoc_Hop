@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down.mjs'
 import PanelLeftClose from 'lucide-react/dist/esm/icons/panel-left-close.mjs'
 import PanelLeftOpen from 'lucide-react/dist/esm/icons/panel-left-open.mjs'
@@ -10,7 +9,7 @@ export default function ThanhBen({
   nhomMenu, nhomThuGon, setNhomThuGon, soMuc,
 }) {
   return (
-    <aside {...dauGiaoDien(import.meta.url)} className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
+    <aside className={`em-sidebar ${moDieuHuong ? 'em-sidebar-open' : ''}`}>
       <nav id="dieu-huong-chinh" aria-label="Điều hướng chính" onKeyDown={dongKhiNhanEscape}>
         <div className="em-nav-home">
           <div className="em-nav-caption"><span>Tổng quan</span>

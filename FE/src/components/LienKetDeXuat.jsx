@@ -1,9 +1,8 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 export default function LienKetDeXuat({ noiDung = '' }) {
   const cacDong = noiDung.split(/\r?\n/).map((dong) => dong.trim()).filter(Boolean)
 
   return (
-    <ul {...dauGiaoDien(import.meta.url)} className="space-y-1">
+    <ul className="space-y-1">
       {cacDong.map((dong, i) => {
         const url = URL.canParse(dong) ? new URL(dong) : null
         const hopLe = url && ['https:', 'http:'].includes(url.protocol)

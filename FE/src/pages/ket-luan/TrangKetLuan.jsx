@@ -1,5 +1,4 @@
 import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauKetLuan from './BieuMauKetLuan.jsx'
 import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
@@ -165,7 +164,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-2">
+    <section className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="sr-only">Kết luận cuộc họp</h3>
         {!coTheSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"

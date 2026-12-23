@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -56,7 +55,7 @@ export default function DanhSachDeXuatCuaToi({
     && khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa))
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4" aria-labelledby="danh-sach-de-xuat">
+    <section className="space-y-4" aria-labelledby="danh-sach-de-xuat">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-900">

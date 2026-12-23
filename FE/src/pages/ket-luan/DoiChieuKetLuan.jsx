@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { daCoKetQua } from '../../utils/chenNguonVanBan.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -50,7 +49,7 @@ export default function DoiChieuKetLuan({ cuocHopId, token, noiDung, layNoiDung,
   const bb = baoCao?.bienBan
   const bbDaDuyet = ['DA_PHE_DUYET', 'DA_PHAT_HANH'].includes(bb?.trangThai)
   return (
-    <aside {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-lg border border-slate-200 p-3 text-sm phong-toi:border-phong-vien">
+    <aside className="space-y-3 rounded-lg border border-slate-200 p-3 text-sm phong-toi:border-phong-vien">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold">Nguồn dữ liệu và đối chiếu</h4>
         <button type="button" disabled={dangTai} onClick={() => kiemTra(layNoiDung?.())}

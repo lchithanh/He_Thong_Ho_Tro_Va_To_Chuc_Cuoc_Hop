@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -64,7 +63,7 @@ export default function TongQuanQuanTri({ token, onChonMuc }) {
   }, [token, lanTai, phienDongBo])
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="adm-page grid min-w-0 gap-5">
+    <div className="adm-page grid min-w-0 gap-5">
       <header className="adm-overview-hero">
         <div>
           <time className="adm-date"><CalendarDays size={16} aria-hidden="true" />{ngay}</time>

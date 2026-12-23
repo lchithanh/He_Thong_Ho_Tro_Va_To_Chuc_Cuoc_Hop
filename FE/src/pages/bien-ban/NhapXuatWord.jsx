@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function NhapXuatWord({
   xuatDocxDangSoan,
   dangLuu,
@@ -12,7 +11,7 @@ export default function NhapXuatWord({
   setDocxDoiChieu,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-3">
+    <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Nhập / xuất Word</h3>
         <button type="button" onClick={xuatDocxDangSoan} disabled={dangLuu}

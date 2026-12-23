@@ -1,5 +1,4 @@
 import NutBam from './giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 
 
@@ -17,7 +16,7 @@ export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo 
   return <>
     {children(danhSach.slice(dau, dau + CO_TRANG))}
     {soTrang > 1 && (
-      <nav {...dauGiaoDien(import.meta.url)} aria-label="Phân trang cuộc họp" className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+      <nav aria-label="Phân trang cuộc họp" className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
         <p>Hiển thị {dau + 1}–{Math.min(dau + CO_TRANG, danhSach.length)} / {danhSach.length}</p>
         <div className="flex items-center gap-2">
           <NutBam type="button" kieu="phu" disabled={trang === 0} onClick={() => setTrangChon(trang - 1)}>Trang trước</NutBam>

@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import { LOP_CHU_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
@@ -27,7 +26,7 @@ export default function BieuMauDoiLich({
   phongHopLe,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} onSubmit={gui} className="space-y-4">
+    <form onSubmit={gui} className="space-y-4">
       <KhungGio nhan="Lịch hiện tại" lich={lich} loaiHinh={loaiHinh} />
       <p className={LOP_CHU_PHU}>{laSuaLich
         ? 'Có thể giữ nguyên giờ và chọn phòng khác. Lưu xong, vào Lịch và kế hoạch để trình lại.'

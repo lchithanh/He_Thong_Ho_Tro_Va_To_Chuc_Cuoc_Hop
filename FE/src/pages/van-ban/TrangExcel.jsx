@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layTepKeHoach } from '../../api/cuocHopApi.js'
 
@@ -45,7 +44,7 @@ export default function TrangExcel({ taiLieuId, cuocHopId, yeuCauId, token, tenT
 
   if (!ketQua) return <p role="status" className="p-4 text-sm">Đang chuẩn bị bảng tính…</p>
   if (ketQua.loi) return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-2 p-4 text-sm">
+    <div className="space-y-2 p-4 text-sm">
       <p role="alert" className="text-red-800">{ketQua.loi}</p>
       <button type="button" className="font-semibold text-blue-900 underline" onClick={() => {
         setKetQua(null)
@@ -62,7 +61,7 @@ export default function TrangExcel({ taiLieuId, cuocHopId, yeuCauId, token, tenT
   const cot = Array.from({ length: Math.min(soCot, SO_COT_XEM) }, (_, viTri) => viTri)
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="bg-white">
+    <div className="bg-white">
       <label className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-4 py-2 text-sm font-medium">
         Trang tính
         <select value={trangId} onChange={(event) => setTrangId(Number(event.target.value))}

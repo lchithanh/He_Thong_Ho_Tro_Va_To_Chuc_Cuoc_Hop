@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
 
 const CAC_BUOC = [
@@ -110,7 +109,7 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
   const dungQuyTrinh = TRANG_THAI_DUNG.has(trangThai)
 
   return (
-    <section {...dauGiaoDien(import.meta.url)}
+    <section
       aria-label="Tiến độ và người xử lý hồ sơ"
       className="em-timeline space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
     >

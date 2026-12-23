@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Pencil from 'lucide-react/dist/esm/icons/pencil.mjs'
 import { TimKiem, TrangThai } from './GiaoDienQuanTri.jsx'
 
@@ -25,7 +24,7 @@ export default function BangDanhMuc({
   moForm,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)]" aria-label={`Danh sách ${danhTu}`}>
+    <section className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)]" aria-label={`Danh sách ${danhTu}`}>
       <div className="adm-toolbar">
         <TimKiem tuKhoa={tuKhoa} onDoi={setTuKhoa} nhan={`Tìm ${danhTu}`} />
         <select className="adm-input adm-filter" aria-label="Lọc theo trạng thái" value={loc} onChange={(event) => setLoc(event.target.value)}>

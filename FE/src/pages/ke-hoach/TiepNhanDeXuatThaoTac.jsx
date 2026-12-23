@@ -1,9 +1,8 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import NutThaoTac from './NutThaoTac.jsx'
 
 export default function TiepNhanDeXuatAction({ onClick, disabled }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+    <section className="rounded-xl border border-amber-200 bg-amber-50 p-4">
       <p className="text-sm text-amber-900">
         Tiếp nhận hồ sơ để bắt đầu chuẩn bị lịch và kế hoạch cuộc họp.
       </p>

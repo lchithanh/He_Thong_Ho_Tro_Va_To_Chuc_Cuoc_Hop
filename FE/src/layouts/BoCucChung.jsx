@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import ThanhDauTrang from './khung-chung/ThanhDauTrang.jsx'
 import ThanhBen from './khung-chung/ThanhBen.jsx'
@@ -67,7 +66,7 @@ export default function BoCucChung({
   const nhomMenu = taoNhomDieuHuong(dieuHuong)
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
+    <div className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
       <ThanhDauTrang nguoiDung={nguoiDung} onDangXuat={onDangXuat} onMoThongBao={onMoThongBao}
         vaiTro={vaiTro} chuCaiDau={chuCaiDau} ngayHienTai={ngayHienTai}
         mucDangChon={mucDangChon} tenTrang={tenTrang} tenMucDangChon={tenMucDangChon} cacMuc={cacMuc}

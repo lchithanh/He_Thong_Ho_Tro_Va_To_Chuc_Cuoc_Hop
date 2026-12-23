@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import ListChecks from 'lucide-react/dist/esm/icons/list-checks.mjs'
@@ -47,7 +46,7 @@ function hienThiKhungGio(batDau, soPhut) {
 
 function NhomThongTin({ Icon, ten, cacMuc }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <TieuDeHoSo Icon={Icon} cap="h2">{ten}</TieuDeHoSo>
       <dl className="divide-y divide-slate-100">
         {cacMuc.map(([nhan, giaTri, laLienKet]) => (
@@ -77,7 +76,7 @@ export default function ThongTinCuocHop({ chiTiet }) {
   ].filter(([, noiDung]) => noiDung)
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       {(THONG_BAO[trangThai] || TEN_BUOC[buoc]) && (
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm">
           {THONG_BAO[trangThai] && <p className="font-semibold text-blue-950">{THONG_BAO[trangThai]}</p>}

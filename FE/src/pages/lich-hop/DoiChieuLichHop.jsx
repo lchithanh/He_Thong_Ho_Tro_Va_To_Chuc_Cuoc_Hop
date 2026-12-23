@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDanhSachLichHop, layLichBanPhong } from '../../api/cuocHopApi.js'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -34,7 +33,7 @@ export default function DoiChieuLichHop({ cuocHopId, token, coPhong, phongId, ba
         tieuDe: muc.tieuDeCuocHop, lichCuaHoSo: muc.cuocHopId === cuocHopId,
       }))
   const hienThi = danhSach?.filter((lich) => !coPhong || !chiPhongChon || !phongId || String(lich.phongHopId) === phongId)
-  return <aside {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' min-w-0 self-start space-y-3'} aria-label="Đối chiếu lịch họp">
+  return <aside className={LOP_NOI + ' min-w-0 self-start space-y-3'} aria-label="Đối chiếu lịch họp">
     <h3 className="font-bold">{coPhong ? 'Lịch sử dụng phòng' : 'Lịch họp của tôi'}</h3>
     <label className="block text-sm font-medium">Ngày xem lịch
       <input aria-label="Ngày xem lịch" type="date" className={LOP_TRUONG + ' mt-1'} value={ngay}

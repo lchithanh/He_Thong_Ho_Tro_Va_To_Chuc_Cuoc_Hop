@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import Radio from 'lucide-react/dist/esm/icons/radio.mjs'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -41,7 +40,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   if (!oTongQuan && !danhSach?.length) return null
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} aria-labelledby="cuoc-hop-dang-dien-ra" className="em-dashboard-card">
+    <section aria-labelledby="cuoc-hop-dang-dien-ra" className="em-dashboard-card">
       <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
         <span className="text-emerald-700">
           <Radio size={17} aria-hidden="true" />

@@ -1,9 +1,8 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BoLocThanhPhan({ danhSach, cacTruong, giaTri, onDoi, soKetQua }) {
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-slate-50 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
       <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]">
         {cacTruong.map(([khoa, nhan, cacTen]) => {
           const danhMuc = [...new Set(danhSach.map((nguoi) => nguoi[khoa]).filter(Boolean))]

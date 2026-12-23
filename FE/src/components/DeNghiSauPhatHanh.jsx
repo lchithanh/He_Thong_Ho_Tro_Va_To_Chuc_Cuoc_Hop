@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
@@ -17,7 +16,7 @@ export default function DeNghiSauPhatHanh({ url, token }) {
       .catch(e => { if (!c.signal.aborted) { setDs(null); setLoi(e.message) } })
     return () => c.abort()
   }, [url, token, dongBo, lan])
-  return <section {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Đề nghị từ thư ký">
+  return <section className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Đề nghị từ thư ký">
     <div className="flex items-center justify-between gap-2">
       <h4 className="font-semibold">Đề nghị từ thư ký {ds && <span className="ml-1 text-xs">({ds.length})</span>}</h4>
       <button type="button" className="text-xs font-semibold underline" onClick={() => setLan(n => n + 1)}>Làm mới</button>

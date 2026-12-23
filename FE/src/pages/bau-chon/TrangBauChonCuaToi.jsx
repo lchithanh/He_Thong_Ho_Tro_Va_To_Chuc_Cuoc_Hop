@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import CuocHopDangDienRa from '../phong-hop/CuocHopDangDienRa.jsx'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -8,7 +7,7 @@ import { LOP_THE } from '../../components/giaoDienPhongHop.js'
 export default function BauChonCuaToi(props) {
   const luotCanBau = (props.luotCanBau ?? []).filter(muc => muc.cuocHopId != null)
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       {luotCanBau.length > 0 && (
         <section className={LOP_THE + ' space-y-3'}>
           <TieuDeHoSo Icon={Award} cap="h2">Lượt bầu cần bạn bỏ phiếu ({luotCanBau.length})</TieuDeHoSo>

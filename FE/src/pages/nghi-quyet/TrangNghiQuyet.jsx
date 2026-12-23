@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
@@ -23,7 +22,7 @@ const NUT = LOP_NUT_PHU
 
 function CayNghiQuyet({ danhSach, chaId = null, children }) {
   return (
-    <ul {...dauGiaoDien(import.meta.url)} className={chaId == null ? 'space-y-3' : 'mt-2 space-y-2 border-l border-slate-200 pl-2 sm:pl-3 phong-toi:border-phong-vien'}>
+    <ul className={chaId == null ? 'space-y-3' : 'mt-2 space-y-2 border-l border-slate-200 pl-2 sm:pl-3 phong-toi:border-phong-vien'}>
       {danhSach.filter((muc) => muc.nghiQuyetChaId === chaId || (chaId === null
         && !danhSach.some((cha) => cha.nghiQuyetId === muc.nghiQuyetChaId))).map((muc) => (
         <li key={muc.nghiQuyetId} className={LOP_THE + ' space-y-3'}>
@@ -113,7 +112,7 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
   }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="em-flow-card space-y-4 text-sm">
+    <section className="em-flow-card space-y-4 text-sm">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={FileSignature} cap={hienTieuDe ? 'h2' : 'h3'}
           thaoTac={duocQuanLy && <NutTaoHoSo disabled={dangGui} onClick={() => moForm({})}>Tạo nghị quyết</NutTaoHoSo>}>

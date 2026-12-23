@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 
 export default function DieuHuongDoiLich({
@@ -12,7 +11,7 @@ export default function DieuHuongDoiLich({
   setLoiGui,
 }) {
   return (
-    <nav {...dauGiaoDien(import.meta.url)} className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien" aria-label="Dời lịch">
+    <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien" aria-label="Dời lịch">
     {[
     ['phan-hoi', 'Phản hồi', canPhanHoi],
     ['nhat-ky', 'Nhật ký dời lịch', duLieu['nhat-ky']?.ds?.length],

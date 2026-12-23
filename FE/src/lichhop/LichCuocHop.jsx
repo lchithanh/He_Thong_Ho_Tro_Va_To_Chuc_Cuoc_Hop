@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import './lichNgang.css'
 import LichNgang from './LichNgang.jsx'
 import { LichThang, LichDanhSach } from './LichMoRong.jsx'
@@ -35,7 +34,7 @@ function ChonNgay({ ngayChon, onChonNgay }) {
   }
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="rounded-lg border border-slate-200 p-2.5">
+    <div className="rounded-lg border border-slate-200 p-2.5">
       <div className="mb-1 flex items-center justify-between gap-1">
         <span className="text-xs font-semibold capitalize" aria-live="polite">{THANG_NAM.format(thang)}</span>
         <div className="flex">
@@ -76,7 +75,7 @@ function LuoiLich({ ngayHienThi, lichTungNgay, ngayChon, bayGio, cheDo, onChonNg
   }, [gioDau, cheDo])
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} ref={vungGio} role="region" tabIndex={0} aria-label="Lịch theo giờ"
+    <div ref={vungGio} role="region" tabIndex={0} aria-label="Lịch theo giờ"
       className="luoi-gio-lich-hop h-[min(620px,70dvh)] min-h-[340px] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600">
       <div style={{ minWidth: 48 + ngayHienThi.length * 118 }}>
         <div className="em-week-heading sticky top-0 z-20 grid border-b border-slate-200 text-center" style={mauCot}>
@@ -208,7 +207,7 @@ export default function LichCuocHop({ danhSach, loiTai, ngayChon, onChonNgay, on
   const LichTheoGio = boCuc === 'danh-sach' ? LichDanhSach : cheDo === 'thang' ? LichThang : boCuc === 'ngang' ? LichNgang : LuoiLich
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} aria-label="Lịch họp" className="em-calendar min-w-0">
+    <section aria-label="Lịch họp" className="em-calendar min-w-0">
       <div className="em-calendar-title mb-4 flex flex-wrap items-center justify-between gap-3">
         <div><h1>Lịch họp cơ quan</h1><p className="text-sm text-slate-500">{NGAY_DAY_DU.format(bayGio)}</p></div>
         {onMoDeXuat && <button type="button" className="em-action inline-flex items-center gap-2" onClick={() => onMoDeXuat(ngayChon, 8)}><Plus size={17} aria-hidden="true"/> Đề xuất lịch họp</button>}

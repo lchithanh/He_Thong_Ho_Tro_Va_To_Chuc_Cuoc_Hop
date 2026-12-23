@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layKetQuaBieuQuyet } from '../../api/bieuQuyetApi.js'
 import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
@@ -18,7 +17,7 @@ export default function KetQuaBieuQuyetThamDu({ token, cuocHopId, bieuQuyetId })
       .catch((error) => { if (!controller.signal.aborted) setLoi(error.message) })
     return () => controller.abort()
   }, [token, cuocHopId, bieuQuyetId, lanTai])
-  if (loi) return <div {...dauGiaoDien(import.meta.url)} role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
+  if (loi) return <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
     <p>{loi}</p><NutBam type="button" kieu="phu"
       onClick={() => { setLoi(''); setLanTai((lan) => lan + 1) }}>Tải lại kết quả</NutBam>
   </div>

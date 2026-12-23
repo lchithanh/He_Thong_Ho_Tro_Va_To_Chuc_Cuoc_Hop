@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
 import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
 import { canChinhSuaKeHoach } from '../thuky/hienThiDeXuat.js'
@@ -13,7 +12,7 @@ export default function DanhSachPhanHoi({
   setCuocHopDangXem,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{tuViecChoXuLy ? 'Kế hoạch cần chỉnh sửa' : 'Phản hồi kế hoạch'}</h1>
         <button type="button" onClick={() => setLanTai((lan) => lan + 1)}

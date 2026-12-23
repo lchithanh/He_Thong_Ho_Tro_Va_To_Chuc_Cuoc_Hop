@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { dangCho, phongKhach } from '../api/phongKhach.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
@@ -31,12 +30,12 @@ export default function DieuHanhKhach({hop,token,loai,ban}) {
     finally {setGui(false);setLan(n=>n+1)}
   }
   function nut(k,ma,ten,yc,phu=false) {
-    return <button {...dauGiaoDien(import.meta.url)} type="button" disabled={gui} className={'rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 '+(phu?'border border-slate-300':'bg-emerald-800 text-white')} onClick={()=>xuLy(k,ma,yc)}>{ten}</button>
+    return <button type="button" disabled={gui} className={'rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 '+(phu?'border border-slate-300':'bg-emerald-800 text-white')} onClick={()=>xuLy(k,ma,yc)}>{ten}</button>
   }
   const cho=q.ds.filter(k=>dangCho(k.diemDanh)||dangCho(k.phatBieu)||k.phatBieu==='MOI_NOI')
   const yKien=q.ds.flatMap(k=>k.yKien.map(y=>({...y,ten:k.ten,id:k.id}))).sort((a,b)=>b.luc.localeCompare(a.luc))
   if(loai?!q.ds.length:!cho.length&&!yKien.length&&!loi) return null
-  return <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-teal-200 bg-white p-4 text-sm text-slate-900">
+  return <section className="space-y-3 rounded-xl border border-teal-200 bg-white p-4 text-sm text-slate-900">
     <h3 role="status" className="font-bold text-teal-900">{loai?'Chia sẻ PDF hiện hành với khách đã xác nhận':'Khách mời · '+cho.length+' yêu cầu · '+yKien.length+' ý kiến'}</h3>
     {loi && <p role="alert" className="text-red-800">{loi}</p>}
     {loai ? <details>

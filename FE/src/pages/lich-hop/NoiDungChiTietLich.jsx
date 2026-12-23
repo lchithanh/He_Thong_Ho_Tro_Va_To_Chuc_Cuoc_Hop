@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
@@ -33,7 +32,7 @@ export default function NoiDungChiTietLich({
   daHuyCuocHop,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 p-4 text-sm">
+    <section className="space-y-4 rounded-xl border border-slate-200 p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-bold">Chi tiết cuộc họp</h4>
         {chiTiet && onMoHoSo && (

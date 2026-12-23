@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { layNhatKyThamDu } from '../../api/thanhVienCuocHopApi.js'
@@ -20,7 +19,7 @@ export function ThoiLuong({ batDau, han }) {
 export function NhacVongBau() {
   const [han, setHan] = useState(null)
   const [phut, setPhut] = useState(5)
-  return <div {...dauGiaoDien(import.meta.url)} className="flex flex-wrap items-center gap-2 rounded-lg border p-2 text-xs">
+  return <div className="flex flex-wrap items-center gap-2 rounded-lg border p-2 text-xs">
     <strong>Nhắc giờ trên máy này</strong>
     {han ? <ThoiLuong han={han}/> : <select aria-label="Thời lượng nhắc bầu chọn" className="rounded border p-1"
       value={phut} onChange={e=>setPhut(Number(e.target.value))}>
@@ -51,7 +50,7 @@ export function NhatKyThamDuNoiBo({ danhSach, cuocHopId, token, phienDongBo, lan
   const moc = mocThamDu(danhSach)
   const ds = nhatKy?.cuocHopId===cuocHopId ? nhatKy.ds : null
   return (
-    <div {...dauGiaoDien(import.meta.url)}><strong>Nhật ký điểm danh nội bộ</strong>
+    <div><strong>Nhật ký điểm danh nội bộ</strong>
         {loiNhatKy && <p role="alert" className="mt-2 text-rose-700">{loiNhatKy}</p>}
         {!ds && !loiNhatKy && <p role="status" className="mt-2">Đang tải nhật ký…</p>}
         {ds && <ol className="mt-1 max-h-60 space-y-2 overflow-auto">{ds.map((m,i)=><li key={m.nguoiDungId+'-'+m.thoiDiem+'-'+i}>
@@ -71,10 +70,10 @@ export function NhatKyThamDuNoiBo({ danhSach, cuocHopId, token, phienDongBo, lan
 export function TyLeTrucTiep({ bc, danhSach, taiLai, cuocHopId, token, phienDongBo, lanTai }) {
   const [mo,setMo] = useState(false)
   if (bc === undefined) return <span role="status">Đang tải tỷ lệ tham dự…</span>
-  if (!bc) return <button {...dauGiaoDien(import.meta.url)} type="button" onClick={taiLai}>Chưa tải được tỷ lệ · Thử lại</button>
+  if (!bc) return <button type="button" onClick={taiLai}>Chưa tải được tỷ lệ · Thử lại</button>
   const yc = duLieuTyLeYeuCau(bc)
   const giam = bc.lichSuGiamTyLe ?? []
-  return <section {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-white p-4 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Tổng hợp tham dự">
+  return <section className="rounded-xl border border-slate-200 bg-white p-4 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Tổng hợp tham dự">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-sm font-bold">Tổng hợp tham dự</h2>
       <div className="flex gap-3 text-xs font-semibold">
@@ -121,7 +120,7 @@ export function TrinhChieu({ hop, bc, dong }) {
       if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(()=>{})
     }
   },[])
-  return createPortal(<dialog {...dauGiaoDien(import.meta.url)} ref={ref} onClose={dong} className="em-presentation fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-auto" aria-label="Trình chiếu cuộc họp">
+  return createPortal(<dialog ref={ref} onClose={dong} className="em-presentation fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-auto" aria-label="Trình chiếu cuộc họp">
     <div className="flex flex-wrap items-center justify-between gap-4 text-xl">
       <ThoiLuong batDau={hop.thoiGianBatDau}/>
       {tyLeHop(bc)!=null && <span>Tham dự {bc.coMat}/{bc.tongMoi} · {tyLeHop(bc)}%</span>}

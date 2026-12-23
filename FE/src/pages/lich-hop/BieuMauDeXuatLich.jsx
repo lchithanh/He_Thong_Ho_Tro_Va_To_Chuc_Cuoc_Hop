@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import GoiYLich from '../../components/GoiYLich.jsx'
 import { maNgay } from '../../lichhop/lichHopHienThi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -35,7 +34,7 @@ export default function BieuMauDeXuatLich({
   phongHopLe,
 }) {
   return (
-    <form {...dauGiaoDien(import.meta.url)} ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <form ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
       <GoiYLich key={cuocHopId} cuocHopId={cuocHopId} token={token} ngay={gioBatDau?.slice(0,10) || (ngayChon instanceof Date ? maNgay(ngayChon) : ngayMacDinh)} thoiLuong={thoiLuongDuKienPhut}
         onChon={m => { setGioBatDau(m.batDau.slice(0,16)); setGioKetThuc(m.ketThuc.slice(0,16)); setPhongHopId(m.phongHopId ? String(m.phongHopId) : ''); }} />
       {thongTinDeXuat?.khungGioDeXuat?.length > 0 && (

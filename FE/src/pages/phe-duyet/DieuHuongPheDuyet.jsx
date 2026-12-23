@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function DieuHuongPheDuyet({
   tieuDe,
   cacMuc,
@@ -9,7 +8,7 @@ export default function DieuHuongPheDuyet({
   cheDo,
 }) {
   return (
-    <header {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
+    <header className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
       <h1 className="text-xl font-bold text-slate-900">{tieuDe}</h1>
       <nav aria-label={tieuDe} className="mt-3 flex flex-wrap gap-2">
         {cacMuc.map((id) => (

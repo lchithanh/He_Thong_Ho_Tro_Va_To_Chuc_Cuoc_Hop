@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import XuLyKeHoach from './XuLyKeHoach.jsx'
 import ThongTinHoSo from './ThongTinHoSo.jsx'
 import KeHoachHoSo from './KeHoachHoSo.jsx'
@@ -351,7 +350,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   }
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className={laTabVanBan ? "em-ho-so-van-ban min-w-0 space-y-2" : "space-y-5"}>
+    <div className={laTabVanBan ? "em-ho-so-van-ban min-w-0 space-y-2" : "space-y-5"}>
       <button
         type="button"
         onClick={onQuayLai}

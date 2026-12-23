@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongPheDuyet from './DieuHuongPheDuyet.jsx'
 import { useState } from 'react'
 import KeHoachChoDuyet from './KeHoachChoDuyet.jsx'
@@ -28,7 +27,7 @@ function HoSoVanBan({ cheDo, nguoiDung, mucVanBanBanDau, onChonTabVanBan, soTab 
   const tieuDe = cheDo === 'duyet' ? 'Hồ sơ chờ duyệt' : 'Văn bản chờ phát hành'
 
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
+    <div className="space-y-4">
       <DieuHuongPheDuyet
         tieuDe={tieuDe}
         cacMuc={cacMuc}

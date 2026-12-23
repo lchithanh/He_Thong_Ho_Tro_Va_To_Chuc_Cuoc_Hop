@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_TRUONG } from '../../components/lopBieuMau.js'
@@ -18,7 +17,7 @@ export default function NoiDungVaThoiGian({
   loiDanhMuc,
 }) {
   return (
-    <section {...dauGiaoDien(import.meta.url)} className={LOP_NHOM} aria-label="Nội dung và thời gian dự kiến">
+    <section className={LOP_NHOM} aria-label="Nội dung và thời gian dự kiến">
       <TieuDeHoSo Icon={FileText} cap="h2">Nội dung và thời gian dự kiến</TieuDeHoSo>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium">Mục đích tổ chức

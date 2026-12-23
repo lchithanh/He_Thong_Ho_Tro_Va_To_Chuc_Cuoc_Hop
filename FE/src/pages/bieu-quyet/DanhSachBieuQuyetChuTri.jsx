@@ -1,5 +1,4 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_THE, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA } from '../../components/giaoDienPhongHop.js'
@@ -133,7 +132,7 @@ export default function DanhSachBieuQuyetChuTri({
     }
   }
   return (
-    <div {...dauGiaoDien(import.meta.url)} className="space-y-3">
+    <div className="space-y-3">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Vote}>Biểu quyết của cuộc họp</TieuDeHoSo>
         {danhSachLoc?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biểu quyết"

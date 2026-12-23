@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
@@ -83,7 +82,7 @@ export default function ChuyenKeHoachCapTren({
   }
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+    <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-blue-900">Hồ sơ đã qua bước duyệt đầu tiên.</p>
         {!daGui && <button type="button" className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white"

@@ -1,4 +1,3 @@
-import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layLichSuKeHoach } from '../../api/cuocHopApi.js'
@@ -54,7 +53,7 @@ function LoTrinhLanTrinh({ lanTrinh, thuTu }) {
   ))
 
   return (
-    <article {...dauGiaoDien(import.meta.url)} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-bold text-slate-900">Lần trình {thuTu}</h3>
@@ -127,7 +126,7 @@ export default function LichSuKeHoach({ cuocHopId, token }) {
   const loi = ketQuaHienTai?.loi || ''
 
   return (
-    <section {...dauGiaoDien(import.meta.url)} aria-label="Lịch sử và phản hồi" className="space-y-4">
+    <section aria-label="Lịch sử và phản hồi" className="space-y-4">
       <div>
         <h2 className="text-lg font-bold text-slate-900">Lịch sử và phản hồi</h2>
         <p className="mt-1 text-sm text-slate-600">
