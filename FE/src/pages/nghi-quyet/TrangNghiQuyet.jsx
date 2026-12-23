@@ -89,7 +89,7 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
     setDangGui(true)
     setLoi('')
     try {
-      await goiNghiQuyet(cuocHopId, token, duongDan, duLieu instanceof FormData ? { method, body: duLieu } : { method, duLieu })
+      await goiNghiQuyet(cuocHopId, token, duongDan, { method, data: duLieu })
       setLanTai((lan) => lan + 1)
       setMucSua(null)
     } catch (error) {

@@ -1,11 +1,10 @@
-import { goiApi, docPhanHoiJson } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 export async function phongKhach({ma,token,hop,id,duLieu,signal,loai,ban}) {
   const path=ma ? '/api/loi-moi-khach/phong' : '/api/cuoc-hop/'+hop+'/phong-khach'+
     (id ? '/'+id : loai ? '?'+new URLSearchParams({loai,ban}) : '')
-  const r=await goiApi(path,{headers:ma?{'X-Ma-Loi-Moi':ma}:undefined,token:ma?undefined:token,
-    method:duLieu?'POST':'GET',duLieu,signal,cache:'no-store'})
-  return docPhanHoiJson(r,'Không thể cập nhật phòng khách. Hãy kiểm tra lại quyền và kết nối.')
+  const r=await apiClient.request({ url: path, headers:ma?{'X-Ma-Loi-Moi':ma}:undefined, token:ma?undefined:token, method:duLieu?'POST':'GET', signal, cache:'no-store', thongBaoLoi: 'Không thể cập nhật phòng khách. Hãy kiểm tra lại quyền và kết nối.', data: duLieu })
+  return r.data
 }
 export const dangCho = value=>/^\d{4}-/.test(value || '')
 export function thoiLuong(bat,ket,now) {

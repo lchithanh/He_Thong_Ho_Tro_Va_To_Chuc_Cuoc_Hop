@@ -6,7 +6,7 @@ import FileSearch from 'lucide-react/dist/esm/icons/file-search.mjs'
 import RefreshCw from 'lucide-react/dist/esm/icons/refresh-cw.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
-import { goiApi, docPhanHoiJson } from '../../api/apiClient.js'
+import apiClient from '../../api/apiClient.js'
 
 const DINH_DANG_SO = new Intl.NumberFormat('vi-VN')
 const NHAN_VAN_DE = {
@@ -36,8 +36,8 @@ export default function DoiSoatKhoTep({ token }) {
     setDangTai(true)
     setLoi('')
     try {
-      const response = await goiApi('/api/admin/kho-tep/doi-soat', { token, signal })
-      const data = await docPhanHoiJson(response, 'Không tải được báo cáo đối soát kho tệp.')
+      const response = await apiClient.get('/api/admin/kho-tep/doi-soat', { token, signal, thongBaoLoi: 'Không tải được báo cáo đối soát kho tệp.' })
+      const data = response.data
       setBaoCao(data)
     } catch (error) {
       if (error.name !== 'AbortError') {

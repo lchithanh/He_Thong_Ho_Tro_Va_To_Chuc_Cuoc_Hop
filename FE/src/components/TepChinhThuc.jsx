@@ -1,7 +1,7 @@
 import DieuHanhKhach from './DieuHanhKhach.jsx'
 import { useEffect, useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 
 export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
@@ -18,8 +18,8 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     if (chuaCauHinh) return
     const controller = new AbortController()
     const signal = controller.signal
-    goiApi(url, { token, signal })
-      .then(r => docPhanHoiJson(r, 'Không tải được danh sách PDF.'))
+    apiClient.get(url, { token, signal, thongBaoLoi: 'Không tải được danh sách PDF.' })
+      .then(r => r.data)
       .then(data => {
         if (signal.aborted) return
         if (data?.phienBan !== hl.phienBan || !Array.isArray(data.tep)) {
@@ -56,11 +56,12 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     setTai('Đang lưu PDF…')
     setLoi('')
     try {
-      const r = await goiApi(url + '/' + hl.phienBan, { token, method:'POST', body })
-      if (!r.ok) {
-        if (r.status >= 500) throw new Error('Máy chủ chưa lưu được tệp.')
-        await docPhanHoiJson(r, 'Không lưu được tệp.')
-      }
+      await apiClient.post(url + '/' + hl.phienBan, body, {
+        token,
+        thongBaoLoi: status => status >= 500 ? 'Máy chủ chưa lưu được tệp.' : 'Không lưu được tệp.',
+        uuTienThongBao500: true,
+      })
+
       setTep(null)
       setDs(null)
       setLan(n => n + 1)

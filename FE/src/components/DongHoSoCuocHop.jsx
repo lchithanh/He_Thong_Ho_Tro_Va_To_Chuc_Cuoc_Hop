@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { baoKetQua } from '../services/thongBaoThaoTac.js'
@@ -23,8 +23,8 @@ export default function DongHoSoCuocHop({cuocHopId,token}) {
   useEffect(()=>{
     const c = new AbortController()
     if (dangGui) return
-    goiApi(url,{token,signal:c.signal})
-      .then(r=>docPhanHoiJson(r,'Không tải được trạng thái hồ sơ.'))
+    apiClient.get(url, { token, signal:c.signal, thongBaoLoi: 'Không tải được trạng thái hồ sơ.' })
+      .then(r => r.data)
       .then(d=>{if(!c.signal.aborted){setDuLieu(d);setLoi('')}})
       .catch(e=>{if(!c.signal.aborted){setDuLieu(null);setLoi(e.message)}})
     return ()=>c.abort()
@@ -35,8 +35,8 @@ export default function DongHoSoCuocHop({cuocHopId,token}) {
     if(!window.confirm(thaoTac==='dong'?'Xác nhận hoàn tất hồ sơ với hai phiên bản văn bản hiện hành?':'Mở lại hồ sơ để rà soát? Cuộc họp vẫn ở trạng thái đã kết thúc.'))return
     khoa.current=true;setDangGui(true);setLoi('')
     try {
-      const r=await goiApi(url+'/'+thaoTac,{token,method:'POST',duLieu:{phienKiemTra:duLieu.phienKiemTra,lyDo}})
-      if(!r.ok)await docPhanHoiJson(r,'Không thực hiện được thao tác.')
+      await apiClient.post(url+'/'+thaoTac, {phienKiemTra:duLieu.phienKiemTra,lyDo}, { token, thongBaoLoi: 'Không thực hiện được thao tác.' })
+
       setDuLieu(null);setMoLyDo(false);setLyDo('')
       baoKetQua(thaoTac==='dong'?'Đã hoàn tất và đóng hồ sơ.':'Đã mở lại hồ sơ để rà soát.')
     } catch(e) {

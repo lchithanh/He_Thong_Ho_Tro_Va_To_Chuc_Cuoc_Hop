@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import SoSanhPhienBan from './SoSanhPhienBan.jsx'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 
 export default function LichSuKetLuan({ cuocHopId, token }) {
   const phien = useDongBoDuLieu()
@@ -15,8 +15,8 @@ export default function LichSuKetLuan({ cuocHopId, token }) {
     if (!daMo) return
     const c = new AbortController()
     setTai(true);setLoi('')
-    goiApi(`/api/cuoc-hop/${cuocHopId}/ket-luan/phien-ban`, {token,signal:c.signal})
-      .then(r=>docPhanHoiJson(r,'Không tải được phiên bản'))
+    apiClient.get(`/api/cuoc-hop/${cuocHopId}/ket-luan/phien-ban`, { token, signal:c.signal, thongBaoLoi: 'Không tải được phiên bản' })
+      .then(r => r.data)
       .then(k=>{if(!c.signal.aborted)setDs(k)})
       .catch(e=>{if(!c.signal.aborted){setDs(null);setLoi(e.message)}})
       .finally(()=>{if(!c.signal.aborted)setTai(false)})

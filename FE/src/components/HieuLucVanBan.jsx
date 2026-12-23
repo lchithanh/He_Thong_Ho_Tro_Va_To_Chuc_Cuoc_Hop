@@ -8,7 +8,7 @@ import FileX from 'lucide-react/dist/esm/icons/file-x.mjs'
 import SoSanhPhatHanh from './SoSanhPhatHanh.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
 import { LOP_TRUONG } from './giaoDienPhongHop.js'
 
@@ -43,8 +43,8 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
     setLoiQuyen('')
     if (!coHieuLuc || !token || !cuocHopId || !loai) return
     const c = new AbortController()
-    goiApi(url + '/quyen', { token, signal: c.signal })
-      .then(r => docPhanHoiJson(r, 'Không kiểm tra được quyền điều chỉnh.'))
+    apiClient.get(url + '/quyen', { token, signal: c.signal, thongBaoLoi: 'Không kiểm tra được quyền điều chỉnh.' })
+      .then(r => r.data)
       .then(q => { if (!c.signal.aborted) setQuyen(q) })
       .catch(e => { if (!c.signal.aborted) { setQuyen(null);setLoiQuyen(e.message) } })
     return () => c.abort()
@@ -88,10 +88,10 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
         const body = new FormData()
         body.append('yeuCau', new Blob([JSON.stringify(yeuCau)], {type: 'application/json'}))
         body.append('tep', tep)
-        payload.body = body
-      } else payload.duLieu = yeuCau
-      const response = await goiApi(url + (deNghi ? '/de-nghi' : ''), payload)
-      const duLieu = await docPhanHoiJson(response, 'Không thể điều chỉnh văn bản')
+        payload.data = body
+      } else payload.data = yeuCau
+      const response = await apiClient.request({ url: url + (deNghi ? '/de-nghi' : ''), ...payload, thongBaoLoi: 'Không thể điều chỉnh văn bản' })
+      const duLieu = response.data
       if (!deNghi) onDaXuLy?.(duLieu)
       setDangMo(false)
       setThongBao(deNghi ? 'Đã gửi đề nghị cho chủ trì. Văn bản vẫn giữ nguyên hiệu lực.' : 'Đã ghi nhận điều chỉnh và lưu lịch sử.')

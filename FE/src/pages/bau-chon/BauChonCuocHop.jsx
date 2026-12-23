@@ -305,7 +305,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
     setDangGui(true)
     setLoi('')
     try {
-      await goiBauChon(cuocHopId, token, duongDan, { method: 'POST', duLieu: duLieuGui })
+      await goiBauChon(cuocHopId, token, duongDan, { method: 'POST', data: duLieuGui })
       setLanTai((lan) => lan + 1)
       return true
     } catch (error) {

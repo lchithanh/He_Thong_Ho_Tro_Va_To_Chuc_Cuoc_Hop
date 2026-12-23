@@ -5,18 +5,15 @@ import { phanHoiLoiMoiKhach } from '../../api/nghiepVuCuocHopApi.js'
 import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
 import DeXuatDoiLich from '../../components/DeXuatDoiLich.jsx'
 import { useEffect, useState } from 'react'
-import { docPhanHoiJson, goiApi } from '../../api/apiClient.js'
+import apiClient from '../../api/apiClient.js'
 import LoiMoiKhachNgoai from './LoiMoiKhachNgoai.jsx'
 
 const nut = 'rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50'
 const nhap = 'mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base'
 const ten = { DONG_Y:'Đã xác nhận', TU_CHOI:'Đã từ chối', CHO_PHAN_HOI:'Chờ phản hồi' }
 async function api(path, token, duLieu, signal) {
-  const res = await goiApi('/api/loi-moi-khach/'+path, {
-    signal, cache:'no-store', method:duLieu ? 'POST':'GET', duLieu,
-    headers:token ? {'X-Ma-Loi-Moi':token} : {},
-  })
-  return docPhanHoiJson(res, 'Không thể kết nối cổng khách mời.')
+  const res = await apiClient.request({ url: '/api/loi-moi-khach/'+path, signal, cache:'no-store', method:duLieu ? 'POST':'GET', headers:token ? {'X-Ma-Loi-Moi':token} : {}, thongBaoLoi: 'Không thể kết nối cổng khách mời.', data: duLieu })
+  return res.data
 }
 
 export default function CongKhach() {

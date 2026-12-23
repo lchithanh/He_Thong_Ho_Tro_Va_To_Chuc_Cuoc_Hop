@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 
 export default function GoiYLich({ cuocHopId, token, ngay, thoiLuong, onChon }) {
   const [ngayTim,setNgayTim] = useState(ngay)
@@ -21,7 +21,7 @@ export default function GoiYLich({ cuocHopId, token, ngay, thoiLuong, onChon }) 
     setDangTai(khoa); setKetQua(null); setDaChon('')
     try {
       const params = new URLSearchParams({ ngay: ngayTim, phut })
-      const ds = await docPhanHoiJson(await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/goi-y?${params}`, { token, signal: c.signal }), 'Không tải được gợi ý lịch')
+      const ds = await (await apiClient.get(`/api/lich-hop/cuoc-hop/${cuocHopId}/goi-y?${params}`, { token, signal: c.signal, thongBaoLoi: 'Không tải được gợi ý lịch' })).data
       if (!c.signal.aborted) setKetQua({ khoa, ds })
     } catch(e) { if (!c.signal.aborted) setKetQua({ khoa, loi: e.message }) }
     finally { if (!c.signal.aborted) setDangTai(null) }

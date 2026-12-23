@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {docPhanHoiJson,goiApi} from '../../api/apiClient.js'
+import apiClient from '../../api/apiClient.js'
 import {dinhDangNgayGio} from '../../utils/thoiGianCuocHop.js'
 import {LOP_THE,LOP_NUT_PHU} from '../../components/giaoDienPhongHop.js'
 
@@ -12,8 +12,8 @@ export default function TheoDoiThongBaoHop({cuocHopId,token}) {
   useEffect(()=>{
     if(!mo)return
     const c=new AbortController()
-    goiApi(`/api/cuoc-hop/${cuocHopId}/theo-doi-thong-bao`,{token,signal:c.signal})
-      .then(r=>docPhanHoiJson(r,'Không tải được trạng thái thông báo.'))
+    apiClient.get(`/api/cuoc-hop/${cuocHopId}/theo-doi-thong-bao`, { token, signal:c.signal, thongBaoLoi: 'Không tải được trạng thái thông báo.' })
+      .then(r => r.data)
       .then(d=>{if(!c.signal.aborted){setDoc(d);setLoi('')}})
       .catch(e=>{if(!c.signal.aborted)setLoi(e.message)})
     return ()=>c.abort()

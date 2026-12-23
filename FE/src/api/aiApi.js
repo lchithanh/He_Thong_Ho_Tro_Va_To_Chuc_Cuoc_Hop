@@ -1,29 +1,27 @@
 
-import { goiApi } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 // AI chỉ cập nhật trạng thái tác vụ, không tải lại toàn bộ giao diện khi ghi chú.
 async function request(id, token, path, options = {}) {
-  let response
   try {
-    response = await goiApi('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {
+    const response = await apiClient.request({
+      url: '/api/ai/cuoc-hop/' + encodeURIComponent(id) + path,
       ...options, token, dongBo: false, hienThiTai: false,
     })
+    return response.data
   } catch (cause) {
     if (cause?.name === 'AbortError') throw cause
-    throw new Error('Không kết nối được máy chủ eMeeting. Kiểm tra mạng hoặc Backend. [EM_CONNECTION]')
-  }
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
+    if (!cause.response) throw new Error('Không kết nối được máy chủ eMeeting. Kiểm tra mạng hoặc Backend. [EM_CONNECTION]')
+    const data = cause.response.data
     const message = data?.detail || data?.message || 'Máy chủ không trả về thông tin lỗi AI. Kiểm tra Backend.'
-    const codes = [data?.code, data?.providerStatus ? 'Gemini HTTP ' + data.providerStatus : 'HTTP ' + response.status].filter(Boolean)
+    const codes = [data?.code, data?.providerStatus ? 'Gemini HTTP ' + data.providerStatus : 'HTTP ' + cause.status].filter(Boolean)
     const error = new Error(message + ' [' + codes.join(' · ') + ']')
-    error.status = response.status
+    error.status = cause.status
     error.code = data?.code
     throw error
   }
-  return data
 }
-const json = (method, data) => ({method, duLieu: data})
+const json = (method, data) => ({method, data})
 export const aiApi = {
   startSummary: (id,t,nguon,taoLai=false) => request(id,t,'/tong-hop-ghi-chu/tac-vu',json('POST',{nguon,dongY:true,taoLai})),
   summaryJob: (id,t,signal) => request(id,t,'/tong-hop-ghi-chu/tac-vu',{signal}),
@@ -36,7 +34,7 @@ export const aiApi = {
   summaryHistory: (id,t) => request(id,t,'/tong-hop-ghi-chu'),
   recordings: (id,t) => request(id,t,'/ghi-am'),
   transcripts: (id,t) => request(id,t,'/phien-am'),
-  upload: (id,t,file) => { const body = new FormData(); body.append('file',file); body.append('dongYGuiAi','true'); return request(id,t,'/ghi-am',{method:'POST',body}) },
+  upload: (id,t,file) => { const body = new FormData(); body.append('file',file); body.append('dongYGuiAi','true'); return request(id,t,'/ghi-am',{method:'POST',data:body}) },
   transcribe: (id,t,g) => request(id,t,'/ghi-am/'+g+'/phien-am',{method:'POST'}),
   edit: (id,t,p,version,text) => request(id,t,'/phien-am/'+p,json('PUT',{phienBan:version,noiDungHieuChinh:text})),
   analyze: (id,t,p,version) => request(id,t,'/phan-tich',json('POST',{phienAmId:p,phienBan:version,dongYPhanTich:true})),

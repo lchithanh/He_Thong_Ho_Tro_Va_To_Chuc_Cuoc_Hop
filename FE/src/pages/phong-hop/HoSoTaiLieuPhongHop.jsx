@@ -17,7 +17,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
 import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
-import { goiApi } from '../../api/apiClient.js'
+import apiClient from '../../api/apiClient.js'
 
 const CAC_NHOM = [
   { id: 'keHoach', ten: 'Kế hoạch & tài liệu họp' },
@@ -262,11 +262,16 @@ function TongHopSauHop({ cuocHopId, token }) {
       })
       .catch((error) => { if (!signal.aborted) setLich({ loi: error.message }) })
 
-    goiApi(`/api/cuoc-hop/${cuocHopId}/thanh-vien`, { token, signal })
-      .then(async (response) => {
+    apiClient.get(`/api/cuoc-hop/${cuocHopId}/thanh-vien`, {
+      token,
+      signal,
+      thongBaoLoi: 'Không tải được danh sách điểm danh.',
+      uuTienThongBao: true,
+      validateStatus: status => (status >= 200 && status < 300) || status === 403,
+    })
+      .then((response) => {
         if (response.status === 403 || signal.aborted) return
-        if (!response.ok) throw new Error('Không tải được danh sách điểm danh.')
-        const duLieu = await response.json()
+        const duLieu = response.data
         if (!signal.aborted) setThamDu({ duLieu })
       })
       .catch((error) => { if (!signal.aborted) setThamDu({ loi: error.message }) })

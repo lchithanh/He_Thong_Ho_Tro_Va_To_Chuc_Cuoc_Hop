@@ -105,7 +105,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
     setLoi('')
     setThongBao('')
     try {
-      const muc = await goiApiQuanTri(url, token, { method, duLieu })
+      const muc = await goiApiQuanTri(url, token, { method, data: duLieu })
       setDanhSach((cu) => cu.some((item) => item[khoa] === muc[khoa])
         ? cu.map((item) => item[khoa] === muc[khoa] ? muc : item) : [...cu, muc])
       setMucChon(null)

@@ -1,6 +1,6 @@
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../../api/apiClient.js'
+import apiClient from '../../api/apiClient.js'
 import { layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
@@ -9,7 +9,7 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { danhSachTep, vanBanHienHanh } from '../thamdu/khoTaiLieu.js'
 
 async function doc(url, token, signal) {
-  return docPhanHoiJson(await goiApi(url, { token, signal }), 'Không tải được dữ liệu.')
+  return (await apiClient.get(url, { token, signal, thongBaoLoi: 'Không tải được dữ liệu.' })).data
 }
 
 export default function KhoTaiLieuSauHop({ hop, token }) {

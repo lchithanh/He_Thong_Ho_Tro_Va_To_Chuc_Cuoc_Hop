@@ -1,8 +1,8 @@
-import { docPhanHoiJson, goiApi } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 async function goi(duongDan, tuyChon) {
-  const response = await goiApi(duongDan, tuyChon)
-  return docPhanHoiJson(response, 'Không thực hiện được thao tác. Vui lòng thử lại.')
+  const { data } = await apiClient.request({ url: duongDan, ...tuyChon, thongBaoLoi: 'Không thực hiện được thao tác. Vui lòng thử lại.' })
+  return data
 }
 
 export function goiBauChon(cuocHopId, token, duongDan = '', tuyChon = {}) {
@@ -19,12 +19,12 @@ export function xemLoiMoiKhach(ma, signal) {
 
 export function phanHoiLoiMoiKhach(ma, thamDu, lichHopId, nhanDoiLich, trangThaiCu) {
   return goi('/api/loi-moi-khach/phan-hoi', {
-    method: 'POST', headers: { 'X-Ma-Loi-Moi': ma }, duLieu: { thamDu, lichHopId, nhanDoiLich: nhanDoiLich ?? false, trangThaiCu },
+    method: 'POST', headers: { 'X-Ma-Loi-Moi': ma }, data: { thamDu, lichHopId, nhanDoiLich: nhanDoiLich ?? false, trangThaiCu },
   })
 }
 
 export function doiLichHop(lichHopId, token, duLieu) {
-  return goi(`/api/lich-hop/${lichHopId}/doi-lich`, { token, method: 'POST', duLieu })
+  return goi(`/api/lich-hop/${lichHopId}/doi-lich`, { token, method: 'POST', data: duLieu })
 }
 
 export function layCuocHopCoNghiQuyet(token, signal) {
@@ -48,7 +48,7 @@ export function layDoiLichCanXuLy(token, signal) {
 }
 
 export function phanHoiDoiLich(lichHopId, dongY, token) {
-  return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, method: 'PUT', duLieu: { dongY } })
+  return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, method: 'PUT', data: { dongY } })
 }
 
 export async function xemTienDoDoiLich(lichHopId, token, signal) {

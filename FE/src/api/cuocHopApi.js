@@ -1,184 +1,130 @@
-import { docPhanHoiJson, goiApi } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 export async function layDanhSachDeXuat(token, signal) {
-  const response = await goiApi('/api/cuoc-hop/de-xuat', {
-    method: 'GET',
-    token,
-    signal,
+  const { data } = await apiClient.get('/api/cuoc-hop/de-xuat', {
+    token, signal, thongBaoLoi: 'Không tải được danh sách đề xuất.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không tải được danh sách đề xuất.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }
 
 export async function layChiTietDeXuat(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/de-xuat`, {
+    token, signal, thongBaoLoi: 'Không tải được chi tiết đề xuất.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không tải được chi tiết đề xuất.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }
 
 export async function layLichSuKeHoach(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lich-su`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lich-su`, {
+    token, signal, thongBaoLoi: 'Không tải được lịch sử trình duyệt kế hoạch.',
   })
-
-  return docPhanHoiJson(response, 'Không tải được lịch sử trình duyệt kế hoạch.')
+  return data
 }
 
 export async function tiepNhanDeXuat(cuocHopId, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/tiep-nhan`, {
-    method: 'POST',
-    token,
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/tiep-nhan`, undefined, {
+    token, thongBaoLoi: 'Không tiếp nhận được đề xuất.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không tiếp nhận được đề xuất.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }
 
 export async function capNhatKeHoach(cuocHopId, duLieu, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ke-hoach`, {
-    method: 'PUT',
-    token,
-    duLieu,
-  })
-
-  return docPhanHoiJson(response, 'Không cập nhật được kế hoạch.')
-}
-
-function docPhanHoiTaiLieu(response) {
-  return docPhanHoiJson(response, 'Không xử lý được tài liệu kế hoạch.')
+  const { data } = await apiClient.put(`/api/cuoc-hop/${cuocHopId}/ke-hoach`, duLieu, { token, thongBaoLoi: 'Không cập nhật được kế hoạch.' })
+  return data
 }
 
 export async function layTaiLieuKeHoach(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/tai-lieu-ke-hoach/cuoc-hop/${cuocHopId}`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/tai-lieu-ke-hoach/cuoc-hop/${cuocHopId}`, {
+    token, signal, thongBaoLoi: 'Không xử lý được tài liệu kế hoạch.',
   })
-
-  return docPhanHoiTaiLieu(response)
+  return data
 }
 
 export async function taiLenTaiLieuKeHoach(cuocHopId, file, token) {
   const formData = new FormData()
   formData.append('file', file)
 
-  const response = await goiApi(`/api/tai-lieu-ke-hoach/cuoc-hop/${cuocHopId}`, {
-    method: 'POST',
-    token,
-    body: formData,
+  const { data } = await apiClient.post(`/api/tai-lieu-ke-hoach/cuoc-hop/${cuocHopId}`, formData, {
+    token, thongBaoLoi: 'Không xử lý được tài liệu kế hoạch.',
   })
-
-  return docPhanHoiTaiLieu(response)
+  return data
 }
 
 export async function trinhLaiLichSauHuy(cuocHopId, lichHopId, token, ghiChuTrinh) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh-lai-lich`, {
-    method: 'POST',
-    token,
-    duLieu: { lichHopId, ghiChuTrinh },
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh-lai-lich`, { lichHopId, ghiChuTrinh }, {
+    token, thongBaoLoi: 'Không trình duyệt lại được lịch.',
   })
-  return docPhanHoiJson(response, 'Không trình duyệt lại được lịch.')
+  return data
 }
 
 export async function layChuanBiTrinhKeHoach(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/chuan-bi-trinh`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được thông tin lần trình trước.')
+  const { data } = await apiClient.get(`/api/quy-trinh-ke-hoach/${cuocHopId}/chuan-bi-trinh`, {
+    token, signal, thongBaoLoi: 'Không tải được thông tin lần trình trước.',
+  })
+  return data
 }
 
 export async function layDoiChieuLanTrinh(cuocHopId, yeuCauId, token, signal) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/doi-chieu`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được đối chiếu lần trình.')
+  const { data } = await apiClient.get(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/doi-chieu`, {
+    token, signal, thongBaoLoi: 'Không tải được đối chiếu lần trình.',
+  })
+  return data
 }
 
 export async function layTrangThaiMoLaiKeHoach(cuocHopId, yeuCauId, token, signal) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/mo-lai`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được tình trạng đề nghị mở lại.')
+  const { data } = await apiClient.get(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/mo-lai`, {
+    token, signal, thongBaoLoi: 'Không tải được tình trạng đề nghị mở lại.',
+  })
+  return data
 }
 
 export async function layDeNghiMoLaiChoToi(token, signal) {
-  const response = await goiApi('/api/quy-trinh-ke-hoach/mo-lai/cho-toi', { token, signal })
-  return docPhanHoiJson(response, 'Không tải được đề nghị mở lại chờ xử lý.')
+  const { data } = await apiClient.get('/api/quy-trinh-ke-hoach/mo-lai/cho-toi', {
+    token, signal, thongBaoLoi: 'Không tải được đề nghị mở lại chờ xử lý.',
+  })
+  return data
 }
 
 export async function deNghiMoLaiKeHoach(cuocHopId, yeuCauId, yKien, token) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/de-nghi-mo-lai`, {
-    method: 'POST', token, duLieu: { yKien },
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/de-nghi-mo-lai`, { yKien }, {
+    token, thongBaoLoi: 'Không gửi được đề nghị mở lại.',
   })
-  return docPhanHoiJson(response, 'Không gửi được đề nghị mở lại.')
+  return data
 }
 
 export async function xuLyMoLaiKeHoach(cuocHopId, yeuCauId, duLieu, token) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/xu-ly-mo-lai`, {
-    method: 'POST', token, duLieu,
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/xu-ly-mo-lai`, duLieu, {
+    token, thongBaoLoi: 'Không xử lý được đề nghị mở lại.',
   })
-  return docPhanHoiJson(response, 'Không xử lý được đề nghị mở lại.')
+  return data
 }
 
 export async function trinhKeHoach(cuocHopId, duLieu, token) {
-  const response = await goiApi(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, {
-    method: 'POST',
-    token,
-    duLieu,
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, duLieu, {
+    token, thongBaoLoi: 'Không trình duyệt được kế hoạch.',
   })
-
-  return docPhanHoiJson(response, 'Không trình duyệt được kế hoạch.')
+  return data
 }
 
 export async function guiKeHoachLenCapTren(cuocHopId, yeuCauId, duLieu, token) {
-  const response = await goiApi(
-    `/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/gui-cap-tren`,
-    {
-      method: 'POST',
-      token,
-      duLieu,
-    },
-  )
-
-  return docPhanHoiJson(response, 'Không chuyển được hồ sơ lên cấp trên.')
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/gui-cap-tren`, duLieu, {
+    token, thongBaoLoi: 'Không chuyển được hồ sơ lên cấp trên.',
+  })
+  return data
 }
 
 export async function layKeHoachChoToiDuyet(token, signal) {
-  const response = await goiApi('/api/quy-trinh-ke-hoach/cua-toi/cho-duyet', {
-    token,
-    signal,
+  const { data } = await apiClient.get('/api/quy-trinh-ke-hoach/cua-toi/cho-duyet', {
+    token, signal, thongBaoLoi: 'Không tải được danh sách kế hoạch chờ duyệt.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không tải được danh sách kế hoạch chờ duyệt.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }
 
 export async function layHoSoThuKyLanhDao(token, signal) {
-  const response = await goiApi('/api/quy-trinh-ke-hoach/thu-ky-lanh-dao/ho-so', {
-    token,
-    signal,
+  const { data } = await apiClient.get('/api/quy-trinh-ke-hoach/thu-ky-lanh-dao/ho-so', {
+    token, signal, thongBaoLoi: 'Không tải được hồ sơ thư ký lãnh đạo.',
   })
-
-  return docPhanHoiJson(response, 'Không tải được hồ sơ thư ký lãnh đạo.')
+  return data
 }
 
 export function layTrangThaiHienThiCuocHop(cuocHop) {
@@ -212,189 +158,152 @@ export function layTrangThaiHienThiCuocHop(cuocHop) {
 }
 
 export async function layChiTietKeHoachHienTai(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lan-trinh-hien-tai`, { token, signal })
+  const response = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lan-trinh-hien-tai`, {
+    token,
+    signal,
+    thongBaoLoi: 'Không tải được lần trình kế hoạch.',
+    validateStatus: status => (status >= 200 && status < 300) || status === 404,
+  })
   if (response.status === 404) return null
-  return docPhanHoiJson(response, 'Không tải được lần trình kế hoạch.')
+  return response.data
 }
 
 export async function layChiTietKeHoachChoDuyet(yeuCauId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/ke-hoach/cho-duyet/${yeuCauId}`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/cuoc-hop/ke-hoach/cho-duyet/${yeuCauId}`, {
+    token, signal, thongBaoLoi: 'Không tải được chi tiết kế hoạch.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không tải được chi tiết kế hoạch.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }
 
 export async function xuLyYeuCauKeHoach(cuocHopId, yeuCauId, thaoTac, yKien, token) {
-  const response = await goiApi(
-    `/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/${thaoTac}`,
-    {
-      method: 'POST',
-      token,
-      duLieu: { yKien },
-    },
-  )
-
-  return docPhanHoiJson(response, 'Không xử lý được kế hoạch.')
-}
-
-function docPhanHoiLichHop(response) {
-  return docPhanHoiJson(response, 'Không xử lý được lịch họp.')
+  const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/yeu-cau/${yeuCauId}/${thaoTac}`, { yKien }, {
+    token, thongBaoLoi: 'Không xử lý được kế hoạch.',
+  })
+  return data
 }
 
 export async function layDanhSachLichHop(token, signal) {
-  const response = await goiApi('/api/lich-hop', { token, signal })
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.get('/api/lich-hop', { token, signal, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function layLichTheoCuocHop(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}`, {
-    token,
-    signal,
-  })
-
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.get(`/api/lich-hop/cuoc-hop/${cuocHopId}`, { token, signal, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function taoLichHop(duLieu, token) {
-  const response = await goiApi('/api/lich-hop', {
-    method: 'POST',
-    token,
-    duLieu,
-  })
-
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.post('/api/lich-hop', duLieu, { token, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function capNhatLichHop(lichHopId, duLieu, token) {
-  const response = await goiApi(`/api/lich-hop/${lichHopId}`, { method: 'PUT', token, duLieu })
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.put(`/api/lich-hop/${lichHopId}`, duLieu, { token, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function layKeHoachToiDaDuyet(token, signal) {
-  const response = await goiApi('/api/quy-trinh-ke-hoach/cua-toi/da-duyet', {
-    token,
-    signal,
-  })
-
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.get('/api/quy-trinh-ke-hoach/cua-toi/da-duyet', { token, signal, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function xacNhanLichHop(lichHopId, token) {
-  const response = await goiApi(`/api/lich-hop/${lichHopId}/xac-nhan`, {
-    method: 'PUT',
-    token,
-  })
-
-  return docPhanHoiLichHop(response)
+  const { data } = await apiClient.put(`/api/lich-hop/${lichHopId}/xac-nhan`, undefined, { token, thongBaoLoi: 'Không xử lý được lịch họp.' })
+  return data
 }
 
 export async function huyLichHop(lichHopId, lyDoHuy, token) {
   const query = new URLSearchParams({ lyDoHuy })
-  const response = await goiApi(`/api/lich-hop/${lichHopId}/huy?${query}`, {
-    method: 'PUT',
-    token,
+  const { data } = await apiClient.put(`/api/lich-hop/${lichHopId}/huy?${query}`, undefined, {
+    token, thongBaoLoi: 'Không xử lý được lịch họp.',
   })
-  return docPhanHoiLichHop(response)
+  return data
 }
 
 export async function huyCuocHop(cuocHopId, lyDo, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/huy`, {
-    method: 'POST',
-    token,
-    duLieu: { lyDo },
-  })
-  return docPhanHoiJson(response, 'Không hủy được cuộc họp.')
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/huy`, { lyDo }, { token, thongBaoLoi: 'Không hủy được cuộc họp.' })
+  return data
 }
 
 export async function layDieuKienBatDau(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-bat-dau`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được điều kiện bắt đầu cuộc họp.')
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/dieu-kien-bat-dau`, {
+    token, signal, thongBaoLoi: 'Không tải được điều kiện bắt đầu cuộc họp.',
+  })
+  return data
 }
 
 export async function diemDanhKhachCuocHop(cuocHopId, khachId, coMat, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/khach/${khachId}/diem-danh`, {
-    method: 'PUT', token, duLieu: { coMat },
+  await apiClient.put(`/api/cuoc-hop/${cuocHopId}/khach/${khachId}/diem-danh`, { coMat }, {
+    token, thongBaoLoi: 'Không điểm danh được khách mời.',
   })
-  if (!response.ok) await docPhanHoiJson(response, 'Không điểm danh được khách mời.')
 }
 
 export async function batDauCuocHop(cuocHopId, token, lyDoNgoaiLe) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/bat-dau`, {
-    method: 'POST',
-    token,
-    duLieu: { lyDoNgoaiLe },
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/bat-dau`, { lyDoNgoaiLe }, {
+    token, thongBaoLoi: 'Không bắt đầu được cuộc họp.',
   })
-
-  return docPhanHoiJson(response, 'Không bắt đầu được cuộc họp.')
+  return data
 }
 
 export async function layPhienCanDong(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/phien-can-dong`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được danh sách phiên đang mở.')
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/phien-can-dong`, {
+    token, signal, thongBaoLoi: 'Không tải được danh sách phiên đang mở.',
+  })
+  return data
 }
 
 export async function layDieuKienKetThuc(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/dieu-kien-ket-thuc`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được điều kiện kết thúc cuộc họp.')
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/dieu-kien-ket-thuc`, {
+    token, signal, thongBaoLoi: 'Không tải được điều kiện kết thúc cuộc họp.',
+  })
+  return data
 }
 
 export async function ketThucCuocHop(cuocHopId, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ket-thuc`, {
-    method: 'POST',
-    token,
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/ket-thuc`, undefined, {
+    token, thongBaoLoi: status => `Không kết thúc được cuộc họp (HTTP ${status}).`,
   })
-
-  return docPhanHoiJson(
-    response,
-    `Không kết thúc được cuộc họp (HTTP ${response.status}).`,
-  )
+  return data
 }
 
 export async function layDanhMucDeXuat(token, signal) {
-  const response = await goiApi('/api/cuoc-hop/de-xuat/danh-muc', { token, signal })
-  return docPhanHoiJson(response, 'Không tải được danh mục lập đề xuất.')
+  const { data } = await apiClient.get('/api/cuoc-hop/de-xuat/danh-muc', { token, signal, thongBaoLoi: 'Không tải được danh mục lập đề xuất.' })
+  return data
 }
 
 export async function layPhongBanChuTriCoTheChon(token, signal) {
-  const response = await goiApi('/api/cuoc-hop/de-xuat/phong-ban-chu-tri', { token, signal })
-  return docPhanHoiJson(response, 'Không tải được danh sách phòng ban chủ trì.')
+  const { data } = await apiClient.get('/api/cuoc-hop/de-xuat/phong-ban-chu-tri', {
+    token, signal, thongBaoLoi: 'Không tải được danh sách phòng ban chủ trì.',
+  })
+  return data
 }
 
 export async function layThuKyCoTheDeXuat(token, signal) {
-  const response = await goiApi('/api/cuoc-hop/de-xuat/thu-ky-co-the-chon', { token, signal })
-  return docPhanHoiJson(response, 'Không tải được danh sách thư ký cuộc họp.')
+  const { data } = await apiClient.get('/api/cuoc-hop/de-xuat/thu-ky-co-the-chon', {
+    token, signal, thongBaoLoi: 'Không tải được danh sách thư ký cuộc họp.',
+  })
+  return data
 }
 
 export async function taoDeXuatCuocHop(duLieu, token, tep = []) {
-  let tuyChon = { token, method: 'POST', duLieu }
+  let tuyChon = { token, method: 'POST', data: duLieu }
 
   if (tep.length) {
     const body = new FormData()
     body.append('duLieu', new Blob([JSON.stringify(duLieu)], { type: 'application/json' }))
     tep.forEach((file) => body.append('tep', file))
-    tuyChon = { token, method: 'POST', body }
+    tuyChon = { token, method: 'POST', data: body }
   }
 
-  const response = await goiApi('/api/cuoc-hop/de-xuat', tuyChon)
-  return docPhanHoiJson(response, 'Không tạo được đề xuất.')
+  const { data } = await apiClient.request({ url: '/api/cuoc-hop/de-xuat', ...tuyChon, thongBaoLoi: 'Không tạo được đề xuất.' })
+  return data
 }
 
 export async function guiDeXuatCuocHop(cuocHopId, token, lyDoGuiMuon = null) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/gui-de-xuat`, {
-    method: 'POST',
-    token,
-    duLieu: { lyDoGuiMuon },
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/gui-de-xuat`, { lyDoGuiMuon }, {
+    token, thongBaoLoi: 'Không gửi được đề xuất.',
   })
-
-  return docPhanHoiJson(response, 'Không gửi được đề xuất.')
+  return data
 }
 
 const API_PHAN_CONG_THU_KY = '/api/admin/phan-cong-thu-ky'
@@ -402,8 +311,8 @@ const API_PHAN_CONG_THU_KY = '/api/admin/phan-cong-thu-ky'
 export async function layDuLieuPhanCongThuKy(token, signal) {
   const [nguoiDung, phongBan, phanCong] = await Promise.all(
     ['/api/admin/users', '/api/admin/departments', API_PHAN_CONG_THU_KY].map(async (url) => {
-      const response = await goiApi(url, { token, signal })
-      return docPhanHoiJson(response, 'Không tải được dữ liệu phân công thư ký.')
+      const { data } = await apiClient.get(url, { token, signal, thongBaoLoi: 'Không tải được dữ liệu phân công thư ký.' })
+  return data
     }),
   )
 
@@ -411,55 +320,40 @@ export async function layDuLieuPhanCongThuKy(token, signal) {
 }
 
 export async function luuPhanCongThuKy(nguoiDuocHoTroId, thuKyId, token) {
-  const response = await goiApi(API_PHAN_CONG_THU_KY, {
-    method: 'PUT',
-    token,
-    duLieu: { nguoiDuocHoTroId, thuKyId },
-  })
-
-  return docPhanHoiJson(
-    response,
-    response.status === 409
+  const response = await apiClient.put(API_PHAN_CONG_THU_KY, { nguoiDuocHoTroId, thuKyId }, { token, thongBaoLoi: status => status === 409
       ? 'Thư ký này đã được phân công cho người khác.'
-      : 'Không lưu được phân công thư ký.',
-  )
+      : 'Không lưu được phân công thư ký.' })
+
+  return response.data
 }
 
 export async function huyPhanCongThuKy(nguoiDuocHoTroId, token) {
-  const response = await goiApi(`${API_PHAN_CONG_THU_KY}/${nguoiDuocHoTroId}`, {
-    method: 'DELETE',
-    token,
+  const { data } = await apiClient.delete(`${API_PHAN_CONG_THU_KY}/${nguoiDuocHoTroId}`, {
+    token, thongBaoLoi: 'Không bỏ được phân công thư ký.',
   })
-
-  return docPhanHoiJson(response, 'Không bỏ được phân công thư ký.')
+  return data
 }
 
 export async function layLuaChonKeHoach(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lua-chon`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/ke-hoach/lua-chon`, {
+    token, signal, thongBaoLoi: 'Không tải được danh sách người dùng cho kế hoạch.',
   })
-
-  return docPhanHoiJson(response, 'Không tải được danh sách người dùng cho kế hoạch.')
+  return data
 }
 
 export async function layPhongHopDeXuat(cuocHopId, token, khoangGio, signal) {
   const truyVan = khoangGio ? '?' + new URLSearchParams(khoangGio) : ''
-  const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/phong-hop${truyVan}`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/lich-hop/cuoc-hop/${cuocHopId}/phong-hop${truyVan}`, {
+    token, signal, thongBaoLoi: 'Không xử lý được lịch họp.',
   })
-
-  return docPhanHoiLichHop(response)
+  return data
 }
 
 export async function layTaiLieuLanTrinh(yeuCauId, token, signal) {
-  const response = await goiApi(`/api/tai-lieu-ke-hoach/yeu-cau/${yeuCauId}`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/tai-lieu-ke-hoach/yeu-cau/${yeuCauId}`, {
+    token, signal, thongBaoLoi: 'Không xử lý được tài liệu kế hoạch.',
   })
-
-  return docPhanHoiTaiLieu(response)
+  return data
 }
 
 export function duongDanTepKeHoach({ cuocHopId, yeuCauId }, taiLieuId, thaoTac) {
@@ -468,9 +362,10 @@ export function duongDanTepKeHoach({ cuocHopId, yeuCauId }, taiLieuId, thaoTac) 
 }
 
 export async function layTepKeHoach(hoSo, taiLieuId, token, signal) {
-  const response = await goiApi(duongDanTepKeHoach(hoSo, taiLieuId, 'tai-xuong'), { token, signal })
-  if (!response.ok) return docPhanHoiTaiLieu(response)
-  return response.blob()
+  const { data } = await apiClient.get(duongDanTepKeHoach(hoSo, taiLieuId, 'tai-xuong'), {
+    token, signal, thongBaoLoi: 'Không xử lý được tài liệu kế hoạch.', responseType: 'blob',
+  })
+  return data
 }
 
 export function taiXuongTaiLieuLanTrinh(yeuCauId, taiLieu, token) {
@@ -490,73 +385,72 @@ export async function taiXuongTepKeHoach(hoSo, taiLieu, token) {
 }
 
 export async function layChiTietLichCalendar(lichHopId, token, signal) {
-  const response = await goiApi(`/api/lich-hop/${lichHopId}/chi-tiet-calendar`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/lich-hop/${lichHopId}/chi-tiet-calendar`, {
+    token, signal, thongBaoLoi: 'Không xử lý được lịch họp.',
   })
-
-  return docPhanHoiLichHop(response)
+  return data
 }
 
 export async function xuLyLichKhongDuyet(lichHopId, thaoTac, lyDoTuChoi, token) {
-  const response = await goiApi(`/api/lich-hop/${lichHopId}/${thaoTac}`, {
-    method: 'PUT',
-    token,
-    duLieu: { lyDoTuChoi },
+  const { data } = await apiClient.put(`/api/lich-hop/${lichHopId}/${thaoTac}`, { lyDoTuChoi }, {
+    token, thongBaoLoi: 'Không xử lý được lịch họp.',
   })
-
-  return docPhanHoiLichHop(response)
+  return data
 }
 
 export async function layHoSoBanGiao(yeuCauId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/ke-hoach/da-duyet/${yeuCauId}`, {
-    token,
-    signal,
+  const { data } = await apiClient.get(`/api/cuoc-hop/ke-hoach/da-duyet/${yeuCauId}`, {
+    token, signal, thongBaoLoi: 'Không tải được hồ sơ bàn giao.',
   })
-
-  return docPhanHoiJson(response, 'Không tải được hồ sơ bàn giao.')
+  return data
 }
 export async function capNhatBanNhapDeXuat(cuocHopId, duLieu, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, method: 'PUT', duLieu })
-  return docPhanHoiJson(response, 'Không lưu được bản nháp đề xuất.')
+  const { data } = await apiClient.put(`/api/cuoc-hop/${cuocHopId}/de-xuat`, duLieu, { token, thongBaoLoi: 'Không lưu được bản nháp đề xuất.' })
+  return data
 }
 
 export async function xoaBanNhapDeXuat(cuocHopId, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, method: 'DELETE' })
-  return docPhanHoiJson(response, 'Không xóa được bản nháp đề xuất.')
+  const { data } = await apiClient.delete(`/api/cuoc-hop/${cuocHopId}/de-xuat`, { token, thongBaoLoi: 'Không xóa được bản nháp đề xuất.' })
+  return data
 }
 
 export async function layLichBanPhong(cuocHopId, token, ngay, signal) {
   const query = new URLSearchParams({ ngay })
-  const response = await goiApi(`/api/lich-hop/cuoc-hop/${cuocHopId}/lich-ban-phong?${query}`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được lịch sử dụng phòng.')
+  const { data } = await apiClient.get(`/api/lich-hop/cuoc-hop/${cuocHopId}/lich-ban-phong?${query}`, {
+    token, signal, thongBaoLoi: 'Không tải được lịch sử dụng phòng.',
+  })
+  return data
 }
 
 export async function layDeNghiHuyCuocHop(cuocHopId, token, signal) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, { token, signal })
-  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cuộc họp.')
+  const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, {
+    token, signal, thongBaoLoi: 'Không tải được đề nghị hủy cuộc họp.',
+  })
+  return data
 }
 export async function guiDeNghiHuyCuocHop(cuocHopId, lichHopId, lyDo, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, {
-    method: 'POST', token, duLieu: { lichHopId, lyDo },
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy`, { lichHopId, lyDo }, {
+    token, thongBaoLoi: 'Không gửi được đề nghị hủy.',
   })
-  return docPhanHoiJson(response, 'Không gửi được đề nghị hủy.')
+  return data
 }
 export async function xuLyDeNghiHuyCuocHop(cuocHopId, deNghiId, thaoTac, lyDo, token) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy/xu-ly`, {
-    method: 'POST', token, duLieu: { deNghiId, thaoTac, lyDo },
+  const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/de-nghi-huy/xu-ly`, { deNghiId, thaoTac, lyDo }, {
+    token, thongBaoLoi: 'Không xử lý được đề nghị hủy.',
   })
-  return docPhanHoiJson(response, 'Không xử lý được đề nghị hủy.')
+  return data
 }
 
 export async function layDeNghiHuyChoToi(token, signal) {
-  const response = await goiApi('/api/cuoc-hop/de-nghi-huy/cho-toi', { token, signal })
-  return docPhanHoiJson(response, 'Không tải được đề nghị hủy cần xử lý.')
+  const { data } = await apiClient.get('/api/cuoc-hop/de-nghi-huy/cho-toi', {
+    token, signal, thongBaoLoi: 'Không tải được đề nghị hủy cần xử lý.',
+  })
+  return data
 }
 
 export async function layGiaHanCuocHop(id, token, signal) {
-  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { token, signal }), 'Không tải được thời gian họp.')
+  return (await apiClient.get(`/api/cuoc-hop/${id}/gia-han`, { token, signal, thongBaoLoi: 'Không tải được thời gian họp.' })).data
 }
 export async function giaHanCuocHop(id, data, token) {
-  return docPhanHoiJson(await goiApi(`/api/cuoc-hop/${id}/gia-han`, { method: 'POST', token, duLieu: data }), 'Không gia hạn được cuộc họp.')
+  return (await apiClient.post(`/api/cuoc-hop/${id}/gia-han`, data, { token, thongBaoLoi: 'Không gia hạn được cuộc họp.' })).data
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 
 /** These are private notices, not an approval queue. Read status is not a decision. */
@@ -10,8 +10,8 @@ export default function DeNghiSauPhatHanh({ url, token }) {
   const [lan, setLan] = useState(0)
   useEffect(() => {
     const c = new AbortController()
-    goiApi(url + '/de-nghi', { token, signal: c.signal })
-      .then(r => docPhanHoiJson(r, 'Không lấy được đề nghị.'))
+    apiClient.get(url + '/de-nghi', { token, signal: c.signal, thongBaoLoi: 'Không lấy được đề nghị.' })
+      .then(r => r.data)
       .then(data => { if (!c.signal.aborted) { setDs(Array.isArray(data) ? data : []); setLoi('') } })
       .catch(e => { if (!c.signal.aborted) { setDs(null); setLoi(e.message) } })
     return () => c.abort()

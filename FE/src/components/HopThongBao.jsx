@@ -5,7 +5,7 @@ import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
-import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import { HopThoaiHoSo, NhanHoSo } from './GiaoDienPhongHop.jsx'
@@ -42,7 +42,7 @@ function nhomThongBao(muc) {
 async function taiTrangHopThu(token, nhomId, trang, signal, coTrang = 50) {
   const query = new URLSearchParams({ trang, coTrang })
   if (nhomId != null) query.set('nhomId', nhomId)
-  return docPhanHoiJson(await goiApi(URL_HOP_THU + '?' + query, { token, signal }), 'Không tải được thông báo.')
+  return (await apiClient.get(URL_HOP_THU + '?' + query, { token, signal, thongBaoLoi: 'Không tải được thông báo.' })).data
 }
 
 function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
@@ -174,7 +174,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
     setLoi('')
     try {
       const url = id == null ? URL_HOP_THU : URL_HOP_THU + '/' + id
-      await docPhanHoiJson(await goiApi(url + '/da-doc' + (id == null && nhomId != null ? '?nhomId=' + nhomId : ''), { token, method: 'PUT' }), 'Không cập nhật được thông báo.')
+      await apiClient.put(url + '/da-doc' + (id == null && nhomId != null ? '?nhomId=' + nhomId : ''), undefined, { token, thongBaoLoi: 'Không cập nhật được thông báo.' })
       setHopThu((hienTai) => hienTai && {
         ...hienTai, danhSach: hienTai.danhSach.map((muc) => id == null || muc.id === id ? { ...muc, daDoc: true } : muc),
       })

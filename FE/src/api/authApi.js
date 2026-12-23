@@ -1,31 +1,13 @@
-import { goiApi } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 export async function dangNhap(taiKhoan, matKhau) {
-  const response = await goiApi('/api/auth/login', {
-    method: 'POST',
-    duLieu: { taiKhoan, matKhau },
-  })
-
-  if (!response.ok) {
-    const loi = new Error('Đăng nhập thất bại.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  const { data } = await apiClient.post('/api/auth/login', { taiKhoan, matKhau }, { thongBaoLoi: 'Đăng nhập thất bại.', uuTienThongBao: true })
+  return data
 }
 
 export async function layThongTinNguoiDung(token, signal) {
-  const response = await goiApi('/api/auth/me', {
-    token,
-    signal,
+  const { data } = await apiClient.get('/api/auth/me', {
+    token, signal, thongBaoLoi: 'Không xác thực được phiên đăng nhập.', uuTienThongBao: true,
   })
-
-  if (!response.ok) {
-    const loi = new Error('Không xác thực được phiên đăng nhập.')
-    loi.status = response.status
-    throw loi
-  }
-
-  return response.json()
+  return data
 }

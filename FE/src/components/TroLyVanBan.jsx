@@ -1,7 +1,7 @@
 import { soSanhVanBan } from '../utils/soSanhVanBan.js'
 import { ChoSoanThao } from './TrangThaiCho.jsx'
 import { useState } from 'react'
-import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
+import apiClient from '../api/apiClient.js'
 
 export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, nhanChen, noiDungDangSoan }) {
   const [nguon, setNguon] = useState(null)
@@ -17,9 +17,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, 
     setSoSanh(false); setDangTai(true); setLoi('')
     if(!dungAi) { setNguon(null); setGoiY(null) }
     try {
-      const k = await docPhanHoiJson(await goiApi(`/api/cuoc-hop/${cuocHopId}/tro-ly-van-ban`, {
-        token, method: 'POST', duLieu: { loai, dungAi, maNguon: dungAi ? banNguon.maNguon : null },
-      }), 'Không thể tạo bản gợi ý.')
+      const k = await (await apiClient.post(`/api/cuoc-hop/${cuocHopId}/tro-ly-van-ban`, { loai, dungAi, maNguon: dungAi ? banNguon.maNguon : null }, { token, thongBaoLoi: 'Không thể tạo bản gợi ý.' })).data
       if (dungAi) setGoiY({id,k}); else setNguon({id,k})
     } catch (e) { setLoi(e.status >= 500 || /PreparedStatement|bad SQL|JDBC|SQLException/i.test(e.message) ? 'Không thể tổng hợp nguồn hoặc tạo gợi ý. Hãy thử lại hoặc báo quản trị viên.' : e.message); if(dungAi && e.status===409) {setNguon(null);setGoiY(null)} }
     finally { setDangTai(false) }

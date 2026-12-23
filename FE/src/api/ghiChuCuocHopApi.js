@@ -1,8 +1,8 @@
-import { docPhanHoiJson, goiApi } from './apiClient.js'
+import apiClient from './apiClient.js'
 
 async function goiGhiChu(cuocHopId, duongDan, tuyChon) {
-  const response = await goiApi(`/api/cuoc-hop/${cuocHopId}/ghi-chu${duongDan}`, tuyChon)
-  return docPhanHoiJson(response, `Lỗi ghi chú cuộc họp (HTTP ${response.status}).`)
+  const { data } = await apiClient.request({ url: `/api/cuoc-hop/${cuocHopId}/ghi-chu${duongDan}`, ...tuyChon, thongBaoLoi: status => `Lỗi ghi chú cuộc họp (HTTP ${status}).` })
+  return data
 }
 
 export function layGhiChuCuocHop(cuocHopId, token, signal) {
@@ -11,8 +11,8 @@ export function layGhiChuCuocHop(cuocHopId, token, signal) {
 
 export function luuGhiChuCuocHop(cuocHopId, ghiChuId, duLieu, token) {
   return ghiChuId == null
-    ? goiGhiChu(cuocHopId, '', { method: 'POST', duLieu, token })
-    : goiGhiChu(cuocHopId, `/${ghiChuId}`, { method: 'PUT', duLieu, token })
+    ? goiGhiChu(cuocHopId, '', { method: 'POST', data: duLieu, token })
+    : goiGhiChu(cuocHopId, `/${ghiChuId}`, { method: 'PUT', data: duLieu, token })
 }
 
 export function xoaGhiChuCuocHop(cuocHopId, ghiChu, token) {
