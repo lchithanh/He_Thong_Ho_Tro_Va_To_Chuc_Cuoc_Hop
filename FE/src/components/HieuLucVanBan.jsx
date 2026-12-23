@@ -102,8 +102,8 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
   const hienTep = lan => <TepHoSo
     duongDan={url + '/tep/' + lan.phienBan} token={token}
     ten={lan.tep.tenTep} dinhDang={lan.tep.tenTep.split('.').at(-1).toLowerCase()}
-    tomTat={<div className="min-w-0 flex-1"><p className="font-medium text-sm">{nhanTep(lan)}</p><p className="text-xs break-all opacity-75">{lan.tep.tenTep}</p></div>}/>
-  return <section className="space-y-4 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
+    tomTat={<div data-giao-dien={import.meta.env.DEV ? 'components/HieuLucVanBan.jsx' : undefined} className="min-w-0 flex-1"><p className="font-medium text-sm">{nhanTep(lan)}</p><p className="text-xs break-all opacity-75">{lan.tep.tenTep}</p></div>}/>
+  return <section data-giao-dien={import.meta.env.DEV ? 'components/HieuLucVanBan.jsx' : undefined} className="space-y-4 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
     <div className="flex flex-wrap items-center gap-2">
       <strong className="text-base">Quản lý sau phát hành</strong>
       <span className={`rounded-md px-2 py-1 text-xs font-semibold ${daThuHoi ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>{nhanHieuLuc(vanBan)}</span>

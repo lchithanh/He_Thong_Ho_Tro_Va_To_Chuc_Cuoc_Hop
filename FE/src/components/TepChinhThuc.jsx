@@ -68,7 +68,7 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     finally { setTai('') }
   }
 
-  return <section className="space-y-2 rounded-lg border p-3 text-sm">
+  return <section data-giao-dien={import.meta.env.DEV ? 'components/TepChinhThuc.jsx' : undefined} className="space-y-2 rounded-lg border p-3 text-sm">
     <h4 className="font-semibold text-base">Tệp PDF đã phát hành</h4><p className="text-xs opacity-75">Xem và tải đúng tệp được lưu theo từng phiên bản.</p>
     {chuaCauHinh && <div role="status" className="rounded-md bg-slate-100 p-3 text-slate-700">
       <p>Kho PDF đã ký chưa được cấu hình. Việc đính kèm tệp khi điều chỉnh văn bản và tải bản sao (nếu còn hiệu lực) vẫn hoạt động độc lập.</p>

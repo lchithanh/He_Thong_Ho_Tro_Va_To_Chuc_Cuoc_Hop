@@ -44,13 +44,13 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     }
   }
 
-  if (daGui) return <div className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</button>}</div>
+  if (daGui) return <div data-giao-dien={import.meta.env.DEV ? 'components/FormBoPhieu.jsx' : undefined} className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</button>}</div>
   if (chiTiet.trangThai !== 'DANG_MO') {
     return <p>Biểu quyết hiện không nhận phiếu.</p>
   }
 
   return (
-    <form onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
+    <form data-giao-dien={import.meta.env.DEV ? 'components/FormBoPhieu.jsx' : undefined} onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
       <fieldset disabled={dangGui}>
         <legend className={hienTieuDe ? "font-semibold" : "sr-only"}>{chiTiet.tieuDe}</legend>
         {chiTiet.noiDung && <p className="my-2 whitespace-pre-wrap break-words">{chiTiet.noiDung}</p>}

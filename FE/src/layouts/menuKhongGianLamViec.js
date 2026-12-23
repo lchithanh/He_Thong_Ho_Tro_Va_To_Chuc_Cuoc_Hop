@@ -5,18 +5,18 @@ import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { LichHopCaNhan } from '../pages/thuky/LichHopThuKy.jsx'
-import DanhSachDeXuatThuKy from '../pages/thuky/DanhSachDeXuatThuKy.jsx'
-import { HoSoChoDuyet, VanBanChoPhatHanh } from '../pages/pheduyet/HoSoVanBan.jsx'
-import TaoBieuQuyet from '../pages/pheduyet/TaoBieuQuyet.jsx'
-import PhanHoiDoiLich from '../pages/thamdu/PhanHoiDoiLich.jsx'
-import PhanHoiLoiMoi from '../pages/thamdu/PhanHoiLoiMoi.jsx'
-import BieuQuyetThamDu from '../pages/thamdu/BieuQuyetThamDu.jsx'
-import VanBanDaPhatHanh from '../pages/thamdu/VanBanDaPhatHanh.jsx'
-import DeXuatCuaToi from '../pages/dexuat/DeXuatCuaToi.jsx'
-import HoSoSauHop from '../pages/thamdu/HoSoSauHop.jsx'
+import { LichHopCaNhan } from '../pages/lich-hop/TrangLichHop.jsx'
+import DanhSachDeXuatThuKy from '../pages/ho-so/TrangDanhSachHoSo.jsx'
+import { HoSoChoDuyet, VanBanChoPhatHanh } from '../pages/phe-duyet/TrangHoSoVanBan.jsx'
+import TaoBieuQuyet from '../pages/bieu-quyet/TrangTaoBieuQuyet.jsx'
+import PhanHoiDoiLich from '../pages/doi-lich/TrangPhanHoiDoiLich.jsx'
+import PhanHoiLoiMoi from '../pages/loi-moi/TrangPhanHoiLoiMoi.jsx'
+import BieuQuyetThamDu from '../pages/bieu-quyet/TrangThamGiaBieuQuyet.jsx'
+import VanBanDaPhatHanh from '../pages/van-ban/TrangVanBanDaPhatHanh.jsx'
+import DeXuatCuaToi from '../pages/de-xuat/TrangDeXuatCuaToi.jsx'
+import HoSoSauHop from '../pages/sau-hop/TrangHoSoSauHop.jsx'
 
-import BauChonCuaToi from '../pages/thamdu/BauChonCuaToi.jsx'
+import BauChonCuaToi from '../pages/bau-chon/TrangBauChonCuaToi.jsx'
 
 
 const MUC_BAN_GIAO = { id: 'cuoc-hop-duoc-giao', ten: 'Cuộc họp được giao', Trang: DanhSachDeXuatThuKy, BieuTuong: ClipboardCheck }
@@ -57,7 +57,7 @@ const MUC_THAM_DU = [
   { id: 'van-ban-da-phat-hanh', ten: 'Văn bản đã phát hành', Trang: VanBanDaPhatHanh, BieuTuong: FileCheck2 },
 ]
 
-export function layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong) {
+export function layMenuKhongGianLamViec(maVaiTro, laQuanLy) {
   if (maVaiTro === 'THU_KY') {
     return [MUC_LICH_HOP, MUC_BAN_GIAO, ...MUC_THU_KY, MUC_CHUYEN_CAP, ...MUC_VAN_BAN_CHU_TRI, ...MUC_THAM_DU]
   } else if (laQuanLy) {

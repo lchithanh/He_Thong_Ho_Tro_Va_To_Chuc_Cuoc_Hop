@@ -6,10 +6,10 @@ import FolderSearch from 'lucide-react/dist/esm/icons/folder-search.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { useDieuHuongUrl } from './useDieuHuongUrl.js'
 import BoCucChung from './BoCucChung.jsx'
-import TongQuanQuanTri from '../pages/quantri/TongQuanQuanTri.jsx'
-import DanhMucQuanTri from '../pages/quantri/DanhMucQuanTri.jsx'
-import PhanCongThuKy from '../pages/quantri/PhanCongThuKy.jsx'
-import DoiSoatKhoTep from '../pages/quantri/DoiSoatKhoTep.jsx'
+import TongQuanQuanTri from '../pages/quan-tri/TrangTongQuanQuanTri.jsx'
+import DanhMucQuanTri from '../pages/quan-tri/TrangDanhMucQuanTri.jsx'
+import PhanCongThuKy from '../pages/quan-tri/TrangPhanCongThuKy.jsx'
+import DoiSoatKhoTep from '../pages/quan-tri/TrangDoiSoatKhoTep.jsx'
 
 const NHOM_MENU = [
   { id: 'tai-khoan', loai: 'users', ten: 'Quản lý tài khoản', BieuTuong: Users },
@@ -40,7 +40,7 @@ export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
       {mucDangChon === 'tong-quan' && (
         <TongQuanQuanTri token={nguoiDung.token} onChonMuc={(id) => chonMuc(id === 'phan-cong' ? 'phan-cong-thu-ky' : id)} />
       )}
-      {muc && <nav aria-label="Danh mục quản trị" className="em-admin-tabs">
+      {muc && <nav data-giao-dien={import.meta.env.DEV ? 'layouts/KhongGianQuanTri.jsx' : undefined} aria-label="Danh mục quản trị" className="em-admin-tabs">
         {NHOM_MENU.map(({ id, ten, BieuTuong }) => <button key={id} type="button"
           aria-current={mucDangChon === id ? 'page' : undefined} onClick={() => chonMuc(id)}>
           <BieuTuong size={15} /> {ten.replace('Quản lý ', '')}

@@ -1,6 +1,6 @@
 import LichSapToi from './LichSapToi.jsx'
 import useLichSapToi from './useLichSapToi.js'
-import BaoCaoCuocHop from '../BaoCaoCuocHop.jsx'
+import BaoCaoCuocHop from './BaoCaoCuocHop.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useMemo, useState } from 'react'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
@@ -8,7 +8,7 @@ import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import CircleDot from 'lucide-react/dist/esm/icons/circle-dot.mjs'
-import ViecChoXuLy from '../ViecChoXuLy.jsx'
+import ViecChoXuLy from './ViecChoXuLy.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layDanhSachDeXuat, layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
 import { khopTrangThaiHoSo, layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
@@ -120,12 +120,12 @@ export default function TrangTongQuan({
 
 
 
-      <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid' : undefined}>
+      <div className={cuocHopDangDienRa || coLichHop ? 'em-dashboard-grid grid items-start gap-[14px]' : undefined}>
         <div className="min-w-0 space-y-4">
           <ViecChoXuLy duLieuViec={duLieuViec} cacMucXuLy={cacMucXuLy}
             onMoMuc={onMoMuc} onMoDoiLich={onMoDoiLich} />
           <section className="em-dashboard-card">
-            <div className="em-dashboard-card-head">
+            <div className="em-dashboard-card-head flex min-h-[54px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-[15px] py-[11px]">
               <h2>{xemTatCa ? 'Danh sách cuộc họp' : 'Hồ sơ gần đây'}</h2>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="text-sm text-slate-600">
@@ -147,12 +147,12 @@ export default function TrangTongQuan({
               </div>
             </div>
             {danhSach === null ? (
-              !loi && <p role="status" className="em-dashboard-empty">Đang tải dữ liệu cuộc họp…</p>
+              !loi && <p role="status" className="em-dashboard-empty px-[15px] pt-1.5 pb-[17px] text-[#526581]">Đang tải dữ liệu cuộc họp…</p>
             ) : ganDay.length === 0 ? (
-              <p className="em-dashboard-empty">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
+              <p className="em-dashboard-empty px-[15px] pt-1.5 pb-[17px] text-[#526581]">{locTrangThai ? 'Không có cuộc họp ở trạng thái này.' : 'Chưa có cuộc họp nào.'}</p>
             ) : (
               <PhanTrangCuocHop key={locTrangThai + xemTatCa} danhSach={xemTatCa ? danhSachDaLoc : ganDay}>
-                {(trang) => <div className="em-dashboard-table" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
+                {(trang) => <div className="em-dashboard-table overflow-x-auto" role="region" aria-label="Danh sách hồ sơ cuộc họp" tabIndex={0}>
                 <table>
                   <thead><tr><th scope="col">Mã hồ sơ</th><th scope="col">Tên cuộc họp</th><th scope="col">Ngày tạo</th><th scope="col">Trạng thái</th><th scope="col">Người xử lý</th></tr></thead>
                   <tbody>
@@ -164,7 +164,7 @@ export default function TrangTongQuan({
                           <td><span className="em-dashboard-record-id" title={cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`}>{rutGonMaHoSo(cuocHop.maCuocHop || `#${cuocHop.cuocHopId}`)}</span></td>
                           <td>
                             {(coTheXemMoiHoSo || duocXuLy) && onXemCuocHop
-                              ? <button type="button" className="em-dashboard-meeting" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
+                              ? <button type="button" className="em-dashboard-meeting wrap-anywhere" onClick={() => onXemCuocHop(cuocHop.cuocHopId, !duocXuLy)}>{cuocHop.tieuDe}</button>
                               : <strong>{cuocHop.tieuDe}</strong>}
 
                           </td>

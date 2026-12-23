@@ -13,12 +13,12 @@ export default function SoSanhPhienBan({ phienBan }) {
   const noiDungCu = vanBan(a), noiDungMoi = vanBan(b)
   const dong = soSanhVanBan(noiDungCu,noiDungMoi)
   if(ds.length < 2) return <p className="text-sm text-slate-500">Cần ít nhất hai phiên bản để so sánh.</p>
-  const chon = (nhan,v,set) => <label className="block text-sm font-medium">{nhan}
+  const chon = (nhan,v,set) => <label data-giao-dien={import.meta.env.DEV ? 'components/SoSanhPhienBan.jsx' : undefined} className="block text-sm font-medium">{nhan}
     <select className="em-field w-full mt-1" value={String(v.phienBanId)} onChange={e=>set(e.target.value)}>
       {ds.map(m=><option key={m.phienBanId} value={m.phienBanId}>#{m.soPhienBan ?? m.phienBanId} {m.hoTen ?? ''} {m.ngayTao?.replace('T',' ') ?? ''}</option>)}
     </select></label>
   const them = dong.filter(d=>d.loai==='them').length, xoa=dong.filter(d=>d.loai==='xoa').length
-  return <div className="rounded-lg border border-slate-200 p-3 space-y-3">
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/SoSanhPhienBan.jsx' : undefined} className="rounded-lg border border-slate-200 p-3 space-y-3">
     <h5 className="font-semibold">So sánh nội dung</h5>
     <div className="grid gap-2 sm:grid-cols-2">{chon('Bản đối chiếu (trước)',a,setCu)}{chon('Bản so sánh (sau)',b,setMoi)}</div>
     <div className="flex flex-wrap items-center gap-3 text-sm">

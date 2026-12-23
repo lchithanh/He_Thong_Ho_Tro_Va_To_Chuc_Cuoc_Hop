@@ -24,7 +24,7 @@ export default function ThongBaoThaoTac() {
   if (!thongBao) return null
 
   return createPortal(
-    <div
+    <div data-giao-dien={import.meta.env.DEV ? 'components/ThongBaoThaoTac.jsx' : undefined}
       role={thongBao.thanhCong ? 'status' : 'alert'}
       className={`em-feedback fixed right-4 bottom-4 left-4 z-[2147483645] flex items-start
         justify-between gap-4 rounded-xl border bg-white p-4 text-sm

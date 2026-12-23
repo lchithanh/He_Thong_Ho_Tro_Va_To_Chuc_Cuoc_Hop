@@ -37,7 +37,7 @@ export default function ChotLichNhanh({ token, danhSach = [], onMo }) {
     }
   }
   if (!ds.length && !xong && !chon) return null
-  return <section aria-label="Chốt lịch mới" className="space-y-3">
+  return <section data-giao-dien={import.meta.env.DEV ? 'components/ChotLichNhanh.jsx' : undefined} aria-label="Chốt lịch mới" className="space-y-3">
     {xong && <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
       <span>Đã chốt lịch mới cho <strong>{xong.tieuDe}</strong> · {dinhDangNgayGio(xong.batDauMoi)}</span>
       <button type="button" onClick={()=>setXong(null)}>Đóng</button>

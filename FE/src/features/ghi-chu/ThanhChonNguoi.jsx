@@ -2,7 +2,7 @@ import { field } from './styles.js'
 
 export default function ThanhChonNguoi({ thanhVien, nguoi, onChange, disabled, chot }) {
   const nhanh = thanhVien.slice(0,9)
-  return <div className="space-y-1.5">
+  return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/ThanhChonNguoi.jsx' : undefined} className="space-y-1.5">
     <div className="flex items-center justify-between gap-2 text-xs text-slate-500 phong-toi:text-phong-chu-phu">
       <span className="min-w-0 break-words">Đang ghi: <strong className="text-slate-700 phong-toi:text-phong-chu">{nguoi || 'Không chỉ định'}</strong>{chot && ' · Chủ trì chốt'}</span>
     </div>
@@ -18,3 +18,4 @@ export default function ThanhChonNguoi({ thanhVien, nguoi, onChange, disabled, c
     </select>
   </div>
 }
+

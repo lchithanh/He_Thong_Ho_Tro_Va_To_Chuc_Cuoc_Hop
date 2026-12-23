@@ -8,13 +8,13 @@ import { useCallback, useState } from 'react'
 import { useDieuHuongUrl } from './useDieuHuongUrl.js'
 import { docUrl, taoUrl } from './dieuHuongUrl.js'
 import KhungLoiGiaoDien from '../components/KhungLoiGiaoDien.jsx'
-import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
+import CuocHopDangDienRa from '../pages/phong-hop/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
-import PhongCuocHop from '../pages/thamdu/PhongCuocHop.jsx'
+import PhongCuocHop from '../pages/phong-hop/TrangPhongCuocHop.jsx'
 import BoCucChung from './BoCucChung.jsx'
 import TrangTongQuan from '../pages/tong-quan/TrangTongQuan.jsx'
 import TieuDeTongQuan from '../pages/tong-quan/TieuDeTongQuan.jsx'
-import ChiTietDeXuat from '../pages/thuky/ChiTietDeXuat.jsx'
+import ChiTietDeXuat from '../pages/ho-so/TrangChiTietHoSo.jsx'
 import { useKetNoiHoSo } from '../services/useKetNoiHoSo.js'
 import { useSoViecChoXuLy } from './useSoViecChoXuLy.js'
 import { layMenuKhongGianLamViec } from './menuKhongGianLamViec.js'
@@ -28,8 +28,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
   const [hopVuaKetThuc, setHopVuaKetThuc] = useState(null)
   const [loiSaoChepNhap,setLoiSaoChepNhap]=useState('')
   const ghiChuCucBo=hopVuaKetThuc?.laThuKyToChuc ? docNhap(khoaNhap(nguoiDung.nguoiDungId,hopVuaKetThuc.cuocHopId)) : null
-  const laTruongVanPhong = nguoiDung.truongPhong && nguoiDung.tenPhongBan?.trim().toLocaleLowerCase('vi') === 'văn phòng'
-  const mucTheoVaiTro = layMenuKhongGianLamViec(maVaiTro, laQuanLy, laTruongVanPhong)
+  const mucTheoVaiTro = layMenuKhongGianLamViec(maVaiTro, laQuanLy)
   const mucYeuCau = route.loai === 'lam-viec' ? route.muc : route.tu || 'tong-quan'
   const hopLeMuc = mucYeuCau === 'tong-quan' || mucTheoVaiTro.some(m => m.id === mucYeuCau)
   const mucDangChon = hopLeMuc ? mucYeuCau : 'tong-quan'
@@ -207,11 +206,11 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       onChonMuc={chonMuc}
       onMoThongBao={moThongBao}
     >
-      {xacNhanLich && <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
+      {xacNhanLich && <div data-giao-dien={import.meta.env.DEV ? 'layouts/KhongGianLamViec.jsx' : undefined} role="status" className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
         <span>Đã ghi nhận phản hồi “{xacNhanLich.y ? 'Đồng ý' : 'Không đồng ý'}” cho cuộc họp <strong>{xacNhanLich.ten}</strong>.</span>
         <button type="button" className="font-semibold underline" onClick={()=>setXacNhanLich(null)}>Đóng</button>
       </div>}
-      {mucDangChon !== 'phan-hoi-doi-lich' && canDoiLich.length>0 && <div className="space-y-2">
+      {mucDangChon !== 'phan-hoi-doi-lich' && canDoiLich.length>0 && <div data-giao-dien={import.meta.env.DEV ? 'layouts/KhongGianLamViec.jsx' : undefined} className="space-y-2">
         <DeXuatDoiLich key={canDoiLich[0].lichHopId} muc={canDoiLich[0]}
           gui={async y=>{
             await guiYKienChuTri(canDoiLich[0].lichHopId,y,token)
@@ -234,7 +233,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       )}
       {!oTongQuan && mucDangChon !== 'bau-chon' && <CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} />}
       {oTongQuan && hopVuaKetThuc && (
-        <section aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
+        <section data-giao-dien={import.meta.env.DEV ? 'layouts/KhongGianLamViec.jsx' : undefined} aria-label="Cuộc họp vừa kết thúc" className="rounded-xl border border-blue-200 phong-toi:border-phong-vien-xanh bg-blue-50 phong-toi:bg-phong-nhan-xanh p-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><p role="status" className="font-semibold">Cuộc họp «{hopVuaKetThuc.tieuDe}» đã kết thúc.</p><button type="button" className="text-xs underline" onClick={()=>setHopVuaKetThuc(null)}>Ẩn thông báo</button></div>
           <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">{dinhDangNgayGio(hopVuaKetThuc.thoiGianKetThucThucTe)}</p>
           <a href={taoUrl({loai:'phong',id:hopVuaKetThuc.cuocHopId,tab:'luu-tru'})}

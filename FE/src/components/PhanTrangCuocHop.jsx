@@ -15,7 +15,7 @@ export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo 
   return <>
     {children(danhSach.slice(dau, dau + CO_TRANG))}
     {soTrang > 1 && (
-      <nav aria-label="Phân trang cuộc họp" className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+      <nav data-giao-dien={import.meta.env.DEV ? 'components/PhanTrangCuocHop.jsx' : undefined} aria-label="Phân trang cuộc họp" className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
         <p>Hiển thị {dau + 1}–{Math.min(dau + CO_TRANG, danhSach.length)} / {danhSach.length}</p>
         <div className="flex items-center gap-2">
           <button type="button" className={LOP_NUT_PHU} disabled={trang === 0} onClick={() => setTrangChon(trang - 1)}>Trang trước</button>

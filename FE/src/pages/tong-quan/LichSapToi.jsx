@@ -11,13 +11,13 @@ export default function LichSapToi({ duLieu, onXemLich }) {
 
   return (
     <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/LichSapToi.jsx' : undefined} className="em-dashboard-card">
-      <div className="em-dashboard-card-head">
+      <div className="em-dashboard-card-head flex min-h-[54px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-[15px] py-[11px]">
         <h2>Lịch họp sắp tới</h2>
         <button type="button" className="em-dashboard-link" onClick={onXemLich}>Mở lịch họp</button>
       </div>
-      {loi ? <p role="alert" className="em-dashboard-empty">{loi}</p>
-        : !lich ? <p role="status" className="em-dashboard-empty">Đang tải lịch họp…</p>
-        : lich.length === 0 ? <p className="em-dashboard-empty">Chưa có lịch họp sắp tới.</p>
+      {loi ? <p role="alert" className="em-dashboard-empty px-[15px] pt-1.5 pb-[17px] text-[#526581]">{loi}</p>
+        : !lich ? <p role="status" className="em-dashboard-empty px-[15px] pt-1.5 pb-[17px] text-[#526581]">Đang tải lịch họp…</p>
+        : lich.length === 0 ? <p className="em-dashboard-empty px-[15px] pt-1.5 pb-[17px] text-[#526581]">Chưa có lịch họp sắp tới.</p>
         : <ul className="divide-y divide-slate-100 px-4">
           {lich.map((muc) => (
             <li key={muc.lichHopId} className="flex items-start gap-3 py-3">

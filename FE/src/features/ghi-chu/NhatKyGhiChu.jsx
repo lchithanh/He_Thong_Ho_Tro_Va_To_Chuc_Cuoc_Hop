@@ -46,7 +46,7 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
     if (await onSua(sua.ghiChuId, noiDung)) { setSua(null); setNoiDung(null) }
   }
   const huy = () => { setSua(null); setNoiDung(null) }
-  return <div className="relative flex min-h-0 flex-1 flex-col">
+  return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/NhatKyGhiChu.jsx' : undefined} className="relative flex min-h-0 flex-1 flex-col">
     <div className="flex flex-wrap items-center gap-1 px-3 pt-2 text-xs">
       {[['tat-ca','Tất cả'],['y-kien','Ý kiến'],['chot','Chủ trì chốt']].map(([id,ten])=><button type="button" key={id} aria-pressed={loai===id} onClick={()=>setLoai(id)} className={'border px-2 py-1 '+(loai===id?'border-teal-600 text-teal-700 phong-toi:text-phong-xanh':'border-slate-200 phong-toi:border-phong-vien')}>{ten}</button>)}
       <select aria-label="Lọc người phát biểu" className="max-w-48 rounded border px-2 py-1" value={loc} onChange={e=>setNguoiLoc(e.target.value)}>
@@ -101,4 +101,5 @@ export default function NhatKyGhiChu({ danhSach, kichHoat, dangXuLy, banXoa, onS
     {hienCuoi && <button type="button" className={buttons.secondary+' absolute bottom-2 right-3 '} onClick={cuonCuoi}>↓ Ghi chú mới nhất</button>}
   </div>
 }
+
 

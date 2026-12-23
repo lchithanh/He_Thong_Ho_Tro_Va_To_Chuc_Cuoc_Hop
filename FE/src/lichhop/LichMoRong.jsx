@@ -8,7 +8,7 @@ const gio = phut => phut === 1440 ? '24:00' : String(Math.floor(phut / 60)).padS
 function TheLich({ muc, ngay, onXemLich, ngan }) {
   const { lich, batDau, ketThuc } = muc
   const tt = trangThaiLich(lich)
-  return <button type="button" title={tenHop(lich) + ' · ' + gio(batDau) + '–' + gio(ketThuc) + ' · ' + tt.ten}
+  return <button data-giao-dien={import.meta.env.DEV ? 'lichhop/LichMoRong.jsx' : undefined} type="button" title={tenHop(lich) + ' · ' + gio(batDau) + '–' + gio(ketThuc) + ' · ' + tt.ten}
     onClick={() => onXemLich(ngay, lich.lichHopId)}
     className={'em-event em-event-list ' + tt.the + (ngan ? ' em-event-month' : '')}>
     <span className="em-event-time">{gio(batDau)}{!ngan && ' – ' + gio(ketThuc)}</span>
@@ -18,7 +18,7 @@ function TheLich({ muc, ngay, onXemLich, ngan }) {
 }
 
 export function LichThang({ ngayHienThi, lichTungNgay, ngayChon, bayGio, onChonNgay, onXemLich, onXemThem, onMoDeXuat }) {
-  return <div className="em-month-scroll" role="region" aria-label="Lịch tháng" tabIndex={0}>
+  return <div data-giao-dien={import.meta.env.DEV ? 'lichhop/LichMoRong.jsx' : undefined} className="em-month-scroll" role="region" aria-label="Lịch tháng" tabIndex={0}>
     <div className="em-month-grid">
       {THU.map(thu => <div key={thu} className="em-month-weekday">{thu}</div>)}
       {ngayHienThi.map((ngay,i) => {
@@ -41,8 +41,8 @@ export function LichThang({ ngayHienThi, lichTungNgay, ngayChon, bayGio, onChonN
 
 export function LichDanhSach({ ngayHienThi, lichTungNgay, bayGio, onXemLich, onMoDeXuat }) {
   const ngayCoLich = ngayHienThi.map((ngay,i) => ({ ngay, ds: lichTungNgay[i] })).filter(m => m.ds.length)
-  if (!ngayCoLich.length) return <div className="p-8 text-center text-sm text-slate-500">Không có cuộc họp phù hợp trong khoảng thời gian này.</div>
-  return <div className="em-agenda" role="region" aria-label="Danh sách lịch họp">
+  if (!ngayCoLich.length) return <div data-giao-dien={import.meta.env.DEV ? 'lichhop/LichMoRong.jsx' : undefined} className="p-8 text-center text-sm text-slate-500">Không có cuộc họp phù hợp trong khoảng thời gian này.</div>
+  return <div data-giao-dien={import.meta.env.DEV ? 'lichhop/LichMoRong.jsx' : undefined} className="em-agenda" role="region" aria-label="Danh sách lịch họp">
     {ngayCoLich.map(({ ngay,ds }) => <section key={maNgay(ngay)} className="em-agenda-day">
       <div className="em-agenda-heading">
         <h3>{NGAY.format(ngay)} {maNgay(ngay) === maNgay(bayGio) && <span className="em-today-label">Hôm nay</span>}</h3>

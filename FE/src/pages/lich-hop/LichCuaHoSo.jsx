@@ -1,0 +1,506 @@
+import BieuMauDoiLich from './BieuMauDoiLich.jsx'
+import TienDoDoiLich from './TienDoDoiLich.jsx'
+import DoiChieuLichHop from './DoiChieuLichHop.jsx'
+import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
+import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
+import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
+import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { useEffect, useState } from 'react'
+import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
+import { doiLichHop, guiLaiEmailDoiLich, layEmailDoiLich, xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
+import {
+  capNhatLichHop, huyCuocHop, layChiTietLichCalendar, layLichTheoCuocHop, layPhongHopDeXuat,
+  trinhLaiLichSauHuy, xacNhanLichHop, xuLyLichKhongDuyet,
+} from '../../api/cuocHopApi.js'
+import { dinhDangNgayGio, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
+
+const TEN_TRANG_THAI = {
+  DA_XAC_NHAN: 'Đã xác nhận',
+  DE_XUAT: 'Đang đề xuất',
+  TU_CHOI: 'Đã từ chối',
+  DA_HUY: 'Đã hủy',
+  THAY_THE: 'Đã thay thế',
+}
+
+function dinhDangThoiGian(thoiGian) {
+  return thoiGian ? new Date(thoiGian).toLocaleString('vi-VN') : 'Chưa có thông tin'
+}
+
+function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
+  return (
+    <ul data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className="divide-y divide-slate-100">
+      {lich.map((muc) => (
+        <li key={muc.lichHopId} className="space-y-1.5 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong>{muc.laLichDoi && muc.trangThai === 'DE_XUAT' ? 'Chờ xác nhận dời lịch' : TEN_TRANG_THAI[muc.trangThai] || muc.trangThai}</strong>
+            {canhBaoPhongLich(muc) && <NhanHoSo mau="do">{canhBaoPhongLich(muc)}</NhanHoSo>}
+            {onTrinhLai && !muc.laLichDoi && muc.trangThai === 'DE_XUAT' && Date.parse(muc.thoiGianBatDau) > thoiDiemTai && (
+              <button type="button" disabled={dangTrinh != null}
+                className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                onClick={() => onTrinhLai(muc.lichHopId)}>
+                {dangTrinh === muc.lichHopId ? 'Đang trình…' : 'Trình duyệt lại lịch'}
+              </button>
+            )}
+          </div>
+          <dl className="grid gap-x-3 gap-y-1.5 sm:grid-cols-2">
+            {[
+              ['Bắt đầu', dinhDangThoiGian(muc.thoiGianBatDau)],
+              ['Kết thúc', dinhDangThoiGian(muc.thoiGianKetThuc)],
+              ['Địa điểm', muc.tenPhongHop || (loaiHinh === 'TRUC_TUYEN' ? 'Trực tuyến' : 'Chưa có thông tin phòng')],
+              ['Người đề xuất lịch', muc.tenNguoiDeXuat],
+              ['Người xác nhận lịch', muc.tenNguoiXacNhan],
+              ['Thời điểm xác nhận', muc.thoiGianXacNhan && dinhDangThoiGian(muc.thoiGianXacNhan)],
+              ['Lý do thay đổi', muc.lyDoThayDoi],
+            ].filter(([, giaTri]) => giaTri).map(([nhan, giaTri]) => (
+              <div key={nhan} className="min-w-0">
+                <dt className="text-xs text-slate-500">{nhan}</dt>
+                <dd className="whitespace-pre-wrap break-words">{giaTri}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export default function LichCuaHoSo({
+  cuocHopId, loaiHinh, token, lichHopIdKeHoachDaDuyet, coQuyenTrinhLai, onDaTrinhLai, onTrangThaiDoiLich,
+}) {
+  const phienDongBo = useDongBoDuLieu()
+  const [duLieuLich, setDuLieuLich] = useState(null)
+  const lich = duLieuLich?.danhSach
+  const [lanTai, setLanTai] = useState(0)
+  const [loi, setLoi] = useState('')
+  const [moFormDoiLich, setMoFormDoiLich] = useState(false)
+  const [thongBaoDoiLich, setThongBaoDoiLich] = useState('')
+  const [dangTrinh, setDangTrinh] = useState(null)
+  const [loiTrinh, setLoiTrinh] = useState('')
+  const [lyDoTrinhLai, setLyDoTrinhLai] = useState('')
+
+  async function trinhLai(lichHopId) {
+    if (dangTrinh != null) return
+    const lyDo = lyDoTrinhLai.trim()
+    if (!lyDo) {
+      setLoiTrinh('Nhập lý do chọn lịch thay thế trước khi trình.')
+      return
+    }
+    setDangTrinh(lichHopId)
+    setLoiTrinh('')
+    try {
+      const ketQua = await trinhLaiLichSauHuy(cuocHopId, lichHopId, token, lyDo)
+      setLyDoTrinhLai('')
+      onDaTrinhLai?.(ketQua)
+    } catch (error) {
+      setLoiTrinh(error.message)
+    } finally {
+      setDangTrinh(null)
+    }
+  }
+  useEffect(() => {
+    const controller = new AbortController()
+    layLichTheoCuocHop(cuocHopId, token, controller.signal)
+      .then((duLieu) => {
+        if (!controller.signal.aborted) {
+          setDuLieuLich({ danhSach: duLieu, thoiDiemTai: Date.now() })
+          onTrangThaiDoiLich?.(duLieu.some((muc) => muc.laLichDoi && muc.trangThai === 'DE_XUAT'))
+          setLoi('')
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setLoi(error.status === 403 ? 'Bạn không có quyền xem lịch của cuộc họp này.' : error.message)
+          onTrangThaiDoiLich?.(null)
+        }
+      })
+    return () => controller.abort()
+  }, [cuocHopId, token, phienDongBo, lanTai, onTrangThaiDoiLich])
+
+  const hienTai = lich?.filter((muc) => ['DA_XAC_NHAN', 'DE_XUAT'].includes(muc.trangThai))
+  const choXacNhanLich = !loi && hienTai?.some(
+    (muc) => muc.lichHopId === lichHopIdKeHoachDaDuyet && muc.trangThai === 'DE_XUAT',
+  )
+
+  const lichDaXacNhan = hienTai?.find((muc) => muc.trangThai === 'DA_XAC_NHAN')
+  const lichDangDoi = hienTai?.find((muc) => muc.laLichDoi && muc.trangThai === 'DE_XUAT')
+  const lichSu = lich?.filter((muc) => !hienTai.includes(muc))
+  const hienNutTrinhLai = !loi && coQuyenTrinhLai && !hienTai?.some((muc) => muc.trangThai === 'DA_XAC_NHAN')
+    && lichSu?.some((muc) => (muc.lichHopId === lichHopIdKeHoachDaDuyet || muc.laLichDoi)
+      && muc.thoiGianXacNhan && muc.trangThai === 'DA_HUY')
+  const lichCu = hienTai?.find((muc) => muc.lichHopId === lichDangDoi?.lichThayTheId) ?? lichDaXacNhan
+  const lichConLai = lichDangDoi
+    ? hienTai.filter((muc) => muc !== lichDangDoi && muc !== lichCu)
+    : hienTai
+
+  function nhanLichMoi(lichMoi) {
+    setMoFormDoiLich(false)
+    setDuLieuLich((hienTai) => hienTai && ({
+      ...hienTai,
+      danhSach: [lichMoi, ...hienTai.danhSach.filter((muc) => muc.lichHopId !== lichMoi.lichHopId)],
+    }))
+    onTrangThaiDoiLich?.(true)
+    setThongBaoDoiLich('Đã gửi đề xuất đổi lịch để lấy phản hồi.')
+    setLanTai((lan) => lan + 1)
+  }
+
+  return (
+    <section data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={LOP_THE + ' space-y-3 text-sm'}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-semibold">Lịch họp</h2>
+          {choXacNhanLich && <NhanHoSo mau="vang">Hồ sơ cũ chờ xác nhận lịch</NhanHoSo>}
+        </div>
+        {!loi && coQuyenTrinhLai && lichDaXacNhan && !lichDangDoi && (
+          <button type="button" className={LOP_NUT_CHINH} onClick={() => {
+            setThongBaoDoiLich('')
+            setMoFormDoiLich(true)
+          }}>
+            <CalendarDays size={16} aria-hidden="true" /> {canhBaoPhongLich(lichDaXacNhan) ? 'Đổi phòng / dời lịch' : 'Dời lịch'}
+          </button>
+        )}
+      </div>
+      {loi ? <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loi}</p>
+        : !duLieuLich ? <p role="status">Đang tải lịch…</p>
+          : hienTai.length === 0 && <p className={LOP_CHU_PHU}>Chưa có lịch hiện hành.</p>}
+      {canhBaoPhongLich(lichDaXacNhan) && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+        {canhBaoPhongLich(lichDaXacNhan)}. Không thể bắt đầu tại phòng này. Nếu giờ họp còn hiệu lực, thư ký có thể giữ nguyên giờ và chọn phòng khác.
+      </p>}
+      {loiTrinh && <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loiTrinh}</p>}
+      {thongBaoDoiLich && <p role="status" className={LOP_CHU_PHU}>{thongBaoDoiLich}</p>}
+      {moFormDoiLich && !loi && coQuyenTrinhLai && lichDaXacNhan && !lichDangDoi && (
+        <FormDoiLich key={lichDaXacNhan.lichHopId} lich={lichDaXacNhan} loaiHinh={loaiHinh} token={token}
+          onDong={() => setMoFormDoiLich(false)} onDaGui={nhanLichMoi} />
+      )}
+      {lichDangDoi && !loi && (
+        <ChoPhanHoiLich key={lichDangDoi.lichHopId} lich={lichDangDoi} lichCu={lichCu} loaiHinh={loaiHinh} quanLyEmail={coQuyenTrinhLai}
+          token={token} phienDongBo={phienDongBo} onDaXuLy={(thongBao) => {
+            setThongBaoDoiLich(thongBao)
+            setLanTai((lan) => lan + 1)
+          }} />
+      )}
+      {hienNutTrinhLai && (
+        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+          <p className="text-amber-950">Lịch đã duyệt bị hủy. Lần trình mới sẽ dùng tài liệu của kế hoạch đã duyệt.</p>
+          <label className="block font-medium text-slate-800">
+            Lý do đề xuất lịch thay thế
+            <textarea value={lyDoTrinhLai} onChange={(event) => setLyDoTrinhLai(event.target.value)}
+              disabled={dangTrinh != null} rows={2}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+        </div>
+      )}
+      {lichConLai?.length > 0 && <DanhSachLich lich={lichConLai} loaiHinh={loaiHinh}
+        onTrinhLai={hienNutTrinhLai ? trinhLai : undefined} dangTrinh={dangTrinh}
+        thoiDiemTai={duLieuLich.thoiDiemTai} />}
+      {lichSu?.length > 0 && (
+        <details className="border-t border-slate-100 pt-2">
+          <summary className="cursor-pointer font-medium text-slate-700">Lịch sử thay đổi lịch ({lichSu.length})</summary>
+          <DanhSachLich lich={lichSu} loaiHinh={loaiHinh} />
+        </details>
+      )}
+    </section>
+  )
+}
+
+function KhungGio({ nhan, lich, loaiHinh }) {
+  return (
+    <div data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={LOP_NOI}>
+      <p className="text-xs font-semibold">{nhan}</p>
+      {lich ? (
+        <>
+          <p className="mt-1 font-semibold">
+            {dinhDangNgayGio(lich.thoiGianBatDau)} – {dinhDangNgayGio(lich.thoiGianKetThuc)}
+          </p>
+          <p className={LOP_CHU_PHU}>{lich.tenPhongHop || (loaiHinh === 'TRUC_TUYEN' ? 'Trực tuyến' : 'Chưa có thông tin phòng')}</p>
+          {canhBaoPhongLich(lich) && <NhanHoSo mau="do">{canhBaoPhongLich(lich)}</NhanHoSo>}
+        </>
+      ) : <p className={LOP_CHU_PHU}>Chưa có thông tin lịch.</p>}
+    </div>
+  )
+}
+
+function mocNhap(ngay) {
+  const buGio = ngay.getTimezoneOffset() * 60_000
+  return new Date(ngay.getTime() - buGio).toISOString().slice(0, 16)
+}
+
+export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich = false }) {
+  const [batDau, setBatDau] = useState(() => lich.thoiGianBatDau?.slice(0, 16) ?? '')
+  const [ketThuc, setKetThuc] = useState(() => lich.thoiGianKetThuc?.slice(0, 16) ?? '')
+  const [phongId, setPhongId] = useState(() => canhBaoPhongLich(lich) ? '' : String(lich.phongHopId ?? ''))
+  const phienDongBoPhong = useDongBoDuLieu()
+  const [ketQuaPhong, setKetQuaPhong] = useState(null)
+  const [daChinhKetThuc, setDaChinhKetThuc] = useState(false)
+  const [loi, setLoi] = useState('')
+  const [dangGui, setDangGui] = useState(false)
+  const [moLich, setMoLich] = useState(false)
+  const thoiLuongPhut = soPhutGiuaHaiMoc(lich.thoiGianBatDau, lich.thoiGianKetThuc)
+  const coPhong = loaiHinh === 'TRUC_TIEP'
+  const [thoiDiemMo] = useState(Date.now)
+  const hopLe = Date.parse(batDau) > thoiDiemMo && Date.parse(ketThuc) > Date.parse(batDau)
+  const khoa = batDau + '/' + ketThuc
+  const dsPhong = ketQuaPhong?.khoa === khoa ? ketQuaPhong.ds : null
+  const loiPhong = ketQuaPhong?.khoa === khoa ? ketQuaPhong.loi : null
+  const phongChon = dsPhong?.find((phong) => String(phong.phongHopId) === phongId)
+  const phongHopLe = phongChon?.trangThai === 'SAN_SANG' && phongChon.trungLich === false
+
+  useEffect(() => {
+    if (!coPhong || !hopLe) return
+    const controller = new AbortController()
+    layPhongHopDeXuat(lich.cuocHopId, token, { batDau, ketThuc }, controller.signal)
+      .then((ds) => { if (!controller.signal.aborted) setKetQuaPhong({ khoa, ds }) })
+      .catch((error) => { if (!controller.signal.aborted) setKetQuaPhong({ khoa, loi: error.message }) })
+    return () => controller.abort()
+  }, [coPhong, hopLe, lich.cuocHopId, token, batDau, ketThuc, khoa, phienDongBoPhong])
+
+  function doiBatDau(giaTri) {
+    setBatDau(giaTri)
+    if (!daChinhKetThuc) {
+      const mocMoi = new Date(giaTri)
+      setKetThuc(thoiLuongPhut > 0 && Number.isFinite(mocMoi.getTime())
+        ? mocNhap(new Date(mocMoi.getTime() + thoiLuongPhut * 60_000))
+        : '')
+    }
+  }
+
+  async function gui(event) {
+    event.preventDefault()
+    if (dangGui) return
+    const form = new FormData(event.currentTarget)
+    const lyDo = String(form.get('lyDoThayDoi') ?? '').trim()
+    const hanPhanHoi = String(form.get('hanPhanHoi') ?? '')
+    if (!(Date.parse(batDau) > Date.now())) return setLoi('Giờ bắt đầu phải ở sau thời điểm hiện tại.')
+    if (!(Date.parse(ketThuc) > Date.parse(batDau))) return setLoi('Giờ kết thúc phải sau giờ bắt đầu.')
+    if (coPhong && !phongHopLe) return setLoi('Chọn phòng sẵn sàng và còn trống.')
+    if (!laSuaLich && String(lich.phongHopId ?? '') === phongId
+      && batDau === lich.thoiGianBatDau?.slice(0, 16)
+      && ketThuc === lich.thoiGianKetThuc?.slice(0, 16)) return setLoi('Đổi giờ hoặc chọn một phòng khác.')
+    if (!laSuaLich && !lyDo) return setLoi('Nhập lý do dời lịch.')
+    if (!laSuaLich && hanPhanHoi && !(Date.parse(hanPhanHoi) > Date.now()
+      && Date.parse(hanPhanHoi) < Math.min(Date.parse(batDau), Date.parse(lich.thoiGianBatDau) > Date.now() ? Date.parse(lich.thoiGianBatDau) : Infinity))) {
+      return setLoi('Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.')
+    }
+    setLoi('')
+    setDangGui(true)
+    try {
+      const duLieu = {
+        thoiGianBatDau: batDau, thoiGianKetThuc: ketThuc, lyDoThayDoi: lyDo || null,
+        phongHopId: coPhong ? Number(phongId) : null,
+        ...(!laSuaLich && { chiThongBaoThanhVien: form.get('chiThongBaoThanhVien') === 'true', hanPhanHoi: hanPhanHoi || null }),
+      }
+      const lichMoi = laSuaLich
+        ? await capNhatLichHop(lich.lichHopId, duLieu, token)
+        : await doiLichHop(lich.lichHopId, token, duLieu)
+      onDaGui(lichMoi)
+    } catch (error) {
+      setLoi(error.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
+  return (
+    <HopThoaiHoSo tieuDe={laSuaLich ? 'Cập nhật lịch đề xuất' : 'Đổi phòng / dời lịch họp'} Icon={CalendarDays} onDong={onDong} dangLuu={dangGui} rong={moLich}
+      thaoTac={<button data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
+        onClick={() => setMoLich((cu) => !cu)}><CalendarDays size={16} aria-hidden="true" />
+        {moLich ? 'Ẩn lịch đối chiếu' : 'Mở lịch họp'}
+      </button>}>
+      <div data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={moLich ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,1fr)]' : undefined}>
+      <BieuMauDoiLich
+        gui={gui}
+        KhungGio={KhungGio}
+        lich={lich}
+        loaiHinh={loaiHinh}
+        laSuaLich={laSuaLich}
+        dangGui={dangGui}
+        batDau={batDau}
+        doiBatDau={doiBatDau}
+        ketThuc={ketThuc}
+        setDaChinhKetThuc={setDaChinhKetThuc}
+        setKetThuc={setKetThuc}
+        coPhong={coPhong}
+        phongId={phongId}
+        dsPhong={dsPhong}
+        setPhongId={setPhongId}
+        loiPhong={loiPhong}
+        hopLe={hopLe}
+        phongChon={phongChon}
+        loi={loi}
+        onDong={onDong}
+        phongHopLe={phongHopLe}
+      />
+      {moLich && <div id="doi-chieu-lich-hop" className="min-w-0">
+        <DoiChieuLichHop cuocHopId={lich.cuocHopId} token={token} coPhong={coPhong} phongId={phongId}
+          batDau={batDau} ketThuc={ketThuc} phongDangChon={phongChon} />
+      </div>}
+      </div>
+    </HopThoaiHoSo>
+  )
+}
+
+const THAO_TAC_DOI_LICH = {
+  chot: { ten: 'Chốt lịch mới', thongBao: 'Đã chốt lịch mới.' },
+  giu: { ten: 'Giữ lịch cũ', thongBao: 'Đã giữ lịch cũ.' },
+  lamLai: { ten: 'Yêu cầu đề xuất lại', thongBao: 'Đã trả lại đề xuất. Thư ký có thể chọn lịch khác.' },
+  huy: { ten: 'Hủy cuộc họp', thongBao: 'Đã hủy cuộc họp và tạo thông báo cho người liên quan.' },
+}
+
+const NHAN_EMAIL_DOI_LICH = { CHO_GUI: 'Chờ gửi', DA_GUI: 'Đã gửi', LOI: 'Chưa gửi được' }
+
+function EmailDoiLich({ lichHopId, token }) {
+  const [mo, setMo] = useState(false)
+  const [ketQua, setKetQua] = useState(null)
+  const [loi, setLoi] = useState('')
+  const [dangGui, setDangGui] = useState(false)
+  const [lanTai, setLanTai] = useState(0)
+
+  useEffect(() => {
+    if (!mo) return undefined
+    const controller = new AbortController()
+    layEmailDoiLich(lichHopId, token, controller.signal)
+      .then((duLieu) => {
+        if (!controller.signal.aborted) {
+          setKetQua(duLieu)
+          setLoi('')
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoi(error.message)
+      })
+    return () => controller.abort()
+  }, [mo, lichHopId, token, lanTai])
+
+  async function guiLai() {
+    if (dangGui) return
+    setDangGui(true)
+    setLoi('')
+    try {
+      setKetQua(await guiLaiEmailDoiLich(lichHopId, token))
+    } catch (error) {
+      setLoi(error.message)
+    } finally {
+      setDangGui(false)
+    }
+  }
+
+  const coLoiGui = ketQua?.email.some((muc) => muc.trangThai === 'LOI')
+  return (
+    <details className="rounded-lg border border-slate-200 p-3" onToggle={(event) => setMo(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-semibold">Email thông báo đề xuất dời lịch</summary>
+      {mo && <div className="mt-2 space-y-2 text-sm">
+        {loi && <p role="alert" className="text-rose-800">{loi}</p>}
+        {!ketQua && !loi && <p role="status">Đang tải trạng thái gửi email…</p>}
+        {ketQua?.email.length === 0 && <p>Chưa ghi nhận email gửi cho đề xuất này.</p>}
+        {ketQua?.email.length > 0 && <ul className="divide-y divide-slate-200">
+          {ketQua.email.map((muc) => (
+            <li key={`${muc.loai}-${muc.nguoiNhanId}`} className="flex flex-wrap items-center justify-between gap-1 py-2">
+              <span>{muc.hoTen || 'Người nhận'}{muc.loai === 'KHACH' && ' · Khách ngoài'}</span>
+              <NhanHoSo mau={muc.trangThai === 'LOI' ? 'do' : muc.trangThai === 'DA_GUI' ? 'luc' : 'vang'}>
+                {NHAN_EMAIL_DOI_LICH[muc.trangThai]}
+              </NhanHoSo>
+            </li>
+          ))}
+        </ul>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới</button>
+          {coLoiGui && ketQua.duocGuiLai && <button type="button" className={LOP_NUT_CHINH} disabled={dangGui} onClick={guiLai}>
+            {dangGui ? 'Đang gửi lại…' : 'Gửi lại email lỗi'}
+          </button>}
+        </div>
+      </div>}
+    </details>
+  )
+}
+
+function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, quanLyEmail }) {
+  const [quyen, setQuyen] = useState(null)
+  const [tienDo, setTienDo] = useState(null)
+  const [loiTai, setLoiTai] = useState('')
+  const [lanTai, setLanTai] = useState(0)
+  const [thaoTac, setThaoTac] = useState(null)
+  const [dangLuu, setDangLuu] = useState(false)
+  const [daXuLy, setDaXuLy] = useState(false)
+  const [loiXuLy, setLoiXuLy] = useState('')
+  const lichHopId = lich.lichHopId
+
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.allSettled([
+      layChiTietLichCalendar(lichHopId, token, controller.signal),
+      xemTienDoDoiLich(lichHopId, token, controller.signal),
+    ]).then(([chiTiet, phanHoi]) => {
+      if (controller.signal.aborted) return
+      setQuyen(chiTiet.status === 'fulfilled' ? chiTiet.value : null)
+      setTienDo(phanHoi.status === 'fulfilled' ? phanHoi.value : null)
+      const loi = [chiTiet, phanHoi].find((muc) => muc.status === 'rejected' && muc.reason?.status !== 403)
+      setLoiTai(loi?.reason?.message ?? '')
+    })
+    return () => controller.abort()
+  }, [lichHopId, token, phienDongBo, lanTai])
+
+  const dangChoXuLy = quyen?.lich?.trangThai === 'DE_XUAT'
+  const coTheChot = dangChoXuLy && quyen.duocXacNhan && tienDo?.duocChot === true
+  const coTheXuLy = {
+    chot: coTheChot,
+    giu: dangChoXuLy && quyen.duocGiuLichCu,
+    lamLai: dangChoXuLy && quyen.duocDeXuatLaiDoiLich,
+    huy: dangChoXuLy && quyen.duocHuyCuocHop,
+  }
+
+  async function xuLy(event) {
+    event.preventDefault()
+    if (!coTheXuLy[thaoTac] || dangLuu || daXuLy) return
+    const lyDo = String(new FormData(event.currentTarget).get('lyDo') ?? '').trim()
+    if (thaoTac !== 'chot' && !lyDo) return setLoiXuLy('Nhập lý do trước khi xác nhận.')
+    setLoiXuLy('')
+    setDangLuu(true)
+    try {
+      if (thaoTac === 'chot') await xacNhanLichHop(lichHopId, token)
+      if (thaoTac === 'giu') await xuLyLichKhongDuyet(lichHopId, 'tu-choi', lyDo, token)
+      if (thaoTac === 'lamLai') await xuLyLichKhongDuyet(lichHopId, 'tra-lai', lyDo, token)
+      if (thaoTac === 'huy') await huyCuocHop(lich.cuocHopId, lyDo, token)
+      setDaXuLy(true)
+      setThaoTac(null)
+      onDaXuLy(THAO_TAC_DOI_LICH[thaoTac].thongBao)
+    } catch (error) {
+      setLoiXuLy(error.message)
+      setLanTai((lan) => lan + 1)
+    } finally {
+      setDangLuu(false)
+    }
+  }
+
+  function moThaoTac(ma) {
+    setLoiXuLy('')
+    setThaoTac(ma)
+  }
+
+  return (
+    <TienDoDoiLich
+      daXuLy={daXuLy}
+      tienDo={tienDo}
+      KhungGio={KhungGio}
+      lichCu={lichCu}
+      loaiHinh={loaiHinh}
+      lich={lich}
+      dinhDangThoiGian={dinhDangThoiGian}
+      dangChoXuLy={dangChoXuLy}
+      quanLyEmail={quanLyEmail}
+      EmailDoiLich={EmailDoiLich}
+      lichHopId={lichHopId}
+      token={token}
+      loiTai={loiTai}
+      setLanTai={setLanTai}
+      quyen={quyen}
+      coTheChot={coTheChot}
+      moThaoTac={moThaoTac}
+      thaoTac={thaoTac}
+      THAO_TAC_DOI_LICH={THAO_TAC_DOI_LICH}
+      setThaoTac={setThaoTac}
+      dangLuu={dangLuu}
+      xuLy={xuLy}
+      loiXuLy={loiXuLy}
+      coTheXuLy={coTheXuLy}
+    />
+  )
+}

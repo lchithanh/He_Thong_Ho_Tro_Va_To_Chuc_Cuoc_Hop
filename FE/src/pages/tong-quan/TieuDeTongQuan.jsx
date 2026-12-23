@@ -5,7 +5,7 @@ export default function TieuDeTongQuan({ nguoiDung, coDeXuat, coLichHop, thuKyMa
 
   return (
     <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/TieuDeTongQuan.jsx' : undefined} className="em-dashboard-hero">
-      <div className="em-dashboard-hero-content">
+      <div className="em-dashboard-hero-content flex w-full flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h1>{nguoiDung?.hoTen ? `Xin chào, ${nguoiDung.hoTen}` : 'Tổng quan cuộc họp'}</h1>
           <p className="em-dashboard-secretary">{[nguoiDung?.tenPhongBan, nguoiDung?.truongPhong && nguoiDung?.maVaiTro === 'CAN_BO' ? 'Trưởng phòng' : nguoiDung?.tenVaiTro].filter(Boolean).join(' · ') || 'Không gian điều hành cuộc họp'}</p>

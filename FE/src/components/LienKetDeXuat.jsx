@@ -2,7 +2,7 @@ export default function LienKetDeXuat({ noiDung = '' }) {
   const cacDong = noiDung.split(/\r?\n/).map((dong) => dong.trim()).filter(Boolean)
 
   return (
-    <ul className="space-y-1">
+    <ul data-giao-dien={import.meta.env.DEV ? 'components/LienKetDeXuat.jsx' : undefined} className="space-y-1">
       {cacDong.map((dong, i) => {
         const url = URL.canParse(dong) ? new URL(dong) : null
         const hopLe = url && ['https:', 'http:'].includes(url.protocol)

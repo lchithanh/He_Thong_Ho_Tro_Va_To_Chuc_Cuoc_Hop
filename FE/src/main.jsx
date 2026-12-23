@@ -10,7 +10,7 @@ import './style/eMeetingUxRefresh.css'
 import ThongBaoThaoTac from './components/ThongBaoThaoTac.jsx'
 import App from './App.jsx'
 import KhungLoiGiaoDien from './components/KhungLoiGiaoDien.jsx'
-import CongKhach from './pages/thamdu/CongKhach.jsx'
+import CongKhach from './pages/khach/TrangCongKhach.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

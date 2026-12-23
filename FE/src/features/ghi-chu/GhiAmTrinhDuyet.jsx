@@ -139,7 +139,7 @@ export default function GhiAmTrinhDuyet({disabled, onFile, onStatusChange}) {
     } finally { starting.current = false }
   }
 
-  return <div className="space-y-3 rounded-xl border p-3">
+  return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/GhiAmTrinhDuyet.jsx' : undefined} className="space-y-3 rounded-xl border p-3">
     <h4 className="font-semibold">Ghi âm trực tiếp</h4>
     <label className="block text-sm font-medium">Nguồn âm thanh
       <select className="mt-1 block w-full rounded-lg border p-2" disabled={disabled || status !== 'idle'} value={source} onChange={e => { setSource(e.target.value); E('') }}>
@@ -172,3 +172,4 @@ export default function GhiAmTrinhDuyet({disabled, onFile, onStatusChange}) {
     {error && <p role="alert" className="text-rose-700">{error}</p>}
   </div>
 }
+

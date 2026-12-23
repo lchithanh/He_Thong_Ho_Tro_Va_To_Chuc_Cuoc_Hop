@@ -45,7 +45,7 @@ export function NoiDungSoanThao({ noiDung, className = '' }) {
     if (ds && khoi.at(-1)?.loai === loai) khoi.at(-1).dong.push(ds[2])
     else khoi.push({ loai, dong: [ds ? ds[2] : dong.replace(/^(?:## |> )/, '')] })
   }
-  return <div className={'whitespace-pre-wrap wrap-anywhere ' + className}>
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/SoanThaoVanBan.jsx' : undefined} className={'whitespace-pre-wrap wrap-anywhere ' + className}>
     {khoi.map(({ loai: Loai, dong, rows }, index) => {
       if(Loai==='table')return <table key={index} className="my-2 w-full table-fixed border-collapse text-sm"><thead><tr>{dong.map((v,i)=><th key={i} className="border border-slate-400 p-1.5 text-left break-words">{v}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j} className="border border-slate-400 p-1.5 align-top break-words">{v}</td>)}</tr>)}</tbody></table>
       if (Loai === 'ul' || Loai === 'ol') {
@@ -95,7 +95,7 @@ export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaPro
     onDinhDang?.(o.form)
   }
 
-  return <div className="min-w-0 space-y-1.5">
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/SoanThaoVanBan.jsx' : undefined} className="min-w-0 space-y-1.5">
     <label htmlFor={id} className="text-sm font-semibold">{nhan}</label>
     <div className="overflow-hidden rounded-lg border border-slate-300 phong-toi:border-phong-vien">
       <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-1.5 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">

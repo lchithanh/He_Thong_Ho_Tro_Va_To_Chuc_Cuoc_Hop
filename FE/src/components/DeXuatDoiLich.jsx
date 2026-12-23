@@ -21,7 +21,7 @@ export default function DeXuatDoiLich({ muc, gui, mo }) {
     finally { setBan(false) }
   }
   const phut=Math.ceil((han-gio)/60000)
-  return <section className="space-y-3 rounded-2xl border border-amber-300 bg-white p-4 text-slate-900 shadow-sm sm:p-5">
+  return <section data-giao-dien={import.meta.env.DEV ? 'components/DeXuatDoiLich.jsx' : undefined} className="space-y-3 rounded-2xl border border-amber-300 bg-white p-4 text-slate-900 shadow-sm sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
       <span role="status" className="text-amber-900">{muc.laChuTri?'Chủ trì · ':''}{het?'Đã hết hạn':muc.dongY==null?'Cần phản hồi dời lịch':muc.dongY?'Bạn đã đồng ý lịch mới':'Bạn không đồng ý lịch mới'}</span>
       <span className="rounded-lg bg-amber-50 px-3 py-1 text-amber-950">Hạn {dinhDangNgayGio(muc.hanPhanHoi)}{!het && phut>0 && phut<=60 ? ' · Còn '+phut+' phút':''}</span>
@@ -40,7 +40,7 @@ export default function DeXuatDoiLich({ muc, gui, mo }) {
 
 export function SoSanhLich({ muc }) {
   return <>
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div data-giao-dien={import.meta.env.DEV ? 'components/DeXuatDoiLich.jsx' : undefined} className="grid gap-2 sm:grid-cols-2">
       {[false,true].map(moi=>{
         const bat=moi?muc.batDauMoi:muc.batDauCu
         const ket=moi?muc.ketThucMoi:muc.ketThucCu

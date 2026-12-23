@@ -1,6 +1,6 @@
 export default function TienDoBoPhieu({ nhan, daChon, tong, mau = 'xanh' }) {
   const du = tong > 0 && daChon === tong
-  return <div className="space-y-1.5">
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/TienDoBoPhieu.jsx' : undefined} className="space-y-1.5">
     <div role="status" className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
       <span>{nhan}</span>
       <span className={`rounded-full px-2 py-0.5 tabular-nums ${du

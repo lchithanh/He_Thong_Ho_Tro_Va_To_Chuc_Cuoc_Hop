@@ -30,7 +30,7 @@ export default function GoiYLich({ cuocHopId, token, ngay, thoiLuong, onChon }) 
     setDaChon(m.batDau + '|' + m.phongHopId)
     onChon(m)
   }
-  return <section className="em-assistant rounded-md border p-3 space-y-3">
+  return <section data-giao-dien={import.meta.env.DEV ? 'components/GoiYLich.jsx' : undefined} className="em-assistant rounded-md border p-3 space-y-3">
     <div>
       <h3 className="font-semibold">Gợi ý khung giờ phù hợp</h3>
       <p className="text-xs text-slate-600 mt-1">Tìm 5 ngày từ ngày được chọn, 08:00–17:00. Ưu tiên ít người bận, phòng còn trống và đủ chỗ cho thành viên, chủ trì, thư ký và khách mời. Không xác định được lịch cá nhân của khách ngoài hệ thống.</p>

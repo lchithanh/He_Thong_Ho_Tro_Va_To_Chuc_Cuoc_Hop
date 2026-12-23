@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export function ChoDuLieu({ children }) {
-  return <div role="status" className="em-wait-data">
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/TrangThaiCho.jsx' : undefined} role="status" className="em-wait-data">
     <span>{children}</span>
     <div aria-hidden="true"><i/><i/><i/></div>
   </div>
@@ -14,7 +14,7 @@ export function ChoSoanThao({ dungAi }) {
     const timer = setInterval(() => setGiay(Math.floor((Date.now() - start) / 1000)), 1000)
     return () => clearInterval(timer)
   }, [])
-  return <div className="em-wait-draft">
+  return <div data-giao-dien={import.meta.env.DEV ? 'components/TrangThaiCho.jsx' : undefined} className="em-wait-draft">
     <div className="flex items-center gap-3">
       <span className="em-signal" aria-hidden="true"><i/><i/><i/><i/><i/></span>
       <strong role="status">{dungAi ? 'AI đang soạn dự thảo…' : 'Đang tổng hợp nguồn nội bộ…'}</strong>

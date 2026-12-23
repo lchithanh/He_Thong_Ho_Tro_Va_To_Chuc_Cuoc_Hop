@@ -1,6 +1,6 @@
 import { baoKetQua } from '../services/thongBaoThaoTac.js'
 import { useCallback, useState } from 'react'
-import { NoiDungXemTruoc } from '../pages/thuky/XemTruocTepKeHoach.jsx'
+import { NoiDungXemTruoc } from '../pages/ke-hoach/XemTruocTepKeHoach.jsx'
 import Eye from 'lucide-react/dist/esm/icons/eye.mjs'
 import Download from 'lucide-react/dist/esm/icons/download.mjs'
 import { docPhanHoiJson, goiApi } from '../api/apiClient.js'
@@ -53,7 +53,7 @@ export default function TepHoSo({ duongDan, token, maMoi, ten, dinhDang, file, t
     : 'font-semibold text-emerald-800 underline disabled:opacity-60 phong-toi:text-phong-xanh'
 
   return (
-    <div className="min-w-0 space-y-2">
+    <div data-giao-dien={import.meta.env.DEV ? 'components/TepHoSo.jsx' : undefined} className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {tomTat}
         <div className="flex shrink-0 flex-wrap gap-2">

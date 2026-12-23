@@ -74,7 +74,7 @@ export default function LichNgang({ ngayHienThi, lichTungNgay, ngayChon, bayGio,
   }
 
   return (
-    <div ref={vungCuon} role="region" aria-label="Lịch ngang theo giờ" tabIndex={0}
+    <div data-giao-dien={import.meta.env.DEV ? 'lichhop/LichNgang.jsx' : undefined} ref={vungCuon} role="region" aria-label="Lịch ngang theo giờ" tabIndex={0}
       className="max-h-[min(68dvh,680px)] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600">
       <div style={{ width: RONG_NGAY + 24 * CHIEU_CAO_GIO }}>
         <div className="sticky top-0 z-30 flex border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
