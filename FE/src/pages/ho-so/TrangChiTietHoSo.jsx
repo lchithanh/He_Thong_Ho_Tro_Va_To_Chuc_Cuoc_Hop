@@ -253,6 +253,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
   const dangToChuc = chiTiet?.trangThai === 'DA_DUYET'
     && chiTiet.buocXuLyHienTai === 'THU_KY_TO_CHUC'
   const laThuKy = chiTiet?.duocToChuc === true
+  const [moSoanKetLuan, setMoSoanKetLuan] = useState(false)
   const coLichXacNhan = chiTiet?.coLichDaXacNhan === true
   const dangMoCapNhatKeHoach = moFormCapNhatKeHoach && laThuKy && dangToChuc
   const hienFormKeHoach = !chiXem && (dangLapKeHoach || dangMoCapNhatKeHoach)
@@ -683,8 +684,11 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                   )
                 )}
 
-                {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi) && (
-                  <VanBanCuaHoSo key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
+                {(chiXem || !laThuKy) && ['bien-ban', 'ket-luan'].includes(tabHienThi)
+                  && !(tabHienThi === 'ket-luan' && laThuKy && daKetThuc && moSoanKetLuan) && (
+                  <VanBanCuaHoSo tenThuKy={chiTiet.tenThuKyCuocHop}
+                    onSoanKetLuan={laThuKy && daKetThuc && chiXem ? () => setMoSoanKetLuan(true) : undefined}
+                    key={tabHienThi} loai={tabHienThi} cuocHopId={cuocHopId} token={token}
                     tenChuTri={chiTiet.tenNguoiChuTri} choPhepDieuChinh={laChuTri && daKetThuc} choPhepXuLy={laChuTri && daKetThuc} onPhatHanh={taiLaiSauPhatHanh} />
                 )}
 
@@ -699,7 +703,7 @@ export default function ChiTietDeXuat({ cuocHopId, token, nguoiDung, onQuayLai, 
                   />
                 )}
 
-                {!chiXem && laThuKy && tabHienThi === 'ket-luan' && daKetThuc && (
+                {(!chiXem || moSoanKetLuan) && laThuKy && tabHienThi === 'ket-luan' && daKetThuc && (
                   <KetLuanThuKy
                     key={`ket-luan-${cuocHopId}`}
                     cuocHopId={cuocHopId}

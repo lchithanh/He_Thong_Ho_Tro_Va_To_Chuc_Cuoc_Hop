@@ -18,7 +18,7 @@ const TEN_TRANG_THAI = {
   DA_PHE_DUYET: 'Đã duyệt', BI_TRA_LAI: 'Bị trả lại', DA_PHAT_HANH: 'Đã phát hành',
 }
 
-export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = false, choPhepDieuChinh = false, onPhatHanh, tenChuTri }) {
+export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = false, choPhepDieuChinh = false, onPhatHanh, tenChuTri, tenThuKy, onSoanKetLuan }) {
   const phienDongBo = useDongBoDuLieu()
   const [vanBan, setVanBan] = useState(undefined)
   const [loi, setLoi] = useState('')
@@ -99,6 +99,18 @@ export default function VanBanCuaHoSo({ loai, cuocHopId, token, choPhepXuLy = fa
 
   if (loi) return <p role="alert" className="text-sm text-red-800">{loi}</p>
   if (vanBan === undefined) return <p role="status" className="text-sm">Đang tải văn bản…</p>
+  if (laKetLuan && (!vanBan || (onSoanKetLuan && ['NHAP', 'BI_TRA_LAI'].includes(vanBan.trangThai)))) {
+    return <section className="space-y-3 rounded-xl border border-slate-200 p-5 phong-toi:border-phong-vien">
+      <h3 className="font-semibold">{!vanBan ? 'Chưa có kết luận cuộc họp' :
+        vanBan.trangThai === 'BI_TRA_LAI' ? 'Kết luận cần chỉnh sửa' : 'Kết luận đang soạn'}</h3>
+      {onSoanKetLuan ? <>
+        <p className="text-sm">Bạn có thể lưu nháp, đối chiếu nội dung và trình chủ trì duyệt.</p>
+        <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          onClick={onSoanKetLuan}>{vanBan ? 'Tiếp tục soạn kết luận' : 'Soạn kết luận'}</button>
+      </> : <p className="text-sm">Thư ký phụ trách{tenThuKy ? ' (' + tenThuKy + ')' : ''} soạn và trình kết luận.
+        {choPhepXuLy ? ' Bạn có thể duyệt hoặc trả lại sau khi thư ký trình.' : ' Tài khoản hiện tại đang ở chế độ xem.'}</p>}
+    </section>
+  }
   if (!vanBan) return <p className="text-sm">Chưa có văn bản cho cuộc họp này.</p>
   return (
     <KhongGianVanBan coCheDo cheDoDoc chiDoc={!choPhepXuLy && !choPhepDieuChinh} tenLoai={laKetLuan ? 'Kết luận' : 'Biên bản'} trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai])} banXem={(
