@@ -12,8 +12,8 @@ import CuocHopDangDienRa from '../pages/thamdu/CuocHopDangDienRa.jsx'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
 import PhongCuocHop from '../pages/thamdu/PhongCuocHop.jsx'
 import BoCucChung from './BoCucChung.jsx'
-import TongQuanCuocHop from '../pages/TongQuanCuocHop.jsx'
-import TieuDeTongQuanCuocHop from '../pages/TieuDeTongQuanCuocHop.jsx'
+import TrangTongQuan from '../pages/tong-quan/TrangTongQuan.jsx'
+import TieuDeTongQuan from '../pages/tong-quan/TieuDeTongQuan.jsx'
 import ChiTietDeXuat from '../pages/thuky/ChiTietDeXuat.jsx'
 import { useKetNoiHoSo } from '../services/useKetNoiHoSo.js'
 import { useSoViecChoXuLy } from './useSoViecChoXuLy.js'
@@ -224,7 +224,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
       {oTongQuan && <ChotLichNhanh token={token} danhSach={duLieu['doi-lich-can-xu-ly']?.hoSo}
         onMo={id=>setHoSoDangXem({ id, tab: 'ke-hoach', chiXem: false })} />}
       {oTongQuan && (
-        <TieuDeTongQuanCuocHop
+        <TieuDeTongQuan
           nguoiDung={nguoiDung}
           coDeXuat={cacMuc.some(({ id }) => id === 'de-xuat-cua-toi')}
           coLichHop={cacMuc.some(({ id }) => id === 'lich-hop')}
@@ -297,7 +297,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           onLapLich={lapLichTuHoSo}
         />
       ) : (
-        <TongQuanCuocHop
+        <TrangTongQuan
           key={nguoiDung.nguoiDungId} nguoiDung={nguoiDung}
           cuocHopDangDienRa={<CuocHopDangDienRa token={token} onMoPhongHop={moPhongHop} oTongQuan />}
           token={token}

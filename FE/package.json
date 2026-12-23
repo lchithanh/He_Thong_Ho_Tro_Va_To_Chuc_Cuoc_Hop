@@ -12,7 +12,8 @@
     "test:route": "node --test src/layouts/dieuHuongUrl.test.js",
     "test:report": "node --test src/pages/baoCao.test.js src/pages/xuatBaoCao.test.js",
     "test:realtime": "node --test src/services/dongBoDuLieu.test.js",
-    "test:ai": "node --test src/api/aiApi.test.js"
+    "test:ai": "node --test src/api/aiApi.test.js",
+    "test:giao-dien": "node --test src/layouts/khung-chung/nhomDieuHuong.test.js src/components/giao-dien/quyChuanGiaoDien.test.js"
   },
   "dependencies": {
     "@stomp/stompjs": "^7.5.0",
