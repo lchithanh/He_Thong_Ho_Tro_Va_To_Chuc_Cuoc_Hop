@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDieuKienBatDau, diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
 import { diemDanhThanhVienCuocHop } from '../../api/thanhVienCuocHopApi.js'
@@ -69,7 +70,7 @@ export default function DieuKienBatDau({ cuocHopId, token, dangBatDau, onBatDau,
   const nhanBatDau = baoCao?.duocNgoaiLe ? baoCao.cheDoDemo ? 'Bắt đầu demo với lý do' : 'Bắt đầu với lý do'
     : baoCao?.batDauSom ? 'Bắt đầu cuộc họp sớm' : 'Bắt đầu cuộc họp'
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/DieuKienBatDau.jsx' : undefined} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-label="Điều kiện bắt đầu cuộc họp">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-label="Điều kiện bắt đầu cuộc họp">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-slate-900">Kiểm tra trước khi bắt đầu</h2>

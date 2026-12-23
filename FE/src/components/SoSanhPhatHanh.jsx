@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import { soSanhVanBan } from '../utils/soSanhVanBan.js'
 
@@ -7,7 +8,7 @@ export default function SoSanhPhatHanh({ lichSu }) {
   const [tu, setTu] = useState(ds.length - 2)
   const [den, setDen] = useState(ds.length - 1)
   if (ds.length < 2) return null
-  const chon = (ten, index, doi) => <label data-giao-dien={import.meta.env.DEV ? 'components/SoSanhPhatHanh.jsx' : undefined}>{ten} <select className="rounded border p-1" value={index} onChange={e=>doi(Number(e.target.value))}>
+  const chon = (ten, index, doi) => <label {...dauGiaoDien(import.meta.url)}>{ten} <select className="rounded border p-1" value={index} onChange={e=>doi(Number(e.target.value))}>
     {ds.map((m,i)=><option key={m.phienBan} value={i}>Bản {m.phienBan}</option>)}
   </select></label>
   const text = m => [m.tieuDe, m.noiDung].join('\n')

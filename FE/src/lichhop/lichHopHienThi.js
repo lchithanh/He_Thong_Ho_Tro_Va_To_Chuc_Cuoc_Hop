@@ -81,9 +81,7 @@ export function xepLichTrongNgay(danhSach, ngay) {
 }
 
 // Chuẩn hoá chuỗi tìm kiếm, kể cả khi nhập tiếng Việt không dấu.
-export function chuanHoaTimKiem(chuoi) {
-  return String(chuoi ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim()
-}
+export { chuanHoaTimKiem } from '../utils/timKiem.js'
 
 export function danhSachNgayLich(ngayChon, cheDo) {
   if (cheDo === 'ngay') return [ngayChon]

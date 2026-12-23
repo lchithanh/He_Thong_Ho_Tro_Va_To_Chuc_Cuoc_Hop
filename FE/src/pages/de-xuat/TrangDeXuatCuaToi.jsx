@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import ThongTinDeXuat from './ThongTinDeXuat.jsx'
 import NoiDungVaThoiGian from './NoiDungVaThoiGian.jsx'
 import ThanhPhanDuKien from './ThanhPhanDuKien.jsx'
@@ -11,7 +13,7 @@ import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 
 import { HopThoaiHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 
 import DanhSachDeXuatCuaToi from './DanhSachDeXuatCuaToi.jsx'
 import { mauDeXuatTuHoSo, kiemTraGioGui } from '../dexuat/mauDeXuat.js'
@@ -416,7 +418,7 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/TrangDeXuatCuaToi.jsx' : undefined} className="w-full">
+    <div {...dauGiaoDien(import.meta.url)} className="w-full">
       <div hidden={moForm}>
         <DanhSachDeXuatCuaToi key={lanTao} danhSach={danhSach} loiTai={loiTai} loi={loi}
           thongBao={thongBao} dangGui={dangGui} coThuKy={coThuKy} nutTao={nutTao}
@@ -441,9 +443,9 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           </label>}
           {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
-              onClick={() => { setBanNhapSua(banNhapGui); setBanNhapGui(null); setLoi('') }}>Sửa bản nháp</button>
-            <button type="submit" className={LOP_NUT_CHINH} disabled={dangGui}>{dangGui ? 'Đang gửi…' : 'Xác nhận gửi'}</button>
+            <NutBam type="button" kieu="phu" disabled={dangGui}
+              onClick={() => { setBanNhapSua(banNhapGui); setBanNhapGui(null); setLoi('') }}>Sửa bản nháp</NutBam>
+            <NutBam type="submit" kieu="chinh" disabled={dangGui}>{dangGui ? 'Đang gửi…' : 'Xác nhận gửi'}</NutBam>
           </div>
         </form>
       </HopThoaiHoSo>}
@@ -484,17 +486,17 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           </label>
           {loi && <p role="alert" className="text-sm text-rose-800">{loi}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
-              onClick={() => { setBanNhapSua(null); setLoi('') }}>Đóng</button>
-            <button className={LOP_NUT_CHINH} type="submit" disabled={dangGui}>{dangGui ? 'Đang lưu…' : 'Lưu bản nháp'}</button>
+            <NutBam type="button" kieu="phu" disabled={dangGui}
+              onClick={() => { setBanNhapSua(null); setLoi('') }}>Đóng</NutBam>
+            <NutBam kieu="chinh" type="submit" disabled={dangGui}>{dangGui ? 'Đang lưu…' : 'Lưu bản nháp'}</NutBam>
           </div>
         </form>
       </HopThoaiHoSo>}
       <form key={khoaForm} className="em-proposal" hidden={!moForm} onSubmit={taoDeXuat}>
         <div className={LOP_KHOI}>
-          <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => chuyenManHinh(false)}>
+          <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => chuyenManHinh(false)}>
             <ArrowLeft size={16} aria-hidden="true" /> Về danh sách đề xuất
-          </button>
+          </NutBam>
           <TieuDeHoSo Icon={FileText} cap="h1">
             <span ref={tieuDeForm} tabIndex={-1} className="text-lg">Tạo đề xuất cuộc họp</span>
           </TieuDeHoSo>
@@ -579,10 +581,10 @@ export default function DeXuatCuaToi({ token, nguoiDung, onXemCuocHop }) {
           {loi && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">{loi}</p>}
           {!coThuKy && <p className="text-sm text-slate-600">Bạn có thể lưu nháp và gửi sau khi có thư ký nhận đề xuất.</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="submit" value="nhap" disabled={dangGui || chuaCoPhongBan}
-              className={LOP_NUT_PHU}>Lưu nháp</button>
-            <button type="submit" value="gui" disabled={dangGui || !coThuKy || chuaCoPhongBan}
-              className={LOP_NUT_CHINH}><Send size={16} aria-hidden="true" /> Gửi thư ký</button>
+            <NutBam type="submit" value="nhap" disabled={dangGui || chuaCoPhongBan}
+              kieu="phu">Lưu nháp</NutBam>
+            <NutBam type="submit" value="gui" disabled={dangGui || !coThuKy || chuaCoPhongBan}
+              kieu="chinh"><Send size={16} aria-hidden="true" /> Gửi thư ký</NutBam>
           </div>
           {dangGui && <p role="status" className="text-right text-sm text-slate-600">Đang lưu đề xuất…</p>}
         </div>

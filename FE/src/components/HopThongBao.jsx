@@ -1,3 +1,5 @@
+import NutBam from './giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { ChoDuLieu } from './TrangThaiCho.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
@@ -49,10 +51,10 @@ function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
   const chiSo = [...new Set([0, trang - 1, trang, trang + 1, soTrang - 1])]
     .filter((muc) => muc >= 0 && muc < soTrang).sort((a, b) => a - b)
   return (
-    <footer data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
+    <footer {...dauGiaoDien(import.meta.url)} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
       <span className={LOP_CHU_PHU}>Hiển thị {tong ? trang * coTrang + 1 : 0}–{Math.min((trang + 1) * coTrang, tong)} / {tong}</span>
       <nav aria-label="Phân trang thông báo" className="flex flex-wrap items-center gap-1">
-        <button type="button" className={LOP_NUT_PHU} disabled={trang === 0} onClick={() => onTrang(trang - 1)}>Trước</button>
+        <NutBam type="button" kieu="phu" disabled={trang === 0} onClick={() => onTrang(trang - 1)}>Trước</NutBam>
         {chiSo.map((muc, index) => (
           <span key={muc} className="inline-flex items-center gap-1">
             {index > 0 && muc - chiSo[index - 1] > 1 && <span aria-hidden="true">…</span>}
@@ -61,7 +63,7 @@ function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
               onClick={() => onTrang(muc)}>{muc + 1}</button>
           </span>
         ))}
-        <button type="button" className={LOP_NUT_PHU} disabled={trang + 1 >= soTrang} onClick={() => onTrang(trang + 1)}>Sau</button>
+        <NutBam type="button" kieu="phu" disabled={trang + 1 >= soTrang} onClick={() => onTrang(trang + 1)}>Sau</NutBam>
       </nav>
       <label className="flex items-center gap-2">Số mục mỗi trang
         <select className={LOP_TRUONG + ' w-auto'} value={coTrang} onChange={(event) => onCoTrang(Number(event.target.value))}>
@@ -200,38 +202,38 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
   }
 
   return <>
-    <button data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setTinBauChon(null); setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
+    <button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU + ' relative'} onClick={() => { setTinBauChon(null); setDangXem(null); setLoi(''); setLoiTai(''); setDangTai(true); setMo(true) }}
       aria-label={chuaDoc ? `Thông báo, ${chuaDoc} chưa đọc` : tieuDe} title={tieuDe}>
       <Bell ref={chuong} style={{ transformOrigin: "50% 15%" }} size={18} aria-hidden="true" />{nhomId != null && <span>{tieuDe}</span>}
       {chuaDoc > 0 && <span key={chuaDoc} aria-hidden="true" className="em-unread-count em-bell-count absolute -right-1.5 -top-1.5 rounded-full bg-rose-700 px-1.5 text-xs text-white">
         {chuaDoc > 99 ? '99+' : chuaDoc}
       </span>}
     </button>
-    {hienThongBaoBauChon && tinBauChon && !mo && <aside data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} role="status" className="fixed right-4 top-20 z-[70] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-blue-200 bg-white p-4 text-slate-900 shadow-lg">
+    {hienThongBaoBauChon && tinBauChon && !mo && <aside {...dauGiaoDien(import.meta.url)} role="status" className="fixed right-4 top-20 z-[70] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-blue-200 bg-white p-4 text-slate-900 shadow-lg">
       <div className="flex items-start justify-between gap-3"><strong>{tinBauChon.tieuDe}</strong><button type="button" aria-label="Ẩn thông báo" onClick={()=>setTinBauChon(null)}><X size={18}/></button></div>
       <p className="mt-2 text-sm wrap-anywhere">{tinBauChon.noiDung}</p>
       {coDich(tinBauChon) && <button type="button" className={LOP_NUT_PHU + ' mt-3'} disabled={dangLuu} onClick={async()=>{const tin=tinBauChon;if (!tin.daDoc && !await doc(tin.id)) return;setTinBauChon(null);onMoLienQuan(tin)}}>Mở bầu chọn</button>}
     </aside>}
     {mo && <HopThoaiHoSo gon tieuDe={tieuDe} Icon={Bell} dangLuu={dangLuu} onDong={() => setMo(false)}
       thaoTac={<>
-        <button data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} type="button" className={LOP_NUT_PHU} disabled={dangLuu || dangTai || !danhSach || !chuaDoc} onClick={() => doc()}>
+        <button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU} disabled={dangLuu || dangTai || !danhSach || !chuaDoc} onClick={() => doc()}>
           Đánh dấu tất cả đã đọc
         </button>
-        <button data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} type="button" aria-label="Đóng thông báo" className={LOP_NUT_PHU} disabled={dangLuu}
+        <button {...dauGiaoDien(import.meta.url)} type="button" aria-label="Đóng thông báo" className={LOP_NUT_PHU} disabled={dangLuu}
           onClick={() => setMo(false)}><X size={18} aria-hidden="true" /></button>
       </>}>
-      <div data-giao-dien={import.meta.env.DEV ? 'components/HopThongBao.jsx' : undefined} className="space-y-4 text-sm">
+      <div {...dauGiaoDien(import.meta.url)} className="space-y-4 text-sm">
         {loi && <p role="alert" className="text-rose-800 phong-toi:text-phong-do">{loi}</p>}
         {loiTai && <div role="alert" className="flex flex-wrap items-center gap-3 text-rose-800 phong-toi:text-phong-do">
-          {loiTai}<button type="button" className={LOP_NUT_PHU} onClick={() => { setLoiTai(''); setDangTai(true); setLanTai((lan) => lan + 1) }}>Tải lại</button>
+          {loiTai}<NutBam type="button" kieu="phu" onClick={() => { setLoiTai(''); setDangTai(true); setLanTai((lan) => lan + 1) }}>Tải lại</NutBam>
         </div>}
         {dangXem ? (
           <article className="space-y-3 rounded-xl border border-slate-200 p-4 phong-toi:border-phong-vien">
-            <button type="button" className={LOP_NUT_PHU} onClick={() => setDangXem(null)}>Về danh sách</button>
+            <NutBam type="button" kieu="phu" onClick={() => setDangXem(null)}>Về danh sách</NutBam>
             <div className="flex flex-wrap items-center gap-2"><h3 className="text-base font-bold wrap-anywhere">{dangXem.tieuDe}</h3><NhanLoaiThongBao muc={dangXem} /></div>
             <time className={LOP_CHU_PHU}>{dinhDangNgayGio(dangXem.ngayTao)}</time>
             <p className="whitespace-pre-wrap wrap-anywhere">{dangXem.noiDung}</p>
-            {coDich(dangXem) && <button type="button" className={LOP_NUT_PHU} onClick={() => { setMo(false); onMoLienQuan(dangXem) }}>Mở nội dung liên quan <ChevronRight size={16} aria-hidden="true" /></button>}
+            {coDich(dangXem) && <NutBam type="button" kieu="phu" onClick={() => { setMo(false); onMoLienQuan(dangXem) }}>Mở nội dung liên quan <ChevronRight size={16} aria-hidden="true" /></NutBam>}
           </article>
         ) : <>
           <nav aria-label="Lọc hộp thông báo" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien">

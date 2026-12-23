@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { LocHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_THE, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA } from '../../components/giaoDienPhongHop.js'
@@ -131,7 +133,7 @@ export default function DanhSachBieuQuyetChuTri({
     }
   }
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/bieu-quyet/DanhSachBieuQuyetChuTri.jsx' : undefined} className="space-y-3">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-3">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Vote}>Biểu quyết của cuộc họp</TieuDeHoSo>
         {danhSachLoc?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm biểu quyết"
@@ -151,16 +153,16 @@ export default function DanhSachBieuQuyetChuTri({
           {lichSuLai.filter(l=>l.phienGocId===muc.bieuQuyetId && danhSach?.some(b=>b.bieuQuyetId===l.phienMoiId)).map(l=><p key={l.phienMoiId} className={LOP_CHU_PHU}>Đã có phiên biểu quyết lại #{l.phienMoiId}</p>)}
           <div className="flex flex-wrap gap-2">
             {dangDienRa && muc.trangThai === 'NHAP' && (
-              <button type="button" disabled={dangXuLy} onClick={() => xuLyMo(muc.bieuQuyetId)} className={LOP_NUT_CHINH}>
+              <NutBam type="button" disabled={dangXuLy} onClick={() => xuLyMo(muc.bieuQuyetId)} kieu="chinh">
                 {idDangMo === muc.bieuQuyetId ? 'Đang mở…' : 'Mở biểu quyết'}
-              </button>
+              </NutBam>
             )}
             {onSua && muc.trangThai === 'NHAP' && (
               <>
                 {lichSuLai.some(l => l.phienMoiId === muc.bieuQuyetId)
                   ? <span className={LOP_CHU_PHU}>Đã khóa cấu hình biểu quyết lại. Xóa bản nháp và tạo lại nếu cần đổi thời lượng.</span>
-                  : <button type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} className={LOP_NUT_PHU}>Cập nhật</button>}
-                <button type="button" disabled={dangXuLy} onClick={() => xuLyXoa(muc)} className={LOP_NUT_XOA}>Xóa bản nháp</button>
+                  : <NutBam type="button" disabled={dangXuLy} onClick={() => onSua(muc.bieuQuyetId)} kieu="phu">Cập nhật</NutBam>}
+                <NutBam type="button" disabled={dangXuLy} onClick={() => xuLyXoa(muc)} kieu="nguyHiem">Xóa bản nháp</NutBam>
               </>
             )}
             {['DANG_MO', 'DA_DONG'].includes(muc.trangThai) && (

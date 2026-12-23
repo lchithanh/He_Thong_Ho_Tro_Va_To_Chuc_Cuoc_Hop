@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BangKiemTraKetThuc from './BangKiemTraKetThuc.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import MapPin from 'lucide-react/dist/esm/icons/map-pin.mjs'
@@ -38,7 +39,7 @@ export default function DieuHanhPhongHop({
   setLanKiemTra,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/DieuHanhPhongHop.jsx' : undefined} hidden={cheDoSoTay && !hienDieuHanh && !xacNhanKetThuc && !loiLuu} className={cheDoSoTay?'space-y-3 border-t border-slate-200 phong-toi:border-phong-vien p-3':LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
+    <section {...dauGiaoDien(import.meta.url)} hidden={cheDoSoTay && !hienDieuHanh && !xacNhanKetThuc && !loiLuu} className={cheDoSoTay?'space-y-3 border-t border-slate-200 phong-toi:border-phong-vien p-3':LOP_KHUNG + ' space-y-4 p-4 sm:p-5'} aria-label="Thông tin phiên họp">
       {mucHienTai.id === 'noi-dung' && <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['Chủ trì', hop.tenChuTri, Users],

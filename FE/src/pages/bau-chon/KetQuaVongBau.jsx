@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU } from '../../components/giaoDienPhongHop.js'
 
@@ -9,7 +10,7 @@ export default function KetQuaVongBau({
   soPhieu,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/KetQuaVongBau.jsx' : undefined} aria-label="Kết quả vòng bầu" className="min-w-0 space-y-3">
+    <section {...dauGiaoDien(import.meta.url)} aria-label="Kết quả vòng bầu" className="min-w-0 space-y-3">
     <h5 className="font-bold">{trangThai === 'DA_HUY' ? 'Thống kê phiếu đã nhận (không công bố người thắng)' : 'Kết quả vòng bầu'}</h5>
     <ul className="space-y-2">
     {ungVien.map((u) => <li className="rounded-lg border border-slate-200 p-2.5 phong-toi:border-phong-vien" key={u.ungVienId}>

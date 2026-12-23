@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { layChiTietDeXuat } from '../../api/cuocHopApi.js'
 import TaiLieuKeHoachThuKy from '../ke-hoach/TaiLieuKeHoach.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
@@ -7,7 +9,7 @@ import HoSoDaTrinh from './HoSoDaTrinh.jsx'
 import ThaoTacKeHoach from '../ke-hoach/ThaoTacKeHoach.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 import { FormDeXuatLich } from '../lich-hop/TrangLichHop.jsx'
 
 export default function KeHoachHoSo({
@@ -52,16 +54,16 @@ export default function KeHoachHoSo({
   loiTiepNhan,
 }) {
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/KeHoachHoSo.jsx' : undefined} className="space-y-6">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-6">
       {thongBaoTiepNhan && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{thongBaoTiepNhan}</p>}
       {dangLapKeHoach && !chiXem && choDoiLich === false && (
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <TieuDeHoSo Icon={CalendarDays} thaoTac={<>
-            {onLapLich && <button type="button" className={LOP_NUT_PHU} onClick={() => onLapLich(cuocHopId)}>Mở lịch tổng thể</button>}
-            <button type="button" className={LOP_NUT_CHINH} aria-expanded={moLichTaiHoSo}
+            {onLapLich && <NutBam type="button" kieu="phu" onClick={() => onLapLich(cuocHopId)}>Mở lịch tổng thể</NutBam>}
+            <NutBam type="button" kieu="chinh" aria-expanded={moLichTaiHoSo}
               onClick={() => moLichTaiHoSo ? setMoLichTaiHoSo(false) : moFormLich()}>
               {moLichTaiHoSo ? 'Đóng form lịch' : 'Tạo lịch đề xuất'}
-            </button>
+            </NutBam>
           </>}>Lập lịch cho cuộc họp</TieuDeHoSo>
           {moLichTaiHoSo && (
             <div className="space-y-2">

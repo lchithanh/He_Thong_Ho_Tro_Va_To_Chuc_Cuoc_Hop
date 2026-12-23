@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
@@ -5,7 +7,7 @@ import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import Clock from 'lucide-react/dist/esm/icons/clock.mjs'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_NUT_CHINH, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layKeHoachChoToiDuyet } from '../../api/cuocHopApi.js'
@@ -69,7 +71,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
   }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phe-duyet/KeHoachChoDuyet.jsx' : undefined} className={LOP_THE + ' em-approval-workspace space-y-4'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' em-approval-workspace space-y-4'}>
       <TieuDeHoSo Icon={FileClock} cap="h2" phu={danhSach && `${danhSach.length} hồ sơ được giao cho bạn`}>
         Kế hoạch và lịch chờ duyệt
       </TieuDeHoSo>
@@ -81,7 +83,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
       )}
       {loi && <div className="space-y-2 rounded-lg bg-rose-50 p-3">
         <p role="alert" className="text-sm text-rose-900">{loi}</p>
-        <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại hồ sơ</button>
+        <NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại hồ sơ</NutBam>
       </div>}
       {!loi && danhSach == null && <ChoDuLieu>Đang tải kế hoạch…</ChoDuLieu>}
       {Boolean(danhSach?.length) && <div className="em-approval-filters">
@@ -91,7 +93,7 @@ export default function KeHoachChoDuyet({ token, cuocHopCanDuyet }) {
         <div className="em-approval-results">
           <span role="status">Hiển thị <strong>{daLoc?.length ?? 0}</strong> / {danhSach.length} hồ sơ</span>
           <div className="flex flex-wrap items-center gap-2">
-            {coBoLoc && <button type="button" className={LOP_NUT_PHU} onClick={() => { setTuKhoa(''); setBoLoc('tat-ca'); setKhoangNgay({}) }}>Xóa bộ lọc</button>}
+            {coBoLoc && <NutBam type="button" kieu="phu" onClick={() => { setTuKhoa(''); setBoLoc('tat-ca'); setKhoangNgay({}) }}>Xóa bộ lọc</NutBam>}
             <label className="flex flex-wrap items-center gap-2 text-sm">Sắp xếp
               <select className="rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop" value={thuTu} onChange={event => setThuTu(event.target.value)}>
                 <option value="mac-dinh">Mặc định</option><option value="cu-nhat">Trình lâu nhất</option><option value="moi-nhat">Trình gần nhất</option>

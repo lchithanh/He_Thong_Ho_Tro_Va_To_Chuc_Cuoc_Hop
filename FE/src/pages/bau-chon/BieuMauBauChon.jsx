@@ -1,4 +1,6 @@
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
+import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauBauChon({
   gui,
@@ -32,7 +34,7 @@ export default function BieuMauBauChon({
   NUT,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BieuMauBauChon.jsx' : undefined} className="space-y-3 text-sm" onSubmit={async (event) => {
+    <form {...dauGiaoDien(import.meta.url)} className="space-y-3 text-sm" onSubmit={async (event) => {
       event.preventDefault()
       const form = event.currentTarget
       if (await gui('', { tieuDe: new FormData(form).get('tieuDe'), cheDoBauChon, ungVienIds: ungVienDaChon, cauHinhDeCu:{choDeCu,gioiHanDeCu,kieuDeCu,cuTriIds:cuTriDeCu}, cacVong: cacVong.map((v, i) => ({ ...v, soLuaChonMoiPhieu: v.kieuLuaChon === "FREE" ? (i === 0 ? Math.max(1,ungVienDaChon.length) : cacVong[i-1].soNguoiDuocChon) : v.soLuaChonMoiPhieu })) })) {
@@ -115,7 +117,7 @@ export default function BieuMauBauChon({
         </fieldset>
         {loi && <p role="alert" className="text-rose-800 phong-toi:text-phong-do">{loi}</p>}
         <div className="flex flex-wrap justify-end gap-2 pt-2">
-          <button type="button" className={LOP_NUT_PHU} onClick={dongForm}>Hủy</button>
+          <NutBam type="button" kieu="phu" onClick={dongForm}>Hủy</NutBam>
           <button className={NUT} disabled={choDeCu ? cuTriDeCu.length === 0 : ungVienDaChon.length === 0}>{dangGui ? 'Đang tạo…' : choDeCu ? 'Mở đề cử' : 'Tạo vòng 1'}</button>
         </div>
       </fieldset>

@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhieuBauChon from './PhieuBauChon.jsx'
 import KetQuaVongBau from './KetQuaVongBau.jsx'
 import BieuMauDeCu from './BieuMauDeCu.jsx'
@@ -8,7 +10,7 @@ import TienDoBoPhieu from '../../components/TienDoBoPhieu.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import { HopThoaiHoSo, LocHoSo, NhanHoSo, NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import { goiBauChon } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 
@@ -22,7 +24,7 @@ const TRANG_THAI = { NHAP: 'Chưa mở', DANG_MO: 'Đang nhận phiếu', DA_CHO
 
 function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false }) {
   return (
-    <ul data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BauChonCuocHop.jsx' : undefined} className={theUngVien ? 'grid gap-2 sm:grid-cols-2' : 'grid max-h-64 gap-1 overflow-auto rounded-lg border border-slate-200 p-2 phong-toi:border-phong-vien sm:grid-cols-2'}>
+    <ul {...dauGiaoDien(import.meta.url)} className={theUngVien ? 'grid gap-2 sm:grid-cols-2' : 'grid max-h-64 gap-1 overflow-auto rounded-lg border border-slate-200 p-2 phong-toi:border-phong-vien sm:grid-cols-2'}>
       {danhSach.map(({ nguoiDungId, hoTen }) => (
         <li key={nguoiDungId}>
           <label className={`flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 has-checked:border-blue-500
@@ -47,7 +49,7 @@ function DanhSachChon({ danhSach, gioiHan, daChon, setDaChon, theUngVien = false
 function TongHopBauChon({ ketQua }) {
   if (!ketQua.cacVong?.length) return null
   const dung = ketQua.cacVong.some(v => v.trangThai === 'DA_HUY')
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BauChonCuocHop.jsx' : undefined} className={LOP_NOI + ' space-y-2'} aria-label="Kết quả tổng hợp cuộc bầu">
+  return <section {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' space-y-2'} aria-label="Kết quả tổng hợp cuộc bầu">
     <h5 className="font-semibold">Kết quả tổng hợp</h5>
     {ketQua.loi ? <p role="alert" className="text-rose-800">Chưa xác minh được kết quả: {ketQua.loi}</p> :
       ketQua.daHoanTat ? <div><p className="font-semibold">Kết quả chung cuộc</p><ul className="list-disc pl-5">
@@ -85,7 +87,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
   const soDaBoPhieu = muc.thongKe?.soDaBoPhieu
   const soPhieu = soDaBoPhieu ?? Math.max(0, ...ungVien.map((muc) => muc.soLuotChon ?? 0))
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BauChonCuocHop.jsx' : undefined} id={`bau-chon-${vongBauId}`} tabIndex={-1} className="em-flow-card em-ballot scroll-mt-32 space-y-3">
+    <section {...dauGiaoDien(import.meta.url)} id={`bau-chon-${vongBauId}`} tabIndex={-1} className="em-flow-card em-ballot scroll-mt-32 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold">{lanBauPhu ? `Bầu phụ vòng ${soVong} · Lượt ${lanBauPhu}` : `Vòng ${soVong}`}</h4>
         <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TRANG_THAI[trangThai]}</NhanHoSo>
@@ -166,14 +168,14 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
           <summary className="cursor-pointer text-sm font-semibold text-amber-800">Dừng cuộc bầu chưa hoàn tất</summary>
           <p className={LOP_CHU_PHU}>Dừng các vòng còn dang dở. Phiếu và vòng đã chốt vẫn được lưu; không công bố người thắng chung cuộc.</p>
           <textarea aria-label="Lý do dừng cuộc bầu" className={LOP_TRUONG} maxLength={500} rows={2} value={lyDoDung} onChange={e => setLyDoDung(e.target.value)} />
-          <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDoDung.trim()} onClick={() => {
+          <NutBam type="button" kieu="phu" disabled={dangGui || !lyDoDung.trim()} onClick={() => {
             if (window.confirm('Dừng cuộc bầu này? Không thể mở lại các vòng đã dừng.')) gui(`/vong/${vongBauId}/dung`, { lyDo: lyDoDung.trim() })
-          }}>Xác nhận dừng cuộc bầu</button>
+          }}>Xác nhận dừng cuộc bầu</NutBam>
         </details>
       )}
       {!chiXem && laChuTri && trangThai === 'DANG_MO' && soDaBoPhieu === 0 && <p role="status" className="text-sm text-amber-800">Chưa có phiếu — tiếp tục nhận phiếu hoặc dừng cuộc bầu có lý do.</p>}
-      {!chiXem && laChuTri && trangThai === 'DANG_MO' && <button type="button" className={LOP_NUT_PHU}
-        disabled={dangGui || soDaBoPhieu === 0} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</button>}
+      {!chiXem && laChuTri && trangThai === 'DANG_MO' && <NutBam type="button" kieu="phu"
+        disabled={dangGui || soDaBoPhieu === 0} onClick={() => { if (window.confirm('Đóng vòng bầu? Hệ thống sẽ ngừng nhận phiếu và công bố kết quả theo quy định.')) gui(`/vong/${vongBauId}/dong`) }}>Đóng vòng và kiểm phiếu</NutBam>}
     </section>
   )
 }
@@ -193,7 +195,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
   const daDeCu = deCu.filter(u => u.doToiDeCu).length
   const dangMo = cuocBau.trangThaiDeCu === 'DANG_DE_CU'
   if (!cuocBau.choDeCu) return null
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BauChonCuocHop.jsx' : undefined} id={'de-cu-'+cuocBau.cuocBauId} tabIndex={-1} className={LOP_NOI + ' space-y-3'}>
+  return <section {...dauGiaoDien(import.meta.url)} id={'de-cu-'+cuocBau.cuocBauId} tabIndex={-1} className={LOP_NOI + ' space-y-3'}>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h4 className="font-semibold">Danh sách đề cử</h4>
       <NhanHoSo mau={dangMo ? 'vang' : 'luc'}>{dangMo ? 'Đang đề cử' : cuocBau.trangThaiDeCu === 'DA_HUY' ? 'Đã hủy' : 'Đã chốt danh sách'}</NhanHoSo>
@@ -209,7 +211,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
         {laChuTri && !chiXem && dangMo && u.trangThai === 'CHO_DUYET' && <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={NUT} disabled={dangGui} onClick={() => gui(goc+'/de-cu/'+u.ungVienId+'/duyet',{dongY:true})}>Chấp nhận</button>
           <input className={LOP_TRUONG} placeholder="Lý do từ chối" maxLength={500} value={lyDo[u.ungVienId] ?? ''} onChange={e => setLyDo(old => ({...old,[u.ungVienId]:e.target.value}))}/>
-          <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDo[u.ungVienId]?.trim()} onClick={() => gui(goc+'/de-cu/'+u.ungVienId+'/duyet',{dongY:false,lyDo:lyDo[u.ungVienId]})}>Từ chối</button>
+          <NutBam type="button" kieu="phu" disabled={dangGui || !lyDo[u.ungVienId]?.trim()} onClick={() => gui(goc+'/de-cu/'+u.ungVienId+'/duyet',{dongY:false,lyDo:lyDo[u.ungVienId]})}>Từ chối</NutBam>
         </div>}
       </li>)}
     </ul>
@@ -237,7 +239,7 @@ function DeCuMo({ muc, danhSach, laChuTri, chiXem, dangGui, gui }) {
                                         NUT={NUT}
                                       />}
     {dangMo && laChuTri && !chiXem && <button type="button" className={NUT} disabled={dangGui || choDuyet.length>0 || !deCu.some(u=>u.trangThai==='DA_DUYET')} onClick={()=>gui(goc+'/chot-de-cu')}>Chốt danh sách và tạo vòng 1</button>}
-    {dangMo && laChuTri && !chiXem && <div className="flex flex-wrap gap-2"><input className={LOP_TRUONG} placeholder="Lý do hủy lượt đề cử" maxLength={500} value={lyDoHuy} onChange={e=>setLyDoHuy(e.target.value)}/><button type="button" className={LOP_NUT_PHU} disabled={dangGui || !lyDoHuy.trim()} onClick={()=>gui(goc+'/huy-de-cu',{lyDo:lyDoHuy})}>Hủy đề cử</button></div>}
+    {dangMo && laChuTri && !chiXem && <div className="flex flex-wrap gap-2"><input className={LOP_TRUONG} placeholder="Lý do hủy lượt đề cử" maxLength={500} value={lyDoHuy} onChange={e=>setLyDoHuy(e.target.value)}/><NutBam type="button" kieu="phu" disabled={dangGui || !lyDoHuy.trim()} onClick={()=>gui(goc+'/huy-de-cu',{lyDo:lyDoHuy})}>Hủy đề cử</NutBam></div>}
     {dangMo && laChuTri && choDuyet.length>0 && <p className={LOP_CHU_PHU}>Cần xử lý {choDuyet.length} đề cử trước khi chốt.</p>}
   </section>
 }
@@ -316,7 +318,7 @@ export default function BauChonCuocHop({ cuocHopId, token, chiXem = false, hienT
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BauChonCuocHop.jsx' : undefined} className="space-y-4 text-sm">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-4 text-sm">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={Award} cap={hienTieuDe ? 'h2' : 'h3'}
           thaoTac={duLieu?.laChuTri && !chiXem && <NutTaoHoSo disabled={dangGui} onClick={() => {

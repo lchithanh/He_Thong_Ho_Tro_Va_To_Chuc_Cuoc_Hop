@@ -1,10 +1,12 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import DeXuatGoc from '../ho-so/DeXuatGoc.jsx'
 import { duongDanTepKeHoach } from '../../api/cuocHopApi.js'
 import ThanhVienCuocHopThuKy from '../loi-moi/ThanhVienCuocHop.jsx'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 
 export default function NoiDungChiTietLich({
   chiTiet,
@@ -31,13 +33,13 @@ export default function NoiDungChiTietLich({
   daHuyCuocHop,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/NoiDungChiTietLich.jsx' : undefined} className="space-y-4 rounded-xl border border-slate-200 p-4 text-sm">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-bold">Chi tiết cuộc họp</h4>
         {chiTiet && onMoHoSo && (
-          <button type="button" className={LOP_NUT_PHU} onClick={() => onMoHoSo(lich.cuocHopId)}>
+          <NutBam type="button" kieu="phu" onClick={() => onMoHoSo(lich.cuocHopId)}>
             Mở lịch và kế hoạch
-          </button>
+          </NutBam>
         )}
       </div>
       {loi && <p role="alert" className="text-red-800">{loi}</p>}
@@ -80,14 +82,14 @@ export default function NoiDungChiTietLich({
             <div className="space-y-2 border-t border-slate-200 pt-3">
               <div className="flex flex-wrap gap-2">
                 {chiTiet.duocSuaLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>{lich.trangThai === 'DA_HUY' ? 'Đề xuất lịch mới' : 'Sửa lịch đề xuất'}</button>
+                  <NutBam type="button" kieu="chinh" onClick={() => setFormSua('sua')}>{lich.trangThai === 'DA_HUY' ? 'Đề xuất lịch mới' : 'Sửa lịch đề xuất'}</NutBam>
                 )}
                 {chiTiet.duocDoiLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Đổi phòng / dời lịch</button>
+                  <NutBam type="button" kieu="chinh" onClick={() => setFormSua('doi')}>Đổi phòng / dời lịch</NutBam>
                 )}
                 {chiTiet.duocHuyLich && (
-                  <button type="button" className={LOP_NUT_PHU}
-                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>{lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch' : 'Hủy lịch'}</button>
+                  <NutBam type="button" kieu="phu"
+                    onClick={() => setFormSua((hienTai) => hienTai === 'bo' ? null : 'bo')}>{lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch' : 'Hủy lịch'}</NutBam>
                 )}
               </div>
               {formSua === 'bo' && (
@@ -97,7 +99,7 @@ export default function NoiDungChiTietLich({
                     <textarea className={LOP_TRUONG} value={lyDo} onChange={(event) => setLyDo(event.target.value)}
                       rows={2} maxLength={500} required />
                   </label>
-                  <button type="submit" className={LOP_NUT_PHU} disabled={dangLuu}>Xác nhận bỏ lịch</button>
+                  <NutBam type="submit" kieu="phu" disabled={dangLuu}>Xác nhận bỏ lịch</NutBam>
                 </form>
               )}
               {(formSua === 'sua' || formSua === 'doi') && (

@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauMoiKhach from './BieuMauMoiKhach.jsx'
 import DieuHanhKhach from '../../components/DieuHanhKhach.jsx'
 import { diemDanhKhachCuocHop } from '../../api/cuocHopApi.js'
@@ -184,7 +185,7 @@ export default function KhachNgoaiCuocHop({ cuocHopId, token, laThuKy, choPhepMo
   }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/loi-moi/KhachNgoaiCuocHop.jsx' : undefined} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold text-slate-900">Khách mời bên ngoài</h2>
       {!cheDoDiemDanh && <DieuHanhKhach hop={cuocHopId} token={token}/>}
       {loiDanhSach && <p role="alert" className="text-sm text-red-700">{loiDanhSach}</p>}

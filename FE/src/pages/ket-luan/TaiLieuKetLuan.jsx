@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import KhongGianVanBan from '../van-ban/KhongGianVanBan.jsx'
@@ -112,7 +113,7 @@ export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai =
   }
 
   const banXem = tep && (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ket-luan/TaiLieuKetLuan.jsx' : undefined} aria-label="Xem trước tệp đính kèm" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-100 phong-toi:bg-phong-mat-noi">
+    <section {...dauGiaoDien(import.meta.url)} aria-label="Xem trước tệp đính kèm" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-100 phong-toi:bg-phong-mat-noi">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat px-4 py-3">
         <div className="min-w-0">
           <h4 className="text-sm font-bold text-slate-900 phong-toi:text-phong-chu">Xem trước tài liệu</h4>
@@ -128,7 +129,7 @@ export default function TaiLieuKetLuan({ cuocHopId, token, choPhepTaiLen, loai =
   )
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/ket-luan/TaiLieuKetLuan.jsx' : undefined} className="space-y-3 border-t border-slate-200 phong-toi:border-phong-vien pt-4">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-3 border-t border-slate-200 phong-toi:border-phong-vien pt-4">
       <h4 className="font-semibold">{taiLieuVanBan.ten}</h4>
 
       {choPhepTaiLen && (

@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { uuTienCuocHop } from '../../layouts/dieuHuongTheoViec.js'
@@ -103,7 +104,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
     : ketLuan.trangThai === 'DA_DUYET')
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phe-duyet/KetLuanChoPhatHanh.jsx' : undefined} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold">{cheDo === 'duyet' ? 'Kết luận chờ chủ trì phê duyệt' : 'Kết luận chờ chủ trì phát hành'}</h2>
       <p className="text-sm text-slate-600">
         Người chủ trì của cuộc họp trực tiếp phê duyệt và phát hành kết luận. Thư ký tổ chức chịu trách nhiệm soạn thảo, bổ sung nội dung và trình duyệt; không phát hành thay chủ trì.

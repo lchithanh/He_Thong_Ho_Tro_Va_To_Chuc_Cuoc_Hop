@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { useEffect, useState } from 'react'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -56,13 +58,13 @@ function PhieuDangMo({ token, muc, onDaGui }) {
   const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
   const daBoPhieu = muc.daBoPhieu
   const tongCuTri = muc.soCuTri > 0 ? muc.soCuTri : null
-  return <div data-giao-dien={import.meta.env.DEV ? 'pages/bieu-quyet/TrangThamGiaBieuQuyet.jsx' : undefined} className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
+  return <div {...dauGiaoDien(import.meta.url)} className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
     <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
       <h5 className="font-bold">Phiếu biểu quyết</h5>
       {daBoPhieu && !muc.choPhepSuaPhieu ? <p role="status"><NhanHoSo mau="luc">Phiếu của bạn: Đã gửi</NhanHoSo></p>
         : hetHan ? <p role="status">Đã hết thời gian nhận phiếu.</p>
           : loi ? <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
-            <p>{loi}</p><button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại phương án</button>
+            <p>{loi}</p><NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại phương án</NutBam>
           </div>
             : chiTiet ? (luaChon?.length > 0
                 ? <FormBoPhieu cuocHopId={muc.cuocHopId} chiTiet={chiTiet} luaChon={luaChon}
@@ -94,7 +96,7 @@ function ChiTietPhienDaDong({ token, muc }) {
     return () => controller.abort()
   }, [muc.cuocHopId, muc.bieuQuyetId, token])
 
-  return <div data-giao-dien={import.meta.env.DEV ? 'pages/bieu-quyet/TrangThamGiaBieuQuyet.jsx' : undefined} className={LOP_NOI + ' space-y-2 text-sm'}>
+  return <div {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' space-y-2 text-sm'}>
     <h5 className="font-bold">Nội dung phiên</h5>
     {loi ? <p role="alert">{loi}</p> : !chiTiet ? <p role="status">Đang tải nội dung…</p>
       : <>
@@ -163,7 +165,7 @@ function DanhSachPhieuCaNhan({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = f
   const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
   if (chiPhienDangMo && !hienKhiTrong && !loi.length && !mo.length) return null
 
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/bieu-quyet/TrangThamGiaBieuQuyet.jsx' : undefined} className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
+  return <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
     <TieuDeHoSo Icon={Vote} cap={cuocHopId ? 'h3' : 'h2'}>
       {chiPhienDangMo ? 'Phiếu biểu quyết của bạn' : 'Biểu quyết và kết quả'}
     </TieuDeHoSo>
@@ -193,7 +195,7 @@ function DanhSachPhieuCaNhan({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = f
       </div>
     </>}
     {loi.length > 0 && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-rose-800 phong-toi:text-phong-do">
-      {[...new Set(loi)].join(' ')}<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
+      {[...new Set(loi)].join(' ')}<NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</NutBam>
     </div>}
     {dangTai && <p role="status">Đang tải biểu quyết…</p>}
     {!dangTai && !loi.length && !daLoc.length && <p className={LOP_CHU_PHU}>{chiPhienDangMo ? 'Bạn không có phiên đang mở mà mình được quyền bỏ phiếu.' : 'Không có phiên biểu quyết phù hợp.'}</p>}
@@ -225,10 +227,10 @@ function DanhSachPhieuCaNhan({ token, cuocHopId, nghiQuyetId, chiPhienDangMo = f
             </>}
             {!dangMo && <>
               {muc.daBoPhieu == null && <p className={LOP_CHU_PHU}>Chưa thể xác minh trạng thái phiếu ẩn danh cá nhân.</p>}
-              <button type="button" className={LOP_NUT_PHU} aria-expanded={dangXem}
+              <NutBam type="button" kieu="phu" aria-expanded={dangXem}
                 onClick={() => setPhienDangXem(dangXem ? null : muc.bieuQuyetId)}>
                 {dangXem ? 'Ẩn chi tiết' : 'Xem chi tiết'}
-              </button>
+              </NutBam>
               {dangXem && <ChiTietPhienDaDong token={token} muc={muc} />}
             </>}
           </ThePhienBieuQuyet>

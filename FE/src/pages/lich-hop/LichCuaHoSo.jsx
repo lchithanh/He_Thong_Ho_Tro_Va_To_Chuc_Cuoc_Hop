@@ -1,10 +1,12 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauDoiLich from './BieuMauDoiLich.jsx'
 import TienDoDoiLich from './TienDoDoiLich.jsx'
 import DoiChieuLichHop from './DoiChieuLichHop.jsx'
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { doiLichHop, guiLaiEmailDoiLich, layEmailDoiLich, xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
@@ -28,7 +30,7 @@ function dinhDangThoiGian(thoiGian) {
 
 function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
   return (
-    <ul data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className="divide-y divide-slate-100">
+    <ul {...dauGiaoDien(import.meta.url)} className="divide-y divide-slate-100">
       {lich.map((muc) => (
         <li key={muc.lichHopId} className="space-y-1.5 py-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -144,19 +146,19 @@ export default function LichCuaHoSo({
   }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={LOP_THE + ' space-y-3 text-sm'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3 text-sm'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">Lịch họp</h2>
           {choXacNhanLich && <NhanHoSo mau="vang">Hồ sơ cũ chờ xác nhận lịch</NhanHoSo>}
         </div>
         {!loi && coQuyenTrinhLai && lichDaXacNhan && !lichDangDoi && (
-          <button type="button" className={LOP_NUT_CHINH} onClick={() => {
+          <NutBam type="button" kieu="chinh" onClick={() => {
             setThongBaoDoiLich('')
             setMoFormDoiLich(true)
           }}>
             <CalendarDays size={16} aria-hidden="true" /> {canhBaoPhongLich(lichDaXacNhan) ? 'Đổi phòng / dời lịch' : 'Dời lịch'}
-          </button>
+          </NutBam>
         )}
       </div>
       {loi ? <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loi}</p>
@@ -204,7 +206,7 @@ export default function LichCuaHoSo({
 
 function KhungGio({ nhan, lich, loaiHinh }) {
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={LOP_NOI}>
+    <div {...dauGiaoDien(import.meta.url)} className={LOP_NOI}>
       <p className="text-xs font-semibold">{nhan}</p>
       {lich ? (
         <>
@@ -301,11 +303,11 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
 
   return (
     <HopThoaiHoSo tieuDe={laSuaLich ? 'Cập nhật lịch đề xuất' : 'Đổi phòng / dời lịch họp'} Icon={CalendarDays} onDong={onDong} dangLuu={dangGui} rong={moLich}
-      thaoTac={<button data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
+      thaoTac={<button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
         onClick={() => setMoLich((cu) => !cu)}><CalendarDays size={16} aria-hidden="true" />
         {moLich ? 'Ẩn lịch đối chiếu' : 'Mở lịch họp'}
       </button>}>
-      <div data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/LichCuaHoSo.jsx' : undefined} className={moLich ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,1fr)]' : undefined}>
+      <div {...dauGiaoDien(import.meta.url)} className={moLich ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,1fr)]' : undefined}>
       <BieuMauDoiLich
         gui={gui}
         KhungGio={KhungGio}
@@ -402,10 +404,10 @@ function EmailDoiLich({ lichHopId, token }) {
           ))}
         </ul>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới</button>
-          {coLoiGui && ketQua.duocGuiLai && <button type="button" className={LOP_NUT_CHINH} disabled={dangGui} onClick={guiLai}>
+          <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => setLanTai((lan) => lan + 1)}>Làm mới</NutBam>
+          {coLoiGui && ketQua.duocGuiLai && <NutBam type="button" kieu="chinh" disabled={dangGui} onClick={guiLai}>
             {dangGui ? 'Đang gửi lại…' : 'Gửi lại email lỗi'}
-          </button>}
+          </NutBam>}
         </div>
       </div>}
     </details>

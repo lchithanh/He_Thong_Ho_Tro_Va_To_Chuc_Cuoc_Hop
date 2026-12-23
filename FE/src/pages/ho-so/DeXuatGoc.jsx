@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import { layNoiDungDeXuatGoc } from '../../api/nghiepVuCuocHopApi.js'
@@ -44,7 +45,7 @@ export default function DeXuatGoc({ cuocHopId, token, chiThanhPhan = false }) {
   ]
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/DeXuatGoc.jsx' : undefined} className={LOP_THE + ' space-y-3 border-amber-200! bg-amber-50! phong-toi:border-phong-vien! phong-toi:bg-phong-mat-noi!'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3 border-amber-200! bg-amber-50! phong-toi:border-phong-vien! phong-toi:bg-phong-mat-noi!'}>
       <h3 className="font-bold text-amber-950 phong-toi:text-phong-chu">
         {chiThanhPhan ? 'Thành phần trong đề xuất gốc' : 'Đề xuất gốc'}
       </h3>

@@ -1,4 +1,6 @@
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
+
 
 export default function BieuMauBieuQuyet({
   banSua,
@@ -35,7 +37,7 @@ export default function BieuMauBieuQuyet({
   dongForm,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/bieu-quyet/BieuMauBieuQuyet.jsx' : undefined} className="em-vote-editor" aria-labelledby="em-vote-heading">
+    <section {...dauGiaoDien(import.meta.url)} className="em-vote-editor" aria-labelledby="em-vote-heading">
       <h2 id="em-vote-heading">{banSua ? 'Cập nhật biểu quyết' : 'Tạo phiếu biểu quyết'}</h2>
       <form key={banSua?.bieuQuyetId ?? 'tao'} onSubmit={xuLyTao} className="space-y-4">
         <fieldset disabled={dangLuu} className="space-y-4 text-sm">
@@ -120,15 +122,15 @@ export default function BieuMauBieuQuyet({
                         setPhuongAnNhap((cacMuc) => cacMuc.map((muc) => muc.id === id ? { ...muc, noiDung: giaTri } : muc))
                       }} />
                   </label>
-                  <button type="button" className={LOP_NUT_PHU} disabled={phuongAnNhap.length <= 2}
+                  <NutBam type="button" kieu="phu" disabled={phuongAnNhap.length <= 2}
                     aria-label={`Bỏ phương án ${index + 1}`}
-                    onClick={() => setPhuongAnNhap((cacMuc) => cacMuc.filter((muc) => muc.id !== id))}>Bỏ phương án</button>
+                    onClick={() => setPhuongAnNhap((cacMuc) => cacMuc.filter((muc) => muc.id !== id))}>Bỏ phương án</NutBam>
                 </div>
               ))}
-              <button type="button" className={LOP_NUT_PHU} disabled={phuongAnNhap.length >= 20}
+              <NutBam type="button" kieu="phu" disabled={phuongAnNhap.length >= 20}
                 onClick={() => setPhuongAnNhap((cacMuc) => [...cacMuc, { id: cacMuc.at(-1).id + 1, noiDung: '' }])}>
                 Thêm phương án
-              </button>
+              </NutBam>
             </fieldset>
           )}
     
@@ -241,16 +243,16 @@ export default function BieuMauBieuQuyet({
         {loiLuu && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiLuu}</p>}
         <fieldset disabled={dangLuu || !cuocHopHienTai || thanhVien === null || Boolean(loiThanhVien) || nguoiDuocBieuQuyetIds.length === 0}
           className="flex flex-wrap gap-2">
-          <button type="submit" value="nhap" className={LOP_NUT_PHU}>
+          <NutBam type="submit" value="nhap" kieu="phu">
             {dangLuu ? 'Đang lưu…' : banSua ? 'Lưu cập nhật' : 'Lưu nháp'}
-          </button>
+          </NutBam>
           {!banSua && cuocHopHienTai?.trangThai === 'DANG_DIEN_RA' && (
-            <button type="submit" value="mo" className={LOP_NUT_CHINH}>
+            <NutBam type="submit" value="mo" kieu="chinh">
               Tạo và mở
-            </button>
+            </NutBam>
           )}
         </fieldset>
-        <button className={LOP_NUT_PHU} type="button" onClick={dongForm} disabled={dangLuu}>Hủy</button>
+        <NutBam kieu="phu" type="button" onClick={dongForm} disabled={dangLuu}>Hủy</NutBam>
       </form>
     </section>
   )

@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
@@ -22,7 +23,7 @@ export default function TaiLieuTongQuanCuocHop({ cuocHopId, token, loai }) {
   }, [cuocHopId, token, laDeXuat, phienDongBo])
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/TaiLieuTongQuanCuocHop.jsx' : undefined} className="space-y-2 rounded-xl border border-slate-200 p-4 text-sm">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-2 rounded-xl border border-slate-200 p-4 text-sm">
       <h2 className="font-semibold">{laDeXuat ? 'Tài liệu đính kèm đề xuất' : 'Danh mục tài liệu kế hoạch'}</h2>
       {loi ? <p role="alert" className="text-red-800">{loi}</p>
         : danhSach === null ? <p role="status">Đang tải tài liệu…</p>

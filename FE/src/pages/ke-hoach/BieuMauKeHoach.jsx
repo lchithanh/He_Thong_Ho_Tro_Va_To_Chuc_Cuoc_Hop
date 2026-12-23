@@ -1,10 +1,12 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_CHINH } from '../../components/giaoDienPhongHop.js'
+
 import { capNhatKeHoach } from '../../api/cuocHopApi.js'
 
-const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
 export default function FormKeHoachThuKy({
   chiTiet,
@@ -64,7 +66,7 @@ export default function FormKeHoachThuKy({
   }
 
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/BieuMauKeHoach.jsx' : undefined} onSubmit={xuLyLuu} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyLuu} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
       <TieuDeHoSo Icon={FileText}>{laBanCapNhat ? 'Cập nhật kế hoạch đã duyệt' : 'Nội dung kế hoạch'}</TieuDeHoSo>
 
       <label className="block text-sm font-medium">
@@ -143,13 +145,13 @@ export default function FormKeHoachThuKy({
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
 
-      <button
+      <NutBam
         type="submit"
         disabled={dangLuu || Boolean(lyDoKhoa) || !luaChonChuTri?.length}
-        className={LOP_NUT_CHINH}
+        kieu="chinh"
       >
         {dangLuu ? 'Đang lưu…' : laBanCapNhat ? 'Lưu bản cập nhật' : 'Lưu kế hoạch'}
-      </button>
+      </NutBam>
     </form>
   )
 }

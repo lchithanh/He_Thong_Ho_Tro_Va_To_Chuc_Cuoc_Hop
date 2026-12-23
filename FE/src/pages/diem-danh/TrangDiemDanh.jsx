@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { diemDanhThanhVienCuocHop, ghiNhanRoiSom, ghiNhanQuayLai, layThanhVienCuocHop } from '../../api/thanhVienCuocHopApi.js'
@@ -71,7 +72,7 @@ export default function DiemDanhThuKy({ hienTieuDe = true, cuocHopId, token, rea
   }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/diem-danh/TrangDiemDanh.jsx' : undefined} className="space-y-4">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           {hienTieuDe && <h2 className="text-lg font-bold">Điểm danh nội bộ</h2>}

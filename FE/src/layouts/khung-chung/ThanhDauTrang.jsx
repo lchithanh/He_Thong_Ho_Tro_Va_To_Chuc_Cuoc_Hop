@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import HopThongBao from '../../components/HopThongBao.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
@@ -13,7 +14,7 @@ export default function ThanhDauTrang({
   tuKhoa, setTuKhoa, oTimKiem, denMuc,
 }) {
   return (
-    <header data-giao-dien={import.meta.env.DEV ? 'layouts/khung-chung/ThanhDauTrang.jsx' : undefined} className="em-header">
+    <header {...dauGiaoDien(import.meta.url)} className="em-header">
       <div className="em-header-location">
         <button type="button" className="em-header-action em-mobile-menu focus-visible:outline-2 focus-visible:outline-blue-600" ref={nutMenuDienThoai}
           onKeyDown={dongKhiNhanEscape}

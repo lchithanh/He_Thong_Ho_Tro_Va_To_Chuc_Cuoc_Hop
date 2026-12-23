@@ -1,10 +1,11 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function ThietLapThuKy({
   phanCongCanXuLy,
   luu,
   dangLuuId,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/ThietLapThuKy.jsx' : undefined} className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)] adm-section" aria-label="Phân công cần xử lý">
+    <section {...dauGiaoDien(import.meta.url)} className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)] adm-section" aria-label="Phân công cần xử lý">
       <div className="adm-section-heading"><h2>Phân công cần xử lý</h2></div>
       <ul className="adm-watch-list">
         {phanCongCanXuLy.map((muc) => (

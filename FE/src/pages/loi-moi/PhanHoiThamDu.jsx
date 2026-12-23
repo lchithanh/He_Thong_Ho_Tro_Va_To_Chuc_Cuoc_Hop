@@ -1,8 +1,10 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 
 export default function PhanHoiThamDu({
   daXacNhan,
@@ -16,7 +18,7 @@ export default function PhanHoiThamDu({
   gui,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/loi-moi/PhanHoiThamDu.jsx' : undefined} className={LOP_THE + ' space-y-3'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-3'}>
     <TieuDeHoSo Icon={Mail}>{daXacNhan ? 'Thay đổi phản hồi' : 'Phản hồi lời mời'}</TieuDeHoSo>
     {xacNhanTuChoi ? <>
     <p className={LOP_CHU_PHU}>{daXacNhan ? 'Báo xin vắng sẽ thay đổi xác nhận tham dự thành không tham dự.' : 'Bạn xác nhận không thể tham dự cuộc họp?'} Thư ký và chủ trì sẽ nhận được thông báo cùng lý do.</p>
@@ -26,16 +28,16 @@ export default function PhanHoiThamDu({
     <span className={LOP_CHU_PHU + ' text-right'}>{lyDo.length}/500</span>
     </label>
     <div className={LOP_THAO_TAC}>
-    <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => {setXacNhanTuChoi(false);setLyDo('')}}>Quay lại</button>
-    <button type="button" className={LOP_NUT_XOA} disabled={dangGui || !lyDo.trim()} onClick={() => gui(false)}>{daXacNhan ? 'Gửi báo xin vắng' : 'Xác nhận từ chối'}</button>
+    <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => {setXacNhanTuChoi(false);setLyDo('')}}>Quay lại</NutBam>
+    <NutBam type="button" kieu="nguyHiem" disabled={dangGui || !lyDo.trim()} onClick={() => gui(false)}>{daXacNhan ? 'Gửi báo xin vắng' : 'Xác nhận từ chối'}</NutBam>
     </div>
     </> : <div className={LOP_THAO_TAC}>
-    {!daXacNhan && <button type="button" className={LOP_NUT_CHINH} disabled={dangGui} onClick={() => gui(true)}>
+    {!daXacNhan && <NutBam type="button" kieu="chinh" disabled={dangGui} onClick={() => gui(true)}>
     <Check size={16} aria-hidden="true" /> Đồng ý tham gia
-    </button>}
-    <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => setXacNhanTuChoi(true)}>
+    </NutBam>}
+    <NutBam type="button" kieu="nguyHiem" disabled={dangGui} onClick={() => setXacNhanTuChoi(true)}>
     <X size={16} aria-hidden="true" /> {daXacNhan ? 'Báo xin vắng' : 'Từ chối'}
-    </button>
+    </NutBam>
     </div>}
     {dangGui && <p role="status" className={LOP_CHU_PHU}>Đang gửi phản hồi…</p>}
     </section>

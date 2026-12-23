@@ -1,5 +1,7 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { LOP_NUT_CHINH } from '../../components/giaoDienPhongHop.js'
+
 
 export default function TaiLenTaiLieuKeHoach({
   xuLyTaiLen,
@@ -8,7 +10,7 @@ export default function TaiLenTaiLieuKeHoach({
   dangTaiLen,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/TaiLenTaiLieuKeHoach.jsx' : undefined} onSubmit={xuLyTaiLen} className="flex flex-wrap items-end gap-3">
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyTaiLen} className="flex flex-wrap items-end gap-3">
       <label className="grid gap-1 text-sm font-medium">
         Chọn tài liệu
         <input
@@ -26,13 +28,13 @@ export default function TaiLenTaiLieuKeHoach({
           tomTat={<span className="wrap-anywhere text-sm">{tepDaChon.name}</span>} />
       </div>}
     
-      <button
+      <NutBam
         type="submit"
         disabled={dangTaiLen}
-        className={LOP_NUT_CHINH}
+        kieu="chinh"
       >
         {dangTaiLen ? 'Đang tải lên…' : 'Tải lên'}
-      </button>
+      </NutBam>
     </form>
   )
 }

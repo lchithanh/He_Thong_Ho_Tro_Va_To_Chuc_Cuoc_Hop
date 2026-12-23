@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 
 export default function TaiLenTaiLieu({
@@ -17,7 +18,7 @@ export default function TaiLenTaiLieu({
   LOP_O_NHAP,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/TaiLenTaiLieu.jsx' : undefined} onSubmit={taiLen} className="space-y-3">
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={taiLen} className="space-y-3">
       <div onDragOver={(event) => {
         event.preventDefault()
         if (!dangTaiLen && Array.from(event.dataTransfer.types).includes('Files')) setDangKeoTep(true)

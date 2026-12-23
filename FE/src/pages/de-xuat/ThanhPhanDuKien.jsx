@@ -1,6 +1,8 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 import ComboboxDeXuat from './OChonDeXuat.jsx'
 import { LOP_TRUONG } from '../../components/lopBieuMau.js'
 
@@ -39,7 +41,7 @@ export default function ThanhPhanDuKien({
   loiTaiThuKy,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/ThanhPhanDuKien.jsx' : undefined} className={LOP_NHOM} aria-label="Thành phần dự kiến">
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_NHOM} aria-label="Thành phần dự kiến">
       <TieuDeHoSo Icon={Users} cap="h2">Thành phần dự kiến</TieuDeHoSo>
       <div className={LOP_TOM_TAT + ' grid gap-3 sm:grid-cols-2'}>
         <label className="text-sm font-medium">Phòng ban
@@ -63,7 +65,7 @@ export default function ThanhPhanDuKien({
       {loiDanhMuc ? (
         <div className="flex flex-wrap items-center gap-2">
           <p role="alert" className="text-sm text-rose-800 phong-toi:text-phong-do">{loiDanhMuc}</p>
-          <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTaiDanhMuc((lan) => lan + 1)}>Tải lại danh mục</button>
+          <NutBam type="button" kieu="phu" onClick={() => setLanTaiDanhMuc((lan) => lan + 1)}>Tải lại danh mục</NutBam>
         </div>
       ) : !danhMuc && <p role="status" className={LOP_PHU}>Đang tải nhân sự và phòng ban…</p>}
       <div className="grid gap-4 lg:grid-cols-2" key={lanTao}>

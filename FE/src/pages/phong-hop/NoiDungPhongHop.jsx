@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { MucPhongDaMo } from '../../components/MucPhongDaMo.jsx'
 import TaoBieuQuyet from '../bieu-quyet/TrangTaoBieuQuyet.jsx'
 import KhachNgoaiCuocHop from '../loi-moi/KhachNgoaiCuocHop.jsx'
@@ -39,7 +40,7 @@ export default function NoiDungPhongHop({
   phienDangMo,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/NoiDungPhongHop.jsx' : undefined} className={cheDoSoTay?'min-w-0':LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
+    <section {...dauGiaoDien(import.meta.url)} className={cheDoSoTay?'min-w-0':LOP_KHUNG} aria-labelledby="ten-muc-phong-hop">
       <div className={cheDoSoTay?'sr-only':'em-live-content-heading flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3.5 text-slate-900 sm:px-6 phong-toi:border-phong-vien phong-toi:bg-phong-mat phong-toi:text-phong-chu'}>
         <IconMuc size={21} className="shrink-0 text-blue-800 phong-toi:text-phong-xanh" aria-hidden="true" />
         <h2 id="ten-muc-phong-hop" className="text-base font-bold">{mucHienTai.ten}</h2>

@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function DieuHuongKhach({
   tabs,
   muc,
@@ -7,6 +8,6 @@ export default function DieuHuongKhach({
   moi,
 }) {
   return (
-    <nav data-giao-dien={import.meta.env.DEV ? 'pages/khach/DieuHuongKhach.jsx' : undefined} className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">{tabs.map(t=><button key={t} aria-pressed={t===muc} className={t===muc?nut:phu} onClick={()=>setTab(t)}>{t}{t==='Tài liệu'?' ('+(moi.taiLieu?.length||0)+')':''}</button>)}</nav>
+    <nav {...dauGiaoDien(import.meta.url)} className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">{tabs.map(t=><button key={t} aria-pressed={t===muc} className={t===muc?nut:phu} onClick={()=>setTab(t)}>{t}{t==='Tài liệu'?' ('+(moi.taiLieu?.length||0)+')':''}</button>)}</nav>
   )
 }

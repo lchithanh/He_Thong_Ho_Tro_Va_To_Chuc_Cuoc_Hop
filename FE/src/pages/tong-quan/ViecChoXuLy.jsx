@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import Clock from 'lucide-react/dist/esm/icons/clock.mjs'
@@ -39,7 +40,7 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
   if (!mucXuLy.length) return null
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/ViecChoXuLy.jsx' : undefined} aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
+    <section {...dauGiaoDien(import.meta.url)} aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
       <div className="em-dashboard-card-head flex min-h-[54px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-[15px] py-[11px]">
         <h2 className="flex items-center gap-2"><Clock size={16} aria-hidden="true" /> Việc chờ bạn xử lý</h2>
         {dangCho.length < mucXuLy.length && <button type="button" className="em-dashboard-link" aria-expanded={xemTatCa}

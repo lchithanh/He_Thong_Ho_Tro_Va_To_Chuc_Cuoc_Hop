@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
@@ -22,7 +23,7 @@ export default function ThongTinDeXuat({
   setLanTaiPhongBan,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/ThongTinDeXuat.jsx' : undefined} className={LOP_NHOM} aria-label="Thông tin đề xuất">
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_NHOM} aria-label="Thông tin đề xuất">
       <TieuDeHoSo Icon={FileText} cap="h2">Thông tin đề xuất</TieuDeHoSo>
       <dl className={LOP_TOM_TAT + ' grid gap-3 text-sm sm:grid-cols-3'}>
         {[

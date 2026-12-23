@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
 import DoorOpen from 'lucide-react/dist/esm/icons/door-open.mjs'
 import MonitorCog from 'lucide-react/dist/esm/icons/monitor-cog.mjs'
@@ -40,7 +41,7 @@ export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
       {mucDangChon === 'tong-quan' && (
         <TongQuanQuanTri token={nguoiDung.token} onChonMuc={(id) => chonMuc(id === 'phan-cong' ? 'phan-cong-thu-ky' : id)} />
       )}
-      {muc && <nav data-giao-dien={import.meta.env.DEV ? 'layouts/KhongGianQuanTri.jsx' : undefined} aria-label="Danh mục quản trị" className="em-admin-tabs">
+      {muc && <nav {...dauGiaoDien(import.meta.url)} aria-label="Danh mục quản trị" className="em-admin-tabs">
         {NHOM_MENU.map(({ id, ten, BieuTuong }) => <button key={id} type="button"
           aria-current={mucDangChon === id ? 'page' : undefined} onClick={() => chonMuc(id)}>
           <BieuTuong size={15} /> {ten.replace('Quản lý ', '')}

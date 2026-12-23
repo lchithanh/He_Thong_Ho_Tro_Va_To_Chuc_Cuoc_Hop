@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DauTrangKhach from './DauTrangKhach.jsx'
 import DangNhapKhach from './DangNhapKhach.jsx'
 import { useDongBoKhach } from '../thamdu/useDongBoKhach.js'
@@ -94,7 +95,7 @@ export default function CongKhach() {
     try { await api('dang-xuat',token,{}) }
     catch { setLoi('Đã đóng giao diện. Không thể xác nhận đăng xuất trên máy chủ.') }
   }
-  return <div data-giao-dien={import.meta.env.DEV ? 'pages/khach/TrangCongKhach.jsx' : undefined} className="min-h-screen bg-slate-50 text-slate-900">
+  return <div {...dauGiaoDien(import.meta.url)} className="min-h-screen bg-slate-50 text-slate-900">
     <DauTrangKhach
       token={token}
       online={online}

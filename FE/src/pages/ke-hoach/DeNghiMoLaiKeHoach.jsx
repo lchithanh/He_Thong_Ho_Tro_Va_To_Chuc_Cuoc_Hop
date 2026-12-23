@@ -1,8 +1,10 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 import { deNghiMoLaiKeHoach, layTrangThaiMoLaiKeHoach, xuLyMoLaiKeHoach } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 
 export default function DeNghiMoLaiKeHoach({ cuocHopId, yeuCauId, token, chiXem, onDaXuLy }) {
   const phien = useDongBoDuLieu()
@@ -60,7 +62,7 @@ export default function DeNghiMoLaiKeHoach({ cuocHopId, yeuCauId, token, chiXem,
     DA_MO_LAI: 'Đã cho phép mở lại', KHONG_DONG_Y: 'Không đồng ý mở lại' }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/DeNghiMoLaiKeHoach.jsx' : undefined} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-slate-900">Đề nghị mở lại hồ sơ</h3>
         {trangThai && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${pending ? 'bg-amber-50 text-amber-900'
@@ -84,8 +86,8 @@ export default function DeNghiMoLaiKeHoach({ cuocHopId, yeuCauId, token, chiXem,
       {trangThai?.trangThai === 'CHUA_DE_NGHI' && !duocDeNghi && <p className="text-slate-600">
         Chỉ thư ký lập kế hoạch ban đầu được gửi đề nghị khi người đã từ chối còn thẩm quyền.
       </p>}
-      {duocDeNghi && !moForm && <button type="button" className={LOP_NUT_CHINH}
-        onClick={() => { setMoForm(true); setLoi('') }}>Đề nghị mở lại hồ sơ</button>}
+      {duocDeNghi && !moForm && <NutBam type="button" kieu="chinh"
+        onClick={() => { setMoForm(true); setLoi('') }}>Đề nghị mở lại hồ sơ</NutBam>}
       {(duocDeNghi && moForm || duocXuLy) && <div className="space-y-2">
         <label className="block font-medium">
           {duocXuLy ? 'Ý kiến quyết định (bắt buộc)' : 'Lý do đề nghị (bắt buộc)'}
@@ -95,15 +97,15 @@ export default function DeNghiMoLaiKeHoach({ cuocHopId, yeuCauId, token, chiXem,
         </label>
         <div className="flex flex-wrap gap-2">
           {duocXuLy ? <>
-            <button type="button" className={LOP_NUT_CHINH} disabled={dangGui || !yKien.trim()}
-              onClick={() => gui(true)}>Cho phép mở lại</button>
+            <NutBam type="button" kieu="chinh" disabled={dangGui || !yKien.trim()}
+              onClick={() => gui(true)}>Cho phép mở lại</NutBam>
             <button type="button" className="rounded-lg border border-red-300 px-4 py-2 font-semibold text-red-800"
               disabled={dangGui || !yKien.trim()} onClick={() => gui(false)}>Không đồng ý</button>
           </> : <>
-            <button type="button" className={LOP_NUT_CHINH} disabled={dangGui || !yKien.trim()}
-              onClick={() => gui()}>Gửi đề nghị</button>
-            <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
-              onClick={() => { setMoForm(false); setYKien(''); setLoi('') }}>Hủy</button>
+            <NutBam type="button" kieu="chinh" disabled={dangGui || !yKien.trim()}
+              onClick={() => gui()}>Gửi đề nghị</NutBam>
+            <NutBam type="button" kieu="phu" disabled={dangGui}
+              onClick={() => { setMoForm(false); setYKien(''); setLoi('') }}>Hủy</NutBam>
           </>}
         </div>
         {duocXuLy && <p className="text-slate-600">Cho phép mở lại chỉ trả hồ sơ về lập kế hoạch, không phê duyệt cuộc họp hoặc khôi phục lịch cũ.</p>}

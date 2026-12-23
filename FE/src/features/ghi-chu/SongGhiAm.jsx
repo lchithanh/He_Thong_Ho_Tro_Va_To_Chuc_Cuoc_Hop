@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useRef, useState } from 'react'
 
 export default function SongGhiAm({ stream, tamDung }) {
@@ -41,7 +42,7 @@ export default function SongGhiAm({ stream, tamDung }) {
     } catch { stop(); return }
     return stop
   }, [stream,tamDung])
-  return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/SongGhiAm.jsx' : undefined} className="flex w-full items-center gap-3 rounded-md bg-teal-50 px-2 text-teal-900">
+  return <div {...dauGiaoDien(import.meta.url)} className="flex w-full items-center gap-3 rounded-md bg-teal-50 px-2 text-teal-900">
     <canvas ref={canvas} width={512} height={64} className="h-10 min-w-0 flex-1 motion-reduce:hidden" aria-hidden="true"/>
     <span className="py-1 text-xs font-semibold tabular-nums">{String(Math.floor(giay/60)).padStart(2,'0')}:{String(giay%60).padStart(2,'0')}</span>
   </div>

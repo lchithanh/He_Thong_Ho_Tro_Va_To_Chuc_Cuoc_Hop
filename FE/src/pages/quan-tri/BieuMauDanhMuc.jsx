@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { TINH_TRANG_THIET_BI } from '../quantri/danhMucQuanTri.js'
 
 export default function BieuMauDanhMuc({
@@ -18,7 +19,7 @@ export default function BieuMauDanhMuc({
   chuaCoLuaChon,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/BieuMauDanhMuc.jsx' : undefined} onSubmit={luuThongTin} className="adm-form grid gap-[15px]">
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={luuThongTin} className="adm-form grid gap-[15px]">
       <fieldset disabled={dangLuu} className="adm-form-grid grid grid-cols-2 gap-[13px]">
         {loai === 'users' ? (
           <>

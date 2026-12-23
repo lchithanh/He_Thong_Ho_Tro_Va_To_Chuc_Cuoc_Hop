@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDoiChieuLanTrinh, layTaiLieuLanTrinh } from '../../api/cuocHopApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
@@ -55,7 +56,7 @@ export default function DoiChieuKeHoach({ cuocHopId, yeuCauId, token }) {
 
   const thayDoi = layThayDoiKeHoach(duLieu.truoc, duLieu.sau)
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/DoiChieuKeHoach.jsx' : undefined} className="space-y-3 rounded-xl border border-amber-200 bg-white p-4">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-xl border border-amber-200 bg-white p-4">
       <h4 className="font-semibold text-slate-900">{duLieu.truoc.trangThai === 'TU_CHOI' ? 'Đối chiếu với lần bị từ chối' : 'Đối chiếu với lần bị trả lại'}</h4>
       <div className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
         <p className="font-semibold">{duLieu.truoc.trangThai === 'TU_CHOI' ? 'Lý do từ chối' : 'Yêu cầu chỉnh sửa'}{duLieu.nguoiTraLai ? ' của ' + duLieu.nguoiTraLai : ''}</p>

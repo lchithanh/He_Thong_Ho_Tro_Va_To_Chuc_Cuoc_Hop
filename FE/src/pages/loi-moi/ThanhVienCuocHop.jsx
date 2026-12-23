@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauMoiThanhVien from './BieuMauMoiThanhVien.jsx'
 import BieuMauGuiLaiLoiMoi from './BieuMauGuiLaiLoiMoi.jsx'
 import { coTheMoiLaiLoiMoi } from '../../utils/trangThaiLichMoi.js'
@@ -293,7 +294,7 @@ export default function ThanhVienCuocHopThuKy({
   const lichCuChoXacNhan = lichKeHoachDaDuyet?.trangThai === 'DE_XUAT' && !lichKeHoachQuaHan
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/loi-moi/ThanhVienCuocHop.jsx' : undefined} className="space-y-4">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4">
       {choPhepMoi && coLichDaXacNhan === null && (
         <p role="status" className="text-sm text-slate-600">Đang kiểm tra lịch họp…</p>
       )}

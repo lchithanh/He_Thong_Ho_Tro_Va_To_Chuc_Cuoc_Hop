@@ -1,3 +1,5 @@
+import { LOP_TRUONG_BIEU_MAU_TOI as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TrinhSoanThaoBienBan from './TrinhSoanThaoBienBan.jsx'
 import TroLyBienBan from './TroLyBienBan.jsx'
 import KetQuaBoPhieu from './KetQuaBoPhieu.jsx'
@@ -32,7 +34,6 @@ import { aiApi } from '../../api/aiApi.js'
 import { useTacVuAI } from '../../services/useTacVuAI.js'
 import { docNoiDungDocx, soSanhNoiDungVanBan, taiXuongDocx } from '../../utils/docxBienBan.js'
 
-const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 phong-toi:truong-phong-hop'
 
 const TEN_TRANG_THAI = {
   NHAP: 'Bản nháp',
@@ -512,7 +513,7 @@ async function trinhBanDaLuu(id, ghiChuTrinh) {
 
   )
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/bien-ban/TrangBienBan.jsx' : undefined} className="min-w-0 space-y-2">
+    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="sr-only">Biên bản cuộc họp</h3>
         {!dangSua && <button type="button" className="rounded-md border px-3 py-1.5 text-sm font-semibold"

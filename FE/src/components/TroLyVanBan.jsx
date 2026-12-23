@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { soSanhVanBan } from '../utils/soSanhVanBan.js'
 import { ChoSoanThao } from './TrangThaiCho.jsx'
 import { useState } from 'react'
@@ -24,7 +25,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, 
     } catch (e) { setLoi(e.status >= 500 || /PreparedStatement|bad SQL|JDBC|SQLException/i.test(e.message) ? 'Không thể tổng hợp nguồn hoặc tạo gợi ý. Hãy thử lại hoặc báo quản trị viên.' : e.message); if(dungAi && e.status===409) {setNguon(null);setGoiY(null)} }
     finally { setDangTai(false) }
   }
-  return <section data-giao-dien={import.meta.env.DEV ? 'components/TroLyVanBan.jsx' : undefined} className="em-assistant space-y-3 rounded-lg border p-3">
+  return <section {...dauGiaoDien(import.meta.url)} className="em-assistant space-y-3 rounded-lg border p-3">
     <h4 className="font-semibold">Trợ lý soạn văn bản</h4>
     <p className="text-xs text-slate-600">Xem nguồn nội bộ trước khi chọn gửi AI. Gợi ý AI được lưu vào lịch sử riêng của bạn. Bạn quyết định nội dung đưa vào bản nháp.</p>
     <button type="button" disabled={disabled || dangTai} className="em-action" onClick={() => tao(false)}>1. Tổng hợp và xem nguồn</button>
@@ -68,7 +69,7 @@ export default function TroLyVanBan({ cuocHopId, token, loai, onChen, disabled, 
 
 function ThayDoi({ ai, nhap }) {
   const dong = soSanhVanBan(ai, nhap).filter(d=>d.loai!=='giong')
-  return <div data-giao-dien={import.meta.env.DEV ? 'components/TroLyVanBan.jsx' : undefined} className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">
+  return <div {...dauGiaoDien(import.meta.url)} className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm">
     <p className="text-xs">− Chỉ có trong gợi ý AI · + Chỉ có trong bản đang soạn</p>
     {!dong.length && <p>Hai nội dung giống nhau.</p>}
     {dong.slice(0,300).map((d,i)=>d.loai==='them'

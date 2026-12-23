@@ -1,6 +1,8 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function TienDoDoiLich({
   daXuLy,
@@ -29,7 +31,7 @@ export default function TienDoDoiLich({
   coTheXuLy,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/TienDoDoiLich.jsx' : undefined} aria-label="Tiến độ dời lịch" className={LOP_THE + ' space-y-3'}>
+    <section {...dauGiaoDien(import.meta.url)} aria-label="Tiến độ dời lịch" className={LOP_THE + ' space-y-3'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Đề xuất dời lịch</h3>
         <NhanHoSo mau={daXuLy ? 'luc' : 'vang'}>{daXuLy ? 'Đã xử lý' : tienDo?.conHan === false ? 'Hết hạn phản hồi · Chờ xử lý' : 'Chờ chốt'}</NhanHoSo>
@@ -97,7 +99,7 @@ export default function TienDoDoiLich({
       {loiTai && (
         <div className="flex flex-wrap items-center gap-2">
           <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loiTai}</p>
-          <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
+          <NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</NutBam>
         </div>
       )}
       {dangChoXuLy && !daXuLy && !quyen.duocXacNhan && !quyen.duocGiuLichCu && !quyen.duocDeXuatLaiDoiLich && !quyen.duocHuyCuocHop && (
@@ -105,14 +107,14 @@ export default function TienDoDoiLich({
       )}
       {dangChoXuLy && !daXuLy && (quyen.duocXacNhan || quyen.duocGiuLichCu || quyen.duocDeXuatLaiDoiLich || quyen.duocHuyCuocHop) && (
         <div className="flex flex-wrap gap-2">
-          {quyen.duocXacNhan && <button type="button" className={LOP_NUT_CHINH} disabled={!coTheChot}
-            onClick={() => moThaoTac('chot')}>Chốt lịch mới</button>}
-          {quyen.duocGiuLichCu && <button type="button" className={LOP_NUT_PHU}
-            onClick={() => moThaoTac('giu')}>Giữ lịch cũ</button>}
-          {quyen.duocDeXuatLaiDoiLich && <button type="button" className={LOP_NUT_PHU}
-            onClick={() => moThaoTac('lamLai')}>Yêu cầu đề xuất lại</button>}
-          {quyen.duocHuyCuocHop && <button type="button" className={LOP_NUT_XOA}
-            onClick={() => moThaoTac('huy')}>Hủy cuộc họp</button>}
+          {quyen.duocXacNhan && <NutBam type="button" kieu="chinh" disabled={!coTheChot}
+            onClick={() => moThaoTac('chot')}>Chốt lịch mới</NutBam>}
+          {quyen.duocGiuLichCu && <NutBam type="button" kieu="phu"
+            onClick={() => moThaoTac('giu')}>Giữ lịch cũ</NutBam>}
+          {quyen.duocDeXuatLaiDoiLich && <NutBam type="button" kieu="phu"
+            onClick={() => moThaoTac('lamLai')}>Yêu cầu đề xuất lại</NutBam>}
+          {quyen.duocHuyCuocHop && <NutBam type="button" kieu="nguyHiem"
+            onClick={() => moThaoTac('huy')}>Hủy cuộc họp</NutBam>}
         </div>
       )}
       {thaoTac && (
@@ -134,7 +136,7 @@ export default function TienDoDoiLich({
             )}
             {loiXuLy && <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loiXuLy}</p>}
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" disabled={dangLuu} className={LOP_NUT_PHU} onClick={() => setThaoTac(null)}>Quay lại</button>
+              <NutBam type="button" disabled={dangLuu} kieu="phu" onClick={() => setThaoTac(null)}>Quay lại</NutBam>
               <button type="submit" disabled={dangLuu || !coTheXuLy[thaoTac]}
                 className={thaoTac === 'huy' ? LOP_NUT_XOA : LOP_NUT_CHINH}>
                 {dangLuu ? 'Đang xử lý…' : THAO_TAC_DOI_LICH[thaoTac].ten}

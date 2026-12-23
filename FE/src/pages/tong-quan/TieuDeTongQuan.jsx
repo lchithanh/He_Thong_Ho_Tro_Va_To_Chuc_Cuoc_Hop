@@ -1,10 +1,11 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function TieuDeTongQuan({ nguoiDung, coDeXuat, coLichHop, thuKyMacDinh, onMoMuc }) {
   const tacVuChinh = coDeXuat
     ? ['de-xuat-cua-toi', 'Mở đề xuất của tôi']
     : coLichHop ? ['lich-hop', 'Mở lịch họp'] : null
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/TieuDeTongQuan.jsx' : undefined} className="em-dashboard-hero">
+    <section {...dauGiaoDien(import.meta.url)} className="em-dashboard-hero">
       <div className="em-dashboard-hero-content flex w-full flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h1>{nguoiDung?.hoTen ? `Xin chào, ${nguoiDung.hoTen}` : 'Tổng quan cuộc họp'}</h1>

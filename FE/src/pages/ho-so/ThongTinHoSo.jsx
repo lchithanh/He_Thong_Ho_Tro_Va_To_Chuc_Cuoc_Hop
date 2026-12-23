@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BangKiemTraKetThuc from '../phong-hop/BangKiemTraKetThuc.jsx'
 import { docNhap, khoaNhap } from '../../features/ghi-chu/nhapSoTay.js'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
@@ -46,7 +47,7 @@ export default function ThongTinHoSo({
           onMoPhien={p=>{setMoKiemTraKetThuc(false);setTabHienTai(p.loai==='bieu-quyet'?'bieu-quyet':'bau-chon')}}
           onMoSoThuKy={()=>{window.location.hash=taoUrl({loai:'phong',id:cuocHopId,tab:'ghi-chu'})}}
           onTaiLai={()=>setLanKiemTraKetThuc(n=>n+1)} onDong={()=>setMoKiemTraKetThuc(false)} onXacNhan={xuLyKetThuc}/>
-          : <button data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/ThongTinHoSo.jsx' : undefined} type="button" className={LOP_NUT_PHU} onClick={()=>setMoKiemTraKetThuc(true)}>Kết thúc cuộc họp</button>
+          : <button {...dauGiaoDien(import.meta.url)} type="button" className={LOP_NUT_PHU} onClick={()=>setMoKiemTraKetThuc(true)}>Kết thúc cuộc họp</button>
       )}
     
       {!coTheTiepNhan && loiTiepNhan && <p role="alert" className="text-sm text-red-800">{loiTiepNhan}</p>}

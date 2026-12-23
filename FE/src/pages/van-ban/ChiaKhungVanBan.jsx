@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useRef, useState } from 'react'
 import { gioiHanTyLe, tyLeTuConTro, tyLeTuPhim, TY_LE_MIN, TY_LE_MAX } from '../thuky/tyLeChiaVanBan.js'
 import '../../style/VanBanWorkspace.css'
@@ -63,7 +64,7 @@ export default function ChiaKhungVanBan({ children, className = '', haiCot = tru
     capNhat(moi, true)
   }
 
-  return <div data-giao-dien={import.meta.env.DEV ? 'pages/van-ban/ChiaKhungVanBan.jsx' : undefined} className="em-split-container">
+  return <div {...dauGiaoDien(import.meta.url)} className="em-split-container">
     <div ref={grid} className={className + ' em-split' + (haiCot ? ' em-split-active' : '') +
       (daoCot ? ' em-split-reverse' : '') + (dangKeo ? ' em-split-dragging' : '')}
       style={{ '--em-split-left': tyLe + 'fr', '--em-split-right': (100 - tyLe) + 'fr' }}>

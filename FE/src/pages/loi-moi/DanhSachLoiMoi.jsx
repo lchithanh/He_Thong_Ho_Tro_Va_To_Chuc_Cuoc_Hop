@@ -1,10 +1,12 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import Mail from 'lucide-react/dist/esm/icons/mail.mjs'
 import MapPin from 'lucide-react/dist/esm/icons/map-pin.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import { LocKhoangNgay, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { trangThaiHienThi, khopLocLoiMoi, coTheDoiPhanHoiLoiMoi } from '../../utils/trangThaiLichMoi.js'
 
 export default function DanhSachLoiMoi({
@@ -36,8 +38,8 @@ export default function DanhSachLoiMoi({
   moTrang,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/loi-moi/DanhSachLoiMoi.jsx' : undefined} className={LOP_THE + ' space-y-4'}>
-      <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'}>
+      <TieuDeHoSo Icon={Mail} cap="h2" thaoTac={<NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</NutBam>}>
         Lời mời họp của tôi
       </TieuDeHoSo>
       <div role="group" aria-label="Lọc lời mời theo trạng thái" className="em-filter-bar flex flex-wrap gap-1.5 border-b border-[var(--em-border)] pb-2.5">
@@ -84,10 +86,10 @@ export default function DanhSachLoiMoi({
               </li>}
               {muc.tenNguoiChuTri && <li className="flex items-center gap-2"><Users size={16} aria-hidden="true" />{muc.tenNguoiChuTri}</li>}
             </ul>
-            {muc.trangThaiMoi === 'TU_CHOI' && coTheDoiPhanHoiLoiMoi(muc) && <button type="button" className={LOP_NUT_CHINH} disabled={dangDoi != null} onClick={() => xacNhanLai(muc)}>{dangDoi === muc.cuocHopId ? 'Đang gửi…' : 'Xác nhận tham dự lại'}</button>}
-            {muc.coTheXemChiTiet && <button type="button" className={LOP_NUT_CHINH} onClick={() => moTrang({ loai: 'loi-moi', muc })}>
+            {muc.trangThaiMoi === 'TU_CHOI' && coTheDoiPhanHoiLoiMoi(muc) && <NutBam type="button" kieu="chinh" disabled={dangDoi != null} onClick={() => xacNhanLai(muc)}>{dangDoi === muc.cuocHopId ? 'Đang gửi…' : 'Xác nhận tham dự lại'}</NutBam>}
+            {muc.coTheXemChiTiet && <NutBam type="button" kieu="chinh" onClick={() => moTrang({ loai: 'loi-moi', muc })}>
               {muc.trangThaiMoi === 'CHO_PHAN_HOI' && muc.coThePhanHoi !== false ? 'Mở và phản hồi' : 'Xem lời mời'}
-            </button>}
+            </NutBam>}
           </li>
         ))}
       </ul>

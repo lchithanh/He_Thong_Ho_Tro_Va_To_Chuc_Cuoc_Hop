@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import { goiApi, docPhanHoiJson } from '../../api/apiClient.js'
@@ -51,7 +52,7 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
   }, [lan, base, token])
 
   const ds = kho?.ds?.filter(t => khopTuKhoa(t.ten + ' ' + t.nhom, tim) && t.dinhDang.startsWith(loai))
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/sau-hop/KhoTaiLieuSauHop.jsx' : undefined} className="min-w-0 basis-full space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm phong-toi:bg-phong-mat">
+  return <section {...dauGiaoDien(import.meta.url)} className="min-w-0 basis-full space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm phong-toi:bg-phong-mat">
     <div className="flex flex-wrap items-center gap-3">
       <strong>Kho tài liệu</strong>
       <input type="search" className="min-w-0 flex-1 rounded-lg border p-2" placeholder="Tìm theo tên tệp hoặc nguồn" aria-label="Tìm tệp" value={tim} onChange={e => setTim(e.target.value)} />

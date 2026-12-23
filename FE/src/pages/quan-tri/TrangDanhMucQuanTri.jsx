@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BangDanhMuc from './BangDanhMuc.jsx'
 import BieuMauDanhMuc from './BieuMauDanhMuc.jsx'
 import { useEffect, useId, useState } from 'react'
@@ -161,7 +162,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
   const chuaCoLuaChon = loai === 'users' && !id && !vaiTro?.length
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/TrangDanhMucQuanTri.jsx' : undefined} className="adm-page grid min-w-0 gap-5">
+    <div {...dauGiaoDien(import.meta.url)} className="adm-page grid min-w-0 gap-5">
       <TieuDeTrang ten={ten} moTa={moTa}>
         <button type="button" className="adm-btn adm-primary" disabled={!danhSach} onClick={() => moForm({})}>
           <Plus size={18} aria-hidden="true" /> Thêm {danhTu}
@@ -265,7 +266,7 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
 
 function Truong({ ten, nhan, muc, rong, nhieuDong, macDinh = '', ...props }) {
   const giaTri = muc[ten] ?? macDinh
-  return <label data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/TrangDanhMucQuanTri.jsx' : undefined} className={`adm-field ${rong ? 'adm-field-wide' : ''}`}>
+  return <label {...dauGiaoDien(import.meta.url)} className={`adm-field ${rong ? 'adm-field-wide' : ''}`}>
     {nhan}
     {nhieuDong ? <textarea className="adm-input" name={ten} defaultValue={giaTri} rows={3} {...props} />
       : <input className="adm-input" name={ten} defaultValue={giaTri} {...props} />}
@@ -274,7 +275,7 @@ function Truong({ ten, nhan, muc, rong, nhieuDong, macDinh = '', ...props }) {
 
 function LuaChon({ ten, nhan, giaTri, tuyChon, trong, ...props }) {
   const id = useId()
-  return <label data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/TrangDanhMucQuanTri.jsx' : undefined} className="adm-field" htmlFor={id}>
+  return <label {...dauGiaoDien(import.meta.url)} className="adm-field" htmlFor={id}>
     {nhan}
     <select id={id} className="adm-input" name={ten} defaultValue={giaTri ?? ''} {...props}>
       {trong && <option value="">{trong}</option>}

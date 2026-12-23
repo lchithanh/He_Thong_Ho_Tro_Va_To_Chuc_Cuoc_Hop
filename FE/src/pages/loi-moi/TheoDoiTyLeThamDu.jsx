@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDieuKienBatDau } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -28,7 +29,7 @@ export default function TheoDoiTyLeThamDu({ cuocHopId, token, daKetThuc = false,
   const { coMat, tong, hienThi } = tongHopTyLe(baoCao)
   const { tyLeToiThieu, datTyLe, lichSuGiamTyLe = [] } = baoCao
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/loi-moi/TheoDoiTyLeThamDu.jsx' : undefined} className={'space-y-2 border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(gon?'px-3 py-2 text-xs':'rounded-xl p-4')}>
+    <section {...dauGiaoDien(import.meta.url)} className={'space-y-2 border border-slate-200 bg-white phong-toi:border-phong-vien phong-toi:bg-phong-mat '+(gon?'px-3 py-2 text-xs':'rounded-xl p-4')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Tỷ lệ tham dự {daKetThuc ? 'ghi nhận cuối' : 'hiện tại'}</h3>
         <span className="font-semibold">{coMat}/{tong} · {hienThi}% (ngưỡng {tyLeToiThieu}%)</span>

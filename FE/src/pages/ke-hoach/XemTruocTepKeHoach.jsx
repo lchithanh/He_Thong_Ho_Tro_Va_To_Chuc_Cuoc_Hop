@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import TrangExcel from '../van-ban/TrangExcel.jsx'
 import TrangWord from '../van-ban/TrangWord.jsx'
@@ -27,7 +28,7 @@ export default function XemTruocTepKeHoach({ danhSach, cuocHopId, yeuCauId, toke
   }
 
   const banXem = (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/XemTruocTepKeHoach.jsx' : undefined} aria-label="Xem trước tệp kế hoạch"
+    <section {...dauGiaoDien(import.meta.url)} aria-label="Xem trước tệp kế hoạch"
       className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
         <div className="min-w-0">
@@ -53,7 +54,7 @@ export default function XemTruocTepKeHoach({ danhSach, cuocHopId, yeuCauId, toke
 
   return (
     <KhongGianVanBan banXem={banXem}>
-      <section data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/XemTruocTepKeHoach.jsx' : undefined} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section {...dauGiaoDien(import.meta.url)} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <h4 className="border-b border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
           {yeuCauId == null ? 'Tài liệu kế hoạch' : 'Tài liệu của lần trình'}
         </h4>
@@ -129,7 +130,7 @@ function TrangPdf({ taiLieuId, cuocHopId, yeuCauId, token, tenTep, layTep }) {
 
   if (!ketQua) return <p role="status" className="p-4 text-sm">Đang chuẩn bị bản xem trước…</p>
   if (ketQua.loi) return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/XemTruocTepKeHoach.jsx' : undefined} className="space-y-2 p-4 text-sm">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-2 p-4 text-sm">
       <p role="alert" className="text-red-800 phong-toi:text-phong-do">{ketQua.loi}</p>
       <button type="button" className="font-semibold text-blue-900 phong-toi:text-phong-xanh underline" onClick={() => {
         setKetQua(null)
@@ -140,7 +141,7 @@ function TrangPdf({ taiLieuId, cuocHopId, yeuCauId, token, tenTep, layTep }) {
 
   return (
     <>
-      <div data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/XemTruocTepKeHoach.jsx' : undefined} className="border-b border-slate-200 phong-toi:border-phong-vien px-4 py-2 text-right text-sm">
+      <div {...dauGiaoDien(import.meta.url)} className="border-b border-slate-200 phong-toi:border-phong-vien px-4 py-2 text-right text-sm">
         <a href={ketQua.url} target="_blank" rel="noopener noreferrer"
           className="font-semibold text-blue-900 phong-toi:text-phong-xanh underline">Mở bản PDF trong tab mới</a>
       </div>

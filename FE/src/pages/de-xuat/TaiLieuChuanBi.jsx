@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import ListChecks from 'lucide-react/dist/esm/icons/list-checks.mjs'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
@@ -14,7 +15,7 @@ export default function TaiLieuChuanBi({
   setTepDeXuat,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/TaiLieuChuanBi.jsx' : undefined} className={LOP_NHOM} aria-label="Tài liệu chuẩn bị">
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_NHOM} aria-label="Tài liệu chuẩn bị">
       <TieuDeHoSo Icon={ListChecks} cap="h2">Tài liệu chuẩn bị</TieuDeHoSo>
       <fieldset disabled={dangGui} className="space-y-3">
         <label className="block text-sm font-medium">Yêu cầu chuẩn bị trước

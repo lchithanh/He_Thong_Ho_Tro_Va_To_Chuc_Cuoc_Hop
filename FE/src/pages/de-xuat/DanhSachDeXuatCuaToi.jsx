@@ -1,10 +1,12 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import { LocHoSo, NhanHoSo, NutTaoHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
@@ -54,7 +56,7 @@ export default function DanhSachDeXuatCuaToi({
     && khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa))
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/DanhSachDeXuatCuaToi.jsx' : undefined} className="space-y-4" aria-labelledby="danh-sach-de-xuat">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4" aria-labelledby="danh-sach-de-xuat">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex min-w-0 items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-900">
@@ -73,7 +75,7 @@ export default function DanhSachDeXuatCuaToi({
       <div className={LOP_THE + ' space-y-4'}>
         {thongBao && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{thongBao}</p>}
         {(loiTai || loi) && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">{loiTai || loi}</p>}
-        {loiTai && <button type="button" onClick={onTaiLai} className={LOP_NUT_PHU}>Tải lại danh sách</button>}
+        {loiTai && <NutBam type="button" onClick={onTaiLai} kieu="phu">Tải lại danh sách</NutBam>}
         {!loiTai && danhSach == null && <p role="status" className={LOP_CHU_PHU}>Đang tải đề xuất…</p>}
         {cacMucHienCo?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên cuộc họp hoặc phòng ban"
           boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_LOC}
@@ -107,15 +109,15 @@ export default function DanhSachDeXuatCuaToi({
                   </p>}
                 </div>
                 <div className="flex max-w-full flex-wrap items-center gap-2">
-                  {onXemCuocHop && <button type="button" className={LOP_NUT_PHU}
-                    onClick={() => onXemCuocHop(muc.cuocHopId)}>Xem chi tiết</button>}
-                  {onSaoChep && <button type="button" className={LOP_NUT_PHU} disabled={dangGui}
-                    onClick={() => onSaoChep(muc)}>Tạo từ mẫu này</button>}
+                  {onXemCuocHop && <NutBam type="button" kieu="phu"
+                    onClick={() => onXemCuocHop(muc.cuocHopId)}>Xem chi tiết</NutBam>}
+                  {onSaoChep && <NutBam type="button" kieu="phu" disabled={dangGui}
+                    onClick={() => onSaoChep(muc)}>Tạo từ mẫu này</NutBam>}
                   {muc.trangThai === 'NHAP' && <>
-                    <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => onSua(muc)}>Sửa nháp</button>
-                    <button type="button" className={LOP_NUT_XOA} disabled={dangGui} onClick={() => onXoa(muc)}>Xóa nháp</button>
-                    <button type="button" className={LOP_NUT_PHU} disabled={dangGui || !coThuKy}
-                      onClick={() => onGui(muc.cuocHopId)}><Send size={15} aria-hidden="true" /> Gửi thư ký</button>
+                    <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => onSua(muc)}>Sửa nháp</NutBam>
+                    <NutBam type="button" kieu="nguyHiem" disabled={dangGui} onClick={() => onXoa(muc)}>Xóa nháp</NutBam>
+                    <NutBam type="button" kieu="phu" disabled={dangGui || !coThuKy}
+                      onClick={() => onGui(muc.cuocHopId)}><Send size={15} aria-hidden="true" /> Gửi thư ký</NutBam>
                   </>}
                 </div>
               </li>

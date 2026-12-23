@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import {useEffect,useState,useRef} from 'react'
 import {aiApi} from '../../api/aiApi.js'
 import {useTacVuAI} from '../../services/useTacVuAI.js'
@@ -23,7 +24,7 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
  const source=n=><small className="block text-slate-500 phong-toi:text-phong-chu-phu">Nguồn: {(n.nguon??[]).map(id=>'GC-'+id).join(', ')||'Chưa xác định'}</small>
  const speaker=n=>{
    const {ten,thieuNguon,khongChiDinh,coNguonAi}=nguoiPhatBieuTheoNguon(n,notes,result?.hoSo?.nguon)
-   return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/TongHopGemini.jsx' : undefined} className="space-y-1">
+   return <div {...dauGiaoDien(import.meta.url)} className="space-y-1">
      <p className="text-sm font-semibold text-teal-800 phong-toi:text-phong-xanh">
        {ten.length>1?'Người phát biểu theo các ghi chú: ':'Người phát biểu: '}{ten.join(' · ')||'Chưa xác định'}
      </p>
@@ -32,14 +33,14 @@ export default function TongHopGemini({danhSach,cuocHopId,token}){
      </p>}
    </div>
  }
- const section=(title,list,hienNguoi=false)=><section data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/TongHopGemini.jsx' : undefined} className="space-y-2">
+ const section=(title,list,hienNguoi=false)=><section {...dauGiaoDien(import.meta.url)} className="space-y-2">
    <h4 className="font-semibold">{title}</h4>
    {list?.length?list.map((n,i)=><div key={i} className="space-y-1 rounded-lg border border-slate-200 p-3 phong-toi:border-phong-vien">
      {hienNguoi&&speaker(n)}
      <p className="whitespace-pre-wrap">{n.noiDung}</p>{source(n)}
    </div>):<p className="text-xs">Không có nội dung.</p>}
  </section>
- return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/TongHopGemini.jsx' : undefined} className="space-y-3 text-sm">
+ return <div {...dauGiaoDien(import.meta.url)} className="space-y-3 text-sm">
  <details className="rounded border border-slate-200 p-2 phong-toi:border-phong-vien"><summary className="cursor-pointer font-semibold">Chọn nguồn ({selected.length}/{notes.length})</summary><div className="flex gap-2 py-2"><button type="button" onClick={()=>S(null)} className={buttons.secondary}>Tất cả</button><button type="button" onClick={()=>S([])} className={buttons.secondary}>Bỏ chọn</button></div><div className="max-h-60 overflow-auto space-y-2">{notes.map(n=><label key={n.ghiChuId} className="flex gap-2"><input type="checkbox" checked={ids.includes(n.ghiChuId)} onChange={e=>S(e.target.checked?[...ids,n.ghiChuId]:ids.filter(id=>id!==n.ghiChuId))}/><span className="min-w-0 break-words">GC-{n.ghiChuId} · V{n.phienBan} · {(n.yKienChinh||n.noiDungChot||'').slice(0,100)}</span></label>)}</div></details>
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Đồng ý gửi các ghi chú đã chọn đến Gemini.</label>
  <label className="flex gap-2 text-xs"><input type="checkbox" checked={force} disabled={busy} onChange={e=>Force(e.target.checked)}/> Tổng hợp lại bằng Gemini (bỏ qua bản đã lưu).</label>

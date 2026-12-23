@@ -33,6 +33,8 @@ Khi chạy `npm run dev`, các vùng đã refactor có thuộc tính HTML `data-
 
 Sao chép đường dẫn và mở file trong VS Code. Dấu nhận diện này chỉ xuất hiện ở chế độ phát triển (DEV), không thêm chữ lên màn hình cho người sử dụng bản build sản xuất.
 
+Từ đợt chuẩn hóa dùng chung, toàn bộ dấu nhận diện được tạo bởi `utils/dauGiaoDien.js`. Component dùng `{...dauGiaoDien(import.meta.url)}`, nên không phải nhập hoặc sửa tên đường dẫn thủ công khi di chuyển file.
+
 ## Bộ giao diện dùng chung
 
 | Thành phần | File |
@@ -47,6 +49,13 @@ Sao chép đường dẫn và mở file trong VS Code. Dấu nhận diện này 
 | Hộp thoại hồ sơ | `components/giao-dien/HopThoaiHoSo.jsx` |
 
 Các file `components/GiaoDienPhongHop.jsx`, `components/giaoDienPhongHop.js`, `pages/TongQuanCuocHop.jsx`, `pages/TieuDeTongQuanCuocHop.jsx` chỉ xuất lại tên cũ; nội dung giao diện nằm ở file mới. Điều này giúp các phân hệ chưa chuyển không bị hỏng import.
+
+## Nguyên tắc dùng chung
+
+- Dùng `NutBam` với `kieu="chinh"`, `"phu"`, `"nguyHiem"` cho các nút cùng quy chuẩn. Giữ `type`, `name`, `value`, handler, disabled và các thuộc tính aria của từng màn hình.
+- Các nút có bố cục, class động hoặc nghiệp vụ đặc thù giữ riêng. Các biến thể của trường biểu mẫu cùng quy chuẩn nằm trong `components/giao-dien/quyChuanGiaoDien.js`.
+- Tìm kiếm tiếng Việt trong menu, lịch và tài liệu dùng `utils/timKiem.js`. Nhãn hình thức họp chung nằm trong `utils/nhanCuocHop.js`.
+- Chỉ hợp nhất các phần có cùng trách nhiệm. Quy tắc phê duyệt, bỏ phiếu, bầu cử, điểm danh và hiệu lực văn bản vẫn thuộc phân hệ của chúng.
 
 ## Tailwind trước, CSS đặc thù sau
 - Ưu tiên class Tailwind cố định và các màu `@theme` đã có trong `index.css`; không tự ghép tên class động làm Tailwind bỏ sót.

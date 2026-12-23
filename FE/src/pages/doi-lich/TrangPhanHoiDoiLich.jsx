@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongDoiLich from './DieuHuongDoiLich.jsx'
 import ChotLichNhanh from '../../components/ChotLichNhanh.jsx'
 import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
@@ -5,7 +7,7 @@ import { useEffect, useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import { khopTuKhoa, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_NUT_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { layLoiMoiDoiLich, layNhatKyDoiLich, phanHoiDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { khopPhanHoi } from '../../utils/trangThaiLichMoi.js'
@@ -91,7 +93,7 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
   if (!laNhatKy) daLoc?.sort(xepDoiLich)
   if (!hienTrangTrong && !ds?.length && !loi) return null
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/doi-lich/TrangPhanHoiDoiLich.jsx' : undefined} className={LOP_THE + ' space-y-4'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_THE + ' space-y-4'}>
       <TieuDeHoSo Icon={CalendarDays} cap="h2" phu="Theo dõi đề xuất thay đổi lịch và phản hồi khi được yêu cầu.">Dời lịch họp</TieuDeHoSo>
       {!laNhatKy && ds && <div className="em-reschedule-summary"><div><span>Cần bạn phản hồi</span><strong>{canPhanHoi ?? 0}</strong></div><div><span>Chỉ nắm bắt thông tin</span><strong>{chiThongBao ?? 0}</strong></div></div>}
       {hienTrangTrong && <DieuHuongDoiLich
@@ -105,9 +107,9 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                            setLoiGui={setLoiGui}
                          />}
       {!laNhatKy && <ChotLichNhanh token={token} danhSach={doiLichCanXuLy} onMo={onMoDoiLich} />}
-      {hoSoId != null && <button type="button" className={LOP_NUT_PHU} onClick={() => setHoSoId(null)}>Xem tất cả cuộc họp của tôi</button>}
+      {hoSoId != null && <NutBam type="button" kieu="phu" onClick={() => setHoSoId(null)}>Xem tất cả cuộc họp của tôi</NutBam>}
       {(loi || loiGui) && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-rose-800 phong-toi:text-phong-do">
-        {loi || loiGui}<button type="button" className={LOP_NUT_PHU} onClick={() => { setLoiGui(''); setLanTai((lan) => lan + 1) }}>Tải lại</button>
+        {loi || loiGui}<NutBam type="button" kieu="phu" onClick={() => { setLoiGui(''); setLanTai((lan) => lan + 1) }}>Tải lại</NutBam>
       </div>}
       {!ds && !loi && <p role="status">Đang tải dữ liệu dời lịch…</p>}
       {ds && <>
@@ -135,10 +137,10 @@ export default function PhanHoiDoiLich({ token, hienTrangTrong = false, tuViecCh
                 {dong.lyDo && <p className="whitespace-pre-wrap wrap-anywhere text-sm"><strong>Lý do dời lịch</strong> · {dong.lyDo}</p>}
                 {chiNamThongTin ? <p className="em-reschedule-info">Bạn chỉ nhận thông tin, không cần đồng ý hoặc từ chối. Vui lòng kiểm tra tình trạng lịch cũ và theo dõi thông báo chốt lịch hoặc yêu cầu đề xuất lại.</p> : <p className="em-reschedule-required">{dong.hanPhanHoi ? 'Hạn phản hồi: ' + dinhDangNgayGio(dong.hanPhanHoi) : 'Bạn thuộc nhóm bắt buộc phản hồi.'}</p>}
                 {!chiNamThongTin && dong.conHan && <div className="flex flex-wrap gap-2">
-                  <button type="button" className={LOP_NUT_CHINH} disabled={dangGui != null || dong.dongY === true}
-                    onClick={() => gui(dong.lichHopId, true)}>Đồng ý lịch mới</button>
-                  <button type="button" className={LOP_NUT_XOA} disabled={dangGui != null || dong.dongY === false}
-                    onClick={() => gui(dong.lichHopId, false)}>Không đồng ý</button>
+                  <NutBam type="button" kieu="chinh" disabled={dangGui != null || dong.dongY === true}
+                    onClick={() => gui(dong.lichHopId, true)}>Đồng ý lịch mới</NutBam>
+                  <NutBam type="button" kieu="nguyHiem" disabled={dangGui != null || dong.dongY === false}
+                    onClick={() => gui(dong.lichHopId, false)}>Không đồng ý</NutBam>
                 </div>}
               </>}
               </aside>

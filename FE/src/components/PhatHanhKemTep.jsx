@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useState } from 'react'
 
 export default function PhatHanhKemTep({ tenLoai, dangXuLy, onPhatHanh }) {
@@ -14,7 +15,7 @@ export default function PhatHanhKemTep({ tenLoai, dangXuLy, onPhatHanh }) {
     setLoi('')
     onPhatHanh(tep)
   }
-  return <section data-giao-dien={import.meta.env.DEV ? 'components/PhatHanhKemTep.jsx' : undefined} className="space-y-3 rounded-lg border border-slate-200 p-3">
+  return <section {...dauGiaoDien(import.meta.url)} className="space-y-3 rounded-lg border border-slate-200 p-3">
     <h3 className="text-sm font-semibold">Phát hành {tenLoai}</h3>
     <p className="text-xs text-slate-600">Xem trước A4 và tải Word/PDF ở bản xem văn bản. Có thể đính kèm bản PDF chính thức đã kiểm tra, tối đa 10 MB. Không chọn tệp vẫn phát hành được nội dung.</p>
     <label className="block text-sm font-medium">PDF chính thức (tùy chọn)

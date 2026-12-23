@@ -1,7 +1,9 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDanhSachLichHop, layLichBanPhong } from '../../api/cuocHopApi.js'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
 export default function DoiChieuLichHop({ cuocHopId, token, coPhong, phongId, batDau, ketThuc, phongDangChon }) {
@@ -32,7 +34,7 @@ export default function DoiChieuLichHop({ cuocHopId, token, coPhong, phongId, ba
         tieuDe: muc.tieuDeCuocHop, lichCuaHoSo: muc.cuocHopId === cuocHopId,
       }))
   const hienThi = danhSach?.filter((lich) => !coPhong || !chiPhongChon || !phongId || String(lich.phongHopId) === phongId)
-  return <aside data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/DoiChieuLichHop.jsx' : undefined} className={LOP_NOI + ' min-w-0 self-start space-y-3'} aria-label="Đối chiếu lịch họp">
+  return <aside {...dauGiaoDien(import.meta.url)} className={LOP_NOI + ' min-w-0 self-start space-y-3'} aria-label="Đối chiếu lịch họp">
     <h3 className="font-bold">{coPhong ? 'Lịch sử dụng phòng' : 'Lịch họp của tôi'}</h3>
     <label className="block text-sm font-medium">Ngày xem lịch
       <input aria-label="Ngày xem lịch" type="date" className={LOP_TRUONG + ' mt-1'} value={ngay}
@@ -43,7 +45,7 @@ export default function DoiChieuLichHop({ cuocHopId, token, coPhong, phongId, ba
       Chỉ xem {phongDangChon?.tenPhongHop || 'phòng đang chọn'}
     </label>}
     {duLieu?.loi && <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
-      <p>{duLieu.loi}</p><button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
+      <p>{duLieu.loi}</p><NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</NutBam>
     </div>}
     {!duLieu && <p role="status" className={LOP_CHU_PHU}>Đang tải lịch…</p>}
     {hienThi?.length === 0 && <p className={LOP_CHU_PHU}>Chưa có lịch đã xác nhận trong ngày này.</p>}
@@ -62,6 +64,6 @@ export default function DoiChieuLichHop({ cuocHopId, token, coPhong, phongId, ba
         </li>
       })}
     </ul>}
-    {ngayRieng && ngayRieng !== batDau.slice(0, 10) && <button type="button" className={LOP_NUT_PHU} onClick={() => setNgayRieng('')}>Về ngày đang nhập</button>}
+    {ngayRieng && ngayRieng !== batDau.slice(0, 10) && <NutBam type="button" kieu="phu" onClick={() => setNgayRieng('')}>Về ngày đang nhập</NutBam>}
   </aside>
 }

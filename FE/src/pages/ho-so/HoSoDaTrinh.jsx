@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileCheck from 'lucide-react/dist/esm/icons/file-check.mjs'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
@@ -26,7 +27,7 @@ const TEN_CAP = { TRUONG_PHONG: 'Trưởng phòng', TRUONG_NHOM: 'Tổ trưởng
 
 function NhomHoSo({ Icon, ten, cacMuc }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/HoSoDaTrinh.jsx' : undefined} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+    <section {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
       <TieuDeHoSo Icon={Icon} cap="h4">{ten}</TieuDeHoSo>
       <dl className="grid gap-2 sm:grid-cols-2">
         {cacMuc.map(([nhan, giaTri]) => (
@@ -105,7 +106,7 @@ export default function HoSoDaTrinh({
   const lich = [hoSo.tenPhongHop, hoSo.viTriPhongHop].filter(Boolean).join(' · ')
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/HoSoDaTrinh.jsx' : undefined} className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
       <TieuDeHoSo Icon={FileCheck} phu={hoSo.tieuDe} thaoTac={
         <NhanHoSo mau={MAU_TRANG_THAI[hoSo.trangThai]}>{nhanTrangThai}</NhanHoSo>
       }>Hồ sơ kế hoạch đã trình</TieuDeHoSo>

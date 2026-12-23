@@ -1,9 +1,10 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 
 export default function TimKiemChucNang({ cacMuc, tuKhoa, setTuKhoa, oTimKiem, denMuc }) {
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'layouts/khung-chung/TimKiemChucNang.jsx' : undefined} className="em-search min-w-0">
+    <div {...dauGiaoDien(import.meta.url)} className="em-search min-w-0">
       <form onSubmit={(event) => {
         event.preventDefault()
         const ketQua = cacMuc.find(({ ten }) => khopTuKhoa(ten, tuKhoa))

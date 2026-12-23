@@ -1,3 +1,5 @@
+import NutBam from './giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import TepChinhThuc from './TepChinhThuc.jsx'
 import TepHoSo from './TepHoSo.jsx'
 import DeNghiSauPhatHanh from './DeNghiSauPhatHanh.jsx'
@@ -9,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { NoiDungSoanThao } from './SoanThaoVanBan.jsx'
-import { LOP_TRUONG, LOP_NUT_CHINH, LOP_NUT_PHU } from './giaoDienPhongHop.js'
+import { LOP_TRUONG } from './giaoDienPhongHop.js'
 
 const TAC_VU = {
   DINH_CHINH: { icon: FilePen, moTa: 'Sửa sai sót, lưu phiên bản mới.' },
@@ -102,8 +104,8 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
   const hienTep = lan => <TepHoSo
     duongDan={url + '/tep/' + lan.phienBan} token={token}
     ten={lan.tep.tenTep} dinhDang={lan.tep.tenTep.split('.').at(-1).toLowerCase()}
-    tomTat={<div data-giao-dien={import.meta.env.DEV ? 'components/HieuLucVanBan.jsx' : undefined} className="min-w-0 flex-1"><p className="font-medium text-sm">{nhanTep(lan)}</p><p className="text-xs break-all opacity-75">{lan.tep.tenTep}</p></div>}/>
-  return <section data-giao-dien={import.meta.env.DEV ? 'components/HieuLucVanBan.jsx' : undefined} className="space-y-4 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
+    tomTat={<div {...dauGiaoDien(import.meta.url)} className="min-w-0 flex-1"><p className="font-medium text-sm">{nhanTep(lan)}</p><p className="text-xs break-all opacity-75">{lan.tep.tenTep}</p></div>}/>
+  return <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 p-3 phong-toi:border-phong-vien" aria-label="Hiệu lực và lịch sử văn bản">
     <div className="flex flex-wrap items-center gap-2">
       <strong className="text-base">Quản lý sau phát hành</strong>
       <span className={`rounded-md px-2 py-1 text-xs font-semibold ${daThuHoi ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>{nhanHieuLuc(vanBan)}</span>
@@ -150,10 +152,10 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
             <span className="mt-1 block text-xs font-normal text-slate-600">PDF hoặc Word (.docx), tối đa 10 MB. Tệp gắn với phiên bản này, không ghi đè bản trước. {hanhDong!=='THU_HOI' && 'Nội dung bên trên vẫn phải được kiểm tra và khớp văn bản tải lên.'}</span>
           </label>}
           {!deNghi && hanhDong==='THU_HOI' && <p className="text-sm text-rose-700">Văn bản ngừng hiệu lực. Bản gốc vẫn được giữ để tra cứu; muốn sử dụng lại phải phát hành bản thay thế.</p>}
-          <button type="submit" disabled={dangGui || phienCu} className={LOP_NUT_CHINH}>{dangGui ? 'Đang xử lý…' : deNghi ? 'Gửi đề nghị cho chủ trì' : 'Xác nhận ' + TEN[hanhDong].toLowerCase()}</button>
+          <NutBam type="submit" disabled={dangGui || phienCu} kieu="chinh">{dangGui ? 'Đang xử lý…' : deNghi ? 'Gửi đề nghị cho chủ trì' : 'Xác nhận ' + TEN[hanhDong].toLowerCase()}</NutBam>
         </fieldset>
         {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
-        <button type="button" disabled={dangGui} className={LOP_NUT_PHU} onClick={()=>{setDangMo(false);setLoi('')}}>Đóng biểu mẫu</button>
+        <NutBam type="button" disabled={dangGui} kieu="phu" onClick={()=>{setDangMo(false);setLoi('')}}>Đóng biểu mẫu</NutBam>
       </form>}
     </div>}
     {!hl.lichSu?.length && <p className="text-xs text-slate-600">Bản 1 · Phát hành lần đầu. Chưa có điều chỉnh.</p>}

@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useId, useMemo, useState } from 'react'
 import { khopTuKhoa, LOP_MAU_NHAN, LOP_NHAN_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
@@ -50,7 +51,7 @@ export default function ComboboxDeXuat({
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/de-xuat/OChonDeXuat.jsx' : undefined} className="min-w-0 space-y-2">
+    <div {...dauGiaoDien(import.meta.url)} className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className={mau ? LOP_NHAN_THE + ' ' + LOP_MAU_NHAN[mau] : 'block text-sm font-semibold'}>{nhan}</label>
         {mau && <span className="text-xs text-slate-600 phong-toi:text-phong-chu-phu">Đã chọn {daChon.length}</span>}

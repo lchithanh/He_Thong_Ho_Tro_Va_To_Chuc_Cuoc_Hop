@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function NutThaoTac({ children, onClick, disabled, loai = 'phu' }) {
   const mauSac = {
     chinh: 'border-emerald-800 bg-emerald-800 text-white hover:bg-emerald-900',
@@ -6,7 +7,7 @@ export default function NutThaoTac({ children, onClick, disabled, loai = 'phu' }
   }
 
   return (
-    <button data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/NutThaoTac.jsx' : undefined}
+    <button {...dauGiaoDien(import.meta.url)}
       type="button"
       disabled={disabled}
       onClick={onClick}

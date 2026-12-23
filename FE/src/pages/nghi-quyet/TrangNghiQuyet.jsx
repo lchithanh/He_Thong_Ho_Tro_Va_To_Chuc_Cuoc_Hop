@@ -1,8 +1,10 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useEffect, useState } from 'react'
 import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
 import { HopThoaiHoSo, LocHoSo, NhanHoSo, NutTaoHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import TaoBieuQuyet from '../bieu-quyet/TrangTaoBieuQuyet.jsx'
 import BieuQuyetThamDu from '../bieu-quyet/TrangThamGiaBieuQuyet.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
@@ -21,7 +23,7 @@ const NUT = LOP_NUT_PHU
 
 function CayNghiQuyet({ danhSach, chaId = null, children }) {
   return (
-    <ul data-giao-dien={import.meta.env.DEV ? 'pages/nghi-quyet/TrangNghiQuyet.jsx' : undefined} className={chaId == null ? 'space-y-3' : 'mt-2 space-y-2 border-l border-slate-200 pl-2 sm:pl-3 phong-toi:border-phong-vien'}>
+    <ul {...dauGiaoDien(import.meta.url)} className={chaId == null ? 'space-y-3' : 'mt-2 space-y-2 border-l border-slate-200 pl-2 sm:pl-3 phong-toi:border-phong-vien'}>
       {danhSach.filter((muc) => muc.nghiQuyetChaId === chaId || (chaId === null
         && !danhSach.some((cha) => cha.nghiQuyetId === muc.nghiQuyetChaId))).map((muc) => (
         <li key={muc.nghiQuyetId} className={LOP_THE + ' space-y-3'}>
@@ -111,7 +113,7 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
   }
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/nghi-quyet/TrangNghiQuyet.jsx' : undefined} className="em-flow-card space-y-4 text-sm">
+    <section {...dauGiaoDien(import.meta.url)} className="em-flow-card space-y-4 text-sm">
       <div className={LOP_THE + ' space-y-4'}>
         <TieuDeHoSo Icon={FileSignature} cap={hienTieuDe ? 'h2' : 'h3'}
           thaoTac={duocQuanLy && <NutTaoHoSo disabled={dangGui} onClick={() => moForm({})}>Tạo nghị quyết</NutTaoHoSo>}>
@@ -150,18 +152,18 @@ export default function NghiQuyetCuocHop({ cuocHopId, token, duocQuanLy = false,
             duongDan={`/api/cuoc-hop/${cuocHopId}/nghi-quyet/${muc.nghiQuyetId}/tep`} />}
           {duocQuanLy && <div className="flex flex-wrap gap-2">
             {muc.trangThai === 'NHAP' && muc.taiLieuId && !muc.ngayCongBo
-              && <button className={LOP_NUT_CHINH} type="button" disabled={dangGui}
-                onClick={() => gui(`/${muc.nghiQuyetId}/cong-bo`)}>Công bố cho thành viên</button>}
+              && <NutBam kieu="chinh" type="button" disabled={dangGui}
+                onClick={() => gui(`/${muc.nghiQuyetId}/cong-bo`)}>Công bố cho thành viên</NutBam>}
             {muc.cap < 4 && <button type="button" className={NUT}
               onClick={() => moForm({ nghiQuyetChaId: muc.nghiQuyetId })}>Thêm nghị quyết cấp dưới</button>}
             {(muc.trangThai === 'YEU_CAU_CHINH_SUA' || (muc.trangThai === 'NHAP' && !muc.ngayCongBo)) && (
               <button className={NUT} type="button" disabled={dangGui} onClick={() => moForm(muc)}>Cập nhật</button>
             )}
             {muc.coTheXoa && (
-              <button className={LOP_NUT_XOA} type="button" disabled={dangGui}
+              <NutBam kieu="nguyHiem" type="button" disabled={dangGui}
                 onClick={() => {
                   if (window.confirm(`Xóa bản nháp “${muc.tieuDe}”?`)) gui(`/${muc.nghiQuyetId}`, undefined, 'DELETE')
-                }}>Xóa bản nháp</button>
+                }}>Xóa bản nháp</NutBam>
             )}
             {['KHONG_THONG_QUA', 'CHUA_DAT_DA_SO'].includes(muc.trangThai) && <button className={NUT} type="button"
               onClick={() => moForm({ ...muc, yeuCauSua: true })}>Yêu cầu chỉnh sửa</button>}

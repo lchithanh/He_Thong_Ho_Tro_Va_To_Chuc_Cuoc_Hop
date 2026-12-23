@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { TimKiem, TrangThai } from './GiaoDienQuanTri.jsx'
 
 export default function BangPhanCong({
@@ -17,7 +18,7 @@ export default function BangPhanCong({
   dangLuuId,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/quan-tri/BangPhanCong.jsx' : undefined} className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)]" aria-label="Danh sách phân công">
+    <section {...dauGiaoDien(import.meta.url)} className="adm-surface min-w-0 rounded-[14px] border border-[var(--adm-line)] bg-[var(--adm-surface)]" aria-label="Danh sách phân công">
       <div className="adm-toolbar">
         <div className="adm-segments" role="group" aria-label="Nhóm được hỗ trợ">
           <button type="button" aria-pressed={nhom === 'lanh-dao'} onClick={() => setNhom('lanh-dao')}>

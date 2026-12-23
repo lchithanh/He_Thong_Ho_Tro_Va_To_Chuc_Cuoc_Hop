@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { dinhDangNgayGio, soPhutGiuaHaiMoc } from '../utils/thoiGianCuocHop.js'
 
@@ -26,7 +27,7 @@ function ConLai({ han }) {
     return ()=>clearInterval(timer)
   },[han])
   const s = Math.max(0,Math.ceil((han-now)/1000))
-  return <div data-giao-dien={import.meta.env.DEV ? 'components/KhungGioBieuQuyet.jsx' : undefined} className={'font-bold tabular-nums '+(s<=60?'text-rose-700':'text-teal-700')}>
+  return <div {...dauGiaoDien(import.meta.url)} className={'font-bold tabular-nums '+(s<=60?'text-rose-700':'text-teal-700')}>
     <dt className="inline">Còn lại · </dt>
     <dd className="inline" role="timer">{s ? Math.floor(s/60)+':'+String(s%60).padStart(2,'0') : 'Đã hết giờ'}</dd>
   </div>

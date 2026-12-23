@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useState } from 'react'
 
@@ -37,7 +38,7 @@ export default function BanXemTruocVanBan({
     : null
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/van-ban/BanXemTruocVanBan.jsx' : undefined} aria-label={`Xem trước ${tenLoai.toLowerCase()}`}
+    <section {...dauGiaoDien(import.meta.url)} aria-label={`Xem trước ${tenLoai.toLowerCase()}`}
       className="min-w-0 overflow-hidden rounded-xl border border-slate-200 phong-toi:border-phong-vien bg-slate-100 phong-toi:bg-phong-mat-noi">
       <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat px-4 py-3">
         <h4 className="mr-auto text-sm font-bold text-[#102a43] phong-toi:text-phong-chu">{xemA4 ? 'Xem trước A4' : 'Bản đọc văn bản'}</h4>

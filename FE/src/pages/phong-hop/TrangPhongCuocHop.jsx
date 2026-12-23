@@ -1,3 +1,5 @@
+import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DauTrangPhongHop from './DauTrangPhongHop.jsx'
 import DieuHuongPhongHop from './DieuHuongPhongHop.jsx'
 import DieuHanhPhongHop from './DieuHanhPhongHop.jsx'
@@ -37,7 +39,6 @@ const MAU_DIEM_DANH = {
   'chu-y': 'bg-amber-100 text-amber-900',
   thuong: 'bg-slate-100 text-slate-700',
 }
-const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 const CAC_MUC = [
   { id: 'noi-dung', ten: 'Tổng quan', Icon: CalendarDays },
   { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
@@ -57,7 +58,7 @@ const VAI_TRO_TAI_HOP = { CHU_TRI: 'Chủ trì', THU_KY: 'Thư ký', THAM_DU: 'T
 
 function TrangThaiThanhVien({ thongKe, moDanhSach }) {
   return (
-    <aside data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/TrangPhongCuocHop.jsx' : undefined} className={LOP_KHUNG + ' min-[1050px]:sticky min-[1050px]:top-30'} aria-labelledby="trang-thai-thanh-vien">
+    <aside {...dauGiaoDien(import.meta.url)} className={LOP_KHUNG + ' min-[1050px]:sticky min-[1050px]:top-30'} aria-labelledby="trang-thai-thanh-vien">
       <div className="flex items-start gap-3 border-b border-slate-200 phong-toi:border-phong-vien p-4">
         <Users size={21} className="mt-0.5 shrink-0 text-blue-800 phong-toi:text-phong-xanh" aria-hidden="true" />
         <div className="grow">
@@ -299,7 +300,7 @@ export default function PhongCuocHop({ cuocHopId, nguoiDung, onQuayLai, onDaKetT
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/TrangPhongCuocHop.jsx' : undefined} className={'em-live em-live-reference phong-hop min-h-[var(--chieu-cao-khong-gian,100dvh)]' + (cheDoSoTay ? ' em-live-compact' : ' em-live-standard')}>
+    <div {...dauGiaoDien(import.meta.url)} className={'em-live em-live-reference phong-hop min-h-[var(--chieu-cao-khong-gian,100dvh)]' + (cheDoSoTay ? ' em-live-compact' : ' em-live-standard')}>
       {trinhChieu && dangHop && <TrinhChieu hop={hop} bc={tyLe} dong={()=>setTrinhChieu(false)}/>}
       <div className="min-w-0">
         {!cheDoSoTay && <div className="em-live-backbar">

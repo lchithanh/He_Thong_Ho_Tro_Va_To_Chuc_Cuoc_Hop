@@ -1,5 +1,7 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
-import { LOP_CHU_PHU, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauDoiLich({
   gui,
@@ -25,7 +27,7 @@ export default function BieuMauDoiLich({
   phongHopLe,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/BieuMauDoiLich.jsx' : undefined} onSubmit={gui} className="space-y-4">
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={gui} className="space-y-4">
       <KhungGio nhan="Lịch hiện tại" lich={lich} loaiHinh={loaiHinh} />
       <p className={LOP_CHU_PHU}>{laSuaLich
         ? 'Có thể giữ nguyên giờ và chọn phòng khác. Lưu xong, vào Lịch và kế hoạch để trình lại.'
@@ -98,10 +100,10 @@ export default function BieuMauDoiLich({
       </fieldset>
       {loi && <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loi}</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={onDong} disabled={dangGui} className={LOP_NUT_PHU}>Đóng</button>
-        <button type="submit" disabled={dangGui || !hopLe || (coPhong && !phongHopLe)} className={LOP_NUT_CHINH}>
+        <NutBam type="button" onClick={onDong} disabled={dangGui} kieu="phu">Đóng</NutBam>
+        <NutBam type="submit" disabled={dangGui || !hopLe || (coPhong && !phongHopLe)} kieu="chinh">
           {dangGui ? 'Đang lưu…' : laSuaLich ? 'Lưu lịch đề xuất' : 'Gửi lấy phản hồi'}
-        </button>
+        </NutBam>
       </div>
     </form>
   )

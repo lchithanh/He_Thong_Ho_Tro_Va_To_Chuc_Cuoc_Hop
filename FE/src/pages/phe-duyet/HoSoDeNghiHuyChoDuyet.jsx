@@ -1,7 +1,9 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { layDeNghiHuyChoToi } from '../../api/cuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 import ChiTietDeXuat from '../ho-so/TrangChiTietHoSo.jsx'
 
 export default function HoSoDeNghiHuyChoDuyet({ token, nguoiDung }) {
@@ -22,10 +24,10 @@ export default function HoSoDeNghiHuyChoDuyet({ token, nguoiDung }) {
     token={token} nguoiDung={nguoiDung} tabBanDau="ke-hoach"
     onQuayLai={() => { setDangXem(null); setLanTai(lan => lan + 1) }} />
 
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/phe-duyet/HoSoDeNghiHuyChoDuyet.jsx' : undefined} className="space-y-3">
+  return <section {...dauGiaoDien(import.meta.url)} className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-lg font-semibold">Đề nghị hủy cần xử lý</h2>
-      <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai(lan => lan + 1)}>Tải lại</button>
+      <NutBam type="button" kieu="phu" onClick={() => setLanTai(lan => lan + 1)}>Tải lại</NutBam>
     </div>
     {loi ? <p role="alert" className="text-red-800">{loi}</p> : !danhSach
       ? <p role="status">Đang tải…</p> : !danhSach.length
@@ -37,7 +39,7 @@ export default function HoSoDeNghiHuyChoDuyet({ token, nguoiDung }) {
           </div>
           <p className="text-xs text-slate-600">{muc.deNghi.nguoiDeNghi}</p>
           <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm">{muc.deNghi.lyDo}</p>
-          <button type="button" className={LOP_NUT_CHINH} onClick={() => setDangXem(muc)}>Mở hồ sơ để xử lý</button>
+          <NutBam type="button" kieu="chinh" onClick={() => setDangXem(muc)}>Mở hồ sơ để xử lý</NutBam>
         </article>)}
   </section>
 }

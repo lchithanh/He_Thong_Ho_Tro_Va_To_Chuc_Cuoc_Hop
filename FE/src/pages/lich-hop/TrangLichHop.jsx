@@ -1,3 +1,5 @@
+import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import BieuMauDeXuatLich from './BieuMauDeXuatLich.jsx'
 import KhungDeXuatLich from './KhungDeXuatLich.jsx'
 import NoiDungChiTietLich from './NoiDungChiTietLich.jsx'
@@ -11,7 +13,6 @@ import { layChiTietLichCalendar, huyCuocHop, huyLichHop, layDanhSachDeXuat, layD
 import LichCuocHop from '../../lichhop/LichCuocHop.jsx'
 import { maNgay } from '../../lichhop/lichHopHienThi.js'
 
-const LOP_TRUONG = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2'
 
 const TRANG_THAI_PHONG = {
   SAN_SANG: 'Sẵn sàng',
@@ -223,7 +224,7 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/TrangLichHop.jsx' : undefined} className="space-y-5">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-5">
       {onQuayLaiHoSo && (
         <button type="button" onClick={onQuayLaiHoSo}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">

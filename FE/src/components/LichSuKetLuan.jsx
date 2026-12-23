@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import SoSanhPhienBan from './SoSanhPhienBan.jsx'
@@ -22,7 +23,7 @@ export default function LichSuKetLuan({ cuocHopId, token }) {
       .finally(()=>{if(!c.signal.aborted)setTai(false)})
     return ()=>c.abort()
   },[daMo,lan,phien,cuocHopId,token])
-  return <section data-giao-dien={import.meta.env.DEV ? 'components/LichSuKetLuan.jsx' : undefined} className="rounded-md border p-3 space-y-2">
+  return <section {...dauGiaoDien(import.meta.url)} className="rounded-md border p-3 space-y-2">
     <div className="flex items-center justify-between gap-2"><h4 className="font-semibold">Lịch sử soạn kết luận</h4><button className="em-action" type="button" onClick={()=>{setDaMo(true);setLan(n=>n+1)}} disabled={tai}>{tai ? 'Đang cập nhật…' : daMo ? 'Làm mới' : 'Xem lịch sử'}</button></div>
     {loi && <p role="alert" className="text-rose-700">{loi}</p>}
     {ds?.length === 0 && <p>Chưa có bản ghi kể từ khi nâng cấp.</p>}

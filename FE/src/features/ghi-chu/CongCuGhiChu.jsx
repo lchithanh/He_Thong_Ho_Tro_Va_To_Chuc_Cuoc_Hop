@@ -1,10 +1,11 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { buttons } from './styles.js'
 import { MucPhongDaMo } from '../../components/MucPhongDaMo.jsx'
 
 const TEN = { 'thong-tin':'Thông tin', 'bieu-quyet':'Biểu quyết', 'bau-chon':'Bầu chọn', 'nghi-quyet':'Nghị quyết', 'bien-ban':'Tổng hợp', 'ai':'Trợ lý AI' }
 
 export default function CongCuGhiChu({ muc, mucDuocMo, onChon, onDong, congCu, duThao, onMoTrang }) {
-  return <aside data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/CongCuGhiChu.jsx' : undefined} aria-label="Công cụ cuộc họp bên cạnh ghi chú"
+  return <aside {...dauGiaoDien(import.meta.url)} aria-label="Công cụ cuộc họp bên cạnh ghi chú"
     className="so-tay-ket-qua flex min-h-0 min-w-0 flex-col border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat">
     <header className="shrink-0 border-b border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

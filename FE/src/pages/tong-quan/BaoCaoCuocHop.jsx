@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import FileSpreadsheet from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs'
 import FileDown from 'lucide-react/dist/esm/icons/file-down.mjs'
@@ -12,7 +13,7 @@ const luaChon = { '': 'Tất cả hồ sơ được xem', nguoiDeXuatId: 'Tôi �
 
 function BangThongKe({ tieuDe, duLieu }) {
   const tong = duLieu.reduce((sum, [, so]) => sum + so, 0)
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/BaoCaoCuocHop.jsx' : undefined} className="em-report-breakdown min-w-0">
+  return <section {...dauGiaoDien(import.meta.url)} className="em-report-breakdown min-w-0">
     <h3 className="mb-2 font-semibold text-slate-800">{tieuDe}</h3>
     <div className="overflow-x-auto rounded-lg border border-slate-200">
       <table className="w-full text-left text-sm">
@@ -27,7 +28,7 @@ function BangThongKe({ tieuDe, duLieu }) {
 
 export default function BaoCaoCuocHop(props) {
   const [mo, setMo] = useState(false)
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/BaoCaoCuocHop.jsx' : undefined} className="em-dashboard-card">
+  return <section {...dauGiaoDien(import.meta.url)} className="em-dashboard-card">
     <button type="button" aria-expanded={mo} onClick={() => setMo(!mo)}
       className="flex w-full items-center gap-2 p-4 text-left text-sm font-semibold">
       <FileSpreadsheet size={18} className="text-teal-700" /> Báo cáo cuộc họp
@@ -73,7 +74,7 @@ function NoiDung({ danhSach = [], lich, nguoiDung }) {
   }
 
   function xoaLoc() { setMocNgay('tao'); setKy('thang'); setNgay(ngayVN()); setPb(''); setVai(''); setTrangThai(''); setPhamVi(''); setLoaiHinh('') }
-  return <div data-giao-dien={import.meta.env.DEV ? 'pages/tong-quan/BaoCaoCuocHop.jsx' : undefined} className="space-y-4 border-t border-slate-200 p-4 text-sm">
+  return <div {...dauGiaoDien(import.meta.url)} className="space-y-4 border-t border-slate-200 p-4 text-sm">
     <div className="em-report-filter-heading"><h3 className="font-semibold">Phạm vi báo cáo</h3><button type="button" className={lop} onClick={xoaLoc}>Về bộ lọc mặc định</button></div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <label className="min-w-0 space-y-1"><span className="block text-xs font-medium text-slate-600">Kỳ báo cáo</span>

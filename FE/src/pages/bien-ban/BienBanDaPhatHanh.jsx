@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import {useState,useRef,useEffect} from 'react'
 import HieuLucVanBan,{nhanHieuLuc} from '../../components/HieuLucVanBan.jsx'
 import BanXemTruocVanBan from '../van-ban/BanXemTruocVanBan.jsx'
@@ -17,7 +18,7 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
   // A withdrawn effective version must not fall back to the previously issued content.
   const content=thuHoi?'Văn bản đã thu hồi. Nội dung bản trước chỉ dùng để tra cứu lịch sử.':hl?hl.noiDung:bienBan.noiDungChinhThuc
   const status=nhanHieuLuc(bienBan,'Đã phát hành')
-  return <section data-giao-dien={import.meta.env.DEV ? 'pages/bien-ban/BienBanDaPhatHanh.jsx' : undefined} ref={root} className="em-published-minutes">
+  return <section {...dauGiaoDien(import.meta.url)} ref={root} className="em-published-minutes">
     <header className="em-published-heading">
       <div className="min-w-0"><p className="text-xs font-semibold">Biên bản #{bienBan.bienBanId}</p><h3 className="text-lg font-bold break-words">{title}</h3>
       <p className="text-xs mt-1">{status} · Phát hành {date(bienBan.ngayPhatHanh)}</p></div>

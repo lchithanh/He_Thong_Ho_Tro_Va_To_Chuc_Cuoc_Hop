@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhongKhach from './TrangPhongKhach.jsx'
 import { useEffect, useState } from 'react'
 import TepHoSo from '../../components/TepHoSo.jsx'
@@ -74,7 +75,7 @@ export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi, giaiDoan, thoat 
   }[loiMoi?.trangThaiLich]
 
   return (
-    <main data-giao-dien={import.meta.env.DEV ? 'pages/khach/LoiMoiKhachNgoai.jsx' : undefined} translate="no" lang="vi" className="em-guest min-h-[var(--chieu-cao-khong-gian)] bg-[var(--em-bg)] text-slate-950">
+    <main {...dauGiaoDien(import.meta.url)} translate="no" lang="vi" className="em-guest min-h-[var(--chieu-cao-khong-gian)] bg-[var(--em-bg)] text-slate-950">
       <article className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
         <header className="em-panel space-y-2 rounded-lg border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-600">Thư mời tham dự cuộc họp{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>

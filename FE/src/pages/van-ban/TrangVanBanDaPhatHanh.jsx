@@ -1,3 +1,5 @@
+import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import DieuHuongVanBan from './DieuHuongVanBan.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
@@ -29,7 +31,6 @@ const LOAI_VAN_BAN = {
   },
 }
 
-const TEN_HINH_THUC = { TRUC_TIEP: 'Trực tiếp', TRUC_TUYEN: 'Trực tuyến' }
 
 function dinhDangThoiGian(giaTri) {
   return giaTri ? new Date(giaTri).toLocaleString('vi-VN') : null
@@ -50,7 +51,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
   ].filter(([, giaTri]) => giaTri != null && giaTri !== '')
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/van-ban/TrangVanBanDaPhatHanh.jsx' : undefined} className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
+    <div {...dauGiaoDien(import.meta.url)} className="em-published-minutes"><ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
       <BanXemTruocVanBan cheDoDoc vanBanDaPhatHanh
         tenLoai="Biên bản cuộc họp"
         tieuDe={bienBan.hieuLuc?.tieuDe ?? bienBan.tieuDe}
@@ -110,7 +111,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   }, [token, layDanhSach, phienDongBo])
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/van-ban/TrangVanBanDaPhatHanh.jsx' : undefined} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold">{ten} đã phát hành</h2>
 
       {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
@@ -188,7 +189,7 @@ export default function VanBanDaPhatHanh({ token, dichThongBao, mucVanBanBanDau,
   const setLoai = id => onChonTabVanBan ? onChonTabVanBan(id) : setLoaiNoiBo(id)
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/van-ban/TrangVanBanDaPhatHanh.jsx' : undefined} className="space-y-4">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
       <DieuHuongVanBan
         LOAI_VAN_BAN={LOAI_VAN_BAN}
         loai={loai}

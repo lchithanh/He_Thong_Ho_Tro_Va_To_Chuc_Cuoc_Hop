@@ -1,7 +1,9 @@
+import NutBam from './giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../utils/dauGiaoDien.js'
 import { useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
 import { NhanHoSo } from './GiaoDienPhongHop.jsx'
-import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
+import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from './giaoDienPhongHop.js'
 const MAU_PHIEU = {
   'Đồng ý': 'text-emerald-800 phong-toi:text-phong-luc',
   'Không đồng ý': 'text-rose-800 phong-toi:text-phong-do',
@@ -44,13 +46,13 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
     }
   }
 
-  if (daGui) return <div data-giao-dien={import.meta.env.DEV ? 'components/FormBoPhieu.jsx' : undefined} className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <button type="button" className={LOP_NUT_CHINH} onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</button>}</div>
+  if (daGui) return <div {...dauGiaoDien(import.meta.url)} className="space-y-2"><p role="status"><NhanHoSo mau="luc">Đã gửi phiếu thành công.</NhanHoSo></p>{chiTiet.choPhepSuaPhieu && <NutBam type="button" kieu="chinh" onClick={() => { setDaGui(false); setXacNhan(false) }}>Sửa phiếu</NutBam>}</div>
   if (chiTiet.trangThai !== 'DANG_MO') {
     return <p>Biểu quyết hiện không nhận phiếu.</p>
   }
 
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'components/FormBoPhieu.jsx' : undefined} onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
+    <form {...dauGiaoDien(import.meta.url)} onSubmit={xuLyGuiPhieu} className={LOP_NOI}>
       <fieldset disabled={dangGui}>
         <legend className={hienTieuDe ? "font-semibold" : "sr-only"}>{chiTiet.tieuDe}</legend>
         {chiTiet.noiDung && <p className="my-2 whitespace-pre-wrap break-words">{chiTiet.noiDung}</p>}
@@ -85,10 +87,10 @@ export default function FormBoPhieu({ cuocHopId, chiTiet, luaChon, token, hienTi
             <p className={LOP_CHU_PHU}>{chiTiet.choPhepSuaPhieu ? 'Bạn có thể sửa phiếu trong thời gian hệ thống cho phép.' : 'Phiếu đã gửi không thể chỉnh sửa.'}</p>
           </div>}
           <div className="flex flex-wrap gap-2">
-            {xacNhan && <button type="button" className={LOP_NUT_PHU} disabled={dangGui} onClick={() => setXacNhan(false)}>Kiểm tra lại</button>}
-            <button type="submit" className={LOP_NUT_CHINH} disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
+            {xacNhan && <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => setXacNhan(false)}>Kiểm tra lại</NutBam>}
+            <NutBam type="submit" kieu="chinh" disabled={luaChonId === null || dangGui || (canLyDo && !lyDo.trim())}>
               {dangGui ? 'Đang gửi…' : xacNhan ? (suaPhieu ? 'Xác nhận thay thế phiếu' : 'Xác nhận gửi phiếu') : 'Kiểm tra phiếu'}
-            </button>
+            </NutBam>
           </div>
         </div>
       </fieldset>

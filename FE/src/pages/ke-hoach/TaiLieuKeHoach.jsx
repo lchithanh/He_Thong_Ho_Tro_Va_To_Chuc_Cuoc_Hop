@@ -1,3 +1,5 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TaiLenTaiLieuKeHoach from './TaiLenTaiLieuKeHoach.jsx'
 
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -6,7 +8,7 @@ import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
 import {
   layChiTietDeXuat,
@@ -220,7 +222,7 @@ export default function TaiLieuKeHoachThuKy({
   }
   return (
     <XemTruocTepKeHoach danhSach={danhSach} cuocHopId={cuocHopId} token={token} loiDanhSach={loiDanhSach}>
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ke-hoach/TaiLieuKeHoach.jsx' : undefined} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
       <TieuDeHoSo Icon={Paperclip}>Tài liệu kế hoạch</TieuDeHoSo>
 
       {lichDaXacNhan && <div className="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 phong-toi:border-phong-vien phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc">
@@ -247,10 +249,10 @@ export default function TaiLieuKeHoachThuKy({
         <div className="rounded-lg border border-slate-200 p-3 text-sm">
           {loiChuanBi ? (
             <><p role="alert" className="text-red-800">{loiChuanBi}</p>
-              <button type="button" className={LOP_NUT_PHU}
+              <NutBam type="button" kieu="phu"
                 onClick={() => { setLoiChuanBi(''); setLanTaiChuanBi((lan) => lan + 1) }}>
                 Tải lại thông tin lần trình
-              </button></>
+              </NutBam></>
           ) : <p role="status">Đang kiểm tra lần trình gần nhất…</p>}
         </div>
       )}
@@ -269,7 +271,7 @@ export default function TaiLieuKeHoachThuKy({
           ? 'Hồ sơ gửi trưởng phòng trước. Sau khi trưởng phòng đồng ý, thư ký ban đầu chuyển hồ sơ đến thư ký lãnh đạo để rà soát và trình duyệt cuối.'
           : 'Hồ sơ gửi trưởng phòng để duyệt kế hoạch và lịch.'}
     </p>
-    <button
+    <NutBam
       type="button"
       disabled={dangTaiLich}
       onClick={() => {
@@ -277,17 +279,17 @@ export default function TaiLieuKeHoachThuKy({
         setLoiLich('')
         setLanTaiLich((lanHienTai) => lanHienTai + 1)
       }}
-      className={LOP_NUT_PHU}
+      kieu="phu"
     >
       {dangTaiLich ? 'Đang tải lịch…' : 'Làm mới danh sách lịch'}
-    </button>
+    </NutBam>
 
     {choPhanHoiDoiLich && <p className="text-sm text-amber-950">Đang lấy phản hồi lịch mới. Mở lịch này trong Lịch họp để xử lý dời lịch.</p>}
     <fieldset disabled={dangTrinh || daTrinh || dangTaiLich || choPhanHoiDoiLich} className="space-y-3">
-      {lichDaXacNhan && <button type="button" className={LOP_NUT_PHU}
+      {lichDaXacNhan && <NutBam type="button" kieu="phu"
         disabled={dangGiuLich} onClick={() => setLichDaChon({ lichMoiTaoId, idLanTruoc, cuocHopId, giaTri: String(lichDaXacNhan.lichHopId) })}>
         {dangGiuLich ? 'Đang dùng lịch đã xác nhận' : 'Dùng lịch đã xác nhận'}
-      </button>}
+      </NutBam>}
       {loiLich ? (
   <p role="alert" className="text-sm text-red-800">{loiLich}</p>
 ) : lichCoTheTrinh == null ? (
@@ -320,13 +322,13 @@ export default function TaiLieuKeHoachThuKy({
       Chưa có lịch còn hiệu lực để trình. Kiểm tra thời gian và phòng họp.
     </p>
     {choPhepThaoTac && onLapLich && (
-      <button
+      <NutBam
         type="button"
         onClick={() => onLapLich(cuocHopId)}
-        className={LOP_NUT_PHU}
+        kieu="phu"
       >
         Tạo lịch đề xuất
-      </button>
+      </NutBam>
     )}
   </div>
 )}
@@ -365,13 +367,13 @@ export default function TaiLieuKeHoachThuKy({
     {chuaDongBoPhanHoi && <p role="alert" className="text-sm text-amber-900">Yêu cầu chỉnh sửa vừa thay đổi. Tải lại hồ sơ để đọc phản hồi mới trước khi trình.</p>}
     {loiTrinh && <p role="alert" className="text-sm text-red-800">{loiTrinh}</p>}
 
-    <button
+    <NutBam
       type="submit"
       disabled={dangTrinh || daTrinh || dangTaiLen || dangTaiLich || chuaDongBoPhanHoi || !!loiLich || !coChuTriHopLe || !lichDangChon || choPhanHoiDoiLich}
-      className={LOP_NUT_CHINH}
+      kieu="chinh"
     >
       {dangTrinh ? 'Đang trình…' : daTrinh ? 'Đã trình kế hoạch và lịch' : biTraLai ? 'Trình lại kế hoạch' : 'Trình duyệt kế hoạch và lịch'}
-    </button>
+    </NutBam>
   </form>
 )}
     </section>

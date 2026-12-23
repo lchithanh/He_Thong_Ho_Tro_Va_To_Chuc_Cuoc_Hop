@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { khopTuKhoa, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauDeCu({
@@ -22,7 +23,7 @@ export default function BieuMauDeCu({
   NUT,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/bau-chon/BieuMauDeCu.jsx' : undefined} className="space-y-2" onSubmit={async e => {
+    <form {...dauGiaoDien(import.meta.url)} className="space-y-2" onSubmit={async e => {
     e.preventDefault()
     const ok = await gui(goc+'/de-cu', kieu === 'ACCOUNT' ? {nguoiDungId:Number(nguoi)} : {hoTen:ten,donVi,chucVu})
     if (ok) {setNguoi('');setTen('');setDonVi('');setChucVu('')}

@@ -1,3 +1,6 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { chuanHoaTimKiem } from '../../utils/timKiem.js'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import TaiLenTaiLieu from './TaiLenTaiLieu.jsx'
 import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
@@ -8,7 +11,7 @@ import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list.mjs'
 import MessageSquare from 'lucide-react/dist/esm/icons/message-square.mjs'
 import Search from 'lucide-react/dist/esm/icons/search.mjs'
-import { LOP_THE, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+import { LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { chiaSeTepPhongHop, layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -56,10 +59,6 @@ function layDinhDang(ten, dinhDang) {
   return (dinhDang || ten.split('.').at(-1)).toLowerCase()
 }
 
-function chuanHoaTimKiem(giaTri) {
-  return giaTri.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('vi').replaceAll('đ', 'd').trim()
-}
-
 function hienThiDungLuong(soByte) {
   if (!Number.isFinite(soByte)) return null
   if (soByte < 1024) return `${soByte} B`
@@ -93,7 +92,7 @@ export function TheTepHoSo({ tep, token, trangThai }) {
     tep.nguoiTaiLen, tep.ngayTaiLen && dinhDangNgayGio(tep.ngayTaiLen), hienThiDungLuong(tep.dungLuongByte),
   ].filter(Boolean)
   const tomTat = (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className="flex min-w-0 flex-1 basis-56 items-start gap-3">
+    <div {...dauGiaoDien(import.meta.url)} className="flex min-w-0 flex-1 basis-56 items-start gap-3">
       <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${mau}`}><Icon size={18} aria-hidden="true" /></span>
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -118,7 +117,7 @@ export function TheTepHoSo({ tep, token, trangThai }) {
 function ThanhLocHoSo({ ten, soMuc, tuKhoa, setTuKhoa, goiY, nhanTimKiem, cacLuaChon, boLoc, setBoLoc, nhanBoLoc }) {
   return (
     <>
-      <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className="flex flex-wrap items-center justify-between gap-2">
+      <div {...dauGiaoDien(import.meta.url)} className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-bold">{ten}
           <span className="min-w-6 rounded-full bg-slate-100 px-2 text-center text-xs leading-5 text-slate-700 phong-toi:bg-phong-mat-noi phong-toi:text-phong-chu-phu">{soMuc}</span>
         </h3>
@@ -128,7 +127,7 @@ function ThanhLocHoSo({ ten, soMuc, tuKhoa, setTuKhoa, goiY, nhanTimKiem, cacLua
             value={tuKhoa} onChange={(event) => setTuKhoa(event.target.value)} className={`${LOP_O_NHAP} w-full pl-9`} />
         </div>
       </div>
-      <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className="flex flex-wrap gap-2" role="group" aria-label={nhanBoLoc}>
+      <div {...dauGiaoDien(import.meta.url)} className="flex flex-wrap gap-2" role="group" aria-label={nhanBoLoc}>
         {cacLuaChon.map((loc) => (
           <button key={loc} type="button" aria-pressed={boLoc === loc} onClick={() => setBoLoc(loc)}
             className={`rounded-full border px-3 py-1 text-xs font-semibold ${boLoc === loc ? LOP_CHON : LOP_CHUA_CHON}`}>{loc}</button>
@@ -149,7 +148,7 @@ function KhoTaiLieu({ ten, danhSach, token, rong = 'Chưa có tệp đính kèm.
   })
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className={`${LOP_KHUNG} space-y-3`}>
+    <section {...dauGiaoDien(import.meta.url)} className={`${LOP_KHUNG} space-y-3`}>
       {danhSach.length > 0 ? (
         <ThanhLocHoSo ten={ten} soMuc={danhSach.length} tuKhoa={tuKhoa} setTuKhoa={setTuKhoa}
           nhanTimKiem={coNguoiGui ? 'Tìm tệp đã chia sẻ' : `Tìm trong ${ten.toLowerCase()}`}
@@ -182,7 +181,7 @@ function NhomNghiQuyet({ danhSach, token, cuocHopId }) {
   ].filter(({ ten, muc }) => muc.length > 0 && (boLoc === 'Tất cả' || ten === boLoc))
 
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className={`${LOP_KHUNG} space-y-4`}>
+    <section {...dauGiaoDien(import.meta.url)} className={`${LOP_KHUNG} space-y-4`}>
       {danhSach.length > 0 ? (
         <ThanhLocHoSo ten="Danh sách nghị quyết" soMuc={danhSach.length} tuKhoa={tuKhoa} setTuKhoa={setTuKhoa}
           nhanTimKiem="Tìm nghị quyết" goiY="Tìm theo tiêu đề nghị quyết"
@@ -223,7 +222,7 @@ function NhomVanBan({ vanBan, token, ten, loai, cuocHopId }) {
   const tenThuong = ten.toLocaleLowerCase('vi')
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className="space-y-4">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
       <section className={`${LOP_KHUNG} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 font-bold"><ClipboardList size={19} aria-hidden="true" /> {ten}</h3>
@@ -278,7 +277,7 @@ function TongHopSauHop({ cuocHopId, token }) {
   const gio = lich?.duLieu
   const danhSach = thamDu?.duLieu
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className={LOP_KHUNG + ' space-y-3'}>
+    <section {...dauGiaoDien(import.meta.url)} className={LOP_KHUNG + ' space-y-3'}>
       <h3 className="font-bold">Lịch đã xác nhận</h3>
       {!lich && <p role="status">Đang tải lịch…</p>}
       {lich?.loi && <p role="alert">{lich.loi}</p>}
@@ -387,7 +386,7 @@ export default function HoSoTaiLieuPhongHop({
   }
 
   return (
-    <div data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/HoSoTaiLieuPhongHop.jsx' : undefined} className="space-y-4">
+    <div {...dauGiaoDien(import.meta.url)} className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {!chiKeHoach && <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
           {CAC_NHOM.map(({ id, ten }) => {
@@ -403,10 +402,10 @@ export default function HoSoTaiLieuPhongHop({
             )
           })}
         </nav>}
-        {onQuanLyHoSo && <button type="button" onClick={onQuanLyHoSo}
-          className={LOP_NUT_PHU}>
+        {onQuanLyHoSo && <NutBam type="button" onClick={onQuanLyHoSo}
+          kieu="phu">
           Quản lý hồ sơ
-        </button>}
+        </NutBam>}
       </div>
 
       {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}

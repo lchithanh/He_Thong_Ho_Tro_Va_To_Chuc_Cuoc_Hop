@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { dsNguoiHop, deMucKeHoach } from './soTay.js'
 import { buttons } from './styles.js'
@@ -7,7 +8,7 @@ export default function ThongTinPhienHop({ hop, thanhVien, onChonChuDe }) {
   const ds = dsNguoiHop(thanhVien)
   const coMat = ds.filter(m=>m.trangThaiThamDu==='CO_MAT' && !m.thoiGianRoiCuocHop).length
   const cacMuc = deMucKeHoach(hop.noiDungDuKien)
-  return <div data-giao-dien={import.meta.env.DEV ? 'features/ghi-chu/ThongTinPhienHop.jsx' : undefined} className="space-y-3 text-sm">
+  return <div {...dauGiaoDien(import.meta.url)} className="space-y-3 text-sm">
     <section className="border-l-4 border-teal-500 bg-slate-50 p-3 phong-toi:bg-phong-mat-noi">
       <p className="text-xs font-semibold uppercase text-teal-700 phong-toi:text-phong-xanh">Hồ sơ phiên họp</p>
       <h4 className="mt-1 break-words font-bold">{hop.tieuDe}</h4>

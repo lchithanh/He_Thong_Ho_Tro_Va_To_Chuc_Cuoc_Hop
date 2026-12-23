@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 export default function DieuHuongPhongHop({
   cacNhom,
   nhomHienTai,
@@ -6,7 +7,7 @@ export default function DieuHuongPhongHop({
   soViec,
 }) {
   return (
-    <nav data-giao-dien={import.meta.env.DEV ? 'pages/phong-hop/DieuHuongPhongHop.jsx' : undefined} aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
+    <nav {...dauGiaoDien(import.meta.url)} aria-label="Các khu vực phòng họp" className="em-live-tabs" role="tablist">
       {cacNhom.map(({ id, ten, Icon }, i) => (
         <button key={id} id={`phong-hop-tab-${id}`} type="button" role="tab" aria-selected={nhomHienTai === id}
           aria-controls="noi-dung-muc-phong-hop" tabIndex={nhomHienTai === id ? 0 : -1}

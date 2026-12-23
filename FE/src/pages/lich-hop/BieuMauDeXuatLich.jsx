@@ -1,7 +1,9 @@
+import NutBam from '../../components/giao-dien/NutBam.jsx'
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import GoiYLich from '../../components/GoiYLich.jsx'
 import { maNgay } from '../../lichhop/lichHopHienThi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { LOP_NUT_CHINH, LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
+import { LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauDeXuatLich({
   formLich,
@@ -33,7 +35,7 @@ export default function BieuMauDeXuatLich({
   phongHopLe,
 }) {
   return (
-    <form data-giao-dien={import.meta.env.DEV ? 'pages/lich-hop/BieuMauDeXuatLich.jsx' : undefined} ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <form {...dauGiaoDien(import.meta.url)} ref={formLich} onSubmit={xuLyTaoLich} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
       <GoiYLich key={cuocHopId} cuocHopId={cuocHopId} token={token} ngay={gioBatDau?.slice(0,10) || (ngayChon instanceof Date ? maNgay(ngayChon) : ngayMacDinh)} thoiLuong={thoiLuongDuKienPhut}
         onChon={m => { setGioBatDau(m.batDau.slice(0,16)); setGioKetThuc(m.ketThuc.slice(0,16)); setPhongHopId(m.phongHopId ? String(m.phongHopId) : ''); }} />
       {thongTinDeXuat?.khungGioDeXuat?.length > 0 && (
@@ -50,8 +52,8 @@ export default function BieuMauDeXuatLich({
           {thoiLuongDuKienPhut > 0 && <p className="text-xs text-slate-700">Thời lượng dự kiến {thoiLuongDuKienPhut} phút</p>}
         </div>
       )}
-      {ngayChon && <button type="button" onClick={dienNgayVaoForm} disabled={dangLuu}
-        className={LOP_NUT_PHU}>Dùng ngày đang chọn trên lịch</button>}
+      {ngayChon && <NutBam type="button" onClick={dienNgayVaoForm} disabled={dangLuu}
+        kieu="phu">Dùng ngày đang chọn trên lịch</NutBam>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Bắt đầu
@@ -108,13 +110,13 @@ export default function BieuMauDeXuatLich({
       {loiLuu && <p role="alert" className="text-sm text-red-800">{loiLuu}</p>}
       {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
     
-      <button
+      <NutBam
         type="submit"
         disabled={dangLuu || !coKhoangGio || (hopTrucTiep && (!phongHopLe || Boolean(loiPhongHienTai)))}
-        className={LOP_NUT_CHINH}
+        kieu="chinh"
       >
         {dangLuu ? 'Đang lưu…' : 'Lưu lịch đề xuất'}
-      </button>
+      </NutBam>
     </form>
   )
 }

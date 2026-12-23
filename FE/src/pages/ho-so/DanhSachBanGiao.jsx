@@ -1,3 +1,4 @@
+import { dauGiaoDien } from '../../utils/dauGiaoDien.js'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
 
@@ -13,7 +14,7 @@ export default function DanhSachBanGiao({
   setCuocHopDangXem,
 }) {
   return (
-    <section data-giao-dien={import.meta.env.DEV ? 'pages/ho-so/DanhSachBanGiao.jsx' : undefined} className="space-y-4">
+    <section {...dauGiaoDien(import.meta.url)} className="space-y-4">
       <h1 className="text-2xl font-bold">{tuViecChoXuLy ? 'Cuộc họp cần chuẩn bị' : 'Cuộc họp được giao'}</h1>
       {loi ? <p role="alert">{loi}</p> : !daGiao ? <p role="status">Đang tải hồ sơ…</p>
         : !daGiao.length && <p>{tuViecChoXuLy ? 'Chưa có cuộc họp cần chuẩn bị.' : 'Chưa có hồ sơ được bàn giao.'}</p>}
