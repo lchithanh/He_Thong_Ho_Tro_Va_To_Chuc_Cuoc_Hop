@@ -1,38 +1,43 @@
-import { useEffect, useState } from 'react'
-import apiClient from '../api/apiClient.js'
-import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
+import NutBam from './giao-dien/NutBam.jsx'
+import TepHoSo from './TepHoSo.jsx'
+import { useXuLyVanBan } from '../features/sau-phat-hanh/useXuLyVanBan.js'
+import { buocTiepTheo, nhan, ten } from '../features/sau-phat-hanh/quyTrinh.js'
+import BieuMauDieuChinh from '../features/sau-phat-hanh/BieuMauDieuChinh.jsx'
+import QuyetDinhChuTri from '../features/sau-phat-hanh/QuyetDinhChuTri.jsx'
 
-/** These are private notices, not an approval queue. Read status is not a decision. */
-export default function DeNghiSauPhatHanh({ url, token }) {
-  const dongBo = useDongBoDuLieu()
-  const [ds, setDs] = useState(null)
-  const [loi, setLoi] = useState('')
-  const [lan, setLan] = useState(0)
-  useEffect(() => {
-    const c = new AbortController()
-    apiClient.get(url + '/de-nghi', { token, signal: c.signal, thongBaoLoi: 'Không lấy được đề nghị.' })
-      .then(r => r.data)
-      .then(data => { if (!c.signal.aborted) { setDs(Array.isArray(data) ? data : []); setLoi('') } })
-      .catch(e => { if (!c.signal.aborted) { setDs(null); setLoi(e.message) } })
-    return () => c.abort()
-  }, [url, token, dongBo, lan])
-  return <section className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat" aria-label="Đề nghị từ thư ký">
-    <div className="flex items-center justify-between gap-2">
-      <h4 className="font-semibold">Đề nghị từ thư ký {ds && <span className="ml-1 text-xs">({ds.length})</span>}</h4>
-      <button type="button" className="text-xs font-semibold underline" onClick={() => setLan(n => n + 1)}>Làm mới</button>
+export default function DeNghiSauPhatHanh({ url, token, hl, chuTri, onDaXuLy }) {
+  const { ds, cu, gui, loi, dangGui, taiLai } = useXuLyVanBan(url, token, hl, onDaXuLy)
+  const buoc = buocTiepTheo(cu?.trangThai, chuTri)
+  const moi = ['GIAO', 'TRINH'].includes(buoc)
+  const choCapNhat = cu?.trangThai === 'DA_DUYET' && hl.phienBan <= cu.phienBan
+  return <section className="space-y-3 rounded-xl border border-slate-200 p-4 phong-toi:border-phong-vien">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h4 className="font-semibold">{chuTri ? 'Chủ trì · Xét duyệt và giao xử lý' : 'Thư ký · Xử lý văn bản'}</h4>
+      <button className="text-sm underline" type="button" disabled={dangGui} onClick={taiLai}>Làm mới</button>
     </div>
-    <p className="text-xs">Các đề nghị đã gửi riêng cho chủ trì (50 gần nhất). Đọc thông báo không đồng nghĩa đã xử lý. Đối chiếu phiên bản trước khi quyết định bên dưới.</p>
-    {loi ? <p role="alert" className="text-sm text-rose-700">{loi}</p> : ds === null ? <p role="status" className="text-sm">Đang tải đề nghị…</p> :
-      ds.length === 0 ? <p className="text-sm">Chưa có đề nghị điều chỉnh hoặc thu hồi.</p> :
-      <div className="max-h-72 overflow-auto space-y-2">
-        {ds.map(m => <article key={m.id} className="rounded-lg border bg-white p-3 phong-toi:bg-phong-mat-noi phong-toi:border-phong-vien">
-          <div className="flex flex-wrap gap-2 items-start justify-between">
-            <strong className="text-sm break-words">{m.tieuDe}</strong>
-            {!m.daDoc && <span className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">Chưa đọc thông báo</span>}
-          </div>
-          {m.ngayTao && <p className="text-xs mt-1 opacity-75">{new Date(m.ngayTao).toLocaleString('vi-VN')}</p>}
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm">{m.noiDung}</p>
-        </article>)}
-      </div>}
+    {!ds && !loi && <p role="status">Đang tải yêu cầu…</p>}
+    {cu && <div className="space-y-2 rounded-lg bg-slate-100 p-3 text-sm phong-toi:bg-phong-mat-noi">
+      <p role="status" className="font-semibold">{ten[cu.thaoTac]} · Bản {cu.phienBan} · {nhan[cu.trangThai]}</p>
+      <p className="whitespace-pre-wrap break-words">{cu.hoTen} · {cu.lyDo}</p>
+      {cu.yKien && <p className="whitespace-pre-wrap break-words font-medium">Phản hồi của chủ trì: {cu.yKien}</p>}
+      {!moi && cu.tep && <TepHoSo duongDan={url + '/xu-ly/tep/' + cu.maMoc} token={token}
+        ten={cu.tep.tenTep} dinhDang={cu.tep.tenTep.split('.').at(-1).toLowerCase()} tomTat={<span>{cu.tep.tenTep}</span>}/>}
+    </div>}
+    {choCapNhat && <p role="status">Đã duyệt. Hãy tải lại văn bản để xem phiên bản mới.</p>}
+    {ds && !choCapNhat && <fieldset className="min-w-0 space-y-3" key={cu?.maMoc ?? 'moi'} disabled={dangGui}>
+      {['TRINH','SUA','GIAO'].includes(buoc) && <BieuMauDieuChinh {...{ hl, cu, buoc, gui }}/>}
+      {buoc === 'NHAN' && <NutBam type="button" kieu="chinh" onClick={() => gui('NHAN', cu.thaoTac)}>Tiếp nhận yêu cầu</NutBam>}
+      {['XEM','HUY'].includes(buoc) && <QuyetDinhChuTri {...{ cu, hl, gui }} huy={buoc === 'HUY'}/>}
+      {!moi && <p className="text-xs opacity-80">Văn bản giữ nguyên hiệu lực cho đến khi chủ trì phê duyệt.</p>}
+    </fieldset>}
+    {loi && <p role="alert" className="text-sm text-rose-700">{loi}</p>}
+    {ds?.length > 0 && <details className="text-sm">
+      <summary className="cursor-pointer font-medium">Lịch sử xử lý ({ds.length})</summary>
+      <ol className="mt-2 space-y-3">{[...ds].reverse().map(m => <li key={m.maMoc} className="border-s-2 ps-3">
+        <strong>{ten[m.thaoTac]} · Bản {m.phienBan} · {nhan[m.trangThai]}</strong>
+        <p>{m.hoTen} · {new Date(m.thoiDiem).toLocaleString('vi-VN')}</p>
+        <p className="break-words">{m.yKien || m.lyDo}</p>
+      </li>)}</ol>
+    </details>}
   </section>
 }

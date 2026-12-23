@@ -49,6 +49,10 @@ public class KetLuanCuocHop {
     @Column(name = "lich_su_sau_phat_hanh", columnDefinition = "LONGTEXT")
     private String lichSuSauPhatHanh;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "xu_ly_sau_phat_hanh", columnDefinition = "LONGTEXT")
+    private String xuLySauPhatHanh;
+
     @Column(name = "trang_thai", nullable = false, length = 25)
     private String trangThai = "NHAP";
 

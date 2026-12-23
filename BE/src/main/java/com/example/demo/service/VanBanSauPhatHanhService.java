@@ -93,12 +93,17 @@ public class VanBanSauPhatHanhService {
     }
 
     @Transactional
-    public LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc) {
+    LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc) {
         return xuLy(cuocHopId, loai, nguoiId, yc, null);
     }
 
     @Transactional
-    public LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc, MultipartFile tep) {
+    LichSuVanBanPhatHanh.HieuLuc xuLy(Integer cuocHopId, String loai, Integer nguoiId, YeuCau yc, MultipartFile tep) {
+        return apDung(cuocHopId, loai, nguoiId, yc, tep, null);
+    }
+
+    LichSuVanBanPhatHanh.HieuLuc apDung(Integer cuocHopId, String loai, Integer nguoiId,
+            YeuCau yc, MultipartFile tep, LichSuVanBanPhatHanh.Tep tepDaTrinh) {
         var nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
         var hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -122,7 +127,7 @@ public class VanBanSauPhatHanhService {
                 throw loi(HttpStatus.CONFLICT, "Nội dung biên bản mới chưa khớp kết quả biểu quyết/bầu chọn đã chốt");
             var moi = new LichSuVanBanPhatHanh.Lan(cu.phienBan() + 1, yc.thaoTac(), yc.lyDo().strip(),
                     thuHoi ? cu.tieuDe() : yc.tieuDe().strip(), thuHoi ? null : yc.noiDung().strip(), nguoiId, nguoi.getHoTen(), LocalDateTime.now().toString(),
-                    tep == null ? null : tepDieuChinh.luu(hop, nguoi, loai, tep));
+                    tep == null ? tepDaTrinh : tepDieuChinh.luu(hop, nguoi, loai, tep));
             bb.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghi(bb.getLichSuSauPhatHanh(), bb.getTieuDe(),
                     bb.getNoiDungChinhThuc(), bb.getNgayPhatHanh(), null, null, moi));
             kq = LichSuVanBanPhatHanh.xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
@@ -135,7 +140,7 @@ public class VanBanSauPhatHanhService {
             if (!thuHoi) doiChieuKetLuan.kiemTraBatBuoc(hop, yc.noiDung());
             var moi = new LichSuVanBanPhatHanh.Lan(cu.phienBan()+1, yc.thaoTac(), yc.lyDo().strip(),
                     thuHoi ? cu.tieuDe() : yc.tieuDe().strip(), thuHoi ? null : yc.noiDung().strip(), nguoiId, nguoi.getHoTen(), LocalDateTime.now().toString(),
-                    tep == null ? null : tepDieuChinh.luu(hop, nguoi, loai, tep));
+                    tep == null ? tepDaTrinh : tepDieuChinh.luu(hop, nguoi, loai, tep));
             var phatHanh = kl.getNguoiPhatHanh();
             kl.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.ghi(kl.getLichSuSauPhatHanh(), kl.getTieuDe(),
                     kl.getNoiDung(), kl.getNgayPhatHanh(), phatHanh == null ? null : phatHanh.getNguoiDungId(),
@@ -147,7 +152,7 @@ public class VanBanSauPhatHanhService {
         thongBao.gui(hop, nguoiId, "bien-ban".equals(loai) ? "BIEN_BAN_DIEU_CHINH" : "KET_LUAN_DIEU_CHINH",
                 ten + " đã được " + hanhDong, kq.tieuDe() + " · Phiên bản " + kq.phienBan()
                         + " · Lý do: " + yc.lyDo().strip()
-                        + (tep == null ? "" : " · Có tệp đính kèm tại lịch sử phiên bản.")
+                        + (tep == null && tepDaTrinh == null ? "" : " · Có tệp đính kèm tại lịch sử phiên bản.")
                         + (thuHoi ? " · Không tiếp tục sử dụng văn bản đã thu hồi." : " · Vui lòng sử dụng bản có hiệu lực mới nhất.")
                         + " · Nếu hồ sơ đã đóng, chủ trì cần kiểm tra và xác nhận đóng lại.",
                 realtime.nguoiDocVanBan(hop));

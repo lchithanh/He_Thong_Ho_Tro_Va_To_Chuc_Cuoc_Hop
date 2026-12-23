@@ -4,7 +4,7 @@ import com.example.demo.dto.request.VanBanSauPhatHanhRequests;
 import com.example.demo.dto.response.VanBanSauPhatHanhResponses;
 
 import com.example.demo.service.VanBanSauPhatHanhService;
-import com.example.demo.service.LichSuVanBanPhatHanh;
+
 import com.example.demo.service.NguoiDungHienTaiService;
 import com.example.demo.service.KhoHoSoService;
 import org.springframework.http.*;
@@ -21,6 +21,7 @@ public class VanBanSauPhatHanhController {
     private final VanBanSauPhatHanhService service;
     private final NguoiDungHienTaiService nguoiDungService;
     private final KhoHoSoService kho;
+    private final com.example.demo.service.DuyetSauPhatHanhService duyet;
 
     @GetMapping("/quyen")
     public VanBanSauPhatHanhResponses.Quyen quyen(@PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
@@ -33,24 +34,27 @@ public class VanBanSauPhatHanhController {
         return service.danhSachDeNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth));
     }
 
-    @PostMapping("/de-nghi")
-    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void deNghi(@PathVariable("cuocHopId") Integer cuocHopId, @PathVariable("loai") String loai,
-            @RequestBody VanBanSauPhatHanhRequests.DeNghi yc, Authentication auth) {
-        service.deNghi(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
+    @GetMapping("/xu-ly")
+    public java.util.List<VanBanSauPhatHanhResponses.Moc> lichSu(
+            @PathVariable("cuocHopId") Integer id, @PathVariable("loai") String loai, Authentication auth) {
+        return duyet.xem(id, loai, nguoiDungService.layNguoiDungId(auth));
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public LichSuVanBanPhatHanh.HieuLuc xuLy(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("loai") String loai, @RequestBody VanBanSauPhatHanhRequests.YeuCau yc, Authentication auth) {
-        return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc);
+    @PostMapping(value = "/xu-ly", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public VanBanSauPhatHanhResponses.KetQua gui(@PathVariable("cuocHopId") Integer id,
+            @PathVariable("loai") String loai, @RequestPart("lenh") VanBanSauPhatHanhRequests.Lenh lenh,
+            @RequestPart(value = "tep", required = false) MultipartFile tep, Authentication auth) {
+        return duyet.gui(id, loai, nguoiDungService.layNguoiDungId(auth), lenh, tep);
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public LichSuVanBanPhatHanh.HieuLuc xuLyKemTep(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("loai") String loai, @RequestPart("yeuCau") VanBanSauPhatHanhRequests.YeuCau yc,
-            @RequestPart("tep") MultipartFile tep, Authentication auth) {
-        return service.xuLy(cuocHopId, loai, nguoiDungService.layNguoiDungId(auth), yc, tep);
+    @GetMapping("/xu-ly/tep/{ma}")
+    public ResponseEntity<byte[]> taiBanTrinh(@PathVariable("cuocHopId") Integer id,
+            @PathVariable("loai") String loai, @PathVariable("ma") String ma, Authentication auth) {
+        var tep = duyet.tai(id, loai, nguoiDungService.layNguoiDungId(auth), ma);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
+                .body(tep.noiDung());
     }
 
     @GetMapping("/tep/{phienBan}")
