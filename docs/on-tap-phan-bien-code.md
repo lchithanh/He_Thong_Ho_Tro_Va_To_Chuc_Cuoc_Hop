@@ -52,7 +52,7 @@ Tại `CuocHopService.batDauCuocHop`: giao dịch READ_COMMITTED, kiểm tra tà
 ## 4. Câu hỏi và thực hành phản biện
 
 - Vì sao dùng Vite? Đọc `FE/vite.config.js`: plugin React/Tailwind, proxy /api và /ws sang local backend. Vite chạy/build dự án, không quyết định kiểu dáng.
-- API dùng thư viện gì? Đọc `api/apiClient.js`: HTTP chính sử dụng fetch, gắn Authorization Bearer, tuần tự hóa JSON và xử lý phản hồi; không nhầm với Axios dù package đã được khai báo.
+- API dùng thư viện gì? Đọc `api/apiClient.js`: HTTP sử dụng Axios tập trung, gắn Authorization Bearer theo token truyền vào và giữ cách đọc Response (JSON, Blob, status) cho API nghiệp vụ.
 - Login lưu ở đâu? Đọc `App.jsx`: sessionStorage. Đọc `SecurityConfig` và `JwtAuthenticationFilter`; kiểm tra phân quyền nghiệp vụ tại Service, không tin vào menu frontend.
 - Realtime cập nhật thế nào? Đọc `services/useKetNoiHoSo.js`, `services/dongBoDuLieu.js`, `config/WebSocketConfig.java`, `security/XacThucWebSocket.java`. Kiểm tra kết nối bằng hai tài khoản và tải lại dữ liệu sau sự kiện; không gọi đây là đồng chỉnh sửa văn bản ký tự theo ký tự.
 - Sửa màu nút toàn hệ thống: chỉnh `components/giao-dien/quyChuanGiaoDien.js` và kiểm tra `NutBam.jsx`; sửa một màn hình thì ưu tiên class riêng của màn hình, không phá quy chuẩn chung.
@@ -64,7 +64,7 @@ Tại `CuocHopService.batDauCuocHop`: giao dịch READ_COMMITTED, kiểm tra tà
 
 | Ưu tiên | Nhận xét từ mã nguồn | Việc cần thực hiện trước phản biện |
 | --- | --- | --- |
-| Cao | Frontend có API wrapper dùng chung; package có Axios nhưng wrapper thực tế dùng fetch. | Giải thích đúng công nghệ, chưa vội xóa dependency khi chưa kiểm tra toàn bộ cách dùng. |
+| Cao | Frontend sử dụng Axios qua API wrapper dùng chung; không tự đọc JWT từ storage để tránh lẫn phiên khách. | Ôn Axios Client, cấu hình headers, cách giữ mã lỗi và tải tệp. |
 | Cao | Vite proxy dùng localhost:8080; HTTP CORS mặc định trong SecurityConfig chỉ cho localhost:5173, WebSocket có cấu hình origins riêng. | Thử cấu hình demo đa thiết bị qua URL đúng; không mở CORS bừa bãi. |
 | Cao | Cổng khách và WebSocket có một số endpoint được permitAll tại HTTP filter. | Ôn xác thực tầng nghiệp vụ/token khách/STOMP; kiểm thử từ chối token hết hạn/thu hồi và truy cập nhầm cuộc họp. Không suy ra endpoint công khai là không có xác thực. |
 | Cao | File SQL gốc và nhiều migration cùng tồn tại. | Xác minh bảng và migration trên MySQL đang chạy; chuẩn bị dữ liệu test sạch, không dùng tài khoản hoặc dữ liệu thật để demo. |
@@ -72,6 +72,6 @@ Tại `CuocHopService.batDauCuocHop`: giao dịch READ_COMMITTED, kiểm tra tà
 | Vừa | Build frontend còn cảnh báo bundle lớn, nhất là thư viện tài liệu/PDF. | Không tối ưu vội ngay trước phản biện; xác minh xem trước A4, PDF và Word. |
 | Vừa | Tài liệu đề cập nhiều trường hợp dời phòng, tỷ lệ hiện diện, khách và AI. | Chạy các kịch bản trên dữ liệu MySQL thử nghiệm. Chuẩn bị phương án khi email hoặc Gemini không khả dụng. |
 
-Kiểm thử tự động frontend: tại thời điểm cập nhật, 121/121 test Node thành công, 9/9 test giao diện thành công, lint thư mục src và build thành công. Hai test riêng của tiện ích nhận diện được thay bằng một test chống tái đưa tiện ích vào mã nguồn. Chưa chạy Backend/DB thật ở lượt này; không suy diễn kết quả frontend thành đảm bảo toàn bộ nghiệp vụ.
+Kiểm thử tự động frontend: tại thời điểm cập nhật, 123/123 test Node thành công, 9/9 test giao diện thành công, lint thư mục src và build thành công. Bổ sung hai test cho Axios (HTTP thật qua máy chủ thử nghiệm cục bộ và loading/đồng bộ). Chưa chạy Backend/DB thật ở lượt này; không suy diễn kết quả frontend thành đảm bảo toàn bộ nghiệp vụ.
 
 Lệnh kiểm tra tại FE: `npm run test:giao-dien`, `node --test`, `npm run lint -- src`, `npm run build`. Backend dùng Maven wrapper của dự án: tại BE chạy `mvnw.cmd test` (Windows, PowerShell: `./mvnw.cmd test`).
