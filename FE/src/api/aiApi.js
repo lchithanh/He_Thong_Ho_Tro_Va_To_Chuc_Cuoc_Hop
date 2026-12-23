@@ -1,11 +1,13 @@
 
-// AI requests are scoped to a meeting; avoid global refresh while taking notes.
+import { goiApi } from './apiClient.js'
+
+// AI chỉ cập nhật trạng thái tác vụ, không tải lại toàn bộ giao diện khi ghi chú.
 async function request(id, token, path, options = {}) {
-  const headers = new Headers(options.headers)
-  headers.set('Authorization', 'Bearer ' + token)
   let response
   try {
-    response = await fetch('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {...options, headers})
+    response = await goiApi('/api/ai/cuoc-hop/' + encodeURIComponent(id) + path, {
+      ...options, token, dongBo: false, hienThiTai: false,
+    })
   } catch (cause) {
     if (cause?.name === 'AbortError') throw cause
     throw new Error('Không kết nối được máy chủ eMeeting. Kiểm tra mạng hoặc Backend. [EM_CONNECTION]')
@@ -21,7 +23,7 @@ async function request(id, token, path, options = {}) {
   }
   return data
 }
-const json = (method, data) => ({method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)})
+const json = (method, data) => ({method, duLieu: data})
 export const aiApi = {
   startSummary: (id,t,nguon,taoLai=false) => request(id,t,'/tong-hop-ghi-chu/tac-vu',json('POST',{nguon,dongY:true,taoLai})),
   summaryJob: (id,t,signal) => request(id,t,'/tong-hop-ghi-chu/tac-vu',{signal}),
