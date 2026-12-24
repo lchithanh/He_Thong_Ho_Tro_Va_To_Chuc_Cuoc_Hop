@@ -9,6 +9,7 @@ import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
 import com.example.demo.repository.TrangThaiEmailDoiLichRepository;
+import com.example.demo.repository.LichSuGuiThongBaoRepository;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TrangThaiEmailDoiLich {
     private final TrangThaiEmailDoiLichRepository truyVanTrangThaiEmailDoiLich;
+    private final LichSuGuiThongBaoRepository lichSuGuiThongBaoRepository;
     private final ApplicationEventPublisher suKien;
 
     void xepGui(
@@ -53,7 +55,7 @@ public class TrangThaiEmailDoiLich {
     }
 
     boolean conHieuLuc(LanGui muc) {
-        return truyVanTrangThaiEmailDoiLich
+        return lichSuGuiThongBaoRepository
                 .conHieuLuc(muc.lichHopId(), muc.loai(), muc.nguoiNhanId(), muc.lanGui());
     }
 

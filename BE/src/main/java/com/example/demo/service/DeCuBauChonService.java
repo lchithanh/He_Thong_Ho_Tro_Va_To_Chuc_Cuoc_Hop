@@ -13,6 +13,7 @@ import com.example.demo.dto.response.BauChonResponses.DeCu;
 import com.example.demo.dto.response.BauChonResponses.Nguoi;
 import com.example.demo.model.BauChonModel.UngVienVong;
 import com.example.demo.repository.DeCuBauChonRepository;
+import com.example.demo.repository.UngVienBauRepository;
 import com.example.demo.repository.NguoiDungRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,14 +22,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DeCuBauChonService {
     private final DeCuBauChonRepository truyVanDeCuBauChon;
+    private final UngVienBauRepository ungVienBauRepository;
     private final NguoiDungRepository nguoiDungRepository;
 
     boolean laCuTriDeCu(int bauId, int nguoiId) {
-        return truyVanDeCuBauChon.laCuTriDeCu(bauId, nguoiId);
+        return ungVienBauRepository.laCuTriDeCu(bauId, nguoiId);
     }
 
     List<DeCu> deCu(int bauId, int nguoiId, boolean chuTri) {
-        return truyVanDeCuBauChon.layDeCu(bauId, nguoiId, chuTri);
+        return ungVienBauRepository.layDeCu(bauId, nguoiId, chuTri);
     }
 
     int taoUngVien(
@@ -44,7 +46,7 @@ public class DeCuBauChonService {
     }
 
     List<UngVienVong> ungVienDaDuyet(int bauId) {
-        return truyVanDeCuBauChon.ungVienDaDuyet(bauId);
+        return ungVienBauRepository.ungVienDaDuyet(bauId);
     }
 
     String sach(String value, boolean required) {

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.repository.PhieuBauChonRepository;
+import com.example.demo.repository.PhieuBauRepository;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PhieuBauChonService {
     private final PhieuBauChonRepository truyVanPhieuBauChon;
+    private final PhieuBauRepository phieuBauRepository;
 
     ThongKeVong thongKeVong(Integer vongId) {
         return truyVanPhieuBauChon.thongKeVong(vongId);
@@ -57,15 +59,15 @@ public class PhieuBauChonService {
     }
 
     boolean coQuyenBoPhieu(Integer vongId, Integer nguoiDungId) {
-        return truyVanPhieuBauChon.coQuyenBoPhieu(vongId, nguoiDungId);
+        return phieuBauRepository.coQuyenBoPhieu(vongId, nguoiDungId);
     }
 
     boolean daBoPhieu(Integer vongId, Integer nguoiDungId) {
-        return truyVanPhieuBauChon.daBoPhieu(vongId, nguoiDungId);
+        return phieuBauRepository.daBoPhieu(vongId, nguoiDungId);
     }
 
     List<UngVien> xepHang(int vongId) {
-        return truyVanPhieuBauChon.xepHang(vongId);
+        return phieuBauRepository.xepHang(vongId);
     }
 
     boolean phieuKinNhatQuan(int vongId) {
@@ -74,7 +76,7 @@ public class PhieuBauChonService {
 
     List<PhieuCongKhai> phieuCongKhai(int vongId) {
         // Điều kiện chế độ/trạng thái cũng được áp dụng trong SQL để không lộ phiếu cũ/kín.
-        return truyVanPhieuBauChon.phieuCongKhai(vongId);
+        return phieuBauRepository.phieuCongKhai(vongId);
     }
 
     void ghiKetQua(int vongId, UngVien ungVien, String ketQua) {

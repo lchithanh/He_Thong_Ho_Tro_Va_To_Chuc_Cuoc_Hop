@@ -76,20 +76,12 @@ public class GhiChuCuocHopService {
         }
 
         // Nguồn chỉ được thêm khi tạo; sửa ghi chú giữ dấu vết ban đầu.
-        String nguon = ghiChuId == null
-                ? JSON.writeValueAsString(kiemTraNguon(cuocHopId, request.nguonAi()))
-                : "[]";
-        kiemTraDaCapNhat(
-                ghiChuRepository
-                        .luu(
-                                cuocHopId,
-                                ghiChuId,
-                                chuDe,
-                                nguoiPhatBieu,
-                                yKienChinh,
-                                noiDungChot,
-                                ghiChuId == null ? null : request.phienBan(),
-                                nguon));
+        int soDong = ghiChuId == null
+                ? ghiChuRepository.them(cuocHopId, chuDe, nguoiPhatBieu, yKienChinh, noiDungChot,
+                        JSON.writeValueAsString(kiemTraNguon(cuocHopId, request.nguonAi())))
+                : ghiChuRepository.sua(cuocHopId, ghiChuId, chuDe, nguoiPhatBieu, yKienChinh,
+                        noiDungChot, request.phienBan());
+        kiemTraDaCapNhat(soDong);
         realtime.baoNguoiPhuTrach(hop, nguoiDungId);
         return danhSach(cuocHopId);
     }
@@ -260,17 +252,10 @@ public class GhiChuCuocHopService {
     }
 
     private List<GhiChu> danhSach(Integer cuocHopId) {
-        return ghiChuRepository
-                .danhSach(
-                        cuocHopId,
-                        (rs, row) -> new GhiChu(
-                                rs.getInt("ghi_chu_id"),
-                                rs.getString("chu_de"),
-                                rs.getString("nguoi_phat_bieu"),
-                                rs.getString("y_kien_chinh"),
-                                rs.getString("noi_dung_chot"),
-                                rs.getInt("phien_ban"),
-                                docNguon(rs.getString("nguon_ai"))));
+        return ghiChuRepository.danhSach(cuocHopId).stream()
+                .map(g -> new GhiChu(g.id(), g.chuDe(), g.nguoiPhatBieu(), g.yKienChinh(),
+                        g.noiDungChot(), g.phienBan(), docNguon(g.nguonAi())))
+                .toList();
     }
 
     private List<NguonAi> docNguon(String raw) {

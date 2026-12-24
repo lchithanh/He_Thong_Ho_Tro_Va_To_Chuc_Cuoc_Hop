@@ -1,68 +1,60 @@
 package com.example.demo.repository;
 
+import com.example.demo.entity.QuyenTaiLieuKhach;
 import com.example.demo.repository.projection.KhachNgoaiCuocHopProjection.PhanHoiLichMoi;
 import java.util.Optional;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@Repository
-@RequiredArgsConstructor
-public class KhachNgoaiCuocHopRepository {
-    private final JdbcClient jdbc;
+public interface KhachNgoaiCuocHopRepository extends Repository<QuyenTaiLieuKhach, QuyenTaiLieuKhach.Khoa> {
 
-    public int phanHoiDoiLich(boolean dongY, Integer lichHopId, Integer khachMoiCuocHopId) {
-        return jdbc
-                .sql("""
-                UPDATE phan_hoi_doi_lich SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
-                WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
-                """)
-                .param("dongY", dongY)
-                .param("lich", lichHopId)
-                .param("khach", khachMoiCuocHopId)
-                .update();
-    }
+    @Transactional
+    @Modifying
+    @Query("""
+            UPDATE PhanHoiDoiLich p SET p.dongY = :dongY, p.thoiGianPhanHoi = LOCAL DATETIME
+            WHERE p.lichHopId = :lich AND p.khachMoiCuocHopId = :khach
+            """)
+    int phanHoiDoiLich(
+            @Param("dongY") boolean dongY,
+            @Param("lich") Integer lich,
+            @Param("khach") Integer khach);
 
-    public Optional<PhanHoiLichMoi> layPhanHoi(Integer lichHopId, Integer khachMoiCuocHopId) {
-        return jdbc
-                .sql("""
-                SELECT dong_y FROM phan_hoi_doi_lich
-                WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id = :khach
-                """)
-                .param("lich", lichHopId)
-                .param("khach", khachMoiCuocHopId)
-                .query(PhanHoiLichMoi.class)
-                .optional();
-    }
+    @Query("""
+            SELECT new com.example.demo.repository.projection.KhachNgoaiCuocHopProjection$PhanHoiLichMoi(p.dongY)
+            FROM PhanHoiDoiLich p WHERE p.lichHopId = :lich AND p.khachMoiCuocHopId = :khach
+            """)
+    Optional<PhanHoiLichMoi> layPhanHoi(
+            @Param("lich") Integer lich,
+            @Param("khach") Integer khach);
 
-    public void thuHoiHet(int id) {
-        jdbc
-                .sql("DELETE FROM quyen_tai_lieu_khach WHERE khach_moi_cuoc_hop_id=?")
-                .param(id)
-                .update();
-    }
+    @Transactional
+    @Modifying
+    @Query("""
+            DELETE FROM QuyenTaiLieuKhach q WHERE q.khachMoiCuocHopId = :id
+            """)
+    void thuHoiHet(@Param("id") int id);
 
-    public int thuHoiTep(Integer khachMoiCuocHopId, Integer taiLieuId) {
-        return jdbc.sql("""
-                DELETE FROM quyen_tai_lieu_khach
-                WHERE khach_moi_cuoc_hop_id = ? AND tai_lieu_id = ?
-                """).params(khachMoiCuocHopId, taiLieuId).update();
-    }
+    @Transactional
+    @Modifying
+    @Query("""
+            DELETE FROM QuyenTaiLieuKhach q WHERE q.khachMoiCuocHopId = :khach AND q.taiLieuId = :tep
+            """)
+    int thuHoiTep(@Param("khach") Integer khach, @Param("tep") Integer tep);
 
-    public int capQuyenTaiLieu(Integer khachMoiCuocHopId, Integer taiLieuId) {
-        return jdbc
-                .sql(
-                        "INSERT INTO quyen_tai_lieu_khach (khach_moi_cuoc_hop_id, tai_lieu_id) VALUES (?, ?)")
-                .params(khachMoiCuocHopId, taiLieuId)
-                .update();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO quyen_tai_lieu_khach (khach_moi_cuoc_hop_id, tai_lieu_id) VALUES (:khach, :tep)
+            """, nativeQuery = true)
+    int capQuyenTaiLieu(@Param("khach") Integer khach, @Param("tep") Integer tep);
 
-    public Set<Integer> layTaiLieuDaChiaSe(Integer khachMoiCuocHopId, Integer cuocHopId) {
-        return jdbc.sql("""
-                SELECT q.tai_lieu_id FROM quyen_tai_lieu_khach q JOIN tai_lieu_cuoc_hop tl
-                  ON tl.tai_lieu_id = q.tai_lieu_id
-                WHERE q.khach_moi_cuoc_hop_id = ? AND tl.cuoc_hop_id = ?
-                """).params(khachMoiCuocHopId, cuocHopId).query(Integer.class).set();
-    }
+    @Query("""
+            SELECT q.taiLieuId FROM QuyenTaiLieuKhach q JOIN TaiLieuCuocHop t ON t.taiLieuId = q.taiLieuId
+            WHERE q.khachMoiCuocHopId = :khach AND t.cuocHop.cuocHopId = :hop
+            """)
+    Set<Integer> layTaiLieuDaChiaSe(@Param("khach") Integer khach, @Param("hop") Integer hop);
 }

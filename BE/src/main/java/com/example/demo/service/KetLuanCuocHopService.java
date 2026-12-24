@@ -33,7 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class KetLuanCuocHopService {
 
     private final CapNhatHoSoRealtime capNhatRealtime;
-    private final com.example.demo.repository.KetLuanCuocHopJdbcRepository truyVanKetLuanCuocHop;
+    private final com.example.demo.repository.PhienBanKetLuanRepository phienBanKetLuanRepository;
     private final QuyenKetLuanService quyenKetLuanService;
     private final QuyTrinhKetLuanService quyTrinhKetLuanService;
     private final LichSuPheDuyetRepository lichSuPheDuyetRepository;
@@ -135,7 +135,7 @@ public class KetLuanCuocHopService {
                     HttpStatus.CONFLICT,
                     "Kết luận đã được cập nhật ở phiên khác. Hãy đối chiếu bản đang lưu trước khi sửa.");
         // Lưu bản cũ nếu dữ liệu có trước migration chưa có lịch sử.
-        if (truyVanKetLuanCuocHop.demPhienBan(ketLuan.getKetLuanId()) == 0) {
+        if (phienBanKetLuanRepository.demPhienBan(ketLuan.getKetLuanId()) == 0) {
             luuPhienBan(ketLuan, ketLuan.getNguoiSoan().getNguoiDungId());
         }
         String tieuDeCu = ketLuan.getTieuDe();
@@ -154,7 +154,7 @@ public class KetLuanCuocHopService {
     }
 
     private void luuPhienBan(KetLuanCuocHop kl, Integer nd) {
-        truyVanKetLuanCuocHop.luuPhienBan(kl.getKetLuanId(), nd, kl.getTieuDe(), kl.getNoiDung());
+        phienBanKetLuanRepository.luuPhienBan(kl.getKetLuanId(), nd, kl.getTieuDe(), kl.getNoiDung());
     }
 
     @Transactional

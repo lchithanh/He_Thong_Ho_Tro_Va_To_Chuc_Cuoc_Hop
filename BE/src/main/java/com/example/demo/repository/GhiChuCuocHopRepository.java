@@ -1,81 +1,70 @@
 package com.example.demo.repository;
 
-import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
+import com.example.demo.entity.GhiChuCuocHop;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-@Repository
-@RequiredArgsConstructor
-public class GhiChuCuocHopRepository {
-    private final JdbcClient jdbc;
+public interface GhiChuCuocHopRepository extends Repository<GhiChuCuocHop, Integer> {
 
-    public int luu(
-            Integer cuocHopId,
-            Integer ghiChuId,
-            String chuDe,
-            String nguoiPhatBieu,
-            String yKienChinh,
-            String noiDungChot,
-            Integer phienBan,
-            String nguon) {
-        String sql = ghiChuId == null ? """
-                INSERT INTO ghi_chu_cuoc_hop (cuoc_hop_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, nguon_ai)
-                VALUES (:hop, :chuDe, NULLIF(:nguoiPhatBieu, ''), :yKien, :noiDungChot, :nguon)
-                """ : """
-                UPDATE ghi_chu_cuoc_hop
-                SET chu_de = :chuDe, nguoi_phat_bieu = NULLIF(:nguoiPhatBieu, ''),
-                    y_kien_chinh = :yKien, noi_dung_chot = :noiDungChot, phien_ban = phien_ban + 1
-                WHERE cuoc_hop_id = :hop AND ghi_chu_id = :id AND phien_ban = :phienBan
-                """;
-        var lenh = jdbc
-                .sql(sql)
-                .param("hop", cuocHopId)
-                .param("chuDe", chuDe)
-                .param("nguoiPhatBieu", nguoiPhatBieu)
-                .param("yKien", yKienChinh)
-                .param("noiDungChot", noiDungChot);
-        if (ghiChuId != null) {
-            lenh.param("id", ghiChuId).param("phienBan", phienBan);
-        }
-        if (ghiChuId == null)
-            lenh.param("nguon", nguon);
-        return lenh.update();
+    record DongGhiChu(Integer id, String chuDe, String nguoiPhatBieu, String yKienChinh,
+            String noiDungChot, Integer phienBan, String nguonAi) {
     }
 
-    public int xoa(Integer cuocHopId, Integer ghiChuId, Integer phienBan) {
-        return jdbc
-                .sql("""
-                DELETE FROM ghi_chu_cuoc_hop
-                WHERE cuoc_hop_id = :hop AND ghi_chu_id = :id AND phien_ban = :phienBan
-                """)
-                .param("hop", cuocHopId)
-                .param("id", ghiChuId)
-                .param("phienBan", phienBan)
-                .update();
-    }
+    @Query("""
+            SELECT new com.example.demo.repository.GhiChuCuocHopRepository$DongGhiChu(
+                g.ghiChuId, g.chuDe, g.nguoiPhatBieu, g.yKienChinh, g.noiDungChot, g.phienBan, g.nguonAi)
+            FROM GhiChuCuocHop g WHERE g.cuocHopId = :hop ORDER BY g.ghiChuId
+            """)
+    List<DongGhiChu> danhSach(@Param("hop") Integer hop);
 
-    public List<GhiChu> danhSach(Integer cuocHopId, RowMapper<GhiChu> mapper) {
-        return jdbc.sql("""
-                SELECT ghi_chu_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, phien_ban, nguon_ai
-                FROM ghi_chu_cuoc_hop WHERE cuoc_hop_id = :hop ORDER BY ghi_chu_id
-                """).param("hop", cuocHopId).query(mapper).list();
-    }
+    @Query("""
+            SELECT COUNT(p) FROM AiPhienAmCuocHop p JOIN p.ghiAm g
+            WHERE g.cuocHopId = :hop AND p.phienAmId = :pa AND (:goc = 1 OR p.phienBan = :v)
+            """)
+    int demPhienAm(
+            @Param("hop") Integer hop,
+            @Param("pa") Integer pa,
+            @Param("v") Integer v,
+            @Param("goc") Integer goc);
 
-    public Integer demPhienAm(Integer hop, Integer phienAmId, Integer phienBan, Integer banGoc) {
-        return jdbc
-                .sql("""
-                    SELECT COUNT(*) FROM ai_phien_am_cuoc_hop p JOIN ai_ghi_am_cuoc_hop g ON p.ghi_am_id=g.ghi_am_id
-                    WHERE g.cuoc_hop_id=:hop AND p.phien_am_id=:pa
-                      AND (:goc=1 OR p.phien_ban=:v)
-                    """)
-                .param("hop", hop)
-                .param("pa", phienAmId)
-                .param("v", phienBan)
-                .param("goc", banGoc)
-                .query(Integer.class)
-                .single();
-    }
+    @Transactional
+    @Modifying
+    @Query(value = """
+            INSERT INTO ghi_chu_cuoc_hop (cuoc_hop_id, chu_de, nguoi_phat_bieu, y_kien_chinh, noi_dung_chot, nguon_ai)
+            VALUES (:hop, :chuDe, NULLIF(:nguoi, ''), :yKien, :chot, :nguon)
+            """, nativeQuery = true)
+    int them(
+            @Param("hop") Integer hop,
+            @Param("chuDe") String chuDe,
+            @Param("nguoi") String nguoi,
+            @Param("yKien") String yKien,
+            @Param("chot") String chot,
+            @Param("nguon") String nguon);
+
+    @Transactional
+    @Modifying
+    @Query("""
+            UPDATE GhiChuCuocHop g SET g.chuDe = :chuDe, g.nguoiPhatBieu = NULLIF(:nguoi, ''),
+                g.yKienChinh = :yKien, g.noiDungChot = :chot, g.phienBan = g.phienBan + 1
+            WHERE g.cuocHopId = :hop AND g.ghiChuId = :id AND g.phienBan = :v
+            """)
+    int sua(
+            @Param("hop") Integer hop,
+            @Param("id") Integer id,
+            @Param("chuDe") String chuDe,
+            @Param("nguoi") String nguoi,
+            @Param("yKien") String yKien,
+            @Param("chot") String chot,
+            @Param("v") Integer v);
+
+    @Transactional
+    @Modifying
+    @Query("""
+            DELETE FROM GhiChuCuocHop g WHERE g.cuocHopId = :hop AND g.ghiChuId = :id AND g.phienBan = :v
+            """)
+    int xoa(@Param("hop") Integer hop, @Param("id") Integer id, @Param("v") Integer v);
 }

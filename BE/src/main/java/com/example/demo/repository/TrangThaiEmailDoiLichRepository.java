@@ -47,16 +47,6 @@ public class TrangThaiEmailDoiLichRepository {
                 """).params(lichHopId, loai, nguoiNhanId).query(Integer.class).single();
     }
 
-    public Boolean conHieuLuc(Integer lichHopId, String loai, Integer nguoiNhanId, Integer lanGui) {
-        return jdbc.sql("""
-                SELECT EXISTS (
-                    SELECT 1 FROM lich_su_gui_thong_bao e
-                    WHERE e.su_kien = 'DOI_LICH' AND e.lich_hop_id = ? AND e.loai = ? AND e.nguoi_nhan_id = ?
-                      AND e.lan_gui = ? AND e.trang_thai = 'CHO_GUI'
-                )
-                """).params(lichHopId, loai, nguoiNhanId, lanGui).query(Boolean.class).single();
-    }
-
     public int ghiKetQua(
             String trangThai,
             LocalDateTime hienTai,

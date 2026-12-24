@@ -2,44 +2,27 @@ package com.example.demo.service;
 
 import com.example.demo.repository.GhiChuCuocHopRepository;
 
-import com.example.demo.dto.response.GhiChuCuocHopResponses;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import com.example.demo.entity.*;
 import com.example.demo.repository.*;
 
 class GhiChuNguonBienBanTest {
     @Test
-    @SuppressWarnings("unchecked")
     void khongCoGhiChuVanLayDuLieuDiemDanhVaThongTinHop() {
-        var jdbc = mock(JdbcClient.class);
-        var statement = mock(JdbcClient.StatementSpec.class);
-        JdbcClient.MappedQuerySpec<GhiChuCuocHopResponses.GhiChu> query = mock(
-                JdbcClient.MappedQuerySpec.class);
-        when(jdbc.sql(anyString())).thenReturn(statement);
-        when(statement.param(eq("hop"), eq(1))).thenReturn(statement);
-        when(
-                statement
-                        .query(
-                                org.mockito.ArgumentMatchers.<RowMapper<GhiChuCuocHopResponses
-                                        .GhiChu>>any()))
-                .thenReturn(query);
-        when(query.list()).thenReturn(List.of());
+        var ghiChu = mock(GhiChuCuocHopRepository.class);
+        when(ghiChu.danhSach(1)).thenReturn(List.of());
         var hopRepo = mock(CuocHopRepository.class);
         var bbRepo = mock(BienBanCuocHopRepository.class);
         var tvRepo = mock(ThanhVienCuocHopRepository.class);
         var khachRepo = mock(KhachMoiCuocHopRepository.class);
         var service = new GhiChuCuocHopService(
-                new GhiChuCuocHopRepository(jdbc),
+                ghiChu,
                 mock(KetQuaXuLyAIRepository.class),
                 hopRepo,
                 mock(QuyenBienBanService.class),

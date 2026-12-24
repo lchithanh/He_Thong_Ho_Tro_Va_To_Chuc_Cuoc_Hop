@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 import com.example.demo.repository.NghiQuyetRepository;
+import com.example.demo.repository.XuLyNghiQuyetRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -33,6 +34,7 @@ public class NghiQuyetService {
     @Value("${app.upload.nghi-quyet-dir:uploads/nghi-quyet}")
     private String thuMucNghiQuyet;
     private final NghiQuyetRepository truyVanNghiQuyet;
+    private final XuLyNghiQuyetRepository xuLyNghiQuyetRepository;
     private final PhanCongXuLyKeHoachService phanCong;
     private final LuuTaiLieuCuocHopService luuTaiLieu;
     private final TaiLieuCuocHopRepository taiLieuRepository;
@@ -45,13 +47,13 @@ public class NghiQuyetService {
     @Transactional(readOnly = true)
     public List<CuocHopCoNghiQuyet> cuaToi(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        return truyVanNghiQuyet.layCuocHop(nguoiDungId);
+        return xuLyNghiQuyetRepository.layCuocHop(nguoiDungId);
     }
 
     @Transactional(readOnly = true)
     public List<Muc> xem(Integer cuocHopId, Integer nguoiDungId) {
         CuocHop hop = xemCuocHop(cuocHopId, nguoiDungId);
-        return truyVanNghiQuyet.layDanhSach(cuocHopId, duocQuanLy(hop, nguoiDungId));
+        return xuLyNghiQuyetRepository.layDanhSach(cuocHopId, duocQuanLy(hop, nguoiDungId));
     }
 
     private CuocHop xemCuocHop(Integer cuocHopId, Integer nguoiDungId) {
@@ -112,7 +114,7 @@ public class NghiQuyetService {
                 || muc.taiLieuId() == null) {
             throw loi(HttpStatus.CONFLICT, "Chỉ công bố nghị quyết nháp đã có tệp");
         }
-        truyVanNghiQuyet.congBo(id);
+        xuLyNghiQuyetRepository.congBo(id);
         thongBao
                 .gui(
                         hop,
@@ -161,7 +163,7 @@ public class NghiQuyetService {
                 : luuTep(hop, nguoiDungId, tep);
         if (taiLieuId == null)
             throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
-        truyVanNghiQuyet.capNhat(request.tieuDe().strip(), taiLieuId, id);
+        xuLyNghiQuyetRepository.capNhat(request.tieuDe().strip(), taiLieuId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -177,7 +179,7 @@ public class NghiQuyetService {
                     HttpStatus.CONFLICT,
                     "Không thể xóa nghị quyết có mục cấp dưới hoặc lịch sử biểu quyết");
         }
-        truyVanNghiQuyet.xoa(cuocHopId, id);
+        xuLyNghiQuyetRepository.xoa(cuocHopId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -187,7 +189,7 @@ public class NghiQuyetService {
 
     void huyBanNhapBieuQuyet(Integer cuocHopId, Integer id, String ketQuaGoc) {
         String trangThai = "CHUA_DAT_DA_SO".equals(ketQuaGoc) ? "CHUA_DAT_DA_SO" : "NHAP";
-        truyVanNghiQuyet.datTrangThaiTheoCuocHop(trangThai, cuocHopId, id);
+        xuLyNghiQuyetRepository.datTrangThaiTheoCuocHop(trangThai, cuocHopId, id);
     }
 
     void chuanBiBieuQuyetLai(Integer cuocHopId, com.example.demo.entity.BieuQuyet goc) {
@@ -226,14 +228,14 @@ public class NghiQuyetService {
         if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do chỉnh sửa tối đa 500 ký tự");
         }
-        truyVanNghiQuyet.yeuCauChinhSua(lyDo.strip(), id);
+        xuLyNghiQuyetRepository.yeuCauChinhSua(lyDo.strip(), id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
     // Bên gọi giữ khóa cuộc họp để nghị quyết và phiên biểu quyết được ghi cùng giao dịch.
     Muc ganVaoBieuQuyet(Integer cuocHopId, Integer id) {
         Muc muc = tim(cuocHopId, id);
-        int daGan = truyVanNghiQuyet.ganBieuQuyet(id, cuocHopId);
+        int daGan = xuLyNghiQuyetRepository.ganBieuQuyet(id, cuocHopId);
         if (daGan != 1) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -251,7 +253,7 @@ public class NghiQuyetService {
     }
 
     private Muc tim(Integer cuocHopId, Integer id) {
-        return truyVanNghiQuyet
+        return xuLyNghiQuyetRepository
                 .tim(cuocHopId, id)
                 .orElseThrow(
                         () -> loi(
@@ -260,7 +262,7 @@ public class NghiQuyetService {
     }
 
     private void capNhatTrangThai(Integer id, String trangThai) {
-        truyVanNghiQuyet.capNhatTrangThai(trangThai, id);
+        xuLyNghiQuyetRepository.capNhatTrangThai(trangThai, id);
     }
 
     private CuocHop khoaHop(Integer cuocHopId, Integer nguoiDungId) {

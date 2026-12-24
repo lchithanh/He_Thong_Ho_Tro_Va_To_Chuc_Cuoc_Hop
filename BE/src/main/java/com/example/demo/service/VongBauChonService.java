@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import com.example.demo.repository.VongBauChonRepository;
+import com.example.demo.repository.VongBauRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class VongBauChonService {
     private final VongBauChonRepository truyVanVongBauChon;
+    private final VongBauRepository vongBauRepository;
 
     void chotVongGoc(Integer cuocHopId, Vong vongDaChot) {
         // Tính người qua vòng từ từng lượt; không ghi đè ket_qua của bất kỳ ứng viên nào.
@@ -37,7 +39,7 @@ public class VongBauChonService {
                 capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
         }
         int soVongKe = kq.soVong() + 1;
-        var cauHinh = truyVanVongBauChon.layCauHinh(vongDaChot.cuocBauId(), soVongKe);
+        var cauHinh = vongBauRepository.layCauHinh(vongDaChot.cuocBauId(), soVongKe);
         if (cauHinh.isPresent()) {
             var duocChon = kq
                     .nguoiDuocChon()
@@ -50,7 +52,7 @@ public class VongBauChonService {
     }
 
     KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> vongs) {
-        int soVong = truyVanVongBauChon.demSoVong(cuocBauId);
+        int soVong = vongBauRepository.demSoVong(cuocBauId);
         return QuyTacTongHopBauChon
                 .tongHop(
                         vongs
@@ -108,21 +110,21 @@ public class VongBauChonService {
     }
 
     List<Vong> cacVong(Integer cuocBauId) {
-        return truyVanVongBauChon.layCacVong(cuocBauId);
+        return vongBauRepository.layCacVong(cuocBauId);
     }
 
     Vong timVong(Integer cuocHopId, Integer vongId) {
-        return truyVanVongBauChon
+        return vongBauRepository
                 .timVong(vongId, cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy vòng bầu"));
     }
 
     List<UngVien> ungVien(Integer vongId) {
-        return truyVanVongBauChon.ungVien(vongId);
+        return vongBauRepository.ungVien(vongId);
     }
 
     void capNhatTrangThai(Integer vongId, String trangThai) {
-        truyVanVongBauChon.capNhatTrangThai(trangThai, vongId);
+        vongBauRepository.capNhatTrangThai(trangThai, vongId);
     }
 
     private ResponseStatusException loi(HttpStatus status, String message) {
