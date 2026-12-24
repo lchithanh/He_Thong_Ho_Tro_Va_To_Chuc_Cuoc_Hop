@@ -16,7 +16,9 @@ export default function NhanTrangThai({ trangThai }) {
   const mau = MAU_TRANG_THAI[trangThai] ?? 'bg-slate-100 text-slate-700'
 
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${mau}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${mau}`}
+    >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {TEN_TRANG_THAI[trangThai] ?? trangThai ?? '—'}
     </span>

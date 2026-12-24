@@ -16,9 +16,10 @@ export default function BoCucChung({
   onMoThongBao,
   children,
 }) {
-  const vaiTro = nguoiDung.truongPhong && nguoiDung.maVaiTro === 'CAN_BO'
-    ? 'Trưởng phòng'
-    : nguoiDung.tenVaiTro || nguoiDung.maVaiTro
+  const vaiTro =
+    nguoiDung.truongPhong && nguoiDung.maVaiTro === 'CAN_BO'
+      ? 'Trưởng phòng'
+      : nguoiDung.tenVaiTro || nguoiDung.maVaiTro
   const chuCaiDau = nguoiDung.hoTen?.trim()?.split(/\s+/).at(-1)?.[0] || 'U'
   const cacMuc = [MUC_TONG_QUAN, ...dieuHuong]
   const tenMucDangChon = cacMuc.find(({ id }) => id === mucDangChon)?.ten || 'Tổng quan'
@@ -56,29 +57,52 @@ export default function BoCucChung({
     setTuKhoa('')
     onChonMuc(id)
   }
-  const [ngayHienTai] = useState(() => new Date().toLocaleDateString('vi-VN', {
-    weekday: 'long',
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  }))
+  const [ngayHienTai] = useState(() =>
+    new Date().toLocaleDateString('vi-VN', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }),
+  )
 
   const nhomMenu = taoNhomDieuHuong(dieuHuong)
 
   return (
     <div className={`em-shell ${thuGon ? 'em-shell-collapsed' : ''}`}>
-      <ThanhDauTrang nguoiDung={nguoiDung} onDangXuat={onDangXuat} onMoThongBao={onMoThongBao}
-        vaiTro={vaiTro} chuCaiDau={chuCaiDau} ngayHienTai={ngayHienTai}
-        mucDangChon={mucDangChon} tenTrang={tenTrang} tenMucDangChon={tenMucDangChon} cacMuc={cacMuc}
-        moDieuHuong={moDieuHuong} setMoDieuHuong={setMoDieuHuong}
-        nutMenuDienThoai={nutMenuDienThoai} dongKhiNhanEscape={dongKhiNhanEscape}
-        tuKhoa={tuKhoa} setTuKhoa={setTuKhoa} oTimKiem={oTimKiem} denMuc={denMuc} />
-      <ThanhBen moDieuHuong={moDieuHuong} dongKhiNhanEscape={dongKhiNhanEscape}
-        thuGon={thuGon} setThuGon={setThuGon} mucDangChon={mucDangChon} denMuc={denMuc}
-        nhomMenu={nhomMenu} nhomThuGon={nhomThuGon} setNhomThuGon={setNhomThuGon} soMuc={soMuc} />
-      <main className="em-main min-w-0 space-y-5">
-        {children}
-      </main>
+      <ThanhDauTrang
+        nguoiDung={nguoiDung}
+        onDangXuat={onDangXuat}
+        onMoThongBao={onMoThongBao}
+        vaiTro={vaiTro}
+        chuCaiDau={chuCaiDau}
+        ngayHienTai={ngayHienTai}
+        mucDangChon={mucDangChon}
+        tenTrang={tenTrang}
+        tenMucDangChon={tenMucDangChon}
+        cacMuc={cacMuc}
+        moDieuHuong={moDieuHuong}
+        setMoDieuHuong={setMoDieuHuong}
+        nutMenuDienThoai={nutMenuDienThoai}
+        dongKhiNhanEscape={dongKhiNhanEscape}
+        tuKhoa={tuKhoa}
+        setTuKhoa={setTuKhoa}
+        oTimKiem={oTimKiem}
+        denMuc={denMuc}
+      />
+      <ThanhBen
+        moDieuHuong={moDieuHuong}
+        dongKhiNhanEscape={dongKhiNhanEscape}
+        thuGon={thuGon}
+        setThuGon={setThuGon}
+        mucDangChon={mucDangChon}
+        denMuc={denMuc}
+        nhomMenu={nhomMenu}
+        nhomThuGon={nhomThuGon}
+        setNhomThuGon={setNhomThuGon}
+        soMuc={soMuc}
+      />
+      <main className="em-main min-w-0 space-y-5">{children}</main>
     </div>
   )
 }

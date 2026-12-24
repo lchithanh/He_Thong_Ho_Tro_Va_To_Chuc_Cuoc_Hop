@@ -80,9 +80,7 @@ export default function ThaoTacKeHoach({
 
     let ketQua
     try {
-      ketQua = await xuLyYeuCauKeHoach(
-        cuocHopId, yeuCauPheDuyetId, ma, lyDo || null, token,
-      )
+      ketQua = await xuLyYeuCauKeHoach(cuocHopId, yeuCauPheDuyetId, ma, lyDo || null, token)
     } catch (error) {
       setLoi(error.message)
       daKhoaGui.current = false
@@ -124,8 +122,10 @@ export default function ThaoTacKeHoach({
       aria-label="Xử lý kế hoạch"
       className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5"
     >
-      <TieuDeHoSo Icon={ClipboardCheck}
-        phu="Nếu chỉ cần bổ sung hồ sơ, chọn Yêu cầu chỉnh sửa. Từ chối sẽ đóng hồ sơ và khóa việc trình lại.">
+      <TieuDeHoSo
+        Icon={ClipboardCheck}
+        phu="Nếu chỉ cần bổ sung hồ sơ, chọn Yêu cầu chỉnh sửa. Từ chối sẽ đóng hồ sơ và khóa việc trình lại."
+      >
         {cheDo === 'duyet' ? 'Quyết định duyệt' : 'Xử lý hồ sơ'}
       </TieuDeHoSo>
 
@@ -142,34 +142,68 @@ export default function ThaoTacKeHoach({
         />
       </label>
 
-      {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
+      {loi && (
+        <p role="alert" className="text-sm text-red-800">
+          {loi}
+        </p>
+      )}
 
-      {xacNhanTuChoi && <div className="space-y-3 rounded-lg border border-red-300 bg-red-50 p-4 text-red-950" role="alert">
-        <p className="font-semibold">Xác nhận từ chối và đóng hồ sơ?</p>
-        <p className="text-sm">Lịch liên quan sẽ được đóng theo quy trình hiện có. Thư ký không thể sửa hoặc trình lại cho đến khi có quyết định cho phép mở lại.</p>
-        <p className="whitespace-pre-wrap break-words text-sm"><strong>Lý do:</strong> {yKien.trim()}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={dangGui} className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold"
-            onClick={() => setXacNhanTuChoi(null)}>Quay lại</button>
-          <button type="button" disabled={dangGui || daGui} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white"
-            onClick={() => { const thaoTac = xacNhanTuChoi; setXacNhanTuChoi(null); xuLy(thaoTac.ma, thaoTac.thongBao, true) }}>
-            Xác nhận đóng hồ sơ
-          </button>
+      {xacNhanTuChoi && (
+        <div
+          className="space-y-3 rounded-lg border border-red-300 bg-red-50 p-4 text-red-950"
+          role="alert"
+        >
+          <p className="font-semibold">Xác nhận từ chối và đóng hồ sơ?</p>
+          <p className="text-sm">
+            Lịch liên quan sẽ được đóng theo quy trình hiện có. Thư ký không thể sửa hoặc trình lại
+            cho đến khi có quyết định cho phép mở lại.
+          </p>
+          <p className="whitespace-pre-wrap break-words text-sm">
+            <strong>Lý do:</strong> {yKien.trim()}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={dangGui}
+              className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold"
+              onClick={() => setXacNhanTuChoi(null)}
+            >
+              Quay lại
+            </button>
+            <button
+              type="button"
+              disabled={dangGui || daGui}
+              className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white"
+              onClick={() => {
+                const thaoTac = xacNhanTuChoi
+                setXacNhanTuChoi(null)
+                xuLy(thaoTac.ma, thaoTac.thongBao, true)
+              }}
+            >
+              Xác nhận đóng hồ sơ
+            </button>
+          </div>
         </div>
-      </div>}
-      {!xacNhanTuChoi && <div className="flex flex-wrap gap-2">
-        {cacThaoTac.map((thaoTac) => (
-          <NutTheoThaoTac
-            key={thaoTac.ma}
-            thaoTac={thaoTac}
-            disabled={dangGui || daGui}
-            choPhepTrinhCapTren={choPhepTrinhCapTren}
-            onClick={() => chonThaoTac(thaoTac)}
-          />
-        ))}
-      </div>}
+      )}
+      {!xacNhanTuChoi && (
+        <div className="flex flex-wrap gap-2">
+          {cacThaoTac.map((thaoTac) => (
+            <NutTheoThaoTac
+              key={thaoTac.ma}
+              thaoTac={thaoTac}
+              disabled={dangGui || daGui}
+              choPhepTrinhCapTren={choPhepTrinhCapTren}
+              onClick={() => chonThaoTac(thaoTac)}
+            />
+          ))}
+        </div>
+      )}
 
-      {dangGui && <p role="status" className="text-sm font-medium text-slate-600">Đang lưu kết quả xử lý…</p>}
+      {dangGui && (
+        <p role="status" className="text-sm font-medium text-slate-600">
+          Đang lưu kết quả xử lý…
+        </p>
+      )}
     </section>
   )
 }

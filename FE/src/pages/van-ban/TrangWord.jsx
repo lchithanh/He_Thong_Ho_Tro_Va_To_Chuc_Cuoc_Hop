@@ -17,7 +17,14 @@ const KHUNG_WORD = `<!doctype html>
 <body><div id="noi-dung-word"></div></body>
 </html>`
 
-export default function TrangWord({ taiLieuId, cuocHopId, yeuCauId, token, tenTep, layTep = layTepKeHoach }) {
+export default function TrangWord({
+  taiLieuId,
+  cuocHopId,
+  yeuCauId,
+  token,
+  tenTep,
+  layTep = layTepKeHoach,
+}) {
   const [khung, setKhung] = useState(null)
   const [loi, setLoi] = useState('')
   const [soTrang, setSoTrang] = useState(null)
@@ -64,7 +71,11 @@ export default function TrangWord({ taiLieuId, cuocHopId, yeuCauId, token, tenTe
 
     hienThiWord().catch((error) => {
       if (!controller.signal.aborted) {
-        setLoi(error.status ? error.message : 'Không đọc được bản xem trước Word. Bạn có thể tải tệp gốc.')
+        setLoi(
+          error.status
+            ? error.message
+            : 'Không đọc được bản xem trước Word. Bạn có thể tải tệp gốc.',
+        )
       }
     })
     return () => {
@@ -77,22 +88,44 @@ export default function TrangWord({ taiLieuId, cuocHopId, yeuCauId, token, tenTe
     <>
       {loi ? (
         <div className="space-y-2 p-4 text-sm">
-          <p role="alert" className="text-red-800">{loi}</p>
-          <button type="button" className="font-semibold text-blue-900 underline" onClick={() => {
-            setLoi('')
-            setLanThu((lan) => lan + 1)
-          }}>Thử lại</button>
+          <p role="alert" className="text-red-800">
+            {loi}
+          </p>
+          <button
+            type="button"
+            className="font-semibold text-blue-900 underline"
+            onClick={() => {
+              setLoi('')
+              setLanThu((lan) => lan + 1)
+            }}
+          >
+            Thử lại
+          </button>
         </div>
-      ) : !daTai && <p role="status" className="p-4 text-sm">Đang chuẩn bị bản xem trước…</p>}
-      {daTai && !loi && <p className="border-b border-slate-200 bg-white px-4 py-2 text-sm text-slate-700">
-        {soTrang > 0 ? soTrang + ' trang · ' : ''}Cuộn trong khung để đọc toàn bộ tài liệu.
-      </p>}
-      <iframe title={`Xem trước ${tenTep}`} sandbox="allow-same-origin" srcDoc={KHUNG_WORD}
+      ) : (
+        !daTai && (
+          <p role="status" className="p-4 text-sm">
+            Đang chuẩn bị bản xem trước…
+          </p>
+        )
+      )}
+      {daTai && !loi && (
+        <p className="border-b border-slate-200 bg-white px-4 py-2 text-sm text-slate-700">
+          {soTrang > 0 ? soTrang + ' trang · ' : ''}Cuộn trong khung để đọc toàn bộ tài liệu.
+        </p>
+      )}
+      <iframe
+        title={`Xem trước ${tenTep}`}
+        sandbox="allow-same-origin"
+        srcDoc={KHUNG_WORD}
         onLoad={(event) => {
           const taiLieuKhung = event.currentTarget.contentDocument
           if (taiLieuKhung?.getElementById('noi-dung-word')) setKhung(taiLieuKhung)
         }}
-        hidden={!daTai || Boolean(loi)} tabIndex={0} className="h-[min(82vh,64rem)] min-h-96 w-full border-0" />
+        hidden={!daTai || Boolean(loi)}
+        tabIndex={0}
+        className="h-[min(82vh,64rem)] min-h-96 w-full border-0"
+      />
     </>
   )
 }

@@ -9,12 +9,26 @@ test('WebSocket cập nhật cả tab nền, gom tín hiệu và giữ polling n
   let id = 0
   let polling
   globalThis.window = {
-    setTimeout(fn) { callbacks.set(++id, fn); return id },
-    clearTimeout(key) { callbacks.delete(key) },
-    setInterval(fn) { polling = fn; return ++id },
-    clearInterval() {}, addEventListener() {}, removeEventListener() {},
+    setTimeout(fn) {
+      callbacks.set(++id, fn)
+      return id
+    },
+    clearTimeout(key) {
+      callbacks.delete(key)
+    },
+    setInterval(fn) {
+      polling = fn
+      return ++id
+    },
+    clearInterval() {},
+    addEventListener() {},
+    removeEventListener() {},
   }
-  globalThis.document = { visibilityState: 'hidden', addEventListener() {}, removeEventListener() {} }
+  globalThis.document = {
+    visibilityState: 'hidden',
+    addEventListener() {},
+    removeEventListener() {},
+  }
   let lan = 0
   const truoc = docPhienDongBo()
   const huy = theoDoiDongBo(() => lan++)
@@ -25,7 +39,8 @@ test('WebSocket cập nhật cả tab nền, gom tín hiệu và giữ polling n
     capNhatKhiMayChuBaoThayDoi()
     assert.equal(callbacks.size, 1)
     const fn = callbacks.values().next().value
-    callbacks.clear(); fn()
+    callbacks.clear()
+    fn()
     assert.equal(lan, 1)
     assert.equal(docPhienDongBo(), truoc + 1)
     capNhatKhiMayChuBaoThayDoi()

@@ -44,15 +44,31 @@ function khopTrangThai(boLoc, trangThai) {
 }
 
 export default function DanhSachDeXuatCuaToi({
-  danhSach, loiTai, loi, thongBao, dangGui, coThuKy, onTao, onTaiLai, onXemCuocHop, onGui, onSua, onXoa, onSaoChep, nutTao,
+  danhSach,
+  loiTai,
+  loi,
+  thongBao,
+  dangGui,
+  coThuKy,
+  onTao,
+  onTaiLai,
+  onXemCuocHop,
+  onGui,
+  onSua,
+  onXoa,
+  onSaoChep,
+  nutTao,
 }) {
   const [tuKhoa, setTuKhoa] = useState('')
   const [boLoc, setBoLoc] = useState('tat-ca')
   const [khoangNgay, setKhoangNgay] = useState({})
   const cacMucHienCo = danhSach?.map((muc) => ({ muc, trangThai: layTrangThaiHienThiCuocHop(muc) }))
-  const cacMuc = cacMucHienCo?.filter(({ muc, trangThai }) => khopTrangThai(boLoc, trangThai)
-    && khopKhoangNgay(muc.ngayTao, khoangNgay)
-    && khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa))
+  const cacMuc = cacMucHienCo?.filter(
+    ({ muc, trangThai }) =>
+      khopTrangThai(boLoc, trangThai) &&
+      khopKhoangNgay(muc.ngayTao, khoangNgay) &&
+      khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa),
+  )
 
   return (
     <section className="space-y-4" aria-labelledby="danh-sach-de-xuat">
@@ -62,66 +78,154 @@ export default function DanhSachDeXuatCuaToi({
             <FileText size={21} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h1 id="danh-sach-de-xuat" className="text-xl font-bold text-slate-900">Đề xuất cuộc họp</h1>
+            <h1 id="danh-sach-de-xuat" className="text-xl font-bold text-slate-900">
+              Đề xuất cuộc họp
+            </h1>
             <p className="mt-1 text-sm text-slate-600">
               {danhSach ? `${danhSach.length} đề xuất của bạn` : 'Theo dõi đề xuất đã tạo'}
             </p>
           </div>
         </div>
-        <NutTaoHoSo ref={nutTao} onClick={onTao} disabled={dangGui}>Tạo đề xuất</NutTaoHoSo>
+        <NutTaoHoSo ref={nutTao} onClick={onTao} disabled={dangGui}>
+          Tạo đề xuất
+        </NutTaoHoSo>
       </header>
 
       <div className={LOP_THE + ' space-y-4'}>
-        {thongBao && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{thongBao}</p>}
-        {(loiTai || loi) && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">{loiTai || loi}</p>}
-        {loiTai && <NutBam type="button" onClick={onTaiLai} kieu="phu">Tải lại danh sách</NutBam>}
-        {!loiTai && danhSach == null && <p role="status" className={LOP_CHU_PHU}>Đang tải đề xuất…</p>}
-        {cacMucHienCo?.length > 0 && <LocHoSo tuKhoa={tuKhoa} onTuKhoa={setTuKhoa} nhanTim="Tìm tên cuộc họp hoặc phòng ban"
-          boLoc={boLoc} onBoLoc={setBoLoc} cacMuc={CAC_LOC}
-          khoangNgay={khoangNgay} onKhoangNgay={setKhoangNgay} tenKhoangNgay="Ngày tạo đề xuất" />}
+        {thongBao && (
+          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            {thongBao}
+          </p>
+        )}
+        {(loiTai || loi) && (
+          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900">
+            {loiTai || loi}
+          </p>
+        )}
+        {loiTai && (
+          <NutBam type="button" onClick={onTaiLai} kieu="phu">
+            Tải lại danh sách
+          </NutBam>
+        )}
+        {!loiTai && danhSach == null && (
+          <p role="status" className={LOP_CHU_PHU}>
+            Đang tải đề xuất…
+          </p>
+        )}
+        {cacMucHienCo?.length > 0 && (
+          <LocHoSo
+            tuKhoa={tuKhoa}
+            onTuKhoa={setTuKhoa}
+            nhanTim="Tìm tên cuộc họp hoặc phòng ban"
+            boLoc={boLoc}
+            onBoLoc={setBoLoc}
+            cacMuc={CAC_LOC}
+            khoangNgay={khoangNgay}
+            onKhoangNgay={setKhoangNgay}
+            tenKhoangNgay="Ngày tạo đề xuất"
+          />
+        )}
 
         {cacMuc?.length === 0 && !loiTai && (
           <p className="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-700">
-            {cacMucHienCo.length ? 'Không tìm thấy đề xuất phù hợp.' : 'Bạn chưa có đề xuất cuộc họp.'}
+            {cacMucHienCo.length
+              ? 'Không tìm thấy đề xuất phù hợp.'
+              : 'Bạn chưa có đề xuất cuộc họp.'}
           </p>
         )}
         {cacMuc?.length > 0 && (
           <PhanTrangCuocHop key={JSON.stringify([tuKhoa, boLoc, khoangNgay])} danhSach={cacMuc}>
             {(ds) => (
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
-            {ds.map(({ muc, trangThai }) => (
-              <li key={muc.cuocHopId} className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4">
-                <div className="min-w-0 flex-1 basis-64 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="min-w-0 wrap-anywhere text-sm font-bold text-slate-900">{muc.tieuDe}</h2>
-                    {TEN_TRANG_THAI[trangThai] && <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>{TEN_TRANG_THAI[trangThai]}</NhanHoSo>}
-                  </div>
-                  <p className="text-sm text-slate-600">
-                    {[TEN_PHAM_VI[muc.phamViCuocHop], muc.tenPhongBanChuTri,
-                      muc.thoiLuongDuKienPhut && `${muc.thoiLuongDuKienPhut} phút dự kiến`].filter(Boolean).join(' · ')}
-                  </p>
-                  {muc.ngayTao && <p className="inline-flex items-center gap-1.5 text-xs text-slate-600">
-                    <CalendarDays size={14} aria-hidden="true" /> Tạo lúc {dinhDangNgayGio(muc.ngayTao)}
-                  </p>}
-                  {muc.thoiGianChuyenCap && <p className="text-xs text-slate-600">
-                    Đã chuyển cấp · {dinhDangNgayGio(muc.thoiGianChuyenCap)}
-                  </p>}
-                </div>
-                <div className="flex max-w-full flex-wrap items-center gap-2">
-                  {onXemCuocHop && <NutBam type="button" kieu="phu"
-                    onClick={() => onXemCuocHop(muc.cuocHopId)}>Xem chi tiết</NutBam>}
-                  {onSaoChep && <NutBam type="button" kieu="phu" disabled={dangGui}
-                    onClick={() => onSaoChep(muc)}>Tạo từ mẫu này</NutBam>}
-                  {muc.trangThai === 'NHAP' && <>
-                    <NutBam type="button" kieu="phu" disabled={dangGui} onClick={() => onSua(muc)}>Sửa nháp</NutBam>
-                    <NutBam type="button" kieu="nguyHiem" disabled={dangGui} onClick={() => onXoa(muc)}>Xóa nháp</NutBam>
-                    <NutBam type="button" kieu="phu" disabled={dangGui || !coThuKy}
-                      onClick={() => onGui(muc.cuocHopId)}><Send size={15} aria-hidden="true" /> Gửi thư ký</NutBam>
-                  </>}
-                </div>
-              </li>
-            ))}
-          </ul>
+              <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
+                {ds.map(({ muc, trangThai }) => (
+                  <li
+                    key={muc.cuocHopId}
+                    className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4"
+                  >
+                    <div className="min-w-0 flex-1 basis-64 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="min-w-0 wrap-anywhere text-sm font-bold text-slate-900">
+                          {muc.tieuDe}
+                        </h2>
+                        {TEN_TRANG_THAI[trangThai] && (
+                          <NhanHoSo mau={MAU_TRANG_THAI[trangThai]}>
+                            {TEN_TRANG_THAI[trangThai]}
+                          </NhanHoSo>
+                        )}
+                      </div>
+                      <p className="text-sm text-slate-600">
+                        {[
+                          TEN_PHAM_VI[muc.phamViCuocHop],
+                          muc.tenPhongBanChuTri,
+                          muc.thoiLuongDuKienPhut && `${muc.thoiLuongDuKienPhut} phút dự kiến`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      {muc.ngayTao && (
+                        <p className="inline-flex items-center gap-1.5 text-xs text-slate-600">
+                          <CalendarDays size={14} aria-hidden="true" /> Tạo lúc{' '}
+                          {dinhDangNgayGio(muc.ngayTao)}
+                        </p>
+                      )}
+                      {muc.thoiGianChuyenCap && (
+                        <p className="text-xs text-slate-600">
+                          Đã chuyển cấp · {dinhDangNgayGio(muc.thoiGianChuyenCap)}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex max-w-full flex-wrap items-center gap-2">
+                      {onXemCuocHop && (
+                        <NutBam
+                          type="button"
+                          kieu="phu"
+                          onClick={() => onXemCuocHop(muc.cuocHopId)}
+                        >
+                          Xem chi tiết
+                        </NutBam>
+                      )}
+                      {onSaoChep && (
+                        <NutBam
+                          type="button"
+                          kieu="phu"
+                          disabled={dangGui}
+                          onClick={() => onSaoChep(muc)}
+                        >
+                          Tạo từ mẫu này
+                        </NutBam>
+                      )}
+                      {muc.trangThai === 'NHAP' && (
+                        <>
+                          <NutBam
+                            type="button"
+                            kieu="phu"
+                            disabled={dangGui}
+                            onClick={() => onSua(muc)}
+                          >
+                            Sửa nháp
+                          </NutBam>
+                          <NutBam
+                            type="button"
+                            kieu="nguyHiem"
+                            disabled={dangGui}
+                            onClick={() => onXoa(muc)}
+                          >
+                            Xóa nháp
+                          </NutBam>
+                          <NutBam
+                            type="button"
+                            kieu="phu"
+                            disabled={dangGui || !coThuKy}
+                            onClick={() => onGui(muc.cuocHopId)}
+                          >
+                            <Send size={15} aria-hidden="true" /> Gửi thư ký
+                          </NutBam>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </PhanTrangCuocHop>
         )}

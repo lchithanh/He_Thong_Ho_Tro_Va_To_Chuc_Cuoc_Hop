@@ -25,22 +25,35 @@ export function trangThaiHienThi(muc) {
 
 export function khopLocLoiMoi(muc, loc) {
   const trangThai = trangThaiHienThi(muc)
-  return loc === 'tat-ca' || (loc === 'DA_HUY' ? ['DA_HUY', 'LICH_DA_HUY', 'CUOC_HOP_DA_HUY'].includes(trangThai) : loc === trangThai)
+  return (
+    loc === 'tat-ca' ||
+    (loc === 'DA_HUY'
+      ? ['DA_HUY', 'LICH_DA_HUY', 'CUOC_HOP_DA_HUY'].includes(trangThai)
+      : loc === trangThai)
+  )
 }
 
 /** Lời mời thông thường: phân loại tham dự khác với yêu cầu phản hồi dời lịch. */
 export function tenLoaiThamDu(loai) {
-  return ({ BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Tham dự để nắm thông tin' })[loai] ?? 'Chưa phân loại tham dự'
+  return (
+    { BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Tham dự để nắm thông tin' }[loai] ??
+    'Chưa phân loại tham dự'
+  )
 }
 
 export function coTheDoiPhanHoiLoiMoi(muc) {
-  return muc?.coThePhanHoi === true
-    && ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI'].includes(muc.trangThaiMoi)
-    && muc.trangThaiCuocHop !== 'DA_HUY'
-    && muc.trangThaiLich !== 'DA_HUY'
+  return (
+    muc?.coThePhanHoi === true &&
+    ['CHO_PHAN_HOI', 'DA_XAC_NHAN', 'TU_CHOI'].includes(muc.trangThaiMoi) &&
+    muc.trangThaiCuocHop !== 'DA_HUY' &&
+    muc.trangThaiLich !== 'DA_HUY'
+  )
 }
 
 export function coTheMoiLaiLoiMoi(muc) {
-  return muc?.coTheMoiLai === true && muc.vaiTroTaiCuocHop === 'THAM_DU'
-    && ['DA_HUY','TU_CHOI'].includes(muc.trangThaiMoi)
+  return (
+    muc?.coTheMoiLai === true &&
+    muc.vaiTroTaiCuocHop === 'THAM_DU' &&
+    ['DA_HUY', 'TU_CHOI'].includes(muc.trangThaiMoi)
+  )
 }

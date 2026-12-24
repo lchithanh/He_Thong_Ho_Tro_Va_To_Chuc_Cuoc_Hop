@@ -1,11 +1,7 @@
 import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  layKeHoachToiDaDuyet,
-  layLichTheoCuocHop,
-  xacNhanLichHop,
-} from '../../api/cuocHopApi.js'
+import { layKeHoachToiDaDuyet, layLichTheoCuocHop, xacNhanLichHop } from '../../api/cuocHopApi.js'
 
 export default function XacNhanLichHop({ token }) {
   const phienDongBo = useDongBoDuLieu()
@@ -30,18 +26,20 @@ export default function XacNhanLichHop({ token }) {
     return () => controller.abort()
   }, [token, phienDongBo])
 
-  const cuocHop = [
-    ...new Map((keHoach ?? []).map((muc) => [muc.cuocHopId, muc])).values(),
-  ]
+  const cuocHop = [...new Map((keHoach ?? []).map((muc) => [muc.cuocHopId, muc])).values()]
 
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-bold">Xác nhận lịch họp</h2>
 
       {loi ? (
-        <p role="alert" className="text-sm text-red-800">{loi}</p>
+        <p role="alert" className="text-sm text-red-800">
+          {loi}
+        </p>
       ) : keHoach === null ? (
-        <p role="status" className="text-sm text-slate-600">Đang tải kế hoạch…</p>
+        <p role="status" className="text-sm text-slate-600">
+          Đang tải kế hoạch…
+        </p>
       ) : cuocHop.length === 0 ? (
         <p className="text-sm text-slate-600">Bạn chưa có kế hoạch đã duyệt.</p>
       ) : (
@@ -62,13 +60,7 @@ export default function XacNhanLichHop({ token }) {
         </label>
       )}
 
-      {cuocHopId && (
-        <DanhSachLichXacNhan
-          key={cuocHopId}
-          cuocHopId={cuocHopId}
-          token={token}
-        />
-      )}
+      {cuocHopId && <DanhSachLichXacNhan key={cuocHopId} cuocHopId={cuocHopId} token={token} />}
     </section>
   )
 }
@@ -115,9 +107,7 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
     try {
       const lichMoi = await xacNhanLichHop(lichHopId, token)
       setDanhSach((hienTai) =>
-        hienTai.map((lich) =>
-          lich.lichHopId === lichHopId ? lichMoi : lich,
-        ),
+        hienTai.map((lich) => (lich.lichHopId === lichHopId ? lichMoi : lich)),
       )
       setThongBao(`Đã xác nhận lịch #${lichHopId}.`)
     } catch (loiXacNhan) {
@@ -129,11 +119,21 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
 
   return (
     <div className="space-y-3">
-      {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
-      {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
+      {loi && (
+        <p role="alert" className="text-sm text-red-800">
+          {loi}
+        </p>
+      )}
+      {thongBao && (
+        <p role="status" className="text-sm text-emerald-800">
+          {thongBao}
+        </p>
+      )}
 
       {!loi && danhSach === null && (
-        <p role="status" className="text-sm text-slate-600">Đang tải lịch…</p>
+        <p role="status" className="text-sm text-slate-600">
+          Đang tải lịch…
+        </p>
       )}
       {danhSach?.length === 0 && (
         <p className="text-sm text-slate-600">Thư ký chưa đề xuất lịch.</p>
@@ -141,7 +141,10 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
 
       <ul className="divide-y divide-slate-200">
         {danhSach?.map((lich) => (
-          <li key={lich.lichHopId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <li
+            key={lich.lichHopId}
+            className="flex flex-wrap items-center justify-between gap-3 py-3"
+          >
             <div className="text-sm">
               <p className="font-semibold">
                 Lịch #{lich.lichHopId} · {TEN_TRANG_THAI[lich.trangThai] || lich.trangThai}
@@ -151,7 +154,11 @@ function DanhSachLichXacNhan({ cuocHopId, token }) {
                 {new Date(lich.thoiGianBatDau).toLocaleString('vi-VN')} –{' '}
                 {new Date(lich.thoiGianKetThuc).toLocaleString('vi-VN')}
               </p>
-              {canhBaoPhongLich(lich) && <p role="status" className="text-sm font-semibold text-amber-800">{canhBaoPhongLich(lich)}. Cần đề xuất lịch khác.</p>}
+              {canhBaoPhongLich(lich) && (
+                <p role="status" className="text-sm font-semibold text-amber-800">
+                  {canhBaoPhongLich(lich)}. Cần đề xuất lịch khác.
+                </p>
+              )}
             </div>
 
             {lich.trangThai === 'DE_XUAT' && (

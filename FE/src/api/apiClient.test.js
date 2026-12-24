@@ -8,7 +8,7 @@ import { giaLapAxios } from './giaLapAxios.test-helper.js'
 import { aiApi } from './aiApi.js'
 import { docPhienDongBo, theoDoiDongBo } from '../services/dongBoDuLieu.js'
 
-test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải file và lỗi HTTP', async t => {
+test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải file và lỗi HTTP', async (t) => {
   const yeuCau = []
   const tep = Uint8Array.from([0, 255, 1, 127, 80, 68, 70])
   const server = createServer(async (req, res) => {
@@ -22,7 +22,10 @@ test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải 
       return
     }
     if (req.url === '/tep') {
-      res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="test.pdf"' })
+      res.writeHead(200, {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="test.pdf"',
+      })
       res.end(tep)
       return
     }
@@ -31,11 +34,16 @@ test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải 
       return
     }
     const status = Number(req.url.slice(1)) || 200
-    res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify({ detail: 'Kết quả ' + status }))
+    res
+      .writeHead(status, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ detail: 'Kết quả ' + status }))
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  t.after(() => { server.closeAllConnections(); server.close() })
+  t.after(() => {
+    server.closeAllConnections()
+    server.close()
+  })
   const goc = 'http://127.0.0.1:' + server.address().port
   const data = { tieuDe: 'Cuộc họp', dongY: false }
   const json = await apiClient.post(goc + '/json', data, { token: 'jwt-test' })
@@ -44,12 +52,19 @@ test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải 
   assert.match(yeuCau[0].headers['content-type'], /^application\/json/)
   assert.deepEqual(JSON.parse(yeuCau[0].body), data)
 
-  await apiClient.get(goc + '/khach', { headers: { 'X-Ma-Loi-Moi': 'phien-khach' }, cache: 'no-store' })
+  await apiClient.get(goc + '/khach', {
+    headers: { 'X-Ma-Loi-Moi': 'phien-khach' },
+    cache: 'no-store',
+  })
   assert.equal(yeuCau[1].headers.authorization, undefined)
   assert.equal(yeuCau[1].headers['x-ma-loi-moi'], 'phien-khach')
   assert.match(yeuCau[1].headers['cache-control'], /no-store/)
 
-  for (const [ten, loai] of [['bien-ban.pdf', 'application/pdf'], ['ket-luan.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'], ['ghi-am.webm', 'audio/webm']]) {
+  for (const [ten, loai] of [
+    ['bien-ban.pdf', 'application/pdf'],
+    ['ket-luan.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    ['ghi-am.webm', 'audio/webm'],
+  ]) {
     const body = new FormData()
     body.append('file', new Blob([tep], { type: loai }), ten)
     body.append('ghiChu', 'Chú thích')
@@ -73,7 +88,10 @@ test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải 
   assert.equal(yeuCau.at(-1).headers['content-type'], undefined)
 
   for (const status of [401, 403, 404, 409, 500]) {
-    await assert.rejects(apiClient.get(goc + '/' + status), { status, message: 'Kết quả ' + status })
+    await assert.rejects(apiClient.get(goc + '/' + status), {
+      status,
+      message: 'Kết quả ' + status,
+    })
   }
 
   const controller = new AbortController()
@@ -82,15 +100,24 @@ test('Axios dùng HTTP thật: JSON, JWT, guest, upload PDF/Word/ghi âm, tải 
   await assert.rejects(cham, { name: 'AbortError' })
 })
 
-test('Loading và đồng bộ chỉ áp dụng khi phù hợp: AI không kích hoạt tải lại chung', async t => {
+test('Loading và đồng bộ chỉ áp dụng khi phù hợp: AI không kích hoạt tải lại chung', async (t) => {
   const attrs = new Set()
   let signals = 0
-  const root = { setAttribute: k => attrs.add(k), removeAttribute: k => attrs.delete(k) }
+  const root = { setAttribute: (k) => attrs.add(k), removeAttribute: (k) => attrs.delete(k) }
   const cu = { document: globalThis.document, window: globalThis.window }
-  globalThis.document = { documentElement: root, visibilityState: 'visible', addEventListener() {}, removeEventListener() {} }
+  globalThis.document = {
+    documentElement: root,
+    visibilityState: 'visible',
+    addEventListener() {},
+    removeEventListener() {},
+  }
   globalThis.window = {
-    setTimeout, clearTimeout, setInterval, clearInterval,
-    addEventListener() {}, removeEventListener() {},
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    addEventListener() {},
+    removeEventListener() {},
   }
   t.after(() => {
     if (cu.document === undefined) delete globalThis.document
@@ -98,10 +125,12 @@ test('Loading và đồng bộ chỉ áp dụng khi phù hợp: AI không kích 
     if (cu.window === undefined) delete globalThis.window
     else globalThis.window = cu.window
   })
-  const dungTheoDoi = theoDoiDongBo(() => { signals++ })
+  const dungTheoDoi = theoDoiDongBo(() => {
+    signals++
+  })
   try {
     const phien = docPhienDongBo()
-    giaLapAxios(t, async config => {
+    giaLapAxios(t, async (config) => {
       if (config.url.includes('/ai/')) assert.equal(attrs.has('data-em-loading'), false)
       else assert.equal(attrs.has('data-em-loading'), true)
       return Response.json({}, { status: config.url === '/loi' ? 409 : 200 })
@@ -121,10 +150,12 @@ test('Loading và đồng bộ chỉ áp dụng khi phù hợp: AI không kích 
   }
 })
 
-test('Axios thuần: cấu hình động truyền đúng method và JSON cho các phân hệ', async t => {
+test('Axios thuần: cấu hình động truyền đúng method và JSON cho các phân hệ', async (t) => {
   const { goiBauChon, goiNghiQuyet } = await import('./nghiepVuCuocHopApi.js')
   const { goiApiQuanTri } = await import('./quanTriApi.js')
-  const mock = giaLapAxios(t, async config => Response.json({ method: config.method, data: JSON.parse(config.data) }))
+  const mock = giaLapAxios(t, async (config) =>
+    Response.json({ method: config.method, data: JSON.parse(config.data) }),
+  )
   const data = { dongY: false, noiDung: 'Kiểm thử' }
   for (const [goi, method] of [
     [() => goiBauChon(1, 'jwt', '/phieu', { method: 'POST', data }), 'post'],

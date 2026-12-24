@@ -25,7 +25,14 @@ export async function docNoiDungDocx(file) {
   const parsed = new DOMParser().parseFromString(xml, 'application/xml')
   if (parsed.querySelector('parsererror')) throw new Error('Không đọc được cấu trúc DOCX.')
   const paragraphs = [...parsed.getElementsByTagNameNS(NS_WORD, 'p')]
-  const text = paragraphs.map(p => noiDungNut(p).replace(/\u00a0/g, ' ').trimEnd()).join('\n').trim()
+  const text = paragraphs
+    .map((p) =>
+      noiDungNut(p)
+        .replace(/\u00a0/g, ' ')
+        .trimEnd(),
+    )
+    .join('\n')
+    .trim()
   if (!text) throw new Error('Tệp DOCX không có văn bản để nhập.')
   if (text.length > 100_000) throw new Error('Nội dung DOCX vượt quá 100.000 ký tự.')
   return text
@@ -34,11 +41,12 @@ export async function docNoiDungDocx(file) {
 export function soSanhNoiDungVanBan(cu, moi) {
   const oldLines = (cu || '').replace(/\r\n?/g, '\n').split('\n')
   const newLines = (moi || '').replace(/\r\n?/g, '\n').split('\n')
-  const dem = lines => lines.reduce((map, line) => {
-    const key = line.trim()
-    if (key) map.set(key, (map.get(key) || 0) + 1)
-    return map
-  }, new Map())
+  const dem = (lines) =>
+    lines.reduce((map, line) => {
+      const key = line.trim()
+      if (key) map.set(key, (map.get(key) || 0) + 1)
+      return map
+    }, new Map())
   const oldCount = dem(oldLines)
   const newCount = dem(newLines)
   const them = []
@@ -56,7 +64,16 @@ export function soSanhNoiDungVanBan(cu, moi) {
 
 export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
   const { taoBanSao } = await import('../pages/thuky/xuatVanBan.js')
-  const blob = await taoBanSao({tenLoai:'Biên bản cuộc họp', tieuDe, noiDung, trangThai:'Bản soạn thảo', tenCoQuan: import.meta.env?.VITE_TEN_CO_QUAN}, 'docx')
+  const blob = await taoBanSao(
+    {
+      tenLoai: 'Biên bản cuộc họp',
+      tieuDe,
+      noiDung,
+      trangThai: 'Bản soạn thảo',
+      tenCoQuan: import.meta.env?.VITE_TEN_CO_QUAN,
+    },
+    'docx',
+  )
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

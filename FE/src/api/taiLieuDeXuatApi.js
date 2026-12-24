@@ -2,17 +2,22 @@ import apiClient from './apiClient.js'
 
 export async function layTaiLieuDeXuat(cuocHopId, token, signal) {
   const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/tai-lieu-de-xuat`, {
-    token, signal, thongBaoLoi: 'Không tải được danh sách tài liệu đề xuất.',
+    token,
+    signal,
+    thongBaoLoi: 'Không tải được danh sách tài liệu đề xuất.',
   })
   return data
 }
 
 export async function taiXuongTaiLieuDeXuat(cuocHopId, taiLieu, token) {
-  const response = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/tai-lieu-de-xuat/${taiLieu.taiLieuId}/tai-xuong`, {
-    token,
-    thongBaoLoi: 'Không tải xuống được tài liệu đề xuất.',
-    responseType: 'blob',
-  })
+  const response = await apiClient.get(
+    `/api/cuoc-hop/${cuocHopId}/tai-lieu-de-xuat/${taiLieu.taiLieuId}/tai-xuong`,
+    {
+      token,
+      thongBaoLoi: 'Không tải xuống được tài liệu đề xuất.',
+      responseType: 'blob',
+    },
+  )
 
   const url = URL.createObjectURL(response.data)
   const lienKet = document.createElement('a')

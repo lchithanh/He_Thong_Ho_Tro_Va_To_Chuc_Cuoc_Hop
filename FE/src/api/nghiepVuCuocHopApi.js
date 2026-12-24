@@ -1,7 +1,11 @@
 import apiClient from './apiClient.js'
 
 async function goi(duongDan, tuyChon) {
-  const { data } = await apiClient.request({ url: duongDan, ...tuyChon, thongBaoLoi: 'Không thực hiện được thao tác. Vui lòng thử lại.' })
+  const { data } = await apiClient.request({
+    url: duongDan,
+    ...tuyChon,
+    thongBaoLoi: 'Không thực hiện được thao tác. Vui lòng thử lại.',
+  })
   return data
 }
 
@@ -19,7 +23,9 @@ export function xemLoiMoiKhach(ma, signal) {
 
 export function phanHoiLoiMoiKhach(ma, thamDu, lichHopId, nhanDoiLich, trangThaiCu) {
   return goi('/api/loi-moi-khach/phan-hoi', {
-    method: 'POST', headers: { 'X-Ma-Loi-Moi': ma }, data: { thamDu, lichHopId, nhanDoiLich: nhanDoiLich ?? false, trangThaiCu },
+    method: 'POST',
+    headers: { 'X-Ma-Loi-Moi': ma },
+    data: { thamDu, lichHopId, nhanDoiLich: nhanDoiLich ?? false, trangThaiCu },
   })
 }
 
@@ -48,15 +54,19 @@ export function layDoiLichCanXuLy(token, signal) {
 }
 
 export function phanHoiDoiLich(lichHopId, dongY, token) {
-  return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, method: 'PUT', data: { dongY } })
+  return goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, {
+    token,
+    method: 'PUT',
+    data: { dongY },
+  })
 }
 
 export async function xemTienDoDoiLich(lichHopId, token, signal) {
   const tienDo = await goi(`/api/lich-hop/${lichHopId}/doi-lich/phan-hoi`, { token, signal })
   const { tong, dongY, tuChoi } = tienDo
-  const duocChot = tienDo.duocChot ?? (
-    [tong, dongY, tuChoi].every(Number.isInteger) && dongY === tong && tuChoi === 0
-  )
+  const duocChot =
+    tienDo.duocChot ??
+    ([tong, dongY, tuChoi].every(Number.isInteger) && dongY === tong && tuChoi === 0)
   return { ...tienDo, duocChot }
 }
 

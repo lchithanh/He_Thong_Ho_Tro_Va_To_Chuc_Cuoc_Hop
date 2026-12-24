@@ -102,8 +102,7 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
     : chiTiet.phanHoiKeHoach?.trangThai === 'MO_LAI'
       ? 'Hồ sơ đã được mở lại; thư ký cần hoàn thiện kế hoạch và trình duyệt lại.'
       : NOI_DUNG_KHI_DUNG[trangThai] || NOI_DUNG_BUOC[chiTiet.buocXuLyHienTai]
-  const nguoiDangXuLy = chiTiet.tenNguoiDangXuLy
-    || TEN_VAI_TRO_XU_LY[chiTiet.buocXuLyHienTai]
+  const nguoiDangXuLy = chiTiet.tenNguoiDangXuLy || TEN_VAI_TRO_XU_LY[chiTiet.buocXuLyHienTai]
   const daDung = trangThai === 'TU_CHOI' || trangThai === 'DA_HUY'
   const thongTinTiepTheo = daDung ? null : viecTiepTheo || layViecTiepTheo(chiTiet, trangThai)
   const dungQuyTrinh = TRANG_THAI_DUNG.has(trangThai)
@@ -143,20 +142,34 @@ export default function TienDoCuocHop({ chiTiet, viecTiepTheo, onChonBuoc, diemD
 
           const noiDung = (
             <>
-              <span aria-hidden="true" className="em-step-number">{daHoanTat ? "✓" : index + 1}</span>
+              <span aria-hidden="true" className="em-step-number">
+                {daHoanTat ? '✓' : index + 1}
+              </span>
               <span>{buoc.ten}</span>
               {daHoanTat && <span className="sr-only"> (hoàn thành)</span>}
             </>
           )
           const lop = `flex min-h-11 w-full items-center gap-2 px-2.5 py-2 text-left text-sm font-semibold ${mauSac}`
           return (
-            <li key={buoc.id} data-complete={daHoanTat || undefined} aria-current={dangThucHien ? 'step' : undefined}>
+            <li
+              key={buoc.id}
+              data-complete={daHoanTat || undefined}
+              aria-current={dangThucHien ? 'step' : undefined}
+            >
               {onChonBuoc && diemDen?.[buoc.id] ? (
-                <button type="button" onClick={() => onChonBuoc(buoc.id)}
-                  className={lop + ' hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'}>
+                <button
+                  type="button"
+                  onClick={() => onChonBuoc(buoc.id)}
+                  className={
+                    lop +
+                    ' hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
+                  }
+                >
                   {noiDung}
                 </button>
-              ) : <span className={lop}>{noiDung}</span>}
+              ) : (
+                <span className={lop}>{noiDung}</span>
+              )}
             </li>
           )
         })}

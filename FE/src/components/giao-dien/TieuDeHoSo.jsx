@@ -7,7 +7,9 @@ export default function TieuDeHoSo({ Icon, children, phu, thaoTac, cap: TieuDe =
         </span>
         <div className="min-w-0">
           <TieuDe className="em-flow-title wrap-anywhere font-bold">{children}</TieuDe>
-          {phu != null && <div className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">{phu}</div>}
+          {phu != null && (
+            <div className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">{phu}</div>
+          )}
         </div>
       </div>
       {thaoTac && <div className="flex max-w-full flex-wrap items-center gap-2">{thaoTac}</div>}

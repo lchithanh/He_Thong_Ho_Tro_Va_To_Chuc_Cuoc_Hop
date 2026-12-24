@@ -20,10 +20,15 @@ export function useKetNoiHoSo(token) {
         client.subscribe('/user/queue/cap-nhat', (tinNhan) => {
           if (client.active && ['KE_HOACH_CAP_NHAT', 'DU_LIEU_CAP_NHAT'].includes(tinNhan.body)) {
             capNhatKhiMayChuBaoThayDoi()
-          } else if (client.active && ['AI_TAC_VU_DANG_XU_LY','AI_TAC_VU_HOAN_THANH','AI_TAC_VU_LOI'].includes(tinNhan.body)) {
+          } else if (
+            client.active &&
+            ['AI_TAC_VU_DANG_XU_LY', 'AI_TAC_VU_HOAN_THANH', 'AI_TAC_VU_LOI'].includes(tinNhan.body)
+          ) {
             window.dispatchEvent(new Event('emeeting:ai-job'))
-            if (tinNhan.body === 'AI_TAC_VU_HOAN_THANH') baoKetQua('Tác vụ AI/dự thảo đã hoàn tất. Mở hồ sơ để xem kết quả.')
-            if (tinNhan.body === 'AI_TAC_VU_LOI') baoKetQua('Tác vụ AI gặp lỗi. Mở hồ sơ để xem nguyên nhân cụ thể.', false)
+            if (tinNhan.body === 'AI_TAC_VU_HOAN_THANH')
+              baoKetQua('Tác vụ AI/dự thảo đã hoàn tất. Mở hồ sơ để xem kết quả.')
+            if (tinNhan.body === 'AI_TAC_VU_LOI')
+              baoKetQua('Tác vụ AI gặp lỗi. Mở hồ sơ để xem nguyên nhân cụ thể.', false)
           }
         })
         capNhatKhiMayChuBaoThayDoi()
@@ -35,6 +40,8 @@ export function useKetNoiHoSo(token) {
     })
     client.activate()
 
-    return () => { void client.deactivate({ force: true }) }
+    return () => {
+      void client.deactivate({ force: true })
+    }
   }, [token])
 }

@@ -1,16 +1,30 @@
 import { useRef, useState } from 'react'
-import { gioiHanTyLe, tyLeTuConTro, tyLeTuPhim, TY_LE_MIN, TY_LE_MAX } from '../thuky/tyLeChiaVanBan.js'
+import {
+  gioiHanTyLe,
+  tyLeTuConTro,
+  tyLeTuPhim,
+  TY_LE_MIN,
+  TY_LE_MAX,
+} from '../thuky/tyLeChiaVanBan.js'
 import '../../style/VanBanWorkspace.css'
 
 /** Không unmount vùng soạn hoặc xem trước khi thay đổi kích thước. */
-export default function ChiaKhungVanBan({ children, className = '', haiCot = true, daoCot = false,
-  tyLeMacDinh = 60, khoaLuu = 'van-ban' }) {
+export default function ChiaKhungVanBan({
+  children,
+  className = '',
+  haiCot = true,
+  daoCot = false,
+  tyLeMacDinh = 60,
+  khoaLuu = 'van-ban',
+}) {
   const khoa = 'emeeting:chia-van-ban:' + khoaLuu
   const [tyLe, setTyLe] = useState(() => {
     try {
       const daLuu = localStorage.getItem(khoa)
       return daLuu === null ? tyLeMacDinh : gioiHanTyLe(Number(daLuu), tyLeMacDinh)
-    } catch { return tyLeMacDinh }
+    } catch {
+      return tyLeMacDinh
+    }
   })
   const [dangKeo, setDangKeo] = useState(false)
   const grid = useRef(null)
@@ -18,7 +32,11 @@ export default function ChiaKhungVanBan({ children, className = '', haiCot = tru
   const tyLeHienTai = useRef(tyLe)
 
   function luuTyLe(giaTri) {
-    try { localStorage.setItem(khoa, String(giaTri)) } catch { /* vẫn dùng được khi storage bị chặn */ }
+    try {
+      localStorage.setItem(khoa, String(giaTri))
+    } catch {
+      /* vẫn dùng được khi storage bị chặn */
+    }
   }
 
   function capNhat(giaTri, luu = false) {
@@ -43,8 +61,15 @@ export default function ChiaKhungVanBan({ children, className = '', haiCot = tru
     const css = getComputedStyle(grid.current)
     const leTrai = parseFloat(css.paddingLeft) + parseFloat(css.borderLeftWidth)
     const lePhai = parseFloat(css.paddingRight) + parseFloat(css.borderRightWidth)
-    capNhat(tyLeTuConTro(event.clientX - conTro.current.lech, rect.left + leTrai,
-      rect.width - leTrai - lePhai, event.currentTarget.getBoundingClientRect().width, tyLeMacDinh))
+    capNhat(
+      tyLeTuConTro(
+        event.clientX - conTro.current.lech,
+        rect.left + leTrai,
+        rect.width - leTrai - lePhai,
+        event.currentTarget.getBoundingClientRect().width,
+        tyLeMacDinh,
+      ),
+    )
   }
 
   function ketThuc(event) {
@@ -63,21 +88,43 @@ export default function ChiaKhungVanBan({ children, className = '', haiCot = tru
     capNhat(moi, true)
   }
 
-  return <div className="em-split-container">
-    <div ref={grid} className={className + ' em-split' + (haiCot ? ' em-split-active' : '') +
-      (daoCot ? ' em-split-reverse' : '') + (dangKeo ? ' em-split-dragging' : '')}
-      style={{ '--em-split-left': tyLe + 'fr', '--em-split-right': (100 - tyLe) + 'fr' }}>
-      {children}
-      <div className="em-split-handle" role="separator" aria-label="Thay đổi chiều rộng hai vùng văn bản"
-        aria-orientation="vertical" aria-valuemin={TY_LE_MIN} aria-valuemax={TY_LE_MAX}
-        aria-valuenow={tyLe} aria-valuetext={'Vùng trái ' + tyLe + '%, vùng phải ' + (100 - tyLe) + '%'}
-        tabIndex={haiCot ? 0 : -1} hidden={!haiCot}
-        title="Kéo sang trái/phải để đổi chiều rộng. Nhấp đúp để đặt lại."
-        onPointerDown={batDau} onPointerMove={diChuyen} onPointerUp={ketThuc}
-        onPointerCancel={ketThuc} onLostPointerCapture={ketThuc}
-        onKeyDown={banPhim} onDoubleClick={() => capNhat(tyLeMacDinh, true)}>
-        <span aria-hidden="true">⋮</span>
+  return (
+    <div className="em-split-container">
+      <div
+        ref={grid}
+        className={
+          className +
+          ' em-split' +
+          (haiCot ? ' em-split-active' : '') +
+          (daoCot ? ' em-split-reverse' : '') +
+          (dangKeo ? ' em-split-dragging' : '')
+        }
+        style={{ '--em-split-left': tyLe + 'fr', '--em-split-right': 100 - tyLe + 'fr' }}
+      >
+        {children}
+        <div
+          className="em-split-handle"
+          role="separator"
+          aria-label="Thay đổi chiều rộng hai vùng văn bản"
+          aria-orientation="vertical"
+          aria-valuemin={TY_LE_MIN}
+          aria-valuemax={TY_LE_MAX}
+          aria-valuenow={tyLe}
+          aria-valuetext={'Vùng trái ' + tyLe + '%, vùng phải ' + (100 - tyLe) + '%'}
+          tabIndex={haiCot ? 0 : -1}
+          hidden={!haiCot}
+          title="Kéo sang trái/phải để đổi chiều rộng. Nhấp đúp để đặt lại."
+          onPointerDown={batDau}
+          onPointerMove={diChuyen}
+          onPointerUp={ketThuc}
+          onPointerCancel={ketThuc}
+          onLostPointerCapture={ketThuc}
+          onKeyDown={banPhim}
+          onDoubleClick={() => capNhat(tyLeMacDinh, true)}
+        >
+          <span aria-hidden="true">⋮</span>
+        </div>
       </div>
     </div>
-  </div>
+  )
 }

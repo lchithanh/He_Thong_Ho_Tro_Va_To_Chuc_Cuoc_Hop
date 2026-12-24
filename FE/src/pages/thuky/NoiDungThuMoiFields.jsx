@@ -1,4 +1,5 @@
-const LOP_NHAP = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal'
+const LOP_NHAP =
+  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal'
 
 export default function NoiDungThuMoiFields({ disabled }) {
   return (

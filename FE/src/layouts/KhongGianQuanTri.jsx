@@ -23,9 +23,14 @@ const NHOM_MENU = [
 /** Quản trị dùng chung topbar, sidebar, tìm kiếm và thông báo với không gian làm việc. */
 export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
   const [route, diDen] = useDieuHuongUrl('quan-tri')
-  const mucDangChon = route.loai === 'quan-tri' && NHOM_MENU.some(m => m.id === route.muc) ? route.muc : 'tong-quan'
+  const mucDangChon =
+    route.loai === 'quan-tri' && NHOM_MENU.some((m) => m.id === route.muc) ? route.muc : 'tong-quan'
   const muc = NHOM_MENU.find((item) => item.id === mucDangChon)
-  const chonMuc = (id) => diDen({loai:'quan-tri',muc:id === 'tong-quan' || NHOM_MENU.some(m=>m.id===id) ? id : 'tong-quan'})
+  const chonMuc = (id) =>
+    diDen({
+      loai: 'quan-tri',
+      muc: id === 'tong-quan' || NHOM_MENU.some((m) => m.id === id) ? id : 'tong-quan',
+    })
 
   return (
     <BoCucChung
@@ -38,19 +43,35 @@ export default function KhongGianQuanTri({ nguoiDung, onDangXuat }) {
       onMoThongBao={() => chonMuc('tong-quan')}
     >
       {mucDangChon === 'tong-quan' && (
-        <TongQuanQuanTri token={nguoiDung.token} onChonMuc={(id) => chonMuc(id === 'phan-cong' ? 'phan-cong-thu-ky' : id)} />
+        <TongQuanQuanTri
+          token={nguoiDung.token}
+          onChonMuc={(id) => chonMuc(id === 'phan-cong' ? 'phan-cong-thu-ky' : id)}
+        />
       )}
-      {muc && <nav aria-label="Danh mục quản trị" className="em-admin-tabs">
-        {NHOM_MENU.map(({ id, ten, BieuTuong }) => <button key={id} type="button"
-          aria-current={mucDangChon === id ? 'page' : undefined} onClick={() => chonMuc(id)}>
-          <BieuTuong size={15} /> {ten.replace('Quản lý ', '')}
-        </button>)}
-      </nav>}
+      {muc && (
+        <nav aria-label="Danh mục quản trị" className="em-admin-tabs">
+          {NHOM_MENU.map(({ id, ten, BieuTuong }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={mucDangChon === id ? 'page' : undefined}
+              onClick={() => chonMuc(id)}
+            >
+              <BieuTuong size={15} /> {ten.replace('Quản lý ', '')}
+            </button>
+          ))}
+        </nav>
+      )}
       {mucDangChon === 'phan-cong-thu-ky' && <PhanCongThuKy token={nguoiDung.token} />}
       {mucDangChon === 'doi-soat-kho-tep' && <DoiSoatKhoTep token={nguoiDung.token} />}
       {muc?.loai && (
-        <DanhMucQuanTri key={muc.loai} token={nguoiDung.token} loai={muc.loai} nguoiDungId={nguoiDung.nguoiDungId}
-          onXemThietBi={() => chonMuc('thiet-bi')} />
+        <DanhMucQuanTri
+          key={muc.loai}
+          token={nguoiDung.token}
+          loai={muc.loai}
+          nguoiDungId={nguoiDung.nguoiDungId}
+          onXemThietBi={() => chonMuc('thiet-bi')}
+        />
       )}
     </BoCucChung>
   )

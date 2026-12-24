@@ -6,7 +6,6 @@ import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 
 import { capNhatKeHoach } from '../../api/cuocHopApi.js'
 
-
 export default function FormKeHoachThuKy({
   chiTiet,
   token,
@@ -66,7 +65,9 @@ export default function FormKeHoachThuKy({
 
   return (
     <form onSubmit={xuLyLuu} className="space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
-      <TieuDeHoSo Icon={FileText}>{laBanCapNhat ? 'Cập nhật kế hoạch đã duyệt' : 'Nội dung kế hoạch'}</TieuDeHoSo>
+      <TieuDeHoSo Icon={FileText}>
+        {laBanCapNhat ? 'Cập nhật kế hoạch đã duyệt' : 'Nội dung kế hoạch'}
+      </TieuDeHoSo>
 
       <label className="block text-sm font-medium">
         Tiêu đề
@@ -76,19 +77,34 @@ export default function FormKeHoachThuKy({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Mục tiêu
-          <textarea name="mucTieu" defaultValue={chiTiet.mucTieu ?? ''} rows={2} className={LOP_TRUONG} />
+          <textarea
+            name="mucTieu"
+            defaultValue={chiTiet.mucTieu ?? ''}
+            rows={2}
+            className={LOP_TRUONG}
+          />
         </label>
 
         <label className="block text-sm font-medium">
           Chương trình dự kiến
-          <textarea name="noiDungDuKien" defaultValue={chiTiet.noiDungDuKien ?? ''} rows={3} className={LOP_TRUONG} />
+          <textarea
+            name="noiDungDuKien"
+            defaultValue={chiTiet.noiDungDuKien ?? ''}
+            rows={3}
+            className={LOP_TRUONG}
+          />
         </label>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">
           Hình thức
-          <select name="loaiHinh" defaultValue={chiTiet.loaiHinh ?? ''} required className={LOP_TRUONG}>
+          <select
+            name="loaiHinh"
+            defaultValue={chiTiet.loaiHinh ?? ''}
+            required
+            className={LOP_TRUONG}
+          >
             <option value="">Chọn hình thức</option>
             <option value="TRUC_TIEP">Trực tiếp</option>
             <option value="TRUC_TUYEN">Trực tuyến</option>
@@ -97,28 +113,48 @@ export default function FormKeHoachThuKy({
 
         <label className="block text-sm font-medium">
           Người chủ trì
-          <select key={luaChonChuTri ? 'san-sang' : 'dang-tai'} name="nguoiChuTriId"
-            defaultValue={chiTiet.nguoiChuTriId ?? ''} disabled={!luaChonChuTri?.length}
-            required className={LOP_TRUONG}>
-            <option value="">{!luaChonChuTri ? 'Đang tải danh sách…' : luaChonChuTri.length ? 'Chọn người chủ trì' : 'Chưa có người đủ điều kiện'}</option>
+          <select
+            key={luaChonChuTri ? 'san-sang' : 'dang-tai'}
+            name="nguoiChuTriId"
+            defaultValue={chiTiet.nguoiChuTriId ?? ''}
+            disabled={!luaChonChuTri?.length}
+            required
+            className={LOP_TRUONG}
+          >
+            <option value="">
+              {!luaChonChuTri
+                ? 'Đang tải danh sách…'
+                : luaChonChuTri.length
+                  ? 'Chọn người chủ trì'
+                  : 'Chưa có người đủ điều kiện'}
+            </option>
             {luaChonChuTri?.map((nguoi) => (
               <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>
-                {nguoi.hoTen}{nguoi.tenPhongBan ? ` · ${nguoi.tenPhongBan}` : ''}
+                {nguoi.hoTen}
+                {nguoi.tenPhongBan ? ` · ${nguoi.tenPhongBan}` : ''}
               </option>
             ))}
           </select>
         </label>
 
-          <label className="block text-sm font-medium">
-            Thư ký cuộc họp
-            <select key={luaChonThuKy ? 'da-tai' : 'dang-tai'} name="thuKyCuocHopId"
-              defaultValue={chiTiet.thuKyCuocHopId ?? ''} disabled={!luaChonThuKy} className={LOP_TRUONG}>
-              <option value="">Thư ký lập hồ sơ (mặc định)</option>
-              {luaChonThuKy?.map((nguoi) => (
-                <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>{nguoi.hoTen}{nguoi.tenPhongBan ? ` · ${nguoi.tenPhongBan}` : ''}</option>
-              ))}
-            </select>
-          </label>
+        <label className="block text-sm font-medium">
+          Thư ký cuộc họp
+          <select
+            key={luaChonThuKy ? 'da-tai' : 'dang-tai'}
+            name="thuKyCuocHopId"
+            defaultValue={chiTiet.thuKyCuocHopId ?? ''}
+            disabled={!luaChonThuKy}
+            className={LOP_TRUONG}
+          >
+            <option value="">Thư ký lập hồ sơ (mặc định)</option>
+            {luaChonThuKy?.map((nguoi) => (
+              <option key={nguoi.nguoiDungId} value={nguoi.nguoiDungId}>
+                {nguoi.hoTen}
+                {nguoi.tenPhongBan ? ` · ${nguoi.tenPhongBan}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="block text-sm font-medium">
           Có khách mời bên ngoài
           <select
@@ -136,13 +172,36 @@ export default function FormKeHoachThuKy({
 
       <label className="block text-sm font-medium">
         Tỷ lệ tham dự tối thiểu (%)
-        <input type="number" min="0" max="100" step="1" required name="tyLeThamDuToiThieu"
-          defaultValue={chiTiet.tyLeThamDuToiThieu ?? 0} className={LOP_TRUONG} />
-        <span className="text-xs text-slate-600">Tính trên toàn bộ lời mời còn hiệu lực, gồm khách ngoài. 0% nghĩa là không yêu cầu tỷ lệ tối thiểu. Người duyệt xác nhận cùng kế hoạch.</span>
+        <input
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          required
+          name="tyLeThamDuToiThieu"
+          defaultValue={chiTiet.tyLeThamDuToiThieu ?? 0}
+          className={LOP_TRUONG}
+        />
+        <span className="text-xs text-slate-600">
+          Tính trên toàn bộ lời mời còn hiệu lực, gồm khách ngoài. 0% nghĩa là không yêu cầu tỷ lệ
+          tối thiểu. Người duyệt xác nhận cùng kế hoạch.
+        </span>
       </label>
-      {lyDoKhoa && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{lyDoKhoa}</p>}
-      {loi && <p role="alert" className="text-sm text-red-800">{loi}</p>}
-      {thongBao && <p role="status" className="text-sm text-emerald-800">{thongBao}</p>}
+      {lyDoKhoa && (
+        <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+          {lyDoKhoa}
+        </p>
+      )}
+      {loi && (
+        <p role="alert" className="text-sm text-red-800">
+          {loi}
+        </p>
+      )}
+      {thongBao && (
+        <p role="status" className="text-sm text-emerald-800">
+          {thongBao}
+        </p>
+      )}
 
       <NutBam
         type="submit"
@@ -154,6 +213,3 @@ export default function FormKeHoachThuKy({
     </form>
   )
 }
-
-
-

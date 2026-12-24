@@ -29,51 +29,90 @@ const TIEU_NGU = 'Độc lập - Tự do - Hạnh phúc'
 
 async function taoWord(giay) {
   const {
-    AlignmentType, BorderStyle, Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
+    AlignmentType,
+    BorderStyle,
+    Document,
+    Packer,
+    Paragraph,
+    Table,
+    TableCell,
+    TableRow,
+    TextRun,
+    WidthType,
   } = await import('docx')
   const giua = AlignmentType.CENTER
-  const doan = (text, tuyChon = {}) => new Paragraph({
-    alignment: tuyChon.can,
-    spacing: { after: tuyChon.khoangCach ?? 105 },
-    children: text.split('\n').map((dong, i) => new TextRun({
-      text: dong, break: i ? 1 : undefined, bold: tuyChon.dam, italics: tuyChon.nghieng, size: tuyChon.coChu,
-    })),
-  })
-  const bang = (trai, phai) => new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    borders: Object.fromEntries(['top', 'bottom', 'left', 'right', 'insideHorizontal', 'insideVertical']
-      .map((canh) => [canh, { style: BorderStyle.NONE }])),
-    rows: [new TableRow({
-      children: [trai, phai].map((children, i) => new TableCell({
-        width: { size: i ? 56 : 44, type: WidthType.PERCENTAGE }, children,
-      })),
-    })],
-  })
+  const doan = (text, tuyChon = {}) =>
+    new Paragraph({
+      alignment: tuyChon.can,
+      spacing: { after: tuyChon.khoangCach ?? 105 },
+      children: text.split('\n').map(
+        (dong, i) =>
+          new TextRun({
+            text: dong,
+            break: i ? 1 : undefined,
+            bold: tuyChon.dam,
+            italics: tuyChon.nghieng,
+            size: tuyChon.coChu,
+          }),
+      ),
+    })
+  const bang = (trai, phai) =>
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: Object.fromEntries(
+        ['top', 'bottom', 'left', 'right', 'insideHorizontal', 'insideVertical'].map((canh) => [
+          canh,
+          { style: BorderStyle.NONE },
+        ]),
+      ),
+      rows: [
+        new TableRow({
+          children: [trai, phai].map(
+            (children, i) =>
+              new TableCell({
+                width: { size: i ? 56 : 44, type: WidthType.PERCENTAGE },
+                children,
+              }),
+          ),
+        }),
+      ],
+    })
   const docx = new Document({
     styles: { default: { document: { run: { font: 'Times New Roman', size: 26 } } } },
-    sections: [{
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 1134 } } },
-      children: [
-        bang(
-          [doan(giay.coQuan, { can: giua, dam: true, coChu: 24 })],
-          [doan(QUOC_HIEU, { can: giua, dam: true, coChu: 24 }), doan(TIEU_NGU, { can: giua, dam: true })],
-        ),
-        doan(''),
-        doan('GIẤY MỜI', { dam: true, can: giua, coChu: 30 }),
-        doan(giay.trichYeu, { dam: true, can: giua, khoangCach: 260 }),
-        ...giay.noiDung.map((dong) => doan(dong)),
-        doan(''),
-        doan('Bản chưa ký', { nghieng: true, can: AlignmentType.RIGHT }),
-      ],
-    }],
+    sections: [
+      {
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: { top: 1134, bottom: 1134, left: 1701, right: 1134 },
+          },
+        },
+        children: [
+          bang(
+            [doan(giay.coQuan, { can: giua, dam: true, coChu: 24 })],
+            [
+              doan(QUOC_HIEU, { can: giua, dam: true, coChu: 24 }),
+              doan(TIEU_NGU, { can: giua, dam: true }),
+            ],
+          ),
+          doan(''),
+          doan('GIẤY MỜI', { dam: true, can: giua, coChu: 30 }),
+          doan(giay.trichYeu, { dam: true, can: giua, khoangCach: 260 }),
+          ...giay.noiDung.map((dong) => doan(dong)),
+          doan(''),
+          doan('Bản chưa ký', { nghieng: true, can: AlignmentType.RIGHT }),
+        ],
+      },
+    ],
   })
   return Packer.toBlob(docx)
 }
 
 async function taoPdf(giay) {
-  const [
-    { default: pdfMake }, { default: phanPhoiFont },
-  ] = await Promise.all([import('pdfmake/build/pdfmake.js'), import('pdfmake/build/vfs_fonts.js')])
+  const [{ default: pdfMake }, { default: phanPhoiFont }] = await Promise.all([
+    import('pdfmake/build/pdfmake.js'),
+    import('pdfmake/build/vfs_fonts.js'),
+  ])
   pdfMake.addVirtualFileSystem(phanPhoiFont)
   const vanBan = (text, khac = {}) => ({ text, margin: [0, 0, 0, 7], ...khac })
   const canGiua = { alignment: 'center' }
@@ -82,13 +121,18 @@ async function taoPdf(giay) {
     pageMargins: [85, 57, 57, 57],
     defaultStyle: { fontSize: 12 },
     content: [
-      { columns: [
-        { width: '44%', ...vanBan(giay.coQuan, { ...canGiua, fontSize: 11, bold: true }) },
-        { width: '56%', stack: [
-          vanBan(QUOC_HIEU, { ...canGiua, bold: true, fontSize: 11 }),
-          vanBan(TIEU_NGU, { ...canGiua, bold: true }),
-        ] },
-      ] },
+      {
+        columns: [
+          { width: '44%', ...vanBan(giay.coQuan, { ...canGiua, fontSize: 11, bold: true }) },
+          {
+            width: '56%',
+            stack: [
+              vanBan(QUOC_HIEU, { ...canGiua, bold: true, fontSize: 11 }),
+              vanBan(TIEU_NGU, { ...canGiua, bold: true }),
+            ],
+          },
+        ],
+      },
       vanBan('GIẤY MỜI', { ...canGiua, fontSize: 15, bold: true, margin: [0, 16, 0, 6] }),
       vanBan(giay.trichYeu, { ...canGiua, bold: true, margin: [0, 0, 0, 16] }),
       ...giay.noiDung.map((dong) => vanBan(dong)),
@@ -108,8 +152,15 @@ export async function layTepGiayMoi(duLieu, cuocHop) {
   if (cheDo === 'CO_SAN') {
     const tep = duLieu.get('tepGiayMoiCoSan')
     const dinhDang = tep?.name?.split('.').at(-1)?.toLowerCase()
-    if (!Object.hasOwn(KIEU_TEP, dinhDang) || !tep.size || tep.size > TOI_DA || tep.name.length > 150) {
-      throw new Error('Chọn tệp PDF hoặc Word .docx hợp lệ, tối đa 2 MB và tên tệp không quá 150 ký tự.')
+    if (
+      !Object.hasOwn(KIEU_TEP, dinhDang) ||
+      !tep.size ||
+      tep.size > TOI_DA ||
+      tep.name.length > 150
+    ) {
+      throw new Error(
+        'Chọn tệp PDF hoặc Word .docx hợp lệ, tối đa 2 MB và tên tệp không quá 150 ký tự.',
+      )
     }
     return { tep, tenTep: tep.name, dinhDang }
   }
@@ -139,5 +190,7 @@ export function thongTinGiayMoi(cuocHop, nguoiNhan, linkHop) {
 }
 
 export function tenNguoiNhanGiayMoi(nguoi) {
-  return [nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan || nguoi.donViCongTac, nguoi.truSo].filter(Boolean).join(', ')
+  return [nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan || nguoi.donViCongTac, nguoi.truSo]
+    .filter(Boolean)
+    .join(', ')
 }

@@ -1,5 +1,8 @@
 export default function LienKetDeXuat({ noiDung = '' }) {
-  const cacDong = noiDung.split(/\r?\n/).map((dong) => dong.trim()).filter(Boolean)
+  const cacDong = noiDung
+    .split(/\r?\n/)
+    .map((dong) => dong.trim())
+    .filter(Boolean)
 
   return (
     <ul className="space-y-1">
@@ -10,11 +13,17 @@ export default function LienKetDeXuat({ noiDung = '' }) {
         return (
           <li key={i} className="wrap-anywhere">
             {hopLe ? (
-              <a href={url.href} target="_blank" rel="noopener noreferrer"
-                className="text-blue-800 underline">
+              <a
+                href={url.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-800 underline"
+              >
                 {dong}
               </a>
-            ) : dong}
+            ) : (
+              dong
+            )}
           </li>
         )
       })}
