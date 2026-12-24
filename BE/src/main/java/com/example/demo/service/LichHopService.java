@@ -122,7 +122,7 @@ public class LichHopService {
             java.time.LocalDate ngay) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
         kiemTraQuyenTraCuuPhong(cuocHopId, nguoiDungId);
-        return truyVanLichHop
+        return lichHopRepository
                 .layLichBanPhong(cuocHopId, ngay.atStartOfDay(), ngay.plusDays(1).atStartOfDay());
     }
 
@@ -146,7 +146,7 @@ public class LichHopService {
         var lichNguoi = goiYLichHopRepository
                 .layLichBanThanhVien(hop, thanhVien, dau, cuoi)
                 .stream()
-                .map(l -> new BoXepHangLichHop.BanNguoi(l.id(), l.batDau(), l.ketThuc()))
+                .map(l -> new BoXepHangLichHop.BanNguoi(l.getId(), l.getBatDau(), l.getKetThuc()))
                 .toList();
 
         var phong = trucTuyen
@@ -167,7 +167,7 @@ public class LichHopService {
                 : goiYLichHopRepository
                         .layLichBanPhong(lichDangDungId, dau, cuoi)
                         .stream()
-                        .map(l -> new BoXepHangLichHop.BanPhong(l.id(), l.batDau(), l.ketThuc()))
+                        .map(l -> new BoXepHangLichHop.BanPhong(l.getId(), l.getBatDau(), l.getKetThuc()))
                         .toList();
         return BoXepHangLichHop
                 .xep(
@@ -718,7 +718,7 @@ public class LichHopService {
     public List<DoiLichCanXuLy> layDoiLichCanXuLy(Integer nguoiDungId) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
         var ketQua = new java.util.ArrayList<DoiLichCanXuLy>();
-        for (var id : truyVanLichHop.layIdDoiLichCanXuLy()) {
+        for (var id : lichHopRepository.layIdDoiLichCanXuLy()) {
             var lich = timLichHop(id);
             var hop = lich.getCuocHop();
             if (!lich.isLaLichDoi() || !ThaoTacLichHop.dangDeXuat(lich))

@@ -40,6 +40,7 @@ class GhiChuNguonBienBanTest {
         var khachRepo = mock(KhachMoiCuocHopRepository.class);
         var service = new GhiChuCuocHopService(
                 new GhiChuCuocHopRepository(jdbc),
+                mock(KetQuaXuLyAIRepository.class),
                 hopRepo,
                 mock(QuyenBienBanService.class),
                 bbRepo,

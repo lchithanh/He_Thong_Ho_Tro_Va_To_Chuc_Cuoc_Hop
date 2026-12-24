@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.dto.response.LichHopResponses.LichBanPhong;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.PhongHop;
@@ -21,6 +22,35 @@ import jakarta.persistence.PersistenceContext;
 @Repository
 public interface LichHopRepository
         extends JpaRepository<LichHop, Integer>, LichHopLamMoiRepository {
+
+    @Query("""
+            SELECT new com.example.demo.dto.response.LichHopResponses$LichBanPhong(
+                p.phongHopId, p.tenPhongHop, l.thoiGianBatDau, l.thoiGianKetThuc,
+                CASE WHEN l.cuocHop.cuocHopId = :hop THEN true ELSE false END)
+            FROM LichHop l JOIN l.phongHop p
+            WHERE l.trangThai = 'DA_XAC_NHAN'
+              AND l.thoiGianBatDau < :ketThuc AND l.thoiGianKetThuc > :batDau
+            ORDER BY l.thoiGianBatDau, p.tenPhongHop, l.lichHopId
+            """)
+    List<LichBanPhong> layLichBanPhong(
+            @Param("hop") Integer cuocHopId,
+            @Param("batDau") LocalDateTime batDau,
+            @Param("ketThuc") LocalDateTime ketThuc);
+
+    @Query(value = """
+            SELECT l.lich_hop_id FROM lich_hop l
+            JOIN cuoc_hop h ON h.cuoc_hop_id = l.cuoc_hop_id
+            WHERE l.la_lich_doi = 1 AND l.trang_thai = 'DE_XUAT'
+                AND (l.da_bao_doi_lich_het_han IS NOT NULL OR NOT EXISTS (
+                    SELECT 1 FROM phan_hoi_doi_lich p WHERE p.lich_hop_id = l.lich_hop_id
+                      AND (p.khach_moi_cuoc_hop_id IS NOT NULL OR (p.bat_buoc = 1
+                        AND (p.nguoi_dung_id <> l.nguoi_de_xuat_id OR p.nguoi_dung_id = h.nguoi_chu_tri_id)))
+                      AND (p.dong_y IS NULL OR p.dong_y = 0)
+                ))
+                AND h.buoc_xu_ly_hien_tai = 'THU_KY_TO_CHUC'
+            ORDER BY l.thoi_gian_bat_dau, l.lich_hop_id
+            """, nativeQuery = true)
+    List<Integer> layIdDoiLichCanXuLy();
 
     List<LichHop> findByCuocHop_CuocHopIdOrderByThoiGianBatDauAsc(
             Integer cuocHopId);

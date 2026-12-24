@@ -12,6 +12,7 @@ import tools.jackson.databind.JsonNode;
 
 import org.springframework.http.HttpStatus;
 import com.example.demo.repository.GhiChuCuocHopRepository;
+import com.example.demo.repository.KetQuaXuLyAIRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class GhiChuCuocHopService {
     private final GhiChuCuocHopRepository ghiChuRepository;
+    private final KetQuaXuLyAIRepository ketQuaAiRepository;
     private final CuocHopRepository cuocHopRepository;
     private final QuyenBienBanService quyenBienBanService;
     private final BienBanCuocHopRepository bienBanRepository;
@@ -305,7 +307,7 @@ public class GhiChuCuocHopService {
                         .of("TOM_TAT", "THAO_LUAN", "KET_LUAN_DU_KIEN", "NHIEM_VU")
                         .contains(n.loai()))
                     throw nguonSai();
-                String raw = ghiChuRepository
+                String raw = ketQuaAiRepository
                         .layDuLieuAi(hop, n.ketQuaAiId())
                         .orElseThrow(this::nguonSai);
                 JsonNode json = JSON.readTree(raw);

@@ -2,7 +2,6 @@ package com.example.demo.repository;
 
 import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
 import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -78,12 +77,5 @@ public class GhiChuCuocHopRepository {
                 .param("goc", banGoc)
                 .query(Integer.class)
                 .single();
-    }
-
-    public Optional<String> layDuLieuAi(Integer hop, Integer ketQuaAiId) {
-        return jdbc.sql("""
-                    SELECT ket_qua_dau_ra FROM ket_qua_xu_ly_ai WHERE cuoc_hop_id=:hop
-                    AND ket_qua_ai_id=:id AND loai_xu_ly='PHAN_TICH_PHIEN_AM' AND trang_thai='HOAN_THANH'
-                    """).param("hop", hop).param("id", ketQuaAiId).query(String.class).optional();
     }
 }

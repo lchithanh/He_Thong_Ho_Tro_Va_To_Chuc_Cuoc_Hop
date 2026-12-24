@@ -1,8 +1,11 @@
 package com.example.demo.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.KetQuaXuLyAI;
@@ -10,6 +13,13 @@ import com.example.demo.entity.KetQuaXuLyAI;
 @Repository
 public interface KetQuaXuLyAIRepository
         extends JpaRepository<KetQuaXuLyAI, Integer> {
+
+    @Query("""
+            SELECT k.ketQuaDauRa FROM KetQuaXuLyAI k
+            WHERE k.cuocHop.cuocHopId = :hop AND k.ketQuaAiId = :id
+              AND k.loaiXuLy = 'PHAN_TICH_PHIEN_AM' AND k.trangThai = 'HOAN_THANH'
+            """)
+    Optional<String> layDuLieuAi(@Param("hop") Integer hop, @Param("id") Integer ketQuaAiId);
 
     // Lấy kết quả AI theo cuộc họp
     List<KetQuaXuLyAI> findByCuocHop_CuocHopId(Integer cuocHopId);

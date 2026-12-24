@@ -1,23 +1,27 @@
 package com.example.demo.service;
 
-import com.example.demo.model.BauChonModel.UngVienVong;
-import com.example.demo.dto.response.BauChonResponses.DeCu;
-import com.example.demo.dto.response.BauChonResponses.Nguoi;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+
 import org.springframework.http.HttpStatus;
-import com.example.demo.repository.DeCuBauChonRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.response.BauChonResponses.DeCu;
+import com.example.demo.dto.response.BauChonResponses.Nguoi;
+import com.example.demo.model.BauChonModel.UngVienVong;
+import com.example.demo.repository.DeCuBauChonRepository;
+import com.example.demo.repository.NguoiDungRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class DeCuBauChonService {
     private final DeCuBauChonRepository truyVanDeCuBauChon;
+    private final NguoiDungRepository nguoiDungRepository;
 
     boolean laCuTriDeCu(int bauId, int nguoiId) {
         return truyVanDeCuBauChon.laCuTriDeCu(bauId, nguoiId);
@@ -51,7 +55,7 @@ public class DeCuBauChonService {
     }
 
     List<Nguoi> danhSachUngVien() {
-        return truyVanDeCuBauChon.layNguoiHoatDong();
+        return nguoiDungRepository.layNguoiHoatDong();
     }
 
     List<Nguoi> chonUngVien(List<Integer> ids) {

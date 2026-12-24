@@ -1,7 +1,6 @@
 package com.example.demo.repository;
 
 import com.example.demo.dto.response.BauChonResponses.DeCu;
-import com.example.demo.dto.response.BauChonResponses.Nguoi;
 import com.example.demo.model.BauChonModel.UngVienVong;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -69,14 +68,6 @@ public class DeCuBauChonRepository {
                         "SELECT ung_vien_id, CASE WHEN nguoi_dung_id IS NULL THEN CONCAT(ho_ten, ' · ', don_vi, IF(chuc_vu='','',CONCAT(' · ',chuc_vu))) ELSE ho_ten END AS ho_ten FROM ung_vien_bau WHERE cuoc_bau_id=? AND trang_thai='DA_DUYET' ORDER BY ung_vien_id")
                 .param(bauId)
                 .query(UngVienVong.class)
-                .list();
-    }
-
-    public List<Nguoi> layNguoiHoatDong() {
-        return jdbc
-                .sql(
-                        "SELECT nguoi_dung_id, ho_ten FROM nguoi_dung WHERE trang_thai = 'HOAT_DONG' ORDER BY ho_ten")
-                .query(Nguoi.class)
                 .list();
     }
 }

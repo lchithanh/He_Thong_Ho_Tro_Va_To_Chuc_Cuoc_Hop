@@ -1,6 +1,5 @@
 package com.example.demo.repository;
 
-import com.example.demo.dto.response.LichHopResponses.LichBanPhong;
 import com.example.demo.dto.response.LichHopResponses.LoiMoiDoiLich;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,26 +16,6 @@ public class LichHopJdbcRepository {
             COALESCE(l.han_phan_hoi_doi_lich,
                      LEAST(l.thoi_gian_bat_dau, COALESCE(c.thoi_gian_bat_dau, l.thoi_gian_bat_dau)))
             """;
-
-    public List<LichBanPhong> layLichBanPhong(
-            Integer cuocHopId,
-            LocalDateTime batDau,
-            LocalDateTime ketThuc) {
-        return jdbc
-                .sql("""
-                SELECT p.phong_hop_id, p.ten_phong_hop, l.thoi_gian_bat_dau AS bat_dau,
-                    l.thoi_gian_ket_thuc AS ket_thuc, (l.cuoc_hop_id = :hop) AS lich_cua_ho_so
-                FROM lich_hop l JOIN phong_hop p ON p.phong_hop_id = l.phong_hop_id
-                WHERE l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :ketThuc
-                    AND l.thoi_gian_ket_thuc > :batDau
-                ORDER BY l.thoi_gian_bat_dau, p.ten_phong_hop, l.lich_hop_id
-                """)
-                .param("hop", cuocHopId)
-                .param("batDau", batDau)
-                .param("ketThuc", ketThuc)
-                .query(LichBanPhong.class)
-                .list();
-    }
 
     public List<LoiMoiDoiLich> loiMoiDoiLich(Integer nguoiDungId, LocalDateTime hienTai) {
         return jdbc
@@ -76,21 +55,5 @@ public class LichHopJdbcRepository {
                 .param("hienTai", hienTai)
                 .query(Integer.class)
                 .list();
-    }
-
-    public List<Integer> layIdDoiLichCanXuLy() {
-        return jdbc.sql("""
-                SELECT l.lich_hop_id FROM lich_hop l
-                JOIN cuoc_hop h ON h.cuoc_hop_id = l.cuoc_hop_id
-                WHERE l.la_lich_doi = 1 AND l.trang_thai = 'DE_XUAT'
-                    AND (l.da_bao_doi_lich_het_han IS NOT NULL OR NOT EXISTS (
-                        SELECT 1 FROM phan_hoi_doi_lich p WHERE p.lich_hop_id = l.lich_hop_id
-                          AND (p.khach_moi_cuoc_hop_id IS NOT NULL OR (p.bat_buoc = 1
-                            AND (p.nguoi_dung_id <> l.nguoi_de_xuat_id OR p.nguoi_dung_id = h.nguoi_chu_tri_id)))
-                          AND (p.dong_y IS NULL OR p.dong_y = 0)
-                    ))
-                    AND h.buoc_xu_ly_hien_tai = 'THU_KY_TO_CHUC'
-                ORDER BY l.thoi_gian_bat_dau, l.lich_hop_id
-                """).query(Integer.class).list();
     }
 }
