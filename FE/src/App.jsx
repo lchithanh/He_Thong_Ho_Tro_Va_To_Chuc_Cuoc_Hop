@@ -113,13 +113,7 @@ export default function App() {
   }
   if (nguoiDung) {
     const KhongGian = nguoiDung.maVaiTro === 'ADMIN' ? KhongGianQuanTri : KhongGianLamViec
-    return (
-      <KhongGian
-        nguoiDung={nguoiDung}
-        loi={loi}
-        onDangXuat={dangXuat}
-      />
-    )
+    return <KhongGian nguoiDung={nguoiDung} loi={loi} onDangXuat={dangXuat} />
   }
 
   return <TrangDangNhap loi={loi} dangGui={dangGui} xuLyDangNhap={xuLyDangNhap} />

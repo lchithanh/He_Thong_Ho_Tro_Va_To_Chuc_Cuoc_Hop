@@ -36,10 +36,18 @@ export default function BieuMauMoiKhach({
         {trucTuyen && (
           <label className="block text-sm font-medium">
             Link họp trực tuyến
-            <input className={O_NHAP} name="duongDanHop" type="url" maxLength={500} placeholder="https://" required />
+            <input
+              className={O_NHAP}
+              name="duongDanHop"
+              type="url"
+              maxLength={500}
+              placeholder="https://"
+              required
+            />
           </label>
         )}
-        <label className="block text-sm font-medium">Hình thức tham dự
+        <label className="block text-sm font-medium">
+          Hình thức tham dự
           <select name="loaiKhach" className={O_NHAP}>
             <option value="">Giữ loại hiện có · Khách mới mặc định thông thường</option>
             <option value="THONG_THUONG">Thông thường · Không tính tỷ lệ</option>
@@ -47,12 +55,19 @@ export default function BieuMauMoiKhach({
             <option value="BAT_BUOC">Bắt buộc · Tính vào tỷ lệ bắt đầu họp</option>
           </select>
         </label>
-        <label className="block text-sm font-medium">Lý do mời lại khi đã thu hồi (khách sẽ thấy)
-          <input name="lyDoMoiLai" maxLength={250} className={O_NHAP}/>
+        <label className="block text-sm font-medium">
+          Lý do mời lại khi đã thu hồi (khách sẽ thấy)
+          <input name="lyDoMoiLai" maxLength={250} className={O_NHAP} />
         </label>
-        <p className="text-sm text-slate-600">Nhập lại cùng email để mời lại khách đã thu hồi. Cần chia sẻ lại tài liệu. Khách chưa đặt mật khẩu sẽ nhận mật khẩu tạm mới qua email.</p>
+        <p className="text-sm text-slate-600">
+          Nhập lại cùng email để mời lại khách đã thu hồi. Cần chia sẻ lại tài liệu. Khách chưa đặt
+          mật khẩu sẽ nhận mật khẩu tạm mới qua email.
+        </p>
         <TepThuMoiFields layThongTin={layThongTin} thongTinCuocHop={thongTinCuocHop} />
-        <button type="submit" className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        <button
+          type="submit"
+          className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        >
           {dangGui ? 'Đang xử lý…' : 'Gửi thư mời / Mời lại / Cập nhật'}
         </button>
       </fieldset>

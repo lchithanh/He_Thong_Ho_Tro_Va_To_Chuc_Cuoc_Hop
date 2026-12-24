@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import { tuyChonChiaSe, kiemTraNguonChiaSe, tenNguonGhiAm } from './nguonGhiAm.js'
 
 const stream = (surface, audio = true, live = true) => ({
-  getVideoTracks: () => [{ readyState: live ? 'live' : 'ended', getSettings: () => ({ displaySurface: surface }) }],
-  getAudioTracks: () => audio ? [{ readyState: 'live' }] : [],
+  getVideoTracks: () => [
+    { readyState: live ? 'live' : 'ended', getSettings: () => ({ displaySurface: surface }) },
+  ],
+  getAudioTracks: () => (audio ? [{ readyState: 'live' }] : []),
 })
 test('tab requests audio without system audio', () => {
   assert.equal(tuyChonChiaSe('tab').video.displaySurface, 'browser')
@@ -23,7 +25,11 @@ test('whole machine requests system audio', () => {
   kiemTraNguonChiaSe(stream('monitor'), 'screen')
 })
 test('reject missing audio, unknown surface and ended sharing', () => {
-  for (const [source, surface] of [['tab', 'browser'], ['window', 'window'], ['screen', 'monitor']]) {
+  for (const [source, surface] of [
+    ['tab', 'browser'],
+    ['window', 'window'],
+    ['screen', 'monitor'],
+  ]) {
     assert.throws(() => kiemTraNguonChiaSe(stream(surface, false), source))
     assert.throws(() => kiemTraNguonChiaSe(stream(surface, true, false), source))
     assert.throws(() => kiemTraNguonChiaSe(stream(undefined), source))

@@ -3,15 +3,24 @@ import BieuMauDeXuatLich from './BieuMauDeXuatLich.jsx'
 import KhungDeXuatLich from './KhungDeXuatLich.jsx'
 import NoiDungChiTietLich from './NoiDungChiTietLich.jsx'
 
-
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useEffect, useRef, useState } from 'react'
-import { layChiTietLichCalendar, huyCuocHop, huyLichHop, layDanhSachDeXuat, layDanhSachLichHop, layTaiLieuLanTrinh, layPhongHopDeXuat, taoLichHop, xacNhanLichHop, xuLyLichKhongDuyet } from '../../api/cuocHopApi.js'
+import {
+  layChiTietLichCalendar,
+  huyCuocHop,
+  huyLichHop,
+  layDanhSachDeXuat,
+  layDanhSachLichHop,
+  layTaiLieuLanTrinh,
+  layPhongHopDeXuat,
+  taoLichHop,
+  xacNhanLichHop,
+  xuLyLichKhongDuyet,
+} from '../../api/cuocHopApi.js'
 
 import LichCuocHop from '../../lichhop/LichCuocHop.jsx'
 import { maNgay } from '../../lichhop/lichHopHienThi.js'
-
 
 const TRANG_THAI_PHONG = {
   SAN_SANG: 'Sẵn sàng',
@@ -27,7 +36,14 @@ function mocNhapLich(ngay) {
 }
 
 export function FormDeXuatLich({
-  cuocHopId, loaiHinh, token, ngayChon, khungGio, onDaTao, thongTinDeXuat, thoiLuongDuKienPhut,
+  cuocHopId,
+  loaiHinh,
+  token,
+  ngayChon,
+  khungGio,
+  onDaTao,
+  thongTinDeXuat,
+  thoiLuongDuKienPhut,
 }) {
   const [ngayMacDinh] = useState(() => maNgay(new Date()))
   const [loiLuu, setLoiLuu] = useState('')
@@ -111,12 +127,15 @@ export function FormDeXuatLich({
     setDangLuu(true)
 
     try {
-      const lichMoi = await taoLichHop({
-        cuocHopId,
-        phongHopId: hopTrucTiep ? Number(duLieuForm.get('phongHopId')) : null,
-        thoiGianBatDau,
-        thoiGianKetThuc,
-      }, token)
+      const lichMoi = await taoLichHop(
+        {
+          cuocHopId,
+          phongHopId: hopTrucTiep ? Number(duLieuForm.get('phongHopId')) : null,
+          thoiGianBatDau,
+          thoiGianKetThuc,
+        },
+        token,
+      )
 
       onDaTao(lichMoi)
       form.reset()
@@ -132,35 +151,35 @@ export function FormDeXuatLich({
   }
 
   return (
-      <BieuMauDeXuatLich
-        formLich={formLich}
-        xuLyTaoLich={xuLyTaoLich}
-        cuocHopId={cuocHopId}
-        token={token}
-        gioBatDau={gioBatDau}
-        ngayChon={ngayChon}
-        ngayMacDinh={ngayMacDinh}
-        thoiLuongDuKienPhut={thoiLuongDuKienPhut}
-        setGioBatDau={setGioBatDau}
-        setGioKetThuc={setGioKetThuc}
-        setPhongHopId={setPhongHopId}
-        thongTinDeXuat={thongTinDeXuat}
-        dangLuu={dangLuu}
-        dungKhungGioDeXuat={dungKhungGioDeXuat}
-        dienNgayVaoForm={dienNgayVaoForm}
-        LOP_TRUONG={LOP_TRUONG}
-        gioKetThuc={gioKetThuc}
-        hopTrucTiep={hopTrucTiep}
-        phongHopId={phongHopId}
-        phongHienTai={phongHienTai}
-        loiPhongHienTai={loiPhongHienTai}
-        TRANG_THAI_PHONG={TRANG_THAI_PHONG}
-        phongDangChon={phongDangChon}
-        loiLuu={loiLuu}
-        thongBao={thongBao}
-        coKhoangGio={coKhoangGio}
-        phongHopLe={phongHopLe}
-      />
+    <BieuMauDeXuatLich
+      formLich={formLich}
+      xuLyTaoLich={xuLyTaoLich}
+      cuocHopId={cuocHopId}
+      token={token}
+      gioBatDau={gioBatDau}
+      ngayChon={ngayChon}
+      ngayMacDinh={ngayMacDinh}
+      thoiLuongDuKienPhut={thoiLuongDuKienPhut}
+      setGioBatDau={setGioBatDau}
+      setGioKetThuc={setGioKetThuc}
+      setPhongHopId={setPhongHopId}
+      thongTinDeXuat={thongTinDeXuat}
+      dangLuu={dangLuu}
+      dungKhungGioDeXuat={dungKhungGioDeXuat}
+      dienNgayVaoForm={dienNgayVaoForm}
+      LOP_TRUONG={LOP_TRUONG}
+      gioKetThuc={gioKetThuc}
+      hopTrucTiep={hopTrucTiep}
+      phongHopId={phongHopId}
+      phongHienTai={phongHienTai}
+      loiPhongHienTai={loiPhongHienTai}
+      TRANG_THAI_PHONG={TRANG_THAI_PHONG}
+      phongDangChon={phongDangChon}
+      loiLuu={loiLuu}
+      thongBao={thongBao}
+      coKhoangGio={coKhoangGio}
+      phongHopLe={phongHopLe}
+    />
   )
 }
 
@@ -174,8 +193,12 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
   useEffect(() => {
     const controller = new AbortController()
     layDanhSachLichHop(token, controller.signal)
-      .then((lich) => { if (!controller.signal.aborted) setDanhSach(lich) })
-      .catch((loi) => { if (!controller.signal.aborted) setLoiTai(loi.message) })
+      .then((lich) => {
+        if (!controller.signal.aborted) setDanhSach(lich)
+      })
+      .catch((loi) => {
+        if (!controller.signal.aborted) setLoiTai(loi.message)
+      })
     return () => controller.abort()
   }, [token, phien])
 
@@ -196,12 +219,18 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
     const controller = new AbortController()
     layDanhSachDeXuat(token, controller.signal)
       .then((duLieu) => {
-        if (!controller.signal.aborted) setDeXuat(duLieu.filter((muc) =>
-          (muc.duocLapKeHoach && muc.buocXuLyHienTai === 'LAP_KE_HOACH')
-          || (muc.duocToChuc && muc.buocXuLyHienTai === 'THU_KY_TO_CHUC'),
-        ))
+        if (!controller.signal.aborted)
+          setDeXuat(
+            duLieu.filter(
+              (muc) =>
+                (muc.duocLapKeHoach && muc.buocXuLyHienTai === 'LAP_KE_HOACH') ||
+                (muc.duocToChuc && muc.buocXuLyHienTai === 'THU_KY_TO_CHUC'),
+            ),
+          )
       })
-      .catch((loi) => { if (!controller.signal.aborted) setLoiDeXuat(loi.message) })
+      .catch((loi) => {
+        if (!controller.signal.aborted) setLoiDeXuat(loi.message)
+      })
     return () => controller.abort()
   }, [token, laThuKy, moForm])
 
@@ -209,8 +238,20 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
 
   function moDeXuat(ngay, gio, gioKetThuc = gio + 1) {
     const mocGio = (gioMoc) => {
-      const moc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate(), 0, Math.round(gioMoc * 60))
-      return maNgay(moc) + 'T' + String(moc.getHours()).padStart(2, '0') + ':' + String(moc.getMinutes()).padStart(2, '0')
+      const moc = new Date(
+        ngay.getFullYear(),
+        ngay.getMonth(),
+        ngay.getDate(),
+        0,
+        Math.round(gioMoc * 60),
+      )
+      return (
+        maNgay(moc) +
+        'T' +
+        String(moc.getHours()).padStart(2, '0') +
+        ':' +
+        String(moc.getMinutes()).padStart(2, '0')
+      )
     }
     setKhungGio({ batDau: mocGio(gio), ketThuc: mocGio(gioKetThuc) })
     setMoForm(true)
@@ -218,15 +259,19 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
 
   function capNhatLich(lichMoi) {
     setDanhSach((hienTai) => [
-      ...(hienTai ?? []).filter((lich) => lich.lichHopId !== lichMoi.lichHopId), lichMoi,
+      ...(hienTai ?? []).filter((lich) => lich.lichHopId !== lichMoi.lichHopId),
+      lichMoi,
     ])
   }
 
   return (
     <div className="space-y-5">
       {onQuayLaiHoSo && (
-        <button type="button" onClick={onQuayLaiHoSo}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+        <button
+          type="button"
+          onClick={onQuayLaiHoSo}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+        >
           Quay lại Lịch và kế hoạch
         </button>
       )}
@@ -242,10 +287,20 @@ export function LichHopCaNhan({ token, nguoiDung, cuocHopLapLich, onQuayLaiHoSo,
         ngayChon={ngayChon}
         onChonNgay={setNgayChon}
         onMoDeXuat={laThuKy ? moDeXuat : undefined}
-        renderChiTiet={(lich) => <ChiTietLich key={lich.lichHopId} lich={lich} token={token} onMoHoSo={onMoHoSo} onDaXuLy={(lichMoi) => {
-          capNhatLich(lichMoi)
-          layDanhSachLichHop(token).then(setDanhSach).catch((loi) => setLoiTai(loi.message))
-        }} />}
+        renderChiTiet={(lich) => (
+          <ChiTietLich
+            key={lich.lichHopId}
+            lich={lich}
+            token={token}
+            onMoHoSo={onMoHoSo}
+            onDaXuLy={(lichMoi) => {
+              capNhatLich(lichMoi)
+              layDanhSachLichHop(token)
+                .then(setDanhSach)
+                .catch((loi) => setLoiTai(loi.message))
+            }}
+          />
+        )}
       />
       {laThuKy && moForm && (
         <KhungDeXuatLich
@@ -278,11 +333,16 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
   useEffect(() => {
     if (!lich.laLichDoi || lich.trangThai !== 'DE_XUAT') return
     const controller = new AbortController()
-    xemTienDoDoiLich(lich.lichHopId, token, controller.signal).then((ketQua) => {
-      if (!controller.signal.aborted) { setTienDo(ketQua); setLoiTienDo('') }
-    }).catch((error) => {
-      if (!controller.signal.aborted && error.status !== 403) setLoiTienDo(error.message)
-    })
+    xemTienDoDoiLich(lich.lichHopId, token, controller.signal)
+      .then((ketQua) => {
+        if (!controller.signal.aborted) {
+          setTienDo(ketQua)
+          setLoiTienDo('')
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted && error.status !== 403) setLoiTienDo(error.message)
+      })
     return () => controller.abort()
   }, [lich.laLichDoi, lich.trangThai, lich.lichHopId, token, phien])
   const [formSua, setFormSua] = useState(null)
@@ -299,8 +359,12 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
   useEffect(() => {
     const controller = new AbortController()
     layChiTietLichCalendar(lichHopId, token, controller.signal)
-      .then((duLieu) => { if (!controller.signal.aborted) setChiTiet(duLieu) })
-      .catch((loi) => { if (!controller.signal.aborted) setLoi(loi.message) })
+      .then((duLieu) => {
+        if (!controller.signal.aborted) setChiTiet(duLieu)
+      })
+      .catch((loi) => {
+        if (!controller.signal.aborted) setLoi(loi.message)
+      })
     return () => controller.abort()
   }, [lichHopId, token, phien])
 
@@ -308,8 +372,12 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
     if (yeuCauId == null) return
     const controller = new AbortController()
     layTaiLieuLanTrinh(yeuCauId, token, controller.signal)
-      .then((duLieu) => { if (!controller.signal.aborted) setTep(duLieu) })
-      .catch((loi) => { if (!controller.signal.aborted) setLoiTep(loi.message) })
+      .then((duLieu) => {
+        if (!controller.signal.aborted) setTep(duLieu)
+      })
+      .catch((loi) => {
+        if (!controller.signal.aborted) setLoiTep(loi.message)
+      })
     return () => controller.abort()
   }, [yeuCauId, token])
 
@@ -323,7 +391,12 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
     setDangLuu(true)
     try {
       if (thaoTac === 'huy-cuoc-hop') {
-        if (!window.confirm('Hủy toàn bộ cuộc họp và các lịch liên quan? Người liên quan sẽ nhận thông báo hủy.')) return
+        if (
+          !window.confirm(
+            'Hủy toàn bộ cuộc họp và các lịch liên quan? Người liên quan sẽ nhận thông báo hủy.',
+          )
+        )
+          return
         await huyCuocHop(lich.cuocHopId, lyDo.trim(), token)
         setDaHuyCuocHop(true)
         onDaXuLy({ ...lich, trangThai: 'DA_HUY' })
@@ -331,17 +404,37 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
         return
       }
       if (thaoTac === 'bo-lich') {
-        if (!window.confirm(lich.trangThai === 'DA_HUY' ? 'Mở lại kế hoạch để đề xuất lịch mới?' : lich.trangThai === 'DA_XAC_NHAN' ? 'Hủy lịch đã xác nhận? Người liên quan sẽ nhận thông báo và chờ lịch mới. Cuộc họp không bị hủy.' : 'Hủy lịch đề xuất? Người phụ trách sẽ nhận thông báo.')) return
+        if (
+          !window.confirm(
+            lich.trangThai === 'DA_HUY'
+              ? 'Mở lại kế hoạch để đề xuất lịch mới?'
+              : lich.trangThai === 'DA_XAC_NHAN'
+                ? 'Hủy lịch đã xác nhận? Người liên quan sẽ nhận thông báo và chờ lịch mới. Cuộc họp không bị hủy.'
+                : 'Hủy lịch đề xuất? Người phụ trách sẽ nhận thông báo.',
+          )
+        )
+          return
         const ketQua = await huyLichHop(lichHopId, lyDo.trim(), token)
         onDaXuLy(ketQua)
-        setThongBao(lich.trangThai === 'DA_HUY' ? 'Đã mở lại kế hoạch.' : 'Đã hủy lịch và tạo thông báo cho người liên quan.')
+        setThongBao(
+          lich.trangThai === 'DA_HUY'
+            ? 'Đã mở lại kế hoạch.'
+            : 'Đã hủy lịch và tạo thông báo cho người liên quan.',
+        )
         return
       }
-      const ketQua = thaoTac === 'xac-nhan'
-        ? await xacNhanLichHop(lichHopId, token)
-        : await xuLyLichKhongDuyet(lichHopId, thaoTac, lyDo.trim(), token)
+      const ketQua =
+        thaoTac === 'xac-nhan'
+          ? await xacNhanLichHop(lichHopId, token)
+          : await xuLyLichKhongDuyet(lichHopId, thaoTac, lyDo.trim(), token)
       onDaXuLy(ketQua)
-      setThongBao({ 'xac-nhan': 'Đã xác nhận lịch.', 'tu-choi': lich.laLichDoi ? 'Đã giữ lịch họp cũ.' : 'Đã từ chối lịch.', 'tra-lai': 'Đã trả lại để thư ký đề xuất lịch mới.' }[thaoTac])
+      setThongBao(
+        {
+          'xac-nhan': 'Đã xác nhận lịch.',
+          'tu-choi': lich.laLichDoi ? 'Đã giữ lịch họp cũ.' : 'Đã từ chối lịch.',
+          'tra-lai': 'Đã trả lại để thư ký đề xuất lịch mới.',
+        }[thaoTac],
+      )
     } catch (loi) {
       setLoi(loi.message)
     } finally {

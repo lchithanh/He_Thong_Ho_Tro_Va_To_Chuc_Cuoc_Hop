@@ -1,8 +1,4 @@
-export default function DieuHuongVanBan({
-  LOAI_VAN_BAN,
-  loai,
-  setLoai,
-}) {
+export default function DieuHuongVanBan({ LOAI_VAN_BAN, loai, setLoai }) {
   return (
     <header className="rounded-xl border border-slate-200 bg-white px-5 pt-4">
       <h1 className="text-xl font-bold text-slate-900">Văn bản đã phát hành</h1>
@@ -13,9 +9,11 @@ export default function DieuHuongVanBan({
             key={id}
             aria-pressed={id === loai}
             onClick={() => setLoai(id)}
-            className={`border-b-2 px-3 py-2.5 text-sm font-semibold ${id === loai
-              ? 'border-emerald-700 text-emerald-800'
-              : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+            className={`border-b-2 px-3 py-2.5 text-sm font-semibold ${
+              id === loai
+                ? 'border-emerald-700 text-emerald-800'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
           >
             {ten}
           </button>

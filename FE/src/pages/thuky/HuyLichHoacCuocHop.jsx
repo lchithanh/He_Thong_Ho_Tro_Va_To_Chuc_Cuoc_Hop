@@ -24,27 +24,58 @@ export default function HuyLichHoacCuocHop({ ten, canhBao, onHuy }) {
   }
 
   if (!mo) {
-    return <button type="button" onClick={() => setMo(true)}
-      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-50">
-      {ten}
-    </button>
+    return (
+      <button
+        type="button"
+        onClick={() => setMo(true)}
+        className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-50"
+      >
+        {ten}
+      </button>
+    )
   }
 
   return (
-    <form onSubmit={xacNhan} className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm">
+    <form
+      onSubmit={xacNhan}
+      className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm"
+    >
       <p className="text-red-900">{canhBao}</p>
       <label htmlFor={idLyDo} className="block font-semibold">
         Lý do hủy
-        <textarea id={idLyDo} rows={2} required autoFocus disabled={dangHuy} value={lyDo}
+        <textarea
+          id={idLyDo}
+          rows={2}
+          required
+          autoFocus
+          disabled={dangHuy}
+          value={lyDo}
           onChange={(event) => setLyDo(event.target.value)}
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" />
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2"
+        />
       </label>
-      {loi && <p role="alert" className="text-red-800">{loi}</p>}
+      {loi && (
+        <p role="alert" className="text-red-800">
+          {loi}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={dangHuy} onClick={() => { setMo(false); setLoi('') }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold">Quay lại</button>
-        <button type="submit" disabled={dangHuy || !lyDo.trim()}
-          className="rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-60">
+        <button
+          type="button"
+          disabled={dangHuy}
+          onClick={() => {
+            setMo(false)
+            setLoi('')
+          }}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold"
+        >
+          Quay lại
+        </button>
+        <button
+          type="submit"
+          disabled={dangHuy || !lyDo.trim()}
+          className="rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-60"
+        >
           {dangHuy ? 'Đang hủy…' : `Xác nhận ${ten.toLocaleLowerCase('vi')}`}
         </button>
       </div>

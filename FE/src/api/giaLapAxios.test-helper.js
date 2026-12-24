@@ -8,11 +8,18 @@ export function giaLapAxios(t, xuLy) {
     return {
       status: response.status,
       headers: Object.fromEntries(response.headers),
-      data: config.responseType === 'arraybuffer' ? await response.arrayBuffer() : config.responseType === 'blob' ? await response.blob() : await response.text(),
+      data:
+        config.responseType === 'arraybuffer'
+          ? await response.arrayBuffer()
+          : config.responseType === 'blob'
+            ? await response.blob()
+            : await response.text(),
       config,
     }
   })
   apiClient.defaults.adapter = mock
-  t.after(() => { apiClient.defaults.adapter = adapterCu })
+  t.after(() => {
+    apiClient.defaults.adapter = adapterCu
+  })
   return mock
 }

@@ -41,6 +41,7 @@ export default function ThongBaoThaoTac() {
       >
         ×
       </button>
-    </div>, document.fullscreenElement ?? document.querySelector('dialog[open]') ?? document.body,
+    </div>,
+    document.fullscreenElement ?? document.querySelector('dialog[open]') ?? document.body,
   )
 }

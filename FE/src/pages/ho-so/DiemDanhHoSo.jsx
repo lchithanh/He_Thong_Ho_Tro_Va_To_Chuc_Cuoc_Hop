@@ -15,8 +15,13 @@ export default function DiemDanhHoSo({
     <div className="space-y-4">
       <DiemDanhThuKy cuocHopId={cuocHopId} token={token} readOnly={daKetThuc || !laThuKy} />
       {(coKhachNgoai || chiTiet.phamViCuocHop === 'BEN_NGOAI') && (laThuKy || laChuTri) && (
-        <KhachNgoaiCuocHop cuocHopId={cuocHopId} token={token}
-          laThuKy={!daKetThuc && laThuKy && !chiXem} choPhepMoi={false} cheDoDiemDanh />
+        <KhachNgoaiCuocHop
+          cuocHopId={cuocHopId}
+          token={token}
+          laThuKy={!daKetThuc && laThuKy && !chiXem}
+          choPhepMoi={false}
+          cheDoDiemDanh
+        />
       )}
     </div>
   )

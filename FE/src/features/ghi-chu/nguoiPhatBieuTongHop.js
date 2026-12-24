@@ -1,7 +1,7 @@
 // Attribution is derived from the note snapshot, never from a guessed AI name.
 export function nguoiPhatBieuTheoNguon(muc, ghiChu, nguonHoSo) {
-  const versions = new Map((nguonHoSo ?? []).map(n => [n.ghiChuId, n.phienBan]))
-  const notes = new Map((ghiChu ?? []).map(n => [n.ghiChuId, n]))
+  const versions = new Map((nguonHoSo ?? []).map((n) => [n.ghiChuId, n.phienBan]))
+  const notes = new Map((ghiChu ?? []).map((n) => [n.ghiChuId, n]))
   const names = new Set()
   let thieuNguon = false
   let khongChiDinh = false

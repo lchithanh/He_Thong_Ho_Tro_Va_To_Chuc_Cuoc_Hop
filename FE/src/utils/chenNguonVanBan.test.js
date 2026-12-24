@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { daCoKetQua, daCoGhiChu, chuanHoaDongNguon, chenMucNguonConThieu, chenKetQuaConThieu } from './chenNguonVanBan.js'
+import {
+  daCoKetQua,
+  daCoGhiChu,
+  chuanHoaDongNguon,
+  chenMucNguonConThieu,
+  chenKetQuaConThieu,
+} from './chenNguonVanBan.js'
 
 test('không chèn trùng kết quả cũ hoặc kết quả từ trợ lý', () => {
   const kq = 'Biểu quyết #771: Kế hoạch\n7/7 người đã bỏ phiếu'
@@ -21,7 +27,8 @@ test('không loại mã tham chiếu không khớp ID', () => {
 
 test('bổ sung thông tin họp và khách mời, không ghi đè điểm danh đã có', () => {
   const hienTai = 'Điều đã ghi\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ\nA (đã sửa)'
-  const nguon = 'THÔNG TIN CUỘC HỌP\nHọp A\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ\nA (gốc)\n\nĐIỂM DANH KHÁCH MỜI\nB'
+  const nguon =
+    'THÔNG TIN CUỘC HỌP\nHọp A\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ\nA (gốc)\n\nĐIỂM DANH KHÁCH MỜI\nB'
   const kq = chenMucNguonConThieu(hienTai, nguon)
   assert.equal(kq.daChen, 2)
   assert.equal(kq.daCo, 1)
@@ -32,7 +39,11 @@ test('bổ sung thông tin họp và khách mời, không ghi đè điểm danh 
 test('chèn hàng loạt chỉ thêm kết quả còn thiếu và không có bất thường', () => {
   const daCo = 'Biểu quyết #7: Kế hoạch\n2/3 người đã bỏ phiếu'
   const moi = 'Bầu chọn #8: Bầu đại diện\n3/3 cử tri đã bỏ phiếu'
-  const nguon = [{noiDung: daCo},{noiDung: moi},{noiDung: 'Bầu chọn #9: Sai',batThuong:true}]
+  const nguon = [
+    { noiDung: daCo },
+    { noiDung: moi },
+    { noiDung: 'Bầu chọn #9: Sai', batThuong: true },
+  ]
   const kq = chenKetQuaConThieu(daCo + '\nGhi chép khác', nguon)
   assert.equal(kq.daChen, 1)
   assert.equal(kq.daCo, 1)

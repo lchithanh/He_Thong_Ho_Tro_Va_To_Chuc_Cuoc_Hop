@@ -14,7 +14,9 @@ import CongKhach from './pages/khach/TrangCongKhach.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <KhungLoiGiaoDien>{['/khach','/loi-moi-khach'].includes(window.location.pathname) ? <CongKhach /> : <App />}</KhungLoiGiaoDien>
+    <KhungLoiGiaoDien>
+      {['/khach', '/loi-moi-khach'].includes(window.location.pathname) ? <CongKhach /> : <App />}
+    </KhungLoiGiaoDien>
     <ThongBaoThaoTac />
   </StrictMode>,
 )

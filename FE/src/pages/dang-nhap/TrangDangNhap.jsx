@@ -20,9 +20,16 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
           </div>
 
           <div className="relative z-10 max-w-md">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Không gian làm việc chung</p>
-            <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">Điều phối cuộc họp hành chính</h1>
-            <p className="mt-5 max-w-sm text-base leading-7 text-blue-100">Quy trình đề xuất, tổ chức, tham dự, biểu quyết và phát hành văn bản được thống nhất trong một hệ thống.</p>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">
+              Không gian làm việc chung
+            </p>
+            <h1 className="text-4xl font-bold leading-[1.15] tracking-tight">
+              Điều phối cuộc họp hành chính
+            </h1>
+            <p className="mt-5 max-w-sm text-base leading-7 text-blue-100">
+              Quy trình đề xuất, tổ chức, tham dự, biểu quyết và phát hành văn bản được thống nhất
+              trong một hệ thống.
+            </p>
           </div>
         </section>
 
@@ -33,7 +40,9 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
                 <CalendarDays size={22} />
               </span>
               <span>
-                <span className="block text-sm font-bold tracking-wide text-slate-900">eMeeting</span>
+                <span className="block text-sm font-bold tracking-wide text-slate-900">
+                  eMeeting
+                </span>
                 <span className="mt-0.5 block text-xs text-slate-500">Điều phối cuộc họp</span>
               </span>
             </div>
@@ -43,16 +52,26 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
                 <ShieldCheck size={24} />
               </span>
               <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">Đăng nhập</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">Sử dụng tài khoản được cấp để vào không gian làm việc của bạn.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                Sử dụng tài khoản được cấp để vào không gian làm việc của bạn.
+              </p>
             </div>
 
             {loi && (
-              <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
+              <p
+                role="alert"
+                className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
+              >
                 {loi}
               </p>
             )}
 
-            <a href="/khach" className="mb-4 block rounded-xl border border-emerald-700 py-3 text-center font-semibold text-emerald-800">Đăng nhập dành cho khách mời</a>
+            <a
+              href="/khach"
+              className="mb-4 block rounded-xl border border-emerald-700 py-3 text-center font-semibold text-emerald-800"
+            >
+              Đăng nhập dành cho khách mời
+            </a>
             <form onSubmit={xuLyDangNhap} className="space-y-5">
               <label className="block text-sm font-semibold text-slate-800">
                 Tên đăng nhập hoặc email

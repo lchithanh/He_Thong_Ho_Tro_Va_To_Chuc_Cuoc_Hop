@@ -12,11 +12,18 @@ import { layThanhVienCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
 import DanhSachBieuQuyetChuTri from './DanhSachBieuQuyetChuTri.jsx'
 
-
 const CAC_MOC_PHUT = [5, 10, 15, 30]
-const PHUONG_AN_TRONG = [{ id: 1, noiDung: '' }, { id: 2, noiDung: '' }]
+const PHUONG_AN_TRONG = [
+  { id: 1, noiDung: '' },
+  { id: 2, noiDung: '' },
+]
 
-export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, nghiQuyetGoc, phienCanMo }) {
+export default function TaoBieuQuyet({
+  nguoiDung,
+  cuocHopId: cuocHopIdDuocChon,
+  nghiQuyetGoc,
+  phienCanMo,
+}) {
   const phienDongBo = useDongBoDuLieu()
   const [cuocHop, setCuocHop] = useState(null)
   const [loiTai, setLoiTai] = useState('')
@@ -32,8 +39,11 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
   const [nghiQuyet, setNghiQuyet] = useState([])
   const [nghiQuyetId, setNghiQuyetId] = useState('')
   const [loiNghiQuyet, setLoiNghiQuyet] = useState('')
-  const nghiQuyetDaChon = nghiQuyetGoc ?? (banSua?.nghiQuyetId ? banSua
-    : nghiQuyet.find((muc) => String(muc.nghiQuyetId) === nghiQuyetId))
+  const nghiQuyetDaChon =
+    nghiQuyetGoc ??
+    (banSua?.nghiQuyetId
+      ? banSua
+      : nghiQuyet.find((muc) => String(muc.nghiQuyetId) === nghiQuyetId))
   const [thanhVien, setThanhVien] = useState(null)
   const [loiThanhVien, setLoiThanhVien] = useState('')
   const [nguoiDuocBieuQuyetIds, setNguoiDuocBieuQuyetIds] = useState([])
@@ -45,9 +55,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
   )
   const [lanTao, setLanTao] = useState(0)
 
-  const cuocHopHienTai = cuocHop?.find(
-    (muc) => String(muc.cuocHopId) === cuocHopDangChon,
-  )
+  const cuocHopHienTai = cuocHop?.find((muc) => String(muc.cuocHopId) === cuocHopDangChon)
   useEffect(() => {
     const controller = new AbortController()
 
@@ -55,11 +63,14 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
       .then((duLieu) => {
         if (controller.signal.aborted) return
 
-        setCuocHop(duLieu.filter((muc) =>
-          Number(muc.nguoiChuTriId) === Number(nguoiDungId)
-          && ['DA_DUYET', 'DANG_DIEN_RA'].includes(muc.trangThai)
-          && (!cuocHopIdDuocChon || muc.cuocHopId === Number(cuocHopIdDuocChon)),
-        ))
+        setCuocHop(
+          duLieu.filter(
+            (muc) =>
+              Number(muc.nguoiChuTriId) === Number(nguoiDungId) &&
+              ['DA_DUYET', 'DANG_DIEN_RA'].includes(muc.trangThai) &&
+              (!cuocHopIdDuocChon || muc.cuocHopId === Number(cuocHopIdDuocChon)),
+          ),
+        )
       })
       .catch((loi) => {
         if (!controller.signal.aborted) setLoiTai(loi.message)
@@ -101,10 +112,14 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
     goiNghiQuyet(cuocHopDangChon, token, '', { signal: controller.signal })
       .then((duLieu) => {
         if (controller.signal.aborted) return
-        setNghiQuyet(duLieu.filter((muc) => muc.trangThai === 'NHAP' && muc.ngayCongBo && muc.taiLieuId))
+        setNghiQuyet(
+          duLieu.filter((muc) => muc.trangThai === 'NHAP' && muc.ngayCongBo && muc.taiLieuId),
+        )
         setLoiNghiQuyet('')
       })
-      .catch((error) => { if (!controller.signal.aborted) setLoiNghiQuyet(error.message) })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoiNghiQuyet(error.message)
+      })
     return () => controller.abort()
   }, [cuocHopDangChon, token, phienDongBo, lanTao])
 
@@ -134,11 +149,17 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
       return
     }
 
-    const phuongAn = phuongThuc === 'TAN_THANH' ? undefined
-      : phuongAnNhap.map(({ noiDung }) => noiDung.trim().normalize('NFC'))
-    if (phuongAn && (phuongAn.length < 2 || phuongAn.length > 20
-      || phuongAn.some((muc) => !muc || muc.length > 255)
-      || new Set(phuongAn.map((muc) => muc.toLowerCase())).size !== phuongAn.length)) {
+    const phuongAn =
+      phuongThuc === 'TAN_THANH'
+        ? undefined
+        : phuongAnNhap.map(({ noiDung }) => noiDung.trim().normalize('NFC'))
+    if (
+      phuongAn &&
+      (phuongAn.length < 2 ||
+        phuongAn.length > 20 ||
+        phuongAn.some((muc) => !muc || muc.length > 255) ||
+        new Set(phuongAn.map((muc) => muc.toLowerCase())).size !== phuongAn.length)
+    ) {
       setLoiLuu('Nhập từ 2 đến 20 phương án khác nhau, mỗi phương án tối đa 255 ký tự.')
       return
     }
@@ -154,7 +175,7 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
         thoiLuongPhut,
         tyLeThamGiaToiThieu: Number(duLieuForm.get('tyLeThamGiaToiThieu')),
         moNgay,
-        choPhepSuaPhieu: duLieuForm.get("choPhepSuaPhieu") === "on",
+        choPhepSuaPhieu: duLieuForm.get('choPhepSuaPhieu') === 'on',
         nguoiDuocBieuQuyetIds,
         nghiQuyetId: nghiQuyetDaChon?.nghiQuyetId,
       }
@@ -181,17 +202,20 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
     try {
       const chiTiet = await layChiTietBieuQuyet(Number(cuocHopDangChon), id, token)
       if (chiTiet.trangThai !== 'NHAP') throw new Error('Phiên biểu quyết đã rời trạng thái nháp.')
-      const soPhut = chiTiet.thoiLuongPhut
-        ?? Math.max(soPhutGiuaHaiMoc(chiTiet.thoiGianBatDau, chiTiet.thoiGianKetThuc) ?? 5, 1)
+      const soPhut =
+        chiTiet.thoiLuongPhut ??
+        Math.max(soPhutGiuaHaiMoc(chiTiet.thoiGianBatDau, chiTiet.thoiGianKetThuc) ?? 5, 1)
       setMocPhut(CAC_MOC_PHUT.includes(soPhut) ? String(soPhut) : 'tuy-chinh')
       setPhutTuyChinh(String(soPhut))
       setBanSua(chiTiet)
       setNghiQuyetId('')
       const laChonPhuongAn = ['CHON_MOT', 'CHON_NHIEU'].includes(chiTiet.phuongThuc)
       setPhuongThuc(laChonPhuongAn ? 'CHON_MOT' : 'TAN_THANH')
-      setPhuongAnNhap(laChonPhuongAn
-        ? chiTiet.luaChon.map((muc, index) => ({ id: index + 1, noiDung: muc.noiDung }))
-        : PHUONG_AN_TRONG)
+      setPhuongAnNhap(
+        laChonPhuongAn
+          ? chiTiet.luaChon.map((muc, index) => ({ id: index + 1, noiDung: muc.noiDung }))
+          : PHUONG_AN_TRONG,
+      )
       setNguoiDuocBieuQuyetIds(chiTiet.nguoiDuocBieuQuyetIds ?? [])
       setMoForm(true)
     } catch (error) {
@@ -216,17 +240,35 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
   const coTheTao = !nghiQuyetGoc || (nghiQuyetGoc.ngayCongBo && nghiQuyetGoc.trangThai === 'NHAP')
   const hienForm = moForm && Boolean(coTheTao || banSua) && Boolean(cuocHop?.length)
   return (
-    <div className={hienForm ? "em-vote-workbench" : "space-y-5"}>
+    <div className={hienForm ? 'em-vote-workbench' : 'space-y-5'}>
       {coTheTao && (
         <div className={LOP_THE}>
-          <TieuDeHoSo Icon={Vote} thaoTac={<NutTaoHoSo disabled={hienForm || dangLuu || !cuocHop?.length} onClick={() => setMoForm(true)}>
-            Tạo biểu quyết
-          </NutTaoHoSo>}>Điều hành biểu quyết</TieuDeHoSo>
+          <TieuDeHoSo
+            Icon={Vote}
+            thaoTac={
+              <NutTaoHoSo
+                disabled={hienForm || dangLuu || !cuocHop?.length}
+                onClick={() => setMoForm(true)}
+              >
+                Tạo biểu quyết
+              </NutTaoHoSo>
+            }
+          >
+            Điều hành biểu quyết
+          </TieuDeHoSo>
         </div>
       )}
-      {!hienForm && loiLuu && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiLuu}</p>}
+      {!hienForm && loiLuu && (
+        <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">
+          {loiLuu}
+        </p>
+      )}
 
-      {loiTai && <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">{loiTai}</p>}
+      {loiTai && (
+        <p role="alert" className="text-sm text-red-800 phong-toi:text-phong-do">
+          {loiTai}
+        </p>
+      )}
       {!loiTai && cuocHop === null && <p role="status">Đang tải cuộc họp…</p>}
       {cuocHop?.length === 0 && (
         <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">
@@ -273,20 +315,21 @@ export default function TaoBieuQuyet({ nguoiDung, cuocHopId: cuocHopIdDuocChon, 
 
       {ketQua && (
         <p role="status" className="text-sm text-emerald-800 phong-toi:text-phong-xanh">
-          {ketQua.daCapNhat ? 'Đã cập nhật' : ketQua.moNgay ? 'Đã tạo và mở' : 'Đã tạo bản nháp'} biểu quyết #{ketQua.bieuQuyetId}.
+          {ketQua.daCapNhat ? 'Đã cập nhật' : ketQua.moNgay ? 'Đã tạo và mở' : 'Đã tạo bản nháp'}{' '}
+          biểu quyết #{ketQua.bieuQuyetId}.
         </p>
       )}
 
       {cuocHopHienTai && (
         <DanhSachBieuQuyetChuTri
-        key={cuocHopHienTai.cuocHopId}
-        cuocHopId={cuocHopHienTai.cuocHopId}
-        token={token}
-        dangDienRa={cuocHopHienTai.trangThai === 'DANG_DIEN_RA'}
-        lanTao={lanTao}
-        phienCanMo={phienCanMo}
-        nghiQuyetId={nghiQuyetGoc?.nghiQuyetId}
-        onSua={moBanSua}
+          key={cuocHopHienTai.cuocHopId}
+          cuocHopId={cuocHopHienTai.cuocHopId}
+          token={token}
+          dangDienRa={cuocHopHienTai.trangThai === 'DANG_DIEN_RA'}
+          lanTao={lanTao}
+          phienCanMo={phienCanMo}
+          nghiQuyetId={nghiQuyetGoc?.nghiQuyetId}
+          onSua={moBanSua}
         />
       )}
     </div>

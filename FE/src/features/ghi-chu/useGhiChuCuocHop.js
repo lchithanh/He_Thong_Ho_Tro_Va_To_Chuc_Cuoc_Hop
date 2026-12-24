@@ -19,8 +19,15 @@ export function useGhiChuCuocHop(cuocHopId, token, kichHoat) {
     const controller = new AbortController()
     doc.current = controller
     layGhiChuCuocHop(cuocHopId, token, controller.signal)
-      .then(ds => { if (!controller.signal.aborted) { setDanhSach(ds); setLoiTai('') } })
-      .catch(error => { if (!controller.signal.aborted) setLoiTai(error.message) })
+      .then((ds) => {
+        if (!controller.signal.aborted) {
+          setDanhSach(ds)
+          setLoiTai('')
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoiTai(error.message)
+      })
     return () => controller.abort()
   }, [cuocHopId, token, kichHoat, dangXuLy, phien, lanTai])
 
@@ -45,7 +52,10 @@ export function useGhiChuCuocHop(cuocHopId, token, kichHoat) {
   }
 
   function luu(id, duLieu) {
-    return thayDoi(() => luuGhiChuCuocHop(cuocHopId, id, duLieu, token), id == null ? 'Đã lưu. Ghi tiếp…' : 'Đã lưu chỉnh sửa.')
+    return thayDoi(
+      () => luuGhiChuCuocHop(cuocHopId, id, duLieu, token),
+      id == null ? 'Đã lưu. Ghi tiếp…' : 'Đã lưu chỉnh sửa.',
+    )
   }
 
   // Chưa gọi DELETE trong thời gian hoàn tác. Rời chức năng thì hủy yêu cầu đang chờ.
@@ -69,6 +79,16 @@ export function useGhiChuCuocHop(cuocHopId, token, kichHoat) {
   }
 
   const hoanTac = useCallback(() => setBanXoa(null), [])
-  return { danhSach, loiTai, loiLuu, thongBao, banXoa: kichHoat ? banXoa : null, dangXuLy, luu, yeuCauXoa,
-    hoanTac, taiLai: () => setLanTai(n => n+1) }
+  return {
+    danhSach,
+    loiTai,
+    loiLuu,
+    thongBao,
+    banXoa: kichHoat ? banXoa : null,
+    dangXuLy,
+    luu,
+    yeuCauXoa,
+    hoanTac,
+    taiLai: () => setLanTai((n) => n + 1),
+  }
 }

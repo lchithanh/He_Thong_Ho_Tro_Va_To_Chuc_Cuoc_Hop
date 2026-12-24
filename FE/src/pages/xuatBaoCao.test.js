@@ -5,7 +5,10 @@ import { excel } from './xuatBaoCao.js'
 
 const bc = {
   ghiChu: 'Thống kê thử nghiệm',
-  so: [['Tổng hồ sơ', 1], ['Tỷ lệ tham dự', '75%']],
+  so: [
+    ['Tổng hồ sơ', 1],
+    ['Tỷ lệ tham dự', '75%'],
+  ],
   trangThai: [['Đã kết thúc', 1]],
   phongBan: [['Phòng A', 1]],
   phamVi: [['Nội bộ', 1]],

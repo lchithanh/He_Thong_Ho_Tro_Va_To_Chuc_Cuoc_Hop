@@ -29,16 +29,18 @@ function lichTrongNgay(danhSach, ngay) {
   const batDau = maNgay(ngay) + 'T00:00'
   const ngaySau = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate() + 1)
   const ketThuc = maNgay(ngaySau) + 'T00:00'
-  return danhSach.filter((lich) =>
-    typeof lich.thoiGianBatDau === 'string' && typeof lich.thoiGianKetThuc === 'string'
-    && lich.thoiGianBatDau < ketThuc + ':00' && lich.thoiGianKetThuc > batDau + ':00'
-    && lich.thoiGianKetThuc > lich.thoiGianBatDau,
+  return danhSach.filter(
+    (lich) =>
+      typeof lich.thoiGianBatDau === 'string' &&
+      typeof lich.thoiGianKetThuc === 'string' &&
+      lich.thoiGianBatDau < ketThuc + ':00' &&
+      lich.thoiGianKetThuc > batDau + ':00' &&
+      lich.thoiGianKetThuc > lich.thoiGianBatDau,
   )
 }
 
 export function trangThaiLich(lich) {
-  const tt = TRANG_THAI_LICH[lich.trangThai]
-    ?? { ten: lich.trangThai, the: 'em-event-inactive' }
+  const tt = TRANG_THAI_LICH[lich.trangThai] ?? { ten: lich.trangThai, the: 'em-event-inactive' }
   const canhBao = canhBaoPhongLich(lich)
   return canhBao ? { ten: tt.ten + ' · ' + canhBao, the: 'em-event-proposed' } : tt
 }
@@ -49,8 +51,8 @@ export function congNgay(ngay, soNgay) {
 
 function viTriLich(lich, ngay) {
   const id = maNgay(ngay)
-  const phut = (moc) => Number(moc.slice(11, 13)) * 60
-    + Number(moc.slice(14, 16)) + Number(moc.slice(17, 19) || 0) / 60
+  const phut = (moc) =>
+    Number(moc.slice(11, 13)) * 60 + Number(moc.slice(14, 16)) + Number(moc.slice(17, 19) || 0) / 60
   return {
     batDau: lich.thoiGianBatDau.slice(0, 10) < id ? 0 : phut(lich.thoiGianBatDau),
     ketThuc: lich.thoiGianKetThuc.slice(0, 10) > id ? 1440 : phut(lich.thoiGianKetThuc),
@@ -63,17 +65,22 @@ export function xepLichTrongNgay(danhSach, ngay) {
     .sort((a, b) => a.batDau - b.batDau)
   // Tách các nhóm giao nhau: lịch không trùng không bị thu hẹp bởi sự kiện ở giờ khác.
   const result = []
-  let group = [], ends = [], groupEnd = -1
+  let group = [],
+    ends = [],
+    groupEnd = -1
   function flush() {
-    result.push(...group.map(m => ({ ...m, soCot: ends.length })))
-    group = []; ends = []; groupEnd = -1
+    result.push(...group.map((m) => ({ ...m, soCot: ends.length })))
+    group = []
+    ends = []
+    groupEnd = -1
   }
   for (const muc of lichTrongCot) {
     if (muc.batDau >= groupEnd && group.length) flush()
-    let cot = ends.findIndex(gio => gio <= muc.batDau)
+    let cot = ends.findIndex((gio) => gio <= muc.batDau)
     if (cot < 0) cot = ends.length
-    const end = Math.min(1440, Math.max(muc.ketThuc, muc.batDau + 20 * 60 / CHIEU_CAO_GIO))
-    ends[cot] = end; groupEnd = Math.max(groupEnd, end)
+    const end = Math.min(1440, Math.max(muc.ketThuc, muc.batDau + (20 * 60) / CHIEU_CAO_GIO))
+    ends[cot] = end
+    groupEnd = Math.max(groupEnd, end)
     group.push({ ...muc, cot })
   }
   flush()
@@ -106,5 +113,5 @@ export function chuyenKhoangLich(ngay, cheDo, huong) {
 }
 
 export function soHangLich(lich) {
-  return Math.max(1, ...lich.map(m => m.soCot))
+  return Math.max(1, ...lich.map((m) => m.soCot))
 }

@@ -48,9 +48,9 @@ function tenTrangThai(ma) {
 }
 
 function LoTrinhLanTrinh({ lanTrinh, thuTu }) {
-  const hanhDongs = [...(lanTrinh.hanhDongs || [])].sort((a, b) => (
-    new Date(a.thoiGian || 0).getTime() - new Date(b.thoiGian || 0).getTime()
-  ))
+  const hanhDongs = [...(lanTrinh.hanhDongs || [])].sort(
+    (a, b) => new Date(a.thoiGian || 0).getTime() - new Date(b.thoiGian || 0).getTime(),
+  )
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
@@ -59,7 +59,8 @@ function LoTrinhLanTrinh({ lanTrinh, thuTu }) {
           <h3 className="font-bold text-slate-900">Lần trình {thuTu}</h3>
           <p className="mt-1 text-sm text-slate-600">
             {TEN_CAP[lanTrinh.capPheDuyet] || lanTrinh.capPheDuyet || 'Chưa xác định cấp duyệt'}
-            {' · '}{dinhDangThoiGian(lanTrinh.thoiGianTrinh)}
+            {' · '}
+            {dinhDangThoiGian(lanTrinh.thoiGianTrinh)}
           </p>
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -79,15 +80,27 @@ function LoTrinhLanTrinh({ lanTrinh, thuTu }) {
       )}
 
       {hanhDongs.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">Chưa có quyết định được ghi nhận cho lần trình này.</p>
+        <p className="mt-4 text-sm text-slate-500">
+          Chưa có quyết định được ghi nhận cho lần trình này.
+        </p>
       ) : (
         <ol className="mt-4 space-y-3 border-l border-slate-200 pl-4">
           {hanhDongs.map((hanhDong, index) => (
-            <li key={`${hanhDong.nguoiThucHienId || 'unknown'}-${hanhDong.thoiGian || index}`} className="relative">
-              <span className="absolute -left-[1.32rem] top-1.5 size-2 rounded-full bg-emerald-700" aria-hidden="true" />
-              <p className="text-sm font-semibold text-slate-800">{tenHanhDong(hanhDong.hanhDong)}</p>
+            <li
+              key={`${hanhDong.nguoiThucHienId || 'unknown'}-${hanhDong.thoiGian || index}`}
+              className="relative"
+            >
+              <span
+                className="absolute -left-[1.32rem] top-1.5 size-2 rounded-full bg-emerald-700"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-semibold text-slate-800">
+                {tenHanhDong(hanhDong.hanhDong)}
+              </p>
               <p className="mt-0.5 text-xs text-slate-500">
-                {[hanhDong.hoTenNguoiThucHien, dinhDangThoiGian(hanhDong.thoiGian)].filter(Boolean).join(' · ')}
+                {[hanhDong.hoTenNguoiThucHien, dinhDangThoiGian(hanhDong.thoiGian)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
               {hanhDong.yKien && (
                 <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
@@ -134,9 +147,16 @@ export default function LichSuKeHoach({ cuocHopId, token }) {
         </p>
       </div>
       {loi ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loi}</p>
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {loi}
+        </p>
       ) : lichSu === null ? (
-        <p role="status" className="text-sm text-slate-600">Đang tải lịch sử hồ sơ…</p>
+        <p role="status" className="text-sm text-slate-600">
+          Đang tải lịch sử hồ sơ…
+        </p>
       ) : lichSu.length === 0 ? (
         <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           Chưa có lần trình kế hoạch nào.
