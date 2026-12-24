@@ -38,7 +38,6 @@ class QuanLyDuongDanTepServiceTest {
         assertEquals(file.toRealPath(), service.resolve(root, file.toString(), true));
     }
 
-
     @Test
     void vanDocDuocDuongDanTuongDoiCuTinhTuThuMucChayBackend() throws Exception {
         Path thuMucChay = Path.of("").toAbsolutePath().normalize();
@@ -67,7 +66,8 @@ class QuanLyDuongDanTepServiceTest {
         Path root = Files.createDirectories(thuMucTam.resolve("bien-ban"));
         Files.writeString(thuMucTam.resolve("ngoai.txt"), "khong duoc doc");
 
-        var loi = assertThrows(ResponseStatusException.class,
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.resolve(root, "../ngoai.txt", true));
 
         assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
@@ -77,7 +77,8 @@ class QuanLyDuongDanTepServiceTest {
     void bao404KhiTepBatBuocTonTaiNhungBiThieu() throws Exception {
         Path root = Files.createDirectories(thuMucTam.resolve("ket-luan"));
 
-        var loi = assertThrows(ResponseStatusException.class,
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.resolve(root, "khong-co.pdf", true));
 
         assertEquals(HttpStatus.NOT_FOUND, loi.getStatusCode());

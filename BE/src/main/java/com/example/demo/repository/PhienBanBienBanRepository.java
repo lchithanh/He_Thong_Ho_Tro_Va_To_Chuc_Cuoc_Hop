@@ -16,6 +16,7 @@ public interface PhienBanBienBanRepository
 
     interface SoPhienBanMoiNhat {
         Integer getBienBanId();
+
         Integer getSoPhienBan();
     }
 
@@ -29,14 +30,12 @@ public interface PhienBanBienBanRepository
             @Param("bienBanIds") List<Integer> bienBanIds);
 
     // Danh sách phiên bản, mới nhất trước.
-    List<PhienBanBienBan>
-            findByBienBan_BienBanIdOrderBySoPhienBanDesc(
-                    Integer bienBanId);
+    List<PhienBanBienBan> findByBienBan_BienBanIdOrderBySoPhienBanDesc(
+            Integer bienBanId);
 
     // Phiên bản có số phiên bản lớn nhất.
-    Optional<PhienBanBienBan>
-            findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(
-                    Integer bienBanId);
+    Optional<PhienBanBienBan> findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(
+            Integer bienBanId);
 
     @Query("""
             SELECT COALESCE(MAX(pb.soPhienBan), 0)

@@ -1,4 +1,5 @@
 package com.example.demo.repository;
+
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Lock;
@@ -24,11 +25,13 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
     // Lấy biểu quyết theo trạng thái
     List<BieuQuyet> findByTrangThai(String trangThai);
 
-    List<BieuQuyet> findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(Integer cuocHopId, String trangThai);
+    List<BieuQuyet> findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(
+            Integer cuocHopId,
+            String trangThai);
 
     // Lấy biểu quyết do một người tạo
     List<BieuQuyet> findByNguoiTao_NguoiDungId(Integer nguoiDungId);
-    
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT bq
@@ -38,8 +41,8 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
             """)
     Optional<BieuQuyet> findByIdAndCuocHopIdForUpdate(
             @Param("bieuQuyetId") Integer bieuQuyetId,
-            @Param("cuocHopId") Integer cuocHopId
-    );
+            @Param("cuocHopId") Integer cuocHopId);
+
     @Query("""
             SELECT bq
             FROM BieuQuyet bq
@@ -61,9 +64,8 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
     List<BieuQuyet> timBieuQuyetDangMoCuaThanhVien(
             @Param("cuocHopId") Integer cuocHopId,
             @Param("nguoiDungId") Integer nguoiDungId,
-            @Param("hienTai") LocalDateTime hienTai
-    );
-    
+            @Param("hienTai") LocalDateTime hienTai);
+
     @Query("""
             SELECT bq
             FROM BieuQuyet bq
@@ -80,14 +82,13 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
             """)
     List<BieuQuyet> timBieuQuyetDaDongCuaThanhVien(
             @Param("cuocHopId") Integer cuocHopId,
-            @Param("nguoiDungId") Integer nguoiDungId
-    );
-    
+            @Param("nguoiDungId") Integer nguoiDungId);
 
     List<BieuQuyet> findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(Integer cuocHopId);
-    
+
     interface PhienHetHan {
         Integer getCuocHopId();
+
         Integer getBieuQuyetId();
     }
 
@@ -100,6 +101,5 @@ public interface BieuQuyetRepository extends JpaRepository<BieuQuyet, Integer> {
             order by b.thoiGianKetThuc, b.bieuQuyetId
             """)
     List<PhienHetHan> timPhienDangMoDaHetHan(
-            @Param("hienTai") LocalDateTime hienTai
-    );
+            @Param("hienTai") LocalDateTime hienTai);
 }

@@ -26,17 +26,13 @@ import java.util.Map;
 @Component
 public class AiGeminiClient {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(AiGeminiClient.class);
+    private static final Logger log = LoggerFactory.getLogger(AiGeminiClient.class);
 
-    private static final String BASE_URL =
-            "https://generativelanguage.googleapis.com/v1beta";
+    private static final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
-    private static final Duration CONNECT_TIMEOUT =
-            Duration.ofSeconds(15);
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(15);
 
-    private static final Duration REQUEST_TIMEOUT =
-            Duration.ofMinutes(5);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(5);
 
     private final AiGeminiConfig config;
     private final HttpClient client;
@@ -54,12 +50,12 @@ public class AiGeminiClient {
 
         this(
                 config,
-                HttpClient.newBuilder()
+                HttpClient
+                        .newBuilder()
                         .version(HttpClient.Version.HTTP_1_1)
                         .connectTimeout(CONNECT_TIMEOUT)
                         .followRedirects(HttpClient.Redirect.NEVER)
-                        .build()
-        );
+                        .build());
     }
 
     /**
@@ -69,24 +65,23 @@ public class AiGeminiClient {
      */
     AiGeminiClient(
             AiGeminiConfig config,
-            HttpClient client
-    ) {
+            HttpClient client) {
 
         this.config = config;
         this.client = client;
         this.objectMapper = new ObjectMapper();
 
-        log.info(
-                "Gemini initialized: enabled={}, "
-                        + "keyConfigured={}, "
-                        + "transcriptionModel={}, "
-                        + "analysisModel={}",
-                config.enabled(),
-                config.apiKey() != null
-                        && !config.apiKey().isBlank(),
-                config.transcriptionModel(),
-                config.analysisModel()
-        );
+        log
+                .info(
+                        "Gemini initialized: enabled={}, "
+                                + "keyConfigured={}, "
+                                + "transcriptionModel={}, "
+                                + "analysisModel={}",
+                        config.enabled(),
+                        config.apiKey() != null
+                                && !config.apiKey().isBlank(),
+                        config.transcriptionModel(),
+                        config.analysisModel());
     }
 
     // ==================================================
@@ -95,8 +90,7 @@ public class AiGeminiClient {
 
     public AiGeminiResult generate(
             String model,
-            List<Map<String, Object>> parts
-    ) {
+            List<Map<String, Object>> parts) {
 
         validateRequest(model, parts);
 
@@ -110,18 +104,19 @@ public class AiGeminiClient {
 
         } catch (AiGeminiException firstError) {
 
-            if (!AiGeminiRetryPolicy.isRetryable(
-                    firstError.providerStatus())) {
+            if (!AiGeminiRetryPolicy
+                    .isRetryable(
+                            firstError.providerStatus())) {
 
                 throw firstError;
             }
 
-            log.warn(
-                    "Gemini temporary failure: "
-                            + "model={}, HTTP={}, retry=1",
-                    model,
-                    firstError.providerStatus()
-            );
+            log
+                    .warn(
+                            "Gemini temporary failure: "
+                                    + "model={}, HTTP={}, retry=1",
+                            model,
+                            firstError.providerStatus());
 
             AiGeminiRetryPolicy.pauseBeforeRetry();
         }
@@ -136,34 +131,35 @@ public class AiGeminiClient {
 
         } catch (AiGeminiException retryError) {
 
-            if (!AiGeminiRetryPolicy.isRetryable(
-                    retryError.providerStatus())) {
+            if (!AiGeminiRetryPolicy
+                    .isRetryable(
+                            retryError.providerStatus())) {
 
                 throw retryError;
             }
 
-            String fallbackModel =
-                    config.fallbackModelFor(model);
+            String fallbackModel = config.fallbackModelFor(model);
 
-            if (!AiGeminiRetryPolicy.canFallback(
-                    model,
-                    fallbackModel)) {
+            if (!AiGeminiRetryPolicy
+                    .canFallback(
+                            model,
+                            fallbackModel)) {
 
-                log.warn(
-                        "Gemini fallback unavailable: model={}",
-                        model
-                );
+                log
+                        .warn(
+                                "Gemini fallback unavailable: model={}",
+                                model);
 
                 throw retryError;
             }
 
-            log.warn(
-                    "Gemini switching model: "
-                            + "primary={}, fallback={}, HTTP={}",
-                    model,
-                    fallbackModel,
-                    retryError.providerStatus()
-            );
+            log
+                    .warn(
+                            "Gemini switching model: "
+                                    + "primary={}, fallback={}, HTTP={}",
+                            model,
+                            fallbackModel,
+                            retryError.providerStatus());
 
             AiGeminiRetryPolicy.pauseBeforeFallback();
 
@@ -188,10 +184,16 @@ public class AiGeminiClient {
     private synchronized void beforeMinutes() {
         long now = System.nanoTime();
         if (minutesQuotaUntil != 0 && now - minutesQuotaUntil < 0)
-            throw new AiGeminiException("Gemini đã báo vượt hạn mức (HTTP 429). Tạm ngừng yêu cầu mới trong 30 giây; hạn mức có thể cần thời gian lâu hơn để phục hồi.", 0, "AI_RATE_LIMIT_COOLDOWN");
+            throw new AiGeminiException(
+                    "Gemini đã báo vượt hạn mức (HTTP 429). Tạm ngừng yêu cầu mới trong 30 giây; hạn mức có thể cần thời gian lâu hơn để phục hồi.",
+                    0,
+                    "AI_RATE_LIMIT_COOLDOWN");
         if (minutesBlockedUntil != 0) {
             if (now - minutesBlockedUntil < 0 || minutesProbe)
-                throw new AiGeminiException("Gemini vừa lỗi nhiều lần. Hãy chờ tối đa 30 giây hoặc dùng bản dự thảo hệ thống.", 0, "AI_CIRCUIT_OPEN");
+                throw new AiGeminiException(
+                        "Gemini vừa lỗi nhiều lần. Hãy chờ tối đa 30 giây hoặc dùng bản dự thảo hệ thống.",
+                        0,
+                        "AI_CIRCUIT_OPEN");
             minutesProbe = true;
         }
     }
@@ -202,7 +204,8 @@ public class AiGeminiClient {
         if (error == null) {
             minutesFailures = 0;
             minutesBlockedUntil = 0;
-        } else if (error.transientProviderFailure() || "AI_CONNECTION".equals(error.code())
+        } else if (error.transientProviderFailure()
+                || "AI_CONNECTION".equals(error.code())
                 || "AI_TIMEOUT".equals(error.code())) {
             if (++minutesFailures >= 3 || minutesProbe)
                 minutesBlockedUntil = System.nanoTime() + Duration.ofSeconds(30).toNanos();
@@ -213,7 +216,9 @@ public class AiGeminiClient {
         minutesProbe = false;
     }
 
-    public AiGeminiResult generateMinutes(String model, List<Map<String, Object>> parts,
+    public AiGeminiResult generateMinutes(
+            String model,
+            List<Map<String, Object>> parts,
             boolean deep) {
         validateRequest(model, parts);
         beforeMinutes();
@@ -228,30 +233,46 @@ public class AiGeminiClient {
         }
     }
 
-    private AiGeminiResult generateMinutesWithinBudget(String model, List<Map<String, Object>> parts,
+    private AiGeminiResult generateMinutesWithinBudget(
+            String model,
+            List<Map<String, Object>> parts,
             boolean deep) {
         Duration budget = Duration.ofSeconds(deep ? 120 : 45);
         long start = System.nanoTime();
         try {
             return generateOnce(model, parts, budget);
         } catch (AiGeminiException error) {
-            if (!error.transientProviderFailure()) throw error;
+            if (!error.transientProviderFailure())
+                throw error;
             String fallbackModel = config.fallbackModelFor(model);
             Duration remaining = budget.minusNanos(System.nanoTime() - start);
             if (!AiGeminiRetryPolicy.canFallback(model, fallbackModel)
-                    || remaining.compareTo(Duration.ofSeconds(1)) < 0) throw error;
-            log.warn("Gemini minutes switching model: primary={}, fallback={}, HTTP={}, remainingMs={}",
-                    model, fallbackModel, error.providerStatus(), remaining.toMillis());
+                    || remaining.compareTo(Duration.ofSeconds(1)) < 0)
+                throw error;
+            log
+                    .warn(
+                            "Gemini minutes switching model: primary={}, fallback={}, HTTP={}, remainingMs={}",
+                            model,
+                            fallbackModel,
+                            error.providerStatus(),
+                            remaining.toMillis());
             try {
                 var result = generateOnce(fallbackModel, parts, remaining);
-                return new AiGeminiResult(result.model(), result.text(), result.promptTokens(),
-                        result.outputTokens(), result.totalTokens(),
+                return new AiGeminiResult(
+                        result.model(),
+                        result.text(),
+                        result.promptTokens(),
+                        result.outputTokens(),
+                        result.totalTokens(),
                         "Model chính " + model + " gặp lỗi: " + error.diagnostic()
                                 + ". Đã dùng model dự phòng " + result.model() + ".");
             } catch (AiGeminiException fallbackError) {
-                throw new AiGeminiException("Model chính " + model + ": " + error.diagnostic()
-                        + ". Model dự phòng " + fallbackModel + ": " + fallbackError.getMessage(),
-                        fallbackError.providerStatus(), fallbackError.code());
+                throw new AiGeminiException(
+                        "Model chính " + model + ": " + error.diagnostic()
+                                + ". Model dự phòng " + fallbackModel + ": "
+                                + fallbackError.getMessage(),
+                        fallbackError.providerStatus(),
+                        fallbackError.code());
             }
         }
     }
@@ -262,12 +283,13 @@ public class AiGeminiClient {
 
     private AiGeminiResult generateOnce(
             String model,
-            List<Map<String, Object>> parts
-    ) {
+            List<Map<String, Object>> parts) {
         return generateOnce(model, parts, REQUEST_TIMEOUT);
     }
 
-    private AiGeminiResult generateOnce(String model, List<Map<String, Object>> parts,
+    private AiGeminiResult generateOnce(
+            String model,
+            List<Map<String, Object>> parts,
             Duration timeout) {
         validateRequest(model, parts);
 
@@ -284,66 +306,57 @@ public class AiGeminiClient {
 
         try {
 
-            String jsonBody =
-                    objectMapper.writeValueAsString(
-                            requestBody
-                    );
+            String jsonBody = objectMapper
+                    .writeValueAsString(
+                            requestBody);
 
-            HttpRequest request =
-                    HttpRequest.newBuilder()
-                            .uri(URI.create(endpoint))
-                            .header(
-                                    "x-goog-api-key",
-                                    apiKey
-                            )
-                            .header(
-                                    "Content-Type",
-                                    "application/json"
-                            )
-                            .header(
-                                    "Accept",
-                                    "application/json"
-                            )
-                            .timeout(timeout)
-                            .POST(
-                                    HttpRequest.BodyPublishers
-                                            .ofString(
-                                                    jsonBody,
-                                                    StandardCharsets.UTF_8
-                                            )
-                            )
-                            .build();
+            HttpRequest request = HttpRequest
+                    .newBuilder()
+                    .uri(URI.create(endpoint))
+                    .header(
+                            "x-goog-api-key",
+                            apiKey)
+                    .header(
+                            "Content-Type",
+                            "application/json")
+                    .header(
+                            "Accept",
+                            "application/json")
+                    .timeout(timeout)
+                    .POST(
+                            HttpRequest.BodyPublishers
+                                    .ofString(
+                                            jsonBody,
+                                            StandardCharsets.UTF_8))
+                    .build();
 
-            log.info(
-                    "Gemini request started: "
-                            + "model={}, parts={}",
-                    model,
-                    parts.size()
-            );
+            log
+                    .info(
+                            "Gemini request started: "
+                                    + "model={}, parts={}",
+                            model,
+                            parts.size());
 
-            HttpResponse<String> response =
-                    client.send(
+            HttpResponse<String> response = client
+                    .send(
                             request,
                             HttpResponse.BodyHandlers
                                     .ofString(
-                                            StandardCharsets.UTF_8
-                                    )
-                    );
+                                            StandardCharsets.UTF_8));
 
             int status = response.statusCode();
 
-            long duration =
-                    System.currentTimeMillis() - startTime;
+            long duration = System.currentTimeMillis() - startTime;
 
-            log.info(
-                    "Gemini response received: "
-                            + "model={}, HTTP={}, "
-                            + "protocol={}, durationMs={}",
-                    model,
-                    status,
-                    response.version(),
-                    duration
-            );
+            log
+                    .info(
+                            "Gemini response received: "
+                                    + "model={}, HTTP={}, "
+                                    + "protocol={}, durationMs={}",
+                            model,
+                            status,
+                            response.version(),
+                            duration);
 
             // ------------------------------------------
             // XU LY HTTP ERROR
@@ -353,9 +366,13 @@ public class AiGeminiClient {
 
                 String reason = logProviderError(model, status, response.body());
                 if ("API_KEY_INVALID".equals(reason) || "API_KEY_EXPIRED".equals(reason))
-                    throw new AiGeminiException("Gemini từ chối API Key (" + reason + "). Kiểm tra lại khóa API.", status, "AI_AUTHENTICATION");
+                    throw new AiGeminiException(
+                            "Gemini từ chối API Key (" + reason + "). Kiểm tra lại khóa API.",
+                            status,
+                            "AI_AUTHENTICATION");
                 String message = describeStatus(status);
-                if (!"UNKNOWN".equals(reason)) message += " (" + reason + ")";
+                if (!"UNKNOWN".equals(reason))
+                    message += " (" + reason + ")";
                 throw new AiGeminiException(message, status);
             }
 
@@ -363,23 +380,21 @@ public class AiGeminiClient {
             // DOC KET QUA JSON
             // ------------------------------------------
 
-            Map<?, ?> responseBody =
-                    objectMapper.readValue(
+            Map<?, ?> responseBody = objectMapper
+                    .readValue(
                             response.body(),
-                            Map.class
-                    );
+                            Map.class);
 
-            AiGeminiResult result =
-                    parse(model, responseBody);
+            AiGeminiResult result = parse(model, responseBody);
 
-            log.info(
-                    "Gemini request completed: "
-                            + "model={}, durationMs={}, "
-                            + "totalTokens={}",
-                    result.model(),
-                    duration,
-                    result.totalTokens()
-            );
+            log
+                    .info(
+                            "Gemini request completed: "
+                                    + "model={}, durationMs={}, "
+                                    + "totalTokens={}",
+                            result.model(),
+                            duration,
+                            result.totalTokens());
 
             return result;
 
@@ -391,61 +406,76 @@ public class AiGeminiClient {
 
             Thread.currentThread().interrupt();
 
-            log.warn(
-                    "Gemini request interrupted: model={}",
-                    model
-            );
+            log
+                    .warn(
+                            "Gemini request interrupted: model={}",
+                            model);
 
             throw new AiGeminiException(
                     "Yêu cầu xử lý AI đã bị gián đoạn.",
-                    0, "AI_INTERRUPTED"
-            );
+                    0,
+                    "AI_INTERRUPTED");
 
         } catch (java.net.http.HttpTimeoutException e) {
-            log.warn("Gemini request timed out: model={}, durationMs={}",
-                    model, System.currentTimeMillis() - startTime);
-            throw new AiGeminiException("AI đã hết thời gian chờ. Hãy thử lại sau.", 0, "AI_TIMEOUT");
+            log
+                    .warn(
+                            "Gemini request timed out: model={}, durationMs={}",
+                            model,
+                            System.currentTimeMillis() - startTime);
+            throw new AiGeminiException(
+                    "AI đã hết thời gian chờ. Hãy thử lại sau.",
+                    0,
+                    "AI_TIMEOUT");
 
         } catch (IOException e) {
 
-            log.warn(
-                    "Gemini connection failed: "
-                            + "model={}, exception={}, durationMs={}",
-                    model,
-                    e.getClass().getSimpleName(),
-                    System.currentTimeMillis() - startTime
-            );
+            log
+                    .warn(
+                            "Gemini connection failed: "
+                                    + "model={}, exception={}, durationMs={}",
+                            model,
+                            e.getClass().getSimpleName(),
+                            System.currentTimeMillis() - startTime);
 
             throw new AiGeminiException(
                     "Không thể kết nối dịch vụ AI. Kiểm tra kết nối mạng phía máy chủ.",
-                    0, "AI_CONNECTION"
-            );
+                    0,
+                    "AI_CONNECTION");
 
         } catch (RuntimeException e) {
 
-            log.warn(
-                    "Gemini processing failed: "
-                            + "model={}, exception={}",
-                    model,
-                    e.getClass().getSimpleName()
-            );
+            log
+                    .warn(
+                            "Gemini processing failed: "
+                                    + "model={}, exception={}",
+                            model,
+                            e.getClass().getSimpleName());
 
             throw new AiGeminiException(
                     "Không thể xử lý dữ liệu Gemini.",
-                    0
-            );
+                    0);
         }
     }
 
     // Dedicated transcription models consume audio only, not a generic text instruction.
     // Keep the existing request shape for normal multimodal analysis/minutes calls.
     static Map<String, Object> requestBody(String model, List<Map<String, Object>> parts) {
-        boolean transcription = model.equals("gemini-transcribe-1") || model.equals("gemini-3.5-transcribe");
-        var audioParts = parts.stream().filter(part -> part.get("inlineData") instanceof Map<?, ?> data
-                && data.get("mimeType") instanceof String mime && mime.startsWith("audio/")).toList();
+        boolean transcription = model.equals("gemini-transcribe-1")
+                || model.equals("gemini-3.5-transcribe");
+        var audioParts = parts
+                .stream()
+                .filter(
+                        part -> part.get("inlineData") instanceof Map<?, ?> data
+                                && data.get("mimeType") instanceof String mime
+                                && mime.startsWith("audio/"))
+                .toList();
         if (transcription && !audioParts.isEmpty()) {
-            return Map.of("contents", List.of(Map.of("parts", audioParts)),
-                    "generationConfig", Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")));
+            return Map
+                    .of(
+                            "contents",
+                            List.of(Map.of("parts", audioParts)),
+                            "generationConfig",
+                            Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")));
         }
         return Map.of("contents", List.of(Map.of("parts", parts)));
     }
@@ -456,15 +486,14 @@ public class AiGeminiClient {
 
     private void validateRequest(
             String model,
-            List<Map<String, Object>> parts
-    ) {
+            List<Map<String, Object>> parts) {
 
         if (!config.enabled()) {
 
             throw new AiGeminiException(
                     "Chức năng AI chưa được bật.",
-                    0, "AI_DISABLED"
-            );
+                    0,
+                    "AI_DISABLED");
         }
 
         if (config.apiKey() == null
@@ -472,8 +501,8 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Chưa cấu hình Gemini API Key.",
-                    0, "AI_KEY_MISSING"
-            );
+                    0,
+                    "AI_KEY_MISSING");
         }
 
         if (model == null
@@ -481,16 +510,16 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Tên model Gemini không hợp lệ.",
-                    0, "AI_MODEL_INVALID"
-            );
+                    0,
+                    "AI_MODEL_INVALID");
         }
 
         if (parts == null || parts.isEmpty()) {
 
             throw new AiGeminiException(
                     "Không có dữ liệu gửi đến AI.",
-                    0, "AI_INPUT_EMPTY"
-            );
+                    0,
+                    "AI_INPUT_EMPTY");
         }
     }
 
@@ -501,28 +530,23 @@ public class AiGeminiClient {
     private String logProviderError(
             String model,
             int httpStatus,
-            String body
-    ) {
+            String body) {
 
         String providerStatus = "UNKNOWN";
         String reason = "UNKNOWN";
 
         try {
 
-            Map<?, ?> root =
-                    objectMapper.readValue(
+            Map<?, ?> root = objectMapper
+                    .readValue(
                             body,
-                            Map.class
-                    );
+                            Map.class);
 
-            if (root.get("error")
-                    instanceof Map<?, ?> error) {
+            if (root.get("error") instanceof Map<?, ?> error) {
 
-                providerStatus =
-                        safeCode(error.get("status"));
+                providerStatus = safeCode(error.get("status"));
 
-                if (error.get("details")
-                        instanceof List<?> details) {
+                if (error.get("details") instanceof List<?> details) {
 
                     for (Object item : details) {
 
@@ -530,8 +554,7 @@ public class AiGeminiClient {
                                 && detail.get("reason") != null) {
 
                             reason = safeCode(
-                                    detail.get("reason")
-                            );
+                                    detail.get("reason"));
 
                             break;
                         }
@@ -544,14 +567,14 @@ public class AiGeminiClient {
             // Khong ghi raw response de tranh lo du lieu.
         }
 
-        log.warn(
-                "Gemini provider error: "
-                        + "model={}, HTTP={}, status={}, reason={}",
-                model,
-                httpStatus,
-                providerStatus,
-                reason
-        );
+        log
+                .warn(
+                        "Gemini provider error: "
+                                + "model={}, HTTP={}, status={}, reason={}",
+                        model,
+                        httpStatus,
+                        providerStatus,
+                        reason);
         return reason;
     }
 
@@ -574,34 +597,34 @@ public class AiGeminiClient {
 
         return switch (status) {
 
-            case 400 ->
-                    "Gemini từ chối dữ liệu "
-                            + "hoặc cấu trúc yêu cầu.";
+        case 400 ->
+            "Gemini từ chối dữ liệu "
+                    + "hoặc cấu trúc yêu cầu.";
 
-            case 401 ->
-                    "Gemini không xác thực được yêu cầu.";
+        case 401 ->
+            "Gemini không xác thực được yêu cầu.";
 
-            case 403 ->
-                    "Không có quyền truy cập Gemini API.";
+        case 403 ->
+            "Không có quyền truy cập Gemini API.";
 
-            case 404 ->
-                    "Không tìm thấy model hoặc endpoint Gemini.";
+        case 404 ->
+            "Không tìm thấy model hoặc endpoint Gemini.";
 
-            case 408 ->
-                    "Yêu cầu Gemini đã hết thời gian chờ.";
+        case 408 ->
+            "Yêu cầu Gemini đã hết thời gian chờ.";
 
-            case 413 ->
-                    "Dữ liệu gửi đến Gemini quá lớn.";
+        case 413 ->
+            "Dữ liệu gửi đến Gemini quá lớn.";
 
-            case 429 ->
-                    "Đã vượt hạn mức sử dụng Gemini API. "
-                            + "Vui lòng thử lại sau.";
+        case 429 ->
+            "Đã vượt hạn mức sử dụng Gemini API. "
+                    + "Vui lòng thử lại sau.";
 
-            case 500, 502, 503, 504 ->
-                    "Dịch vụ Gemini đang gặp lỗi tạm thời.";
+        case 500, 502, 503, 504 ->
+            "Dịch vụ Gemini đang gặp lỗi tạm thời.";
 
-            default ->
-                    "Dịch vụ AI từ chối yêu cầu.";
+        default ->
+            "Dịch vụ AI từ chối yêu cầu.";
         };
     }
 
@@ -611,79 +634,83 @@ public class AiGeminiClient {
 
     static AiGeminiResult parse(
             String model,
-            Map<?, ?> response
-    ) {
+            Map<?, ?> response) {
 
         if (response == null) {
 
             throw new AiGeminiException(
                     "AI không trả về dữ liệu.",
-                    0
-            );
+                    0);
         }
 
-        if (!(response.get("candidates")
-                instanceof List<?> candidates)
+        if (!(response.get("candidates") instanceof List<?> candidates)
                 || candidates.isEmpty()) {
 
             throw new AiGeminiException(
                     "AI không trả về kết quả.",
-                    0
-            );
+                    0);
         }
 
-        if (!(candidates.getFirst()
-                instanceof Map<?, ?> candidate)) {
+        if (!(candidates.getFirst() instanceof Map<?, ?> candidate)) {
 
             throw new AiGeminiException(
                     "Cấu trúc kết quả AI không hợp lệ.",
-                    0
-            );
+                    0);
         }
 
         String finishReason = safeCode(candidate.get("finishReason"));
         boolean hasContent = candidate.get("content") instanceof Map<?, ?>;
         boolean hasSafetyRatings = candidate.get("safetyRatings") instanceof List<?>;
-        log.debug("Gemini candidate: model={}, finishReason={}, hasContent={}, hasSafetyRatings={}",
-                model, finishReason, hasContent, hasSafetyRatings);
+        log
+                .debug(
+                        "Gemini candidate: model={}, finishReason={}, hasContent={}, hasSafetyRatings={}",
+                        model,
+                        finishReason,
+                        hasContent,
+                        hasSafetyRatings);
         boolean blocked = response.get("promptFeedback") instanceof Map<?, ?> feedback
                 && feedback.get("blockReason") != null
                 && !"BLOCK_REASON_UNSPECIFIED".equals(feedback.get("blockReason"));
         if (candidate.get("safetyRatings") instanceof List<?> ratings) {
             for (Object rating : ratings) {
-                if (rating instanceof Map<?, ?> r && Boolean.TRUE.equals(r.get("blocked"))) blocked = true;
+                if (rating instanceof Map<?, ?> r && Boolean.TRUE.equals(r.get("blocked")))
+                    blocked = true;
             }
         }
         if (blocked) {
-            throw new AiGeminiException("Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.", 0, "AI_CONTENT_BLOCKED");
+            throw new AiGeminiException(
+                    "Gemini đã chặn nội dung. Vui lòng rà soát bản ghi.",
+                    0,
+                    "AI_CONTENT_BLOCKED");
         }
         if (!"STOP".equals(candidate.get("finishReason"))) {
             log.warn("Gemini incomplete response: model={}, finishReason={}", model, finishReason);
 
             throw new AiGeminiException(
                     "AI không trả về kết quả hoàn chỉnh.",
-                    0
-            );
+                    0);
         }
 
-        if (!(candidate.get("content")
-                instanceof Map<?, ?> content)) {
+        if (!(candidate.get("content") instanceof Map<?, ?> content)) {
             log.warn("Gemini STOP without content: model={}", model);
 
             throw new AiGeminiException(
                     "AI không trả về nội dung hợp lệ. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0, "AI_RESPONSE_INVALID"
-            );
+                    0,
+                    "AI_RESPONSE_INVALID");
         }
 
-        if (!(content.get("parts")
-                instanceof List<?> parts)) {
-            log.warn("Gemini response without parts: model={}, finishReason={}", model, finishReason);
+        if (!(content.get("parts") instanceof List<?> parts)) {
+            log
+                    .warn(
+                            "Gemini response without parts: model={}, finishReason={}",
+                            model,
+                            finishReason);
 
             throw new AiGeminiException(
                     "Không tìm thấy nội dung phản hồi AI. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0, "AI_RESPONSE_INVALID"
-            );
+                    0,
+                    "AI_RESPONSE_INVALID");
         }
 
         StringBuilder text = new StringBuilder();
@@ -702,19 +729,14 @@ public class AiGeminiClient {
             String value = null;
 
             // Uu tien truong text thong thuong.
-            if (partData.get("text")
-                    instanceof String directText
+            if (partData.get("text") instanceof String directText
                     && !directText.isBlank()) {
 
                 value = directText;
 
-            } else if (
-                    partData.get("audioTranscription")
-                            instanceof Map<?, ?> transcription
-                    && transcription.get("text")
-                            instanceof String audioText
-                    && !audioText.isBlank()
-            ) {
+            } else if (partData.get("audioTranscription") instanceof Map<?, ?> transcription
+                    && transcription.get("text") instanceof String audioText
+                    && !audioText.isBlank()) {
 
                 value = audioText;
             }
@@ -725,35 +747,36 @@ public class AiGeminiClient {
             }
         }
 
-        String resultText =
-                text.toString().strip();
+        String resultText = text.toString().strip();
 
         if (resultText.isBlank()) {
-            log.warn("Gemini response has no transcript text: model={}, finishReason={}, parts={}", model, finishReason, parts.size());
+            log
+                    .warn(
+                            "Gemini response has no transcript text: model={}, finishReason={}, parts={}",
+                            model,
+                            finishReason,
+                            parts.size());
 
             throw new AiGeminiException(
                     "AI trả về nội dung rỗng. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0, "AI_RESPONSE_INVALID"
-            );
+                    0,
+                    "AI_RESPONSE_INVALID");
         }
 
         // ----------------------------------------------
         // DOC THONG TIN TOKEN
         // ----------------------------------------------
 
-        Map<?, ?> usage =
-                response.get("usageMetadata")
-                        instanceof Map<?, ?> metadata
-                        ? metadata
-                        : Map.of();
+        Map<?, ?> usage = response.get("usageMetadata") instanceof Map<?, ?> metadata
+                ? metadata
+                : Map.of();
 
         return new AiGeminiResult(
                 model,
                 resultText,
                 number(usage.get("promptTokenCount")),
                 number(usage.get("candidatesTokenCount")),
-                number(usage.get("totalTokenCount"))
-        );
+                number(usage.get("totalTokenCount")));
     }
 
     // ==================================================

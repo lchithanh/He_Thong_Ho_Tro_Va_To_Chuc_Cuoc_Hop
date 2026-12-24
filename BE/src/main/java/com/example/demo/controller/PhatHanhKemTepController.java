@@ -17,8 +17,11 @@ public class PhatHanhKemTepController {
     private final NguoiDungHienTaiService nguoiDung;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Object phatHanh(@PathVariable("hop") int hop, @PathVariable("loai") String loai,
-                           @RequestParam("tep") MultipartFile tep, Authentication auth) throws IOException {
+    public Object phatHanh(
+            @PathVariable("hop") int hop,
+            @PathVariable("loai") String loai,
+            @RequestParam("tep") MultipartFile tep,
+            Authentication auth) throws IOException {
         return service.phatHanh(hop, loai, nguoiDung.layNguoiDungId(auth), tep);
     }
 }

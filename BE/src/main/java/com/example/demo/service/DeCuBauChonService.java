@@ -27,7 +27,13 @@ public class DeCuBauChonService {
         return truyVanDeCuBauChon.layDeCu(bauId, nguoiId, chuTri);
     }
 
-    int taoUngVien(int bauId, Integer nguoiId, String ten, String donVi, String chucVu, String trangThai) {
+    int taoUngVien(
+            int bauId,
+            Integer nguoiId,
+            String ten,
+            String donVi,
+            String chucVu,
+            String trangThai) {
         var key = new GeneratedKeyHolder();
         truyVanDeCuBauChon.taoUngVien(bauId, nguoiId, ten, donVi, chucVu, trangThai, key);
         return Objects.requireNonNull(key.getKey()).intValue();
@@ -39,7 +45,8 @@ public class DeCuBauChonService {
 
     String sach(String value, boolean required) {
         String s = value == null ? "" : value.strip().replaceAll("\\s+", " ");
-        if ((required && s.isBlank()) || s.length()>255) throw loi(HttpStatus.BAD_REQUEST, "Kiểm tra họ tên, đơn vị và chức vụ");
+        if ((required && s.isBlank()) || s.length() > 255)
+            throw loi(HttpStatus.BAD_REQUEST, "Kiểm tra họ tên, đơn vị và chức vụ");
         return s;
     }
 
@@ -48,12 +55,15 @@ public class DeCuBauChonService {
     }
 
     List<Nguoi> chonUngVien(List<Integer> ids) {
-        if (ids == null || ids.isEmpty() || ids.stream().anyMatch(Objects::isNull)
+        if (ids == null
+                || ids.isEmpty()
+                || ids.stream().anyMatch(Objects::isNull)
                 || new HashSet<>(ids).size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn danh sách ứng viên không trùng");
         }
         var daChon = danhSachUngVien().stream().filter(n -> ids.contains(n.nguoiDungId())).toList();
-        if (daChon.size() != ids.size()) throw loi(HttpStatus.BAD_REQUEST, "Ứng viên phải là tài khoản hoạt động");
+        if (daChon.size() != ids.size())
+            throw loi(HttpStatus.BAD_REQUEST, "Ứng viên phải là tài khoản hoạt động");
         return daChon;
     }
 

@@ -21,8 +21,10 @@ public class PhieuBauChonRepository {
     }
 
     public int ganCuTri(Integer vongId, Integer id) {
-        return jdbc.sql("INSERT INTO cu_tri_vong_bau (vong_bau_id, nguoi_dung_id) VALUES (?, ?)")
-                    .params(vongId, id).update();
+        return jdbc
+                .sql("INSERT INTO cu_tri_vong_bau (vong_bau_id, nguoi_dung_id) VALUES (?, ?)")
+                .params(vongId, id)
+                .update();
     }
 
     public int danhDauDaBoPhieuKin(Integer vongId, Integer nguoiDungId) {
@@ -33,38 +35,59 @@ public class PhieuBauChonRepository {
     }
 
     public int luuPhieuKin(Integer vongId, String maPhieu) {
-        return jdbc.sql("INSERT INTO phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, thoi_gian_gui) VALUES (?, ?, NULL, NULL)")
-                    .params(vongId, maPhieu).update();
+        return jdbc
+                .sql(
+                        "INSERT INTO phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, thoi_gian_gui) VALUES (?, ?, NULL, NULL)")
+                .params(vongId, maPhieu)
+                .update();
     }
 
     public int luuLuaChonKin(Integer vongId, String maPhieu, Integer id) {
-        return jdbc.sql("INSERT INTO lua_chon_phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, NULL, ?)")
-                        .params(vongId, maPhieu, id).update();
+        return jdbc
+                .sql(
+                        "INSERT INTO lua_chon_phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, NULL, ?)")
+                .params(vongId, maPhieu, id)
+                .update();
     }
 
     public int luuPhieuCongKhai(Integer vongId, String maPhieu, Integer nguoiDungId) {
-        return jdbc.sql("INSERT INTO phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id) VALUES (?, ?, ?)")
-                .params(vongId, maPhieu, nguoiDungId).update();
+        return jdbc
+                .sql(
+                        "INSERT INTO phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id) VALUES (?, ?, ?)")
+                .params(vongId, maPhieu, nguoiDungId)
+                .update();
     }
 
     public int luuLuaChonCongKhai(Integer vongId, String maPhieu, Integer nguoiDungId, Integer id) {
-        return jdbc.sql("INSERT INTO lua_chon_phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, ?, ?)")
-                    .params(vongId, maPhieu, nguoiDungId, id).update();
+        return jdbc
+                .sql(
+                        "INSERT INTO lua_chon_phieu_bau (vong_bau_id, ma_phieu, nguoi_bo_phieu_id, ung_vien_id) VALUES (?, ?, ?, ?)")
+                .params(vongId, maPhieu, nguoiDungId, id)
+                .update();
     }
 
     public Boolean coQuyenBoPhieu(Integer vongId, Integer nguoiDungId) {
-        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM cu_tri_vong_bau WHERE vong_bau_id = ? AND nguoi_dung_id = ?)")
-                .params(vongId, nguoiDungId).query(Boolean.class).single();
+        return jdbc
+                .sql(
+                        "SELECT EXISTS(SELECT 1 FROM cu_tri_vong_bau WHERE vong_bau_id = ? AND nguoi_dung_id = ?)")
+                .params(vongId, nguoiDungId)
+                .query(Boolean.class)
+                .single();
     }
 
     public Boolean daBoPhieu(Integer vongId, Integer nguoiDungId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT EXISTS(SELECT 1 FROM cu_tri_vong_bau c
                    WHERE c.vong_bau_id = :vong AND c.nguoi_dung_id = :nguoi
                      AND (c.da_bo_phieu_kin = 1 OR EXISTS (
                          SELECT 1 FROM phieu_bau p WHERE p.vong_bau_id = c.vong_bau_id
                              AND p.nguoi_bo_phieu_id = c.nguoi_dung_id)))
-                """).param("vong", vongId).param("nguoi", nguoiDungId).query(Boolean.class).single();
+                """)
+                .param("vong", vongId)
+                .param("nguoi", nguoiDungId)
+                .query(Boolean.class)
+                .single();
     }
 
     public List<UngVien> xepHang(Integer vongId) {

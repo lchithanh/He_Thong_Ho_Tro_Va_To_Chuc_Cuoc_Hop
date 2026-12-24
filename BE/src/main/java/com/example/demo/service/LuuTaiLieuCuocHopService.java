@@ -32,8 +32,7 @@ public class LuuTaiLieuCuocHopService {
 
     static final String LOAI_DE_XUAT = "DE_XUAT_CUOC_HOP";
     private static final long DUNG_LUONG_TOI_DA = 10L * 1024 * 1024;
-    private static final Set<String> DINH_DANG_HO_TRO =
-            Set.of("pdf", "doc", "docx", "xls", "xlsx");
+    private static final Set<String> DINH_DANG_HO_TRO = Set.of("pdf", "doc", "docx", "xls", "xlsx");
 
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final TaiLieuCuocHopRepository taiLieuCuocHopRepository;
@@ -49,11 +48,13 @@ public class LuuTaiLieuCuocHopService {
 
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Vui lòng chọn file");
+                    HttpStatus.BAD_REQUEST,
+                    "Vui lòng chọn file");
         }
         if (file.getSize() > DUNG_LUONG_TOI_DA) {
             throw new ResponseStatusException(
-                    HttpStatus.PAYLOAD_TOO_LARGE, "File không được vượt quá 10 MB");
+                    HttpStatus.PAYLOAD_TOO_LARGE,
+                    "File không được vượt quá 10 MB");
         }
 
         String tenGoc = layTenFileGoc(file);
@@ -64,7 +65,8 @@ public class LuuTaiLieuCuocHopService {
 
         if (!DINH_DANG_HO_TRO.contains(dinhDang)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ PDF, Word và Excel");
+                    HttpStatus.BAD_REQUEST,
+                    "Chỉ hỗ trợ PDF, Word và Excel");
         }
 
         Path duongDan = null;
@@ -74,15 +76,16 @@ public class LuuTaiLieuCuocHopService {
             Path fileMoi = Files.createTempFile(thuMuc, "tai-lieu-", "." + dinhDang);
             duongDan = fileMoi;
 
-            TransactionSynchronizationManager.registerSynchronization(
-                    new TransactionSynchronization() {
-                        @Override
-                        public void afterCompletion(int status) {
-                            if (status == STATUS_ROLLED_BACK) {
-                                xoaFileVaGhiLog(fileMoi);
-                            }
-                        }
-                    });
+            TransactionSynchronizationManager
+                    .registerSynchronization(
+                            new TransactionSynchronization() {
+                                @Override
+                                public void afterCompletion(int status) {
+                                    if (status == STATUS_ROLLED_BACK) {
+                                        xoaFileVaGhiLog(fileMoi);
+                                    }
+                                }
+                            });
 
             try (InputStream input = file.getInputStream()) {
                 Files.copy(input, fileMoi, StandardCopyOption.REPLACE_EXISTING);
@@ -90,7 +93,8 @@ public class LuuTaiLieuCuocHopService {
             long kichThuocThucTe = Files.size(fileMoi);
             if (kichThuocThucTe > DUNG_LUONG_TOI_DA) {
                 throw new ResponseStatusException(
-                        HttpStatus.PAYLOAD_TOO_LARGE, "File không được vượt quá 10 MB");
+                        HttpStatus.PAYLOAD_TOO_LARGE,
+                        "File không được vượt quá 10 MB");
             }
 
             TaiLieuCuocHop taiLieu = new TaiLieuCuocHop();
@@ -131,20 +135,28 @@ public class LuuTaiLieuCuocHopService {
         try {
             long kichThuoc = Files.size(file);
             if (kichThuoc > DUNG_LUONG_TOI_DA) {
-                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp vượt quá 10 MB");
+                throw new ResponseStatusException(
+                        HttpStatus.PAYLOAD_TOO_LARGE,
+                        "Tệp vượt quá 10 MB");
             }
             byte[] duLieu;
             try (InputStream input = Files.newInputStream(file)) {
                 duLieu = input.readNBytes((int) DUNG_LUONG_TOI_DA + 1);
             }
             if (duLieu.length > DUNG_LUONG_TOI_DA) {
-                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp vượt quá 10 MB");
+                throw new ResponseStatusException(
+                        HttpStatus.PAYLOAD_TOO_LARGE,
+                        "Tệp vượt quá 10 MB");
             }
             String ten = taiLieu.getTenFileGoc();
-            return new TepTaiLieu(ten == null || ten.isBlank() ? "tai-lieu" : ten.replaceAll("[\\p{Cntrl}]", ""),
+            return new TepTaiLieu(
+                    ten == null || ten.isBlank() ? "tai-lieu" : ten.replaceAll("[\\p{Cntrl}]", ""),
                     duLieu);
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể đọc tệp tài liệu", ex);
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Không thể đọc tệp tài liệu",
+                    ex);
         }
     }
 
@@ -153,7 +165,8 @@ public class LuuTaiLieuCuocHopService {
 
         if (tenGoc == null || tenGoc.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Tên file không hợp lệ");
+                    HttpStatus.BAD_REQUEST,
+                    "Tên file không hợp lệ");
         }
 
         tenGoc = tenGoc.replace('\\', '/');
@@ -161,7 +174,8 @@ public class LuuTaiLieuCuocHopService {
 
         if (tenGoc.isBlank() || tenGoc.length() > 255) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Tên file phải có từ 1 đến 255 ký tự");
+                    HttpStatus.BAD_REQUEST,
+                    "Tên file phải có từ 1 đến 255 ký tự");
         }
 
         return tenGoc;
@@ -171,9 +185,12 @@ public class LuuTaiLieuCuocHopService {
         try {
             Files.deleteIfExists(file);
         } catch (IOException ex) {
-            System.getLogger(LuuTaiLieuCuocHopService.class.getName())
-                    .log(System.Logger.Level.ERROR,
-                            "Không thể dọn file: " + file, ex);
+            System
+                    .getLogger(LuuTaiLieuCuocHopService.class.getName())
+                    .log(
+                            System.Logger.Level.ERROR,
+                            "Không thể dọn file: " + file,
+                            ex);
         }
     }
 }

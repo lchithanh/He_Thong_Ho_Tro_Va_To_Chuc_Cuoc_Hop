@@ -26,20 +26,25 @@ public class NoiDungLoiMoiKhachRepository {
                 """).param(khachMoiCuocHopId).query(ThuMoiCongBo.class).optional();
     }
 
-    public int luuNoiDungThuMoi(Integer khachMoiCuocHopId,
-                String tieuDe,
-                String noiDung,
-                String tenTep,
-                String kieuTep,
-                byte[] noiDungTep) {
-        return jdbc.sql("""
+    public int luuNoiDungThuMoi(
+            Integer khachMoiCuocHopId,
+            String tieuDe,
+            String noiDung,
+            String tenTep,
+            String kieuTep,
+            byte[] noiDungTep) {
+        return jdbc
+                .sql("""
                 UPDATE khach_moi_cuoc_hop SET tieu_de_loi_moi = :tieuDe, noi_dung_loi_moi = :noiDung,
                     ten_tep_loi_moi = :ten, kieu_tep_loi_moi = :kieu, noi_dung_tep_loi_moi = :tep
                 WHERE khach_moi_cuoc_hop_id = :id
-                """).param("id", khachMoiCuocHopId).param("tieuDe", tieuDe)
+                """)
+                .param("id", khachMoiCuocHopId)
+                .param("tieuDe", tieuDe)
                 .param("noiDung", noiDung)
                 .param("ten", tenTep, Types.VARCHAR)
                 .param("kieu", kieuTep, Types.VARCHAR)
-                .param("tep", noiDungTep, Types.BLOB).update();
+                .param("tep", noiDungTep, Types.BLOB)
+                .update();
     }
 }

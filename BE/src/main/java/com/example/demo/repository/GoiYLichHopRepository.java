@@ -13,7 +13,8 @@ import lombok.RequiredArgsConstructor;
 public class GoiYLichHopRepository {
     private final JdbcClient jdbc;
 
-    public record LichBan(int id, LocalDateTime batDau, LocalDateTime ketThuc) {}
+    public record LichBan(int id, LocalDateTime batDau, LocalDateTime ketThuc) {
+    }
 
     // Tính cả chủ trì và thư ký khi chưa có trong danh sách thành viên.
     public List<Integer> layThanhVienDuKien(Integer hop) {
@@ -39,10 +40,15 @@ public class GoiYLichHopRepository {
                 """).param("hop", hop).query(Integer.class).single();
     }
 
-    public List<LichBan> layLichBanThanhVien(Integer hop, List<Integer> thanhVien,
-            LocalDateTime dau, LocalDateTime cuoi) {
-        if (thanhVien.isEmpty()) return List.of();
-        return jdbc.sql("""
+    public List<LichBan> layLichBanThanhVien(
+            Integer hop,
+            List<Integer> thanhVien,
+            LocalDateTime dau,
+            LocalDateTime cuoi) {
+        if (thanhVien.isEmpty())
+            return List.of();
+        return jdbc
+                .sql("""
                 SELECT DISTINCT nd.nguoi_dung_id AS id, l.thoi_gian_bat_dau AS bat_dau, l.thoi_gian_ket_thuc AS ket_thuc
                 FROM nguoi_dung nd JOIN cuoc_hop ch ON (
                     ch.nguoi_chu_tri_id = nd.nguoi_dung_id OR ch.thu_ky_cuoc_hop_id = nd.nguoi_dung_id
@@ -57,19 +63,38 @@ public class GoiYLichHopRepository {
                 WHERE nd.nguoi_dung_id IN (:nguoi) AND ch.cuoc_hop_id <> :hop
                     AND ch.trang_thai NOT IN ('DA_HUY','DA_KET_THUC')
                     AND l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :cuoi AND l.thoi_gian_ket_thuc > :dau
-                """).param("nguoi", thanhVien).param("hop", hop).param("dau", dau).param("cuoi", cuoi)
-                .query((rs, i) -> new LichBan(rs.getInt("id"),
-                        rs.getObject("bat_dau", LocalDateTime.class), rs.getObject("ket_thuc", LocalDateTime.class))).list();
+                """)
+                .param("nguoi", thanhVien)
+                .param("hop", hop)
+                .param("dau", dau)
+                .param("cuoi", cuoi)
+                .query(
+                        (rs, i) -> new LichBan(
+                                rs.getInt("id"),
+                                rs.getObject("bat_dau", LocalDateTime.class),
+                                rs.getObject("ket_thuc", LocalDateTime.class)))
+                .list();
     }
 
-    public List<LichBan> layLichBanPhong(int lichDangDungId, LocalDateTime dau, LocalDateTime cuoi) {
-        return jdbc.sql("""
+    public List<LichBan> layLichBanPhong(
+            int lichDangDungId,
+            LocalDateTime dau,
+            LocalDateTime cuoi) {
+        return jdbc
+                .sql("""
                 SELECT phong_hop_id AS id, thoi_gian_bat_dau AS bat_dau, thoi_gian_ket_thuc AS ket_thuc
                 FROM lich_hop
                 WHERE phong_hop_id IS NOT NULL AND lich_hop_id <> :lichCu AND trang_thai = 'DA_XAC_NHAN'
                 AND thoi_gian_bat_dau < :cuoi AND thoi_gian_ket_thuc > :dau
-                """).param("lichCu", lichDangDungId).param("dau", dau).param("cuoi", cuoi)
-                .query((rs, i) -> new LichBan(rs.getInt("id"),
-                        rs.getObject("bat_dau", LocalDateTime.class), rs.getObject("ket_thuc", LocalDateTime.class))).list();
+                """)
+                .param("lichCu", lichDangDungId)
+                .param("dau", dau)
+                .param("cuoi", cuoi)
+                .query(
+                        (rs, i) -> new LichBan(
+                                rs.getInt("id"),
+                                rs.getObject("bat_dau", LocalDateTime.class),
+                                rs.getObject("ket_thuc", LocalDateTime.class)))
+                .list();
     }
 }

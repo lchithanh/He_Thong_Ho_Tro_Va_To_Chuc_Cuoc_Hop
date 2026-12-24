@@ -16,27 +16,46 @@ public class AiPhanTichController {
     private final AiXuLyPhanTichService processing;
     private final AiLichSuPhanTichService history;
     private final NguoiDungHienTaiService users;
-    public AiPhanTichController(AiXuLyPhanTichService processing, AiLichSuPhanTichService history,
+
+    public AiPhanTichController(
+            AiXuLyPhanTichService processing,
+            AiLichSuPhanTichService history,
             NguoiDungHienTaiService users) {
-        this.processing = processing; this.history = history; this.users = users;
+        this.processing = processing;
+        this.history = history;
+        this.users = users;
     }
-    public record YeuCau(int phienAmId, int phienBan, boolean dongYPhanTich) {}
+
+    public record YeuCau(int phienAmId, int phienBan, boolean dongYPhanTich) {
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Object phanTich(@PathVariable int cuocHopId, @RequestBody YeuCau body, Authentication auth) {
+    public Object phanTich(
+            @PathVariable int cuocHopId,
+            @RequestBody YeuCau body,
+            Authentication auth) {
         int userId = users.layNguoiDungId(auth);
         if (body.phienAmId() <= 0 || body.phienBan() <= 0 || !body.dongYPhanTich())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Can phien am, phien ban va dong y phan tich");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Can phien am, phien ban va dong y phan tich");
         return processing.phanTich(cuocHopId, userId, body.phienAmId(), body.phienBan());
     }
+
     @GetMapping
-    public Object danhSach(@PathVariable int cuocHopId, @RequestParam(defaultValue="0") int page, Authentication auth) {
+    public Object danhSach(
+            @PathVariable int cuocHopId,
+            @RequestParam(defaultValue = "0") int page,
+            Authentication auth) {
         return history.danhSach(cuocHopId, users.layNguoiDungId(auth), page);
     }
+
     @GetMapping("/{id}")
     public Object chiTiet(@PathVariable int cuocHopId, @PathVariable int id, Authentication auth) {
         return history.chiTiet(cuocHopId, users.layNguoiDungId(auth), id);
     }
+
     @ExceptionHandler(AiGeminiException.class)
     public ResponseEntity<Map<String, Object>> providerError(AiGeminiException e) {
         return ResponseEntity.status(e.httpStatus()).body(e.safeBody());

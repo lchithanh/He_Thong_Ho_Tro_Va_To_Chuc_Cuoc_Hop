@@ -21,11 +21,23 @@ public class NhatKyThamDuService {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private final NhatKyHeThongRepository repository;
 
-    void ghi(Integer cuocHopId, Integer nguoiDungId, Integer actorId, NguoiDung actor,
-            ThanhVienCuocHop tv, String hanhDong, LocalDateTime now, LocalDateTime roiLucTruoc) {
+    void ghi(
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            Integer actorId,
+            NguoiDung actor,
+            ThanhVienCuocHop tv,
+            String hanhDong,
+            LocalDateTime now,
+            LocalDateTime roiLucTruoc) {
         var nd = tv.getNguoiDung();
-        var moc = new Moc(nguoiDungId, nd == null ? null : nd.getHoTen(), hanhDong,
-                now.toString(), actorId, roiLucTruoc == null ? null : roiLucTruoc.toString());
+        var moc = new Moc(
+                nguoiDungId,
+                nd == null ? null : nd.getHoTen(),
+                hanhDong,
+                now.toString(),
+                actorId,
+                roiLucTruoc == null ? null : roiLucTruoc.toString());
         var row = new NhatKyHeThong();
         row.setNguoiDung(actor);
         row.setDoiTuong(DOI_TUONG);
@@ -36,7 +48,10 @@ public class NhatKyThamDuService {
     }
 
     List<Moc> lay(Integer cuocHopId) {
-        return repository.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHopId)
-                .stream().map(row -> JSON.readValue(row.getChiTiet(), Moc.class)).toList();
+        return repository
+                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHopId)
+                .stream()
+                .map(row -> JSON.readValue(row.getChiTiet(), Moc.class))
+                .toList();
     }
 }

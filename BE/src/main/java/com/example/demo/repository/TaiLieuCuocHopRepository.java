@@ -15,7 +15,8 @@ public interface TaiLieuCuocHopRepository
     List<TaiLieuCuocHop> findByCuocHop_CuocHopId(Integer cuocHopId);
 
     List<TaiLieuCuocHop> findByCuocHop_CuocHopIdInAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-            List<Integer> cuocHopIds, String loaiTaiLieu);
+            List<Integer> cuocHopIds,
+            String loaiTaiLieu);
 
     // Lấy tài liệu theo trạng thái xử lý
     List<TaiLieuCuocHop> findByTrangThaiXuLy(String trangThaiXuLy);
@@ -23,17 +24,16 @@ public interface TaiLieuCuocHopRepository
     // Lấy tài liệu thuộc một cuộc họp và trạng thái cụ thể
     List<TaiLieuCuocHop> findByCuocHop_CuocHopIdAndTrangThaiXuLy(
             Integer cuocHopId,
-            String trangThaiXuLy
-    );
-    
+            String trangThaiXuLy);
+
     boolean existsByCuocHop_CuocHopIdAndLoaiTaiLieu(
             Integer cuocHopId,
             String loaiTaiLieu);
-    
+
     List<TaiLieuCuocHop> findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-            Integer cuocHopId, String loaiTaiLieu);
-    
-    
+            Integer cuocHopId,
+            String loaiTaiLieu);
+
 }
 //Các chức năng Repository hỗ trợ:
 //- Lấy toàn bộ tài liệu.

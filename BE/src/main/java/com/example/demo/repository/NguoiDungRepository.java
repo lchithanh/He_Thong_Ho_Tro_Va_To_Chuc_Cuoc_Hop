@@ -27,9 +27,9 @@ public interface NguoiDungRepository
 
     boolean existsByMaNhanVien(String maNhanVien);
 
-
     Optional<NguoiDung> findByMaNhanVien(String maNhanVien);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select nd from NguoiDung nd where nd.nguoiDungId = :id")
-    Optional<NguoiDung> khoaTheoId(@Param("id") Integer id);}
+    Optional<NguoiDung> khoaTheoId(@Param("id") Integer id);
+}

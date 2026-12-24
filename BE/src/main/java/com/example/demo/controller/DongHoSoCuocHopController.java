@@ -16,14 +16,21 @@ import org.springframework.web.bind.annotation.*;
 public class DongHoSoCuocHopController {
     private final DongHoSoCuocHopService service;
     private final NguoiDungHienTaiService nguoiDung;
+
     @GetMapping
-    public DongHoSoCuocHopResponses.TrangThaiHoSo xem(@PathVariable("hop") int hop, Authentication auth) {
-        return service.xem(hop,nguoiDung.layNguoiDungId(auth));
+    public DongHoSoCuocHopResponses.TrangThaiHoSo xem(
+            @PathVariable("hop") int hop,
+            Authentication auth) {
+        return service.xem(hop, nguoiDung.layNguoiDungId(auth));
     }
+
     @PostMapping("/{thaoTac}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void xuLy(@PathVariable("hop") int hop,@PathVariable("thaoTac") String thaoTac,
-            @RequestBody DongHoSoCuocHopRequests.YeuCau yc,Authentication auth) {
-        service.xuLy(hop,nguoiDung.layNguoiDungId(auth),thaoTac,yc);
+    public void xuLy(
+            @PathVariable("hop") int hop,
+            @PathVariable("thaoTac") String thaoTac,
+            @RequestBody DongHoSoCuocHopRequests.YeuCau yc,
+            Authentication auth) {
+        service.xuLy(hop, nguoiDung.layNguoiDungId(auth), thaoTac, yc);
     }
 }

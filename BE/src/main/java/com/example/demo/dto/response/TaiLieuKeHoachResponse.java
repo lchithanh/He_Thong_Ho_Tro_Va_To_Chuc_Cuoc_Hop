@@ -9,4 +9,5 @@ public record TaiLieuKeHoachResponse(
         String dinhDangFile,
         Long dungLuongByte,
         LocalDateTime ngayTaiLen,
-        boolean daDuocTrinh) { }
+        boolean daDuocTrinh) {
+}

@@ -21,10 +21,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final String[] nguonChoPhep;
     private final TaskScheduler lichNhipKetNoi;
 
-    public WebSocketConfig(XacThucWebSocket xacThuc,
+    public WebSocketConfig(
+            XacThucWebSocket xacThuc,
             @Lazy @Qualifier("messageBrokerTaskScheduler") TaskScheduler lichNhipKetNoi,
-            @Value("${app.websocket.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
-            String[] nguonChoPhep) {
+            @Value("${app.websocket.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}") String[] nguonChoPhep) {
         this.xacThuc = xacThuc;
         this.lichNhipKetNoi = lichNhipKetNoi;
         this.nguonChoPhep = nguonChoPhep;

@@ -50,8 +50,7 @@ class AiXuLyPhienAmServiceTest {
                 transcripts,
                 storage,
                 gemini,
-                config
-        );
+                config);
     }
 
     private void mockRecording(boolean consent) {
@@ -59,8 +58,7 @@ class AiXuLyPhienAmServiceTest {
         var file = new AiGhiAmRepository.Tep(
                 "test-recording",
                 "audio/mp4",
-                consent ? LocalDateTime.now() : null
-        );
+                consent ? LocalDateTime.now() : null);
 
         when(recordings.tep(HOP, ID))
                 .thenReturn(Optional.of(file));
@@ -85,8 +83,7 @@ class AiXuLyPhienAmServiceTest {
                 "gemini-transcribe-1",
                 "Nội dung gốc",
                 "Nội dung hiệu chỉnh",
-                2
-        );
+                2);
 
         when(transcripts.daCoPhienAm(HOP, ID))
                 .thenReturn(true);
@@ -101,43 +98,41 @@ class AiXuLyPhienAmServiceTest {
 
         assertEquals(
                 "Nội dung hiệu chỉnh",
-                result.getFirst().noiDungHieuChinh()
-        );
+                result.getFirst().noiDungHieuChinh());
 
         verifyNoInteractions(gemini, storage, config);
 
-        verify(transcripts, never()).luu(
-                anyInt(),
-                anyInt(),
-                anyInt(),
-                any(AiGeminiResult.class)
-        );
+        verify(transcripts, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyInt(),
+                        any(AiGeminiResult.class));
     }
 
     @Test
     void shouldRejectUnauthorizedUser() {
 
-        doThrow(new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Không có quyền"
-        )).when(permissions).kiemTra(HOP, 17);
+        doThrow(
+                new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Không có quyền"))
+                .when(permissions)
+                .kiemTra(HOP, 17);
 
         var error = assertThrows(
                 ResponseStatusException.class,
-                () -> service.phienAm(HOP, ID, 17)
-        );
+                () -> service.phienAm(HOP, ID, 17));
 
         assertEquals(
                 HttpStatus.FORBIDDEN,
-                error.getStatusCode()
-        );
+                error.getStatusCode());
 
         verifyNoInteractions(
                 recordings,
                 transcripts,
                 storage,
-                gemini
-        );
+                gemini);
     }
 
     @Test
@@ -148,13 +143,11 @@ class AiXuLyPhienAmServiceTest {
 
         var error = assertThrows(
                 ResponseStatusException.class,
-                () -> service.phienAm(HOP, ID, USER)
-        );
+                () -> service.phienAm(HOP, ID, USER));
 
         assertEquals(
                 HttpStatus.NOT_FOUND,
-                error.getStatusCode()
-        );
+                error.getStatusCode());
 
         verifyNoInteractions(gemini, storage);
     }
@@ -166,13 +159,11 @@ class AiXuLyPhienAmServiceTest {
 
         var error = assertThrows(
                 ResponseStatusException.class,
-                () -> service.phienAm(HOP, ID, USER)
-        );
+                () -> service.phienAm(HOP, ID, USER));
 
         assertEquals(
                 HttpStatus.CONFLICT,
-                error.getStatusCode()
-        );
+                error.getStatusCode());
 
         verifyNoInteractions(gemini, storage);
     }
@@ -186,13 +177,11 @@ class AiXuLyPhienAmServiceTest {
 
         var error = assertThrows(
                 ResponseStatusException.class,
-                () -> service.phienAm(HOP, ID, USER)
-        );
+                () -> service.phienAm(HOP, ID, USER));
 
         assertEquals(
                 HttpStatus.SERVICE_UNAVAILABLE,
-                error.getStatusCode()
-        );
+                error.getStatusCode());
 
         verifyNoInteractions(gemini, storage);
     }
@@ -203,15 +192,14 @@ class AiXuLyPhienAmServiceTest {
         mockRecording(true);
         enableAi();
 
-        byte[] audio = {1, 2, 3};
+        byte[] audio = { 1, 2, 3 };
 
         var aiResult = new AiGeminiResult(
                 "gemini-transcribe-1",
                 "Nội dung phiên âm",
                 100,
                 20,
-                120
-        );
+                120);
 
         when(storage.doc("test-recording"))
                 .thenReturn(audio);
@@ -237,23 +225,23 @@ class AiXuLyPhienAmServiceTest {
         mockRecording(true);
         enableAi();
 
-        byte[] audio = {1, 2, 3};
+        byte[] audio = { 1, 2, 3 };
 
         var aiResult = new AiGeminiResult(
                 "gemini-transcribe-1",
                 "Nội dung phiên âm",
                 100,
                 20,
-                120
-        );
+                120);
 
         when(storage.doc("test-recording"))
                 .thenReturn(audio);
 
         when(gemini.phienAm(audio, "audio/mp4"))
-                .thenThrow(new AiGeminiException(
-                        "Gemini unavailable", 503
-                ))
+                .thenThrow(
+                        new AiGeminiException(
+                                "Gemini unavailable",
+                                503))
                 .thenReturn(aiResult);
 
         when(transcripts.luu(HOP, ID, USER, aiResult))
@@ -261,12 +249,10 @@ class AiXuLyPhienAmServiceTest {
 
         assertThrows(
                 AiGeminiException.class,
-                () -> service.phienAm(HOP, ID, USER)
-        );
+                () -> service.phienAm(HOP, ID, USER));
 
         assertDoesNotThrow(
-                () -> service.phienAm(HOP, ID, USER)
-        );
+                () -> service.phienAm(HOP, ID, USER));
 
         verify(gemini, times(2))
                 .phienAm(audio, "audio/mp4");

@@ -18,20 +18,29 @@ public class LichHopJdbcRepository {
                      LEAST(l.thoi_gian_bat_dau, COALESCE(c.thoi_gian_bat_dau, l.thoi_gian_bat_dau)))
             """;
 
-    public List<LichBanPhong> layLichBanPhong(Integer cuocHopId, LocalDateTime batDau, LocalDateTime ketThuc) {
-        return jdbc.sql("""
+    public List<LichBanPhong> layLichBanPhong(
+            Integer cuocHopId,
+            LocalDateTime batDau,
+            LocalDateTime ketThuc) {
+        return jdbc
+                .sql("""
                 SELECT p.phong_hop_id, p.ten_phong_hop, l.thoi_gian_bat_dau AS bat_dau,
                     l.thoi_gian_ket_thuc AS ket_thuc, (l.cuoc_hop_id = :hop) AS lich_cua_ho_so
                 FROM lich_hop l JOIN phong_hop p ON p.phong_hop_id = l.phong_hop_id
                 WHERE l.trang_thai = 'DA_XAC_NHAN' AND l.thoi_gian_bat_dau < :ketThuc
                     AND l.thoi_gian_ket_thuc > :batDau
                 ORDER BY l.thoi_gian_bat_dau, p.ten_phong_hop, l.lich_hop_id
-                """).param("hop", cuocHopId).param("batDau", batDau)
-                .param("ketThuc", ketThuc).query(LichBanPhong.class).list();
+                """)
+                .param("hop", cuocHopId)
+                .param("batDau", batDau)
+                .param("ketThuc", ketThuc)
+                .query(LichBanPhong.class)
+                .list();
     }
 
     public List<LoiMoiDoiLich> loiMoiDoiLich(Integer nguoiDungId, LocalDateTime hienTai) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT l.lich_hop_id, ch.cuoc_hop_id, ch.tieu_de, c.thoi_gian_bat_dau AS bat_dau_cu,
                        c.thoi_gian_ket_thuc AS ket_thuc_cu, l.thoi_gian_bat_dau AS bat_dau_moi,
                        l.thoi_gian_ket_thuc AS ket_thuc_moi, l.ly_do_thay_doi AS ly_do, p.dong_y,
@@ -47,19 +56,26 @@ public class LichHopJdbcRepository {
                 LEFT JOIN phong_hop pm ON pm.phong_hop_id = l.phong_hop_id
                 WHERE p.nguoi_dung_id = :nguoi AND p.bat_buoc IS NOT NULL AND l.trang_thai = 'DE_XUAT' AND l.la_lich_doi = 1
                 ORDER BY l.thoi_gian_bat_dau
-                """.formatted(HAN_DOI_LICH_SQL)).param("nguoi", nguoiDungId)
-                .param("hienTai", hienTai).query(LoiMoiDoiLich.class).list();
+                """.formatted(HAN_DOI_LICH_SQL))
+                .param("nguoi", nguoiDungId)
+                .param("hienTai", hienTai)
+                .query(LoiMoiDoiLich.class)
+                .list();
     }
 
     public List<Integer> layDoiLichHetHan(LocalDateTime hienTai) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT l.lich_hop_id FROM lich_hop l
                 LEFT JOIN lich_hop c ON c.lich_hop_id = l.lich_thay_the_id
                 JOIN cuoc_hop h ON h.cuoc_hop_id = l.cuoc_hop_id
                 WHERE l.la_lich_doi = 1 AND l.trang_thai = 'DE_XUAT' AND l.da_bao_doi_lich_het_han IS NULL
                     AND h.buoc_xu_ly_hien_tai = 'THU_KY_TO_CHUC' AND %s <= :hienTai
                 ORDER BY l.lich_hop_id LIMIT 100
-                """.formatted(HAN_DOI_LICH_SQL)).param("hienTai", hienTai).query(Integer.class).list();
+                """.formatted(HAN_DOI_LICH_SQL))
+                .param("hienTai", hienTai)
+                .query(Integer.class)
+                .list();
     }
 
     public List<Integer> layIdDoiLichCanXuLy() {

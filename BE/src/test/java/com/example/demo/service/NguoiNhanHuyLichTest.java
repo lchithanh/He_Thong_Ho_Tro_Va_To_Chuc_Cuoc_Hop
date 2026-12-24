@@ -28,8 +28,13 @@ class NguoiNhanHuyLichTest {
     private final ThanhVienCuocHopRepository thanhVien = mock(ThanhVienCuocHopRepository.class);
     private final YeuCauPheDuyetRepository yeuCau = mock(YeuCauPheDuyetRepository.class);
     private final ApplicationEventPublisher suKien = mock(ApplicationEventPublisher.class);
-    private final CapNhatHoSoRealtime realtime = new CapNhatHoSoRealtime(mock(SimpMessagingTemplate.class),
-            suKien, thanhVien, yeuCau, mock(SimpUserRegistry.class), mock(NguoiDungVaiTroRepository.class));
+    private final CapNhatHoSoRealtime realtime = new CapNhatHoSoRealtime(
+            mock(SimpMessagingTemplate.class),
+            suKien,
+            thanhVien,
+            yeuCau,
+            mock(SimpUserRegistry.class),
+            mock(NguoiDungVaiTroRepository.class));
 
     @Test
     void lichDaCongBoBaoChuTriThuKyNguoiDeXuatNguoiDuyetVaLoiMoiConHieuLuc() {
@@ -37,10 +42,15 @@ class NguoiNhanHuyLichTest {
         LichHop lich = new LichHop();
         lich.setNguoiDeXuat(nguoi(3));
         lich.setNguoiXacNhan(nguoi(4));
-        when(thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10)).thenReturn(List.of(
-                tv(3, "THU_KY", "DA_XAC_NHAN"), tv(5, "THAM_DU", "CHO_PHAN_HOI"),
-                tv(6, "THAM_DU", "DA_XAC_NHAN"), tv(7, "THAM_DU", "TU_CHOI"),
-                tv(8, "THAM_DU", "DA_HUY")));
+        when(thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(
+                        List
+                                .of(
+                                        tv(3, "THU_KY", "DA_XAC_NHAN"),
+                                        tv(5, "THAM_DU", "CHO_PHAN_HOI"),
+                                        tv(6, "THAM_DU", "DA_XAC_NHAN"),
+                                        tv(7, "THAM_DU", "TU_CHOI"),
+                                        tv(8, "THAM_DU", "DA_HUY")));
         var ids = realtime.nguoiNhanCapNhatLich(hop, lich, true);
         assertEquals(Set.of(1, 2, 3, 4, 5, 6, 9), ids);
         assertFalse(ids.contains(7));
@@ -60,12 +70,17 @@ class NguoiNhanHuyLichTest {
         hop.setNguoiDeXuat(nguoi(1));
         hop.setNguoiChuTri(nguoi(2));
         hop.setThuKyCuocHop(nguoi(3));
-        when(thanhVien.findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(10, "THU_KY")).thenReturn(List.of(tv(3, "THU_KY", "DA_XAC_NHAN")));
+        when(thanhVien.findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(10, "THU_KY"))
+                .thenReturn(List.of(tv(3, "THU_KY", "DA_XAC_NHAN")));
         YeuCauPheDuyet yc = new YeuCauPheDuyet();
         yc.setNguoiTrinh(nguoi(3));
         yc.setNguoiDuyet(nguoi(9));
-        when(yeuCau.findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
-                10, YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP)).thenReturn(List.of(yc));
+        when(
+                yeuCau
+                        .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
+                                10,
+                                YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP))
+                .thenReturn(List.of(yc));
         return hop;
     }
 

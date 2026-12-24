@@ -56,23 +56,33 @@ public class NghiQuyetService {
 
     private CuocHop xemCuocHop(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var hop = cuocHopRepository.findById(cuocHopId)
+        var hop = cuocHopRepository
+                .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!duocQuanLy(hop, nguoiDungId) && thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
-                .stream().noneMatch(tv -> nguoiDungId.equals(tv.getId().getNguoiDungId())
-                        && ("CO_MAT".equals(tv.getTrangThaiThamDu()) || "CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())
-                            || "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())))) {
+        if (!duocQuanLy(hop, nguoiDungId)
+                && thanhVienRepository
+                        .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
+                        .stream()
+                        .noneMatch(
+                                tv -> nguoiDungId.equals(tv.getId().getNguoiDungId())
+                                        && ("CO_MAT".equals(tv.getTrangThaiThamDu())
+                                                || "CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())
+                                                || "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())))) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn chưa có quyền xem nghị quyết của cuộc họp");
         }
         return hop;
     }
 
     private boolean duocQuanLy(CuocHop hop, Integer nguoiDungId) {
-        return ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId) || phanCong.laThuKyToChuc(hop, nguoiDungId);
+        return ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId)
+                || phanCong.laThuKyToChuc(hop, nguoiDungId);
     }
 
     @Transactional(readOnly = true)
-    public LuuTaiLieuCuocHopResponses.TepTaiLieu taiTep(Integer cuocHopId, Integer id, Integer nguoiDungId) {
+    public LuuTaiLieuCuocHopResponses.TepTaiLieu taiTep(
+            Integer cuocHopId,
+            Integer id,
+            Integer nguoiDungId) {
         var hop = xemCuocHop(cuocHopId, nguoiDungId);
         var muc = tim(cuocHopId, id);
         if (muc.ngayCongBo() == null && !duocQuanLy(hop, nguoiDungId)) {
@@ -82,9 +92,13 @@ public class NghiQuyetService {
     }
 
     LuuTaiLieuCuocHopResponses.TepTaiLieu docTep(Integer cuocHopId, Integer taiLieuId) {
-        if (taiLieuId == null) throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
-        var taiLieu = taiLieuRepository.findById(taiLieuId)
-                .filter(tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId()) && "NGHI_QUYET".equals(tl.getLoaiTaiLieu()))
+        if (taiLieuId == null)
+            throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
+        var taiLieu = taiLieuRepository
+                .findById(taiLieuId)
+                .filter(
+                        tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId())
+                                && "NGHI_QUYET".equals(tl.getLoaiTaiLieu()))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy tệp nghị quyết"));
         return luuTaiLieu.docTep(taiLieu, Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
     }
@@ -93,12 +107,20 @@ public class NghiQuyetService {
     public void congBo(Integer cuocHopId, Integer id, Integer nguoiDungId) {
         var hop = khoaHop(cuocHopId, nguoiDungId);
         var muc = tim(cuocHopId, id);
-        if (!"NHAP".equals(muc.trangThai()) || muc.ngayCongBo() != null || muc.taiLieuId() == null) {
+        if (!"NHAP".equals(muc.trangThai())
+                || muc.ngayCongBo() != null
+                || muc.taiLieuId() == null) {
             throw loi(HttpStatus.CONFLICT, "Chỉ công bố nghị quyết nháp đã có tệp");
         }
         truyVanNghiQuyet.congBo(id);
-        thongBao.gui(hop, nguoiDungId, "NGHI_QUYET_CONG_BO", "Đã công bố nghị quyết",
-                muc.tieuDe(), realtime.nguoiDocVanBan(hop));
+        thongBao
+                .gui(
+                        hop,
+                        nguoiDungId,
+                        "NGHI_QUYET_CONG_BO",
+                        "Đã công bố nghị quyết",
+                        muc.tieuDe(),
+                        realtime.nguoiDocVanBan(hop));
         realtime.baoCuocHop(hop, nguoiDungId);
     }
 
@@ -108,7 +130,8 @@ public class NghiQuyetService {
         kiemTraNoiDung(request);
         Integer chaId = request.nghiQuyetChaId();
         int cap = chaId == null ? 1 : tim(cuocHopId, chaId).cap() + 1;
-        if (cap > 4) throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ đến cấp nghị quyết chắt");
+        if (cap > 4)
+            throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ đến cấp nghị quyết chắt");
         Integer taiLieuId = luuTep(hop, nguoiDungId, tep);
         var khoa = new GeneratedKeyHolder();
         truyVanNghiQuyet.tao(cuocHopId, chaId, cap, request.tieuDe().strip(), taiLieuId, khoa);
@@ -117,17 +140,27 @@ public class NghiQuyetService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void sua(Integer cuocHopId, Integer id, Integer nguoiDungId, NoiDung request, MultipartFile tep) {
+    public void sua(
+            Integer cuocHopId,
+            Integer id,
+            Integer nguoiDungId,
+            NoiDung request,
+            MultipartFile tep) {
         CuocHop hop = khoaHop(cuocHopId, nguoiDungId);
         kiemTraNoiDung(request);
         Muc muc = tim(cuocHopId, id);
         boolean coTheSua = ("NHAP".equals(muc.trangThai()) && muc.ngayCongBo() == null)
                 || "YEU_CAU_CHINH_SUA".equals(muc.trangThai());
         if (!coTheSua || !Objects.equals(request.nghiQuyetChaId(), muc.nghiQuyetChaId())) {
-            throw loi(HttpStatus.CONFLICT, "Chỉ sửa bản nháp chưa công bố hoặc nghị quyết được yêu cầu chỉnh sửa");
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Chỉ sửa bản nháp chưa công bố hoặc nghị quyết được yêu cầu chỉnh sửa");
         }
-        Integer taiLieuId = tep == null || tep.isEmpty() ? muc.taiLieuId() : luuTep(hop, nguoiDungId, tep);
-        if (taiLieuId == null) throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
+        Integer taiLieuId = tep == null || tep.isEmpty()
+                ? muc.taiLieuId()
+                : luuTep(hop, nguoiDungId, tep);
+        if (taiLieuId == null)
+            throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
         truyVanNghiQuyet.capNhat(request.tieuDe().strip(), taiLieuId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
@@ -140,7 +173,9 @@ public class NghiQuyetService {
             throw loi(HttpStatus.CONFLICT, "Chỉ xóa nghị quyết nháp chưa công bố");
         }
         if (!muc.coTheXoa()) {
-            throw loi(HttpStatus.CONFLICT, "Không thể xóa nghị quyết có mục cấp dưới hoặc lịch sử biểu quyết");
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Không thể xóa nghị quyết có mục cấp dưới hoặc lịch sử biểu quyết");
         }
         truyVanNghiQuyet.xoa(cuocHopId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
@@ -157,12 +192,22 @@ public class NghiQuyetService {
 
     void chuanBiBieuQuyetLai(Integer cuocHopId, com.example.demo.entity.BieuQuyet goc) {
         Muc muc = tim(cuocHopId, goc.getNghiQuyetId());
-        if (muc.ngayCongBo() == null || !Objects.equals(muc.taiLieuId(), goc.getTaiLieuNghiQuyetId())
-                || !Objects.equals(muc.tieuDe(), goc.getTieuDe()) || !Objects.equals(muc.noiDung(), goc.getNoiDung()))
-            throw loi(HttpStatus.CONFLICT, "Nghị quyết đã thay đổi; cần tạo biểu quyết cho nội dung mới");
-        String can = "KHONG_DU_DIEU_KIEN".equals(goc.getKetQuaNghiQuyet()) ? "NHAP" : "CHUA_DAT_DA_SO";
-        if (!can.equals(muc.trangThai())) throw loi(HttpStatus.CONFLICT, "Nghị quyết không còn ở trạng thái cho phép biểu quyết lại");
-        if ("CHUA_DAT_DA_SO".equals(can)) capNhatTrangThai(muc.nghiQuyetId(), "NHAP");
+        if (muc.ngayCongBo() == null
+                || !Objects.equals(muc.taiLieuId(), goc.getTaiLieuNghiQuyetId())
+                || !Objects.equals(muc.tieuDe(), goc.getTieuDe())
+                || !Objects.equals(muc.noiDung(), goc.getNoiDung()))
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Nghị quyết đã thay đổi; cần tạo biểu quyết cho nội dung mới");
+        String can = "KHONG_DU_DIEU_KIEN".equals(goc.getKetQuaNghiQuyet())
+                ? "NHAP"
+                : "CHUA_DAT_DA_SO";
+        if (!can.equals(muc.trangThai()))
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Nghị quyết không còn ở trạng thái cho phép biểu quyết lại");
+        if ("CHUA_DAT_DA_SO".equals(can))
+            capNhatTrangThai(muc.nghiQuyetId(), "NHAP");
     }
 
     String chotBieuQuyetPhuongAn(Integer id, boolean datDaSo) {
@@ -190,21 +235,28 @@ public class NghiQuyetService {
         Muc muc = tim(cuocHopId, id);
         int daGan = truyVanNghiQuyet.ganBieuQuyet(id, cuocHopId);
         if (daGan != 1) {
-            throw loi(HttpStatus.CONFLICT, "Cần công bố tệp nghị quyết trước khi tạo phiên biểu quyết");
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Cần công bố tệp nghị quyết trước khi tạo phiên biểu quyết");
         }
         return muc;
     }
 
     String chotBieuQuyet(Integer id, long soDongY, long soKhongDongY, long coQuyenBoPhieu) {
-        String ketQua = soDongY > coQuyenBoPhieu / 2 ? "THONG_QUA"
+        String ketQua = soDongY > coQuyenBoPhieu / 2
+                ? "THONG_QUA"
                 : soKhongDongY > coQuyenBoPhieu / 2 ? "KHONG_THONG_QUA" : "CHUA_DAT_DA_SO";
         capNhatTrangThai(id, ketQua);
         return ketQua;
     }
 
     private Muc tim(Integer cuocHopId, Integer id) {
-        return truyVanNghiQuyet.tim(cuocHopId, id)
-                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy nghị quyết trong cuộc họp"));
+        return truyVanNghiQuyet
+                .tim(cuocHopId, id)
+                .orElseThrow(
+                        () -> loi(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy nghị quyết trong cuộc họp"));
     }
 
     private void capNhatTrangThai(Integer id, String trangThai) {
@@ -213,10 +265,13 @@ public class NghiQuyetService {
 
     private CuocHop khoaHop(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var hop = cuocHopRepository.findByIdForUpdate(cuocHopId)
+        var hop = cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (!duocQuanLy(hop, nguoiDungId)) {
-            throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì hoặc thư ký tổ chức được quản lý nghị quyết");
+            throw loi(
+                    HttpStatus.FORBIDDEN,
+                    "Chỉ chủ trì hoặc thư ký tổ chức được quản lý nghị quyết");
         }
         if (!ThaoTacCuocHop.coTheLapLich(hop) && !ThaoTacCuocHop.dangDienRa(hop)) {
             throw loi(HttpStatus.CONFLICT, "Cần cuộc họp đã duyệt hoặc đang diễn ra");
@@ -230,18 +285,29 @@ public class NghiQuyetService {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
         }
         try (var input = tep.getInputStream()) {
-            if (!"%PDF-".equals(new String(input.readNBytes(5), java.nio.charset.StandardCharsets.US_ASCII))) {
+            if (!"%PDF-"
+                    .equals(
+                            new String(
+                                    input.readNBytes(5),
+                                    java.nio.charset.StandardCharsets.US_ASCII))) {
                 throw loi(HttpStatus.BAD_REQUEST, "Tệp nghị quyết phải là PDF hợp lệ");
             }
         } catch (java.io.IOException ex) {
             throw loi(HttpStatus.BAD_REQUEST, "Không thể đọc tệp nghị quyết");
         }
-        return luuTaiLieu.luuTaiLieu(hop, nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId),
-                tep, "NGHI_QUYET", Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
+        return luuTaiLieu
+                .luuTaiLieu(
+                        hop,
+                        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId),
+                        tep,
+                        "NGHI_QUYET",
+                        Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
     }
 
     private void kiemTraNoiDung(NoiDung request) {
-        if (request.tieuDe() == null || request.tieuDe().isBlank() || request.tieuDe().strip().length() > 255) {
+        if (request.tieuDe() == null
+                || request.tieuDe().isBlank()
+                || request.tieuDe().strip().length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập tiêu đề tối đa 255 ký tự");
         }
     }

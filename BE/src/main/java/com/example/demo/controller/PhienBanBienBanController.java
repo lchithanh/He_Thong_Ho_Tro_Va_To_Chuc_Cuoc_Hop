@@ -20,24 +20,40 @@ public class PhienBanBienBanController {
 
     @PostMapping
     public ResponseEntity<PhienBanBienBanResponse> taoPhienBan(
-            @RequestBody TaoPhienBanRequest request, Authentication authentication) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                phienBanBienBanService.taoPhienBan(request.getBienBanId(),
-                        nguoiDungHienTaiService.layNguoiDungId(authentication),
-                        request.getNoiDung(), request.getGhiChuThayDoi()));
+            @RequestBody TaoPhienBanRequest request,
+            Authentication authentication) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        phienBanBienBanService
+                                .taoPhienBan(
+                                        request.getBienBanId(),
+                                        nguoiDungHienTaiService.layNguoiDungId(authentication),
+                                        request.getNoiDung(),
+                                        request.getGhiChuThayDoi()));
     }
 
     @GetMapping("/bien-ban/{bienBanId}")
     public ResponseEntity<List<PhienBanBienBanResponse>> layDanhSachPhienBan(
-            @PathVariable Integer bienBanId, Authentication authentication) {
-        return ResponseEntity.ok(phienBanBienBanService.layDanhSachPhienBan(
-                bienBanId, nguoiDungHienTaiService.layNguoiDungId(authentication)));
+            @PathVariable Integer bienBanId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        phienBanBienBanService
+                                .layDanhSachPhienBan(
+                                        bienBanId,
+                                        nguoiDungHienTaiService.layNguoiDungId(authentication)));
     }
 
     @GetMapping("/bien-ban/{bienBanId}/moi-nhat")
     public ResponseEntity<PhienBanBienBanResponse> layPhienBanMoiNhat(
-            @PathVariable Integer bienBanId, Authentication authentication) {
-        return ResponseEntity.ok(phienBanBienBanService.layPhienBanMoiNhat(
-                bienBanId, nguoiDungHienTaiService.layNguoiDungId(authentication)));
+            @PathVariable Integer bienBanId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        phienBanBienBanService
+                                .layPhienBanMoiNhat(
+                                        bienBanId,
+                                        nguoiDungHienTaiService.layNguoiDungId(authentication)));
     }
 }

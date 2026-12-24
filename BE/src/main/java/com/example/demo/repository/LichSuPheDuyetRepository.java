@@ -17,29 +17,33 @@ public interface LichSuPheDuyetRepository
     // Lấy lịch sử phê duyệt của một cuộc họp
     List<LichSuPheDuyet> findByCuocHop_CuocHopId(Integer cuocHopId);
 
-    Optional<LichSuPheDuyet>
-    findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
-            Integer cuocHopId, String loaiPheDuyet, String hanhDong);
+    Optional<LichSuPheDuyet> findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
+            Integer cuocHopId,
+            String loaiPheDuyet,
+            String hanhDong);
 
     // Lấy lịch sử phê duyệt của một người
     List<LichSuPheDuyet> findByNguoiPheDuyet_NguoiDungId(
-            Integer nguoiDungId
-    );
+            Integer nguoiDungId);
 
     // Lọc theo loại phê duyệt
     List<LichSuPheDuyet> findByLoaiPheDuyet(String loaiPheDuyet);
-    
-    Optional<LichSuPheDuyet>
-    findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+
+    Optional<LichSuPheDuyet> findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
             Integer yeuCauPheDuyetId,
             String loaiPheDuyet,
             String hanhDong);
-    Optional<LichSuPheDuyet>
-    findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
-            Integer yeuCauId, String loaiPheDuyet, java.util.Collection<String> cacHanhDong);
+
+    Optional<LichSuPheDuyet> findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+            Integer yeuCauId,
+            String loaiPheDuyet,
+            java.util.Collection<String> cacHanhDong);
 
     List<LichSuPheDuyet> findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
-            Integer lichHopId, Integer yeuCauId, String loaiPheDuyet, java.util.Collection<String> hanhDong);
+            Integer lichHopId,
+            Integer yeuCauId,
+            String loaiPheDuyet,
+            java.util.Collection<String> hanhDong);
 
     @Query("""
             select distinct ls.cuocHop

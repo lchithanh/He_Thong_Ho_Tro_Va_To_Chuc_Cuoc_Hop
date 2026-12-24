@@ -12,13 +12,15 @@ class KhoHoSoServiceTest {
     final JdbcClient jdbc = mock(JdbcClient.class);
     final KhoHoSoService kho = new KhoHoSoService(tv, new KhoHoSoRepository(jdbc));
 
-    @Test void kiemTraQuyenTruocKhiDocLichSu() {
+    @Test
+    void kiemTraQuyenTruocKhiDocLichSu() {
         when(tv.layPhongHop(1, 2)).thenThrow(new IllegalStateException());
         assertThrows(IllegalStateException.class, () -> kho.lichSu(1, 2));
         verifyNoInteractions(jdbc);
     }
 
-    @Test void phanBietXemVaTai() {
+    @Test
+    void phanBietXemVaTai() {
         var stmt = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         when(jdbc.sql(anyString())).thenReturn(stmt);
         kho.ghi(1, 2, "a.docx", true);

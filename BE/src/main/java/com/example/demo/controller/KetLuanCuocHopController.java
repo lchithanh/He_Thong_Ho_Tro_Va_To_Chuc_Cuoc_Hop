@@ -47,21 +47,32 @@ public class KetLuanCuocHopController {
 
     private final DoiChieuKetLuanService doiChieuKetLuanService;
 
-    public record NoiDungDoiChieu(String noiDung) {}
+    public record NoiDungDoiChieu(String noiDung) {
+    }
 
     @GetMapping("/{cuocHopId}/ket-luan/doi-chieu")
     public DoiChieuKetLuanResponses.BaoCao doiChieuBanDaLuu(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
-        return doiChieuKetLuanService.kiemTra(cuocHopId,
-                nguoiDungHienTaiService.layNguoiDungId(authentication), null, true);
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
+        return doiChieuKetLuanService
+                .kiemTra(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(authentication),
+                        null,
+                        true);
     }
 
     @PostMapping("/{cuocHopId}/ket-luan/doi-chieu")
     public DoiChieuKetLuanResponses.BaoCao doiChieuBanNhap(
             @PathVariable("cuocHopId") Integer cuocHopId,
-            @RequestBody NoiDungDoiChieu request, Authentication authentication) {
-        return doiChieuKetLuanService.kiemTra(cuocHopId,
-                nguoiDungHienTaiService.layNguoiDungId(authentication), request.noiDung(), false);
+            @RequestBody NoiDungDoiChieu request,
+            Authentication authentication) {
+        return doiChieuKetLuanService
+                .kiemTra(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(authentication),
+                        request.noiDung(),
+                        false);
     }
 
     @PostMapping("/{cuocHopId}/ket-luan")
@@ -70,8 +81,7 @@ public class KetLuanCuocHopController {
             @RequestBody LuuKetLuanCuocHopRequest request,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
         KetLuanCuocHopResponse response = ketLuanCuocHopService
                 .taoKetLuanNhap(cuocHopId, request, nguoiDangNhapId);
@@ -84,10 +94,14 @@ public class KetLuanCuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestBody LuuKetLuanCuocHopRequest request,
             Authentication authentication) {
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
-        return ResponseEntity.ok(ketLuanCuocHopService.capNhatKetLuanNhap(
-                cuocHopId, request, nguoiDangNhapId));
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
+        return ResponseEntity
+                .ok(
+                        ketLuanCuocHopService
+                                .capNhatKetLuanNhap(
+                                        cuocHopId,
+                                        request,
+                                        nguoiDangNhapId));
     }
 
     @PostMapping("/{cuocHopId}/ket-luan/trinh-duyet")
@@ -95,26 +109,37 @@ public class KetLuanCuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestBody TrinhBienBanRequest request,
             Authentication authentication) {
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
-        Integer yeuCauId = ketLuanCuocHopService.trinhDuyetKetLuan(
-                cuocHopId, request.getGhiChuTrinh(), nguoiDangNhapId,
-                Boolean.TRUE.equals(request.getKiemTraBanGoc()),request.getTieuDeGoc(),request.getNoiDungGoc());
-        return ResponseEntity.ok(Map.of(
-                "message", "Đã trình kết luận cho chủ trì duyệt",
-                "yeuCauPheDuyetId", yeuCauId,
-                "trangThai", "CHO_DUYET"));
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer yeuCauId = ketLuanCuocHopService
+                .trinhDuyetKetLuan(
+                        cuocHopId,
+                        request.getGhiChuTrinh(),
+                        nguoiDangNhapId,
+                        Boolean.TRUE.equals(request.getKiemTraBanGoc()),
+                        request.getTieuDeGoc(),
+                        request.getNoiDungGoc());
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Đã trình kết luận cho chủ trì duyệt",
+                                        "yeuCauPheDuyetId",
+                                        yeuCauId,
+                                        "trangThai",
+                                        "CHO_DUYET"));
     }
+
     @PostMapping("/{cuocHopId}/ket-luan/phat-hanh")
     public ResponseEntity<KetLuanCuocHopResponse> phatHanhKetLuan(
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
-        return ResponseEntity.ok(
-                ketLuanCuocHopService.phatHanhKetLuan(cuocHopId, nguoiDangNhapId));
+        return ResponseEntity
+                .ok(
+                        ketLuanCuocHopService.phatHanhKetLuan(cuocHopId, nguoiDangNhapId));
     }
 
     @PostMapping("/{cuocHopId}/ket-luan/yeu-cau/{yeuCauId}/phe-duyet")
@@ -123,14 +148,22 @@ public class KetLuanCuocHopController {
             @PathVariable("yeuCauId") Integer yeuCauId,
             @RequestBody XuLyBienBanRequest request,
             Authentication authentication) {
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
-        ketLuanCuocHopService.xuLyDuyetKetLuan(
-                cuocHopId, yeuCauId, nguoiDangNhapId,
-                "phe-duyet", request.getYKien());
-        return ResponseEntity.ok(Map.of(
-                "message", "Kết luận đã được chủ trì duyệt và chờ chủ trì phát hành",
-                "trangThai", "DA_DUYET"));
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
+        ketLuanCuocHopService
+                .xuLyDuyetKetLuan(
+                        cuocHopId,
+                        yeuCauId,
+                        nguoiDangNhapId,
+                        "phe-duyet",
+                        request.getYKien());
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Kết luận đã được chủ trì duyệt và chờ chủ trì phát hành",
+                                        "trangThai",
+                                        "DA_DUYET"));
     }
 
     @PostMapping("/{cuocHopId}/ket-luan/yeu-cau/{yeuCauId}/tra-lai")
@@ -139,82 +172,96 @@ public class KetLuanCuocHopController {
             @PathVariable("yeuCauId") Integer yeuCauId,
             @RequestBody XuLyBienBanRequest request,
             Authentication authentication) {
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
-        ketLuanCuocHopService.xuLyDuyetKetLuan(
-                cuocHopId, yeuCauId, nguoiDangNhapId,
-                "tra-lai", request.getYKien());
-        return ResponseEntity.ok(Map.of(
-                "message", "Đã trả kết luận để thư ký chỉnh sửa",
-                "trangThai", "BI_TRA_LAI"));
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
+        ketLuanCuocHopService
+                .xuLyDuyetKetLuan(
+                        cuocHopId,
+                        yeuCauId,
+                        nguoiDangNhapId,
+                        "tra-lai",
+                        request.getYKien());
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Đã trả kết luận để thư ký chỉnh sửa",
+                                        "trangThai",
+                                        "BI_TRA_LAI"));
     }
-    
-    @PostMapping(path = "/{cuocHopId}/ket-luan/tai-lieu",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    
+
+    @PostMapping(path = "/{cuocHopId}/ket-luan/tai-lieu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+
     public ResponseEntity<TaiLenTaiLieuKetLuanResponse> taiLenTaiLieuKetLuan(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("file") MultipartFile file,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
-        Integer taiLieuId = taiLieuKetLuanService.taiLenTaiLieuKetLuan(
-                cuocHopId, file, nguoiDangNhapId);
+        Integer taiLieuId = taiLieuKetLuanService
+                .taiLenTaiLieuKetLuan(
+                        cuocHopId,
+                        file,
+                        nguoiDangNhapId);
 
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
                 .body(new TaiLenTaiLieuKetLuanResponse(taiLieuId));
     }
-    
+
     @GetMapping("/{cuocHopId}/ket-luan")
     public ResponseEntity<KetLuanCuocHopResponse> layKetLuanTheoCuocHop(
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
-        return ResponseEntity.ok(
-                ketLuanCuocHopService.layKetLuanTheoCuocHop(
-                        cuocHopId, nguoiDangNhapId));
+        return ResponseEntity
+                .ok(
+                        ketLuanCuocHopService
+                                .layKetLuanTheoCuocHop(
+                                        cuocHopId,
+                                        nguoiDangNhapId));
     }
-    
+
     @GetMapping("/{cuocHopId}/ket-luan/tai-lieu")
     public ResponseEntity<List<TaiLieuKetLuanResponse>> layDanhSachTaiLieuKetLuan(
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
-        return ResponseEntity.ok(taiLieuKetLuanService
-                .layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDangNhapId));
+        return ResponseEntity
+                .ok(
+                        taiLieuKetLuanService
+                                .layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDangNhapId));
     }
 
-	@GetMapping("/{cuocHopId}/ket-luan/tai-lieu/{taiLieuId}/tai-xuong")
+    @GetMapping("/{cuocHopId}/ket-luan/tai-lieu/{taiLieuId}/tai-xuong")
     public ResponseEntity<byte[]> taiXuongTaiLieuKetLuan(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @PathVariable("taiLieuId") Integer taiLieuId,
             Authentication authentication) {
 
-        Integer nguoiDangNhapId =
-                nguoiDungHienTaiService.layNguoiDungId(authentication);
+        Integer nguoiDangNhapId = nguoiDungHienTaiService.layNguoiDungId(authentication);
 
         TepKetLuanTaiXuong tep = taiLieuKetLuanService
                 .taiXuongTaiLieuKetLuan(cuocHopId, taiLieuId, nguoiDangNhapId);
 
-        String contentDisposition = ContentDisposition.attachment()
+        String contentDisposition = ContentDisposition
+                .attachment()
                 .filename(tep.tenFile(), StandardCharsets.UTF_8)
                 .build()
                 .toString();
 
-        return ResponseEntity.ok()
+        return ResponseEntity
+                .ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
                 .body(tep.noiDung());
     }
-    
+
     @GetMapping("/ket-luan/cho-toi-phat-hanh")
     public List<KetLuanCuocHopResponse> layKetLuanChoToiPhatHanh(
             Authentication authentication) {
@@ -222,7 +269,7 @@ public class KetLuanCuocHopController {
         Integer nguoiDungId = nguoiDungHienTaiService.layNguoiDungId(authentication);
         return ketLuanCuocHopService.layKetLuanChoToiPhatHanh(nguoiDungId);
     }
-    
+
     @GetMapping("/ket-luan/da-phat-hanh-cua-toi")
     public List<KetLuanCuocHopResponse> layKetLuanDaPhatHanhCuaToi(
             Authentication authentication) {

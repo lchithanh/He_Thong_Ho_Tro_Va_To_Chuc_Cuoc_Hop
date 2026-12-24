@@ -11,7 +11,8 @@ public class TomTatHoSoKetThucRepository {
     private final JdbcClient jdbc;
 
     public SoLieu laySoLieu(Integer hop) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT
                     (SELECT COUNT(*) FROM ghi_chu_cuoc_hop WHERE cuoc_hop_id=:hop) AS ghi_chu,
                     (SELECT COUNT(*) FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id=v.cuoc_bau_id
@@ -25,8 +26,16 @@ public class TomTatHoSoKetThucRepository {
                         AND loai_xu_ly='SOAN_THAO_BIEN_BAN' AND trang_thai='HOAN_THANH'
                         AND CASE WHEN JSON_VALID(noi_dung_dau_vao)
                             THEN JSON_UNQUOTE(JSON_EXTRACT(noi_dung_dau_vao,'$.cheDo')) END='NHAP_TRONG_HOP') AS co_nhap_ai
-                """).param("hop", hop).query((rs, row) -> new SoLieu(
-                rs.getLong("ghi_chu"), rs.getLong("vong_chot"), rs.getLong("vong_dung"),
-                rs.getLong("nq_thong_qua"), rs.getLong("nq_chua_xu_ly"), rs.getBoolean("co_nhap_ai"))).single();
+                """)
+                .param("hop", hop)
+                .query(
+                        (rs, row) -> new SoLieu(
+                                rs.getLong("ghi_chu"),
+                                rs.getLong("vong_chot"),
+                                rs.getLong("vong_dung"),
+                                rs.getLong("nq_thong_qua"),
+                                rs.getLong("nq_chua_xu_ly"),
+                                rs.getBoolean("co_nhap_ai")))
+                .single();
     }
 }

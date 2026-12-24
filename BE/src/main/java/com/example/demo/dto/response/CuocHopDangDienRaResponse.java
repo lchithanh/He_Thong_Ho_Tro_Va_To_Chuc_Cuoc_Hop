@@ -20,5 +20,5 @@ public record CuocHopDangDienRaResponse(
         String trangThaiMoi,
         boolean laThuKyToChuc,
         String tenPhongHop,
-        LocalDateTime thoiGianKetThucThucTe
-) {}
+        LocalDateTime thoiGianKetThucThucTe) {
+}

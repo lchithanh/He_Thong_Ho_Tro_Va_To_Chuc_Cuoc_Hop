@@ -34,38 +34,66 @@ public class ThongBaoSuCoPhongHopService {
     @TransactionalEventListener
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public void xuLy(TrangThaiPhongHopThayDoi suKien) {
-        phongHopRepository.findById(suKien.phongHopId())
+        phongHopRepository
+                .findById(suKien.phongHopId())
                 .filter(p -> suKien.trangThai().equals(p.getTrangThai()))
                 .ifPresent(this::baoLichBiAnhHuong);
     }
 
     private void baoLichBiAnhHuong(PhongHop phong) {
-        var theoCuocHop = lichHopRepository.timLichBiAnhHuongBoiPhong(phong.getPhongHopId(), LocalDateTime.now())
-                .stream().collect(Collectors.groupingBy(l -> l.getCuocHop().getCuocHopId(),
-                        LinkedHashMap::new, Collectors.toList()));
+        var theoCuocHop = lichHopRepository
+                .timLichBiAnhHuongBoiPhong(phong.getPhongHopId(), LocalDateTime.now())
+                .stream()
+                .collect(
+                        Collectors
+                                .groupingBy(
+                                        l -> l.getCuocHop().getCuocHopId(),
+                                        LinkedHashMap::new,
+                                        Collectors.toList()));
         boolean sanSang = "SAN_SANG".equals(phong.getTrangThai());
-        String tinhTrang = sanSang ? "sẵn sàng trở lại"
+        String tinhTrang = sanSang
+                ? "sẵn sàng trở lại"
                 : "BAO_TRI".equals(phong.getTrangThai()) ? "đang bảo trì" : "đã ngừng sử dụng";
         var fmt = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
         for (var lichCuaHop : theoCuocHop.values()) {
             var hop = lichCuaHop.getFirst().getCuocHop();
             var ids = new HashSet<Integer>();
             for (LichHop lich : lichCuaHop) {
-                ids.addAll(capNhatRealtime.nguoiNhanCapNhatLich(hop, lich, ThaoTacLichHop.daXacNhan(lich)));
+                ids
+                        .addAll(
+                                capNhatRealtime
+                                        .nguoiNhanCapNhatLich(
+                                                hop,
+                                                lich,
+                                                ThaoTacLichHop.daXacNhan(lich)));
             }
-            String khungGio = lichCuaHop.stream().map(l -> l.getThoiGianBatDau().format(fmt)
-                    + " – " + l.getThoiGianKetThuc().format(fmt)).distinct().collect(Collectors.joining(", "));
+            String khungGio = lichCuaHop
+                    .stream()
+                    .map(
+                            l -> l.getThoiGianBatDau().format(fmt)
+                                    + " – " + l.getThoiGianKetThuc().format(fmt))
+                    .distinct()
+                    .collect(Collectors.joining(", "));
             String huongDan = sanSang
                     ? "Kiểm tra lịch còn hiệu lực và các điều kiện tổ chức. Lịch đã hủy hoặc hết giờ không được khôi phục."
                     : "Không tổ chức tại phòng này khi chưa sẵn sàng. Người phụ trách cần kiểm tra, đổi phòng hoặc dời lịch.";
-            thongBao.guiTheoId(hop, null, sanSang ? "PHONG_HOP_SAN_SANG" : "PHONG_HOP_SU_CO",
-                    sanSang ? "Phòng họp sẵn sàng trở lại" : "Phòng họp không sẵn sàng",
-                    "Phòng " + phong.getTenPhongHop() + " " + tinhTrang + ". Lịch liên quan: " + khungGio
-                            + ". " + huongDan, ids);
+            thongBao
+                    .guiTheoId(
+                            hop,
+                            null,
+                            sanSang ? "PHONG_HOP_SAN_SANG" : "PHONG_HOP_SU_CO",
+                            sanSang ? "Phòng họp sẵn sàng trở lại" : "Phòng họp không sẵn sàng",
+                            "Phòng " + phong.getTenPhongHop() + " " + tinhTrang
+                                    + ". Lịch liên quan: " + khungGio
+                                    + ". " + huongDan,
+                            ids);
             // Chỉ thông báo email/khách ngoài về lịch đã công bố, không phát tán lịch nháp.
-            lichCuaHop.stream().filter(ThaoTacLichHop::daXacNhan)
+            lichCuaHop
+                    .stream()
+                    .filter(ThaoTacLichHop::daXacNhan)
                     .max(java.util.Comparator.comparing(LichHop::getLichHopId))
-                    .ifPresent(l -> thongBaoEmail.baoTrangThaiPhong(l, tinhTrang, huongDan, sanSang));
+                    .ifPresent(
+                            l -> thongBaoEmail.baoTrangThaiPhong(l, tinhTrang, huongDan, sanSang));
         }
     }
 

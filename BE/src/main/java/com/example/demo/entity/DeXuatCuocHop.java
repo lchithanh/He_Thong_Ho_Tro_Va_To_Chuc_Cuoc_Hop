@@ -87,65 +87,104 @@ public class DeXuatCuocHop {
 
     public ThongTinBoSungDeXuat getThongTinBoSung() {
         var t = thongTinBoSung;
-        if (t == null && thoiGianDeXuat.isEmpty() && thanhPhanDeXuat.isEmpty()) return null;
-        if (t == null) t = new ThongTinBoSungDeXuat();
-        return new ThongTinBoSungDeXuat(t.getKetQuaKyVong(),
-                thoiGianDeXuat.get(1), thoiGianDeXuat.get(2), thoiGianDeXuat.get(3),
-                t.getDiaDiemDeXuat(), t.getNenTangTrucTuyen(), t.getLienKetTrucTuyen(),
-                t.getHuongDanTrucTuyen(), thanhPhan("BAT_BUOC"), thanhPhan("TUY_CHON"),
-                t.getYeuCauChuanBi(), t.getLienKetTaiLieu());
+        if (t == null && thoiGianDeXuat.isEmpty() && thanhPhanDeXuat.isEmpty())
+            return null;
+        if (t == null)
+            t = new ThongTinBoSungDeXuat();
+        return new ThongTinBoSungDeXuat(
+                t.getKetQuaKyVong(),
+                thoiGianDeXuat.get(1),
+                thoiGianDeXuat.get(2),
+                thoiGianDeXuat.get(3),
+                t.getDiaDiemDeXuat(),
+                t.getNenTangTrucTuyen(),
+                t.getLienKetTrucTuyen(),
+                t.getHuongDanTrucTuyen(),
+                thanhPhan("BAT_BUOC"),
+                thanhPhan("TUY_CHON"),
+                t.getYeuCauChuanBi(),
+                t.getLienKetTaiLieu());
     }
 
     public void setThongTinBoSung(ThongTinBoSungDeXuat t) {
         thongTinBoSung = t;
         thoiGianDeXuat.clear();
         thanhPhanDeXuat.clear();
-        if (t == null) return;
-        LocalDateTime[] moc = {t.getBatDauDeXuat1(), t.getBatDauDeXuat2(), t.getBatDauDeXuat3()};
-        for (int i = 0; i < moc.length; i++) if (moc[i] != null) thoiGianDeXuat.put(i + 1, moc[i]);
+        if (t == null)
+            return;
+        LocalDateTime[] moc = { t.getBatDauDeXuat1(), t.getBatDauDeXuat2(), t.getBatDauDeXuat3() };
+        for (int i = 0; i < moc.length; i++)
+            if (moc[i] != null)
+                thoiGianDeXuat.put(i + 1, moc[i]);
         themThanhPhan("BAT_BUOC", t.getThanhPhanBatBuoc());
         themThanhPhan("TUY_CHON", t.getThanhPhanTuyChon());
     }
 
     private void themThanhPhan(String loai, String text) {
-        if (text == null) return;
+        if (text == null)
+            return;
         int thuTu = 1;
         for (String dong : text.split("\\R")) {
-            if (!dong.isBlank()) thanhPhanDeXuat.add(new ThanhPhan(loai, thuTu++, dong.strip()));
+            if (!dong.isBlank())
+                thanhPhanDeXuat.add(new ThanhPhan(loai, thuTu++, dong.strip()));
         }
     }
 
     /** Ordered identity snapshot; null entries represent department or legacy text rows. */
     public List<Integer> idsThanhPhan(String loai) {
-        return thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
-                .sorted(Comparator.comparingInt(p -> p.thuTu)).map(p -> p.nguoiDungId).toList();
+        return thanhPhanDeXuat
+                .stream()
+                .filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu))
+                .map(p -> p.nguoiDungId)
+                .toList();
     }
 
     /** Gắn định danh của thành phần cá nhân; các dòng phòng ban vẫn chỉ là mô tả. */
     public void ganDinhDanhThanhPhan(String loai, List<Integer> ids) {
-        if (ids == null) return;
-        var cacDong = thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
-                .sorted(Comparator.comparingInt(p -> p.thuTu)).toList();
-        if (cacDong.size() != ids.size()) throw new IllegalArgumentException("Danh sách định danh không khớp thành phần đề xuất");
-        for (int i = 0; i < ids.size(); i++) cacDong.get(i).nguoiDungId = ids.get(i);
+        if (ids == null)
+            return;
+        var cacDong = thanhPhanDeXuat
+                .stream()
+                .filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu))
+                .toList();
+        if (cacDong.size() != ids.size())
+            throw new IllegalArgumentException("Danh sách định danh không khớp thành phần đề xuất");
+        for (int i = 0; i < ids.size(); i++)
+            cacDong.get(i).nguoiDungId = ids.get(i);
     }
 
     /** Ưu tiên ID; hồ sơ cũ chỉ đối chiếu toàn bộ chuỗi họ tên · đơn vị · chức vụ. */
     public String loaiThamDuDeXuat(Integer nguoiDungId, String banChup) {
-        if (nguoiDungId == null) return null;
-        var theoId = thanhPhanDeXuat.stream()
-                .filter(p -> nguoiDungId.equals(p.nguoiDungId)).toList();
-        var khop = theoId.isEmpty() ? thanhPhanDeXuat.stream()
-                .filter(p -> p.nguoiDungId == null && banChup != null && banChup.equals(p.noiDung))
-                .toList() : theoId;
-        if (khop.isEmpty()) return null;
-        if (khop.stream().anyMatch(p -> "BAT_BUOC".equals(p.loai))) return "BAT_BUOC";
+        if (nguoiDungId == null)
+            return null;
+        var theoId = thanhPhanDeXuat
+                .stream()
+                .filter(p -> nguoiDungId.equals(p.nguoiDungId))
+                .toList();
+        var khop = theoId.isEmpty()
+                ? thanhPhanDeXuat
+                        .stream()
+                        .filter(
+                                p -> p.nguoiDungId == null
+                                        && banChup != null
+                                        && banChup.equals(p.noiDung))
+                        .toList()
+                : theoId;
+        if (khop.isEmpty())
+            return null;
+        if (khop.stream().anyMatch(p -> "BAT_BUOC".equals(p.loai)))
+            return "BAT_BUOC";
         return khop.stream().anyMatch(p -> "TUY_CHON".equals(p.loai)) ? "NAM_THONG_TIN" : null;
     }
 
     private String thanhPhan(String loai) {
-        String text = thanhPhanDeXuat.stream().filter(p -> loai.equals(p.loai))
-                .sorted(Comparator.comparingInt(p -> p.thuTu)).map(p -> p.noiDung)
+        String text = thanhPhanDeXuat
+                .stream()
+                .filter(p -> loai.equals(p.loai))
+                .sorted(Comparator.comparingInt(p -> p.thuTu))
+                .map(p -> p.noiDung)
                 .collect(Collectors.joining("\n"));
         return text.isEmpty() ? null : text;
     }

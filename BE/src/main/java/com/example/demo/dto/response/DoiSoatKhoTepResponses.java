@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class DoiSoatKhoTepResponses {
-    private DoiSoatKhoTepResponses() {}
+    private DoiSoatKhoTepResponses() {
+    }
 
     public record MucDoiSoat(
             Integer taiLieuId,
@@ -15,7 +16,8 @@ public final class DoiSoatKhoTepResponses {
             Long kichThuocDatabase,
             Long kichThuocThucTe,
             String maVanDe,
-            String moTa) {}
+            String moTa) {
+    }
 
     public record BaoCaoDoiSoat(
             long tongSoBanGhi,
@@ -23,5 +25,6 @@ public final class DoiSoatKhoTepResponses {
             long canKiemTra,
             Map<String, Long> thongKeVanDe,
             List<MucDoiSoat> chiTiet,
-            boolean chiDoc) {}
+            boolean chiDoc) {
+    }
 }

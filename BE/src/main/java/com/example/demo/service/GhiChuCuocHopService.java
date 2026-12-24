@@ -49,32 +49,58 @@ public class GhiChuCuocHopService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public List<GhiChu> luu(Integer cuocHopId, Integer ghiChuId, Integer nguoiDungId, LuuGhiChu request) {
-        CuocHop hop = cuocHopRepository.findByIdForUpdate(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
+    public List<GhiChu> luu(
+            Integer cuocHopId,
+            Integer ghiChuId,
+            Integer nguoiDungId,
+            LuuGhiChu request) {
+        CuocHop hop = cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
+                .orElseThrow(this::khongTimThayCuocHop);
         kiemTraQuyenGhiChu(hop, nguoiDungId);
         if (ghiChuId != null && (request.phienBan() == null || request.phienBan() < 1)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu phiên bản ghi chú cần sửa");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Thiếu phiên bản ghi chú cần sửa");
         }
         String chuDe = chuanHoa(request.chuDe(), 255, "Chủ đề");
         String nguoiPhatBieu = chuanHoa(request.nguoiPhatBieu(), 190, "Người phát biểu");
         String yKienChinh = chuanHoa(request.yKienChinh(), 4000, "Ý kiến chính");
         String noiDungChot = chuanHoa(request.noiDungChot(), 4000, "Nội dung chủ trì chốt");
         if (yKienChinh.isEmpty() && noiDungChot.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Nhập nội dung ghi chú hoặc nội dung chủ trì chốt");
         }
 
         // Nguồn chỉ được thêm khi tạo; sửa ghi chú giữ dấu vết ban đầu.
-        String nguon = ghiChuId == null ? JSON.writeValueAsString(kiemTraNguon(cuocHopId, request.nguonAi())) : "[]";
-        kiemTraDaCapNhat(ghiChuRepository.luu(cuocHopId, ghiChuId, chuDe, nguoiPhatBieu,
-                yKienChinh, noiDungChot, ghiChuId == null ? null : request.phienBan(), nguon));
+        String nguon = ghiChuId == null
+                ? JSON.writeValueAsString(kiemTraNguon(cuocHopId, request.nguonAi()))
+                : "[]";
+        kiemTraDaCapNhat(
+                ghiChuRepository
+                        .luu(
+                                cuocHopId,
+                                ghiChuId,
+                                chuDe,
+                                nguoiPhatBieu,
+                                yKienChinh,
+                                noiDungChot,
+                                ghiChuId == null ? null : request.phienBan(),
+                                nguon));
         realtime.baoNguoiPhuTrach(hop, nguoiDungId);
         return danhSach(cuocHopId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public List<GhiChu> xoa(Integer cuocHopId, Integer ghiChuId, int phienBan, Integer nguoiDungId) {
-        CuocHop hop = cuocHopRepository.findByIdForUpdate(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
+    public List<GhiChu> xoa(
+            Integer cuocHopId,
+            Integer ghiChuId,
+            int phienBan,
+            Integer nguoiDungId) {
+        CuocHop hop = cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
+                .orElseThrow(this::khongTimThayCuocHop);
         kiemTraQuyenGhiChu(hop, nguoiDungId);
         int soDong = ghiChuRepository.xoa(cuocHopId, ghiChuId, phienBan);
         kiemTraDaCapNhat(soDong);
@@ -88,29 +114,39 @@ public class GhiChuCuocHopService {
     }
 
     @Transactional(readOnly = true)
-    public DuLieuBanNhap taoDuLieuBanNhap(Integer cuocHopId, Integer nguoiDungId, boolean batBuocGhiChu) {
+    public DuLieuBanNhap taoDuLieuBanNhap(
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            boolean batBuocGhiChu) {
         CuocHop hop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
         quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
         if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Chỉ được lấy ghi chú cho biên bản sau khi cuộc họp kết thúc");
         }
         bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).ifPresent(bienBan -> {
             if (!List.of("NHAP", "BI_TRA_LAI").contains(bienBan.getTrangThai())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Biên bản hiện không thể chỉnh sửa");
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Biên bản hiện không thể chỉnh sửa");
             }
         });
 
         List<GhiChu> cacGhiChu = danhSach(cuocHopId);
         if (cacGhiChu.isEmpty() && batBuocGhiChu) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa có ghi chú đã lưu");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cuộc họp chưa có ghi chú đã lưu");
         }
         StringBuilder ghiChu = new StringBuilder("GHI CHÚ CUỘC HỌP");
-        if (cacGhiChu.isEmpty()) ghiChu.append("\nChưa có ghi chú đã lưu.");
+        if (cacGhiChu.isEmpty())
+            ghiChu.append("\nChưa có ghi chú đã lưu.");
         for (GhiChu muc : cacGhiChu) {
             ghiChu.append("\n\n");
             ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
-            if (muc.chuDe() != null && !muc.chuDe().isBlank()) ghiChu.append(muc.chuDe());
+            if (muc.chuDe() != null && !muc.chuDe().isBlank())
+                ghiChu.append(muc.chuDe());
             themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
@@ -122,47 +158,99 @@ public class GhiChuCuocHopService {
         if (hop.getThoiGianBatDauThucTe() != null)
             themDong(noiDung, "Bắt đầu thực tế", hop.getThoiGianBatDauThucTe().format(dinhDangGio));
         if (hop.getThoiGianKetThucThucTe() != null)
-            themDong(noiDung, "Kết thúc thực tế", hop.getThoiGianKetThucThucTe().format(dinhDangGio));
-        if (hop.getNguoiChuTri() != null) themDong(noiDung, "Chủ trì", hop.getNguoiChuTri().getHoTen());
-        if (hop.getThuKyCuocHop() != null) themDong(noiDung, "Thư ký", hop.getThuKyCuocHop().getHoTen());
+            themDong(
+                    noiDung,
+                    "Kết thúc thực tế",
+                    hop.getThoiGianKetThucThucTe().format(dinhDangGio));
+        if (hop.getNguoiChuTri() != null)
+            themDong(noiDung, "Chủ trì", hop.getNguoiChuTri().getHoTen());
+        if (hop.getThuKyCuocHop() != null)
+            themDong(noiDung, "Thư ký", hop.getThuKyCuocHop().getHoTen());
         noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
-        List<ThanhVienCuocHop> thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
-                .stream().filter(tv -> !List.of("TU_CHOI", "DA_HUY").contains(tv.getTrangThaiMoi())).toList();
-        long coMat = thanhVien.stream().filter(tv -> "CO_MAT".equals(tv.getTrangThaiThamDu())).count();
-        long daRoi = thanhVien.stream().filter(tv -> "CO_MAT".equals(tv.getTrangThaiThamDu()) && tv.getThoiGianRoiCuocHop() != null).count();
-        long vang = thanhVien.stream().filter(tv -> "VANG_MAT".equals(tv.getTrangThaiThamDu())).count();
-        noiDung.append("\nTổng thành viên có lời mời còn hiệu lực: ").append(thanhVien.size())
-                .append("\nĐã có mặt: ").append(coMat).append(" (đã rời: ").append(daRoi).append(")")
-                .append("; vắng mặt: ").append(vang).append("; chưa điểm danh: ").append(thanhVien.size() - coMat - vang);
+        List<ThanhVienCuocHop> thanhVien = thanhVienRepository
+                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
+                .stream()
+                .filter(tv -> !List.of("TU_CHOI", "DA_HUY").contains(tv.getTrangThaiMoi()))
+                .toList();
+        long coMat = thanhVien
+                .stream()
+                .filter(tv -> "CO_MAT".equals(tv.getTrangThaiThamDu()))
+                .count();
+        long daRoi = thanhVien
+                .stream()
+                .filter(
+                        tv -> "CO_MAT".equals(tv.getTrangThaiThamDu())
+                                && tv.getThoiGianRoiCuocHop() != null)
+                .count();
+        long vang = thanhVien
+                .stream()
+                .filter(tv -> "VANG_MAT".equals(tv.getTrangThaiThamDu()))
+                .count();
+        noiDung
+                .append("\nTổng thành viên có lời mời còn hiệu lực: ")
+                .append(thanhVien.size())
+                .append("\nĐã có mặt: ")
+                .append(coMat)
+                .append(" (đã rời: ")
+                .append(daRoi)
+                .append(")")
+                .append("; vắng mặt: ")
+                .append(vang)
+                .append("; chưa điểm danh: ")
+                .append(thanhVien.size() - coMat - vang);
         if (thanhVien.isEmpty()) {
             noiDung.append("\nChưa có thành viên nội bộ để tổng hợp.");
         }
         for (ThanhVienCuocHop tv : thanhVien) {
             String trangThai = switch (Objects.toString(tv.getTrangThaiThamDu(), "")) {
-                case "CO_MAT" -> tv.getThoiGianRoiCuocHop() == null ? "Có mặt" : "Có mặt, đã rời cuộc họp";
-                case "VANG_MAT" -> "Vắng mặt";
-                default -> "Chưa điểm danh";
+            case "CO_MAT" ->
+                tv.getThoiGianRoiCuocHop() == null ? "Có mặt" : "Có mặt, đã rời cuộc họp";
+            case "VANG_MAT" -> "Vắng mặt";
+            default -> "Chưa điểm danh";
             };
-            noiDung.append("\n- ").append(tv.getNguoiDung().getHoTen()).append(" — ").append(trangThai);
+            noiDung
+                    .append("\n- ")
+                    .append(tv.getNguoiDung().getHoTen())
+                    .append(" — ")
+                    .append(trangThai);
         }
 
         noiDung.append("\n\nĐIỂM DANH KHÁCH MỜI");
-        var khach = khachMoiRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)
-                .stream().filter(k -> !"TU_CHOI".equals(k.getTrangThaiMoi()) && !"DA_HUY".equals(k.getTrangThaiMoi())).toList();
-        long khachCoMat = khach.stream().filter(k -> "CO_MAT".equals(k.getTrangThaiThamDu())).count();
-        long khachVang = khach.stream().filter(k -> "VANG_MAT".equals(k.getTrangThaiThamDu())).count();
-        noiDung.append("\nTổng khách có lời mời còn hiệu lực: ").append(khach.size())
-                .append("\nĐã có mặt: ").append(khachCoMat).append("; vắng mặt: ").append(khachVang)
-                .append("; chưa điểm danh: ").append(khach.size() - khachCoMat - khachVang);
+        var khach = khachMoiRepository
+                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)
+                .stream()
+                .filter(
+                        k -> !"TU_CHOI".equals(k.getTrangThaiMoi())
+                                && !"DA_HUY".equals(k.getTrangThaiMoi()))
+                .toList();
+        long khachCoMat = khach
+                .stream()
+                .filter(k -> "CO_MAT".equals(k.getTrangThaiThamDu()))
+                .count();
+        long khachVang = khach
+                .stream()
+                .filter(k -> "VANG_MAT".equals(k.getTrangThaiThamDu()))
+                .count();
+        noiDung
+                .append("\nTổng khách có lời mời còn hiệu lực: ")
+                .append(khach.size())
+                .append("\nĐã có mặt: ")
+                .append(khachCoMat)
+                .append("; vắng mặt: ")
+                .append(khachVang)
+                .append("; chưa điểm danh: ")
+                .append(khach.size() - khachCoMat - khachVang);
         for (var k : khach) {
             String tt = switch (Objects.toString(k.getTrangThaiThamDu(), "")) {
-                case "CO_MAT" -> "Có mặt";
-                case "VANG_MAT" -> "Vắng mặt";
-                default -> "Chưa điểm danh";
+            case "CO_MAT" -> "Có mặt";
+            case "VANG_MAT" -> "Vắng mặt";
+            default -> "Chưa điểm danh";
             };
-            if (k.getKhachMoi() == null) continue;
+            if (k.getKhachMoi() == null)
+                continue;
             noiDung.append("\n- ").append(k.getKhachMoi().getHoTen());
-            if (k.getKhachMoi().getDonViCongTac() != null && !k.getKhachMoi().getDonViCongTac().isBlank())
+            if (k.getKhachMoi().getDonViCongTac() != null
+                    && !k.getKhachMoi().getDonViCongTac().isBlank())
                 noiDung.append(" (").append(k.getKhachMoi().getDonViCongTac()).append(")");
             noiDung.append(" — ").append(tt);
         }
@@ -170,51 +258,84 @@ public class GhiChuCuocHopService {
     }
 
     private List<GhiChu> danhSach(Integer cuocHopId) {
-        return ghiChuRepository.danhSach(cuocHopId,
-                (rs, row) -> new GhiChu(rs.getInt("ghi_chu_id"), rs.getString("chu_de"),
-                    rs.getString("nguoi_phat_bieu"), rs.getString("y_kien_chinh"), rs.getString("noi_dung_chot"),
-                    rs.getInt("phien_ban"), docNguon(rs.getString("nguon_ai"))));
+        return ghiChuRepository
+                .danhSach(
+                        cuocHopId,
+                        (rs, row) -> new GhiChu(
+                                rs.getInt("ghi_chu_id"),
+                                rs.getString("chu_de"),
+                                rs.getString("nguoi_phat_bieu"),
+                                rs.getString("y_kien_chinh"),
+                                rs.getString("noi_dung_chot"),
+                                rs.getInt("phien_ban"),
+                                docNguon(rs.getString("nguon_ai"))));
     }
 
     private List<NguonAi> docNguon(String raw) {
-        if (raw == null) return List.of();
+        if (raw == null)
+            return List.of();
         return List.of(JSON.readValue(raw, NguonAi[].class));
     }
 
     private List<NguonAi> kiemTraNguon(Integer hop, List<NguonAi> sources) {
-        if (sources == null || sources.isEmpty()) return List.of();
-        if (sources.size() > 20) throw nguonSai();
+        if (sources == null || sources.isEmpty())
+            return List.of();
+        if (sources.size() > 20)
+            throw nguonSai();
         for (NguonAi n : sources) {
-            if (n == null || n.phienAmId() == null || n.phienBan() == null || n.phienBan() < 1
-                    || n.loai() == null) throw nguonSai();
+            if (n == null
+                    || n.phienAmId() == null
+                    || n.phienBan() == null
+                    || n.phienBan() < 1
+                    || n.loai() == null)
+                throw nguonSai();
             if (n.ketQuaAiId() == null) {
-                if (!List.of("BAN_GOC", "PHIEN_AM").contains(n.loai())) throw nguonSai();
-                int count = ghiChuRepository.demPhienAm(hop, n.phienAmId(), n.phienBan(), "BAN_GOC".equals(n.loai()) && n.phienBan()==1 ? 1 : 0);
-                if (count != 1 || ("BAN_GOC".equals(n.loai()) && n.phienBan()!=1)) throw nguonSai();
+                if (!List.of("BAN_GOC", "PHIEN_AM").contains(n.loai()))
+                    throw nguonSai();
+                int count = ghiChuRepository
+                        .demPhienAm(
+                                hop,
+                                n.phienAmId(),
+                                n.phienBan(),
+                                "BAN_GOC".equals(n.loai()) && n.phienBan() == 1 ? 1 : 0);
+                if (count != 1 || ("BAN_GOC".equals(n.loai()) && n.phienBan() != 1))
+                    throw nguonSai();
             } else {
-                if (!List.of("TOM_TAT","THAO_LUAN","KET_LUAN_DU_KIEN","NHIEM_VU").contains(n.loai())) throw nguonSai();
-                String raw = ghiChuRepository.layDuLieuAi(hop, n.ketQuaAiId()).orElseThrow(this::nguonSai);
+                if (!List
+                        .of("TOM_TAT", "THAO_LUAN", "KET_LUAN_DU_KIEN", "NHIEM_VU")
+                        .contains(n.loai()))
+                    throw nguonSai();
+                String raw = ghiChuRepository
+                        .layDuLieuAi(hop, n.ketQuaAiId())
+                        .orElseThrow(this::nguonSai);
                 JsonNode json = JSON.readTree(raw);
-                if (json.path("phienAmId").asInt() != n.phienAmId() || json.path("phienBan").asInt() != n.phienBan()) throw nguonSai();
+                if (json.path("phienAmId").asInt() != n.phienAmId()
+                        || json.path("phienBan").asInt() != n.phienBan())
+                    throw nguonSai();
             }
         }
         return sources.stream().distinct().toList();
     }
 
     private ResponseStatusException nguonSai() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nguồn AI không hợp lệ hoặc phiên âm đã thay đổi. Hãy chọn lại nguồn.");
+        return new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Nguồn AI không hợp lệ hoặc phiên âm đã thay đổi. Hãy chọn lại nguồn.");
     }
 
     private void kiemTraQuyenGhiChu(CuocHop hop, Integer nguoiDungId) {
         quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
         if (!"DANG_DIEN_RA".equals(hop.getTrangThai()) || !ThaoTacCuocHop.dangDienRa(hop)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Chỉ ghi chú khi cuộc họp đang diễn ra");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Chỉ ghi chú khi cuộc họp đang diễn ra");
         }
     }
 
     private void kiemTraDaCapNhat(int soDong) {
         if (soDong == 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Ghi chú đã thay đổi hoặc không còn tồn tại. Hãy tải lại danh sách");
         }
     }
@@ -222,7 +343,8 @@ public class GhiChuCuocHopService {
     private String chuanHoa(String giaTri, int gioiHan, String tenTruong) {
         String noiDung = Objects.toString(giaTri, "").strip();
         if (noiDung.length() > gioiHan) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     tenTruong + " tối đa " + gioiHan + " ký tự");
         }
         return noiDung;

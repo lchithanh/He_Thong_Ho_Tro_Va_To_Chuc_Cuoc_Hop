@@ -10,6 +10,5 @@ public record ChiTietKeHoachDaDuyetResponse(
         String hoTenNguoiDuyet,
         LocalDateTime thoiGianDuyet,
         String yKien,
-        String trangThai
-) {
+        String trangThai) {
 }

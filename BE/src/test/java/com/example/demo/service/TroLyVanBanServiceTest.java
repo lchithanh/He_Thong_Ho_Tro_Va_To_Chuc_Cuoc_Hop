@@ -28,8 +28,16 @@ class TroLyVanBanServiceTest {
     private final AiGeminiClient gemini = mock(AiGeminiClient.class);
     private final AiGeminiConfig config = mock(AiGeminiConfig.class);
     private final LichSuTroLyService lichSu = mock(LichSuTroLyService.class);
-    private final TroLyVanBanService service = new TroLyVanBanService(hops,
-            mock(KetLuanCuocHopRepository.class), quyen, so, mock(GoiYKetQuaBienBanService.class), bienBan, gemini, config, lichSu);
+    private final TroLyVanBanService service = new TroLyVanBanService(
+            hops,
+            mock(KetLuanCuocHopRepository.class),
+            quyen,
+            so,
+            mock(GoiYKetQuaBienBanService.class),
+            bienBan,
+            gemini,
+            config,
+            lichSu);
 
     private CuocHop hopDaKetThuc() {
         var hop = mock(CuocHop.class);
@@ -39,11 +47,28 @@ class TroLyVanBanServiceTest {
         return hop;
     }
 
-    @Test void chiLayNoiDungChotVaMaGhiChu() {
+    @Test
+    void chiLayNoiDungChotVaMaGhiChu() {
         hopDaKetThuc();
-        when(so.xem(1, 6)).thenReturn(List.of(
-                new GhiChuCuocHopResponses.GhiChu(7, "A", "Lan", "Nháp", "Chọn A", 2, List.of()),
-                new GhiChuCuocHopResponses.GhiChu(8, "B", "Lan", "Nháp", " ", 1)));
+        when(so.xem(1, 6))
+                .thenReturn(
+                        List
+                                .of(
+                                        new GhiChuCuocHopResponses.GhiChu(
+                                                7,
+                                                "A",
+                                                "Lan",
+                                                "Nháp",
+                                                "Chọn A",
+                                                2,
+                                                List.of()),
+                                        new GhiChuCuocHopResponses.GhiChu(
+                                                8,
+                                                "B",
+                                                "Lan",
+                                                "Nháp",
+                                                " ",
+                                                1)));
         var kq = service.tao(1, 6, "ket-luan", false, null);
         assertTrue(kq.noiDung().contains("[GC-7] Chọn A"));
         assertFalse(kq.noiDung().contains("GC-8"));
@@ -51,45 +76,83 @@ class TroLyVanBanServiceTest {
         assertFalse(kq.aiSanSang());
     }
 
-    @Test void ghiChuLapBatThuongChanGuiDuLieuChoAi() {
+    @Test
+    void ghiChuLapBatThuongChanGuiDuLieuChoAi() {
         hopDaKetThuc();
-        when(so.xem(1, 6)).thenReturn(List.of(
-                new GhiChuCuocHopResponses.GhiChu(79, "Ghi chú", "Lan", "", "aaaaaaaaaaaaaaaaaa", 1)));
+        when(so.xem(1, 6))
+                .thenReturn(
+                        List
+                                .of(
+                                        new GhiChuCuocHopResponses.GhiChu(
+                                                79,
+                                                "Ghi chú",
+                                                "Lan",
+                                                "",
+                                                "aaaaaaaaaaaaaaaaaa",
+                                                1)));
         var kq = service.tao(1, 6, "ket-luan", false, null);
         assertFalse(kq.aiSanSang());
-        assertTrue(kq.canhBao().contains("Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."));
+        assertTrue(
+                kq
+                        .canhBao()
+                        .contains(
+                                "Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."));
         assertTrue(kq.noiDung().contains("[GC-79] aaaaaaaaaaaaaaaaaa"));
         verifyNoInteractions(gemini);
     }
 
-    @Test void khongDocGhiChuKhiThieuQuyen() {
+    @Test
+    void khongDocGhiChuKhiThieuQuyen() {
         var hop = hopDaKetThuc();
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN)).when(quyen).kiemTraThuKy(hop, 9);
-        assertThrows(ResponseStatusException.class, () -> service.tao(1, 9, "ket-luan", false, null));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.tao(1, 9, "ket-luan", false, null));
         verifyNoInteractions(so);
     }
 
-    @Test void chiGuiBienBanHienHanhSauXacNhan() {
+    @Test
+    void chiGuiBienBanHienHanhSauXacNhan() {
         hopDaKetThuc();
         var bb = mock(BienBanCuocHop.class);
         when(bienBan.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
         when(bb.getTrangThai()).thenReturn("DA_PHAT_HANH");
         when(bb.getNoiDungChinhThuc()).thenReturn("Bản gốc");
-        when(bb.getLichSuSauPhatHanh()).thenReturn(LichSuVanBanPhatHanh.ghi(null, "A", "Bản gốc", null, 1,"Lan",
-                new LichSuVanBanPhatHanh.Lan(2,"THAY_THE","Sửa","A","Nội dung mới",1,"Lan","2026-12-12")));
+        when(bb.getLichSuSauPhatHanh())
+                .thenReturn(
+                        LichSuVanBanPhatHanh
+                                .ghi(
+                                        null,
+                                        "A",
+                                        "Bản gốc",
+                                        null,
+                                        1,
+                                        "Lan",
+                                        new LichSuVanBanPhatHanh.Lan(
+                                                2,
+                                                "THAY_THE",
+                                                "Sửa",
+                                                "A",
+                                                "Nội dung mới",
+                                                1,
+                                                "Lan",
+                                                "2026-12-12")));
         when(config.enabled()).thenReturn(true);
         when(config.apiKey()).thenReturn("test");
         when(config.analysisModel()).thenReturn("model");
-        var xem = service.tao(1,6,"ket-luan",false,null);
+        var xem = service.tao(1, 6, "ket-luan", false, null);
         assertTrue(xem.bienBanThamChieu().contains("Nội dung mới"));
         assertFalse(xem.bienBanThamChieu().contains("Bản gốc"));
         assertTrue(xem.noiDung().isEmpty());
         verifyNoInteractions(gemini);
-        when(gemini.generate(eq("model"),anyList())).thenReturn(new AiGeminiResult("model","Gợi ý",1,1,2));
-        assertEquals("Gợi ý", service.tao(1,6,"ket-luan",true,xem.maNguon()).noiDung());
+        when(gemini.generate(eq("model"), anyList()))
+                .thenReturn(new AiGeminiResult("model", "Gợi ý", 1, 1, 2));
+        assertEquals("Gợi ý", service.tao(1, 6, "ket-luan", true, xem.maNguon()).noiDung());
         when(bb.getLichSuSauPhatHanh()).thenReturn(null);
-        assertThrows(ResponseStatusException.class, () -> service.tao(1,6,"ket-luan",true,xem.maNguon()));
-        verify(lichSu).ghi(1,6,"ket-luan",xem.maNguon(),"Gợi ý");
-        verify(gemini,times(1)).generate(eq("model"),anyList());
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.tao(1, 6, "ket-luan", true, xem.maNguon()));
+        verify(lichSu).ghi(1, 6, "ket-luan", xem.maNguon(), "Gợi ý");
+        verify(gemini, times(1)).generate(eq("model"), anyList());
     }
 }

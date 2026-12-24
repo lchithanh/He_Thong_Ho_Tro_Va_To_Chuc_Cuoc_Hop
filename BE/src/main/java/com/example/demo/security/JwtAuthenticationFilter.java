@@ -29,7 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final NguoiDungVaiTroRepository vaiTroRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService, NguoiDungVaiTroRepository vaiTroRepository) {
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            NguoiDungVaiTroRepository vaiTroRepository) {
         this.jwtService = jwtService;
         this.vaiTroRepository = vaiTroRepository;
     }
@@ -41,7 +43,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
-        if (authorization != null && authorization.startsWith("Bearer ")
+        if (authorization != null
+                && authorization.startsWith("Bearer ")
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             xacThuc(request, authorization.substring(7));
         }
@@ -56,13 +59,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        vaiTroRepository.layMaVaiTroDangHoatDong(phien.tenDangNhap())
+        vaiTroRepository
+                .layMaVaiTroDangHoatDong(phien.tenDangNhap())
                 .filter(vaiTro -> vaiTro.equals(phien.maVaiTro()))
                 .ifPresent(vaiTro -> {
-                    User nguoiDung = new User(phien.tenDangNhap(), "",
+                    User nguoiDung = new User(
+                            phien.tenDangNhap(),
+                            "",
                             List.of(new SimpleGrantedAuthority("ROLE_" + vaiTro)));
-                    var xacThuc = UsernamePasswordAuthenticationToken.authenticated(
-                            nguoiDung, null, nguoiDung.getAuthorities());
+                    var xacThuc = UsernamePasswordAuthenticationToken
+                            .authenticated(
+                                    nguoiDung,
+                                    null,
+                                    nguoiDung.getAuthorities());
                     xacThuc.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(xacThuc);
                 });

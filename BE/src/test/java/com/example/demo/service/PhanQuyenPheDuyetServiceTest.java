@@ -12,7 +12,8 @@ import static org.mockito.Mockito.*;
 
 class PhanQuyenPheDuyetServiceTest {
     private final PhanQuyenPheDuyetService service = new PhanQuyenPheDuyetService(
-            mock(PhanQuyenCuocHopService.class), mock(KhachMoiCuocHopRepository.class));
+            mock(PhanQuyenCuocHopService.class),
+            mock(KhachMoiCuocHopRepository.class));
 
     @Test
     void chiChoDuyetODungBuoc() {
@@ -33,9 +34,15 @@ class PhanQuyenPheDuyetServiceTest {
     @Test
     void tuChoiNguoiKhongDuocChiDinh() {
         YeuCauPheDuyet yc = new YeuCauPheDuyet();
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraNguoiDuyet(yc, 1)).getStatusCode());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraThuKyNhan(yc, 1)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraNguoiDuyet(yc, 1)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraThuKyNhan(yc, 1)).getStatusCode());
     }
 }

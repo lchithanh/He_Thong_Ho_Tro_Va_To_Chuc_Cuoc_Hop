@@ -9,14 +9,20 @@ public final class QuyTacDuyetKeHoach {
         LANH_DAO
     }
 
-    private static final Set<String> PHAM_VI = Set.of(
-            "NOI_BO", "LIEN_PHONG_BAN", "TOAN_CO_QUAN", "BEN_NGOAI");
+    private static final Set<String> PHAM_VI = Set
+            .of(
+                    "NOI_BO",
+                    "LIEN_PHONG_BAN",
+                    "TOAN_CO_QUAN",
+                    "BEN_NGOAI");
 
     private QuyTacDuyetKeHoach() {
     }
 
     public static CapPheDuyet xacDinhCapDuyet(
-            boolean doLanhDaoDeXuat, String phamVi, boolean coKhachNgoai) {
+            boolean doLanhDaoDeXuat,
+            String phamVi,
+            boolean coKhachNgoai) {
         if (phamVi == null || !PHAM_VI.contains(phamVi)) {
             throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
         }
@@ -27,7 +33,9 @@ public final class QuyTacDuyetKeHoach {
     }
 
     public static boolean canTrinhCapTren(
-            boolean doLanhDaoDeXuat, String phamVi, boolean coKhachNgoai) {
+            boolean doLanhDaoDeXuat,
+            String phamVi,
+            boolean coKhachNgoai) {
         if (phamVi == null || !PHAM_VI.contains(phamVi)) {
             throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
         }
@@ -35,7 +43,8 @@ public final class QuyTacDuyetKeHoach {
     }
 
     public static boolean canDuyetVanBanHaiCap(
-            String phamVi, boolean coKhachNgoai) {
+            String phamVi,
+            boolean coKhachNgoai) {
         if (phamVi == null || !PHAM_VI.contains(phamVi)) {
             throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
         }

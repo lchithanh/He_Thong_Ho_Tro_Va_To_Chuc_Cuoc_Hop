@@ -26,11 +26,13 @@ import com.example.demo.repository.LichHopRepository;
 class XacNhanLichHopServiceTest {
     private final LichHopRepository lichHopRepository = mock(LichHopRepository.class);
     private final LichSuPheDuyetService lichSuPheDuyetService = mock(LichSuPheDuyetService.class);
-    private final ThongBaoEmailCuocHop thongBaoEmail =
-            mock(ThongBaoEmailCuocHop.class);
+    private final ThongBaoEmailCuocHop thongBaoEmail = mock(ThongBaoEmailCuocHop.class);
 
     private final XacNhanLichHopService service = new XacNhanLichHopService(
-            lichHopRepository, lichSuPheDuyetService, thongBaoEmail);
+            lichHopRepository,
+            lichSuPheDuyetService,
+            thongBaoEmail);
+
     @Test
     void lichDaXacNhanKhongThePheDuyetLaiKhiPhongBaoTri() {
         CuocHop hop = new CuocHop();
@@ -41,7 +43,8 @@ class XacNhanLichHopServiceTest {
         PhongHop phong = new PhongHop();
         phong.setTrangThai("BAO_TRI");
         lich.setPhongHop(phong);
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(
+                ResponseStatusException.class,
                 () -> service.kiemTraLichCuaLanTrinh(hop, lich, lich, HttpStatus.CONFLICT));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         assertEquals("DA_XAC_NHAN", lich.getTrangThai());
@@ -56,8 +59,12 @@ class XacNhanLichHopServiceTest {
         LichHop lichCu = new LichHop();
         lichCu.setLichHopId(9);
         lichCu.setTrangThai("DA_XAC_NHAN");
-        when(lichHopRepository.findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
-                1, "DA_XAC_NHAN")).thenReturn(Optional.of(lichCu));
+        when(
+                lichHopRepository
+                        .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
+                                1,
+                                "DA_XAC_NHAN"))
+                .thenReturn(Optional.of(lichCu));
 
         NguoiDung nguoiDuyet = new NguoiDung();
         nguoiDuyet.setNguoiDungId(7);
@@ -69,8 +76,16 @@ class XacNhanLichHopServiceTest {
         assertSame(nguoiDuyet, lichMoi.getNguoiXacNhan());
         assertEquals("THAY_THE", lichCu.getTrangThai());
         assertSame(lichCu, lichMoi.getLichThayThe());
-        verify(lichSuPheDuyetService).ghiNhan(1, 11, null, 7, "LICH_HOP", "PHE_DUYET",
-                "Lịch họp được xác nhận cùng kế hoạch", yeuCau);
+        verify(lichSuPheDuyetService)
+                .ghiNhan(
+                        1,
+                        11,
+                        null,
+                        7,
+                        "LICH_HOP",
+                        "PHE_DUYET",
+                        "Lịch họp được xác nhận cùng kế hoạch",
+                        yeuCau);
         verify(thongBaoEmail).xacNhanLich(lichMoi, true);
     }
 
@@ -81,7 +96,8 @@ class XacNhanLichHopServiceTest {
         cuocHop.setLoaiHinh("TRUC_TUYEN");
         LichHop lich = taoLichDeXuat(cuocHop, LocalDateTime.now().minusMinutes(5));
 
-        ResponseStatusException loi = assertThrows(ResponseStatusException.class,
+        ResponseStatusException loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.xacNhan(cuocHop, lich, new NguoiDung(), new YeuCauPheDuyet()));
 
         assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
@@ -99,10 +115,18 @@ class XacNhanLichHopServiceTest {
         phong.setPhongHopId(4);
         phong.setTrangThai("SAN_SANG");
         lich.setPhongHop(phong);
-        when(lichHopRepository.khoaLichTrungPhong(4, 11, 11,
-                lich.getThoiGianBatDau(), lich.getThoiGianKetThuc())).thenReturn(List.of(12));
+        when(
+                lichHopRepository
+                        .khoaLichTrungPhong(
+                                4,
+                                11,
+                                11,
+                                lich.getThoiGianBatDau(),
+                                lich.getThoiGianKetThuc()))
+                .thenReturn(List.of(12));
 
-        ResponseStatusException loi = assertThrows(ResponseStatusException.class,
+        ResponseStatusException loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.xacNhan(cuocHop, lich, new NguoiDung(), new YeuCauPheDuyet()));
 
         assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
@@ -117,10 +141,19 @@ class XacNhanLichHopServiceTest {
         hop.setCuocHopId(1);
         hop.setLoaiHinh("TRUC_TUYEN");
         LichHop lich = taoLichDeXuat(hop, LocalDateTime.now().plusDays(1));
-        when(lichHopRepository.timNguoiDieuHanhTrungLich(1, lich.getThoiGianBatDau(), lich.getThoiGianKetThuc()))
+        when(
+                lichHopRepository
+                        .timNguoiDieuHanhTrungLich(
+                                1,
+                                lich.getThoiGianBatDau(),
+                                lich.getThoiGianKetThuc()))
                 .thenReturn(List.of("Chủ trì A"));
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.xacNhan(hop, lich, new NguoiDung(), new YeuCauPheDuyet())).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.xacNhan(hop, lich, new NguoiDung(), new YeuCauPheDuyet()))
+                        .getStatusCode());
         assertEquals("DE_XUAT", lich.getTrangThai());
         verifyNoInteractions(lichSuPheDuyetService, thongBaoEmail);
     }
@@ -143,8 +176,16 @@ class XacNhanLichHopServiceTest {
 
         assertEquals("DA_HUY", lich.getTrangThai());
         assertEquals(daXacNhan, lich.getThoiGianXacNhan());
-        verify(lichSuPheDuyetService).ghiNhan(1, 11, null, 7, "LICH_HOP", "HUY",
-                "Không thông qua bản cập nhật", yeuCau);
+        verify(lichSuPheDuyetService)
+                .ghiNhan(
+                        1,
+                        11,
+                        null,
+                        7,
+                        "LICH_HOP",
+                        "HUY",
+                        "Không thông qua bản cập nhật",
+                        yeuCau);
         verify(thongBaoEmail).huyLich(lich, "Không thông qua bản cập nhật");
     }
 

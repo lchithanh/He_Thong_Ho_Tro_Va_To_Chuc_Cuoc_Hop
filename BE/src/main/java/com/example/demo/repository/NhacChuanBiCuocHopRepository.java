@@ -70,8 +70,16 @@ public class NhacChuanBiCuocHopRepository {
                 """).param("now", now).param("tu", tu).query(Nhac.class).list();
     }
 
-    public int ghiNhanGui(Integer cuocHopId, Integer nguoiDungId, LocalDateTime mocHop, Integer ngay, String loai) {
-        return jdbc.sql("INSERT IGNORE INTO lich_su_gui_thong_bao (su_kien,cuoc_hop_id,nguoi_nhan_id,moc_hop,moc_ngay,loai,trang_thai,lan_gui) VALUES ('NHAC_HOP',?,?,?,?,?,'DA_GUI',1)")
-                .params(cuocHopId, nguoiDungId, mocHop, ngay, loai).update();
+    public int ghiNhanGui(
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            LocalDateTime mocHop,
+            Integer ngay,
+            String loai) {
+        return jdbc
+                .sql(
+                        "INSERT IGNORE INTO lich_su_gui_thong_bao (su_kien,cuoc_hop_id,nguoi_nhan_id,moc_hop,moc_ngay,loai,trang_thai,lan_gui) VALUES ('NHAC_HOP',?,?,?,?,?,'DA_GUI',1)")
+                .params(cuocHopId, nguoiDungId, mocHop, ngay, loai)
+                .update();
     }
 }

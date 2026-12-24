@@ -23,39 +23,41 @@ public class NguoiDungHienTaiService {
         if (nguoiDungId == null) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Bạn cần đăng nhập"
-            );
+                    "Bạn cần đăng nhập");
         }
 
         NguoiDung nguoiDung = nguoiDungRepository
                 .findById(nguoiDungId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Không tìm thấy tài khoản"
-                ));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Không tìm thấy tài khoản"));
 
         if (!dangHoatDong(nguoiDung)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Tài khoản không hoạt động"
-            );
+                    "Tài khoản không hoạt động");
         }
 
         return nguoiDung;
     }
-    
+
     public Integer layNguoiDungId(Authentication authentication) {
         if (authentication == null
                 || !authentication.isAuthenticated()
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập");
+                    HttpStatus.UNAUTHORIZED,
+                    "Bạn cần đăng nhập");
         }
 
-        return nguoiDungRepository.findByTenDangNhap(authentication.getName())
+        return nguoiDungRepository
+                .findByTenDangNhap(authentication.getName())
                 .map(NguoiDung::getNguoiDungId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Không tìm thấy tài khoản"));
     }
 
     static boolean dangHoatDong(NguoiDung nguoiDung) {

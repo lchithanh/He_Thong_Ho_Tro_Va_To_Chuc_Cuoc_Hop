@@ -22,20 +22,28 @@ public class VongBauChonService {
 
     void chotVongGoc(Integer cuocHopId, Vong vongDaChot) {
         // Tính người qua vòng từ từng lượt; không ghi đè ket_qua của bất kỳ ứng viên nào.
-        var luot = cacVong(vongDaChot.cuocBauId()).stream()
+        var luot = cacVong(vongDaChot.cuocBauId())
+                .stream()
                 .filter(v -> v.soVong() == vongDaChot.soVong())
-                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId()))).toList();
+                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId())))
+                .toList();
         var kq = QuyTacTongHopBauChon.tongHopVong(luot);
         if (!"DA_CHOT".equals(kq.trangThai()))
-            throw loi(HttpStatus.CONFLICT, "Chưa thể chốt vòng: " + Objects.toString(kq.loi(), kq.trangThai()));
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Chưa thể chốt vòng: " + Objects.toString(kq.loi(), kq.trangThai()));
         for (var l : luot) {
-            if ("CHO_PHAN_DINH".equals(l.vong().trangThai())) capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
+            if ("CHO_PHAN_DINH".equals(l.vong().trangThai()))
+                capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
         }
         int soVongKe = kq.soVong() + 1;
         var cauHinh = truyVanVongBauChon.layCauHinh(vongDaChot.cuocBauId(), soVongKe);
         if (cauHinh.isPresent()) {
-            var duocChon = kq.nguoiDuocChon().stream()
-                    .map(u -> new UngVienVong(u.ungVienId(), u.hoTen())).toList();
+            var duocChon = kq
+                    .nguoiDuocChon()
+                    .stream()
+                    .map(u -> new UngVienVong(u.ungVienId(), u.hoTen()))
+                    .toList();
             kiemTraCauHinhVong(List.of(cauHinh.get()), duocChon.size());
             taoVong(vongDaChot.cuocBauId(), kq.vongGocId(), soVongKe, cauHinh.get(), duocChon);
         }
@@ -43,8 +51,13 @@ public class VongBauChonService {
 
     KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> vongs) {
         int soVong = truyVanVongBauChon.demSoVong(cuocBauId);
-        return QuyTacTongHopBauChon.tongHop(vongs.stream()
-                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId()))).toList(), soVong);
+        return QuyTacTongHopBauChon
+                .tongHop(
+                        vongs
+                                .stream()
+                                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId())))
+                                .toList(),
+                        soVong);
     }
 
     void kiemTraCauHinhVong(List<CauHinhVong> cacVong, int soUngVien) {
@@ -54,25 +67,40 @@ public class VongBauChonService {
         int soCoTheChon = soUngVien;
         for (int i = 0; i < cacVong.size(); i++) {
             var vong = cacVong.get(i);
-            if (vong == null || vong.soNguoiDuocChon() < 1 || vong.soNguoiDuocChon() > soCoTheChon
+            if (vong == null
+                    || vong.soNguoiDuocChon() < 1
+                    || vong.soNguoiDuocChon() > soCoTheChon
                     || (i > 0 && vong.soNguoiDuocChon() == soCoTheChon)
                     || !List.of("EXACT_N", "MAX_N", "FREE").contains(vong.kieuLuaChon())
-                    || (!"FREE".equals(vong.kieuLuaChon()) && (vong.soLuaChonMoiPhieu() < 1 || vong.soLuaChonMoiPhieu() > soCoTheChon))) {
-                throw loi(HttpStatus.BAD_REQUEST, "Kiểm tra số suất và số lựa chọn ở vòng " + (i + 1));
+                    || (!"FREE".equals(vong.kieuLuaChon())
+                            && (vong.soLuaChonMoiPhieu() < 1
+                                    || vong.soLuaChonMoiPhieu() > soCoTheChon))) {
+                throw loi(
+                        HttpStatus.BAD_REQUEST,
+                        "Kiểm tra số suất và số lựa chọn ở vòng " + (i + 1));
             }
             soCoTheChon = vong.soNguoiDuocChon();
         }
     }
 
-    void taoVong(Integer cuocBauId, Integer vongTruocId, int soVong, CauHinhVong cauHinh, List<UngVienVong> ungVien) {
+    void taoVong(
+            Integer cuocBauId,
+            Integer vongTruocId,
+            int soVong,
+            CauHinhVong cauHinh,
+            List<UngVienVong> ungVien) {
         var khoa = new GeneratedKeyHolder();
-        truyVanVongBauChon.taoVong(cuocBauId,
-                vongTruocId,
-                soVong,
-                cauHinh.soNguoiDuocChon(),
-                "FREE".equals(cauHinh.kieuLuaChon()) ? ungVien.size() : cauHinh.soLuaChonMoiPhieu(),
-                cauHinh.kieuLuaChon(),
-                khoa);
+        truyVanVongBauChon
+                .taoVong(
+                        cuocBauId,
+                        vongTruocId,
+                        soVong,
+                        cauHinh.soNguoiDuocChon(),
+                        "FREE".equals(cauHinh.kieuLuaChon())
+                                ? ungVien.size()
+                                : cauHinh.soLuaChonMoiPhieu(),
+                        cauHinh.kieuLuaChon(),
+                        khoa);
         int vongId = Objects.requireNonNull(khoa.getKey()).intValue();
         for (UngVienVong nguoi : ungVien) {
             truyVanVongBauChon.themUngVien(vongId, nguoi.ungVienId(), nguoi.hoTen());
@@ -84,7 +112,8 @@ public class VongBauChonService {
     }
 
     Vong timVong(Integer cuocHopId, Integer vongId) {
-        return truyVanVongBauChon.timVong(vongId, cuocHopId)
+        return truyVanVongBauChon
+                .timVong(vongId, cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy vòng bầu"));
     }
 

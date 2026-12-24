@@ -10,7 +10,9 @@ import org.springframework.stereotype.Service;
 public class TomTatHoSoKetThuc {
     private final TomTatHoSoKetThucRepository truyVanTomTatHoSoKetThuc;
 
-    public TomTatHoSoKetThuc(TomTatHoSoKetThucRepository truyVanTomTatHoSoKetThuc) { this.truyVanTomTatHoSoKetThuc = truyVanTomTatHoSoKetThuc; }
+    public TomTatHoSoKetThuc(TomTatHoSoKetThucRepository truyVanTomTatHoSoKetThuc) {
+        this.truyVanTomTatHoSoKetThuc = truyVanTomTatHoSoKetThuc;
+    }
 
     public SoLieu lay(int hop) {
         return truyVanTomTatHoSoKetThuc.laySoLieu(hop);

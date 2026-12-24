@@ -36,7 +36,9 @@ public class BieuQuyetLaiService {
     @Transactional(readOnly = true)
     public List<Lan> lichSu(Integer hopId, Integer actor) {
         nguoiDung.layTaiKhoanHoatDong(actor);
-        var hop = cuocHop.findById(hopId).orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        var hop = cuocHop
+                .findById(hopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         kiemTraChuTri(hop, actor);
         return danhSach(hopId);
     }
@@ -44,49 +46,117 @@ public class BieuQuyetLaiService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Integer tao(Integer hopId, Integer gocId, Integer actor, YeuCau request) {
         var nd = nguoiDung.layTaiKhoanHoatDong(actor);
-        var hop = cuocHop.findByIdForUpdate(hopId).orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        var hop = cuocHop
+                .findByIdForUpdate(hopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         kiemTraChuTri(hop, actor);
-        if (!ThaoTacCuocHop.dangDienRa(hop)) throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn đang diễn ra");
-        if (request == null || request.thoiLuongPhut() == null || request.thoiLuongPhut() < 1 || request.thoiLuongPhut() > 120
-                || request.lyDo() == null || request.lyDo().isBlank() || request.lyDo().strip().length() > 500)
-            throw loi(HttpStatus.BAD_REQUEST, "Nhập thời lượng 1–120 phút và lý do tối đa 500 ký tự");
-        var goc = repository.findByIdAndCuocHopIdForUpdate(gocId, hopId)
+        if (!ThaoTacCuocHop.dangDienRa(hop))
+            throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn đang diễn ra");
+        if (request == null
+                || request.thoiLuongPhut() == null
+                || request.thoiLuongPhut() < 1
+                || request.thoiLuongPhut() > 120
+                || request.lyDo() == null
+                || request.lyDo().isBlank()
+                || request.lyDo().strip().length() > 500)
+            throw loi(
+                    HttpStatus.BAD_REQUEST,
+                    "Nhập thời lượng 1–120 phút và lý do tối đa 500 ký tự");
+        var goc = repository
+                .findByIdAndCuocHopIdForUpdate(gocId, hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy biểu quyết gốc"));
-        if (!List.of("TAN_THANH","CHON_MOT").contains(Objects.toString(goc.getPhuongThuc(),"TAN_THANH")))
-            throw loi(HttpStatus.CONFLICT,"Kiểu biểu quyết cũ không được hỗ trợ khi tạo lại");
+        if (!List
+                .of("TAN_THANH", "CHON_MOT")
+                .contains(Objects.toString(goc.getPhuongThuc(), "TAN_THANH")))
+            throw loi(HttpStatus.CONFLICT, "Kiểu biểu quyết cũ không được hỗ trợ khi tạo lại");
         var ketQua = bieuQuyet.layKetQuaBieuQuyet(hopId, gocId, actor);
         if (!coTheBieuQuyetLai(ketQua, goc.getNghiQuyetId() != null))
-            throw loi(HttpStatus.CONFLICT, "Phiên đã có kết quả hợp lệ; không được biểu quyết lại nội dung cũ");
-        if (danhSach(hopId).stream().anyMatch(lan -> gocId.equals(lan.phienGocId()) && repository.existsById(lan.phienMoiId())))
-            throw loi(HttpStatus.CONFLICT, "Phiên này đã có lần biểu quyết lại. Hãy xử lý phiên mới.");
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Phiên đã có kết quả hợp lệ; không được biểu quyết lại nội dung cũ");
+        if (danhSach(hopId)
+                .stream()
+                .anyMatch(
+                        lan -> gocId.equals(lan.phienGocId())
+                                && repository.existsById(lan.phienMoiId())))
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Phiên này đã có lần biểu quyết lại. Hãy xử lý phiên mới.");
         if (goc.getNghiQuyetId() != null) {
-            if (repository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(hopId).stream()
+            if (repository
+                    .findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(hopId)
+                    .stream()
                     .filter(bq -> Objects.equals(bq.getNghiQuyetId(), goc.getNghiQuyetId()))
-                    .findFirst().map(bq -> !gocId.equals(bq.getBieuQuyetId())).orElse(true))
-                throw loi(HttpStatus.CONFLICT, "Chỉ biểu quyết lại từ phiên mới nhất của nghị quyết");
+                    .findFirst()
+                    .map(bq -> !gocId.equals(bq.getBieuQuyetId()))
+                    .orElse(true))
+                throw loi(
+                        HttpStatus.CONFLICT,
+                        "Chỉ biểu quyết lại từ phiên mới nhất của nghị quyết");
             nghiQuyet.chuanBiBieuQuyetLai(hopId, goc);
         }
         var chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
-        var thanhVienHopLe = new HashSet<>(thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId).stream()
-                .map(tv -> tv.getId().getNguoiDungId()).toList());
-        var ids = cuTri.timNguoiDuocBieuQuyet(gocId).stream().filter(thanhVienHopLe::contains).toList();
-        if (ids.isEmpty()) throw loi(HttpStatus.CONFLICT, "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
-        Integer moi = bieuQuyet.taoBieuQuyetLai(hopId, new TaoBieuQuyetRequest(goc.getTieuDe(), goc.getNoiDung(),
-                goc.getCheDoBieuQuyet(), goc.getTyLeThamGiaToiThieu(), null, null, ids, goc.getNghiQuyetId(),
-                goc.getPhuongThuc(), chiTiet.luaChon().stream().map(lc -> lc.noiDung()).toList(),
-                request.thoiLuongPhut(), false, goc.isChoPhepSuaPhieu()), actor);
+        var thanhVienHopLe = new HashSet<>(
+                thanhVien
+                        .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)
+                        .stream()
+                        .map(tv -> tv.getId().getNguoiDungId())
+                        .toList());
+        var ids = cuTri
+                .timNguoiDuocBieuQuyet(gocId)
+                .stream()
+                .filter(thanhVienHopLe::contains)
+                .toList();
+        if (ids.isEmpty())
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
+        Integer moi = bieuQuyet
+                .taoBieuQuyetLai(
+                        hopId,
+                        new TaoBieuQuyetRequest(
+                                goc.getTieuDe(),
+                                goc.getNoiDung(),
+                                goc.getCheDoBieuQuyet(),
+                                goc.getTyLeThamGiaToiThieu(),
+                                null,
+                                null,
+                                ids,
+                                goc.getNghiQuyetId(),
+                                goc.getPhuongThuc(),
+                                chiTiet.luaChon().stream().map(lc -> lc.noiDung()).toList(),
+                                request.thoiLuongPhut(),
+                                false,
+                                goc.isChoPhepSuaPhieu()),
+                        actor);
         var row = new NhatKyHeThong();
-        row.setNguoiDung(nd); row.setDoiTuong(DOI_TUONG); row.setDoiTuongId(hopId);
-        row.setHanhDong("BIEU_QUYET_LAI"); row.setChiTiet(JSON.writeValueAsString(
-                new Lan(gocId, moi, request.lyDo().strip(), LocalDateTime.now().toString())));
+        row.setNguoiDung(nd);
+        row.setDoiTuong(DOI_TUONG);
+        row.setDoiTuongId(hopId);
+        row.setHanhDong("BIEU_QUYET_LAI");
+        row
+                .setChiTiet(
+                        JSON
+                                .writeValueAsString(
+                                        new Lan(
+                                                gocId,
+                                                moi,
+                                                request.lyDo().strip(),
+                                                LocalDateTime.now().toString())));
         nhatKy.save(row);
         return moi;
     }
 
     static boolean coTheBieuQuyetLai(KetQuaBieuQuyetResponse k, boolean ganNghiQuyet) {
-        if (!"DA_DONG".equals(k.trangThai())) return false;
-        if (ganNghiQuyet) return "KHONG_DU_DIEU_KIEN".equals(k.ketQuaNghiQuyet()) || "CHUA_DAT_DA_SO".equals(k.ketQuaNghiQuyet());
-        return !k.datTyLeThamGia() || k.hoaPhieu() || k.tongSoPhieu() == 0 || k.luaChonThangId() == null;
+        if (!"DA_DONG".equals(k.trangThai()))
+            return false;
+        if (ganNghiQuyet)
+            return "KHONG_DU_DIEU_KIEN".equals(k.ketQuaNghiQuyet())
+                    || "CHUA_DAT_DA_SO".equals(k.ketQuaNghiQuyet());
+        return !k.datTyLeThamGia()
+                || k.hoaPhieu()
+                || k.tongSoPhieu() == 0
+                || k.luaChonThangId() == null;
     }
 
     private List<Lan> danhSach(Integer hopId) {
@@ -94,12 +164,18 @@ public class BieuQuyetLaiService {
     }
 
     static List<Lan> docLichSu(NhatKyHeThongRepository nhatKy, Integer hopId) {
-        return nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hopId).stream()
-                .map(row -> JSON.readValue(row.getChiTiet(), Lan.class)).toList();
+        return nhatKy
+                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hopId)
+                .stream()
+                .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))
+                .toList();
     }
+
     private void kiemTraChuTri(CuocHop hop, Integer actor) {
-        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)) throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được quản lý biểu quyết lại");
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor))
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được quản lý biểu quyết lại");
     }
+
     private static ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
     }

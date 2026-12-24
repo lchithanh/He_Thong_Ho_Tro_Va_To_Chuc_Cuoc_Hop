@@ -17,6 +17,7 @@ public record BienBanResponse(
         LocalDateTime ngayTrinhDuyet,
         LocalDateTime ngayDuyet,
         LocalDateTime ngayPhatHanh,
-String tieuDeCuocHop,
-String tenNguoiSoan, com.example.demo.service.LichSuVanBanPhatHanh.HieuLuc hieuLuc){
+        String tieuDeCuocHop,
+        String tenNguoiSoan,
+        com.example.demo.service.LichSuVanBanPhatHanh.HieuLuc hieuLuc) {
 }

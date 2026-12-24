@@ -30,20 +30,17 @@ public class NguoiDungController {
     // Lấy danh sách người dùng
     @GetMapping
     public ResponseEntity<List<NguoiDungResponse>> layDanhSachNguoiDung() {
-        return ResponseEntity.ok(
-                nguoiDungService.layDanhSachNguoiDung()
-        );
+        return ResponseEntity
+                .ok(
+                        nguoiDungService.layDanhSachNguoiDung());
     }
-
-   
 
     // Thêm người dùng
     @PostMapping
     public ResponseEntity<NguoiDungResponse> themNguoiDung(
             @RequestBody TaoNguoiDungRequest request) {
 
-        NguoiDungResponse response =
-                nguoiDungService.themNguoiDung(request);
+        NguoiDungResponse response = nguoiDungService.themNguoiDung(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -53,9 +50,9 @@ public class NguoiDungController {
     public ResponseEntity<NguoiDungResponse> layChiTietNguoiDung(
             @PathVariable Integer id) {
 
-        return ResponseEntity.ok(
-                nguoiDungService.layChiTietNguoiDung(id)
-        );
+        return ResponseEntity
+                .ok(
+                        nguoiDungService.layChiTietNguoiDung(id));
     }
 
     // Cập nhật thông tin người dùng
@@ -64,25 +61,30 @@ public class NguoiDungController {
             @PathVariable Integer id,
             @RequestBody CapNhatNguoiDungRequest request) {
 
-        NguoiDungResponse response =
-                nguoiDungService.capNhatNguoiDung(id, request);
+        NguoiDungResponse response = nguoiDungService.capNhatNguoiDung(id, request);
 
         return ResponseEntity.ok(response);
     }
- // Thay đổi vai trò người dùng
+
+    // Thay đổi vai trò người dùng
     @PatchMapping("/{id}/vai-tro")
     public ResponseEntity<NguoiDungResponse> capNhatVaiTro(
             @PathVariable Integer id,
-            @RequestBody CapNhatVaiTroRequest request, Authentication authentication) {
+            @RequestBody CapNhatVaiTroRequest request,
+            Authentication authentication) {
 
-        return ResponseEntity.ok(
-                nguoiDungService.capNhatVaiTro(id, request, authentication.getName())
-        );
+        return ResponseEntity
+                .ok(
+                        nguoiDungService.capNhatVaiTro(id, request, authentication.getName()));
     }
+
     @PatchMapping("/{id}/status")
-    public NguoiDungResponse capNhatTrangThai(@PathVariable Integer id,
-            @RequestBody Map<String, String> request, Authentication authentication) {
-        return nguoiDungService.capNhatTrangThai(id, request.get("trangThai"), authentication.getName());
+    public NguoiDungResponse capNhatTrangThai(
+            @PathVariable Integer id,
+            @RequestBody Map<String, String> request,
+            Authentication authentication) {
+        return nguoiDungService
+                .capNhatTrangThai(id, request.get("trangThai"), authentication.getName());
     }
 
     @GetMapping("/roles")

@@ -23,9 +23,11 @@ public class PhatHanhKemTepService {
         // Kiểm tra tệp trước khi cập nhật nghiệp vụ. Tệp lỗi không được phát hành.
         TepPhatHanhService.kiemTraPdf(tep);
         Object ketQua = switch (loai) {
-            case "bien-ban" -> bienBan.phatHanhBienBan(hop, nd);
-            case "ket-luan" -> ketLuan.phatHanhKetLuan(hop, nd);
-            default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không hỗ trợ loại văn bản này");
+        case "bien-ban" -> bienBan.phatHanhBienBan(hop, nd);
+        case "ket-luan" -> ketLuan.phatHanhKetLuan(hop, nd);
+        default -> throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Không hỗ trợ loại văn bản này");
         };
         // Kho kiểm tra trạng thái đã phát hành; bảo đảm dữ liệu được flush cùng giao dịch.
         entityManager.flush();

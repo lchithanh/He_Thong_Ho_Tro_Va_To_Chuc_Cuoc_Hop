@@ -15,8 +15,14 @@ public class AiPhienAmService {
     private final AiGeminiConfig config;
     // Giới hạn nội bộ cho yêu cầu inline, không phải hạn mức của Google.
     public static final int MAX_AUDIO_BYTES = 10 * 1024 * 1024;
-    private static final Set<String> TYPES = Set.of("audio/mp4", "audio/mpeg", "audio/wav",
-            "audio/webm", "audio/ogg", "audio/flac");
+    private static final Set<String> TYPES = Set
+            .of(
+                    "audio/mp4",
+                    "audio/mpeg",
+                    "audio/wav",
+                    "audio/webm",
+                    "audio/ogg",
+                    "audio/flac");
 
     public AiPhienAmService(AiGeminiClient client, AiGeminiConfig config) {
         this.client = client;
@@ -24,12 +30,32 @@ public class AiPhienAmService {
     }
 
     public AiGeminiResult phienAm(byte[] audio, String mimeType) {
-        if (audio == null || audio.length == 0 || audio.length > MAX_AUDIO_BYTES
-                || mimeType == null || !TYPES.contains(mimeType))
+        if (audio == null
+                || audio.length == 0
+                || audio.length > MAX_AUDIO_BYTES
+                || mimeType == null
+                || !TYPES.contains(mimeType))
             throw new IllegalArgumentException("File âm thanh không hợp lệ hoặc vượt 10 MiB.");
-        return client.generate(config.transcriptionModel(), List.of(
-                Map.of("text", "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information."),
-                Map.of("inlineData", Map.of("mimeType", mimeType,
-                        "data", Base64.getEncoder().encodeToString(audio)))));
+        return client
+                .generate(
+                        config.transcriptionModel(),
+                        List
+                                .of(
+                                        Map
+                                                .of(
+                                                        "text",
+                                                        "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information."),
+                                        Map
+                                                .of(
+                                                        "inlineData",
+                                                        Map
+                                                                .of(
+                                                                        "mimeType",
+                                                                        mimeType,
+                                                                        "data",
+                                                                        Base64
+                                                                                .getEncoder()
+                                                                                .encodeToString(
+                                                                                        audio)))));
     }
 }

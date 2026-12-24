@@ -62,8 +62,13 @@ public class DoiSoatKhoTepService {
         int trang = 0;
         Page<TaiLieuCuocHop> ketQua;
         do {
-            ketQua = taiLieuRepository.findAll(PageRequest.of(
-                    trang++, KICH_THUOC_TRANG, Sort.by(Sort.Direction.ASC, "taiLieuId")));
+            ketQua = taiLieuRepository
+                    .findAll(
+                            PageRequest
+                                    .of(
+                                            trang++,
+                                            KICH_THUOC_TRANG,
+                                            Sort.by(Sort.Direction.ASC, "taiLieuId")));
 
             for (TaiLieuCuocHop taiLieu : ketQua.getContent()) {
                 tong++;
@@ -165,13 +170,20 @@ public class DoiSoatKhoTepService {
     }
 
     private Path thuMucTheoLoai(String loai) {
-        if ("DE_XUAT_CUOC_HOP".equals(loai)) return Path.of(thuMucDeXuat);
-        if ("KE_HOACH_CUOC_HOP".equals(loai)) return Path.of(thuMucKeHoach);
-        if ("BIEN_BAN_CUOC_HOP".equals(loai) || TepDieuChinhVanBanService.BIEN_BAN.equals(loai)) return Path.of(thuMucBienBan);
-        if ("KET_LUAN_CUOC_HOP".equals(loai) || TepDieuChinhVanBanService.KET_LUAN.equals(loai)) return Path.of(thuMucKetLuan);
-        if ("NGHI_QUYET".equals(loai)) return Path.of(thuMucNghiQuyet);
-        if ("CHIA_SE_KHACH_NGOAI".equals(loai)) return Path.of(thuMucChiaSeKhachNgoai);
-        if ("TAI_LIEU_TRONG_CUOC_HOP".equals(loai)) return Path.of(thuMucTaiLieuTrongCuocHop);
+        if ("DE_XUAT_CUOC_HOP".equals(loai))
+            return Path.of(thuMucDeXuat);
+        if ("KE_HOACH_CUOC_HOP".equals(loai))
+            return Path.of(thuMucKeHoach);
+        if ("BIEN_BAN_CUOC_HOP".equals(loai) || TepDieuChinhVanBanService.BIEN_BAN.equals(loai))
+            return Path.of(thuMucBienBan);
+        if ("KET_LUAN_CUOC_HOP".equals(loai) || TepDieuChinhVanBanService.KET_LUAN.equals(loai))
+            return Path.of(thuMucKetLuan);
+        if ("NGHI_QUYET".equals(loai))
+            return Path.of(thuMucNghiQuyet);
+        if ("CHIA_SE_KHACH_NGOAI".equals(loai))
+            return Path.of(thuMucChiaSeKhachNgoai);
+        if ("TAI_LIEU_TRONG_CUOC_HOP".equals(loai))
+            return Path.of(thuMucTaiLieuTrongCuocHop);
         return null;
     }
 

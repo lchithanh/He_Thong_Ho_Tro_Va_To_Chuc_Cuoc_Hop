@@ -65,9 +65,11 @@ public class LichSuPheDuyetService {
             throw new RuntimeException("Mã cuộc họp không được để trống");
         }
 
-        if (nguoiPheDuyetId == null && !("LICH_HOP".equals(loaiPheDuyet)
-                && ("TU_CHOT_LICH_MOI".equals(hanhDong) || "TU_GIU_LICH_CU".equals(hanhDong)
-                        || "TU_DE_XUAT_LAI".equals(hanhDong)))) {
+        if (nguoiPheDuyetId == null
+                && !("LICH_HOP".equals(loaiPheDuyet)
+                        && ("TU_CHOT_LICH_MOI".equals(hanhDong)
+                                || "TU_GIU_LICH_CU".equals(hanhDong)
+                                || "TU_DE_XUAT_LAI".equals(hanhDong)))) {
             throw new RuntimeException("Mã người phê duyệt không được để trống");
         }
 
@@ -83,25 +85,32 @@ public class LichSuPheDuyetService {
         hanhDong = hanhDong.trim().toUpperCase(Locale.ROOT);
 
         switch (loaiPheDuyet) {
-            case "CUOC_HOP", "KE_HOACH", "LICH_HOP", "BIEN_BAN", "KET_LUAN" -> {
-                // Loại phê duyệt hợp lệ.
-            }
-            default -> throw new RuntimeException("Loại phê duyệt không hợp lệ");
+        case "CUOC_HOP", "KE_HOACH", "LICH_HOP", "BIEN_BAN", "KET_LUAN" -> {
+            // Loại phê duyệt hợp lệ.
+        }
+        default -> throw new RuntimeException("Loại phê duyệt không hợp lệ");
         }
 
-        CuocHop cuocHop = cuocHopRepository.findById(cuocHopId)
+        CuocHop cuocHop = cuocHopRepository
+                .findById(cuocHopId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy cuộc họp"));
 
-        NguoiDung nguoiPheDuyet = nguoiPheDuyetId == null ? null : nguoiDungRepository.findById(nguoiPheDuyetId)
-                .orElseThrow(() -> new RuntimeException(
-                        "Không tìm thấy người phê duyệt"));
+        NguoiDung nguoiPheDuyet = nguoiPheDuyetId == null
+                ? null
+                : nguoiDungRepository
+                        .findById(nguoiPheDuyetId)
+                        .orElseThrow(
+                                () -> new RuntimeException(
+                                        "Không tìm thấy người phê duyệt"));
 
         LichHop lichHop = null;
 
         if (lichHopId != null) {
-            lichHop = lichHopRepository.findById(lichHopId)
-                    .orElseThrow(() -> new RuntimeException(
-                            "Không tìm thấy lịch họp"));
+            lichHop = lichHopRepository
+                    .findById(lichHopId)
+                    .orElseThrow(
+                            () -> new RuntimeException(
+                                    "Không tìm thấy lịch họp"));
 
             if (!cuocHopId.equals(lichHop.getCuocHop().getCuocHopId())) {
                 throw new RuntimeException(
@@ -112,9 +121,11 @@ public class LichSuPheDuyetService {
         BienBanCuocHop bienBan = null;
 
         if (bienBanId != null) {
-            bienBan = bienBanCuocHopRepository.findById(bienBanId)
-                    .orElseThrow(() -> new RuntimeException(
-                            "Không tìm thấy biên bản"));
+            bienBan = bienBanCuocHopRepository
+                    .findById(bienBanId)
+                    .orElseThrow(
+                            () -> new RuntimeException(
+                                    "Không tìm thấy biên bản"));
 
             if (!cuocHopId.equals(bienBan.getCuocHop().getCuocHopId())) {
                 throw new RuntimeException(
@@ -123,24 +134,24 @@ public class LichSuPheDuyetService {
         }
 
         switch (loaiPheDuyet) {
-            case "KE_HOACH" -> {
-                if (lichHop != null || bienBan != null) {
-                    throw new RuntimeException(
-                            "Lịch sử kế hoạch chỉ gắn trực tiếp với cuộc họp");
-                }
+        case "KE_HOACH" -> {
+            if (lichHop != null || bienBan != null) {
+                throw new RuntimeException(
+                        "Lịch sử kế hoạch chỉ gắn trực tiếp với cuộc họp");
             }
-            case "LICH_HOP" -> {
-                if (lichHop == null) {
-                    throw new RuntimeException(
-                            "Phê duyệt lịch họp phải có mã lịch họp");
-                }
+        }
+        case "LICH_HOP" -> {
+            if (lichHop == null) {
+                throw new RuntimeException(
+                        "Phê duyệt lịch họp phải có mã lịch họp");
             }
-            case "BIEN_BAN" -> {
-                if (bienBan == null) {
-                    throw new RuntimeException(
-                            "Phê duyệt biên bản phải có mã biên bản");
-                }
+        }
+        case "BIEN_BAN" -> {
+            if (bienBan == null) {
+                throw new RuntimeException(
+                        "Phê duyệt biên bản phải có mã biên bản");
             }
+        }
         }
 
         switch (hanhDong) {
@@ -150,7 +161,10 @@ public class LichSuPheDuyetService {
             // Hành động phê duyệt hợp lệ
         }
         case "DONG_HO_SO", "MO_LAI_HO_SO" -> {
-            if (!"CUOC_HOP".equals(loaiPheDuyet) || lichHop != null || bienBan != null || yeuCauPheDuyet != null)
+            if (!"CUOC_HOP".equals(loaiPheDuyet)
+                    || lichHop != null
+                    || bienBan != null
+                    || yeuCauPheDuyet != null)
                 throw new RuntimeException("Mốc đóng hồ sơ chỉ gắn trực tiếp với cuộc họp");
         }
         case "DE_NGHI_MO_LAI", "CHO_PHEP_MO_LAI", "KHONG_DONG_Y_MO_LAI" -> {
@@ -170,11 +184,12 @@ public class LichSuPheDuyetService {
         }
         default -> throw new RuntimeException(
                 "Hành động phê duyệt không hợp lệ");
-    }
+        }
 
         if (yeuCauPheDuyet != null
-                && !cuocHopId.equals(
-                        yeuCauPheDuyet.getCuocHop().getCuocHopId())) {
+                && !cuocHopId
+                        .equals(
+                                yeuCauPheDuyet.getCuocHop().getCuocHopId())) {
             throw new IllegalArgumentException(
                     "Yêu cầu phê duyệt không thuộc cuộc họp được ghi nhận");
         }
@@ -196,7 +211,10 @@ public class LichSuPheDuyetService {
     public boolean daChoPhepMoLai(Integer yeuCauId) {
         return lichSuPheDuyetRepository
                 .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
-                        yeuCauId, "KE_HOACH", QuyTacMoLaiKeHoach.DONG_Y).isPresent();
+                        yeuCauId,
+                        "KE_HOACH",
+                        QuyTacMoLaiKeHoach.DONG_Y)
+                .isPresent();
     }
 
     @Transactional(readOnly = true)

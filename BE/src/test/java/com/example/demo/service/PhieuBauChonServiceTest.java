@@ -13,7 +13,8 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 
 class PhieuBauChonServiceTest {
-    @Test void phieuKinChiGhiNguoiTrongBienNhan() {
+    @Test
+    void phieuKinChiGhiNguoiTrongBienNhan() {
         var jdbc = mock(JdbcClient.class);
         var bienNhan = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         var phieu = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
@@ -22,7 +23,8 @@ class PhieuBauChonServiceTest {
         when(jdbc.sql(contains("INSERT INTO phieu_bau "))).thenReturn(phieu);
         when(jdbc.sql(contains("INSERT INTO lua_chon_phieu_bau "))).thenReturn(luaChon);
         when(bienNhan.update()).thenReturn(1);
-        new PhieuBauChonService(new PhieuBauChonRepository(jdbc)).luuPhieu(7, 99, List.of(4, 5), "AN_DANH");
+        new PhieuBauChonService(new PhieuBauChonRepository(jdbc))
+                .luuPhieu(7, 99, List.of(4, 5), "AN_DANH");
         verify(bienNhan).params(7, 99);
         var ma = ArgumentCaptor.forClass(String.class);
         verify(phieu).params(eq(7), ma.capture());
@@ -32,23 +34,28 @@ class PhieuBauChonServiceTest {
         verify(jdbc).sql(contains("VALUES (?, ?, NULL, NULL)"));
     }
 
-    @Test void bienNhanDaSuDungKhongTaoThemPhieuKin() {
+    @Test
+    void bienNhanDaSuDungKhongTaoThemPhieuKin() {
         var jdbc = mock(JdbcClient.class);
         var bienNhan = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         when(jdbc.sql(contains("UPDATE cu_tri_vong_bau"))).thenReturn(bienNhan);
         when(bienNhan.update()).thenReturn(0);
-        assertThrows(ResponseStatusException.class,
-                () -> new PhieuBauChonService(new PhieuBauChonRepository(jdbc)).luuPhieu(7, 99, List.of(4), "AN_DANH"));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> new PhieuBauChonService(new PhieuBauChonRepository(jdbc))
+                        .luuPhieu(7, 99, List.of(4), "AN_DANH"));
         verify(jdbc, never()).sql(contains("INSERT INTO"));
     }
 
-    @Test void phieuCongKhaiGiuDanhTinhVaMaPhieu() {
+    @Test
+    void phieuCongKhaiGiuDanhTinhVaMaPhieu() {
         var jdbc = mock(JdbcClient.class);
         var phieu = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         var luaChon = mock(JdbcClient.StatementSpec.class, RETURNS_SELF);
         when(jdbc.sql(contains("INSERT INTO phieu_bau "))).thenReturn(phieu);
         when(jdbc.sql(contains("INSERT INTO lua_chon_phieu_bau "))).thenReturn(luaChon);
-        new PhieuBauChonService(new PhieuBauChonRepository(jdbc)).luuPhieu(7, 99, List.of(4), "CONG_KHAI");
+        new PhieuBauChonService(new PhieuBauChonRepository(jdbc))
+                .luuPhieu(7, 99, List.of(4), "CONG_KHAI");
         var ma = ArgumentCaptor.forClass(String.class);
         verify(phieu).params(eq(7), ma.capture(), eq(99));
         verify(luaChon).params(7, ma.getValue(), 99, 4);

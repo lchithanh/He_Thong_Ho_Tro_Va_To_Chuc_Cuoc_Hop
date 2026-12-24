@@ -38,25 +38,13 @@ public class ThanhVienCuocHop {
     @JoinColumn(name = "nguoi_dung_id", nullable = false)
     private NguoiDung nguoiDung;
 
-    @Column(
-        name = "vai_tro_tai_cuoc_hop",
-        nullable = false,
-        length = 30
-    )
+    @Column(name = "vai_tro_tai_cuoc_hop", nullable = false, length = 30)
     private String vaiTroTaiCuocHop = "THAM_DU";
 
-    @Column(
-        name = "trang_thai_moi",
-        nullable = false,
-        length = 25
-    )
+    @Column(name = "trang_thai_moi", nullable = false, length = 25)
     private String trangThaiMoi = "CHO_PHAN_HOI";
 
-    @Column(
-        name = "trang_thai_tham_du",
-        nullable = false,
-        length = 25
-    )
+    @Column(name = "trang_thai_tham_du", nullable = false, length = 25)
     private String trangThaiThamDu = "CHUA_DIEM_DANH";
 
     @Column(name = "loai_tham_du", length = 25)
@@ -88,7 +76,7 @@ public class ThanhVienCuocHop {
 
     @Column(name = "thoi_gian_roi_cuoc_hop")
     private LocalDateTime thoiGianRoiCuocHop;
-    
+
     @Column(name = "ghi_chu", length = 500)
     private String ghiChu;
 }

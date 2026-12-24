@@ -23,15 +23,16 @@ public class AiPhienAmRepository {
             String model,
             String noiDungGoc,
             String noiDungHieuChinh,
-            int phienBan
-    ) {}
+            int phienBan) {
+    }
 
     /**
      * Kiem tra ban ghi am da co ho so phien am hay chua.
      */
     public boolean daCoPhienAm(int hopId, int ghiAmId) {
 
-        Integer count = jdbc.sql("""
+        Integer count = jdbc
+                .sql("""
             SELECT COUNT(*)
             FROM ai_phien_am_cuoc_hop p
             JOIN ai_ghi_am_cuoc_hop g
@@ -39,10 +40,10 @@ public class AiPhienAmRepository {
             WHERE g.cuoc_hop_id = :hop
                 AND p.ghi_am_id = :id
             """)
-            .param("hop", hopId)
-            .param("id", ghiAmId)
-            .query(Integer.class)
-            .single();
+                .param("hop", hopId)
+                .param("id", ghiAmId)
+                .query(Integer.class)
+                .single();
 
         return count > 0;
     }
@@ -52,7 +53,8 @@ public class AiPhienAmRepository {
      */
     public List<PhienAm> danhSach(int hopId) {
 
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
             SELECT
                 p.phien_am_id,
                 p.ghi_am_id,
@@ -66,9 +68,9 @@ public class AiPhienAmRepository {
             WHERE g.cuoc_hop_id = :hop
             ORDER BY p.phien_am_id
             """)
-            .param("hop", hopId)
-            .query(PhienAm.class)
-            .list();
+                .param("hop", hopId)
+                .query(PhienAm.class)
+                .list();
     }
 
     /**
@@ -78,10 +80,10 @@ public class AiPhienAmRepository {
             int hopId,
             int ghiAmId,
             int userId,
-            AiGeminiResult result
-    ) {
+            AiGeminiResult result) {
 
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
             INSERT INTO ai_phien_am_cuoc_hop (
                 ghi_am_id,
                 nguoi_yeu_cau_id,
@@ -104,15 +106,15 @@ public class AiPhienAmRepository {
                 AND cuoc_hop_id = :hop
                 AND dong_y_gui_ai_luc IS NOT NULL
             """)
-            .param("user", userId)
-            .param("model", result.model())
-            .param("text", result.text())
-            .param("prompt", result.promptTokens(), Types.INTEGER)
-            .param("output", result.outputTokens(), Types.INTEGER)
-            .param("total", result.totalTokens(), Types.INTEGER)
-            .param("id", ghiAmId)
-            .param("hop", hopId)
-            .update();
+                .param("user", userId)
+                .param("model", result.model())
+                .param("text", result.text())
+                .param("prompt", result.promptTokens(), Types.INTEGER)
+                .param("output", result.outputTokens(), Types.INTEGER)
+                .param("total", result.totalTokens(), Types.INTEGER)
+                .param("id", ghiAmId)
+                .param("hop", hopId)
+                .update();
     }
 
     /**
@@ -125,10 +127,10 @@ public class AiPhienAmRepository {
             int id,
             int userId,
             int version,
-            String text
-    ) {
+            String text) {
 
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
             UPDATE ai_phien_am_cuoc_hop p
             JOIN ai_ghi_am_cuoc_hop g
                 ON g.ghi_am_id = p.ghi_am_id
@@ -141,11 +143,11 @@ public class AiPhienAmRepository {
                 AND p.phien_am_id = :id
                 AND p.phien_ban = :version
             """)
-            .param("text", text)
-            .param("user", userId)
-            .param("hop", hopId)
-            .param("id", id)
-            .param("version", version)
-            .update();
+                .param("text", text)
+                .param("user", userId)
+                .param("hop", hopId)
+                .param("id", id)
+                .param("version", version)
+                .update();
     }
 }

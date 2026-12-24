@@ -58,7 +58,8 @@ public class CuocHopController {
 
     @GetMapping("/{cuocHopId}/de-xuat/noi-dung-goc")
     public DanhMucDeXuatResponses.NoiDungDeXuatGoc layNoiDungDeXuatGoc(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return danhMucDeXuatService.layNoiDungGoc(cuocHopId, layNguoiDungId(authentication));
     }
 
@@ -83,7 +84,8 @@ public class CuocHopController {
             @RequestBody TaoDeXuatCuocHopRequest request,
             Authentication authentication) {
 
-        return phanHoiTaoDeXuat(deXuatCuocHopService.taoDeXuatCuocHop(request, layNguoiDungId(authentication)));
+        return phanHoiTaoDeXuat(
+                deXuatCuocHopService.taoDeXuatCuocHop(request, layNguoiDungId(authentication)));
     }
 
     @PostMapping(value = "/de-xuat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -91,8 +93,12 @@ public class CuocHopController {
             @RequestPart("duLieu") TaoDeXuatCuocHopRequest request,
             @RequestPart(value = "tep", required = false) List<MultipartFile> tep,
             Authentication authentication) {
-        return phanHoiTaoDeXuat(deXuatCuocHopService.taoDeXuatCuocHop(
-                request, layNguoiDungId(authentication), tep == null ? List.of() : tep));
+        return phanHoiTaoDeXuat(
+                deXuatCuocHopService
+                        .taoDeXuatCuocHop(
+                                request,
+                                layNguoiDungId(authentication),
+                                tep == null ? List.of() : tep));
     }
 
     private ResponseEntity<DeXuatThaoTacResponse> phanHoiTaoDeXuat(Integer cuocHopId) {
@@ -101,7 +107,8 @@ public class CuocHopController {
                 ? "Gửi đề xuất cho thư ký thành công"
                 : "Tạo bản nháp đề xuất thành công";
 
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
                 .body(new DeXuatThaoTacResponse(message, cuocHopId, trangThai));
     }
 
@@ -110,14 +117,18 @@ public class CuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        deXuatCuocHopService.tiepNhanDeXuat(
-                cuocHopId, layNguoiDungId(authentication));
+        deXuatCuocHopService
+                .tiepNhanDeXuat(
+                        cuocHopId,
+                        layNguoiDungId(authentication));
 
-        return ResponseEntity.ok(new BuocXuLyCuocHopResponse(
-                "Tiếp nhận đề xuất thành công",
-                cuocHopId,
-                "DANG_CHUAN_BI",
-                "LAP_KE_HOACH"));
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Tiếp nhận đề xuất thành công",
+                                cuocHopId,
+                                "DANG_CHUAN_BI",
+                                "LAP_KE_HOACH"));
     }
 
     @PostMapping("/{cuocHopId}/gui-de-xuat")
@@ -127,18 +138,25 @@ public class CuocHopController {
             Authentication authentication) {
 
         Integer nguoiDungId = layNguoiDungId(authentication);
-        deXuatCuocHopService.guiDeXuat(
-                cuocHopId, request.getThuKyId(), nguoiDungId, request.getLyDoGuiMuon());
+        deXuatCuocHopService
+                .guiDeXuat(
+                        cuocHopId,
+                        request.getThuKyId(),
+                        nguoiDungId,
+                        request.getLyDoGuiMuon());
 
-        return ResponseEntity.ok(new DeXuatThaoTacResponse(
-                "Gửi đề xuất cho thư ký thành công",
-                cuocHopId,
-                "CHO_TIEP_NHAN"));
+        return ResponseEntity
+                .ok(
+                        new DeXuatThaoTacResponse(
+                                "Gửi đề xuất cho thư ký thành công",
+                                cuocHopId,
+                                "CHO_TIEP_NHAN"));
     }
 
     @DeleteMapping("/{cuocHopId}/de-xuat")
     public ResponseEntity<DeXuatThaoTacResponse> xoaBanNhap(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         deXuatCuocHopService.xoaBanNhap(cuocHopId, layNguoiDungId(authentication));
         return ResponseEntity.ok(new DeXuatThaoTacResponse("Đã xóa bản nháp", cuocHopId, "DA_HUY"));
     }
@@ -149,21 +167,29 @@ public class CuocHopController {
             @RequestBody TaoDeXuatCuocHopRequest request,
             Authentication authentication) {
 
-        deXuatCuocHopService.capNhatDeXuat(
-                cuocHopId, request, layNguoiDungId(authentication));
+        deXuatCuocHopService
+                .capNhatDeXuat(
+                        cuocHopId,
+                        request,
+                        layNguoiDungId(authentication));
 
-        return ResponseEntity.ok(new DeXuatThaoTacResponse(
-                "Cập nhật bản nháp đề xuất thành công",
-                cuocHopId,
-                "NHAP"));
+        return ResponseEntity
+                .ok(
+                        new DeXuatThaoTacResponse(
+                                "Cập nhật bản nháp đề xuất thành công",
+                                cuocHopId,
+                                "NHAP"));
     }
 
     @GetMapping("/de-xuat")
     public ResponseEntity<List<DeXuatCuocHopResponse>> layDanhSachDeXuat(
             Authentication authentication) {
 
-        return ResponseEntity.ok(deXuatCuocHopService.layDanhSachDeXuat(
-                layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        deXuatCuocHopService
+                                .layDanhSachDeXuat(
+                                        layNguoiDungId(authentication)));
     }
 
     @GetMapping("/{cuocHopId}/de-xuat")
@@ -171,13 +197,18 @@ public class CuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        return ResponseEntity.ok(deXuatCuocHopService.layChiTietDeXuat(
-                cuocHopId, layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        deXuatCuocHopService
+                                .layChiTietDeXuat(
+                                        cuocHopId,
+                                        layNguoiDungId(authentication)));
     }
 
     @GetMapping("/{cuocHopId}/ke-hoach/lua-chon")
     public CuocHopResponses.LuaChonKeHoach layLuaChonKeHoach(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return cuocHopService.layLuaChonKeHoach(cuocHopId, layNguoiDungId(authentication));
     }
 
@@ -187,14 +218,19 @@ public class CuocHopController {
             @RequestBody CapNhatKeHoachCuocHopRequest request,
             Authentication authentication) {
 
-        cuocHopService.capNhatKeHoach(
-                cuocHopId, request, layNguoiDungId(authentication));
+        cuocHopService
+                .capNhatKeHoach(
+                        cuocHopId,
+                        request,
+                        layNguoiDungId(authentication));
 
-        return ResponseEntity.ok(new BuocXuLyCuocHopResponse(
-                "Cập nhật kế hoạch cuộc họp thành công",
-                cuocHopId,
-                "DANG_CHUAN_BI",
-                "LAP_KE_HOACH"));
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Cập nhật kế hoạch cuộc họp thành công",
+                                cuocHopId,
+                                "DANG_CHUAN_BI",
+                                "LAP_KE_HOACH"));
     }
 
     @PostMapping("/{cuocHopId}/ke-hoach/trinh-duyet")
@@ -203,8 +239,14 @@ public class CuocHopController {
             @RequestBody TrinhKeHoachRequest request,
             Authentication authentication) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(quyTrinhKeHoachService.trinhKeHoachVaLayKetQua(
-                cuocHopId, request, layNguoiDungId(authentication)));
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        quyTrinhKeHoachService
+                                .trinhKeHoachVaLayKetQua(
+                                        cuocHopId,
+                                        request,
+                                        layNguoiDungId(authentication)));
     }
 
     @PutMapping("/{cuocHopId}/ke-hoach/yeu-cau/{yeuCauPheDuyetId}/phe-duyet")
@@ -214,25 +256,28 @@ public class CuocHopController {
             @RequestBody PheDuyetKeHoachRequest request,
             Authentication authentication) {
 
-        boolean daDuyetCuoi = pheDuyetKeHoachService.pheDuyetKeHoach(
-                cuocHopId,
-                yeuCauPheDuyetId,
-                layNguoiDungId(authentication),
-                request.getYKien());
-
-        return ResponseEntity.ok(daDuyetCuoi
-                ? new BuocXuLyCuocHopResponse(
-                "Đã duyệt kế hoạch và xác nhận lịch họp",
-                cuocHopId,
-                "DA_DUYET",
-                "THU_KY_TO_CHUC")
-                : new BuocXuLyCuocHopResponse(
-                        "Đã đồng ý trình cấp trên; hồ sơ đang chờ thư ký chuyển tiếp",
+        boolean daDuyetCuoi = pheDuyetKeHoachService
+                .pheDuyetKeHoach(
                         cuocHopId,
-                        "DANG_CHUAN_BI",
-                        "CHO_GUI_CAP_TREN"));
+                        yeuCauPheDuyetId,
+                        layNguoiDungId(authentication),
+                        request.getYKien());
+
+        return ResponseEntity
+                .ok(
+                        daDuyetCuoi
+                                ? new BuocXuLyCuocHopResponse(
+                                        "Đã duyệt kế hoạch và xác nhận lịch họp",
+                                        cuocHopId,
+                                        "DA_DUYET",
+                                        "THU_KY_TO_CHUC")
+                                : new BuocXuLyCuocHopResponse(
+                                        "Đã đồng ý trình cấp trên; hồ sơ đang chờ thư ký chuyển tiếp",
+                                        cuocHopId,
+                                        "DANG_CHUAN_BI",
+                                        "CHO_GUI_CAP_TREN"));
     }
-    
+
     @PutMapping("/{cuocHopId}/ke-hoach/yeu-cau/{yeuCauPheDuyetId}/tra-lai")
     public ResponseEntity<BuocXuLyCuocHopResponse> traLaiKeHoach(
             @PathVariable("cuocHopId") Integer cuocHopId,
@@ -240,31 +285,37 @@ public class CuocHopController {
             @RequestBody TraLaiKeHoachRequest request,
             Authentication authentication) {
 
-        pheDuyetKeHoachService.traLaiKeHoach(
-                cuocHopId,
-                yeuCauPheDuyetId,
-                layNguoiDungId(authentication),
-                request.getLyDo());
+        pheDuyetKeHoachService
+                .traLaiKeHoach(
+                        cuocHopId,
+                        yeuCauPheDuyetId,
+                        layNguoiDungId(authentication),
+                        request.getLyDo());
 
-        return ResponseEntity.ok(new BuocXuLyCuocHopResponse(
-                "Đã trả lại kế hoạch để thư ký chỉnh sửa",
-                cuocHopId,
-                "DANG_CHUAN_BI",
-                "LAP_KE_HOACH"));
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Đã trả lại kế hoạch để thư ký chỉnh sửa",
+                                cuocHopId,
+                                "DANG_CHUAN_BI",
+                                "LAP_KE_HOACH"));
     }
-    
+
     @GetMapping("/ke-hoach/cho-duyet")
     public ResponseEntity<List<KeHoachPheDuyetResponse>> layKeHoachChoDuyet(
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                pheDuyetKeHoachService.layDanhSachKeHoachChoDuyet(
-                        layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        pheDuyetKeHoachService
+                                .layDanhSachKeHoachChoDuyet(
+                                        layNguoiDungId(authentication)));
     }
-    
+
     @GetMapping("/{cuocHopId}/ke-hoach/lan-trinh-hien-tai")
     public ChiTietKeHoachPheDuyetResponse layChiTietKeHoachHienTai(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication auth) {
         return pheDuyetKeHoachService.layChiTietKeHoachHienTai(cuocHopId, layNguoiDungId(auth));
     }
 
@@ -273,40 +324,49 @@ public class CuocHopController {
             @PathVariable("yeuCauPheDuyetId") Integer yeuCauPheDuyetId,
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                pheDuyetKeHoachService.layChiTietKeHoachChoDuyet(
-                        yeuCauPheDuyetId,
-                        layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        pheDuyetKeHoachService
+                                .layChiTietKeHoachChoDuyet(
+                                        yeuCauPheDuyetId,
+                                        layNguoiDungId(authentication)));
     }
-    
+
     @GetMapping("/ke-hoach/da-duyet")
     public ResponseEntity<List<KeHoachPheDuyetResponse>> layKeHoachDaDuyet(
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                pheDuyetKeHoachService.layDanhSachKeHoachDaDuyet(
-                        layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        pheDuyetKeHoachService
+                                .layDanhSachKeHoachDaDuyet(
+                                        layNguoiDungId(authentication)));
     }
-    
+
     @GetMapping("/ke-hoach/da-duyet/{yeuCauPheDuyetId}")
     public ResponseEntity<ChiTietKeHoachPheDuyetResponse> layChiTietKeHoachDaDuyet(
-    		@PathVariable("yeuCauPheDuyetId") Integer yeuCauPheDuyetId,
+            @PathVariable("yeuCauPheDuyetId") Integer yeuCauPheDuyetId,
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                pheDuyetKeHoachService.layChiTietKeHoachDaDuyet(
-                        yeuCauPheDuyetId,
-                        layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        pheDuyetKeHoachService
+                                .layChiTietKeHoachDaDuyet(
+                                        yeuCauPheDuyetId,
+                                        layNguoiDungId(authentication)));
     }
-    
+
     @GetMapping("/{cuocHopId}/ke-hoach/lich-su")
     public ResponseEntity<List<LichSuKeHoachResponse>> layLichSuPheDuyetKeHoach(
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                pheDuyetKeHoachService.layLichSuPheDuyetKeHoach(
-                        cuocHopId, layNguoiDungId(authentication)));
+        return ResponseEntity
+                .ok(
+                        pheDuyetKeHoachService
+                                .layLichSuPheDuyetKeHoach(
+                                        cuocHopId,
+                                        layNguoiDungId(authentication)));
     }
 
     private Integer layNguoiDungId(Authentication authentication) {
@@ -316,59 +376,91 @@ public class CuocHopController {
     @PostMapping("/{cuocHopId}/huy")
     public ResponseEntity<BuocXuLyCuocHopResponse> huyCuocHop(
             @PathVariable("cuocHopId") Integer cuocHopId,
-            @RequestBody TraLaiKeHoachRequest request, Authentication authentication) {
+            @RequestBody TraLaiKeHoachRequest request,
+            Authentication authentication) {
         huyCuocHopService.huy(cuocHopId, layNguoiDungId(authentication), request.getLyDo());
-        return ResponseEntity.ok(new BuocXuLyCuocHopResponse(
-                "Đã hủy cuộc họp", cuocHopId, "DA_HUY", "DA_HUY"));
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Đã hủy cuộc họp",
+                                cuocHopId,
+                                "DA_HUY",
+                                "DA_HUY"));
     }
 
-    public record DeNghiHuyRequest(Integer lichHopId, String lyDo) {}
-    public record XuLyDeNghiHuyRequest(Integer deNghiId, String thaoTac, String lyDo) {}
+    public record DeNghiHuyRequest(Integer lichHopId, String lyDo) {
+    }
+
+    public record XuLyDeNghiHuyRequest(Integer deNghiId, String thaoTac, String lyDo) {
+    }
 
     @GetMapping("/de-nghi-huy/cho-toi")
-    public List<HuyCuocHopResponses.HoSoDeNghiHuy> layDeNghiHuyChoToi(Authentication authentication) {
+    public List<HuyCuocHopResponses.HoSoDeNghiHuy> layDeNghiHuyChoToi(
+            Authentication authentication) {
         return huyCuocHopService.layDeNghiHuyChoToi(layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/de-nghi-huy")
     public HuyCuocHopResponses.TrangThaiDeNghiHuy layDeNghiHuy(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return huyCuocHopService.layDeNghiHuy(cuocHopId, layNguoiDungId(authentication));
     }
 
     @PostMapping("/{cuocHopId}/de-nghi-huy")
     public HuyCuocHopResponses.TrangThaiDeNghiHuy deNghiHuy(
             @PathVariable("cuocHopId") Integer cuocHopId,
-            @RequestBody DeNghiHuyRequest request, Authentication authentication) {
-        return huyCuocHopService.deNghiHuy(cuocHopId, layNguoiDungId(authentication), request.lichHopId(), request.lyDo());
+            @RequestBody DeNghiHuyRequest request,
+            Authentication authentication) {
+        return huyCuocHopService
+                .deNghiHuy(
+                        cuocHopId,
+                        layNguoiDungId(authentication),
+                        request.lichHopId(),
+                        request.lyDo());
     }
 
     @PostMapping("/{cuocHopId}/de-nghi-huy/xu-ly")
     public HuyCuocHopResponses.TrangThaiDeNghiHuy xuLyDeNghiHuy(
             @PathVariable("cuocHopId") Integer cuocHopId,
-            @RequestBody XuLyDeNghiHuyRequest request, Authentication authentication) {
-        return huyCuocHopService.xuLyDeNghiHuy(cuocHopId, layNguoiDungId(authentication), request.deNghiId(), request.thaoTac(), request.lyDo());
+            @RequestBody XuLyDeNghiHuyRequest request,
+            Authentication authentication) {
+        return huyCuocHopService
+                .xuLyDeNghiHuy(
+                        cuocHopId,
+                        layNguoiDungId(authentication),
+                        request.deNghiId(),
+                        request.thaoTac(),
+                        request.lyDo());
     }
 
     @GetMapping("/{cuocHopId}/dieu-kien-bat-dau")
     public com.example.demo.dto.response.DieuKienBatDauResponses.BaoCao layDieuKienBatDau(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return cuocHopService.layDieuKienBatDau(cuocHopId, layNguoiDungId(authentication));
     }
 
-    public record DiemDanhKhachRequest(Boolean coMat) {}
+    public record DiemDanhKhachRequest(Boolean coMat) {
+    }
 
     @PutMapping("/{cuocHopId}/khach/{khachId}/diem-danh")
-    public ResponseEntity<Void> diemDanhKhach(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("khachId") Integer khachId, @RequestBody DiemDanhKhachRequest request,
+    public ResponseEntity<Void> diemDanhKhach(
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("khachId") Integer khachId,
+            @RequestBody DiemDanhKhachRequest request,
             Authentication authentication) {
-        if (request == null || request.coMat() == null) throw new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.BAD_REQUEST, "Thiếu trạng thái điểm danh");
-        cuocHopService.diemDanhKhach(cuocHopId, khachId, layNguoiDungId(authentication), request.coMat());
+        if (request == null || request.coMat() == null)
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Thiếu trạng thái điểm danh");
+        cuocHopService
+                .diemDanhKhach(cuocHopId, khachId, layNguoiDungId(authentication), request.coMat());
         return ResponseEntity.noContent().build();
     }
 
-    public record BatDauRequest(String lyDoNgoaiLe) {}
+    public record BatDauRequest(String lyDoNgoaiLe) {
+    }
 
     @PostMapping("/{cuocHopId}/bat-dau")
     public ResponseEntity<BuocXuLyCuocHopResponse> batDauCuocHop(
@@ -376,27 +468,32 @@ public class CuocHopController {
             @RequestBody(required = false) BatDauRequest request,
             Authentication authentication) {
 
-        cuocHopService.batDauCuocHop(
-                cuocHopId,
-                layNguoiDungId(authentication), request == null ? null : request.lyDoNgoaiLe());
-
-        return ResponseEntity.ok(
-                new BuocXuLyCuocHopResponse(
-                        "Bắt đầu cuộc họp thành công",
+        cuocHopService
+                .batDauCuocHop(
                         cuocHopId,
-                        "DANG_DIEN_RA",
-                        "DANG_HOP"));
+                        layNguoiDungId(authentication),
+                        request == null ? null : request.lyDoNgoaiLe());
+
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Bắt đầu cuộc họp thành công",
+                                cuocHopId,
+                                "DANG_DIEN_RA",
+                                "DANG_HOP"));
     }
 
     @GetMapping("/{cuocHopId}/phien-can-dong")
     public List<CuocHopResponses.PhienCanDong> layPhienCanDong(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return cuocHopService.layPhienCanDong(cuocHopId, layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/dieu-kien-ket-thuc")
     public CuocHopResponses.BaoCaoKetThuc layDieuKienKetThuc(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
         return cuocHopService.layDieuKienKetThuc(cuocHopId, layNguoiDungId(authentication));
     }
 
@@ -405,16 +502,17 @@ public class CuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        cuocHopService.ketThucCuocHop(
-                cuocHopId,
-                layNguoiDungId(authentication));
-
-        return ResponseEntity.ok(
-                new BuocXuLyCuocHopResponse(
-                        "Kết thúc cuộc họp thành công",
+        cuocHopService
+                .ketThucCuocHop(
                         cuocHopId,
-                        "DA_KET_THUC",
-                        "SAU_CUOC_HOP"));
+                        layNguoiDungId(authentication));
+
+        return ResponseEntity
+                .ok(
+                        new BuocXuLyCuocHopResponse(
+                                "Kết thúc cuộc họp thành công",
+                                cuocHopId,
+                                "DA_KET_THUC",
+                                "SAU_CUOC_HOP"));
     }
 }
-

@@ -21,33 +21,32 @@ public interface PhanCongThuKyRepository
     // Lấy phân công của một lãnh đạo hoặc trưởng phòng.
     @Override
     @EntityGraph(attributePaths = {
-        "nguoiDuocHoTro",
-        "thuKy",
-        "nguoiPhanCong"
+            "nguoiDuocHoTro",
+            "thuKy",
+            "nguoiPhanCong"
     })
     Optional<PhanCongThuKy> findById(Integer nguoiDuocHoTroId);
 
     // Danh sách người mà một thư ký đang hỗ trợ.
     @EntityGraph(attributePaths = {
-        "nguoiDuocHoTro",
-        "thuKy",
-        "nguoiPhanCong"
+            "nguoiDuocHoTro",
+            "thuKy",
+            "nguoiPhanCong"
     })
-    List<PhanCongThuKy>
-        findByThuKy_NguoiDungIdOrderByNgayPhanCongDesc(Integer thuKyId);
+    List<PhanCongThuKy> findByThuKy_NguoiDungIdOrderByNgayPhanCongDesc(Integer thuKyId);
 
     // Danh sách toàn bộ phân công, mới nhất trước.
     @EntityGraph(attributePaths = {
-        "nguoiDuocHoTro",
-        "thuKy",
-        "nguoiPhanCong"
+            "nguoiDuocHoTro",
+            "thuKy",
+            "nguoiPhanCong"
     })
     List<PhanCongThuKy> findAllByOrderByNgayPhanCongDesc();
 
     // Kiểm tra người dùng có đang được phân công làm thư ký mặc định.
     boolean existsByThuKy_NguoiDungId(Integer thuKyId);
-    
- // Người dùng có đang là trưởng phòng của phòng ban nào không?
+
+    // Người dùng có đang là trưởng phòng của phòng ban nào không?
     @Query(value = """
         SELECT COUNT(*)
         FROM phong_ban
@@ -55,7 +54,7 @@ public interface PhanCongThuKyRepository
         """, nativeQuery = true)
     long demPhongBanDangLamTruongPhong(
             @Param("nguoiDungId") Integer nguoiDungId);
-    
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PhanCongThuKy> findFirstByThuKy_NguoiDungIdAndNguoiDuocHoTroIdNot(
             Integer thuKyId,

@@ -13,8 +13,7 @@ public interface NhatKyHeThongRepository
 
     // Lấy nhật ký do một người dùng thực hiện
     List<NhatKyHeThong> findByNguoiDung_NguoiDungId(
-            Integer nguoiDungId
-    );
+            Integer nguoiDungId);
 
     // Lấy nhật ký theo hành động
     List<NhatKyHeThong> findByHanhDong(String hanhDong);
@@ -23,10 +22,11 @@ public interface NhatKyHeThongRepository
     List<NhatKyHeThong> findByDoiTuong(String doiTuong);
 
     // Lấy nhật ký của một bản ghi cụ thể
-    List<NhatKyHeThong> findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(String doiTuong, Integer doiTuongId);
+    List<NhatKyHeThong> findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(
+            String doiTuong,
+            Integer doiTuongId);
 
     List<NhatKyHeThong> findByDoiTuongAndDoiTuongId(
             String doiTuong,
-            Integer doiTuongId
-    );
+            Integer doiTuongId);
 }

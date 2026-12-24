@@ -26,9 +26,17 @@ class QuyTrinhKetLuanServiceTest {
     private final NguoiDungHienTaiService nguoiDung = mock(NguoiDungHienTaiService.class);
     private final QuyenKetLuanService quyen = mock(QuyenKetLuanService.class);
     private final DoiChieuKetLuanService doiChieu = mock(DoiChieuKetLuanService.class);
-    private final QuyTrinhKetLuanService service = new QuyTrinhKetLuanService(hopRepo, ketLuanRepo,
-            mock(TaiLieuCuocHopRepository.class), yeuCauRepo, nguoiDung, quyen, doiChieu,
-            mock(ThongBaoService.class), mock(LichSuPheDuyetService.class), mock(CapNhatHoSoRealtime.class));
+    private final QuyTrinhKetLuanService service = new QuyTrinhKetLuanService(
+            hopRepo,
+            ketLuanRepo,
+            mock(TaiLieuCuocHopRepository.class),
+            yeuCauRepo,
+            nguoiDung,
+            quyen,
+            doiChieu,
+            mock(ThongBaoService.class),
+            mock(LichSuPheDuyetService.class),
+            mock(CapNhatHoSoRealtime.class));
     private final CuocHop hop = new CuocHop();
     private final KetLuanCuocHop kl = new KetLuanCuocHop();
     private final YeuCauPheDuyet yc = new YeuCauPheDuyet();
@@ -54,7 +62,9 @@ class QuyTrinhKetLuanServiceTest {
 
     @Test
     void chanTrinhDuyetKhiDoiChieuKhongHopLe() {
-        doThrow(new ResponseStatusException(HttpStatus.CONFLICT)).when(doiChieu).kiemTraBatBuoc(hop, "Nội dung");
+        doThrow(new ResponseStatusException(HttpStatus.CONFLICT))
+                .when(doiChieu)
+                .kiemTraBatBuoc(hop, "Nội dung");
         assertThrows(ResponseStatusException.class, () -> service.trinhDuyetKetLuan(1, null, 3));
         assertEquals("NHAP", kl.getTrangThai());
         verify(yeuCauRepo, never()).save(any());
@@ -62,9 +72,13 @@ class QuyTrinhKetLuanServiceTest {
 
     @Test
     void chanPheDuyetVaPhatHanhKhiDoiChieuLoi() {
-        doThrow(new ResponseStatusException(HttpStatus.CONFLICT)).when(doiChieu).kiemTraBatBuoc(hop, "Nội dung");
+        doThrow(new ResponseStatusException(HttpStatus.CONFLICT))
+                .when(doiChieu)
+                .kiemTraBatBuoc(hop, "Nội dung");
         kl.setTrangThai("CHO_DUYET");
-        assertThrows(ResponseStatusException.class, () -> service.xuLyDuyetKetLuan(1, 9, 2, "phe-duyet", null));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.xuLyDuyetKetLuan(1, 9, 2, "phe-duyet", null));
         assertEquals("CHO_DUYET", kl.getTrangThai());
         kl.setTrangThai("DA_DUYET");
         assertThrows(ResponseStatusException.class, () -> service.phatHanhKetLuan(1, 2));
@@ -90,28 +104,39 @@ class QuyTrinhKetLuanServiceTest {
         assertEquals("DA_PHAT_HANH", kl.getTrangThai());
         assertNotNull(kl.getNgayPhatHanh());
         var lichSu = LichSuVanBanPhatHanh.doc(kl.getLichSuSauPhatHanh());
-        assertEquals(1,lichSu.size());
-        assertEquals(2,lichSu.getFirst().nguoiDungId());
+        assertEquals(1, lichSu.size());
+        assertEquals(2, lichSu.getFirst().nguoiDungId());
         verify(doiChieu).kiemTraBatBuoc(hop, "Nội dung");
     }
 
     @Test
     void tuChoiTrinhKhiBanGocKhacBanDaLuu() {
         kl.setTieuDe("Tiêu đề mới");
-        assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,()->
-                service.trinhDuyetKetLuan(1,null,3,true,"Tiêu đề cũ","Nội dung")).getStatusCode());
-        assertEquals("NHAP",kl.getTrangThai());
-        verify(yeuCauRepo,never()).save(any());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.trinhDuyetKetLuan(1, null, 3, true, "Tiêu đề cũ", "Nội dung"))
+                        .getStatusCode());
+        assertEquals("NHAP", kl.getTrangThai());
+        verify(yeuCauRepo, never()).save(any());
     }
 
     @Test
     void nguoiKhongPhaiChuTriKhongDuocDuyetHoacPhatHanh() {
         kl.setTrangThai("CHO_DUYET");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.xuLyDuyetKetLuan(1, 9, 3, "phe-duyet", null)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.xuLyDuyetKetLuan(1, 9, 3, "phe-duyet", null))
+                        .getStatusCode());
         kl.setTrangThai("DA_DUYET");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.phatHanhKetLuan(1, 3)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.phatHanhKetLuan(1, 3)).getStatusCode());
         verifyNoInteractions(doiChieu);
     }
 }

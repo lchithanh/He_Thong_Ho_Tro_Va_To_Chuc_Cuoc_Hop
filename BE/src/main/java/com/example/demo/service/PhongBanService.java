@@ -42,7 +42,8 @@ public class PhongBanService {
     // Lấy danh sách phòng ban
     @Transactional(readOnly = true)
     public List<PhongBanResponse> layDanhSachPhongBan() {
-        return phongBanRepository.findAll()
+        return phongBanRepository
+                .findAll()
                 .stream()
                 .map(this::chuyenDoiResponse)
                 .toList();
@@ -62,12 +63,12 @@ public class PhongBanService {
     public PhongBanResponse themPhongBan(TaoPhongBanRequest request) {
 
         if (request.tenPhongBan() == null
-                || request.tenPhongBan().isBlank() || request.tenPhongBan().trim().length() > 150) {
+                || request.tenPhongBan().isBlank()
+                || request.tenPhongBan().trim().length() > 150) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Tên phòng ban phải có từ 1 đến 150 ký tự."
-            );
+                    "Tên phòng ban phải có từ 1 đến 150 ký tự.");
         }
 
         String tenPhongBan = request.tenPhongBan().trim();
@@ -75,8 +76,7 @@ public class PhongBanService {
         if (phongBanRepository.existsByTenPhongBanIgnoreCase(tenPhongBan)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Tên phòng ban đã tồn tại."
-            );
+                    "Tên phòng ban đã tồn tại.");
         }
 
         PhongBan phongBan = new PhongBan();
@@ -85,7 +85,8 @@ public class PhongBanService {
         phongBan.setTrangThai("HOAT_DONG");
 
         if (request.truongPhongId() != null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Hãy tạo phòng ban và thêm cán bộ vào phòng trước khi phân công trưởng phòng.");
         }
 
@@ -105,22 +106,23 @@ public class PhongBanService {
         PhongBan phongBan = khoaPhongBan(id);
 
         if (request.tenPhongBan() == null
-                || request.tenPhongBan().isBlank() || request.tenPhongBan().trim().length() > 150) {
+                || request.tenPhongBan().isBlank()
+                || request.tenPhongBan().trim().length() > 150) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Tên phòng ban phải có từ 1 đến 150 ký tự."
-            );
+                    "Tên phòng ban phải có từ 1 đến 150 ký tự.");
         }
 
         String tenPhongBan = request.tenPhongBan().trim();
 
-        if (phongBanRepository.existsByTenPhongBanIgnoreCaseAndPhongBanIdNot(
-                tenPhongBan, id)) {
+        if (phongBanRepository
+                .existsByTenPhongBanIgnoreCaseAndPhongBanIdNot(
+                        tenPhongBan,
+                        id)) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Tên phòng ban đã tồn tại."
-            );
+                    HttpStatus.CONFLICT,
+                    "Tên phòng ban đã tồn tại.");
         }
 
         phongBan.setTenPhongBan(tenPhongBan);
@@ -148,44 +150,62 @@ public class PhongBanService {
     }
 
     private void kiemTraTruongPhong(Integer phongBanId, Integer nguoiDungId) {
-        NguoiDung nguoiDung = nguoiDungRepository.khoaTheoId(nguoiDungId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng."));
+        NguoiDung nguoiDung = nguoiDungRepository
+                .khoaTheoId(nguoiDungId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy người dùng."));
         boolean laCanBo = nguoiDungVaiTroRepository
-                .findByNguoiDungIdAndVaiTro_MaVaiTro(nguoiDungId, "CAN_BO").isPresent();
-        if (!"HOAT_DONG".equals(nguoiDung.getTrangThai()) || !laCanBo || nguoiDung.getPhongBan() == null
+                .findByNguoiDungIdAndVaiTro_MaVaiTro(nguoiDungId, "CAN_BO")
+                .isPresent();
+        if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())
+                || !laCanBo
+                || nguoiDung.getPhongBan() == null
                 || !phongBanId.equals(nguoiDung.getPhongBan().getPhongBanId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Trưởng phòng phải là cán bộ đang hoạt động trong phòng ban này.");
         }
-        if (phongBanRepository.findByTruongPhongId(nguoiDungId).stream()
+        if (phongBanRepository
+                .findByTruongPhongId(nguoiDungId)
+                .stream()
                 .anyMatch(phong -> !phongBanId.equals(phong.getPhongBanId()))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Cán bộ vẫn đang được phân công làm trưởng phòng ở phòng ban khác.");
         }
     }
 
     private void ganTruongPhong(PhongBan phongBan, Integer nguoiDungId) {
         Integer nguoiCu = phongBan.getTruongPhongId();
-        if (Objects.equals(nguoiCu, nguoiDungId)) return;
+        if (Objects.equals(nguoiCu, nguoiDungId))
+            return;
         if (nguoiCu != null && phanCongThuKyRepository.existsById(nguoiCu)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Hãy bỏ phân công thư ký mặc định của trưởng phòng hiện tại trước.");
         }
         phongBan.setTruongPhongId(nguoiDungId);
     }
 
     private PhongBan khoaPhongBan(Integer id) {
-        return phongBanRepository.khoaTheoId(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy phòng ban."));
+        return phongBanRepository
+                .khoaTheoId(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy phòng ban."));
     }
 
     // Tìm phòng ban
     private PhongBan timPhongBan(Integer id) {
-        return phongBanRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Khong tim thay phong ban"
-                ));
+        return phongBanRepository
+                .findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay phong ban"));
     }
 
     // Chuyển Entity thành Response DTO
@@ -207,7 +227,6 @@ public class PhongBanService {
                 tenTruongPhong,
                 phongBan.getMoTa(),
                 phongBan.getTrangThai(),
-                phongBan.getNgayTao()
-        );
+                phongBan.getNgayTao());
     }
 }

@@ -5,6 +5,6 @@ public record TrinhKeHoachResponse(
         Integer yeuCauPheDuyetId,
         String trangThai,
         String buocXuLyHienTai
-        
+
 ) {
 }

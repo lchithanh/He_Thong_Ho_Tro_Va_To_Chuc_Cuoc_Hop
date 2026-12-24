@@ -15,7 +15,11 @@ import com.example.demo.dto.response.LichHopResponses.TienDoDoiLich;
 public class PhanHoiDoiLichService {
     private final PhanHoiDoiLichRepository truyVanPhanHoiDoiLich;
 
-    List<NguoiNhanDoiLich> taoDanhSach(Integer lichHopId, Integer cuocHopId, Integer nguoiDungId, boolean chiThongBao) {
+    List<NguoiNhanDoiLich> taoDanhSach(
+            Integer lichHopId,
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            boolean chiThongBao) {
         truyVanPhanHoiDoiLich.themThanhVien(lichHopId, cuocHopId, nguoiDungId, chiThongBao);
         truyVanPhanHoiDoiLich.themKhach(lichHopId, cuocHopId);
         return truyVanPhanHoiDoiLich.layNguoiNhan(lichHopId);

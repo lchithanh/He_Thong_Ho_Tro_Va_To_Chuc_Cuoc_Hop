@@ -25,8 +25,14 @@ public class LanGiamTyLeThamDu {
     @Column(name = "nguoi_ghi_nhan_id", nullable = false)
     private Integer nguoiGhiNhanId;
 
-    public LanGiamTyLeThamDu(LocalDateTime thoiDiem, int coMatTruoc, int tongMoiTruoc,
-            int coMat, int tongMoi, int nguong, Integer nguoiGhiNhanId) {
+    public LanGiamTyLeThamDu(
+            LocalDateTime thoiDiem,
+            int coMatTruoc,
+            int tongMoiTruoc,
+            int coMat,
+            int tongMoi,
+            int nguong,
+            Integer nguoiGhiNhanId) {
         this.thoiDiem = thoiDiem;
         this.coMatTruoc = coMatTruoc;
         this.tongMoiTruoc = tongMoiTruoc;

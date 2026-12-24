@@ -15,16 +15,35 @@ final class QuyTacDeNghiHuyCuocHop {
     static final String TU_CHOI = "TU_CHOI_HUY";
     static final String RUT = "RUT_DE_NGHI_HUY";
     static final List<String> HANH_DONG = List.of(DE_NGHI, DONG_Y, TU_CHOI, RUT);
-    private QuyTacDeNghiHuyCuocHop() {}
 
-    static List<LichSuPheDuyet> lichSu(LichSuPheDuyetRepository repo, CuocHop hop, LichHop lich, YeuCauPheDuyet yc) {
-        if (lich == null || yc == null || lich.getLichHopId() == null || yc.getYeuCauPheDuyetId() == null) return List.of();
-        return repo.findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
-                lich.getLichHopId(), yc.getYeuCauPheDuyetId(), "LICH_HOP", HANH_DONG);
+    private QuyTacDeNghiHuyCuocHop() {
     }
 
-    static boolean dangCho(LichSuPheDuyetRepository repo, CuocHop hop, LichHop lich, YeuCauPheDuyet yc) {
-        if (!ThaoTacCuocHop.coTheLapLich(hop)) return false;
+    static List<LichSuPheDuyet> lichSu(
+            LichSuPheDuyetRepository repo,
+            CuocHop hop,
+            LichHop lich,
+            YeuCauPheDuyet yc) {
+        if (lich == null
+                || yc == null
+                || lich.getLichHopId() == null
+                || yc.getYeuCauPheDuyetId() == null)
+            return List.of();
+        return repo
+                .findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+                        lich.getLichHopId(),
+                        yc.getYeuCauPheDuyetId(),
+                        "LICH_HOP",
+                        HANH_DONG);
+    }
+
+    static boolean dangCho(
+            LichSuPheDuyetRepository repo,
+            CuocHop hop,
+            LichHop lich,
+            YeuCauPheDuyet yc) {
+        if (!ThaoTacCuocHop.coTheLapLich(hop))
+            return false;
         var logs = lichSu(repo, hop, lich, yc);
         return !logs.isEmpty() && DE_NGHI.equals(logs.getFirst().getHanhDong());
     }

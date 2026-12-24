@@ -23,8 +23,7 @@ public interface KetQuaXuLyAIRepository
     // Lấy kết quả AI theo cuộc họp và loại xử lý
     List<KetQuaXuLyAI> findByCuocHop_CuocHopIdAndLoaiXuLy(
             Integer cuocHopId,
-            String loaiXuLy
-    );
+            String loaiXuLy);
 }
 /*
  * Repository này hỗ trợ theo dõi các yêu cầu AI, chẳng hạn: - Tóm tắt nội dung

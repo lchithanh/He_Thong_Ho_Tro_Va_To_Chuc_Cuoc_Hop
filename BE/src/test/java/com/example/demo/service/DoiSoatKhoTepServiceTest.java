@@ -36,18 +36,29 @@ class DoiSoatKhoTepServiceTest {
         taiLieuRepository = mock(TaiLieuCuocHopRepository.class);
         service = new DoiSoatKhoTepService(
                 taiLieuRepository,
-                new QuanLyDuongDanTepService()
-        );
+                new QuanLyDuongDanTepService());
 
         thuMucDeXuat = Files.createDirectories(thuMucTam.resolve("de-xuat"));
 
         ReflectionTestUtils.setField(service, "thuMucDeXuat", thuMucDeXuat.toString());
-        ReflectionTestUtils.setField(service, "thuMucKeHoach", thuMucTam.resolve("ke-hoach").toString());
-        ReflectionTestUtils.setField(service, "thuMucBienBan", thuMucTam.resolve("bien-ban").toString());
-        ReflectionTestUtils.setField(service, "thuMucKetLuan", thuMucTam.resolve("ket-luan").toString());
-        ReflectionTestUtils.setField(service, "thuMucNghiQuyet", thuMucTam.resolve("nghi-quyet").toString());
-        ReflectionTestUtils.setField(service, "thuMucChiaSeKhachNgoai", thuMucTam.resolve("chia-se-khach-ngoai").toString());
-        ReflectionTestUtils.setField(service, "thuMucTaiLieuTrongCuocHop", thuMucTam.resolve("tai-lieu-trong-cuoc-hop").toString());
+        ReflectionTestUtils
+                .setField(service, "thuMucKeHoach", thuMucTam.resolve("ke-hoach").toString());
+        ReflectionTestUtils
+                .setField(service, "thuMucBienBan", thuMucTam.resolve("bien-ban").toString());
+        ReflectionTestUtils
+                .setField(service, "thuMucKetLuan", thuMucTam.resolve("ket-luan").toString());
+        ReflectionTestUtils
+                .setField(service, "thuMucNghiQuyet", thuMucTam.resolve("nghi-quyet").toString());
+        ReflectionTestUtils
+                .setField(
+                        service,
+                        "thuMucChiaSeKhachNgoai",
+                        thuMucTam.resolve("chia-se-khach-ngoai").toString());
+        ReflectionTestUtils
+                .setField(
+                        service,
+                        "thuMucTaiLieuTrongCuocHop",
+                        thuMucTam.resolve("tai-lieu-trong-cuoc-hop").toString());
     }
 
     @Test

@@ -16,24 +16,26 @@ public interface PhieuBieuQuyetRepository
         extends JpaRepository<PhieuBieuQuyet, Integer> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<PhieuBieuQuyet>
-    findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(
+    Optional<PhieuBieuQuyet> findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(
             Integer bieuQuyetId,
-            Integer nguoiDungId
-    );
+            Integer nguoiDungId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PhieuBieuQuyet> findFirstByBieuQuyet_BieuQuyetIdAndMaPhieu(
             Integer bieuQuyetId,
-            String maPhieu
-    );
-    boolean existsByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(Integer bieuQuyetId, Integer nguoiDungId);
+            String maPhieu);
+
+    boolean existsByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(
+            Integer bieuQuyetId,
+            Integer nguoiDungId);
+
     boolean existsByBieuQuyet_BieuQuyetIdAndMaPhieu(Integer bieuQuyetId, String maPhieu);
 
     long countByBieuQuyet_BieuQuyetId(Integer bieuQuyetId);
 
     interface PhieuCongKhai {
         String getHoTen();
+
         Integer getLuaChonId();
     }
 
@@ -59,6 +61,7 @@ public interface PhieuBieuQuyetRepository
 
     interface SoPhieuTheoLuaChon {
         Integer getLuaChonId();
+
         Long getSoPhieu();
     }
 
@@ -69,8 +72,8 @@ public interface PhieuBieuQuyetRepository
             GROUP BY p.luaChonId
             """)
     List<SoPhieuTheoLuaChon> demPhieuTheoLuaChon(
-            @Param("bieuQuyetId") Integer bieuQuyetId
-    );
+            @Param("bieuQuyetId") Integer bieuQuyetId);
+
     @Query("""
             SELECT p.lyDoKhongDongY FROM PhieuBieuQuyet p
             WHERE p.bieuQuyet.bieuQuyetId = :bieuQuyetId AND p.lyDoKhongDongY IS NOT NULL

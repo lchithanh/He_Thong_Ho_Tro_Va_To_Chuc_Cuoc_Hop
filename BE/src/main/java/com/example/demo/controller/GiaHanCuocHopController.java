@@ -15,13 +15,17 @@ import lombok.RequiredArgsConstructor;
 public class GiaHanCuocHopController {
     private final GiaHanCuocHopService service;
     private final NguoiDungHienTaiService nguoiDung;
+
     @GetMapping
     public GiaHanCuocHopResponses.DuLieu xem(@PathVariable Integer cuocHopId, Authentication auth) {
         return service.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
+
     @PostMapping
-    public GiaHanCuocHopResponses.DuLieu giaHan(@PathVariable Integer cuocHopId,
-            @RequestBody GiaHanCuocHopRequests.YeuCau request, Authentication auth) {
+    public GiaHanCuocHopResponses.DuLieu giaHan(
+            @PathVariable Integer cuocHopId,
+            @RequestBody GiaHanCuocHopRequests.YeuCau request,
+            Authentication auth) {
         return service.giaHan(cuocHopId, nguoiDung.layNguoiDungId(auth), request);
     }
 }

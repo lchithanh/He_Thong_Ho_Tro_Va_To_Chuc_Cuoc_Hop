@@ -12,39 +12,59 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class DongBoKhach {
     private final org.springframework.messaging.simp.SimpMessagingTemplate stomp;
     private final org.springframework.jdbc.core.simple.JdbcClient db;
-    public record Hop(Integer id) {}
 
-    @TransactionalEventListener(fallbackExecution=true)
+    public record Hop(Integer id) {
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
     public void capNhatHop(Hop e) {
-        db.sql("SELECT DISTINCT khach_moi_id FROM khach_moi_cuoc_hop WHERE cuoc_hop_id=? AND trang_thai_moi <> 'DA_HUY'")
-            .param(e.id()).query(Integer.class).list().forEach(id -> sauKhiLuu(new ThayDoi(id)));
+        db
+                .sql(
+                        "SELECT DISTINCT khach_moi_id FROM khach_moi_cuoc_hop WHERE cuoc_hop_id=? AND trang_thai_moi <> 'DA_HUY'")
+                .param(e.id())
+                .query(Integer.class)
+                .list()
+                .forEach(id -> sauKhiLuu(new ThayDoi(id)));
     }
 
     private final TaiKhoanKhachService taiKhoan;
-    private final ConcurrentHashMap<SseEmitter,Integer> kenh = new ConcurrentHashMap<>();
-    public record ThayDoi(Integer khachId) {}
+    private final ConcurrentHashMap<SseEmitter, Integer> kenh = new ConcurrentHashMap<>();
+
+    public record ThayDoi(Integer khachId) {
+    }
 
     public SseEmitter theoDoi(String token) {
-        int id=taiKhoan.chuPhien(token);
-        var s=new SseEmitter(55000L);
-        s.onCompletion(()->kenh.remove(s));
-        s.onError(e->kenh.remove(s));
-        s.onTimeout(()->{kenh.remove(s); s.complete();});
-        kenh.put(s,id);
-        gui(s,"ready");
+        int id = taiKhoan.chuPhien(token);
+        var s = new SseEmitter(55000L);
+        s.onCompletion(() -> kenh.remove(s));
+        s.onError(e -> kenh.remove(s));
+        s.onTimeout(() -> {
+            kenh.remove(s);
+            s.complete();
+        });
+        kenh.put(s, id);
+        gui(s, "ready");
         return s;
     }
 
     // Không gửi dữ liệu cuộc họp trên kênh này. API tải lại luôn xác thực phiên và quyền.
-    @TransactionalEventListener(fallbackExecution=true)
+    @TransactionalEventListener(fallbackExecution = true)
     public void sauKhiLuu(ThayDoi e) {
-        try { stomp.convertAndSendToUser("khach-"+e.khachId(), "/queue/cap-nhat", "KHACH_CAP_NHAT"); }
-        catch (org.springframework.messaging.MessagingException ignored) { /* Client tự đồng bộ định kỳ. */ }
-        kenh.forEach((s,id)->{ if (id.equals(e.khachId())) gui(s,"refresh"); });
+        try {
+            stomp.convertAndSendToUser("khach-" + e.khachId(), "/queue/cap-nhat", "KHACH_CAP_NHAT");
+        } catch (org.springframework.messaging.MessagingException ignored) {
+            /* Client tự đồng bộ định kỳ. */ }
+        kenh.forEach((s, id) -> {
+            if (id.equals(e.khachId()))
+                gui(s, "refresh");
+        });
     }
 
-    private void gui(SseEmitter s,String signal) {
-        try { s.send(SseEmitter.event().data(signal)); }
-        catch (IOException | IllegalStateException ex) { kenh.remove(s); }
+    private void gui(SseEmitter s, String signal) {
+        try {
+            s.send(SseEmitter.event().data(signal));
+        } catch (IOException | IllegalStateException ex) {
+            kenh.remove(s);
+        }
     }
 }

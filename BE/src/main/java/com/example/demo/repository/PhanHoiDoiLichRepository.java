@@ -23,8 +23,13 @@ public class PhanHoiDoiLichRepository {
             ) THEN 0 ELSE p.bat_buoc END
             """;
 
-    public int themThanhVien(Integer lichHopId, Integer cuocHopId, Integer nguoiDungId, boolean chiThongBao) {
-        return jdbc.sql("""
+    public int themThanhVien(
+            Integer lichHopId,
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            boolean chiThongBao) {
+        return jdbc
+                .sql("""
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, nguoi_dung_id, bat_buoc)
                 SELECT :lich, nd.nguoi_dung_id,
                     CASE WHEN nd.nguoi_dung_id = :nguoiTaoLich
@@ -43,9 +48,12 @@ public class PhanHoiDoiLichRepository {
                     OR tv.vai_tro_tai_cuoc_hop IN ('CHU_TRI', 'THU_KY', 'THU_KY_CUOC_HOP')
                     OR (tv.vai_tro_tai_cuoc_hop = 'THAM_DU' AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DA_XAC_NHAN'))
                 )
-                """).param("lich", lichHopId).param("hop", cuocHopId)
+                """)
+                .param("lich", lichHopId)
+                .param("hop", cuocHopId)
                 .param("nguoiTaoLich", nguoiDungId)
-                .param("chiThongBao", chiThongBao).update();
+                .param("chiThongBao", chiThongBao)
+                .update();
     }
 
     public int themKhach(Integer lichHopId, Integer cuocHopId) {
@@ -74,14 +82,20 @@ public class PhanHoiDoiLichRepository {
     }
 
     public int ghiPhanHoi(boolean dongY, Integer lichHopId, Integer nguoiDungId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 UPDATE phan_hoi_doi_lich p SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
                 WHERE lich_hop_id = :lich AND nguoi_dung_id = :nguoi AND %s = 1
-                """.formatted(BAT_BUOC)).param("dongY", dongY).param("lich", lichHopId).param("nguoi", nguoiDungId).update();
+                """.formatted(BAT_BUOC))
+                .param("dongY", dongY)
+                .param("lich", lichHopId)
+                .param("nguoi", nguoiDungId)
+                .update();
     }
 
     public List<PhanHoiDoiLich> layPhanHoiBatBuoc(Integer lichHopId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
                 FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
                 WHERE p.lich_hop_id = :lich AND %s = 1
@@ -92,20 +106,28 @@ public class PhanHoiDoiLichRepository {
                 JOIN khach_moi km ON km.khach_moi_id = kmch.khach_moi_id
                 WHERE k.lich_hop_id = :lich
                 ORDER BY khach_moi_cuoc_hop_id, ho_ten
-                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+                """.formatted(BAT_BUOC))
+                .param("lich", lichHopId)
+                .query(PhanHoiDoiLich.class)
+                .list();
     }
 
     public List<PhanHoiDoiLich> layNguoiChiThongBao(Integer lichHopId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
                 FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
                 WHERE p.lich_hop_id = :lich AND %s = 0
                 ORDER BY nd.ho_ten
-                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+                """.formatted(BAT_BUOC))
+                .param("lich", lichHopId)
+                .query(PhanHoiDoiLich.class)
+                .list();
     }
 
     public TienDoDoiLich demPhanHoiDoiLich(Integer lichHopId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT COUNT(*) AS tong, COUNT(CASE WHEN dong_y = 1 THEN 1 END) AS dong_y,
                        COUNT(CASE WHEN dong_y = 0 THEN 1 END) AS tu_choi
                 FROM (
@@ -113,7 +135,10 @@ public class PhanHoiDoiLichRepository {
                     UNION ALL
                     SELECT dong_y FROM phan_hoi_doi_lich WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id IS NOT NULL
                 ) p
-                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(TienDoDoiLich.class).single();
+                """.formatted(BAT_BUOC))
+                .param("lich", lichHopId)
+                .query(TienDoDoiLich.class)
+                .single();
     }
 
     public int dongBoThanhVien(Integer cuocHopId, Integer lichHopId) {

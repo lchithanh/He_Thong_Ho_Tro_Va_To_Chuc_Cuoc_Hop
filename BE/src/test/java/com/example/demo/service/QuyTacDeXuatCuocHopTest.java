@@ -24,13 +24,17 @@ class QuyTacDeXuatCuocHopTest {
     void tuChoiThoiLuongKhongHopLe() {
         var request = hopLe();
         request.setThoiLuongDuKienPhut(0);
-        assertThrows(ResponseStatusException.class, () -> QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request));
     }
 
     @Test
     void tuChoiPhamViKhongHopLe() {
         var request = hopLe();
         request.setPhamViCuocHop("NHOM");
-        assertThrows(ResponseStatusException.class, () -> QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request));
     }
 }

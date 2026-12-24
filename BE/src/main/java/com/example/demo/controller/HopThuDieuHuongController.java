@@ -32,31 +32,53 @@ public class HopThuDieuHuongController {
     private final JdbcClient jdbc;
     private final NguoiDungHienTaiService hienTai;
 
-    public record Muc(Integer id, Integer cuocHopId, Integer nhomId, Integer bauLaiYeuCauId,
-            String loai, String tieuDe, String noiDung, boolean daDoc, LocalDateTime ngayTao) {}
-    public record SoLuong(long tatCa, long chuaDoc, long cuocHop, long pheDuyet, long heThong) {}
-    public record Trang(List<Muc> danhSach, long chuaDoc, boolean conTrang, long tong, int trang, SoLuong soLuong) {}
+    public record Muc(
+            Integer id,
+            Integer cuocHopId,
+            Integer nhomId,
+            Integer bauLaiYeuCauId,
+            String loai,
+            String tieuDe,
+            String noiDung,
+            boolean daDoc,
+            LocalDateTime ngayTao) {
+    }
+
+    public record SoLuong(long tatCa, long chuaDoc, long cuocHop, long pheDuyet, long heThong) {
+    }
+
+    public record Trang(
+            List<Muc> danhSach,
+            long chuaDoc,
+            boolean conTrang,
+            long tong,
+            int trang,
+            SoLuong soLuong) {
+    }
 
     @GetMapping
     @Transactional(readOnly = true)
-    public Trang xem(@RequestParam(name = "trang", defaultValue = "0") int trang,
+    public Trang xem(
+            @RequestParam(name = "trang", defaultValue = "0") int trang,
             @RequestParam(name = "coTrang", defaultValue = "10") int coTrang,
             @RequestParam(name = "nhomId", required = false) Integer nhomId,
             @RequestParam(name = "loc", defaultValue = "tat-ca") String loc,
             @RequestParam(name = "q", defaultValue = "") String tuKhoa,
-            @RequestParam(name = "sapXep", defaultValue = "moi") String sapXep, Authentication auth) {
+            @RequestParam(name = "sapXep", defaultValue = "moi") String sapXep,
+            Authentication auth) {
         Integer id = nguoiDungId(auth);
         int gioiHan = switch (coTrang) {
-            case 10, 20, 50 -> coTrang;
-            default -> 10;
+        case 10, 20, 50 -> coTrang;
+        default -> 10;
         };
         String uiLoc = switch (loc) {
-            case "chua-doc" -> " WHERE da_doc = 0";
-            case "cuoc-hop", "phe-duyet", "he-thong" -> " WHERE nhom_loai = :loc";
-            default -> "";
+        case "chua-doc" -> " WHERE da_doc = 0";
+        case "cuoc-hop", "phe-duyet", "he-thong" -> " WHERE nhom_loai = :loc";
+        default -> "";
         };
         String tim = tuKhoa.strip();
-        if (tim.length() > 150) tim = tim.substring(0, 150);
+        if (tim.length() > 150)
+            tim = tim.substring(0, 150);
         String nguon = """
                 FROM thong_bao WHERE nguoi_dung_id = :id
                 """ + (nhomId == null ? "" : " AND 1=0")
@@ -74,30 +96,52 @@ public class HopThuDieuHuongController {
                 FROM hop_thu
                 """), id, nhomId, tim).query(SoLuong.class).single();
         long tong = switch (loc) {
-            case "chua-doc" -> dem.chuaDoc();
-            case "cuoc-hop" -> dem.cuocHop();
-            case "phe-duyet" -> dem.pheDuyet();
-            case "he-thong" -> dem.heThong();
-            default -> dem.tatCa();
+        case "chua-doc" -> dem.chuaDoc();
+        case "cuoc-hop" -> dem.cuocHop();
+        case "phe-duyet" -> dem.pheDuyet();
+        case "he-thong" -> dem.heThong();
+        default -> dem.tatCa();
         };
         int trangHienTai = (int) Math.min(Math.max(0, trang), Math.max(0, (tong - 1) / gioiHan));
         long boQua = (long) trangHienTai * gioiHan;
-        String sap = "cu".equals(sapXep) ? " ORDER BY ngay_tao ASC, id ASC" : " ORDER BY ngay_tao DESC, id DESC";
+        String sap = "cu".equals(sapXep)
+                ? " ORDER BY ngay_tao ASC, id ASC"
+                : " ORDER BY ngay_tao DESC, id DESC";
         var truyVan = thamSoHopThu(jdbc.sql(cte + """
                 SELECT id, cuoc_hop_id, nhom_id, bau_lai_yeu_cau_id, loai, tieu_de, noi_dung, da_doc, ngay_tao
                 FROM hop_thu
                 """ + uiLoc + sap + " LIMIT :gioiHan OFFSET :boQua"), id, nhomId, tim)
-                .param("gioiHan", gioiHan).param("boQua", boQua);
-        if (uiLoc.contains(":loc")) truyVan.param("loc", loc);
-        long chuaDoc = tim.isBlank() ? dem.chuaDoc() : thamSoHopThu(
-                jdbc.sql("SELECT COUNT(*) FROM thong_bao WHERE nguoi_dung_id = :id AND da_doc = 0"
-                    + (nhomId == null ? "" : " AND 1=0")), id, nhomId, "").query(Long.class).single();
-        return new Trang(truyVan.query(Muc.class).list(), chuaDoc, boQua + gioiHan < tong, tong, trangHienTai, dem);
+                .param("gioiHan", gioiHan)
+                .param("boQua", boQua);
+        if (uiLoc.contains(":loc"))
+            truyVan.param("loc", loc);
+        long chuaDoc = tim.isBlank()
+                ? dem.chuaDoc()
+                : thamSoHopThu(
+                        jdbc
+                                .sql(
+                                        "SELECT COUNT(*) FROM thong_bao WHERE nguoi_dung_id = :id AND da_doc = 0"
+                                                + (nhomId == null ? "" : " AND 1=0")),
+                        id,
+                        nhomId,
+                        "").query(Long.class).single();
+        return new Trang(
+                truyVan.query(Muc.class).list(),
+                chuaDoc,
+                boQua + gioiHan < tong,
+                tong,
+                trangHienTai,
+                dem);
     }
 
-    private JdbcClient.StatementSpec thamSoHopThu(JdbcClient.StatementSpec lenh, Integer id, Integer nhomId, String tim) {
+    private JdbcClient.StatementSpec thamSoHopThu(
+            JdbcClient.StatementSpec lenh,
+            Integer id,
+            Integer nhomId,
+            String tim) {
         lenh.param("id", id);
-        if (!tim.isBlank()) lenh.param("tim", tim);
+        if (!tim.isBlank())
+            lenh.param("tim", tim);
         return lenh;
     }
 
@@ -112,7 +156,9 @@ public class HopThuDieuHuongController {
 
     @PutMapping("/da-doc")
     @Transactional
-    public void docTatCa(@RequestParam(name = "nhomId", required = false) Integer nhomId, Authentication auth) {
+    public void docTatCa(
+            @RequestParam(name = "nhomId", required = false) Integer nhomId,
+            Authentication auth) {
         var lenh = jdbc.sql("""
                 UPDATE thong_bao SET da_doc = 1, thoi_gian_doc = CURRENT_TIMESTAMP
                 WHERE nguoi_dung_id = :id AND da_doc = 0

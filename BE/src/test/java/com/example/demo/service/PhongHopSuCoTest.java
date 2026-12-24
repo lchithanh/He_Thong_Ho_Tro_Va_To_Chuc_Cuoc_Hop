@@ -27,9 +27,17 @@ class PhongHopSuCoTest {
     private final ThongBaoService thongBao = mock(ThongBaoService.class);
     private final ThongBaoEmailCuocHop email = mock(ThongBaoEmailCuocHop.class);
     private final ApplicationEventPublisher suKien = mock(ApplicationEventPublisher.class);
-    private final PhongHopService phongService = new PhongHopService(phongRepository, realtime, lichRepository, suKien);
+    private final PhongHopService phongService = new PhongHopService(
+            phongRepository,
+            realtime,
+            lichRepository,
+            suKien);
     private final ThongBaoSuCoPhongHopService suCoService = new ThongBaoSuCoPhongHopService(
-            phongRepository, lichRepository, realtime, thongBao, email);
+            phongRepository,
+            lichRepository,
+            realtime,
+            thongBao,
+            email);
     private final PhongHop phong = new PhongHop();
 
     @BeforeEach
@@ -58,14 +66,21 @@ class PhongHopSuCoTest {
         CuocHop hop = cuocHop(5);
         LichHop chot = lich(hop, 10, "DA_XAC_NHAN");
         LichHop nhap = lich(hop, 11, "DE_XUAT");
-        when(lichRepository.timLichBiAnhHuongBoiPhong(eq(1), any())).thenReturn(List.of(chot, nhap));
+        when(lichRepository.timLichBiAnhHuongBoiPhong(eq(1), any()))
+                .thenReturn(List.of(chot, nhap));
         when(realtime.nguoiNhanCapNhatLich(hop, chot, true)).thenReturn(Set.of(2, 3));
         when(realtime.nguoiNhanCapNhatLich(hop, nhap, false)).thenReturn(Set.of(2, 4));
 
         suCoService.xuLy(new TrangThaiPhongHopThayDoi(1, "BAO_TRI"));
 
-        verify(thongBao).guiTheoId(eq(hop), isNull(), eq("PHONG_HOP_SU_CO"),
-                eq("Phòng họp không sẵn sàng"), contains("Phòng A"), eq(Set.of(2, 3, 4)));
+        verify(thongBao)
+                .guiTheoId(
+                        eq(hop),
+                        isNull(),
+                        eq("PHONG_HOP_SU_CO"),
+                        eq("Phòng họp không sẵn sàng"),
+                        contains("Phòng A"),
+                        eq(Set.of(2, 3, 4)));
         verify(email).baoTrangThaiPhong(eq(chot), eq("đang bảo trì"), anyString(), eq(false));
         verify(email, never()).baoTrangThaiPhong(eq(nhap), anyString(), anyString(), anyBoolean());
         assertEquals("DA_XAC_NHAN", chot.getTrangThai());
@@ -85,7 +100,14 @@ class PhongHopSuCoTest {
         when(lichRepository.timLichBiAnhHuongBoiPhong(eq(1), any())).thenReturn(List.of(lich));
         when(realtime.nguoiNhanCapNhatLich(hop, lich, false)).thenReturn(Set.of(2));
         suCoService.xuLy(new TrangThaiPhongHopThayDoi(1, "SAN_SANG"));
-        verify(thongBao).guiTheoId(eq(hop), isNull(), eq("PHONG_HOP_SAN_SANG"), anyString(), anyString(), eq(Set.of(2)));
+        verify(thongBao)
+                .guiTheoId(
+                        eq(hop),
+                        isNull(),
+                        eq("PHONG_HOP_SAN_SANG"),
+                        anyString(),
+                        anyString(),
+                        eq(Set.of(2)));
         verifyNoInteractions(email);
         assertEquals("DE_XUAT", lich.getTrangThai());
     }

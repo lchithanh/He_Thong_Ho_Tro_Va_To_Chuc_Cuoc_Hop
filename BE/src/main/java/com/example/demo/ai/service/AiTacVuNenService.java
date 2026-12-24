@@ -20,10 +20,18 @@ import java.util.function.Supplier;
 @Service
 public class AiTacVuNenService {
     private static final Logger log = LoggerFactory.getLogger(AiTacVuNenService.class);
-    private record Khoa(int hop, int user, String loai) {}
+
+    private record Khoa(int hop, int user, String loai) {
+    }
+
     private final Map<Khoa, TacVu> jobs = new HashMap<>();
-    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(2, 2, 0L, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(8), new ThreadPoolExecutor.AbortPolicy());
+    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(
+            2,
+            2,
+            0L,
+            TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(8),
+            new ThreadPoolExecutor.AbortPolicy());
     private final AiQuyenCuocHopService quyen;
     private final SimpMessagingTemplate ws;
 
@@ -55,16 +63,30 @@ public class AiTacVuNenService {
         synchronized (jobs) {
             prune();
             var old = jobs.get(key);
-            if (busy(old)) return old;
+            if (busy(old))
+                return old;
             if (old == null && jobs.size() >= 128)
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Hàng đợi AI đang đầy. Hãy thử lại sau.");
-            var j = new TacVu(UUID.randomUUID().toString(), "CHO_XU_LY", cheDo, Instant.now(), null, null);
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Hàng đợi AI đang đầy. Hãy thử lại sau.");
+            var j = new TacVu(
+                    UUID.randomUUID().toString(),
+                    "CHO_XU_LY",
+                    cheDo,
+                    Instant.now(),
+                    null,
+                    null);
             jobs.put(key, j);
             try {
                 workers.execute(() -> xuLy(key, j, work));
             } catch (RejectedExecutionException e) {
-                if (old == null) jobs.remove(key); else jobs.put(key, old);
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Hàng đợi AI đang bận. Hãy thử lại sau.");
+                if (old == null)
+                    jobs.remove(key);
+                else
+                    jobs.put(key, old);
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Hàng đợi AI đang bận. Hãy thử lại sau.");
             }
             return j;
         }
@@ -82,29 +104,63 @@ public class AiTacVuNenService {
             error.put("httpStatus", e.httpStatus());
             capNhat(k, j, "LOI", null, error);
         } catch (ResponseStatusException e) {
-            capNhat(k, j, "LOI", null, Map.of("message", Objects.toString(e.getReason(), "Không thể xử lý tác vụ."),
-                    "httpStatus", e.getStatusCode().value(), "code", "AI_NGHIEP_VU"));
+            capNhat(
+                    k,
+                    j,
+                    "LOI",
+                    null,
+                    Map
+                            .of(
+                                    "message",
+                                    Objects.toString(e.getReason(), "Không thể xử lý tác vụ."),
+                                    "httpStatus",
+                                    e.getStatusCode().value(),
+                                    "code",
+                                    "AI_NGHIEP_VU"));
         } catch (RuntimeException e) {
-            log.error("AI background job failed: kind={}, job={}, exception={}", k.loai(), j.id(), e.getClass().getSimpleName());
-            capNhat(k, j, "LOI", null, Map.of("message", "Máy chủ không xử lý được tác vụ. Kiểm tra nhật ký Backend.",
-                    "httpStatus", 500, "code", "AI_INTERNAL"));
+            log
+                    .error(
+                            "AI background job failed: kind={}, job={}, exception={}",
+                            k.loai(),
+                            j.id(),
+                            e.getClass().getSimpleName());
+            capNhat(
+                    k,
+                    j,
+                    "LOI",
+                    null,
+                    Map
+                            .of(
+                                    "message",
+                                    "Máy chủ không xử lý được tác vụ. Kiểm tra nhật ký Backend.",
+                                    "httpStatus",
+                                    500,
+                                    "code",
+                                    "AI_INTERNAL"));
         }
     }
 
     private void capNhat(Khoa k, TacVu j, String state, Object result, Map<String, Object> error) {
         synchronized (jobs) {
             var current = jobs.get(k);
-            if (current == null || !current.id().equals(j.id())) return;
+            if (current == null || !current.id().equals(j.id()))
+                return;
             jobs.put(k, new TacVu(j.id(), state, j.cheDo(), Instant.now(), result, error));
         }
         // Only a private signal, never meeting contents or error details in WebSocket.
         try {
-            ws.convertAndSendToUser(Integer.toString(k.user()), "/queue/cap-nhat", "AI_TAC_VU_" + state);
+            ws
+                    .convertAndSendToUser(
+                            Integer.toString(k.user()),
+                            "/queue/cap-nhat",
+                            "AI_TAC_VU_" + state);
         } catch (RuntimeException e) {
             log.debug("AI job signal unavailable: {}", j.id());
         }
     }
 
     @PreDestroy
-    public void shutdown() { workers.shutdownNow(); }
+    public void shutdown() {
+        workers.shutdownNow();
+    }
 }

@@ -14,9 +14,9 @@ public class LichSuTroLyService {
 
     private static String loaiXuLy(String loai) {
         return switch (loai) {
-            case "bien-ban" -> "DU_THAO_BIEN_BAN";
-            case "ket-luan" -> "DU_THAO_KET_LUAN";
-            default -> throw new IllegalArgumentException("Loại dự thảo không hợp lệ");
+        case "bien-ban" -> "DU_THAO_BIEN_BAN";
+        case "ket-luan" -> "DU_THAO_KET_LUAN";
+        default -> throw new IllegalArgumentException("Loại dự thảo không hợp lệ");
         };
     }
 

@@ -1,8 +1,15 @@
 package com.example.demo.dto.response;
 
 public final class NhatKyThamDuResponses {
-    private NhatKyThamDuResponses() {}
+    private NhatKyThamDuResponses() {
+    }
 
-    public record Moc(Integer nguoiDungId, String hoTen, String hanhDong, String thoiDiem,
-            Integer nguoiGhiNhanId, String roiLucTruoc) {}
+    public record Moc(
+            Integer nguoiDungId,
+            String hoTen,
+            String hanhDong,
+            String thoiDiem,
+            Integer nguoiGhiNhanId,
+            String roiLucTruoc) {
+    }
 }

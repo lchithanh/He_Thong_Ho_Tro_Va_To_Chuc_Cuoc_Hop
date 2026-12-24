@@ -16,8 +16,10 @@ public class AiNguCanhCuocHopService {
     private final DieuKienBatDauService attendance;
     private final GoiYKetQuaBienBanService results;
 
-    public AiNguCanhCuocHopService(AiQuyenCuocHopService permissions,
-            CuocHopRepository meetings, DieuKienBatDauService attendance,
+    public AiNguCanhCuocHopService(
+            AiQuyenCuocHopService permissions,
+            CuocHopRepository meetings,
+            DieuKienBatDauService attendance,
             GoiYKetQuaBienBanService results) {
         this.permissions = permissions;
         this.meetings = meetings;
@@ -28,15 +30,27 @@ public class AiNguCanhCuocHopService {
     @Transactional(readOnly = true)
     public AiNguCanhCuocHop lay(int hopId, int userId) {
         permissions.kiemTra(hopId, userId);
-        var hop = meetings.findById(hopId).orElseThrow(() ->
-            new ResponseStatusException(HttpStatus.NOT_FOUND, "Khong tim thay cuoc hop"));
+        var hop = meetings
+                .findById(hopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay cuoc hop"));
         // Read-only source, independent of minutes publication.
         var finalized = results.layNguonChoAi(hopId, userId);
         var counts = attendance.tongHopChoAi(hop, userId);
-        return new AiNguCanhCuocHop(hopId, hop.getTieuDe(), hop.getTrangThai(),
-            hop.getThoiGianBatDauThucTe(), hop.getThoiGianKetThucThucTe(),
-            hop.getTongMoiKhiBatDau(), hop.getCoMatKhiBatDau(),
-            counts.tongMoi(), counts.coMatHienTai(), counts.khachNgoai(),
-            counts.khachNgoaiCoMat(), java.util.List.copyOf(finalized));
+        return new AiNguCanhCuocHop(
+                hopId,
+                hop.getTieuDe(),
+                hop.getTrangThai(),
+                hop.getThoiGianBatDauThucTe(),
+                hop.getThoiGianKetThucThucTe(),
+                hop.getTongMoiKhiBatDau(),
+                hop.getCoMatKhiBatDau(),
+                counts.tongMoi(),
+                counts.coMatHienTai(),
+                counts.khachNgoai(),
+                counts.khachNgoaiCoMat(),
+                java.util.List.copyOf(finalized));
     }
 }

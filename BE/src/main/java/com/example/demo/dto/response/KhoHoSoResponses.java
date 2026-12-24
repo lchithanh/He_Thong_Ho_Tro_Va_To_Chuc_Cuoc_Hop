@@ -3,7 +3,9 @@ package com.example.demo.dto.response;
 import java.time.LocalDateTime;
 
 public final class KhoHoSoResponses {
-    private KhoHoSoResponses() {}
+    private KhoHoSoResponses() {
+    }
 
-    public record LanTai(String loai, String ten, LocalDateTime luc) {}
+    public record LanTai(String loai, String ten, LocalDateTime luc) {
+    }
 }

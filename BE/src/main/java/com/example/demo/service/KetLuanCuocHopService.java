@@ -50,20 +50,24 @@ public class KetLuanCuocHopService {
 
         if (nguoiDangNhapId == null) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập");
+                    HttpStatus.UNAUTHORIZED,
+                    "Bạn cần đăng nhập");
         }
         if (cuocHopId == null || cuocHopId <= 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Mã cuộc họp không hợp lệ");
+                    HttpStatus.BAD_REQUEST,
+                    "Mã cuộc họp không hợp lệ");
         }
         kiemTraNoiDungKetLuan(request);
 
         var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiSoan = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
-        CuocHop cuocHop = cuocHopDaKhoa.orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        CuocHop cuocHop = cuocHopDaKhoa
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
 
         quyenKetLuanService.kiemTraThuKy(cuocHop, nguoiDangNhapId);
         if (!"DA_KET_THUC".equals(cuocHop.getTrangThai())) {
@@ -73,7 +77,8 @@ public class KetLuanCuocHopService {
         }
         if (ketLuanCuocHopRepository.existsByCuocHop_CuocHopId(cuocHopId)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Cuộc họp đã có kết luận");
+                    HttpStatus.CONFLICT,
+                    "Cuộc họp đã có kết luận");
         }
 
         KetLuanCuocHop ketLuan = new KetLuanCuocHop();
@@ -82,14 +87,15 @@ public class KetLuanCuocHopService {
         ketLuan.setTieuDe(request.tieuDe().strip());
 
         String noiDung = request.noiDung();
-        ketLuan.setNoiDung(
-                noiDung == null || noiDung.isBlank() ? null : noiDung.strip());
+        ketLuan
+                .setNoiDung(
+                        noiDung == null || noiDung.isBlank() ? null : noiDung.strip());
         ketLuan.setTrangThai("NHAP");
 
         KetLuanCuocHop daLuu = ketLuanCuocHopRepository.save(ketLuan);
 
         luuPhienBan(daLuu, nguoiDangNhapId);
-        capNhatRealtime.baoNguoiPhuTrach(cuocHop,nguoiDangNhapId);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDangNhapId);
         return toResponse(daLuu);
     }
 
@@ -98,26 +104,36 @@ public class KetLuanCuocHopService {
             Integer cuocHopId,
             LuuKetLuanCuocHopRequest request,
             Integer nguoiDangNhapId) {
-        CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        CuocHop cuocHop = cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
         quyenKetLuanService.kiemTraThuKy(cuocHop, nguoiDangNhapId);
         KetLuanCuocHop ketLuan = ketLuanCuocHopRepository
                 .findByCuocHop_CuocHopId(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Cuộc họp chưa có kết luận"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Cuộc họp chưa có kết luận"));
         if (!"DA_KET_THUC".equals(cuocHop.getTrangThai()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Chỉ sửa kết luận sau khi cuộc họp kết thúc");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Chỉ sửa kết luận sau khi cuộc họp kết thúc");
         if (!"NHAP".equals(ketLuan.getTrangThai())
                 && !"BI_TRA_LAI".equals(ketLuan.getTrangThai())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Chỉ được sửa kết luận nháp hoặc bị trả lại");
         }
         kiemTraNoiDungKetLuan(request);
         if (Boolean.TRUE.equals(request.kiemTraBanGoc())
-                && (!java.util.Objects.equals(request.tieuDeGoc(),ketLuan.getTieuDe())
-                || !java.util.Objects.equals(request.noiDungGoc(),ketLuan.getNoiDung())))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Kết luận đã được cập nhật ở phiên khác. Hãy đối chiếu bản đang lưu trước khi sửa.");
+                && (!java.util.Objects.equals(request.tieuDeGoc(), ketLuan.getTieuDe())
+                        || !java.util.Objects.equals(request.noiDungGoc(), ketLuan.getNoiDung())))
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Kết luận đã được cập nhật ở phiên khác. Hãy đối chiếu bản đang lưu trước khi sửa.");
         // Lưu bản cũ nếu dữ liệu có trước migration chưa có lịch sử.
         if (truyVanKetLuanCuocHop.demPhienBan(ketLuan.getKetLuanId()) == 0) {
             luuPhienBan(ketLuan, ketLuan.getNguoiSoan().getNguoiDungId());
@@ -125,11 +141,15 @@ public class KetLuanCuocHopService {
         String tieuDeCu = ketLuan.getTieuDe();
         String noiDungCu = ketLuan.getNoiDung();
         ketLuan.setTieuDe(request.tieuDe().strip());
-        ketLuan.setNoiDung(request.noiDung() == null || request.noiDung().isBlank()
-                ? null : request.noiDung().strip());
-        if (!java.util.Objects.equals(tieuDeCu, ketLuan.getTieuDe()) || !java.util.Objects.equals(noiDungCu, ketLuan.getNoiDung()))
+        ketLuan
+                .setNoiDung(
+                        request.noiDung() == null || request.noiDung().isBlank()
+                                ? null
+                                : request.noiDung().strip());
+        if (!java.util.Objects.equals(tieuDeCu, ketLuan.getTieuDe())
+                || !java.util.Objects.equals(noiDungCu, ketLuan.getNoiDung()))
             luuPhienBan(ketLuan, nguoiDangNhapId);
-        capNhatRealtime.baoNguoiPhuTrach(cuocHop,nguoiDangNhapId);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDangNhapId);
         return toResponse(ketLuan);
     }
 
@@ -143,14 +163,30 @@ public class KetLuanCuocHopService {
     }
 
     @Transactional
-    public Integer trinhDuyetKetLuan(Integer cuocHopId, String ghiChuTrinh, Integer nguoiTrinhId,
-            boolean kiemTraBanGoc, String tieuDeGoc, String noiDungGoc) {
-        return quyTrinhKetLuanService.trinhDuyetKetLuan(cuocHopId,ghiChuTrinh,nguoiTrinhId,kiemTraBanGoc,tieuDeGoc,noiDungGoc);
+    public Integer trinhDuyetKetLuan(
+            Integer cuocHopId,
+            String ghiChuTrinh,
+            Integer nguoiTrinhId,
+            boolean kiemTraBanGoc,
+            String tieuDeGoc,
+            String noiDungGoc) {
+        return quyTrinhKetLuanService
+                .trinhDuyetKetLuan(
+                        cuocHopId,
+                        ghiChuTrinh,
+                        nguoiTrinhId,
+                        kiemTraBanGoc,
+                        tieuDeGoc,
+                        noiDungGoc);
     }
 
     @Transactional
-    public void xuLyDuyetKetLuan(Integer cuocHopId, Integer yeuCauId, Integer nguoiDuyetId,
-            String thaoTac, String yKien) {
+    public void xuLyDuyetKetLuan(
+            Integer cuocHopId,
+            Integer yeuCauId,
+            Integer nguoiDuyetId,
+            String thaoTac,
+            String yKien) {
         quyTrinhKetLuanService.xuLyDuyetKetLuan(cuocHopId, yeuCauId, nguoiDuyetId, thaoTac, yKien);
     }
 
@@ -167,19 +203,22 @@ public class KetLuanCuocHopService {
 
         if (cuocHopId == null || cuocHopId <= 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Mã cuộc họp không hợp lệ");
+                    HttpStatus.BAD_REQUEST,
+                    "Mã cuộc họp không hợp lệ");
         }
 
         KetLuanCuocHop ketLuan = ketLuanCuocHopRepository
                 .findByCuocHop_CuocHopId(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Cuộc họp chưa có kết luận"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Cuộc họp chưa có kết luận"));
 
         quyenKetLuanService.kiemTraQuyenXem(ketLuan, nguoiDangNhapId);
 
         return ketLuan;
     }
-    
+
     @Transactional(readOnly = true)
     public List<KetLuanCuocHopResponse> layKetLuanChoToiPhatHanh(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
@@ -187,20 +226,33 @@ public class KetLuanCuocHopService {
         Map<Integer, KetLuanCuocHopResponse> ketLuanTheoId = new LinkedHashMap<>();
         yeuCauPheDuyetRepository
                 .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
-                        nguoiDungId, LoaiYeuCau.KET_LUAN, TrangThai.CHO_DUYET)
-                .forEach(yeuCau -> ketLuanCuocHopRepository
-                        .findByCuocHop_CuocHopId(yeuCau.getCuocHop().getCuocHopId())
-                        .filter(ketLuan -> "CHO_DUYET".equals(ketLuan.getTrangThai()))
-                        .ifPresent(ketLuan -> ketLuanTheoId.put(
-                                ketLuan.getKetLuanId(), toResponse(ketLuan))));
+                        nguoiDungId,
+                        LoaiYeuCau.KET_LUAN,
+                        TrangThai.CHO_DUYET)
+                .forEach(
+                        yeuCau -> ketLuanCuocHopRepository
+                                .findByCuocHop_CuocHopId(yeuCau.getCuocHop().getCuocHopId())
+                                .filter(ketLuan -> "CHO_DUYET".equals(ketLuan.getTrangThai()))
+                                .ifPresent(
+                                        ketLuan -> ketLuanTheoId
+                                                .put(
+                                                        ketLuan.getKetLuanId(),
+                                                        toResponse(ketLuan))));
 
-        ketLuanCuocHopRepository.findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
-                nguoiDungId, "DA_KET_THUC", "DA_DUYET").stream()
-                .forEach(ketLuan -> ketLuanTheoId.put(
-                        ketLuan.getKetLuanId(), toResponse(ketLuan)));
+        ketLuanCuocHopRepository
+                .findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
+                        nguoiDungId,
+                        "DA_KET_THUC",
+                        "DA_DUYET")
+                .stream()
+                .forEach(
+                        ketLuan -> ketLuanTheoId
+                                .put(
+                                        ketLuan.getKetLuanId(),
+                                        toResponse(ketLuan)));
         return new ArrayList<>(ketLuanTheoId.values());
     }
-    
+
     @Transactional(readOnly = true)
     public List<KetLuanCuocHopResponse> layKetLuanDaPhatHanhCuaToi(
             Integer nguoiDungId) {
@@ -209,21 +261,22 @@ public class KetLuanCuocHopService {
 
         return ketLuanCuocHopRepository
                 .timKetLuanDaPhatHanhDuocXem(
-                        nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)
+                        nguoiDungId,
+                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                        TrangThai.DA_DUYET)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
-    
+
     @Transactional(readOnly = true)
     public KetLuanCuocHopResponse layKetLuanTheoCuocHop(
-            Integer cuocHopId, Integer nguoiDangNhapId) {
+            Integer cuocHopId,
+            Integer nguoiDangNhapId) {
 
         return toResponse(timKetLuanDuocXem(cuocHopId, nguoiDangNhapId));
     }
-    
 
-    
     private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan) {
         CuocHop cuocHop = ketLuan.getCuocHop();
 
@@ -242,14 +295,22 @@ public class KetLuanCuocHopService {
                 : ngayKiemTra.isAfter(hanPhatHanh);
         YeuCauPheDuyet yeuCau = yeuCauPheDuyetRepository
                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHop.getCuocHopId(), LoaiYeuCau.KET_LUAN)
+                        cuocHop.getCuocHopId(),
+                        LoaiYeuCau.KET_LUAN)
                 .orElse(null);
 
         boolean choChuTriDuyet = "CHO_DUYET".equals(ketLuan.getTrangThai()) && yeuCau != null;
-        NguoiDung nguoiDuyet = choChuTriDuyet ? cuocHop.getNguoiChuTri()
+        NguoiDung nguoiDuyet = choChuTriDuyet
+                ? cuocHop.getNguoiChuTri()
                 : yeuCau == null ? null : yeuCau.getNguoiDuyet();
 
-        var hieuLuc = "DA_PHAT_HANH".equals(ketLuan.getTrangThai()) ? LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh()) : null;
+        var hieuLuc = "DA_PHAT_HANH".equals(ketLuan.getTrangThai())
+                ? LichSuVanBanPhatHanh
+                        .xem(
+                                ketLuan.getTieuDe(),
+                                ketLuan.getNoiDung(),
+                                ketLuan.getLichSuSauPhatHanh())
+                : null;
         return new KetLuanCuocHopResponse(
                 ketLuan.getKetLuanId(),
                 cuocHop.getCuocHopId(),
@@ -264,24 +325,28 @@ public class KetLuanCuocHopService {
                 nguoiDuyet == null ? null : nguoiDuyet.getNguoiDungId(),
                 nguoiDuyet == null ? null : nguoiDuyet.getHoTen(),
                 yeuCau == null || yeuCau.getTrangThai() != TrangThai.TRA_LAI
-                        ? null : lichSuPheDuyetRepository
+                        ? null
+                        : lichSuPheDuyetRepository
                                 .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
-                                        yeuCau.getYeuCauPheDuyetId(), "KET_LUAN", "YEU_CAU_CHINH_SUA")
+                                        yeuCau.getYeuCauPheDuyetId(),
+                                        "KET_LUAN",
+                                        "YEU_CAU_CHINH_SUA")
                                 .map(LichSuPheDuyet::getYKien)
                                 .orElse(yeuCau.getGhiChuTrinh()),
                 ketLuan.getNguoiSoan().getHoTen(),
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
                 ngayPhatHanh,
-                hieuLuc
-        );
+                hieuLuc);
     }
 
     private void kiemTraNoiDungKetLuan(LuuKetLuanCuocHopRequest request) {
-        if (request == null || request.tieuDe() == null
+        if (request == null
+                || request.tieuDe() == null
                 || request.tieuDe().isBlank()
                 || request.tieuDe().strip().length() > 255) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Tiêu đề phải dài từ 1 đến 255 ký tự");
         }
     }

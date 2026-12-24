@@ -29,16 +29,28 @@ public class NhacChuanBiCuocHop {
         for (Nhac n : canNhac) {
             boolean tre = "NHAC_QUA_HAN_DUYET".equals(n.loai());
             int ngay = tre ? 0 : n.mocHop().isAfter(now.plusDays(1)) ? 2 : 1;
-            int inserted = truyVanNhacChuanBiCuocHop.ghiNhanGui(n.cuocHopId(), n.nguoiDungId(), n.mocHop(), ngay, n.loai());
-            if (inserted == 0) continue;
+            int inserted = truyVanNhacChuanBiCuocHop
+                    .ghiNhanGui(n.cuocHopId(), n.nguoiDungId(), n.mocHop(), ngay, n.loai());
+            if (inserted == 0)
+                continue;
             var hop = cuocHopRepository.getReferenceById(n.cuocHopId());
-            String title = switch(n.loai()) {
-                case "NHAC_QUA_HAN_DUYET" -> "Hồ sơ đã quá giờ dự kiến họp, chưa duyệt";
-                case "NHAC_DUYET_HOP" -> "Nhắc xử lý hồ sơ chờ duyệt";
-                case "NHAC_LOI_MOI" -> "Nhắc phản hồi lời mời họp";
-                default -> "Nhắc chuẩn bị cuộc họp";
+            String title = switch (n.loai()) {
+            case "NHAC_QUA_HAN_DUYET" -> "Hồ sơ đã quá giờ dự kiến họp, chưa duyệt";
+            case "NHAC_DUYET_HOP" -> "Nhắc xử lý hồ sơ chờ duyệt";
+            case "NHAC_LOI_MOI" -> "Nhắc phản hồi lời mời họp";
+            default -> "Nhắc chuẩn bị cuộc họp";
             };
-            thongBao.guiTheoId(hop,null,n.loai(),title,hop.getTieuDe()+(tre ? " · Đã qua giờ dự kiến tổ chức. Kiểm tra hồ sơ và thống nhất lại lịch nếu cần." : " · Còn không quá "+ngay+" ngày đến giờ họp. Vui lòng hoàn tất công việc."),List.of(n.nguoiDungId()));
+            thongBao
+                    .guiTheoId(
+                            hop,
+                            null,
+                            n.loai(),
+                            title,
+                            hop.getTieuDe() + (tre
+                                    ? " · Đã qua giờ dự kiến tổ chức. Kiểm tra hồ sơ và thống nhất lại lịch nếu cần."
+                                    : " · Còn không quá " + ngay
+                                            + " ngày đến giờ họp. Vui lòng hoàn tất công việc."),
+                            List.of(n.nguoiDungId()));
         }
     }
 }

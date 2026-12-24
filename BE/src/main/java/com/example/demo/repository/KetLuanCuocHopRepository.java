@@ -17,12 +17,12 @@ public interface KetLuanCuocHopRepository
     boolean existsByCuocHop_CuocHopId(Integer cuocHopId);
 
     Optional<KetLuanCuocHop> findByCuocHop_CuocHopId(Integer cuocHopId);
+
     List<KetLuanCuocHop> findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
             Integer nguoiChuTriId,
             String trangThaiCuocHop,
             String trangThaiKetLuan);
-    
-    
+
     @Query("""
             select kl
             from KetLuanCuocHop kl

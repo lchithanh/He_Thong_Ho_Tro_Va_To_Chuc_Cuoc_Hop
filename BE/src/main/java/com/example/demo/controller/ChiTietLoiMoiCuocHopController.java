@@ -35,19 +35,33 @@ public class ChiTietLoiMoiCuocHopController {
     }
 
     @GetMapping("/{cuocHopId}/thanh-vien/loi-moi")
-    public ChiTietLoiMoiCuocHopResponses.ChiTiet xem(@PathVariable Integer cuocHopId, Authentication authentication) {
+    public ChiTietLoiMoiCuocHopResponses.ChiTiet xem(
+            @PathVariable Integer cuocHopId,
+            Authentication authentication) {
         return loiMoi.xem(cuocHopId, nguoiDungHienTai.layNguoiDungId(authentication));
     }
 
     @GetMapping("/{cuocHopId}/thanh-vien/loi-moi/{nhom}/tep/{taiLieuId}")
-    public ResponseEntity<byte[]> docTep(@PathVariable Integer cuocHopId, @PathVariable String nhom,
-            @PathVariable Integer taiLieuId, Authentication authentication) {
-        var tep = loiMoi.docTep(cuocHopId, nguoiDungHienTai.layNguoiDungId(authentication), nhom, taiLieuId);
+    public ResponseEntity<byte[]> docTep(
+            @PathVariable Integer cuocHopId,
+            @PathVariable String nhom,
+            @PathVariable Integer taiLieuId,
+            Authentication authentication) {
+        var tep = loiMoi
+                .docTep(
+                        cuocHopId,
+                        nguoiDungHienTai.layNguoiDungId(authentication),
+                        nhom,
+                        taiLieuId);
         boolean pdf = tep.tenFile().toLowerCase(Locale.ROOT).endsWith(".pdf");
         var hienThi = pdf ? ContentDisposition.inline() : ContentDisposition.attachment();
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
                 .contentType(pdf ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, hienThi.filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        hienThi.filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
                 .header("X-Content-Type-Options", "nosniff")
                 .body(tep.noiDung());
     }

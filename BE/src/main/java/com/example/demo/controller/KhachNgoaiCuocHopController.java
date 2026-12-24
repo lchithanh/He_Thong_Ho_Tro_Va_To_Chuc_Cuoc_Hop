@@ -40,51 +40,90 @@ public class KhachNgoaiCuocHopController {
 
     @GetMapping
     public List<KhachNgoaiCuocHopResponse> layDanhSach(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
-        return khachNgoaiService.layDanhSach(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication auth) {
+        return khachNgoaiService
+                .layDanhSach(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
     }
 
     @PostMapping
     public ResponseEntity<KhachNgoaiCuocHopResponse> moiQuaEmail(
             @PathVariable("cuocHopId") Integer cuocHopId,
-            @Valid @RequestBody MoiKhachNgoaiRequest request, Authentication auth) {
-        var loiMoi = khachNgoaiService.moiQuaEmail(
-                cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), request);
+            @Valid @RequestBody MoiKhachNgoaiRequest request,
+            Authentication auth) {
+        var loiMoi = khachNgoaiService
+                .moiQuaEmail(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(auth),
+                        request);
         return ResponseEntity.status(HttpStatus.CREATED).body(loiMoi);
     }
 
     @DeleteMapping("/{khachId}/loi-moi")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void thuHoiLoiMoi(@PathVariable("cuocHopId") Integer cuocHopId,
-            @PathVariable("khachId") Integer khachId, Authentication auth) {
-        khachNgoaiService.thuHoiLoiMoi(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId);
+    public void thuHoiLoiMoi(
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            @PathVariable("khachId") Integer khachId,
+            Authentication auth) {
+        khachNgoaiService
+                .thuHoiLoiMoi(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId);
     }
 
     @GetMapping("/tai-lieu")
-    public List<KhachNgoaiCuocHopResponses.TepCoTheChiaSe> taiLieu(@PathVariable Integer cuocHopId,
-            @RequestParam Integer khachId, Authentication auth) {
-        return khachNgoaiService.taiLieuCoTheChiaSe(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId);
+    public List<KhachNgoaiCuocHopResponses.TepCoTheChiaSe> taiLieu(
+            @PathVariable Integer cuocHopId,
+            @RequestParam Integer khachId,
+            Authentication auth) {
+        return khachNgoaiService
+                .taiLieuCoTheChiaSe(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(auth),
+                        khachId);
     }
 
     @PostMapping("/tai-lieu/{taiLieuId}/chia-se")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void chiaSeTepCoSan(@PathVariable Integer cuocHopId, @PathVariable Integer taiLieuId,
-            @RequestParam Integer khachId, Authentication auth) {
-        khachNgoaiService.chiaSeTepCoSan(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId, taiLieuId);
+    public void chiaSeTepCoSan(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer taiLieuId,
+            @RequestParam Integer khachId,
+            Authentication auth) {
+        khachNgoaiService
+                .chiaSeTepCoSan(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(auth),
+                        khachId,
+                        taiLieuId);
     }
 
     @DeleteMapping("/tai-lieu/{taiLieuId}/chia-se")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void thuHoiTep(@PathVariable Integer cuocHopId, @PathVariable Integer taiLieuId,
-            @RequestParam Integer khachId, Authentication auth) {
-        khachNgoaiService.thuHoiTep(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId, taiLieuId);
+    public void thuHoiTep(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer taiLieuId,
+            @RequestParam Integer khachId,
+            Authentication auth) {
+        khachNgoaiService
+                .thuHoiTep(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(auth),
+                        khachId,
+                        taiLieuId);
     }
 
     @PostMapping(value = "/tai-lieu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void chiaSe(@PathVariable Integer cuocHopId, @RequestParam Integer khachId,
-            @RequestParam MultipartFile tep, Authentication auth) {
-        khachNgoaiService.chiaSeTaiLieu(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), khachId, tep);
+    public void chiaSe(
+            @PathVariable Integer cuocHopId,
+            @RequestParam Integer khachId,
+            @RequestParam MultipartFile tep,
+            Authentication auth) {
+        khachNgoaiService
+                .chiaSeTaiLieu(
+                        cuocHopId,
+                        nguoiDungHienTaiService.layNguoiDungId(auth),
+                        khachId,
+                        tep);
     }
 
     @ExceptionHandler(ResponseStatusException.class)

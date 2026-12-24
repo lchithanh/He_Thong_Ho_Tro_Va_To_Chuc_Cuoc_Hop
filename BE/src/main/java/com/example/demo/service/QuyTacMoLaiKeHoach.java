@@ -8,16 +8,24 @@ final class QuyTacMoLaiKeHoach {
     static final String DONG_Y = "CHO_PHEP_MO_LAI";
     static final String TU_CHOI = "KHONG_DONG_Y_MO_LAI";
 
-    private QuyTacMoLaiKeHoach() { }
+    private QuyTacMoLaiKeHoach() {
+    }
 
     static String trangThai(String hanhDong) {
-        if (DE_NGHI.equals(hanhDong)) return "CHO_XU_LY";
-        if (DONG_Y.equals(hanhDong)) return "DA_MO_LAI";
-        if (TU_CHOI.equals(hanhDong)) return "KHONG_DONG_Y";
+        if (DE_NGHI.equals(hanhDong))
+            return "CHO_XU_LY";
+        if (DONG_Y.equals(hanhDong))
+            return "DA_MO_LAI";
+        if (TU_CHOI.equals(hanhDong))
+            return "KHONG_DONG_Y";
         return "CHUA_DE_NGHI";
     }
 
-    static boolean duocDeNghi(boolean hoSoDaDong, boolean laThuKy, boolean coNguoiQuyetDinh, String hanhDong) {
+    static boolean duocDeNghi(
+            boolean hoSoDaDong,
+            boolean laThuKy,
+            boolean coNguoiQuyetDinh,
+            String hanhDong) {
         return hoSoDaDong && laThuKy && coNguoiQuyetDinh && hanhDong == null;
     }
 

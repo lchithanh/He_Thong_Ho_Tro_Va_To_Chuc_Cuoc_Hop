@@ -30,12 +30,26 @@ class DoiLichSuCoPhongHopTest {
     private final CapNhatHoSoRealtime realtime = mock(CapNhatHoSoRealtime.class);
     private final YeuCauPheDuyetRepository yeuCauRepository = mock(YeuCauPheDuyetRepository.class);
     private final LichHopService service = new LichHopService(
-            mock(LichHopJdbcRepository.class), mock(GoiYLichHopRepository.class),
-            mock(PhanHoiDoiLichService.class), mock(NhatKyDoiLichService.class), realtime, thongBao,
-            mock(PhanCongXuLyKeHoachService.class), email, mock(TrangThaiEmailDoiLich.class),
-            mock(HuyCuocHopService.class), lichRepository, mock(QuyTrinhKeHoachService.class),
-            mock(XacNhanLichHopService.class), hopRepository, mock(PhongHopRepository.class), nguoiRepository,
-            lichSu, mock(PhanQuyenCuocHopService.class), mock(ThanhVienCuocHopRepository.class), yeuCauRepository);
+            mock(LichHopJdbcRepository.class),
+            mock(GoiYLichHopRepository.class),
+            mock(PhanHoiDoiLichService.class),
+            mock(NhatKyDoiLichService.class),
+            realtime,
+            thongBao,
+            mock(PhanCongXuLyKeHoachService.class),
+            email,
+            mock(TrangThaiEmailDoiLich.class),
+            mock(HuyCuocHopService.class),
+            lichRepository,
+            mock(QuyTrinhKeHoachService.class),
+            mock(XacNhanLichHopService.class),
+            hopRepository,
+            mock(PhongHopRepository.class),
+            nguoiRepository,
+            lichSu,
+            mock(PhanQuyenCuocHopService.class),
+            mock(ThanhVienCuocHopRepository.class),
+            yeuCauRepository);
 
     private final CuocHop hop = new CuocHop();
     private final PhongHop phongCu = new PhongHop();
@@ -82,7 +96,15 @@ class DoiLichSuCoPhongHopTest {
         assertEquals("TU_CHOI", moi.getTrangThai());
         assertEquals("DA_XAC_NHAN", cu.getTrangThai());
         assertFalse(ThaoTacCuocHop.choXacNhanDoiLich(hop));
-        verify(lichSu).ghiNhan(eq(1), eq(11), isNull(), isNull(), eq("LICH_HOP"), eq("TU_DE_XUAT_LAI"), anyString());
+        verify(lichSu)
+                .ghiNhan(
+                        eq(1),
+                        eq(11),
+                        isNull(),
+                        isNull(),
+                        eq("LICH_HOP"),
+                        eq("TU_DE_XUAT_LAI"),
+                        anyString());
         verify(email, never()).giuLichCu(any(), anyString());
         verify(email).deXuatDoiLichKhongThanhCong(eq(cu), anyString());
     }
@@ -93,12 +115,22 @@ class DoiLichSuCoPhongHopTest {
         service.xuLyKhiKhongChotDuocDoiLich(11);
         assertEquals("TU_CHOI", moi.getTrangThai());
         verify(email).giuLichCu(eq(cu), anyString());
-        verify(lichSu).ghiNhan(eq(1), eq(11), isNull(), isNull(), eq("LICH_HOP"), eq("TU_GIU_LICH_CU"), anyString());
+        verify(lichSu)
+                .ghiNhan(
+                        eq(1),
+                        eq(11),
+                        isNull(),
+                        isNull(),
+                        eq("LICH_HOP"),
+                        eq("TU_GIU_LICH_CU"),
+                        anyString());
     }
 
     @Test
     void khongChoNguoiDuyetGiuLichCuKhiPhongBaoTri() {
-        var ex = assertThrows(ResponseStatusException.class, () -> service.tuChoiLichHop(11, 3, "Giữ lịch cũ"));
+        var ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.tuChoiLichHop(11, 3, "Giữ lịch cũ"));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         assertEquals("DE_XUAT", moi.getTrangThai());
         verify(email, never()).giuLichCu(any(), anyString());

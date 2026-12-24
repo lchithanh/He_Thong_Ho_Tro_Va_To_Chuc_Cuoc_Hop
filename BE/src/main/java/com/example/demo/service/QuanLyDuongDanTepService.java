@@ -34,7 +34,9 @@ public class QuanLyDuongDanTepService {
             return root.relativize(file).toString().replace(java.io.File.separatorChar, '/');
         } catch (IOException ex) {
             throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Không thể xác minh tệp vừa lưu", ex);
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Không thể xác minh tệp vừa lưu",
+                    ex);
         }
     }
 
@@ -84,10 +86,15 @@ public class QuanLyDuongDanTepService {
             }
             return ungVienTrongKho;
         } catch (InvalidPathException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Đường dẫn tài liệu không hợp lệ", ex);
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Đường dẫn tài liệu không hợp lệ",
+                    ex);
         } catch (IOException ex) {
             throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Không thể kiểm tra đường dẫn tệp", ex);
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Không thể kiểm tra đường dẫn tệp",
+                    ex);
         }
     }
 

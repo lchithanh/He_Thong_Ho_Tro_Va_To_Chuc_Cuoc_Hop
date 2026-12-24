@@ -19,12 +19,19 @@ public class KhoHoSoRepository {
     }
 
     public List<LanTai> lichSuTai(Integer hop, Integer nd) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT hanh_dong, JSON_UNQUOTE(JSON_EXTRACT(chi_tiet,'$.ten')), ngay_tao
                 FROM nhat_ky_he_thong
                 WHERE doi_tuong='KHO_HO_SO' AND doi_tuong_id=? AND nguoi_dung_id=?
                 ORDER BY nhat_ky_id DESC LIMIT 50
-                """).params(hop, nd).query((rs,i)->new LanTai(rs.getString(1),rs.getString(2),
-                        rs.getTimestamp(3).toLocalDateTime())).list();
+                """)
+                .params(hop, nd)
+                .query(
+                        (rs, i) -> new LanTai(
+                                rs.getString(1),
+                                rs.getString(2),
+                                rs.getTimestamp(3).toLocalDateTime()))
+                .list();
     }
 }

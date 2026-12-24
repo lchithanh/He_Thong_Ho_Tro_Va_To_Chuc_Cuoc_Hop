@@ -25,18 +25,19 @@ public class ThietBiService {
     private final PhongHopRepository phongHopRepository;
     private final CapNhatHoSoRealtime capNhatRealtime;
 
-    private static final List<String> TINH_TRANG_HOP_LE = List.of(
-            "TOT",
-            "HU_HONG",
-            "BAO_TRI",
-            "NGUNG_SU_DUNG"
-    );
+    private static final List<String> TINH_TRANG_HOP_LE = List
+            .of(
+                    "TOT",
+                    "HU_HONG",
+                    "BAO_TRI",
+                    "NGUNG_SU_DUNG");
 
     // Lấy danh sách thiết bị
     @Transactional(readOnly = true)
     public List<ThietBiResponse> layDanhSachThietBi() {
 
-        return thietBiRepository.findAll()
+        return thietBiRepository
+                .findAll()
                 .stream()
                 .map(this::chuyenDoiResponse)
                 .toList();
@@ -61,16 +62,16 @@ public class ThietBiService {
         // Kiểm tra tình trạng
         String tinhTrang = request.tinhTrang() == null
                 || request.tinhTrang().isBlank()
-                ? "TOT"
-                : request.tinhTrang();
+                        ? "TOT"
+                        : request.tinhTrang();
 
         kiemTraTinhTrang(tinhTrang);
 
         ThietBi thietBi = new ThietBi();
 
-        thietBi.setPhongHop(
-                timPhongHop(request.phongHopId())
-        );
+        thietBi
+                .setPhongHop(
+                        timPhongHop(request.phongHopId()));
 
         thietBi.setTenThietBi(request.tenThietBi());
         thietBi.setMaThietBi(chuanHoaMa(request.maThietBi()));
@@ -79,7 +80,7 @@ public class ThietBiService {
         thietBi.setGhiChu(request.ghiChu());
 
         ThietBi daLuu = thietBiRepository.save(thietBi);
-        
+
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
 
         return chuyenDoiResponse(daLuu);
@@ -97,14 +98,14 @@ public class ThietBiService {
 
         String tinhTrang = request.tinhTrang() == null
                 || request.tinhTrang().isBlank()
-                ? thietBi.getTinhTrang()
-                : request.tinhTrang();
+                        ? thietBi.getTinhTrang()
+                        : request.tinhTrang();
 
         kiemTraTinhTrang(tinhTrang);
 
-        thietBi.setPhongHop(
-                timPhongHop(request.phongHopId())
-        );
+        thietBi
+                .setPhongHop(
+                        timPhongHop(request.phongHopId()));
 
         thietBi.setTenThietBi(request.tenThietBi());
         thietBi.setMaThietBi(chuanHoaMa(request.maThietBi()));
@@ -113,7 +114,7 @@ public class ThietBiService {
         thietBi.setGhiChu(request.ghiChu());
 
         ThietBi daCapNhat = thietBiRepository.save(thietBi);
-        
+
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
 
         return chuyenDoiResponse(daCapNhat);
@@ -132,7 +133,7 @@ public class ThietBiService {
         thietBi.setTinhTrang(tinhTrangMoi);
 
         ThietBi daCapNhat = thietBiRepository.save(thietBi);
-        
+
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
 
         return chuyenDoiResponse(daCapNhat);
@@ -141,11 +142,12 @@ public class ThietBiService {
     // Tìm thiết bị theo ID
     private ThietBi timThietBi(Integer id) {
 
-        return thietBiRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy thiết bị có ID: " + id
-                ));
+        return thietBiRepository
+                .findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy thiết bị có ID: " + id));
     }
 
     // Tìm phòng họp theo ID
@@ -155,11 +157,12 @@ public class ThietBiService {
             return null;
         }
 
-        return phongHopRepository.findById(phongHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy phòng họp có ID: " + phongHopId
-                ));
+        return phongHopRepository
+                .findById(phongHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy phòng họp có ID: " + phongHopId));
     }
 
     // Kiểm tra mã thiết bị trùng
@@ -175,15 +178,15 @@ public class ThietBiService {
 
         boolean biTrung = idHienTai == null
                 ? thietBiRepository.existsByMaThietBi(ma)
-                : thietBiRepository.existsByMaThietBiAndThietBiIdNot(
-                        ma, idHienTai
-                );
+                : thietBiRepository
+                        .existsByMaThietBiAndThietBiIdNot(
+                                ma,
+                                idHienTai);
 
         if (biTrung) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Mã thiết bị đã tồn tại"
-            );
+                    "Mã thiết bị đã tồn tại");
         }
     }
 
@@ -196,8 +199,7 @@ public class ThietBiService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Tình trạng thiết bị không hợp lệ. "
-                    + "Các giá trị: TOT, HU_HONG, BAO_TRI, NGUNG_SU_DUNG"
-            );
+                            + "Các giá trị: TOT, HU_HONG, BAO_TRI, NGUNG_SU_DUNG");
         }
     }
 
@@ -224,7 +226,6 @@ public class ThietBiService {
                 thietBi.getMaThietBi(),
                 thietBi.getSoLuong(),
                 thietBi.getTinhTrang(),
-                thietBi.getGhiChu()
-        );
+                thietBi.getGhiChu());
     }
 }

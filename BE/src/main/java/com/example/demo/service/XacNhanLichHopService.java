@@ -33,10 +33,19 @@ class XacNhanLichHopService {
         }
 
         Integer lichCuId = lichCu == null ? lich.getLichHopId() : lichCu.getLichHopId();
-        if (phong != null && (!"SAN_SANG".equals(phong.getTrangThai())
-                || !lichHopRepository.khoaLichTrungPhong(phong.getPhongHopId(), lich.getLichHopId(),
-                        lichCuId, lich.getThoiGianBatDau(), lich.getThoiGianKetThuc()).isEmpty())) {
-            throw loi(HttpStatus.CONFLICT, "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
+        if (phong != null
+                && (!"SAN_SANG".equals(phong.getTrangThai())
+                        || !lichHopRepository
+                                .khoaLichTrungPhong(
+                                        phong.getPhongHopId(),
+                                        lich.getLichHopId(),
+                                        lichCuId,
+                                        lich.getThoiGianBatDau(),
+                                        lich.getThoiGianKetThuc())
+                                .isEmpty())) {
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
         }
 
         kiemTraNguoiVaSucChua(cuocHop, lich, HttpStatus.CONFLICT);
@@ -49,45 +58,78 @@ class XacNhanLichHopService {
         });
         Integer nguoiDuyetId = nguoiDuyet == null ? null : nguoiDuyet.getNguoiDungId();
         String hanhDong = nguoiDuyet == null ? "TU_CHOT_LICH_MOI" : "PHE_DUYET";
-        String noiDung = nguoiDuyet == null ? "Hệ thống chốt lịch mới sau khi đủ phản hồi đồng ý."
-                : yeuCau == null ? "Lịch họp đã được xác nhận" : "Lịch họp được xác nhận cùng kế hoạch";
-        lichSuPheDuyetService.ghiNhan(cuocHop.getCuocHopId(), lich.getLichHopId(), null,
-                nguoiDuyetId, "LICH_HOP", hanhDong, noiDung,
-                yeuCau);
+        String noiDung = nguoiDuyet == null
+                ? "Hệ thống chốt lịch mới sau khi đủ phản hồi đồng ý."
+                : yeuCau == null
+                        ? "Lịch họp đã được xác nhận"
+                        : "Lịch họp được xác nhận cùng kế hoạch";
+        lichSuPheDuyetService
+                .ghiNhan(
+                        cuocHop.getCuocHopId(),
+                        lich.getLichHopId(),
+                        null,
+                        nguoiDuyetId,
+                        "LICH_HOP",
+                        hanhDong,
+                        noiDung,
+                        yeuCau);
         thongBaoEmail.xacNhanLich(lich, lichCu != null);
     }
 
     // Từ chối hồ sơ là kết thúc lần trình, không để lịch đã công bố còn chiếm phòng.
     // Không sửa các quyết định phê duyệt cũ; ghi riêng sự kiện hủy lịch.
-    void dongLichKhiTuChoiKeHoach(CuocHop hop, YeuCauPheDuyet yeuCau,
-            NguoiDung nguoiThucHien, String lyDo) {
+    void dongLichKhiTuChoiKeHoach(
+            CuocHop hop,
+            YeuCauPheDuyet yeuCau,
+            NguoiDung nguoiThucHien,
+            String lyDo) {
         String lyDoLich = lyDo.strip();
-        if (lyDoLich.length() > 500) lyDoLich = lyDoLich.substring(0, 500);
+        if (lyDoLich.length() > 500)
+            lyDoLich = lyDoLich.substring(0, 500);
         LichHop lichTrinh = yeuCau.getLichHop();
         if (lichTrinh != null && ThaoTacLichHop.dangDeXuat(lichTrinh)) {
             ThaoTacLichHop.tuChoi(lichTrinh, nguoiThucHien, lyDoLich);
         }
         for (LichHop lich : hop.getDanhSachLichHop()) {
-            if (!ThaoTacLichHop.daXacNhan(lich)) continue;
+            if (!ThaoTacLichHop.daXacNhan(lich))
+                continue;
             ThaoTacLichHop.huyLich(lich, lyDoLich);
-            lichSuPheDuyetService.ghiNhan(hop.getCuocHopId(), lich.getLichHopId(), null,
-                    nguoiThucHien.getNguoiDungId(), "LICH_HOP", "HUY", lyDoLich, yeuCau);
+            lichSuPheDuyetService
+                    .ghiNhan(
+                            hop.getCuocHopId(),
+                            lich.getLichHopId(),
+                            null,
+                            nguoiThucHien.getNguoiDungId(),
+                            "LICH_HOP",
+                            "HUY",
+                            lyDoLich,
+                            yeuCau);
             thongBaoEmail.huyLich(lich, lyDoLich);
         }
     }
 
-    void kiemTraLichCuaLanTrinh(CuocHop cuocHop, LichHop lich, LichHop lichDaDuyet, HttpStatus status) {
+    void kiemTraLichCuaLanTrinh(
+            CuocHop cuocHop,
+            LichHop lich,
+            LichHop lichDaDuyet,
+            HttpStatus status) {
         if (lich == null || !ThaoTacLichHop.daXacNhan(lich)) {
             kiemTraLichTruocKhiTrinh(cuocHop, lich, status);
             return;
         }
-        if (lichDaDuyet == null || !lichDaDuyet.getLichHopId().equals(lich.getLichHopId())
+        if (lichDaDuyet == null
+                || !lichDaDuyet.getLichHopId().equals(lich.getLichHopId())
                 || !lichPhuHop(cuocHop, lich)) {
-            throw loi(status, "Lịch đã xác nhận không còn phù hợp. Chọn lịch đề xuất còn hiệu lực.");
+            throw loi(
+                    status,
+                    "Lịch đã xác nhận không còn phù hợp. Chọn lịch đề xuất còn hiệu lực.");
         }
-        if (lich.getPhongHop() != null) lichHopRepository.khoaPhongHop(lich.getPhongHop());
+        if (lich.getPhongHop() != null)
+            lichHopRepository.khoaPhongHop(lich.getPhongHop());
         if (!ThaoTacLichHop.phongSanSang(cuocHop, lich)) {
-            throw loi(HttpStatus.CONFLICT, "Phòng của lịch đã xác nhận không còn sẵn sàng. Hãy đề xuất lại lịch.");
+            throw loi(
+                    HttpStatus.CONFLICT,
+                    "Phòng của lịch đã xác nhận không còn sẵn sàng. Hãy đề xuất lại lịch.");
         }
     }
 
@@ -98,24 +140,40 @@ class XacNhanLichHopService {
         if (phong != null) {
             Integer lichCuId = lichCu == null ? lich.getLichHopId() : lichCu.getLichHopId();
             if (!"SAN_SANG".equals(phong.getTrangThai())
-                    || lichHopRepository.existsLichHopTrungKhiThayThe(phong.getPhongHopId(),
-                            lichCuId, lich.getLichHopId(), lich.getThoiGianBatDau(), lich.getThoiGianKetThuc())) {
-                throw loi(HttpStatus.CONFLICT, "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
+                    || lichHopRepository
+                            .existsLichHopTrungKhiThayThe(
+                                    phong.getPhongHopId(),
+                                    lichCuId,
+                                    lich.getLichHopId(),
+                                    lich.getThoiGianBatDau(),
+                                    lich.getThoiGianKetThuc())) {
+                throw loi(
+                        HttpStatus.CONFLICT,
+                        "Phòng họp không còn sẵn sàng hoặc đã có lịch trùng. Hãy đề xuất lại lịch.");
             }
         }
         kiemTraNguoiVaSucChua(cuocHop, lich, status);
     }
 
     private void kiemTraNguoiVaSucChua(CuocHop hop, LichHop lich, HttpStatus status) {
-        var trung = lichHopRepository.timNguoiDieuHanhTrungLich(hop.getCuocHopId(),
-                lich.getThoiGianBatDau(), lich.getThoiGianKetThuc());
-        if (!trung.isEmpty()) throw loi(status, "Chủ trì hoặc thư ký trùng lịch: " + String.join(", ", trung)
-                + ". Chọn thời gian khác.");
+        var trung = lichHopRepository
+                .timNguoiDieuHanhTrungLich(
+                        hop.getCuocHopId(),
+                        lich.getThoiGianBatDau(),
+                        lich.getThoiGianKetThuc());
+        if (!trung.isEmpty())
+            throw loi(
+                    status,
+                    "Chủ trì hoặc thư ký trùng lịch: " + String.join(", ", trung)
+                            + ". Chọn thời gian khác.");
         if (lich.getPhongHop() != null) {
             int soNguoi = lichHopRepository.demNguoiDuKien(hop.getCuocHopId());
             Integer sucChua = lich.getPhongHop().getSucChua();
             if (sucChua == null || soNguoi > sucChua)
-                throw loi(status, "Phòng họp không đủ sức chứa (" + soNguoi + " người dự kiến / " + sucChua + " chỗ).");
+                throw loi(
+                        status,
+                        "Phòng họp không đủ sức chứa (" + soNguoi + " người dự kiến / " + sucChua
+                                + " chỗ).");
         }
     }
 
@@ -128,8 +186,10 @@ class XacNhanLichHopService {
     private boolean lichPhuHop(CuocHop cuocHop, LichHop lich) {
         return lich.getCuocHop() != null
                 && cuocHop.getCuocHopId().equals(lich.getCuocHop().getCuocHopId())
-                && lich.getThoiGianBatDau() != null && lich.getThoiGianBatDau().isAfter(LocalDateTime.now())
-                && lich.getThoiGianKetThuc() != null && lich.getThoiGianKetThuc().isAfter(lich.getThoiGianBatDau())
+                && lich.getThoiGianBatDau() != null
+                && lich.getThoiGianBatDau().isAfter(LocalDateTime.now())
+                && lich.getThoiGianKetThuc() != null
+                && lich.getThoiGianKetThuc().isAfter(lich.getThoiGianBatDau())
                 && (!"TRUC_TIEP".equals(cuocHop.getLoaiHinh()) || lich.getPhongHop() != null)
                 && (!"TRUC_TUYEN".equals(cuocHop.getLoaiHinh()) || lich.getPhongHop() == null);
     }
@@ -140,7 +200,8 @@ class XacNhanLichHopService {
         if (lichCu == null) {
             return layLichDaXacNhan(cuocHopId);
         }
-        if (!cuocHopId.equals(lichCu.getCuocHop().getCuocHopId()) || !ThaoTacLichHop.daXacNhan(lichCu)) {
+        if (!cuocHopId.equals(lichCu.getCuocHop().getCuocHopId())
+                || !ThaoTacLichHop.daXacNhan(lichCu)) {
             throw loi(HttpStatus.CONFLICT, "Lịch cũ được thay thế không còn hợp lệ.");
         }
         return lichCu;
@@ -148,7 +209,9 @@ class XacNhanLichHopService {
 
     LichHop layLichDaXacNhan(Integer cuocHopId) {
         return lichHopRepository
-                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(cuocHopId, "DA_XAC_NHAN")
+                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
+                        cuocHopId,
+                        "DA_XAC_NHAN")
                 .orElse(null);
     }
 

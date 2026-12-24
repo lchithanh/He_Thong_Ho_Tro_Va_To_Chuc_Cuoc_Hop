@@ -71,31 +71,29 @@ class AiXuLyPhanTichServiceTest {
         repository = mock(AiKetQuaPhanTichRepository.class);
 
         service = new AiXuLyPhanTichService(
-            source,
-            context,
-            client,
-            config,
-            new AiKiemTraKetQuaService(),
-            repository,
-            new AiKiemTraSoLieuService(),
-            new AiDoiChieuService()
-        );
+                source,
+                context,
+                client,
+                config,
+                new AiKiemTraKetQuaService(),
+                repository,
+                new AiKiemTraSoLieuService(),
+                new AiDoiChieuService());
 
         input = new AiYeuCauPhanTich(
-            HOP_ID,
-            PHIEN_AM_ID,
-            PHIEN_BAN,
-            true,
-            "Nội dung phiên âm đã hiệu chỉnh."
-        );
+                HOP_ID,
+                PHIEN_AM_ID,
+                PHIEN_BAN,
+                true,
+                "Nội dung phiên âm đã hiệu chỉnh.");
 
         snapshot = taoNguCanh("Cuộc họp kiểm tra", 10);
 
         when(source.lay(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN))
-            .thenReturn(input);
+                .thenReturn(input);
 
         when(context.lay(HOP_ID, USER_ID))
-            .thenReturn(snapshot);
+                .thenReturn(snapshot);
 
         when(config.enabled()).thenReturn(true);
         when(config.apiKey()).thenReturn("test-api-key");
@@ -104,52 +102,52 @@ class AiXuLyPhanTichServiceTest {
 
     private AiNguCanhCuocHop taoNguCanh(String tieuDe, int tongMoi) {
         return new AiNguCanhCuocHop(
-            HOP_ID,
-            tieuDe,
-            "DANG_DIEN_RA",
-            LocalDateTime.of(2026, 12, 14, 8, 0),
-            null,
-            10,
-            8,
-            tongMoi,
-            8,
-            0,
-            0,
-            List.of()
-        );
+                HOP_ID,
+                tieuDe,
+                "DANG_DIEN_RA",
+                LocalDateTime.of(2026, 12, 14, 8, 0),
+                null,
+                10,
+                8,
+                tongMoi,
+                8,
+                0,
+                0,
+                List.of());
     }
 
     private AiGeminiResult ketQuaHopLe() {
         return new AiGeminiResult(
-            MODEL,
-            VALID_RESPONSE,
-            100,
-            50,
-            150
-        );
+                MODEL,
+                VALID_RESPONSE,
+                100,
+                50,
+                150);
     }
 
     private void mockGeminiThanhCong() {
         when(client.generate(eq(MODEL), anyList()))
-            .thenReturn(ketQuaHopLe());
+                .thenReturn(ketQuaHopLe());
     }
 
     @Test
     void shouldAnalyzeAndSaveSuccessfully() {
         mockGeminiThanhCong();
-        when(repository.luu(
-            eq(HOP_ID),
-            eq(USER_ID),
-            anyString(),
-            anyString()
-        )).thenReturn(123);
+        when(
+                repository
+                        .luu(
+                                eq(HOP_ID),
+                                eq(USER_ID),
+                                anyString(),
+                                anyString()))
+                .thenReturn(123);
 
-        var result = service.phanTich(
-            HOP_ID,
-            USER_ID,
-            PHIEN_AM_ID,
-            PHIEN_BAN
-        );
+        var result = service
+                .phanTich(
+                        HOP_ID,
+                        USER_ID,
+                        PHIEN_AM_ID,
+                        PHIEN_BAN);
 
         assertEquals(123, result.ketQuaAiId());
         assertEquals("Tóm tắt cuộc họp", result.hoSo().ketQua().tomTat());
@@ -158,12 +156,12 @@ class AiXuLyPhanTichServiceTest {
         assertEquals(AiPhanTichPrompt.VERSION, result.hoSo().promptVersion());
 
         verify(client).generate(eq(MODEL), anyList());
-        verify(repository).luu(
-            eq(HOP_ID),
-            eq(USER_ID),
-            contains("Nội dung phiên âm đã hiệu chỉnh."),
-            anyString()
-        );
+        verify(repository)
+                .luu(
+                        eq(HOP_ID),
+                        eq(USER_ID),
+                        contains("Nội dung phiên âm đã hiệu chỉnh."),
+                        anyString());
     }
 
     @Test
@@ -171,25 +169,26 @@ class AiXuLyPhanTichServiceTest {
         mockGeminiThanhCong();
 
         var changed = new AiYeuCauPhanTich(
-            HOP_ID,
-            PHIEN_AM_ID,
-            PHIEN_BAN + 1,
-            true,
-            "Nội dung phiên âm đã thay đổi."
-        );
+                HOP_ID,
+                PHIEN_AM_ID,
+                PHIEN_BAN + 1,
+                true,
+                "Nội dung phiên âm đã thay đổi.");
 
         when(source.lay(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN))
-            .thenReturn(input, changed);
+                .thenReturn(input, changed);
 
         var error = assertThrows(
-            ResponseStatusException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                ResponseStatusException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
-        verify(repository, never()).luu(
-            anyInt(), anyInt(), anyString(), anyString()
-        );
+        verify(repository, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyString(),
+                        anyString());
     }
 
     @Test
@@ -199,34 +198,42 @@ class AiXuLyPhanTichServiceTest {
         var changed = taoNguCanh("Cuộc họp đã thay đổi", 10);
 
         when(context.lay(HOP_ID, USER_ID))
-            .thenReturn(snapshot, changed);
+                .thenReturn(snapshot, changed);
 
         var error = assertThrows(
-            ResponseStatusException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                ResponseStatusException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
-        verify(repository, never()).luu(
-            anyInt(), anyInt(), anyString(), anyString()
-        );
+        verify(repository, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyString(),
+                        anyString());
     }
 
     @Test
     void shouldRejectInvalidGeminiJson() {
         when(client.generate(eq(MODEL), anyList()))
-            .thenReturn(new AiGeminiResult(
-                MODEL, "Đây không phải JSON hợp lệ", 10, 10, 20
-            ));
+                .thenReturn(
+                        new AiGeminiResult(
+                                MODEL,
+                                "Đây không phải JSON hợp lệ",
+                                10,
+                                10,
+                                20));
 
         assertThrows(
-            AiGeminiException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                AiGeminiException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
-        verify(repository, never()).luu(
-            anyInt(), anyInt(), anyString(), anyString()
-        );
+        verify(repository, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyString(),
+                        anyString());
     }
 
     @Test
@@ -234,9 +241,8 @@ class AiXuLyPhanTichServiceTest {
         when(config.enabled()).thenReturn(false);
 
         var error = assertThrows(
-            ResponseStatusException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                ResponseStatusException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
         verifyNoInteractions(client, repository);
@@ -245,27 +251,33 @@ class AiXuLyPhanTichServiceTest {
     @Test
     void shouldReleaseMeetingLockAfterGeminiFailure() {
         when(client.generate(eq(MODEL), anyList()))
-            .thenThrow(new AiGeminiException("Gemini unavailable", 503))
-            .thenReturn(ketQuaHopLe());
+                .thenThrow(new AiGeminiException("Gemini unavailable", 503))
+                .thenReturn(ketQuaHopLe());
 
-        when(repository.luu(
-            eq(HOP_ID), eq(USER_ID), anyString(), anyString()
-        )).thenReturn(124);
+        when(
+                repository
+                        .luu(
+                                eq(HOP_ID),
+                                eq(USER_ID),
+                                anyString(),
+                                anyString()))
+                .thenReturn(124);
 
         assertThrows(
-            AiGeminiException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                AiGeminiException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         var retry = assertDoesNotThrow(
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         assertEquals(124, retry.ketQuaAiId());
         verify(client, times(2)).generate(eq(MODEL), anyList());
-        verify(repository, times(1)).luu(
-            eq(HOP_ID), eq(USER_ID), anyString(), anyString()
-        );
+        verify(repository, times(1))
+                .luu(
+                        eq(HOP_ID),
+                        eq(USER_ID),
+                        anyString(),
+                        anyString());
     }
 
     // 7. Hai yêu cầu cùng cuộc họp không được phân tích đồng thời.
@@ -284,26 +296,29 @@ class AiXuLyPhanTichServiceTest {
             return ketQuaHopLe();
         });
 
-        when(repository.luu(
-            eq(HOP_ID), eq(USER_ID), anyString(), anyString()
-        )).thenReturn(125);
+        when(
+                repository
+                        .luu(
+                                eq(HOP_ID),
+                                eq(USER_ID),
+                                anyString(),
+                                anyString()))
+                .thenReturn(125);
 
         var executor = Executors.newSingleThreadExecutor();
 
         try {
-            var firstRequest = executor.submit(
-                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-            );
+            var firstRequest = executor
+                    .submit(
+                            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
             assertTrue(
-                geminiStarted.await(5, TimeUnit.SECONDS),
-                "Yêu cầu đầu tiên chưa đi đến Gemini"
-            );
+                    geminiStarted.await(5, TimeUnit.SECONDS),
+                    "Yêu cầu đầu tiên chưa đi đến Gemini");
 
             var error = assertThrows(
-                ResponseStatusException.class,
-                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-            );
+                    ResponseStatusException.class,
+                    () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
             assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
 
@@ -313,9 +328,12 @@ class AiXuLyPhanTichServiceTest {
             assertEquals(125, result.ketQuaAiId());
 
             verify(client, times(1)).generate(eq(MODEL), anyList());
-            verify(repository, times(1)).luu(
-                eq(HOP_ID), eq(USER_ID), anyString(), anyString()
-            );
+            verify(repository, times(1))
+                    .luu(
+                            eq(HOP_ID),
+                            eq(USER_ID),
+                            anyString(),
+                            anyString());
         } finally {
             releaseGemini.countDown();
             executor.shutdownNow();
@@ -328,9 +346,8 @@ class AiXuLyPhanTichServiceTest {
         when(config.apiKey()).thenReturn("   ");
 
         var error = assertThrows(
-            ResponseStatusException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                ResponseStatusException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
         verifyNoInteractions(client, repository);
@@ -339,32 +356,34 @@ class AiXuLyPhanTichServiceTest {
     // 9. JSON đúng cú pháp nhưng sai cấu trúc phải bị từ chối.
     @Test
     void shouldRejectGeminiJsonWithInvalidEnvelopeStructure() {
-        List<String> invalidResponses = List.of(
-            """
+        List<String> invalidResponses = List
+                .of(
+                        """
             {"duThao": {}}
             """,
-            """
+                        """
             {"soLieu": {}}
             """,
-            """
+                        """
             {"duThao": {}, "soLieu": {}, "extra": true}
-            """
-        );
+            """);
 
         for (String response : invalidResponses) {
             when(client.generate(eq(MODEL), anyList()))
-                .thenReturn(new AiGeminiResult(MODEL, response, 10, 10, 20));
+                    .thenReturn(new AiGeminiResult(MODEL, response, 10, 10, 20));
 
             assertThrows(
-                AiGeminiException.class,
-                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-            );
+                    AiGeminiException.class,
+                    () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
         }
 
         verify(client, times(3)).generate(eq(MODEL), anyList());
-        verify(repository, never()).luu(
-            anyInt(), anyInt(), anyString(), anyString()
-        );
+        verify(repository, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyString(),
+                        anyString());
     }
 
     // 10. Phản hồi vượt giới hạn 200.000 ký tự không được xử lý/lưu.
@@ -373,18 +392,24 @@ class AiXuLyPhanTichServiceTest {
         String oversizedResponse = "x".repeat(200001);
 
         when(client.generate(eq(MODEL), anyList()))
-            .thenReturn(new AiGeminiResult(
-                MODEL, oversizedResponse, 10, 10, 20
-            ));
+                .thenReturn(
+                        new AiGeminiResult(
+                                MODEL,
+                                oversizedResponse,
+                                10,
+                                10,
+                                20));
 
         assertThrows(
-            AiGeminiException.class,
-            () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN)
-        );
+                AiGeminiException.class,
+                () -> service.phanTich(HOP_ID, USER_ID, PHIEN_AM_ID, PHIEN_BAN));
 
         verify(client).generate(eq(MODEL), anyList());
-        verify(repository, never()).luu(
-            anyInt(), anyInt(), anyString(), anyString()
-        );
+        verify(repository, never())
+                .luu(
+                        anyInt(),
+                        anyInt(),
+                        anyString(),
+                        anyString());
     }
 }

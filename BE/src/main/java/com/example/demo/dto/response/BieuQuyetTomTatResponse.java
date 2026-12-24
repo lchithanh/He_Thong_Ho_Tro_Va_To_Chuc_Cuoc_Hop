@@ -10,5 +10,6 @@ public record BieuQuyetTomTatResponse(
         LocalDateTime thoiGianKetThuc,
         Integer nghiQuyetId,
         String phuongThuc,
-        Integer thoiLuongPhut, String cheDoBieuQuyet
-) {}
+        Integer thoiLuongPhut,
+        String cheDoBieuQuyet) {
+}

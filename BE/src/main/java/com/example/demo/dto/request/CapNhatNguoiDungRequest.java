@@ -7,5 +7,5 @@ public record CapNhatNguoiDungRequest(
         String email,
         String soDienThoai,
         String chucVu,
-        Integer phongBanId
-) {}
+        Integer phongBanId) {
+}

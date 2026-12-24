@@ -24,9 +24,12 @@ public class PhienBanBienBanService {
 
     private BienBanCuocHop layBienBan(Integer bienBanId) {
         kiemTraMaBienBan(bienBanId);
-        return bienBanCuocHopRepository.findById(bienBanId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy biên bản"));
+        return bienBanCuocHopRepository
+                .findById(bienBanId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy biên bản"));
     }
 
     private void kiemTraMaBienBan(Integer bienBanId) {
@@ -35,22 +38,33 @@ public class PhienBanBienBanService {
         }
     }
 
-    public PhienBanBienBanResponse taoPhienBan(Integer bienBanId, Integer nguoiDungId,
-            String noiDung, String ghiChuThayDoi) {
+    public PhienBanBienBanResponse taoPhienBan(
+            Integer bienBanId,
+            Integer nguoiDungId,
+            String noiDung,
+            String ghiChuThayDoi) {
         kiemTraMaBienBan(bienBanId);
-        return chuyenDoiDTO(bienBanService.taoPhienBan(
-                bienBanId, nguoiDungId, noiDung, ghiChuThayDoi));
+        return chuyenDoiDTO(
+                bienBanService
+                        .taoPhienBan(
+                                bienBanId,
+                                nguoiDungId,
+                                noiDung,
+                                ghiChuThayDoi));
     }
 
     @Transactional(readOnly = true)
     public List<PhienBanBienBanResponse> layDanhSachPhienBan(
-            Integer bienBanId, Integer nguoiDungId) {
+            Integer bienBanId,
+            Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         BienBanCuocHop bienBan = layBienBan(bienBanId);
         quyenBienBanService.kiemTraQuyenXem(bienBan.getCuocHop(), nguoiDungId);
         return phienBanBienBanRepository
                 .findByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)
-                .stream().map(this::chuyenDoiDTO).toList();
+                .stream()
+                .map(this::chuyenDoiDTO)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -61,14 +75,20 @@ public class PhienBanBienBanService {
         return phienBanBienBanRepository
                 .findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)
                 .map(this::chuyenDoiDTO)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Biên bản chưa có phiên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Biên bản chưa có phiên bản"));
     }
 
     private PhienBanBienBanResponse chuyenDoiDTO(PhienBanBienBan phienBan) {
         return new PhienBanBienBanResponse(
-                phienBan.getPhienBanId(), phienBan.getBienBan().getBienBanId(),
-                phienBan.getSoPhienBan(), phienBan.getNguoiCapNhat().getNguoiDungId(),
-                phienBan.getNoiDung(), phienBan.getGhiChuThayDoi(), phienBan.getNgayTao());
+                phienBan.getPhienBanId(),
+                phienBan.getBienBan().getBienBanId(),
+                phienBan.getSoPhienBan(),
+                phienBan.getNguoiCapNhat().getNguoiDungId(),
+                phienBan.getNoiDung(),
+                phienBan.getGhiChuThayDoi(),
+                phienBan.getNgayTao());
     }
 }

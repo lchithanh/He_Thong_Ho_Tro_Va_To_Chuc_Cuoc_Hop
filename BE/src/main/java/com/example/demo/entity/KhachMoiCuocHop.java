@@ -16,15 +16,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(
-    name = "khach_moi_cuoc_hop",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_khach_moi_cuoc_hop",
-            columnNames = {"khach_moi_id", "cuoc_hop_id"}
-        )
-    }
-)
+@Table(name = "khach_moi_cuoc_hop", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_khach_moi_cuoc_hop", columnNames = { "khach_moi_id",
+                "cuoc_hop_id" })
+})
 public class KhachMoiCuocHop {
 
     @Id
@@ -78,20 +73,38 @@ public class KhachMoiCuocHop {
         return hanTruyCap;
     }
 
-    @Column(name="loai_khach",nullable=false,length=24)
+    @Column(name = "loai_khach", nullable = false, length = 24)
     private String loaiKhach = "THONG_THUONG";
-    @Column(name="nhan_doi_lich",nullable=false)
+    @Column(name = "nhan_doi_lich", nullable = false)
     private boolean nhanDoiLich;
-    public boolean isNhanDoiLich() { return nhanDoiLich; }
-    public void setNhanDoiLich(boolean value) { nhanDoiLich=value; }
-    public String getLoaiKhach() { return loaiKhach; }
-    public void setLoaiKhach(String value) { loaiKhach=value; }
 
-    @Column(name="tuong_tac_khach", columnDefinition="LONGTEXT")
+    public boolean isNhanDoiLich() {
+        return nhanDoiLich;
+    }
+
+    public void setNhanDoiLich(boolean value) {
+        nhanDoiLich = value;
+    }
+
+    public String getLoaiKhach() {
+        return loaiKhach;
+    }
+
+    public void setLoaiKhach(String value) {
+        loaiKhach = value;
+    }
+
+    @Column(name = "tuong_tac_khach", columnDefinition = "LONGTEXT")
     private String tuongTacKhach;
+
     @com.fasterxml.jackson.annotation.JsonIgnore
-    public String getTuongTacKhach() { return tuongTacKhach; }
-    public void setTuongTacKhach(String data) { tuongTacKhach = data; }
+    public String getTuongTacKhach() {
+        return tuongTacKhach;
+    }
+
+    public void setTuongTacKhach(String data) {
+        tuongTacKhach = data;
+    }
 
     public KhachMoiCuocHop() {
     }

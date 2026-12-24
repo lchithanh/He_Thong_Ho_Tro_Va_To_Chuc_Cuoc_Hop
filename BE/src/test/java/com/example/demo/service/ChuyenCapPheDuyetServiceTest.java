@@ -15,12 +15,27 @@ class ChuyenCapPheDuyetServiceTest {
     private final LichSuPheDuyetService lichSu = mock(LichSuPheDuyetService.class);
     private final ThongBaoService thongBao = mock(ThongBaoService.class);
     private final ChuyenCapPheDuyetService service = new ChuyenCapPheDuyetService(
-            hoSo, quyen, null, null, null, null, null, null, nguoiDung, lichSu, null, null, thongBao);
+            hoSo,
+            quyen,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            nguoiDung,
+            lichSu,
+            null,
+            null,
+            thongBao);
 
     @Test
     void khongChuyenCapKhiThieuLanDuyetTruoc() {
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.guiKeHoachLenCapTren(1, null, 2, 3, null)).getStatusCode());
+        assertEquals(
+                HttpStatus.BAD_REQUEST,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.guiKeHoachLenCapTren(1, null, 2, 3, null)).getStatusCode());
         verifyNoInteractions(hoSo, quyen, nguoiDung, lichSu, thongBao);
     }
 
@@ -31,8 +46,11 @@ class ChuyenCapPheDuyetServiceTest {
         YeuCauPheDuyet yc = new YeuCauPheDuyet();
         when(hoSo.timVaKhoaCuocHop(1)).thenReturn(ch);
         when(hoSo.timVaKhoaYeuCau(ch, 2)).thenReturn(yc);
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.trinhLanhDao(1, 2, 3, null)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.trinhLanhDao(1, 2, 3, null)).getStatusCode());
         verify(quyen).kiemTraThuKyNhan(yc, 3);
         verifyNoInteractions(lichSu, thongBao);
     }

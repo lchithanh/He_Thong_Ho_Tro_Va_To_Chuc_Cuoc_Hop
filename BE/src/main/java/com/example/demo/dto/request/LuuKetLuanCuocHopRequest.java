@@ -5,8 +5,7 @@ public record LuuKetLuanCuocHopRequest(
         String noiDung,
         Boolean kiemTraBanGoc,
         String tieuDeGoc,
-        String noiDungGoc
-) {
+        String noiDungGoc) {
     public LuuKetLuanCuocHopRequest(String tieuDe, String noiDung) {
         this(tieuDe, noiDung, false, null, null);
     }

@@ -20,8 +20,12 @@ public class LienKetLoiMoiKhachRepository {
     }
 
     public Optional<Integer> timIdTheoMa(String bam) {
-        return jdbc.sql("SELECT khach_moi_cuoc_hop_id FROM cap_nhat_loi_moi_khach WHERE ma_truy_cap_sha256 = ?")
-                .param(bam).query(Integer.class).optional();
+        return jdbc
+                .sql(
+                        "SELECT khach_moi_cuoc_hop_id FROM cap_nhat_loi_moi_khach WHERE ma_truy_cap_sha256 = ?")
+                .param(bam)
+                .query(Integer.class)
+                .optional();
     }
 
     public List<CapNhat> lichSu(Integer khachMoiCuocHopId) {

@@ -28,7 +28,6 @@ public class LichHop {
         this.laLichDoi = laLichDoi;
     }
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "lich_hop_id")

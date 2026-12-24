@@ -52,7 +52,8 @@ class QuyTacDuyetKeHoachTest {
 
         assertEquals("DANG_CHUAN_BI", cuocHop.getTrangThai());
         assertEquals("CHO_THU_KY_LANH_DAO", cuocHop.getBuocXuLyHienTai());
-        assertThrows(IllegalStateException.class,
+        assertThrows(
+                IllegalStateException.class,
                 () -> ThaoTacCuocHop.guiKeHoachCapTren(cuocHop));
     }
 
@@ -66,7 +67,8 @@ class QuyTacDuyetKeHoachTest {
 
         assertEquals("DANG_CHUAN_BI", cuocHop.getTrangThai());
         assertEquals("LAP_KE_HOACH", cuocHop.getBuocXuLyHienTai());
-        assertThrows(IllegalStateException.class,
+        assertThrows(
+                IllegalStateException.class,
                 () -> ThaoTacCuocHop.guiKeHoachCapTren(cuocHop));
     }
 
@@ -92,9 +94,11 @@ class QuyTacDuyetKeHoachTest {
         lich.setTrangThai("DA_XAC_NHAN");
         hop.getDanhSachLichHop().add(lich);
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(
+                IllegalStateException.class,
                 () -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TUYEN", false));
-        assertThrows(IllegalStateException.class,
+        assertThrows(
+                IllegalStateException.class,
                 () -> ThaoTacCuocHop.kiemTraThayDoiKeHoachVoiLich(hop, "TRUC_TIEP", true));
 
         // Nội dung khác vẫn có thể trình duyệt lại và giữ lịch tương thích.
@@ -110,7 +114,8 @@ class QuyTacDuyetKeHoachTest {
         cuocHop.setBuocXuLyHienTai("THU_KY_TO_CHUC");
         cuocHop.setThoiGianBatDauThucTe(LocalDateTime.now());
 
-        assertThrows(IllegalStateException.class,
+        assertThrows(
+                IllegalStateException.class,
                 () -> ThaoTacCuocHop.moLaiDeCapNhatKeHoach(cuocHop));
     }
 }

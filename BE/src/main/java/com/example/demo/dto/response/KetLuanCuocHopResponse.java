@@ -20,9 +20,6 @@ public record KetLuanCuocHopResponse(
         String tenNguoiSoan,
         LocalDateTime ngayTrinhDuyet,
         String tenNguoiPhatHanh,
-        LocalDateTime ngayPhatHanh, com.example.demo.service.LichSuVanBanPhatHanh.HieuLuc hieuLuc
-) {
+        LocalDateTime ngayPhatHanh,
+        com.example.demo.service.LichSuVanBanPhatHanh.HieuLuc hieuLuc) {
 }
-
-
-

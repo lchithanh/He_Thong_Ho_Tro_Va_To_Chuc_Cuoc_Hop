@@ -11,8 +11,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AiGeminiConfig {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(AiGeminiConfig.class);
+    private static final Logger log = LoggerFactory.getLogger(AiGeminiConfig.class);
 
     // ==================================================
     // 1. CAU HINH CHUNG
@@ -53,41 +52,37 @@ public class AiGeminiConfig {
 
         apiKey = normalize(apiKey);
 
-        transcriptionModel =
-                normalize(transcriptionModel);
+        transcriptionModel = normalize(transcriptionModel);
 
-        transcriptionFallbackModel =
-                normalize(transcriptionFallbackModel);
+        transcriptionFallbackModel = normalize(transcriptionFallbackModel);
 
-        analysisModel =
-                normalize(analysisModel);
+        analysisModel = normalize(analysisModel);
 
-        analysisFallbackModel =
-                normalize(analysisFallbackModel);
+        analysisFallbackModel = normalize(analysisFallbackModel);
 
-        log.info(
-                "Gemini config: enabled={}, keyConfigured={}",
-                enabled,
-                !apiKey.isBlank()
-        );
+        log
+                .info(
+                        "Gemini config: enabled={}, keyConfigured={}",
+                        enabled,
+                        !apiKey.isBlank());
 
-        log.info(
-                "Gemini transcription: primary={}, fallback={}",
-                transcriptionModel,
-                transcriptionFallbackModel
-        );
+        log
+                .info(
+                        "Gemini transcription: primary={}, fallback={}",
+                        transcriptionModel,
+                        transcriptionFallbackModel);
 
-        log.info(
-                "Gemini analysis: primary={}, fallback={}",
-                analysisModel,
-                analysisFallbackModel
-        );
+        log
+                .info(
+                        "Gemini analysis: primary={}, fallback={}",
+                        analysisModel,
+                        analysisFallbackModel);
 
         if (enabled && apiKey.isBlank()) {
 
-            log.warn(
-                    "Gemini enabled but API key is missing"
-            );
+            log
+                    .warn(
+                            "Gemini enabled but API key is missing");
         }
     }
 

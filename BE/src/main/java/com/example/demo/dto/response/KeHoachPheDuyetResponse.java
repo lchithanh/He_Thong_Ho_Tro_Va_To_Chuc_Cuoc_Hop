@@ -13,6 +13,5 @@ public record KeHoachPheDuyetResponse(
         Integer yeuCauTruocId,
         String capPheDuyet,
         boolean choPhepTrinhCapTren,
-        LocalDateTime thoiGianTrinh
-) {
+        LocalDateTime thoiGianTrinh) {
 }

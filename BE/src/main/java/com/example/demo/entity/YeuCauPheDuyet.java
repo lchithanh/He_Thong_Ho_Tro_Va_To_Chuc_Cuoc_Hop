@@ -59,11 +59,11 @@ public class YeuCauPheDuyet {
     private LichHop lichHop;
 
     @ManyToOne(fetch = FetchType.LAZY)
-@JoinColumn(name = "thu_ky_ban_giao_id")
-private NguoiDung thuKyBanGiao;
+    @JoinColumn(name = "thu_ky_ban_giao_id")
+    private NguoiDung thuKyBanGiao;
 
-@Column(name = "ke_hoach_da_trinh", columnDefinition = "LONGTEXT")
-private String keHoachDaTrinh;
+    @Column(name = "ke_hoach_da_trinh", columnDefinition = "LONGTEXT")
+    private String keHoachDaTrinh;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "phien_ban_id")

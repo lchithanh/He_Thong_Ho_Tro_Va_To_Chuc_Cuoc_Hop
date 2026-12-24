@@ -32,7 +32,8 @@ class NhatKyThamDuServiceTest {
         assertEquals("THAM_DU_CUOC_HOP", row.getDoiTuong());
         assertEquals(10, row.getDoiTuongId());
         assertSame(actor, row.getNguoiDung());
-        when(repo.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc("THAM_DU_CUOC_HOP", 10)).thenReturn(List.of(row));
+        when(repo.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc("THAM_DU_CUOC_HOP", 10))
+                .thenReturn(List.of(row));
         var moc = service.lay(10).getFirst();
         assertEquals("Nguyễn Thị Lan", moc.hoTen());
         assertEquals("QUAY_LAI", moc.hanhDong());

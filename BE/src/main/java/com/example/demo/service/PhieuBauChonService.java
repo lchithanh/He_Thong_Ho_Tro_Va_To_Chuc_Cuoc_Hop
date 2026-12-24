@@ -34,7 +34,10 @@ public class PhieuBauChonService {
         if ("AN_DANH".equals(cheDo)) {
             // Biên nhận chỉ xác nhận đã gửi. Phiếu chứa mã ngẫu nhiên, không có khóa nối đến cử tri.
             int daNhan = truyVanPhieuBauChon.danhDauDaBoPhieuKin(vongId, nguoiDungId);
-            if (daNhan != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "Đã gửi phiếu hoặc không thuộc danh sách cử tri");
+            if (daNhan != 1)
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Đã gửi phiếu hoặc không thuộc danh sách cử tri");
             String maPhieu = UUID.randomUUID().toString();
             truyVanPhieuBauChon.luuPhieuKin(vongId, maPhieu);
             for (Integer id : luaChon) {
@@ -43,7 +46,9 @@ public class PhieuBauChonService {
             return;
         }
         if (!"CONG_KHAI".equals(cheDo) && !"LICH_SU".equals(cheDo))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Hình thức cuộc bầu không hợp lệ");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Hình thức cuộc bầu không hợp lệ");
         String maPhieu = UUID.randomUUID().toString();
         truyVanPhieuBauChon.luuPhieuCongKhai(vongId, maPhieu, nguoiDungId);
         for (Integer id : luaChon) {
@@ -73,7 +78,7 @@ public class PhieuBauChonService {
     }
 
     void ghiKetQua(int vongId, UngVien ungVien, String ketQua) {
-            truyVanPhieuBauChon.ghiKetQua(ungVien.soLuotChon(), ketQua, vongId, ungVien.ungVienId());
+        truyVanPhieuBauChon.ghiKetQua(ungVien.soLuotChon(), ketQua, vongId, ungVien.ungVienId());
     }
 
 }

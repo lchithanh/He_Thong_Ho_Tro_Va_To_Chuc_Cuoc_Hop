@@ -14,9 +14,21 @@ import lombok.RequiredArgsConstructor;
 public class TroLyVanBanController {
     private final TroLyVanBanService service;
     private final NguoiDungHienTaiService nguoiDung;
-    public record YeuCau(String loai, boolean dungAi, String maNguon) {}
+
+    public record YeuCau(String loai, boolean dungAi, String maNguon) {
+    }
+
     @PostMapping
-    public TroLyVanBanResponses.GoiY goiY(@PathVariable Integer cuocHopId, @RequestBody YeuCau request, Authentication auth) {
-        return service.tao(cuocHopId, nguoiDung.layNguoiDungId(auth), request.loai(), request.dungAi(), request.maNguon());
+    public TroLyVanBanResponses.GoiY goiY(
+            @PathVariable Integer cuocHopId,
+            @RequestBody YeuCau request,
+            Authentication auth) {
+        return service
+                .tao(
+                        cuocHopId,
+                        nguoiDung.layNguoiDungId(auth),
+                        request.loai(),
+                        request.dungAi(),
+                        request.maNguon());
     }
 }

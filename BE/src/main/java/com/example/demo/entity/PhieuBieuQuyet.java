@@ -46,18 +46,8 @@ public class PhieuBieuQuyet {
     // Quan hệ lựa chọn, chỉ dùng để đọc
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumns({
-        @JoinColumn(
-            name = "lua_chon_id",
-            referencedColumnName = "lua_chon_id",
-            insertable = false,
-            updatable = false
-        ),
-        @JoinColumn(
-            name = "bieu_quyet_id",
-            referencedColumnName = "bieu_quyet_id",
-            insertable = false,
-            updatable = false
-        )
+            @JoinColumn(name = "lua_chon_id", referencedColumnName = "lua_chon_id", insertable = false, updatable = false),
+            @JoinColumn(name = "bieu_quyet_id", referencedColumnName = "bieu_quyet_id", insertable = false, updatable = false)
     })
     private LuaChonBieuQuyet luaChon;
     @Column(name = "ly_do_khong_dong_y", length = 500)
@@ -66,10 +56,6 @@ public class PhieuBieuQuyet {
     @Column(name = "ma_phieu", length = 64)
     private String maPhieu;
 
-    @Column(
-        name = "thoi_gian_bieu_quyet",
-        insertable = false,
-        updatable = false
-    )
+    @Column(name = "thoi_gian_bieu_quyet", insertable = false, updatable = false)
     private LocalDateTime thoiGianBieuQuyet;
 }

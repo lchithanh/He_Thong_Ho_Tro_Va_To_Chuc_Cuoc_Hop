@@ -32,8 +32,9 @@ public class PhanCongThuKyController {
     public List<PhanCongThuKyResponse> layDanhSach(
             Authentication authentication) {
 
-        return phanCongThuKyService.layDanhSach(
-                layNguoiDungId(authentication));
+        return phanCongThuKyService
+                .layDanhSach(
+                        layNguoiDungId(authentication));
     }
 
     // Xem thư ký mặc định của một lãnh đạo/trưởng phòng.
@@ -42,9 +43,10 @@ public class PhanCongThuKyController {
             @PathVariable("nguoiDuocHoTroId") Integer nguoiDuocHoTroId,
             Authentication authentication) {
 
-        return phanCongThuKyService.layChiTiet(
-                nguoiDuocHoTroId,
-                layNguoiDungId(authentication));
+        return phanCongThuKyService
+                .layChiTiet(
+                        nguoiDuocHoTroId,
+                        layNguoiDungId(authentication));
     }
 
     // Xem một thư ký đang hỗ trợ những ai.
@@ -53,9 +55,10 @@ public class PhanCongThuKyController {
             @PathVariable("thuKyId") Integer thuKyId,
             Authentication authentication) {
 
-        return phanCongThuKyService.layDanhSachTheoThuKy(
-                thuKyId,
-                layNguoiDungId(authentication));
+        return phanCongThuKyService
+                .layDanhSachTheoThuKy(
+                        thuKyId,
+                        layNguoiDungId(authentication));
     }
 
     // Tạo mới hoặc thay đổi thư ký mặc định.
@@ -64,9 +67,10 @@ public class PhanCongThuKyController {
             @RequestBody PhanCongThuKyRequest request,
             Authentication authentication) {
 
-        return phanCongThuKyService.phanCongThuKy(
-                request,
-                layNguoiDungId(authentication));
+        return phanCongThuKyService
+                .phanCongThuKy(
+                        request,
+                        layNguoiDungId(authentication));
     }
 
     // Hủy quan hệ thư ký mặc định.
@@ -75,13 +79,15 @@ public class PhanCongThuKyController {
             @PathVariable("nguoiDuocHoTroId") Integer nguoiDuocHoTroId,
             Authentication authentication) {
 
-        phanCongThuKyService.huyPhanCong(
-                nguoiDuocHoTroId,
-                layNguoiDungId(authentication));
+        phanCongThuKyService
+                .huyPhanCong(
+                        nguoiDuocHoTroId,
+                        layNguoiDungId(authentication));
 
-        return Map.of(
-                "message",
-                "Hủy phân công thư ký mặc định thành công");
+        return Map
+                .of(
+                        "message",
+                        "Hủy phân công thư ký mặc định thành công");
     }
 
     private Integer layNguoiDungId(Authentication authentication) {

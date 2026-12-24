@@ -40,8 +40,12 @@ public class LienKetLoiMoiKhachService {
     private final String urlCongKhai;
     private final boolean batGuiEmail;
 
-    public LienKetLoiMoiKhachService(LienKetLoiMoiKhachRepository truyVanLienKetLoiMoiKhach, KhachMoiCuocHopRepository loiMoiRepository,
-            ApplicationEventPublisher suKien, TrangThaiEmailDoiLich trangThaiDoiLich, @Value("${app.url-cong-khai:http://localhost:5173}") String urlCongKhai,
+    public LienKetLoiMoiKhachService(
+            LienKetLoiMoiKhachRepository truyVanLienKetLoiMoiKhach,
+            KhachMoiCuocHopRepository loiMoiRepository,
+            ApplicationEventPublisher suKien,
+            TrangThaiEmailDoiLich trangThaiDoiLich,
+            @Value("${app.url-cong-khai:http://localhost:5173}") String urlCongKhai,
             @Value("${app.email.enabled:false}") boolean batGuiEmail) {
         this.truyVanLienKetLoiMoiKhach = truyVanLienKetLoiMoiKhach;
         this.loiMoiRepository = loiMoiRepository;
@@ -68,51 +72,85 @@ public class LienKetLoiMoiKhachService {
     }
 
     void baoDeXuatDoiLich(LichHop lich, String tieuDe, String noiDung, boolean guiLai) {
-        if (guiLai && !batGuiEmail) return;
-        var loiMoi = loiMoiRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
-                lich.getCuocHop().getCuocHopId());
-        var canGuiLai = guiLai ? trangThaiDoiLich.layKetQua(lich.getLichHopId()).stream()
-                .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
-                .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId).collect(java.util.stream.Collectors.toSet()) : Set.<Integer>of();
+        if (guiLai && !batGuiEmail)
+            return;
+        var loiMoi = loiMoiRepository
+                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
+                        lich.getCuocHop().getCuocHopId());
+        var canGuiLai = guiLai
+                ? trangThaiDoiLich
+                        .layKetQua(lich.getLichHopId())
+                        .stream()
+                        .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
+                        .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId)
+                        .collect(java.util.stream.Collectors.toSet())
+                : Set.<Integer>of();
         for (var khach : loiMoi) {
-            if ((!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi()) && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
+            if ((!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
+                    && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
                     || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
                     || khach.getHanTruyCap() == null
-                    || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId()))) continue;
+                    || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId())))
+                continue;
             var ma = taoMa();
             ghiNhan(khach, ma, tieuDe);
             if (batGuiEmail) {
-                trangThaiDoiLich.xepGui(lich.getLichHopId(), "KHACH", khach.getKhachMoiCuocHopId(),
-                        khach.getKhachMoi().getEmail(), "[Họp hành chính] " + tieuDe,
-                        noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), guiLai);
+                trangThaiDoiLich
+                        .xepGui(
+                                lich.getLichHopId(),
+                                "KHACH",
+                                khach.getKhachMoiCuocHopId(),
+                                khach.getKhachMoi().getEmail(),
+                                "[Họp hành chính] " + tieuDe,
+                                noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(),
+                                guiLai);
             }
         }
     }
 
     void baoCapNhat(CuocHop hop, Integer lichHopId, String tieuDe, String noiDung) {
         for (KhachMoiCuocHop loiMoi : loiMoiRepository
-                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hop.getCuocHopId())) {
+                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
+                        hop.getCuocHopId())) {
             baoCapNhatChoKhach(loiMoi, lichHopId, tieuDe, noiDung);
         }
     }
 
-    void baoCapNhatChoKhach(KhachMoiCuocHop loiMoi, Integer lichHopId, String tieuDe, String noiDung) {
-        if (loiMoi.getHanTruyCap() == null || "DA_HUY".equals(loiMoi.getTrangThaiMoi())
-                || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai())) return;
+    void baoCapNhatChoKhach(
+            KhachMoiCuocHop loiMoi,
+            Integer lichHopId,
+            String tieuDe,
+            String noiDung) {
+        if (loiMoi.getHanTruyCap() == null
+                || "DA_HUY".equals(loiMoi.getTrangThaiMoi())
+                || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai()))
+            return;
         var ma = taoMa();
         ghiNhan(loiMoi, ma, tieuDe);
         String email = loiMoi.getKhachMoi().getEmail();
-        if (batGuiEmail && TRANG_THAI_NHAN_CAP_NHAT.contains(loiMoi.getTrangThaiMoi()) && email != null
+        if (batGuiEmail
+                && TRANG_THAI_NHAN_CAP_NHAT.contains(loiMoi.getTrangThaiMoi())
+                && email != null
                 && !email.toLowerCase(Locale.ROOT).endsWith(".invalid")) {
-            suKien.publishEvent(new EmailCanGui(lichHopId, List.of(email),
-                    "[Họp hành chính] " + tieuDe, noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(), null));
+            suKien
+                    .publishEvent(
+                            new EmailCanGui(
+                                    lichHopId,
+                                    List.of(email),
+                                    "[Họp hành chính] " + tieuDe,
+                                    noiDung + "\n\nXem hồ sơ cập nhật:\n" + ma.duongDan(),
+                                    null));
         }
     }
 
     private static String bamMa(String ma) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(ma.getBytes(StandardCharsets.US_ASCII)));
+            return HexFormat
+                    .of()
+                    .formatHex(
+                            MessageDigest
+                                    .getInstance("SHA-256")
+                                    .digest(ma.getBytes(StandardCharsets.US_ASCII)));
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);
         }
@@ -123,13 +161,19 @@ public class LienKetLoiMoiKhachService {
             URI uri = URI.create(urlCongKhai.strip());
             String host = uri.getHost();
             boolean local = "localhost".equals(host) || "127.0.0.1".equals(host);
-            if (host != null && uri.getUserInfo() == null && uri.getQuery() == null && uri.getFragment() == null
-                    && ("https".equalsIgnoreCase(uri.getScheme()) || local && "http".equalsIgnoreCase(uri.getScheme()))) {
+            if (host != null
+                    && uri.getUserInfo() == null
+                    && uri.getQuery() == null
+                    && uri.getFragment() == null
+                    && ("https".equalsIgnoreCase(uri.getScheme())
+                            || local && "http".equalsIgnoreCase(uri.getScheme()))) {
                 return uri.toASCIIString().replaceFirst("/+$", "") + "/khach";
             }
         } catch (IllegalArgumentException ignored) {
             // Báo cùng một lỗi cấu hình cho mọi URL không hợp lệ.
         }
-        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình URL trang khách hợp lệ");
+        throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Chưa cấu hình URL trang khách hợp lệ");
     }
 }

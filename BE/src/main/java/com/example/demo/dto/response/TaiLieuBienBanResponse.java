@@ -9,7 +9,10 @@ public record TaiLieuBienBanResponse(
         Long dungLuongByte) {
 
     public static TaiLieuBienBanResponse tuTaiLieu(TaiLieuCuocHop taiLieu) {
-        return new TaiLieuBienBanResponse(taiLieu.getTaiLieuId(), taiLieu.getTenFileGoc(),
-                taiLieu.getDinhDangFile(), taiLieu.getDungLuongByte());
+        return new TaiLieuBienBanResponse(
+                taiLieu.getTaiLieuId(),
+                taiLieu.getTenFileGoc(),
+                taiLieu.getDinhDangFile(),
+                taiLieu.getDungLuongByte());
     }
 }

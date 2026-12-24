@@ -48,15 +48,17 @@ public record DeXuatCuocHopResponse(
         LocalDateTime thoiGianDongYChuyenCap,
         LocalDateTime thoiGianChuyenCap,
         String lyDoGuiMuon,
-        Integer tyLeThamDuToiThieu, Integer tongMoiKhiBatDau, Integer coMatKhiBatDau,
-        String lyDoBatDauThieu, Integer nguoiBatDauId,
-        ThongTinThuMoiDaDuyet.DuLieu thongTinThuMoi
-) {
+        Integer tyLeThamDuToiThieu,
+        Integer tongMoiKhiBatDau,
+        Integer coMatKhiBatDau,
+        String lyDoBatDauThieu,
+        Integer nguoiBatDauId,
+        ThongTinThuMoiDaDuyet.DuLieu thongTinThuMoi) {
     public record PhanHoiKeHoach(
             Integer yeuCauPheDuyetId,
             String trangThai,
             String lyDo,
             String nguoiXuLy,
-            LocalDateTime thoiGian
-    ) {}
+            LocalDateTime thoiGian) {
+    }
 }

@@ -24,7 +24,11 @@ public class BauChonRepository {
     }
 
     public List<Integer> layCuTriDeCu(Integer cuocBauId) {
-        return jdbc.sql("SELECT nguoi_dung_id FROM cu_tri_de_cu WHERE cuoc_bau_id=?").param(cuocBauId).query(Integer.class).list();
+        return jdbc
+                .sql("SELECT nguoi_dung_id FROM cu_tri_de_cu WHERE cuoc_bau_id=?")
+                .param(cuocBauId)
+                .query(Integer.class)
+                .list();
     }
 
     public List<CuocBau> layCuocBauTongHop(Integer cuocHopId) {
@@ -49,8 +53,11 @@ public class BauChonRepository {
     }
 
     public Optional<Integer> timUngVienNoiBo(Integer bauId, Integer id) {
-        return jdbc.sql("SELECT ung_vien_id FROM ung_vien_bau WHERE cuoc_bau_id=? AND nguoi_dung_id=?")
-                    .params(bauId, id).query(Integer.class).optional();
+        return jdbc
+                .sql("SELECT ung_vien_id FROM ung_vien_bau WHERE cuoc_bau_id=? AND nguoi_dung_id=?")
+                .params(bauId, id)
+                .query(Integer.class)
+                .optional();
     }
 
     public Optional<Integer> timUngVienNgoai(Integer bauId, String ten, String dv, String cv) {
@@ -61,36 +68,63 @@ public class BauChonRepository {
     }
 
     public Boolean daDeCu(Integer ungVienId, Integer nguoiId) {
-        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM de_cu_ung_vien WHERE ung_vien_id=? AND nguoi_de_cu_id=?)")
-                .params(ungVienId, nguoiId).query(Boolean.class).single();
+        return jdbc
+                .sql(
+                        "SELECT EXISTS(SELECT 1 FROM de_cu_ung_vien WHERE ung_vien_id=? AND nguoi_de_cu_id=?)")
+                .params(ungVienId, nguoiId)
+                .query(Boolean.class)
+                .single();
     }
 
     public int ghiDeCu(Integer ungVienId, Integer nguoiId) {
-        return jdbc.sql("INSERT INTO de_cu_ung_vien (ung_vien_id,nguoi_de_cu_id) VALUES (?,?)").params(ungVienId, nguoiId).update();
+        return jdbc
+                .sql("INSERT INTO de_cu_ung_vien (ung_vien_id,nguoi_de_cu_id) VALUES (?,?)")
+                .params(ungVienId, nguoiId)
+                .update();
     }
 
     public int duyetUngVien(String trangThai, String lyDo, Integer bauId, Integer ungVienId) {
-        return jdbc.sql("UPDATE ung_vien_bau SET trang_thai=:tt, ly_do=:lydo WHERE cuoc_bau_id=:bau AND ung_vien_id=:uv AND trang_thai='CHO_DUYET'")
-                .param("tt", trangThai).param("lydo", lyDo,java.sql.Types.VARCHAR)
-                .param("bau", bauId).param("uv", ungVienId).update();
+        return jdbc
+                .sql(
+                        "UPDATE ung_vien_bau SET trang_thai=:tt, ly_do=:lydo WHERE cuoc_bau_id=:bau AND ung_vien_id=:uv AND trang_thai='CHO_DUYET'")
+                .param("tt", trangThai)
+                .param("lydo", lyDo, java.sql.Types.VARCHAR)
+                .param("bau", bauId)
+                .param("uv", ungVienId)
+                .update();
     }
 
     public Boolean conChoDuyet(Integer bauId) {
-        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM ung_vien_bau WHERE cuoc_bau_id=? AND trang_thai='CHO_DUYET')")
-                .param(bauId).query(Boolean.class).single();
+        return jdbc
+                .sql(
+                        "SELECT EXISTS(SELECT 1 FROM ung_vien_bau WHERE cuoc_bau_id=? AND trang_thai='CHO_DUYET')")
+                .param(bauId)
+                .query(Boolean.class)
+                .single();
     }
 
     public List<CauHinhVong> layCauHinhVong(Integer bauId) {
-        return jdbc.sql("SELECT so_nguoi_duoc_chon,so_lua_chon_moi_phieu,kieu_lua_chon FROM cau_hinh_vong_bau WHERE cuoc_bau_id=? ORDER BY so_vong")
-                .param(bauId).query((rs,row)->new CauHinhVong(rs.getInt(1),rs.getInt(2),rs.getString(3))).list();
+        return jdbc
+                .sql(
+                        "SELECT so_nguoi_duoc_chon,so_lua_chon_moi_phieu,kieu_lua_chon FROM cau_hinh_vong_bau WHERE cuoc_bau_id=? ORDER BY so_vong")
+                .param(bauId)
+                .query((rs, row) -> new CauHinhVong(rs.getInt(1), rs.getInt(2), rs.getString(3)))
+                .list();
     }
 
     public int chotDeCu(Integer bauId) {
-        return jdbc.sql("UPDATE cuoc_bau SET trang_thai_de_cu='DA_CHOT' WHERE cuoc_bau_id=?").param(bauId).update();
+        return jdbc
+                .sql("UPDATE cuoc_bau SET trang_thai_de_cu='DA_CHOT' WHERE cuoc_bau_id=?")
+                .param(bauId)
+                .update();
     }
 
     public int huyDeCu(String lyDo, Integer bauId) {
-        return jdbc.sql("UPDATE cuoc_bau SET trang_thai_de_cu='DA_HUY',ly_do_huy_de_cu=? WHERE cuoc_bau_id=?").params(lyDo, bauId).update();
+        return jdbc
+                .sql(
+                        "UPDATE cuoc_bau SET trang_thai_de_cu='DA_HUY',ly_do_huy_de_cu=? WHERE cuoc_bau_id=?")
+                .params(lyDo, bauId)
+                .update();
     }
 
     public List<CuocBau> layDeCuDangMo(Integer hopId) {
@@ -119,32 +153,43 @@ public class BauChonRepository {
                 """).param("nguoi", nguoiDungId).query(LuotCanBau.class).list();
     }
 
-    public int taoCuocBau(Integer cuocHopId,
-                String tieuDe,
-                Integer nguoiDungId,
-                boolean moDeCu,
-                String trangThai,
-                Integer gioiHan,
-                String kieuDeCu,
-                String cheDo,
-                KeyHolder khoa) {
-        return jdbc.sql("INSERT INTO cuoc_bau (cuoc_hop_id, tieu_de, nguoi_tao_id, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, che_do_bau_chon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(cuocHopId, tieuDe, nguoiDungId, moDeCu, trangThai, gioiHan, kieuDeCu, cheDo).update(khoa, "cuoc_bau_id");
+    public int taoCuocBau(
+            Integer cuocHopId,
+            String tieuDe,
+            Integer nguoiDungId,
+            boolean moDeCu,
+            String trangThai,
+            Integer gioiHan,
+            String kieuDeCu,
+            String cheDo,
+            KeyHolder khoa) {
+        return jdbc
+                .sql(
+                        "INSERT INTO cuoc_bau (cuoc_hop_id, tieu_de, nguoi_tao_id, cho_de_cu, trang_thai_de_cu, gioi_han_de_cu, kieu_de_cu, che_do_bau_chon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(cuocHopId, tieuDe, nguoiDungId, moDeCu, trangThai, gioiHan, kieuDeCu, cheDo)
+                .update(khoa, "cuoc_bau_id");
     }
 
-    public int luuCauHinhVong(Integer cuocBauId,
-                Integer soVong,
-                Integer soNguoiDuocChon,
-                Integer soLuaChon,
-                String kieuLuaChon) {
-        return jdbc.sql("""
+    public int luuCauHinhVong(
+            Integer cuocBauId,
+            Integer soVong,
+            Integer soNguoiDuocChon,
+            Integer soLuaChon,
+            String kieuLuaChon) {
+        return jdbc
+                .sql("""
                     INSERT INTO cau_hinh_vong_bau (cuoc_bau_id, so_vong, so_nguoi_duoc_chon, so_lua_chon_moi_phieu, kieu_lua_chon)
                     VALUES (?, ?, ?, ?, ?)
-                    """).params(cuocBauId, soVong, soNguoiDuocChon, soLuaChon, kieuLuaChon).update();
+                    """)
+                .params(cuocBauId, soVong, soNguoiDuocChon, soLuaChon, kieuLuaChon)
+                .update();
     }
 
     public int themCuTriDeCu(Integer cuocBauId, Integer nguoiDungId) {
-        return jdbc.sql("INSERT INTO cu_tri_de_cu VALUES (?, ?)").params(cuocBauId, nguoiDungId).update();
+        return jdbc
+                .sql("INSERT INTO cu_tri_de_cu VALUES (?, ?)")
+                .params(cuocBauId, nguoiDungId)
+                .update();
     }
 
     public int dungCacVong(String lyDo, Integer cuocBauId) {
@@ -173,12 +218,16 @@ public class BauChonRepository {
     }
 
     public List<QuyTacKetThucCuocHopProjection.Luot> layVongCanXuLy(Integer cuocHopId) {
-        return jdbc.sql("""
+        return jdbc
+                .sql("""
                 SELECT v.vong_bau_id, v.vong_truoc_id, v.cuoc_bau_id,
                        b.tieu_de, v.so_vong, v.trang_thai
                 FROM vong_bau v JOIN cuoc_bau b ON b.cuoc_bau_id = v.cuoc_bau_id
                 WHERE v.trang_thai IN ('NHAP', 'DANG_MO', 'CHO_PHAN_DINH') AND b.cuoc_hop_id = :hop
                 ORDER BY v.vong_bau_id
-                """).param("hop", cuocHopId).query(QuyTacKetThucCuocHopProjection.Luot.class).list();
+                """)
+                .param("hop", cuocHopId)
+                .query(QuyTacKetThucCuocHopProjection.Luot.class)
+                .list();
     }
 }

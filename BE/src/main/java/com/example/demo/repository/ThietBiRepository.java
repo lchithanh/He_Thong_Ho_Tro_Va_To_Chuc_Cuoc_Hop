@@ -14,8 +14,7 @@ public interface ThietBiRepository extends JpaRepository<ThietBi, Integer> {
 
     boolean existsByMaThietBiAndThietBiIdNot(
             String maThietBi,
-            Integer thietBiId
-    );
+            Integer thietBiId);
 
     Optional<ThietBi> findByMaThietBi(String maThietBi);
 }

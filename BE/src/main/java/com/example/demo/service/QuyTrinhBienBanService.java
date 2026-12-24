@@ -50,8 +50,8 @@ public class QuyTrinhBienBanService {
             Integer nguoiTrinhId,
             String ghiChuTrinh) {
 
-        NguoiDung nguoiTrinh =
-                nguoiDungHienTaiService.layTaiKhoanHoatDong(
+        NguoiDung nguoiTrinh = nguoiDungHienTaiService
+                .layTaiKhoanHoatDong(
                         nguoiTrinhId);
 
         if (bienBanId == null) {
@@ -63,9 +63,10 @@ public class QuyTrinhBienBanService {
         // Dùng cùng khóa với chức năng cập nhật biên bản.
         BienBanCuocHop bienBan = bienBanRepository
                 .findByIdForUpdate(bienBanId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy biên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy biên bản"));
 
         CuocHop cuocHop = bienBan.getCuocHop();
         Integer cuocHopId = cuocHop.getCuocHopId();
@@ -84,11 +85,12 @@ public class QuyTrinhBienBanService {
                     "Cuộc họp chưa có người chủ trì để duyệt biên bản");
         }
 
-        Integer chuTriId = cuocHop.getNguoiChuTri()
+        Integer chuTriId = cuocHop
+                .getNguoiChuTri()
                 .getNguoiDungId();
 
-        NguoiDung nguoiDuyet =
-                nguoiDungHienTaiService.layTaiKhoanHoatDong(
+        NguoiDung nguoiDuyet = nguoiDungHienTaiService
+                .layTaiKhoanHoatDong(
                         chuTriId);
 
         if (Objects.equals(nguoiTrinhId, chuTriId)) {
@@ -111,26 +113,30 @@ public class QuyTrinhBienBanService {
         PhienBanBienBan phienBan = phienBanRepository
                 .findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(
                         bienBanId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Biên bản chưa có phiên bản để trình duyệt"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Biên bản chưa có phiên bản để trình duyệt"));
 
         // Bảo đảm phiên bản được trình đúng với nội dung hiện tại.
-        if (!Objects.equals(
-                phienBan.getNoiDung(),
-                bienBan.getNoiDungChinhThuc())) {
+        if (!Objects
+                .equals(
+                        phienBan.getNoiDung(),
+                        bienBan.getNoiDungChinhThuc())) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Nội dung hiện tại chưa khớp phiên bản mới nhất, "
-                    + "vui lòng lưu lại biên bản trước khi trình");
+                            + "vui lòng lưu lại biên bản trước khi trình");
         }
 
         bienBanService.kiemTraNoiDung(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc());
 
-        var doiChieu = doiChieuBienBanService.doiChieu(cuocHopId, nguoiTrinhId, phienBan.getNoiDung());
+        var doiChieu = doiChieuBienBanService
+                .doiChieu(cuocHopId, nguoiTrinhId, phienBan.getNoiDung());
         if (!doiChieu.duocTrinh()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Biên bản còn kết quả thiếu, trùng, sai lệch hoặc nguồn bất thường. Hãy đối chiếu và lưu lại trước khi trình.");
         }
 
@@ -145,37 +151,49 @@ public class QuyTrinhBienBanService {
         yeuCau.setNguoiTrinh(nguoiTrinh);
         yeuCau.setNguoiDuyet(nguoiDuyet);
         yeuCau.setThoiGianTrinh(thoiGianTrinh);
-        yeuCau.setGhiChuTrinh(
-                ghiChuTrinh == null ? null : ghiChuTrinh.trim());
+        yeuCau
+                .setGhiChuTrinh(
+                        ghiChuTrinh == null ? null : ghiChuTrinh.trim());
         yeuCau.setCapPheDuyet("CHU_TRI");
-        yeuCau.setYeuCauTruoc(yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHopId, LoaiYeuCau.BIEN_BAN)
-                .orElse(null));
+        yeuCau
+                .setYeuCauTruoc(
+                        yeuCauPheDuyetRepository
+                                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
+                                        cuocHopId,
+                                        LoaiYeuCau.BIEN_BAN)
+                                .orElse(null));
 
         yeuCau.setLichHop(null);
         yeuCau.setThuKyTiepNhan(null);
 
         yeuCauPheDuyetRepository.save(yeuCau);
 
-        ThaoTacBienBan.thucHien(() ->
-                ThaoTacBienBan.trinhDuyet(bienBan, nguoiDuyet, thoiGianTrinh));
+        ThaoTacBienBan
+                .thucHien(() -> ThaoTacBienBan.trinhDuyet(bienBan, nguoiDuyet, thoiGianTrinh));
 
         // Giữ ý kiến phản hồi lần trước để tham khảo khi trình lại.
-        lichSuPheDuyetService.ghiNhan(
-                cuocHopId,
-                null,
-                bienBanId,
-                nguoiTrinhId,
-                "BIEN_BAN",
-                "TRINH_DUYET",
-                yeuCau.getGhiChuTrinh(),
-                yeuCau);
-        thongBaoService.gui(cuocHop, nguoiTrinhId, "BIEN_BAN_CHO_DUYET",
-                "Biên bản cuộc họp cần được duyệt", bienBan.getTieuDe(), nguoiDuyet);
+        lichSuPheDuyetService
+                .ghiNhan(
+                        cuocHopId,
+                        null,
+                        bienBanId,
+                        nguoiTrinhId,
+                        "BIEN_BAN",
+                        "TRINH_DUYET",
+                        yeuCau.getGhiChuTrinh(),
+                        yeuCau);
+        thongBaoService
+                .gui(
+                        cuocHop,
+                        nguoiTrinhId,
+                        "BIEN_BAN_CHO_DUYET",
+                        "Biên bản cuộc họp cần được duyệt",
+                        bienBan.getTieuDe(),
+                        nguoiDuyet);
 
         return yeuCau.getYeuCauPheDuyetId();
     }
+
     private YeuCauPheDuyet kiemTraYeuCauDuyet(
             BienBanCuocHop bienBan,
             Integer yeuCauId,
@@ -190,19 +208,24 @@ public class QuyTrinhBienBanService {
         // Biên bản đã được khóa trước khi gọi hàm này.
         YeuCauPheDuyet yeuCau = yeuCauPheDuyetRepository
                 .findById(yeuCauId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy yêu cầu phê duyệt"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy yêu cầu phê duyệt"));
 
         if (yeuCau.getLoaiYeuCau() != LoaiYeuCau.BIEN_BAN
-                || !Objects.equals(
-                        yeuCau.getCuocHop().getCuocHopId(),
-                        bienBan.getCuocHop().getCuocHopId())
+                || !Objects
+                        .equals(
+                                yeuCau.getCuocHop().getCuocHopId(),
+                                bienBan.getCuocHop().getCuocHopId())
                 || yeuCau.getPhienBanBienBan() == null
-                || !Objects.equals(
-                        yeuCau.getPhienBanBienBan()
-                                .getBienBan().getBienBanId(),
-                        bienBan.getBienBanId())) {
+                || !Objects
+                        .equals(
+                                yeuCau
+                                        .getPhienBanBienBan()
+                                        .getBienBan()
+                                        .getBienBanId(),
+                                bienBan.getBienBanId())) {
 
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
@@ -210,7 +233,8 @@ public class QuyTrinhBienBanService {
         }
 
         if (!ThaoTacCuocHop.laNguoiChuTri(bienBan.getCuocHop(), nguoiDuyetId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "Chỉ chủ trì cuộc họp được duyệt hoặc trả lại biên bản");
         }
 
@@ -225,16 +249,19 @@ public class QuyTrinhBienBanService {
         PhienBanBienBan phienBanMoiNhat = phienBanRepository
                 .findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(
                         bienBan.getBienBanId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Không tìm thấy phiên bản biên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Không tìm thấy phiên bản biên bản"));
 
-        if (!Objects.equals(
-                    phienBanMoiNhat.getPhienBanId(),
-                    yeuCau.getPhienBanBienBan().getPhienBanId())
-                || !Objects.equals(
-                    bienBan.getNoiDungChinhThuc(),
-                    phienBanMoiNhat.getNoiDung())) {
+        if (!Objects
+                .equals(
+                        phienBanMoiNhat.getPhienBanId(),
+                        yeuCau.getPhienBanBienBan().getPhienBanId())
+                || !Objects
+                        .equals(
+                                bienBan.getNoiDungChinhThuc(),
+                                phienBanMoiNhat.getNoiDung())) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -245,6 +272,7 @@ public class QuyTrinhBienBanService {
         yeuCau.setCapPheDuyet("CHU_TRI");
         return yeuCau;
     }
+
     @Transactional
     public void pheDuyetBienBan(
             Integer bienBanId,
@@ -252,15 +280,16 @@ public class QuyTrinhBienBanService {
             Integer nguoiDuyetId,
             String yKien) {
 
-        NguoiDung nguoiDuyet =
-                nguoiDungHienTaiService.layTaiKhoanHoatDong(
+        NguoiDung nguoiDuyet = nguoiDungHienTaiService
+                .layTaiKhoanHoatDong(
                         nguoiDuyetId);
 
         BienBanCuocHop bienBan = bienBanRepository
                 .findByIdForUpdate(bienBanId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy biên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy biên bản"));
 
         YeuCauPheDuyet yeuCau = kiemTraYeuCauDuyet(
                 bienBan,
@@ -270,31 +299,40 @@ public class QuyTrinhBienBanService {
         String yKienDaXuLy = yKien == null ? null : yKien.trim();
 
         CuocHop cuocHop = bienBan.getCuocHop();
-        var doiChieu = doiChieuBienBanService.doiChieuPhienBanDaTrinh(
-                cuocHop.getCuocHopId(), yeuCau.getPhienBanBienBan().getNoiDung());
+        var doiChieu = doiChieuBienBanService
+                .doiChieuPhienBanDaTrinh(
+                        cuocHop.getCuocHopId(),
+                        yeuCau.getPhienBanBienBan().getNoiDung());
         if (!doiChieu.duocTrinh()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Phiên bản đã trình còn sai lệch nguồn kết quả. Chủ trì cần trả lại để thư ký đối chiếu và trình lại.");
         }
         ThaoTacYeuCauPheDuyet.pheDuyet(yeuCau);
         bienBan.setNguoiDuyet(nguoiDuyet);
-        ThaoTacBienBan.thucHien(() ->
-                ThaoTacBienBan.pheDuyet(bienBan, yKienDaXuLy, LocalDateTime.now()));
+        ThaoTacBienBan
+                .thucHien(() -> ThaoTacBienBan.pheDuyet(bienBan, yKienDaXuLy, LocalDateTime.now()));
 
-        lichSuPheDuyetService.ghiNhan(
-                bienBan.getCuocHop().getCuocHopId(),
-                null,
-                bienBanId,
-                nguoiDuyetId,
-                "BIEN_BAN",
-                "PHE_DUYET",
-                yKienDaXuLy,
-                yeuCau);
-        thongBaoService.gui(cuocHop, nguoiDuyetId,
-                "BIEN_BAN_DA_DUYET",
-                "Biên bản đã được duyệt và chờ thư ký phát hành",
-                bienBan.getTieuDe(), bienBan.getNguoiSoan());
+        lichSuPheDuyetService
+                .ghiNhan(
+                        bienBan.getCuocHop().getCuocHopId(),
+                        null,
+                        bienBanId,
+                        nguoiDuyetId,
+                        "BIEN_BAN",
+                        "PHE_DUYET",
+                        yKienDaXuLy,
+                        yeuCau);
+        thongBaoService
+                .gui(
+                        cuocHop,
+                        nguoiDuyetId,
+                        "BIEN_BAN_DA_DUYET",
+                        "Biên bản đã được duyệt và chờ thư ký phát hành",
+                        bienBan.getTieuDe(),
+                        bienBan.getNguoiSoan());
     }
+
     @Transactional
     public void traLaiBienBan(
             Integer bienBanId,
@@ -302,8 +340,9 @@ public class QuyTrinhBienBanService {
             Integer nguoiDuyetId,
             String lyDo) {
 
-        nguoiDungHienTaiService.layTaiKhoanHoatDong(
-                nguoiDuyetId);
+        nguoiDungHienTaiService
+                .layTaiKhoanHoatDong(
+                        nguoiDuyetId);
 
         if (lyDo == null || lyDo.isBlank()) {
             throw new ResponseStatusException(
@@ -313,9 +352,10 @@ public class QuyTrinhBienBanService {
 
         BienBanCuocHop bienBan = bienBanRepository
                 .findByIdForUpdate(bienBanId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy biên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy biên bản"));
 
         YeuCauPheDuyet yeuCau = kiemTraYeuCauDuyet(
                 bienBan,
@@ -328,28 +368,35 @@ public class QuyTrinhBienBanService {
             ThaoTacBienBan.traLai(bienBan, lyDo.trim());
         });
 
-        lichSuPheDuyetService.ghiNhan(
-                bienBan.getCuocHop().getCuocHopId(),
-                null,
-                bienBanId,
-                nguoiDuyetId,
-                "BIEN_BAN",
-                "YEU_CAU_CHINH_SUA",
-                lyDo.trim(),
-                yeuCau);
-        thongBaoService.gui(bienBan.getCuocHop(), nguoiDuyetId,
-                "BIEN_BAN_TRA_LAI",
-                "Biên bản cần được chỉnh sửa theo ý kiến duyệt",
-                lyDo.trim(), bienBan.getNguoiSoan());
+        lichSuPheDuyetService
+                .ghiNhan(
+                        bienBan.getCuocHop().getCuocHopId(),
+                        null,
+                        bienBanId,
+                        nguoiDuyetId,
+                        "BIEN_BAN",
+                        "YEU_CAU_CHINH_SUA",
+                        lyDo.trim(),
+                        yeuCau);
+        thongBaoService
+                .gui(
+                        bienBan.getCuocHop(),
+                        nguoiDuyetId,
+                        "BIEN_BAN_TRA_LAI",
+                        "Biên bản cần được chỉnh sửa theo ý kiến duyệt",
+                        lyDo.trim(),
+                        bienBan.getNguoiSoan());
     }
-    
+
     @Transactional(readOnly = true)
     public List<BienBanChoDuyetResponse> layBienBanChoToiDuyet(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
         return yeuCauPheDuyetRepository
                 .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
-                        nguoiDungId, LoaiYeuCau.BIEN_BAN, TrangThai.CHO_DUYET)
+                        nguoiDungId,
+                        LoaiYeuCau.BIEN_BAN,
+                        TrangThai.CHO_DUYET)
                 .stream()
                 .filter(yeuCau -> yeuCau.getPhienBanBienBan() != null)
                 .map(yeuCau -> {
@@ -365,7 +412,8 @@ public class QuyTrinhBienBanService {
                             phienBan.getSoPhienBan(),
                             phienBan.getNoiDung(),
                             yeuCau.getGhiChuTrinh(),
-                            "CHU_TRI", yeuCau.getThoiGianTrinh());
+                            "CHU_TRI",
+                            yeuCau.getThoiGianTrinh());
                 })
                 .toList();
     }

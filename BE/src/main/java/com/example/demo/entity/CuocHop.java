@@ -31,8 +31,7 @@ import lombok.Setter;
 public class CuocHop {
 
     @jakarta.persistence.ElementCollection
-    @jakarta.persistence.CollectionTable(name = "lich_su_giam_ty_le_tham_du",
-            joinColumns = @JoinColumn(name = "cuoc_hop_id"))
+    @jakarta.persistence.CollectionTable(name = "lich_su_giam_ty_le_tham_du", joinColumns = @JoinColumn(name = "cuoc_hop_id"))
     @jakarta.persistence.OrderColumn(name = "thu_tu")
     private List<LanGiamTyLeThamDu> lichSuGiamTyLeThamDu = new ArrayList<>();
 
@@ -74,7 +73,7 @@ public class CuocHop {
     @Column(name = "noi_dung_du_kien", columnDefinition = "LONGTEXT")
     private String noiDungDuKien;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToOne(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     @JoinColumn(name = "de_xuat_id", unique = true)
     private DeXuatCuocHop deXuat;
 
@@ -162,6 +161,6 @@ public class CuocHop {
     @OneToMany(mappedBy = "cuocHop", fetch = FetchType.LAZY)
     private List<ThongBao> danhSachThongBao = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY)
-@JoinColumn(name = "thu_ky_cuoc_hop_id")
-private NguoiDung thuKyCuocHop;
+    @JoinColumn(name = "thu_ky_cuoc_hop_id")
+    private NguoiDung thuKyCuocHop;
 }

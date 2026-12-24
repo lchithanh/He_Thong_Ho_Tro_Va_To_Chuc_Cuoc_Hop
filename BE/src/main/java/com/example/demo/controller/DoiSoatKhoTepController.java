@@ -28,7 +28,8 @@ public class DoiSoatKhoTepController {
     public DoiSoatKhoTepResponses.BaoCaoDoiSoat doiSoat(Authentication authentication) {
         Integer nguoiDungId = nguoiDungHienTaiService.layNguoiDungId(authentication);
         if (!phanQuyenService.coVaiTro(nguoiDungId, "ADMIN")) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "Chỉ quản trị viên được phép đối soát kho tệp.");
         }
         return doiSoatService.doiSoat();

@@ -10,11 +10,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class AiGeminiRetryPolicyTest {
 
     @ParameterizedTest
-    @ValueSource(ints = {500, 502, 503, 504})
+    @ValueSource(ints = { 500, 502, 503, 504 })
     void shouldRetryTemporaryErrors(int status) {
         assertTrue(
-                AiGeminiRetryPolicy.isRetryable(status)
-        );
+                AiGeminiRetryPolicy.isRetryable(status));
     }
 
     @ParameterizedTest
@@ -24,62 +23,56 @@ class AiGeminiRetryPolicyTest {
     })
     void shouldNotRetryOtherErrors(int status) {
         assertFalse(
-                AiGeminiRetryPolicy.isRetryable(status)
-        );
+                AiGeminiRetryPolicy.isRetryable(status));
     }
 
     @Test
     void shouldAcceptValidFallbackModel() {
 
         assertTrue(
-                AiGeminiRetryPolicy.canFallback(
-                        "gemini-transcribe-1",
-                        "gemini-3.5-transcribe"
-                )
-        );
+                AiGeminiRetryPolicy
+                        .canFallback(
+                                "gemini-transcribe-1",
+                                "gemini-3.5-transcribe"));
     }
 
     @Test
     void shouldRejectSameModel() {
 
         assertFalse(
-                AiGeminiRetryPolicy.canFallback(
-                        "gemini-transcribe-1",
-                        "gemini-transcribe-1"
-                )
-        );
+                AiGeminiRetryPolicy
+                        .canFallback(
+                                "gemini-transcribe-1",
+                                "gemini-transcribe-1"));
     }
 
     @Test
     void shouldRejectNullFallback() {
 
         assertFalse(
-                AiGeminiRetryPolicy.canFallback(
-                        "gemini-transcribe-1",
-                        null
-                )
-        );
+                AiGeminiRetryPolicy
+                        .canFallback(
+                                "gemini-transcribe-1",
+                                null));
     }
 
     @Test
     void shouldRejectBlankFallback() {
 
         assertFalse(
-                AiGeminiRetryPolicy.canFallback(
-                        "gemini-transcribe-1",
-                        " "
-                )
-        );
+                AiGeminiRetryPolicy
+                        .canFallback(
+                                "gemini-transcribe-1",
+                                " "));
     }
 
     @Test
     void shouldRejectInvalidFallbackName() {
 
         assertFalse(
-                AiGeminiRetryPolicy.canFallback(
-                        "gemini-transcribe-1",
-                        "../invalid-model"
-                )
-        );
+                AiGeminiRetryPolicy
+                        .canFallback(
+                                "gemini-transcribe-1",
+                                "../invalid-model"));
     }
 }

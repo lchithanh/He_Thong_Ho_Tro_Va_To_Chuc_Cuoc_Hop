@@ -15,9 +15,14 @@ class PhatHanhKemTepServiceTest {
     private final TepPhatHanhService kho = mock(TepPhatHanhService.class);
     private final EntityManager em = mock(EntityManager.class);
     private final PhatHanhKemTepService service = new PhatHanhKemTepService(bb, kl, kho, em);
-    private final MockMultipartFile tep = new MockMultipartFile("tep", "a.pdf", "application/pdf", "%PDF-1.7\ncontent\n%%EOF\n".getBytes());
+    private final MockMultipartFile tep = new MockMultipartFile(
+            "tep",
+            "a.pdf",
+            "application/pdf",
+            "%PDF-1.7\ncontent\n%%EOF\n".getBytes());
 
-    @Test void phatHanhBienBanVaLuuTepCungLuong() throws IOException {
+    @Test
+    void phatHanhBienBanVaLuuTepCungLuong() throws IOException {
         service.phatHanh(7, "bien-ban", 1, tep);
         var thuTu = inOrder(bb, em, kho);
         thuTu.verify(bb).phatHanhBienBan(7, 1);
@@ -26,7 +31,8 @@ class PhatHanhKemTepServiceTest {
         verifyNoInteractions(kl);
     }
 
-    @Test void phatHanhKetLuanVaLuuTepCungLuong() throws IOException {
+    @Test
+    void phatHanhKetLuanVaLuuTepCungLuong() throws IOException {
         service.phatHanh(7, "ket-luan", 1, tep);
         var thuTu = inOrder(kl, em, kho);
         thuTu.verify(kl).phatHanhKetLuan(7, 1);
@@ -35,14 +41,20 @@ class PhatHanhKemTepServiceTest {
         verifyNoInteractions(bb);
     }
 
-    @Test void tepLoiKhongGoiPhatHanh() {
+    @Test
+    void tepLoiKhongGoiPhatHanh() {
         var tepLoi = new MockMultipartFile("tep", "a.pdf", "application/pdf", "invalid".getBytes());
-        assertThrows(ResponseStatusException.class, () -> service.phatHanh(7, "bien-ban", 1, tepLoi));
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.phatHanh(7, "bien-ban", 1, tepLoi));
         verifyNoInteractions(bb, kl, em, kho);
     }
 
-    @Test void phatHanhBiTuChoiKhongLuuTep() {
-        when(bb.phatHanhBienBan(7, 1)).thenThrow(new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN));
+    @Test
+    void phatHanhBiTuChoiKhongLuuTep() {
+        when(bb.phatHanhBienBan(7, 1))
+                .thenThrow(
+                        new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN));
         assertThrows(ResponseStatusException.class, () -> service.phatHanh(7, "bien-ban", 1, tep));
         verifyNoInteractions(kho, em, kl);
     }

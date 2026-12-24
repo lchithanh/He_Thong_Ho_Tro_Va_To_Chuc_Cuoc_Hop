@@ -38,7 +38,8 @@ public class ThietBiController {
     @PostMapping
     public ResponseEntity<ThietBiResponse> themThietBi(
             @Valid @RequestBody TaoThietBiRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
                 .body(thietBiService.themThietBi(request));
     }
 
@@ -47,8 +48,9 @@ public class ThietBiController {
     public ResponseEntity<ThietBiResponse> capNhatThietBi(
             @PathVariable Integer id,
             @Valid @RequestBody CapNhatThietBiRequest request) {
-        return ResponseEntity.ok(
-                thietBiService.capNhatThietBi(id, request));
+        return ResponseEntity
+                .ok(
+                        thietBiService.capNhatThietBi(id, request));
     }
 
     // Cập nhật tình trạng thiết bị
@@ -59,7 +61,8 @@ public class ThietBiController {
 
         String tinhTrang = request.get("tinhTrang");
 
-        return ResponseEntity.ok(
-                thietBiService.capNhatTinhTrang(id, tinhTrang));
+        return ResponseEntity
+                .ok(
+                        thietBiService.capNhatTinhTrang(id, tinhTrang));
     }
 }

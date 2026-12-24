@@ -14,16 +14,25 @@ class QuyTacKiemPhieuBauTest {
     void chonDungSoSuat() {
         var kq = QuyTacKiemPhieuBau.tinh(List.of(ungVien(2, 3), ungVien(1, 5), ungVien(3, 1)), 2);
         assertEquals(0, kq.soSuatConLai());
-        assertEquals(List.of("DUOC_CHON", "DUOC_CHON", "LOAI"),
+        assertEquals(
+                List.of("DUOC_CHON", "DUOC_CHON", "LOAI"),
                 kq.ungVien().stream().map(UngVien::ketQua).toList());
     }
 
     @Test
     void dongPhieuTaiRanhGioiCanBauPhu() {
-        var kq = QuyTacKiemPhieuBau.tinh(List.of(ungVien(1, 8), ungVien(2, 5),
-                ungVien(3, 5), ungVien(4, 1)), 2);
+        var kq = QuyTacKiemPhieuBau
+                .tinh(
+                        List
+                                .of(
+                                        ungVien(1, 8),
+                                        ungVien(2, 5),
+                                        ungVien(3, 5),
+                                        ungVien(4, 1)),
+                        2);
         assertEquals(1, kq.soSuatConLai());
-        assertEquals(List.of("DUOC_CHON", "DONG_PHIEU", "DONG_PHIEU", "LOAI"),
+        assertEquals(
+                List.of("DUOC_CHON", "DONG_PHIEU", "DONG_PHIEU", "LOAI"),
                 kq.ungVien().stream().map(UngVien::ketQua).toList());
     }
 
@@ -38,7 +47,8 @@ class QuyTacKiemPhieuBauTest {
 
     @Test
     void tuChoiSoSuatVuotQuaDanhSach() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> QuyTacKiemPhieuBau.tinh(List.of(ungVien(1, 1)), 2));
     }
 }

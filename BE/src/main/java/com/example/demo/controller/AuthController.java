@@ -39,12 +39,14 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<LoginResponse> layThongTinNguoiDung(
             Authentication authentication) {
-    	if (authentication == null || !authentication.isAuthenticated()) {
-    	    throw new ResponseStatusException(
-    	            HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập");
-    	}
-        LoginResponse response = authService.layThongTinNguoiDung(
-                authentication.getName());
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Bạn cần đăng nhập");
+        }
+        LoginResponse response = authService
+                .layThongTinNguoiDung(
+                        authentication.getName());
 
         return ResponseEntity.ok(response);
     }

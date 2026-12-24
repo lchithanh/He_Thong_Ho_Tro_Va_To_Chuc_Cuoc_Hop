@@ -9,7 +9,7 @@ import lombok.Setter;
 @Setter
 public class TrinhKeHoachRequest {
 
-	private Integer lichHopId;
+    private Integer lichHopId;
     private String ghiChuTrinh;
     private Integer lanhDaoDuyetId;
     private List<Integer> taiLieuIds;

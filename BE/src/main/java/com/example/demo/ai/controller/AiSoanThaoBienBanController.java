@@ -21,48 +21,78 @@ public class AiSoanThaoBienBanController {
     private final NguoiDungHienTaiService users;
     private final AiTacVuNenService jobs;
 
-    public AiSoanThaoBienBanController(AiSoanThaoBienBanService service,
-            NguoiDungHienTaiService users, AiTacVuNenService jobs) {
+    public AiSoanThaoBienBanController(
+            AiSoanThaoBienBanService service,
+            NguoiDungHienTaiService users,
+            AiTacVuNenService jobs) {
         this.service = service;
         this.users = users;
         this.jobs = jobs;
     }
 
-    public record YeuCau(boolean dongYGuiAI, String cheDo, boolean taoLai) {}
+    public record YeuCau(boolean dongYGuiAI, String cheDo, boolean taoLai) {
+    }
 
     @PostMapping("/du-thao")
     public AiSoanThaoBienBanResponses.DuThao taoDuThao(
             @PathVariable int cuocHopId,
             @RequestBody YeuCau request,
             Authentication authentication) {
-        return service.taoDuThao(cuocHopId,
-                users.layNguoiDungId(authentication),
-                request != null && request.dongYGuiAI(),
-                request == null ? null : request.cheDo(), request != null && request.taoLai());
+        return service
+                .taoDuThao(
+                        cuocHopId,
+                        users.layNguoiDungId(authentication),
+                        request != null && request.dongYGuiAI(),
+                        request == null ? null : request.cheDo(),
+                        request != null && request.taoLai());
     }
 
     @PostMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenResponses.TacVu> guiTacVu(@PathVariable int cuocHopId,
-            @RequestBody YeuCau request, Authentication auth) {
+    public ResponseEntity<AiTacVuNenResponses.TacVu> guiTacVu(
+            @PathVariable int cuocHopId,
+            @RequestBody YeuCau request,
+            Authentication auth) {
         int user = users.layNguoiDungId(auth);
-        if (request == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu yêu cầu dự thảo.");
+        if (request == null)
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Thiếu yêu cầu dự thảo.");
         String mode = request.cheDo() == null ? "CHUYEN_SAU" : request.cheDo();
         if (!List.of("NHANH", "CHUYEN_SAU", "HE_THONG").contains(mode)
                 || (!"HE_THONG".equals(mode) && !request.dongYGuiAI()))
-            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Chế độ hoặc xác nhận gửi AI không hợp lệ.");
-        return ResponseEntity.accepted().body(jobs.gui(cuocHopId, user, "BIEN_BAN", mode,
-                () -> service.taoDuThao(cuocHopId, user, request.dongYGuiAI(), mode, request.taoLai())));
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Chế độ hoặc xác nhận gửi AI không hợp lệ.");
+        return ResponseEntity
+                .accepted()
+                .body(
+                        jobs
+                                .gui(
+                                        cuocHopId,
+                                        user,
+                                        "BIEN_BAN",
+                                        mode,
+                                        () -> service
+                                                .taoDuThao(
+                                                        cuocHopId,
+                                                        user,
+                                                        request.dongYGuiAI(),
+                                                        mode,
+                                                        request.taoLai())));
     }
 
     @GetMapping("/tac-vu")
-    public ResponseEntity<AiTacVuNenResponses.TacVu> xemTacVu(@PathVariable int cuocHopId, Authentication auth) {
+    public ResponseEntity<AiTacVuNenResponses.TacVu> xemTacVu(
+            @PathVariable int cuocHopId,
+            Authentication auth) {
         var job = jobs.xem(cuocHopId, users.layNguoiDungId(auth), "BIEN_BAN");
         return job == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(job);
     }
 
     @GetMapping("/du-thao")
     public List<AiSoanThaoBienBanResponses.DuThao> lichSu(
-            @PathVariable int cuocHopId, Authentication authentication) {
+            @PathVariable int cuocHopId,
+            Authentication authentication) {
         return service.lichSu(cuocHopId, users.layNguoiDungId(authentication));
     }
 

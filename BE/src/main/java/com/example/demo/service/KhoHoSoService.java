@@ -18,7 +18,7 @@ public class KhoHoSoService {
     }
 
     public List<LanTai> lichSu(int hop, int nd) {
-        thanhVien.layPhongHop(hop,nd);
+        thanhVien.layPhongHop(hop, nd);
         return truyVanKhoHoSo.lichSuTai(hop, nd);
     }
 

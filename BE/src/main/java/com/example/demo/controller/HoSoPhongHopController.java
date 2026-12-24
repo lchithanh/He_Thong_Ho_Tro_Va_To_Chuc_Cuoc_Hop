@@ -45,26 +45,51 @@ public class HoSoPhongHopController {
 
     @PostMapping(path = "/chia-se", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Integer> chiaSe(@PathVariable Integer cuocHopId, @RequestParam MultipartFile file,
-            @RequestParam(required = false) String ghiChu, Authentication auth) {
-        return Map.of("taiLieuId", hoSoPhongHop.taiLen(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), file, ghiChu));
+    public Map<String, Integer> chiaSe(
+            @PathVariable Integer cuocHopId,
+            @RequestParam MultipartFile file,
+            @RequestParam(required = false) String ghiChu,
+            Authentication auth) {
+        return Map
+                .of(
+                        "taiLieuId",
+                        hoSoPhongHop
+                                .taiLen(
+                                        cuocHopId,
+                                        nguoiDungHienTai.layNguoiDungId(auth),
+                                        file,
+                                        ghiChu));
     }
 
     @GetMapping("/lich-su-tai")
-    public java.util.List<KhoHoSoResponses.LanTai> lichSu(@PathVariable Integer cuocHopId, Authentication auth) {
+    public java.util.List<KhoHoSoResponses.LanTai> lichSu(
+            @PathVariable Integer cuocHopId,
+            Authentication auth) {
         return kho.lichSu(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth));
     }
 
     @GetMapping("/{nhom}/tep/{taiLieuId}")
-    public ResponseEntity<byte[]> docTep(@PathVariable Integer cuocHopId, @PathVariable String nhom,
-            @PathVariable Integer taiLieuId, @RequestParam(defaultValue="false") boolean xemTruoc, Authentication auth) {
-        var tep = hoSoPhongHop.docTep(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), nhom, taiLieuId);
+    public ResponseEntity<byte[]> docTep(
+            @PathVariable Integer cuocHopId,
+            @PathVariable String nhom,
+            @PathVariable Integer taiLieuId,
+            @RequestParam(defaultValue = "false") boolean xemTruoc,
+            Authentication auth) {
+        var tep = hoSoPhongHop
+                .docTep(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), nhom, taiLieuId);
         kho.ghi(cuocHopId, nguoiDungHienTai.layNguoiDungId(auth), tep.tenFile(), xemTruoc);
         boolean pdf = tep.tenFile().toLowerCase(Locale.ROOT).endsWith(".pdf");
         var cachHienThi = pdf ? ContentDisposition.inline() : ContentDisposition.attachment();
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
                 .contentType(pdf ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, cachHienThi.filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        cachHienThi
+                                .filename(tep.tenFile(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
                 .header("X-Content-Type-Options", "nosniff")
                 .body(tep.noiDung());
     }

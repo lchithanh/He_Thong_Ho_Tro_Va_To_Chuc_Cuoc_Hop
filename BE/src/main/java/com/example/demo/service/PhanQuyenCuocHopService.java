@@ -56,13 +56,15 @@ public class PhanQuyenCuocHopService {
 
         }
 
-        return nguoiDungRepository.findById(nguoiDungId)
+        return nguoiDungRepository
+                .findById(nguoiDungId)
 
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(
+                        () -> new RuntimeException(
 
-                        "Không tìm thấy người dùng"
+                                "Không tìm thấy người dùng"
 
-                ));
+                        ));
 
     }
 
@@ -176,25 +178,25 @@ public class PhanQuyenCuocHopService {
 
     public boolean laTruongPhongCuaPhongBan(
 
-	        Integer nguoiDungId,
+            Integer nguoiDungId,
 
-	        Integer phongBanId) {
+            Integer phongBanId) {
 
-	    if (nguoiDungId == null || phongBanId == null) {
+        if (nguoiDungId == null || phongBanId == null) {
 
-	        return false;
+            return false;
 
-	    }
+        }
 
-	    NguoiDung nguoiDung = timNguoiDung(nguoiDungId);
+        NguoiDung nguoiDung = timNguoiDung(nguoiDungId);
 
-	    return NguoiDungHienTaiService.laTruongPhongCuaPhongBanMinh(nguoiDung)
+        return NguoiDungHienTaiService.laTruongPhongCuaPhongBanMinh(nguoiDung)
 
-	            && NguoiDungHienTaiService.thuocPhongBan(nguoiDung, phongBanId);
+                && NguoiDungHienTaiService.thuocPhongBan(nguoiDung, phongBanId);
 
-	}
+    }
 
-	public boolean cungPhongBan(Integer nguoiDungId, Integer phongBanId) {
+    public boolean cungPhongBan(Integer nguoiDungId, Integer phongBanId) {
 
         if (nguoiDungId == null || phongBanId == null) {
 
@@ -242,27 +244,29 @@ public class PhanQuyenCuocHopService {
 
     // =====================================================
 
-private boolean coVaiTroTaiCuocHop(
+    private boolean coVaiTroTaiCuocHop(
 
-        Integer cuocHopId,
+            Integer cuocHopId,
 
-        Integer nguoiDungId,
+            Integer nguoiDungId,
 
-        String maVaiTro) {
+            String maVaiTro) {
 
-    if (cuocHopId == null || nguoiDungId == null) {
+        if (cuocHopId == null || nguoiDungId == null) {
 
-        return false;
+            return false;
+
+        }
+
+        return thanhVienCuocHopRepository
+
+                .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
+
+                        cuocHopId,
+                        nguoiDungId,
+                        maVaiTro);
 
     }
-
-    return thanhVienCuocHopRepository
-
-            .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-
-                    cuocHopId, nguoiDungId, maVaiTro);
-
-}
 
     public boolean laThuKy(Integer cuocHopId, Integer nguoiDungId) {
         return phanCongXuLyKeHoachService.laThuKyDangXuLy(cuocHopId, nguoiDungId);
@@ -271,13 +275,16 @@ private boolean coVaiTroTaiCuocHop(
     public boolean laLanhDao(Integer cuocHopId, Integer nguoiDungId) {
         return coVaiTroTaiCuocHop(cuocHopId, nguoiDungId, "LANH_DAO")
                 || (coVaiTro(nguoiDungId, "LANH_DAO")
-                && phanCongXuLyKeHoachService.laNguoiDuyetMoiNhat(cuocHopId, nguoiDungId));
+                        && phanCongXuLyKeHoachService.laNguoiDuyetMoiNhat(cuocHopId, nguoiDungId));
     }
 
     public boolean laThanhVien(Integer cuocHopId, Integer nguoiDungId) {
         return (coVaiTroTaiCuocHop(cuocHopId, nguoiDungId, "THAM_DU")
-                && thanhVienCuocHopRepository.existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
-                        cuocHopId, nguoiDungId, "DA_HUY"))
+                && thanhVienCuocHopRepository
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
+                                cuocHopId,
+                                nguoiDungId,
+                                "DA_HUY"))
                 || phanCongXuLyKeHoachService.laThuKyThamGia(cuocHopId, nguoiDungId)
                 || laLanhDao(cuocHopId, nguoiDungId);
     }
@@ -291,7 +298,9 @@ private boolean coVaiTroTaiCuocHop(
     public void kiemTraLaThuKy(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!laThuKyDuocPhanCong(cuocHopId, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không phải thư ký đang xử lý cuộc họp này");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không phải thư ký đang xử lý cuộc họp này");
         }
     }
 
@@ -302,10 +311,14 @@ private boolean coVaiTroTaiCuocHop(
     // =====================================================
 
     private boolean canTrinhLanhDao(CuocHop cuocHop) {
-        return QuyTacDuyetKeHoach.xacDinhCapDuyet(
-                coVaiTro(cuocHop.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
-                cuocHop.getPhamViCuocHop(), Boolean.TRUE.equals(cuocHop.getCoKhachMoiBenNgoai()))
-                == QuyTacDuyetKeHoach.CapPheDuyet.LANH_DAO;
+        return QuyTacDuyetKeHoach
+                .xacDinhCapDuyet(
+                        coVaiTro(cuocHop.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
+                        cuocHop.getPhamViCuocHop(),
+                        Boolean.TRUE
+                                .equals(
+                                        cuocHop
+                                                .getCoKhachMoiBenNgoai())) == QuyTacDuyetKeHoach.CapPheDuyet.LANH_DAO;
     }
 
     // =====================================================
@@ -376,13 +389,13 @@ private boolean coVaiTroTaiCuocHop(
 
         if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())) {
 
-        	throw new ResponseStatusException(
+            throw new ResponseStatusException(
 
-        	        HttpStatus.FORBIDDEN,
+                    HttpStatus.FORBIDDEN,
 
-        	        "Tài khoản không hoạt động"
+                    "Tài khoản không hoạt động"
 
-        	);
+            );
 
         }
 
@@ -390,13 +403,13 @@ private boolean coVaiTroTaiCuocHop(
 
                 && !laTruongPhong(nguoiDungId)) {
 
-        	throw new ResponseStatusException(
+            throw new ResponseStatusException(
 
-        	        HttpStatus.FORBIDDEN,
+                    HttpStatus.FORBIDDEN,
 
-        	        "Chỉ lãnh đạo hoặc trưởng phòng được tạo đề xuất cuộc họp"
+                    "Chỉ lãnh đạo hoặc trưởng phòng được tạo đề xuất cuộc họp"
 
-        	);
+            );
 
         }
 
@@ -423,18 +436,25 @@ private boolean coVaiTroTaiCuocHop(
     }
 
     public boolean coQuyenXemChiTietDeXuat(CuocHop cuocHop, Integer nguoiDungId) {
-        if (nguoiDungId == null) return false;
-        return ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId) || coVaiTro(nguoiDungId, "ADMIN")
+        if (nguoiDungId == null)
+            return false;
+        return ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
+                || coVaiTro(nguoiDungId, "ADMIN")
                 || (!"NHAP".equals(cuocHop.getTrangThai())
-                && (ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)
-                || phanCongXuLyKeHoachService.laThuKyThamGia(cuocHop.getCuocHopId(), nguoiDungId)
-                || phanCongXuLyKeHoachService.laNguoiTiepNhanLanTrinhMoiNhat(cuocHop.getCuocHopId(), nguoiDungId)
-                || ("CHO_GUI_CAP_TREN".equals(cuocHop.getBuocXuLyHienTai())
-                        && phanCongXuLyKeHoachService.laThuKyDangXuLy(cuocHop.getCuocHopId(), nguoiDungId))
-                || phanCongXuLyKeHoachService.laNguoiDuyetMoiNhat(cuocHop.getCuocHopId(), nguoiDungId)));
+                        && (ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)
+                                || phanCongXuLyKeHoachService
+                                        .laThuKyThamGia(cuocHop.getCuocHopId(), nguoiDungId)
+                                || phanCongXuLyKeHoachService
+                                        .laNguoiTiepNhanLanTrinhMoiNhat(
+                                                cuocHop.getCuocHopId(),
+                                                nguoiDungId)
+                                || ("CHO_GUI_CAP_TREN".equals(cuocHop.getBuocXuLyHienTai())
+                                        && phanCongXuLyKeHoachService
+                                                .laThuKyDangXuLy(
+                                                        cuocHop.getCuocHopId(),
+                                                        nguoiDungId))
+                                || phanCongXuLyKeHoachService
+                                        .laNguoiDuyetMoiNhat(cuocHop.getCuocHopId(), nguoiDungId)));
     }
 
 }
-
-
-

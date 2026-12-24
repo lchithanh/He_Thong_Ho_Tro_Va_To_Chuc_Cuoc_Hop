@@ -37,11 +37,6 @@ public class YeuCauPheDuyetTaiLieu {
     @Setter
     private TaiLieuCuocHop taiLieu;
 
-    @Column(
-            name = "ngay_dinh_kem",
-            nullable = false,
-            insertable = false,
-            updatable = false
-    )
+    @Column(name = "ngay_dinh_kem", nullable = false, insertable = false, updatable = false)
     private LocalDateTime ngayDinhKem;
 }

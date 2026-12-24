@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 @lombok.RequiredArgsConstructor
 public class NoiDungDeXuatService {
     private final com.example.demo.repository.NguoiDungRepository nguoiDungRepository;
+
     void luuNoiDungDeXuat(CuocHop cuocHop, TaoDeXuatCuocHopRequest request) {
         DeXuatCuocHop deXuat = cuocHop.getDeXuat();
         if (deXuat == null) {
@@ -26,40 +27,74 @@ public class NoiDungDeXuatService {
             var moi = thongTin.denHoSo(request.getLoaiHinh());
             var idsCuBatBuoc = deXuat.idsThanhPhan("BAT_BUOC");
             var idsCuNamThongTin = deXuat.idsThanhPhan("TUY_CHON");
-            boolean cungBatBuoc = cu != null && java.util.Objects.equals(cu.getThanhPhanBatBuoc(), moi.getThanhPhanBatBuoc());
-            boolean cungNamThongTin = cu != null && java.util.Objects.equals(cu.getThanhPhanTuyChon(), moi.getThanhPhanTuyChon());
-            var idsBatBuoc = thongTin.idsBatBuoc() == null && cungBatBuoc ? idsCuBatBuoc : thongTin.idsBatBuoc();
-            var idsNamThongTin = thongTin.idsNamThongTin() == null && cungNamThongTin ? idsCuNamThongTin : thongTin.idsNamThongTin();
+            boolean cungBatBuoc = cu != null
+                    && java.util.Objects
+                            .equals(cu.getThanhPhanBatBuoc(), moi.getThanhPhanBatBuoc());
+            boolean cungNamThongTin = cu != null
+                    && java.util.Objects
+                            .equals(cu.getThanhPhanTuyChon(), moi.getThanhPhanTuyChon());
+            var idsBatBuoc = thongTin.idsBatBuoc() == null && cungBatBuoc
+                    ? idsCuBatBuoc
+                    : thongTin.idsBatBuoc();
+            var idsNamThongTin = thongTin.idsNamThongTin() == null && cungNamThongTin
+                    ? idsCuNamThongTin
+                    : thongTin.idsNamThongTin();
             try {
                 var daChon = new java.util.HashSet<Integer>();
-                kiemTraDinhDanh(idsBatBuoc, moi.getThanhPhanBatBuoc(), daChon,
+                kiemTraDinhDanh(
+                        idsBatBuoc,
+                        moi.getThanhPhanBatBuoc(),
+                        daChon,
                         cungBatBuoc && java.util.Objects.equals(idsBatBuoc, idsCuBatBuoc));
-                kiemTraDinhDanh(idsNamThongTin, moi.getThanhPhanTuyChon(), daChon,
-                        cungNamThongTin && java.util.Objects.equals(idsNamThongTin, idsCuNamThongTin));
+                kiemTraDinhDanh(
+                        idsNamThongTin,
+                        moi.getThanhPhanTuyChon(),
+                        daChon,
+                        cungNamThongTin
+                                && java.util.Objects.equals(idsNamThongTin, idsCuNamThongTin));
                 deXuat.setThongTinBoSung(moi);
                 deXuat.ganDinhDanhThanhPhan("BAT_BUOC", idsBatBuoc);
                 deXuat.ganDinhDanhThanhPhan("TUY_CHON", idsNamThongTin);
             } catch (IllegalArgumentException ex) {
                 throw new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.BAD_REQUEST, ex.getMessage());
+                        org.springframework.http.HttpStatus.BAD_REQUEST,
+                        ex.getMessage());
             }
         }
     }
 
-    private void kiemTraDinhDanh(java.util.List<Integer> ids, String text, java.util.Set<Integer> daChon, boolean giuBanChupCu) {
-        if (ids == null) return;
-        var dong = text == null ? java.util.List.<String>of() : java.util.Arrays.stream(text.split("\\R"))
-                .filter(s -> !s.isBlank()).map(String::strip).toList();
-        if (dong.size() != ids.size()) throw new IllegalArgumentException("Danh sách thành phần không khớp");
+    private void kiemTraDinhDanh(
+            java.util.List<Integer> ids,
+            String text,
+            java.util.Set<Integer> daChon,
+            boolean giuBanChupCu) {
+        if (ids == null)
+            return;
+        var dong = text == null
+                ? java.util.List.<String>of()
+                : java.util.Arrays
+                        .stream(text.split("\\R"))
+                        .filter(s -> !s.isBlank())
+                        .map(String::strip)
+                        .toList();
+        if (dong.size() != ids.size())
+            throw new IllegalArgumentException("Danh sách thành phần không khớp");
         for (int i = 0; i < ids.size(); i++) {
             Integer id = ids.get(i);
-            if (id == null) continue; // Dòng chọn phòng ban, không phải định danh cá nhân.
-            if (!daChon.add(id)) throw new IllegalArgumentException("Một người không thể thuộc hai loại thành phần");
-            if (giuBanChupCu) continue; // Không thay đổi thành phần khi chỉ sửa thời gian/nội dung.
-            var nd = nguoiDungRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy thành viên đã chọn"));
+            if (id == null)
+                continue; // Dòng chọn phòng ban, không phải định danh cá nhân.
+            if (!daChon.add(id))
+                throw new IllegalArgumentException("Một người không thể thuộc hai loại thành phần");
+            if (giuBanChupCu)
+                continue; // Không thay đổi thành phần khi chỉ sửa thời gian/nội dung.
+            var nd = nguoiDungRepository
+                    .findById(id)
+                    .orElseThrow(
+                            () -> new IllegalArgumentException(
+                                    "Không tìm thấy thành viên đã chọn"));
             if (!dong.get(i).equals(QuyTacLoiMoiHop.banChupNguoiDung(nd))) {
-                throw new IllegalArgumentException("Thông tin thành viên đã thay đổi. Vui lòng tải lại danh mục và chọn lại");
+                throw new IllegalArgumentException(
+                        "Thông tin thành viên đã thay đổi. Vui lòng tải lại danh mục và chọn lại");
             }
         }
     }

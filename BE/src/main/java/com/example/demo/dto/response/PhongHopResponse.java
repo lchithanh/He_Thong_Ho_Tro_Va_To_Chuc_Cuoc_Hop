@@ -6,5 +6,5 @@ public record PhongHopResponse(
         String viTri,
         Integer sucChua,
         String moTa,
-        String trangThai
-) {}
+        String trangThai) {
+}

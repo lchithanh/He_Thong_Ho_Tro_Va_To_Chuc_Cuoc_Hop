@@ -27,21 +27,48 @@ public class ThongBaoService {
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final NguoiDungRepository nguoiDungRepository;
 
-    public record DeNghiVanBan(Integer id, String tieuDe, String noiDung, LocalDateTime ngayTao, Boolean daDoc) {}
+    public record DeNghiVanBan(
+            Integer id,
+            String tieuDe,
+            String noiDung,
+            LocalDateTime ngayTao,
+            Boolean daDoc) {
+    }
 
     @Transactional(readOnly = true)
-    public List<DeNghiVanBan> deNghiVanBan(Integer hopId, Integer nguoiNhanId, String loaiThongBao) {
-        return thongBaoRepository.findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
-                hopId, nguoiNhanId, loaiThongBao).stream()
-                .map(tb -> new DeNghiVanBan(tb.getThongBaoId(), tb.getTieuDe(), tb.getNoiDung(), tb.getNgayTao(), tb.getDaDoc()))
+    public List<DeNghiVanBan> deNghiVanBan(
+            Integer hopId,
+            Integer nguoiNhanId,
+            String loaiThongBao) {
+        return thongBaoRepository
+                .findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
+                        hopId,
+                        nguoiNhanId,
+                        loaiThongBao)
+                .stream()
+                .map(
+                        tb -> new DeNghiVanBan(
+                                tb.getThongBaoId(),
+                                tb.getTieuDe(),
+                                tb.getNoiDung(),
+                                tb.getNgayTao(),
+                                tb.getDaDoc()))
                 .toList();
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void guiTheoId(CuocHop cuocHop, Integer nguoiThaoTacId, String loai, String tieuDe,
-            String noiDung, Collection<Integer> ids) {
-        NguoiDung[] nguoiNhan = nguoiDungRepository.findAllById(ids.stream().filter(Objects::nonNull).distinct().toList())
-                .stream().filter(NguoiDungHienTaiService::dangHoatDong).toArray(NguoiDung[]::new);
+    public void guiTheoId(
+            CuocHop cuocHop,
+            Integer nguoiThaoTacId,
+            String loai,
+            String tieuDe,
+            String noiDung,
+            Collection<Integer> ids) {
+        NguoiDung[] nguoiNhan = nguoiDungRepository
+                .findAllById(ids.stream().filter(Objects::nonNull).distinct().toList())
+                .stream()
+                .filter(NguoiDungHienTaiService::dangHoatDong)
+                .toArray(NguoiDung[]::new);
         gui(cuocHop, nguoiThaoTacId, loai, tieuDe, noiDung, nguoiNhan);
     }
 
@@ -58,13 +85,26 @@ public class ThongBaoService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void guiNhom(Integer nhomId, Integer yeuCauId, Integer nguoiThaoTacId,
-            String loai, String tieuDe, String noiDung, NguoiDung... nguoiNhan) {
+    public void guiNhom(
+            Integer nhomId,
+            Integer yeuCauId,
+            Integer nguoiThaoTacId,
+            String loai,
+            String tieuDe,
+            String noiDung,
+            NguoiDung... nguoiNhan) {
         guiNoiBo(null, nhomId, yeuCauId, nguoiThaoTacId, loai, tieuDe, noiDung, nguoiNhan);
     }
 
-    private void guiNoiBo(CuocHop cuocHop, Integer nhomId, Integer yeuCauId,
-            Integer nguoiThaoTacId, String loai, String tieuDe, String noiDung, NguoiDung... nguoiNhan) {
+    private void guiNoiBo(
+            CuocHop cuocHop,
+            Integer nhomId,
+            Integer yeuCauId,
+            Integer nguoiThaoTacId,
+            String loai,
+            String tieuDe,
+            String noiDung,
+            NguoiDung... nguoiNhan) {
         Set<Integer> daThem = new HashSet<>();
         daThem.add(nguoiThaoTacId);
 

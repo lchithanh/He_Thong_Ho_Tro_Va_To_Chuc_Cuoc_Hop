@@ -35,8 +35,7 @@ public class TaiLieuCuocHopService {
 
     private static final String LOAI_DE_XUAT = LuuTaiLieuCuocHopService.LOAI_DE_XUAT;
 
-    private static final Set<String> DINH_DANG_HO_TRO =
-            Set.of("pdf", "doc", "docx", "xls", "xlsx");
+    private static final Set<String> DINH_DANG_HO_TRO = Set.of("pdf", "doc", "docx", "xls", "xlsx");
 
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final CuocHopRepository cuocHopRepository;
@@ -45,7 +44,7 @@ public class TaiLieuCuocHopService {
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final LuuTaiLieuCuocHopService luuTaiLieuCuocHopService;
     private final QuanLyDuongDanTepService duongDanTep;
-    
+
     @Value("${app.upload.de-xuat-dir:uploads/de-xuat-cuoc-hop}")
     private String thuMucUpload;
 
@@ -72,8 +71,13 @@ public class TaiLieuCuocHopService {
     }
 
     Integer luuTepDeXuat(CuocHop cuocHop, NguoiDung nguoiTaiLen, MultipartFile file) {
-        return luuTaiLieuCuocHopService.luuTaiLieu(
-                cuocHop, nguoiTaiLen, file, LOAI_DE_XUAT, layThuMucUpload());
+        return luuTaiLieuCuocHopService
+                .luuTaiLieu(
+                        cuocHop,
+                        nguoiTaiLen,
+                        file,
+                        LOAI_DE_XUAT,
+                        layThuMucUpload());
     }
     // =====================================================
     // DANH SÁCH TÀI LIỆU ĐỀ XUẤT
@@ -86,20 +90,24 @@ public class TaiLieuCuocHopService {
 
         kiemTraQuyenXemDeXuat(cuocHopId, nguoiDungId);
 
-        return taiLieuDeXuat(cuocHopId).stream()
-                .map(taiLieu -> new TaiLieuDeXuatResponse(
-                        taiLieu.getTaiLieuId(),
-                        taiLieu.getTenTaiLieu(),
-                        taiLieu.getTenFileGoc(),
-                        taiLieu.getDinhDangFile(),
-                        taiLieu.getDungLuongByte(),
-                        taiLieu.getNgayTaiLen()))
+        return taiLieuDeXuat(cuocHopId)
+                .stream()
+                .map(
+                        taiLieu -> new TaiLieuDeXuatResponse(
+                                taiLieu.getTaiLieuId(),
+                                taiLieu.getTenTaiLieu(),
+                                taiLieu.getTenFileGoc(),
+                                taiLieu.getDinhDangFile(),
+                                taiLieu.getDungLuongByte(),
+                                taiLieu.getNgayTaiLen()))
                 .toList();
     }
 
     List<TaiLieuCuocHop> taiLieuDeXuat(Integer cuocHopId) {
-        return taiLieuCuocHopRepository.findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                cuocHopId, LOAI_DE_XUAT);
+        return taiLieuCuocHopRepository
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
+                        cuocHopId,
+                        LOAI_DE_XUAT);
     }
 
     // =====================================================
@@ -125,8 +133,7 @@ public class TaiLieuCuocHopService {
             if (!Files.isRegularFile(file)) {
                 throw new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Không tìm thấy file"
-                );
+                        "Không tìm thấy file");
             }
 
             kiemTraFileTrongThuMuc(file);
@@ -141,15 +148,13 @@ public class TaiLieuCuocHopService {
 
             return new FileDeXuat(
                     Files.readAllBytes(file),
-                    tenFile
-            );
+                    tenFile);
 
         } catch (IOException e) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Không thể đọc file tài liệu",
-                    e
-            );
+                    e);
         }
     }
 
@@ -175,8 +180,7 @@ public class TaiLieuCuocHopService {
 
         TaiLieuCuocHop taiLieu = timTaiLieuDeXuat(
                 cuocHopId,
-                taiLieuId
-        );
+                taiLieuId);
 
         Path fileCanXoa = null;
 
@@ -190,8 +194,7 @@ public class TaiLieuCuocHopService {
                     if (!Files.isRegularFile(file)) {
                         throw new ResponseStatusException(
                                 HttpStatus.CONFLICT,
-                                "Đường dẫn tài liệu không hợp lệ"
-                        );
+                                "Đường dẫn tài liệu không hợp lệ");
                     }
 
                     kiemTraFileTrongThuMuc(file);
@@ -201,8 +204,7 @@ public class TaiLieuCuocHopService {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,
                         "Không thể kiểm tra file tài liệu",
-                        e
-                );
+                        e);
             }
         }
 
@@ -212,13 +214,14 @@ public class TaiLieuCuocHopService {
         if (fileCanXoa != null) {
             final Path fileDaChon = fileCanXoa;
 
-            TransactionSynchronizationManager.registerSynchronization(
-                    new TransactionSynchronization() {
-                        @Override
-                        public void afterCommit() {
-                        	luuTaiLieuCuocHopService.xoaFileVaGhiLog(fileDaChon);                        }
-                    }
-            );
+            TransactionSynchronizationManager
+                    .registerSynchronization(
+                            new TransactionSynchronization() {
+                                @Override
+                                public void afterCommit() {
+                                    luuTaiLieuCuocHopService.xoaFileVaGhiLog(fileDaChon);
+                                }
+                            });
         }
         capNhatRealtime.baoCho(nguoiDungId);
     }
@@ -233,15 +236,18 @@ public class TaiLieuCuocHopService {
 
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
-        CuocHop cuocHop = cuocHopRepository.findById(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy cuộc họp"
-                ));
+        CuocHop cuocHop = cuocHopRepository
+                .findById(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
 
         if (!ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)
-                && !phanQuyenCuocHopService.coQuyenXemChiTietDeXuat(
-                        cuocHop, nguoiDungId)) {
+                && !phanQuyenCuocHopService
+                        .coQuyenXemChiTietDeXuat(
+                                cuocHop,
+                                nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem tài liệu đề xuất");
@@ -253,21 +259,22 @@ public class TaiLieuCuocHopService {
     // =====================================================
 
     private CuocHop timCuocHopVaKhoa(Integer cuocHopId) {
-        return cuocHopRepository.findByIdForUpdate(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy cuộc họp"));
+        return cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
     }
 
     private void kiemTraNguoiDeXuat(
             CuocHop cuocHop,
             Integer nguoiDungId) {
 
-    	if (!ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)) {
+        if (!ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Chỉ người đề xuất được thay đổi tài liệu đề xuất"
-            );
+                    "Chỉ người đề xuất được thay đổi tài liệu đề xuất");
         }
     }
 
@@ -275,8 +282,7 @@ public class TaiLieuCuocHopService {
         if (!ThaoTacCuocHop.laDeXuatNhap(cuocHop)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Chỉ được thay đổi tài liệu đề xuất khi còn nháp"
-            );
+                    "Chỉ được thay đổi tài liệu đề xuất khi còn nháp");
         }
     }
 
@@ -286,17 +292,16 @@ public class TaiLieuCuocHopService {
 
         TaiLieuCuocHop taiLieu = taiLieuCuocHopRepository
                 .findById(taiLieuId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy tài liệu"
-                ));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy tài liệu"));
 
         if (!cuocHopId.equals(taiLieu.getCuocHop().getCuocHopId())
                 || !LOAI_DE_XUAT.equals(taiLieu.getLoaiTaiLieu())) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Không tìm thấy tài liệu đề xuất trong cuộc họp này"
-            );
+                    "Không tìm thấy tài liệu đề xuất trong cuộc họp này");
         }
 
         return taiLieu;
@@ -308,8 +313,7 @@ public class TaiLieuCuocHopService {
         if (tenGoc == null || tenGoc.isBlank()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Tên file không hợp lệ"
-            );
+                    "Tên file không hợp lệ");
         }
 
         tenGoc = tenGoc.replace('\\', '/');
@@ -318,8 +322,7 @@ public class TaiLieuCuocHopService {
         if (tenGoc.isBlank() || tenGoc.length() > 255) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Tên file phải có từ 1 đến 255 ký tự"
-            );
+                    "Tên file phải có từ 1 đến 255 ký tự");
         }
 
         return tenGoc;
@@ -329,31 +332,37 @@ public class TaiLieuCuocHopService {
         int viTriCham = tenFile.lastIndexOf('.');
 
         return viTriCham >= 0
-                ? tenFile.substring(viTriCham + 1)
+                ? tenFile
+                        .substring(viTriCham + 1)
                         .toLowerCase(Locale.ROOT)
                 : "";
     }
 
     private Path layThuMucUpload() {
-        return Path.of(thuMucUpload)
+        return Path
+                .of(thuMucUpload)
                 .toAbsolutePath()
                 .normalize();
     }
 
     private Path layDuongDanFile(TaiLieuCuocHop taiLieu) {
-        return duongDanTep.resolve(
-                layThuMucUpload(), taiLieu.getDuongDanFile(), false);
+        return duongDanTep
+                .resolve(
+                        layThuMucUpload(),
+                        taiLieu.getDuongDanFile(),
+                        false);
     }
 
     private void kiemTraFileTrongThuMuc(Path file)
             throws IOException {
 
-        if (!file.toRealPath().startsWith(
-                layThuMucUpload().toRealPath())) {
+        if (!file
+                .toRealPath()
+                .startsWith(
+                        layThuMucUpload().toRealPath())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Đường dẫn tài liệu không hợp lệ"
-            );
+                    "Đường dẫn tài liệu không hợp lệ");
         }
     }
 
@@ -361,12 +370,12 @@ public class TaiLieuCuocHopService {
         try {
             Files.deleteIfExists(file);
         } catch (IOException e) {
-            System.getLogger(TaiLieuCuocHopService.class.getName())
+            System
+                    .getLogger(TaiLieuCuocHopService.class.getName())
                     .log(
                             System.Logger.Level.ERROR,
                             "Không thể dọn file: " + file,
-                            e
-                    );
+                            e);
         }
     }
 }

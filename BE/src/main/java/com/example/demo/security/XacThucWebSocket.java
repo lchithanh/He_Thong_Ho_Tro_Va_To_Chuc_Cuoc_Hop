@@ -42,7 +42,8 @@ public class XacThucWebSocket implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        StompHeaderAccessor header = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+        StompHeaderAccessor header = MessageHeaderAccessor
+                .getAccessor(message, StompHeaderAccessor.class);
         if (header == null) {
             throw new AccessDeniedException("Khung STOMP không hợp lệ");
         }
@@ -51,11 +52,13 @@ public class XacThucWebSocket implements ChannelInterceptor {
         if (lenh == StompCommand.CONNECT || lenh == StompCommand.STOMP) {
             xacThucKetNoi(header);
         } else if (lenh == StompCommand.SUBSCRIBE) {
-            if (header.getUser() == null || !phienConHan(header.getSessionId())
+            if (header.getUser() == null
+                    || !phienConHan(header.getSessionId())
                     || !KENH_RIENG.equals(header.getDestination())) {
                 throw new AccessDeniedException("Bạn không có quyền đăng ký kênh này");
             }
-        } else if (lenh != StompCommand.UNSUBSCRIBE && lenh != StompCommand.DISCONNECT
+        } else if (lenh != StompCommand.UNSUBSCRIBE
+                && lenh != StompCommand.DISCONNECT
                 && header.getMessageType() != SimpMessageType.HEARTBEAT) {
             throw new AccessDeniedException("Lệnh STOMP không được phép");
         }
@@ -81,7 +84,9 @@ public class XacThucWebSocket implements ChannelInterceptor {
                 throw new AccessDeniedException("Phiên khách đã hết hạn");
             }
         }
-        if (authorization == null || !authorization.startsWith("Bearer ") || header.getSessionId() == null
+        if (authorization == null
+                || !authorization.startsWith("Bearer ")
+                || header.getSessionId() == null
                 || hanTheoPhien.containsKey(header.getSessionId())) {
             throw new AccessDeniedException("Yêu cầu JWT hợp lệ để kết nối");
         }
@@ -93,7 +98,8 @@ public class XacThucWebSocket implements ChannelInterceptor {
             throw new AccessDeniedException("Phiên đăng nhập không hợp lệ", ex);
         }
 
-        String nguoiDungId = nguoiDungRepository.findByTenDangNhap(phien.tenDangNhap())
+        String nguoiDungId = nguoiDungRepository
+                .findByTenDangNhap(phien.tenDangNhap())
                 .filter(nguoi -> "HOAT_DONG".equals(nguoi.getTrangThai()))
                 .map(NguoiDung::getNguoiDungId)
                 .map(String::valueOf)
@@ -105,7 +111,8 @@ public class XacThucWebSocket implements ChannelInterceptor {
 
     private boolean phienConHan(String phienId) {
         Instant hetHan = phienId == null ? null : hanTheoPhien.get(phienId);
-        if (hetHan == null || !hetHan.isAfter(Instant.now())) return false;
+        if (hetHan == null || !hetHan.isAfter(Instant.now()))
+            return false;
         var kiemTra = phienKhach.get(phienId);
         return kiemTra == null || kiemTra.getAsBoolean();
     }
@@ -114,8 +121,10 @@ public class XacThucWebSocket implements ChannelInterceptor {
         return new ChannelInterceptor() {
             @Override
             public Message<?> preSend(Message<?> message, MessageChannel channel) {
-                if (SimpMessageHeaderAccessor.getMessageType(message.getHeaders()) == SimpMessageType.MESSAGE
-                        && !phienConHan(SimpMessageHeaderAccessor.getSessionId(message.getHeaders()))) {
+                if (SimpMessageHeaderAccessor
+                        .getMessageType(message.getHeaders()) == SimpMessageType.MESSAGE
+                        && !phienConHan(
+                                SimpMessageHeaderAccessor.getSessionId(message.getHeaders()))) {
                     return null;
                 }
                 return message;

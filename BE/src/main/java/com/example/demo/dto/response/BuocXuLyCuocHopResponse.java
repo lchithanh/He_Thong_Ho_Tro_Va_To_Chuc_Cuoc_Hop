@@ -4,5 +4,5 @@ public record BuocXuLyCuocHopResponse(
         String message,
         Integer cuocHopId,
         String trangThai,
-        String buocXuLyHienTai
-) {}
+        String buocXuLyHienTai) {
+}

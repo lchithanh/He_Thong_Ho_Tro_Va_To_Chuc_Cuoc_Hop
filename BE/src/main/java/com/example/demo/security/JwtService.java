@@ -38,7 +38,8 @@ public class JwtService {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
 
-        return Jwts.builder()
+        return Jwts
+                .builder()
                 .subject(username)
                 .claim("role", maVaiTro)
                 .issuedAt(now)
@@ -46,6 +47,7 @@ public class JwtService {
                 .signWith(secretKey)
                 .compact();
     }
+
     public String extractRole(String token) {
         return extractClaims(token).get("role", String.class);
     }
@@ -58,10 +60,15 @@ public class JwtService {
 
     public PhienJwt docPhien(String token) {
         Claims claims = extractClaims(token);
-        if (claims.getSubject() == null || claims.getSubject().isBlank() || claims.getExpiration() == null) {
+        if (claims.getSubject() == null
+                || claims.getSubject().isBlank()
+                || claims.getExpiration() == null) {
             throw new JwtException("JWT thiếu thông tin phiên");
         }
-        return new PhienJwt(claims.getSubject(), claims.getExpiration().toInstant(), claims.get("role", String.class));
+        return new PhienJwt(
+                claims.getSubject(),
+                claims.getExpiration().toInstant(),
+                claims.get("role", String.class));
     }
 
     // Kiểm tra token hợp lệ và chưa hết hạn
@@ -81,7 +88,8 @@ public class JwtService {
     // Đọc thông tin trong token
     private Claims extractClaims(String token) {
 
-        return Jwts.parser()
+        return Jwts
+                .parser()
                 .verifyWith(secretKey)
                 .build()
                 .parseSignedClaims(token)

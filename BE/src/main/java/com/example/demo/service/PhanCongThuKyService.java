@@ -64,7 +64,8 @@ public class PhanCongThuKyService {
         boolean laTruongPhong = !laLanhDao
                 && phanQuyenCuocHopService.coVaiTro(nguoiDuocHoTroId, "CAN_BO")
                 && nguoiDuocHoTro.getPhongBan() != null
-                && phongBanRepository.khoaTheoId(nguoiDuocHoTro.getPhongBan().getPhongBanId())
+                && phongBanRepository
+                        .khoaTheoId(nguoiDuocHoTro.getPhongBan().getPhongBanId())
                         .filter(phong -> nguoiDuocHoTroId.equals(phong.getTruongPhongId()))
                         .isPresent();
 
@@ -83,15 +84,17 @@ public class PhanCongThuKyService {
         if (phanCongThuKyRepository
                 .findFirstByThuKy_NguoiDungIdAndNguoiDuocHoTroIdNot(thuKyId, nguoiDuocHoTroId)
                 .isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Thư ký này đã được phân công cho người khác");
         }
 
         NguoiDung nguoiPhanCong = nguoiDungRepository
                 .findById(nguoiDangNhapId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy người thực hiện phân công"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy người thực hiện phân công"));
 
         PhanCongThuKy phanCong = phanCongThuKyRepository
                 .findById(nguoiDuocHoTroId)
@@ -100,7 +103,8 @@ public class PhanCongThuKyService {
         if (phanCong == null) {
             phanCong = new PhanCongThuKy();
             phanCong.setNguoiDuocHoTro(nguoiDuocHoTro);
-        } else if (phanCong.getThuKy()
+        } else if (phanCong
+                .getThuKy()
                 .getNguoiDungId()
                 .equals(thuKyId)) {
 
@@ -112,8 +116,7 @@ public class PhanCongThuKyService {
         phanCong.setNguoiPhanCong(nguoiPhanCong);
 
         // Flush để callback cập nhật thời gian trước khi tạo response.
-        PhanCongThuKy daLuu =
-                phanCongThuKyRepository.saveAndFlush(phanCong);
+        PhanCongThuKy daLuu = phanCongThuKyRepository.saveAndFlush(phanCong);
 
         return chuyenSangResponse(daLuu);
     }
@@ -138,8 +141,7 @@ public class PhanCongThuKyService {
 
         kiemTraQuyenAdmin(nguoiDangNhapId);
 
-        PhanCongThuKy phanCong =
-                layPhanCongBatBuoc(nguoiDuocHoTroId);
+        PhanCongThuKy phanCong = layPhanCongBatBuoc(nguoiDuocHoTroId);
 
         return chuyenSangResponse(phanCong);
     }
@@ -178,8 +180,7 @@ public class PhanCongThuKyService {
 
         kiemTraQuyenAdmin(nguoiDangNhapId);
 
-        PhanCongThuKy phanCong =
-                layPhanCongBatBuoc(nguoiDuocHoTroId);
+        PhanCongThuKy phanCong = layPhanCongBatBuoc(nguoiDuocHoTroId);
 
         phanCongThuKyRepository.delete(phanCong);
     }
@@ -192,12 +193,14 @@ public class PhanCongThuKyService {
                     "Bạn chưa đăng nhập");
         }
 
-        nguoiDungHienTaiService.layTaiKhoanHoatDong(
-                nguoiDangNhapId);
+        nguoiDungHienTaiService
+                .layTaiKhoanHoatDong(
+                        nguoiDangNhapId);
 
-        if (!phanQuyenCuocHopService.coVaiTro(
-                nguoiDangNhapId,
-                "ADMIN")) {
+        if (!phanQuyenCuocHopService
+                .coVaiTro(
+                        nguoiDangNhapId,
+                        "ADMIN")) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -213,11 +216,16 @@ public class PhanCongThuKyService {
                     "ID người dùng không hợp lệ");
         }
 
-        NguoiDung nguoiDung = nguoiDungRepository.khoaTheoId(nguoiDungId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy người dùng có ID: " + nguoiDungId));
+        NguoiDung nguoiDung = nguoiDungRepository
+                .khoaTheoId(nguoiDungId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy người dùng có ID: " + nguoiDungId));
         if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tài khoản được chọn không hoạt động.");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Tài khoản được chọn không hoạt động.");
         }
         return nguoiDung;
     }
@@ -233,9 +241,10 @@ public class PhanCongThuKyService {
 
         return phanCongThuKyRepository
                 .findById(nguoiDuocHoTroId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Người này chưa được phân công thư ký mặc định"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Người này chưa được phân công thư ký mặc định"));
     }
 
     private PhanCongThuKyResponse chuyenSangResponse(
@@ -252,7 +261,6 @@ public class PhanCongThuKyService {
                 phanCong.getNguoiPhanCong().getHoTen(),
 
                 phanCong.getNgayPhanCong(),
-                phanCong.getNgayCapNhat()
-        );
+                phanCong.getNgayCapNhat());
     }
 }

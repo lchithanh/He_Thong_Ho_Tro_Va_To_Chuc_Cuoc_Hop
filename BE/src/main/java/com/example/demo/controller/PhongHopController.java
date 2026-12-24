@@ -57,9 +57,9 @@ public class PhongHopController {
             @PathVariable Integer id,
             @RequestBody Map<String, String> request) {
 
-        return phongHopService.capNhatTrangThai(
-                id,
-                request.get("trangThai")
-        );
+        return phongHopService
+                .capNhatTrangThai(
+                        id,
+                        request.get("trangThai"));
     }
 }

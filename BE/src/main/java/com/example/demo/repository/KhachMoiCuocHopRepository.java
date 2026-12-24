@@ -14,11 +14,14 @@ public interface KhachMoiCuocHopRepository
 
     Optional<KhachMoiCuocHop> findByMaTruyCapSha256(String maTruyCapSha256);
 
-    List<KhachMoiCuocHop> findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(Integer cuocHopId);
+    List<KhachMoiCuocHop> findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
+            Integer cuocHopId);
 
     Optional<KhachMoiCuocHop> findFirstByCuocHop_CuocHopIdAndKhachMoi_EmailIgnoreCaseOrderByKhachMoiCuocHopIdAsc(
-            Integer cuocHopId, String email);
+            Integer cuocHopId,
+            String email);
 
     boolean existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(
-            Integer cuocHopId, String trangThaiMoi);
+            Integer cuocHopId,
+            String trangThaiMoi);
 }

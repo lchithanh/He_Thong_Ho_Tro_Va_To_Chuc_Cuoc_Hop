@@ -21,10 +21,9 @@ public interface LuaChonBieuQuyetRepository
 
     // Lấy các lựa chọn của một biểu quyết
     List<LuaChonBieuQuyet> findByBieuQuyet_BieuQuyetIdOrderByThuTuHienThiAsc(
-            Integer bieuQuyetId
-    );
+            Integer bieuQuyetId);
+
     Optional<LuaChonBieuQuyet> findByLuaChonIdAndBieuQuyet_BieuQuyetId(
             Integer luaChonId,
-            Integer bieuQuyetId
-    );
+            Integer bieuQuyetId);
 }

@@ -14,8 +14,10 @@ public class AiNguonPhienAmService {
     private final AiPhienAmRepository transcripts;
     private final AiGhiAmRepository recordings;
 
-    public AiNguonPhienAmService(AiQuyenCuocHopService permissions,
-            AiPhienAmRepository transcripts, AiGhiAmRepository recordings) {
+    public AiNguonPhienAmService(
+            AiQuyenCuocHopService permissions,
+            AiPhienAmRepository transcripts,
+            AiGhiAmRepository recordings) {
         this.permissions = permissions;
         this.transcripts = transcripts;
         this.recordings = recordings;
@@ -24,18 +26,35 @@ public class AiNguonPhienAmService {
     @Transactional(readOnly = true)
     public AiYeuCauPhanTich lay(int hopId, int userId, int phienAmId, int phienBan) {
         permissions.kiemTra(hopId, userId);
-        var pa = transcripts.danhSach(hopId).stream()
-            .filter(p -> java.util.Objects.equals(p.phienAmId(), phienAmId))
-            .findFirst().orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Khong tim thay phien am"));
-        if (pa.phienBan() != phienBan) throw new ResponseStatusException(
-            HttpStatus.CONFLICT, "Phien am da thay doi");
-        var recording = recordings.tep(hopId, pa.ghiAmId()).orElseThrow(() ->
-            new ResponseStatusException(HttpStatus.NOT_FOUND, "Khong tim thay ghi am"));
-        if (recording.dongYGuiAiLuc() == null) throw new ResponseStatusException(
-            HttpStatus.CONFLICT, "Chua co dong y gui AI");
+        var pa = transcripts
+                .danhSach(hopId)
+                .stream()
+                .filter(p -> java.util.Objects.equals(p.phienAmId(), phienAmId))
+                .findFirst()
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay phien am"));
+        if (pa.phienBan() != phienBan)
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Phien am da thay doi");
+        var recording = recordings
+                .tep(hopId, pa.ghiAmId())
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay ghi am"));
+        if (recording.dongYGuiAiLuc() == null)
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Chua co dong y gui AI");
         boolean edited = pa.noiDungHieuChinh() != null && !pa.noiDungHieuChinh().isBlank();
-        return new AiYeuCauPhanTich(hopId, phienAmId, phienBan, edited,
-            edited ? pa.noiDungHieuChinh() : pa.noiDungGoc());
+        return new AiYeuCauPhanTich(
+                hopId,
+                phienAmId,
+                phienBan,
+                edited,
+                edited ? pa.noiDungHieuChinh() : pa.noiDungGoc());
     }
 }

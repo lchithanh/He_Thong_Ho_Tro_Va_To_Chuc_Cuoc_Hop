@@ -24,19 +24,25 @@ public interface ThongBaoRepository
 
     // Lấy thông báo chưa đọc của một người dùng
     List<ThongBao> findByNguoiDung_NguoiDungIdAndDaDocFalse(
-            Integer nguoiDungId
-    );
+            Integer nguoiDungId);
 
     // Lấy thông báo liên quan đến một cuộc họp
     List<ThongBao> findByCuocHop_CuocHopId(Integer cuocHopId);
-    Slice<ThongBao> findByNguoiDung_NguoiDungIdOrderByThongBaoIdDesc(Integer nguoiDungId, Pageable pageable);
+
+    Slice<ThongBao> findByNguoiDung_NguoiDungIdOrderByThongBaoIdDesc(
+            Integer nguoiDungId,
+            Pageable pageable);
 
     List<ThongBao> findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
-            Integer cuocHopId, Integer nguoiDungId, String loaiThongBao);
+            Integer cuocHopId,
+            Integer nguoiDungId,
+            String loaiThongBao);
 
     long countByNguoiDung_NguoiDungIdAndDaDocFalse(Integer nguoiDungId);
 
-    Optional<ThongBao> findByThongBaoIdAndNguoiDung_NguoiDungId(Integer thongBaoId, Integer nguoiDungId);
+    Optional<ThongBao> findByThongBaoIdAndNguoiDung_NguoiDungId(
+            Integer thongBaoId,
+            Integer nguoiDungId);
 
     @Modifying
     @Query("""

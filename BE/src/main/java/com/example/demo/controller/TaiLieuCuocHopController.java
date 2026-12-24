@@ -36,10 +36,7 @@ public class TaiLieuCuocHopController {
     private final TaiLieuCuocHopService taiLieuCuocHopService;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
 
-    @PostMapping(
-            value = "/{cuocHopId}/tai-lieu-de-xuat",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
+    @PostMapping(value = "/{cuocHopId}/tai-lieu-de-xuat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> taiLenDeXuat(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("file") MultipartFile file,
@@ -49,17 +46,23 @@ public class TaiLieuCuocHopController {
                 .taiLenTaiLieuDeXuat(
                         cuocHopId,
                         layNguoiDungId(authentication),
-                        file
-                );
+                        file);
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of(
-                        "message", "Tải tài liệu đề xuất thành công",
-                        "cuocHopId", cuocHopId,
-                        "taiLieuId", taiLieuId,
-                        "loaiTaiLieu", "DE_XUAT_CUOC_HOP"
-                ));
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        Map
+                                .of(
+                                        "message",
+                                        "Tải tài liệu đề xuất thành công",
+                                        "cuocHopId",
+                                        cuocHopId,
+                                        "taiLieuId",
+                                        taiLieuId,
+                                        "loaiTaiLieu",
+                                        "DE_XUAT_CUOC_HOP"));
     }
+
     private Integer layNguoiDungId(Authentication authentication) {
         return nguoiDungHienTaiService.layNguoiDungId(authentication);
     }
@@ -69,12 +72,12 @@ public class TaiLieuCuocHopController {
             @PathVariable("cuocHopId") Integer cuocHopId,
             Authentication authentication) {
 
-        return ResponseEntity.ok(
-                taiLieuCuocHopService.layDanhSachDeXuat(
-                        cuocHopId,
-                        layNguoiDungId(authentication)
-                )
-        );
+        return ResponseEntity
+                .ok(
+                        taiLieuCuocHopService
+                                .layDanhSachDeXuat(
+                                        cuocHopId,
+                                        layNguoiDungId(authentication)));
     }
 
     @GetMapping("/{cuocHopId}/tai-lieu-de-xuat/{taiLieuId}/tai-xuong")
@@ -83,42 +86,48 @@ public class TaiLieuCuocHopController {
             @PathVariable("taiLieuId") Integer taiLieuId,
             Authentication authentication) {
 
-        TaiLieuCuocHopResponses.FileDeXuat file =
-                taiLieuCuocHopService.taiXuongDeXuat(
+        TaiLieuCuocHopResponses.FileDeXuat file = taiLieuCuocHopService
+                .taiXuongDeXuat(
                         cuocHopId,
                         taiLieuId,
-                        layNguoiDungId(authentication)
-                );
+                        layNguoiDungId(authentication));
 
-        String disposition = ContentDisposition.attachment()
+        String disposition = ContentDisposition
+                .attachment()
                 .filename(file.tenFile(), StandardCharsets.UTF_8)
                 .build()
                 .toString();
 
-        return ResponseEntity.ok()
+        return ResponseEntity
+                .ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .contentLength(file.noiDung().length)
                 .body(file.noiDung());
     }
-    
+
     @DeleteMapping("/{cuocHopId}/tai-lieu-de-xuat/{taiLieuId}")
     public ResponseEntity<Map<String, Object>> xoaTaiLieuDeXuat(
             @PathVariable("cuocHopId") Integer cuocHopId,
             @PathVariable("taiLieuId") Integer taiLieuId,
             Authentication authentication) {
 
-        taiLieuCuocHopService.xoaTaiLieuDeXuat(
-                cuocHopId,
-                taiLieuId,
-                layNguoiDungId(authentication)
-        );
+        taiLieuCuocHopService
+                .xoaTaiLieuDeXuat(
+                        cuocHopId,
+                        taiLieuId,
+                        layNguoiDungId(authentication));
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Xóa tài liệu đề xuất thành công",
-                "cuocHopId", cuocHopId,
-                "taiLieuId", taiLieuId
-        ));
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Xóa tài liệu đề xuất thành công",
+                                        "cuocHopId",
+                                        cuocHopId,
+                                        "taiLieuId",
+                                        taiLieuId));
     }
 }

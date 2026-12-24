@@ -14,8 +14,7 @@ public interface PhongHopRepository extends JpaRepository<PhongHop, Integer> {
 
     boolean existsByTenPhongHopIgnoreCaseAndPhongHopIdNot(
             String tenPhongHop,
-            Integer phongHopId
-    );
+            Integer phongHopId);
 }
 //Kiểm tra phòng họp đã tồn tại khi thêm mới.
 //Kiểm tra trùng tên khi cập nhật, ngoại trừ chính phòng đang sửa.

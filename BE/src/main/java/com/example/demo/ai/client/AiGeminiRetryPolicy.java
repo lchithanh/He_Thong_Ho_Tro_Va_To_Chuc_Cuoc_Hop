@@ -18,9 +18,9 @@ public final class AiGeminiRetryPolicy {
 
         return switch (status) {
 
-            case 500, 502, 503, 504 -> true;
+        case 500, 502, 503, 504 -> true;
 
-            default -> false;
+        default -> false;
         };
     }
 
@@ -30,8 +30,7 @@ public final class AiGeminiRetryPolicy {
 
     public static boolean canFallback(
             String primaryModel,
-            String fallbackModel
-    ) {
+            String fallbackModel) {
 
         return fallbackModel != null
                 && !fallbackModel.isBlank()
@@ -57,9 +56,9 @@ public final class AiGeminiRetryPolicy {
 
         try {
 
-            long delay =
-                    ThreadLocalRandom.current()
-                            .nextLong(min, max + 1);
+            long delay = ThreadLocalRandom
+                    .current()
+                    .nextLong(min, max + 1);
 
             Thread.sleep(delay);
 
@@ -69,8 +68,7 @@ public final class AiGeminiRetryPolicy {
 
             throw new AiGeminiException(
                     "Yêu cầu xử lý AI đã bị gián đoạn.",
-                    0
-            );
+                    0);
         }
     }
 }

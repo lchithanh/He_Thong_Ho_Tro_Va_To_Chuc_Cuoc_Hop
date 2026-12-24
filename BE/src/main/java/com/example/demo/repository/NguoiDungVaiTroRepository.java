@@ -35,6 +35,5 @@ public interface NguoiDungVaiTroRepository
 
     Optional<NguoiDungVaiTro> findByNguoiDungIdAndVaiTro_MaVaiTro(
             Integer nguoiDungId,
-            String maVaiTro
-    );
+            String maVaiTro);
 }

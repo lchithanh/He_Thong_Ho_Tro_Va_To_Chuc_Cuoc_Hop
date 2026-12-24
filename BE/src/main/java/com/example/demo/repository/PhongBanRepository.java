@@ -22,8 +22,7 @@ public interface PhongBanRepository
 
     boolean existsByTenPhongBanIgnoreCaseAndPhongBanIdNot(
             String tenPhongBan,
-            Integer phongBanId
-    );
+            Integer phongBanId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select pb from PhongBan pb where pb.phongBanId = :id")

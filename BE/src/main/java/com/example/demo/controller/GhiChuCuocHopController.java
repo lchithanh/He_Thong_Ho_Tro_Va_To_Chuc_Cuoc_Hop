@@ -34,24 +34,37 @@ public class GhiChuCuocHopController {
     }
 
     @PostMapping
-    public List<GhiChu> tao(@PathVariable Integer cuocHopId, @RequestBody LuuGhiChu request, Authentication auth) {
-        return ghiChuService.luu(cuocHopId, null, nguoiDungHienTaiService.layNguoiDungId(auth), request);
+    public List<GhiChu> tao(
+            @PathVariable Integer cuocHopId,
+            @RequestBody LuuGhiChu request,
+            Authentication auth) {
+        return ghiChuService
+                .luu(cuocHopId, null, nguoiDungHienTaiService.layNguoiDungId(auth), request);
     }
 
     @PutMapping("/{ghiChuId}")
-    public List<GhiChu> sua(@PathVariable Integer cuocHopId, @PathVariable Integer ghiChuId,
-            @RequestBody LuuGhiChu request, Authentication auth) {
-        return ghiChuService.luu(cuocHopId, ghiChuId, nguoiDungHienTaiService.layNguoiDungId(auth), request);
+    public List<GhiChu> sua(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer ghiChuId,
+            @RequestBody LuuGhiChu request,
+            Authentication auth) {
+        return ghiChuService
+                .luu(cuocHopId, ghiChuId, nguoiDungHienTaiService.layNguoiDungId(auth), request);
     }
 
     @DeleteMapping("/{ghiChuId}")
-    public List<GhiChu> xoa(@PathVariable Integer cuocHopId, @PathVariable Integer ghiChuId,
-            @RequestParam int phienBan, Authentication auth) {
-        return ghiChuService.xoa(cuocHopId, ghiChuId, phienBan, nguoiDungHienTaiService.layNguoiDungId(auth));
+    public List<GhiChu> xoa(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer ghiChuId,
+            @RequestParam int phienBan,
+            Authentication auth) {
+        return ghiChuService
+                .xoa(cuocHopId, ghiChuId, phienBan, nguoiDungHienTaiService.layNguoiDungId(auth));
     }
 
     @GetMapping("/ban-nhap-bien-ban")
     public DuLieuBanNhap layDuLieuBanNhap(@PathVariable Integer cuocHopId, Authentication auth) {
-        return ghiChuService.taoDuLieuBanNhap(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), false);
+        return ghiChuService
+                .taoDuLieuBanNhap(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), false);
     }
 }

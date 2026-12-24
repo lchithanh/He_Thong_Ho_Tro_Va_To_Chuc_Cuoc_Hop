@@ -13,6 +13,7 @@ public record MoiKhachNgoaiRequest(
         @Size(max = 120) String chucVu,
         @Size(max = 250) String truSo,
         @Size(max = 500) String duongDanHop,
-        String loaiKhach, @Size(max=250) String lyDoMoiLai,
+        String loaiKhach,
+        @Size(max = 250) String lyDoMoiLai,
         @NotNull @Valid NoiDungThuMoi thuMoi) {
 }

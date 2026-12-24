@@ -19,7 +19,7 @@ import jakarta.persistence.PersistenceContext;
 @Repository
 public interface ThanhVienCuocHopRepository
         extends JpaRepository<ThanhVienCuocHop, ThanhVienCuocHopId>,
-                ThanhVienCuocHopThemMoiRepository {
+        ThanhVienCuocHopThemMoiRepository {
 
     @Query(value = """
             SELECT DISTINCT nd.nguoi_dung_id
@@ -36,30 +36,27 @@ public interface ThanhVienCuocHopRepository
               AND l.thoi_gian_bat_dau < :ketThuc
               AND l.thoi_gian_ket_thuc > :batDau
             """, nativeQuery = true)
-    List<Integer> timNguoiTrungLich(@Param("cuocHopId") Integer cuocHopId,
+    List<Integer> timNguoiTrungLich(
+            @Param("cuocHopId") Integer cuocHopId,
             @Param("batDau") java.time.LocalDateTime batDau,
             @Param("ketThuc") java.time.LocalDateTime ketThuc);
 
     boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
             Integer cuocHopId,
             Integer nguoiDungId,
-            String vaiTroTaiCuocHop
-    );
+            String vaiTroTaiCuocHop);
 
     boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
             Integer cuocHopId,
             Integer nguoiDungId,
-            String trangThaiMoi
-    );
+            String trangThaiMoi);
 
     List<ThanhVienCuocHop> findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(
             Integer cuocHopId,
-            String vaiTroTaiCuocHop
-    );
+            String vaiTroTaiCuocHop);
 
     List<ThanhVienCuocHop> findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(
-            Integer cuocHopId
-    );
+            Integer cuocHopId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -68,18 +65,21 @@ public interface ThanhVienCuocHopRepository
             WHERE tv.id = :id
             """)
     Optional<ThanhVienCuocHop> findByIdForUpdate(
-            @Param("id") ThanhVienCuocHopId id
-    );
+            @Param("id") ThanhVienCuocHopId id);
+
     long countByCuocHop_CuocHopIdAndTrangThaiThamDu(
             Integer cuocHopId,
-            String trangThaiThamDu
-    );
-    
+            String trangThaiThamDu);
+
     List<ThanhVienCuocHop> findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoi(
-            Integer nguoiDungId, String vaiTroTaiCuocHop, String trangThaiMoi);
-    
+            Integer nguoiDungId,
+            String vaiTroTaiCuocHop,
+            String trangThaiMoi);
+
     List<ThanhVienCuocHop> findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoiIn(
-            Integer nguoiDungId, String vaiTroTaiCuocHop, List<String> trangThaiMoi);
+            Integer nguoiDungId,
+            String vaiTroTaiCuocHop,
+            List<String> trangThaiMoi);
 
     @Query("""
             SELECT tv

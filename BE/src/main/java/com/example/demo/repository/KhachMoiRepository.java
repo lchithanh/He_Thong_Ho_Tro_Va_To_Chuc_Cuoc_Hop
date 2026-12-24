@@ -8,6 +8,6 @@ import com.example.demo.entity.KhachMoi;
 
 public interface KhachMoiRepository extends JpaRepository<KhachMoi, Integer> {
 
-
-	// Bên trong interface KhachMoiRepository
-	Optional<KhachMoi> findFirstByEmailIgnoreCaseOrderByKhachMoiIdAsc(String email);}
+    // Bên trong interface KhachMoiRepository
+    Optional<KhachMoi> findFirstByEmailIgnoreCaseOrderByKhachMoiIdAsc(String email);
+}

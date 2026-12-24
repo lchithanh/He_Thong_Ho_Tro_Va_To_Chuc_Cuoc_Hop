@@ -1,6 +1,5 @@
 package com.example.demo.dto.request;
 
 public record TuChoiLichHopRequest(
-        String lyDoTuChoi
-) {
+        String lyDoTuChoi) {
 }

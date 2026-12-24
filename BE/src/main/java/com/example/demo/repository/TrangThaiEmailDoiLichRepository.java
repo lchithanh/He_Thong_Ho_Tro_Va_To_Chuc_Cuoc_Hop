@@ -12,18 +12,25 @@ import org.springframework.stereotype.Repository;
 public class TrangThaiEmailDoiLichRepository {
     private final JdbcClient jdbc;
 
-    public int xepGuiLai(Integer lichHopId,
-                String loai,
-                Integer nguoiNhanId,
-                LocalDateTime hienTai,
-                LocalDateTime quaHan) {
-        return jdbc.sql("""
+    public int xepGuiLai(
+            Integer lichHopId,
+            String loai,
+            Integer nguoiNhanId,
+            LocalDateTime hienTai,
+            LocalDateTime quaHan) {
+        return jdbc
+                .sql("""
                         UPDATE lich_su_gui_thong_bao
                         SET trang_thai = 'CHO_GUI', lan_gui = lan_gui + 1, cap_nhat = :hienTai
                         WHERE su_kien = 'DOI_LICH' AND lich_hop_id = :lich AND loai = :loai AND nguoi_nhan_id = :id
                           AND (trang_thai = 'LOI' OR (trang_thai = 'CHO_GUI' AND cap_nhat <= :quaHan))
-                        """).param("lich", lichHopId).param("loai", loai).param("id", nguoiNhanId)
-                        .param("hienTai", hienTai).param("quaHan", quaHan).update();
+                        """)
+                .param("lich", lichHopId)
+                .param("loai", loai)
+                .param("id", nguoiNhanId)
+                .param("hienTai", hienTai)
+                .param("quaHan", quaHan)
+                .update();
     }
 
     public int xepGui(Integer lichHopId, String loai, Integer nguoiNhanId, LocalDateTime hienTai) {
@@ -50,12 +57,13 @@ public class TrangThaiEmailDoiLichRepository {
                 """).params(lichHopId, loai, nguoiNhanId, lanGui).query(Boolean.class).single();
     }
 
-    public int ghiKetQua(String trangThai,
-                LocalDateTime hienTai,
-                Integer lichHopId,
-                String loai,
-                Integer nguoiNhanId,
-                Integer lanGui) {
+    public int ghiKetQua(
+            String trangThai,
+            LocalDateTime hienTai,
+            Integer lichHopId,
+            String loai,
+            Integer nguoiNhanId,
+            Integer lanGui) {
         return jdbc.sql("""
                 UPDATE lich_su_gui_thong_bao SET trang_thai = ?, cap_nhat = ?
                 WHERE su_kien = 'DOI_LICH' AND lich_hop_id = ? AND loai = ? AND nguoi_nhan_id = ? AND lan_gui = ?

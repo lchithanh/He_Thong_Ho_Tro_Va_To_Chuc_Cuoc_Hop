@@ -43,20 +43,30 @@ public class NghiQuyetRepository {
     }
 
     public int congBo(Integer id) {
-        return jdbc.sql("UPDATE nghi_quyet SET ngay_cong_bo = CURRENT_TIMESTAMP WHERE nghi_quyet_id = ?").param(id).update();
+        return jdbc
+                .sql(
+                        "UPDATE nghi_quyet SET ngay_cong_bo = CURRENT_TIMESTAMP WHERE nghi_quyet_id = ?")
+                .param(id)
+                .update();
     }
 
-    public int tao(Integer cuocHopId,
-                Integer chaId,
-                Integer cap,
-                String tieuDe,
-                Integer taiLieuId,
-                KeyHolder khoa) {
-        return jdbc.sql("""
+    public int tao(
+            Integer cuocHopId,
+            Integer chaId,
+            Integer cap,
+            String tieuDe,
+            Integer taiLieuId,
+            KeyHolder khoa) {
+        return jdbc
+                .sql("""
                 INSERT INTO nghi_quyet (cuoc_hop_id, nghi_quyet_cha_id, cap, tieu_de, noi_dung, tai_lieu_id)
                 VALUES (:hop, :cha, :cap, :tieuDe, '', :taiLieuId)
-                """).param("hop", cuocHopId).param("cha", chaId, java.sql.Types.INTEGER)
-                .param("cap", cap).param("tieuDe", tieuDe).param("taiLieuId", taiLieuId)
+                """)
+                .param("hop", cuocHopId)
+                .param("cha", chaId, java.sql.Types.INTEGER)
+                .param("cap", cap)
+                .param("tieuDe", tieuDe)
+                .param("taiLieuId", taiLieuId)
                 .update(khoa, "nghi_quyet_id");
     }
 
@@ -68,18 +78,26 @@ public class NghiQuyetRepository {
     }
 
     public int xoa(Integer cuocHopId, Integer id) {
-        return jdbc.sql("DELETE FROM nghi_quyet WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
-                .params(cuocHopId, id).update();
+        return jdbc
+                .sql("DELETE FROM nghi_quyet WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
+                .params(cuocHopId, id)
+                .update();
     }
 
     public int datTrangThaiTheoCuocHop(String trangThai, Integer cuocHopId, Integer id) {
-        return jdbc.sql("UPDATE nghi_quyet SET trang_thai = ? WHERE cuoc_hop_id = ? AND nghi_quyet_id = ? AND trang_thai = 'DANG_BIEU_QUYET'")
-                .params(trangThai, cuocHopId, id).update();
+        return jdbc
+                .sql(
+                        "UPDATE nghi_quyet SET trang_thai = ? WHERE cuoc_hop_id = ? AND nghi_quyet_id = ? AND trang_thai = 'DANG_BIEU_QUYET'")
+                .params(trangThai, cuocHopId, id)
+                .update();
     }
 
     public int yeuCauChinhSua(String lyDo, Integer id) {
-        return jdbc.sql("UPDATE nghi_quyet SET trang_thai = 'YEU_CAU_CHINH_SUA', ly_do = ? WHERE nghi_quyet_id = ?")
-                .params(lyDo, id).update();
+        return jdbc
+                .sql(
+                        "UPDATE nghi_quyet SET trang_thai = 'YEU_CAU_CHINH_SUA', ly_do = ? WHERE nghi_quyet_id = ?")
+                .params(lyDo, id)
+                .update();
     }
 
     public int ganBieuQuyet(Integer id, Integer cuocHopId) {
@@ -90,11 +108,17 @@ public class NghiQuyetRepository {
     }
 
     public Optional<Muc> tim(Integer cuocHopId, Integer id) {
-        return jdbc.sql(CHON_NGHI_QUYET + " WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
-                .params(cuocHopId, id).query(Muc.class).optional();
+        return jdbc
+                .sql(CHON_NGHI_QUYET + " WHERE cuoc_hop_id = ? AND nghi_quyet_id = ?")
+                .params(cuocHopId, id)
+                .query(Muc.class)
+                .optional();
     }
 
     public int capNhatTrangThai(String trangThai, Integer id) {
-        return jdbc.sql("UPDATE nghi_quyet SET trang_thai = ? WHERE nghi_quyet_id = ?").params(trangThai, id).update();
+        return jdbc
+                .sql("UPDATE nghi_quyet SET trang_thai = ? WHERE nghi_quyet_id = ?")
+                .params(trangThai, id)
+                .update();
     }
 }

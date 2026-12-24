@@ -39,8 +39,12 @@ final class ThaoTacYeuCauPheDuyet {
     }
 
     static YeuCauPheDuyet taoYeuCauKeHoach(
-            CuocHop cuocHop, NguoiDung nguoiTrinh, NguoiDung nguoiDuyet,
-            NguoiDung thuKyTiepNhan, String capPheDuyet, String ghiChu) {
+            CuocHop cuocHop,
+            NguoiDung nguoiTrinh,
+            NguoiDung nguoiDuyet,
+            NguoiDung thuKyTiepNhan,
+            String capPheDuyet,
+            String ghiChu) {
         YeuCauPheDuyet yc = new YeuCauPheDuyet();
         yc.setTrangThai(TrangThai.CHO_DUYET);
         yc.setCuocHop(cuocHop);

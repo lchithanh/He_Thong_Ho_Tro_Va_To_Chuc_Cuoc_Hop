@@ -1,4 +1,5 @@
 package com.example.demo.service;
+
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,7 +24,6 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final PhanCongThuKyRepository phanCongThuKyRepository;
-
 
     public AuthService(
             NguoiDungRepository nguoiDungRepository,
@@ -57,9 +57,10 @@ public class AuthService {
         NguoiDung nguoiDung = nguoiDungRepository
                 .findByTenDangNhap(taiKhoan)
                 .or(() -> nguoiDungRepository.findByEmail(taiKhoan))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Tai khoan hoac mat khau khong chinh xac"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Tai khoan hoac mat khau khong chinh xac"));
 
         if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())) {
             throw new ResponseStatusException(
@@ -67,9 +68,10 @@ public class AuthService {
                     "Tai khoan da bi khoa hoac ngung hoat dong");
         }
 
-        if (!passwordEncoder.matches(
-                request.getMatKhau(),
-                nguoiDung.getMatKhauMaHoa())) {
+        if (!passwordEncoder
+                .matches(
+                        request.getMatKhau(),
+                        nguoiDung.getMatKhauMaHoa())) {
 
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -78,9 +80,10 @@ public class AuthService {
 
         NguoiDungVaiTro nguoiDungVaiTro = nguoiDungVaiTroRepository
                 .findByNguoiDungId(nguoiDung.getNguoiDungId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Tai khoan chua duoc gan vai tro"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Tai khoan chua duoc gan vai tro"));
 
         LoginResponse response = new LoginResponse();
 
@@ -91,35 +94,40 @@ public class AuthService {
 
         if (nguoiDung.getPhongBan() != null) {
             response.setPhongBanId(nguoiDung.getPhongBan().getPhongBanId());
-            response.setTenPhongBan(
-                    nguoiDung.getPhongBan().getTenPhongBan());
+            response
+                    .setTenPhongBan(
+                            nguoiDung.getPhongBan().getTenPhongBan());
         }
 
-        response.setMaVaiTro(
-                nguoiDungVaiTro.getVaiTro().getMaVaiTro());
+        response
+                .setMaVaiTro(
+                        nguoiDungVaiTro.getVaiTro().getMaVaiTro());
 
-        response.setTenVaiTro(
-                nguoiDungVaiTro.getVaiTro().getTenVaiTro());
+        response
+                .setTenVaiTro(
+                        nguoiDungVaiTro.getVaiTro().getTenVaiTro());
 
         // Tạo JWT Token
-        response.setToken(
-        	    jwtService.generateToken(
-        	        nguoiDung.getTenDangNhap(),
-        	        nguoiDungVaiTro.getVaiTro().getMaVaiTro()
-        	    )
-        	);
+        response
+                .setToken(
+                        jwtService
+                                .generateToken(
+                                        nguoiDung.getTenDangNhap(),
+                                        nguoiDungVaiTro.getVaiTro().getMaVaiTro()));
 
         ganThongTinPhanCong(response, nguoiDung);
         return response;
     }
+
     @Transactional(readOnly = true)
     public LoginResponse layThongTinNguoiDung(String tenDangNhap) {
 
         NguoiDung nguoiDung = nguoiDungRepository
                 .findByTenDangNhap(tenDangNhap)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Khong tim thay nguoi dung"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay nguoi dung"));
 
         if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())) {
             throw new ResponseStatusException(
@@ -129,9 +137,10 @@ public class AuthService {
 
         NguoiDungVaiTro nguoiDungVaiTro = nguoiDungVaiTroRepository
                 .findByNguoiDungId(nguoiDung.getNguoiDungId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Tai khoan chua duoc gan vai tro"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Tai khoan chua duoc gan vai tro"));
 
         LoginResponse response = new LoginResponse();
 
@@ -142,26 +151,31 @@ public class AuthService {
 
         if (nguoiDung.getPhongBan() != null) {
             response.setPhongBanId(nguoiDung.getPhongBan().getPhongBanId());
-            response.setTenPhongBan(
-                    nguoiDung.getPhongBan().getTenPhongBan());
+            response
+                    .setTenPhongBan(
+                            nguoiDung.getPhongBan().getTenPhongBan());
         }
 
-        response.setMaVaiTro(
-                nguoiDungVaiTro.getVaiTro().getMaVaiTro());
+        response
+                .setMaVaiTro(
+                        nguoiDungVaiTro.getVaiTro().getMaVaiTro());
 
-        response.setTenVaiTro(
-                nguoiDungVaiTro.getVaiTro().getTenVaiTro());
+        response
+                .setTenVaiTro(
+                        nguoiDungVaiTro.getVaiTro().getTenVaiTro());
 
         // Không tạo JWT mới khi lấy thông tin tài khoản
         ganThongTinPhanCong(response, nguoiDung);
         return response;
     }
+
     private void ganThongTinPhanCong(LoginResponse response, NguoiDung nguoiDung) {
         boolean laTruongPhong = "CAN_BO".equals(response.getMaVaiTro())
                 && NguoiDungHienTaiService.laTruongPhongCuaPhongBanMinh(nguoiDung);
         response.setTruongPhong(laTruongPhong);
         if (laTruongPhong || "LANH_DAO".equals(response.getMaVaiTro())) {
-            phanCongThuKyRepository.findById(nguoiDung.getNguoiDungId())
+            phanCongThuKyRepository
+                    .findById(nguoiDung.getNguoiDungId())
                     .map(phanCong -> phanCong.getThuKy().getHoTen())
                     .ifPresent(response::setTenThuKyMacDinh);
         }

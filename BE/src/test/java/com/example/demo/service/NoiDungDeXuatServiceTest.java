@@ -19,10 +19,19 @@ class NoiDungDeXuatServiceTest {
     private final NoiDungDeXuatService service = new NoiDungDeXuatService(repo);
 
     private ThongTinBoSungDeXuatDto thongTin(List<Integer> batBuoc, List<Integer> namThongTin) {
-        return new ThongTinBoSungDeXuatDto("Kết quả",
-                List.of(LocalDateTime.of(2027, 1, 2, 8, 0)), null, null, null, null,
-                "Người A · Phòng A\nPhòng B", "Người C · Phòng C", null, null,
-                batBuoc, namThongTin);
+        return new ThongTinBoSungDeXuatDto(
+                "Kết quả",
+                List.of(LocalDateTime.of(2027, 1, 2, 8, 0)),
+                null,
+                null,
+                null,
+                null,
+                "Người A · Phòng A\nPhòng B",
+                "Người C · Phòng C",
+                null,
+                null,
+                batBuoc,
+                namThongTin);
     }
 
     private CuocHop hopCu() {

@@ -13,15 +13,21 @@ public record LoiMoiChoPhanHoiResponse(
         String tenNguoiChuTri,
         String mucTieu,
         String noiDungDuKien,
-        LocalDateTime ngayMoi, String loaiThamDu
-) {
-    public LoiMoiChoPhanHoiResponse(Integer cuocHopId, String maCuocHop, String tieuDe,
-            LocalDateTime thoiGianBatDau, LocalDateTime thoiGianKetThuc, String tenPhongHop, String loaiHinh,
-            String tenNguoiChuTri, String mucTieu, String noiDungDuKien, LocalDateTime ngayMoi) {
+        LocalDateTime ngayMoi,
+        String loaiThamDu) {
+    public LoiMoiChoPhanHoiResponse(
+            Integer cuocHopId,
+            String maCuocHop,
+            String tieuDe,
+            LocalDateTime thoiGianBatDau,
+            LocalDateTime thoiGianKetThuc,
+            String tenPhongHop,
+            String loaiHinh,
+            String tenNguoiChuTri,
+            String mucTieu,
+            String noiDungDuKien,
+            LocalDateTime ngayMoi) {
         this(cuocHopId, maCuocHop, tieuDe, thoiGianBatDau, thoiGianKetThuc, tenPhongHop, loaiHinh,
                 tenNguoiChuTri, mucTieu, noiDungDuKien, ngayMoi, null);
     }
 }
-
-
-

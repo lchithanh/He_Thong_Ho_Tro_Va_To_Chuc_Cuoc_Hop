@@ -60,10 +60,6 @@ public class ThongBao {
     @Column(name = "thoi_gian_doc")
     private LocalDateTime thoiGianDoc;
 
-    @Column(
-        name = "ngay_tao",
-        insertable = false,
-        updatable = false
-    )
+    @Column(name = "ngay_tao", insertable = false, updatable = false)
     private LocalDateTime ngayTao;
 }

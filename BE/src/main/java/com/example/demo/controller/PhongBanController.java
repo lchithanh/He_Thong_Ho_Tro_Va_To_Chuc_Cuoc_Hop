@@ -28,9 +28,9 @@ public class PhongBanController {
     @GetMapping
     public ResponseEntity<List<PhongBanResponse>> layDanhSachPhongBan() {
 
-        return ResponseEntity.ok(
-                phongBanService.layDanhSachPhongBan()
-        );
+        return ResponseEntity
+                .ok(
+                        phongBanService.layDanhSachPhongBan());
     }
 
     // 2. Lấy chi tiết phòng ban
@@ -38,9 +38,9 @@ public class PhongBanController {
     public ResponseEntity<PhongBanResponse> layChiTietPhongBan(
             @PathVariable Integer id) {
 
-        return ResponseEntity.ok(
-                phongBanService.layChiTietPhongBan(id)
-        );
+        return ResponseEntity
+                .ok(
+                        phongBanService.layChiTietPhongBan(id));
     }
 
     // 3. Thêm phòng ban
@@ -48,8 +48,7 @@ public class PhongBanController {
     public ResponseEntity<PhongBanResponse> themPhongBan(
             @RequestBody TaoPhongBanRequest request) {
 
-        PhongBanResponse response =
-                phongBanService.themPhongBan(request);
+        PhongBanResponse response = phongBanService.themPhongBan(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -62,9 +61,9 @@ public class PhongBanController {
             @PathVariable Integer id,
             @RequestBody CapNhatPhongBanRequest request) {
 
-        return ResponseEntity.ok(
-                phongBanService.capNhatPhongBan(id, request)
-        );
+        return ResponseEntity
+                .ok(
+                        phongBanService.capNhatPhongBan(id, request));
     }
 
     // 5. Phân công trưởng phòng
@@ -73,11 +72,11 @@ public class PhongBanController {
             @PathVariable Integer id,
             @RequestBody PhanCongTruongPhongRequest request) {
 
-        return ResponseEntity.ok(
-                phongBanService.phanCongTruongPhong(
-                        id,
-                        request.truongPhongId()
-                )
-        );
+        return ResponseEntity
+                .ok(
+                        phongBanService
+                                .phanCongTruongPhong(
+                                        id,
+                                        request.truongPhongId()));
     }
 }

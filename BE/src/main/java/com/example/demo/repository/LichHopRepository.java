@@ -23,11 +23,11 @@ public interface LichHopRepository
         extends JpaRepository<LichHop, Integer>, LichHopLamMoiRepository {
 
     List<LichHop> findByCuocHop_CuocHopIdOrderByThoiGianBatDauAsc(
-            Integer cuocHopId
-    );
+            Integer cuocHopId);
 
     Optional<LichHop> findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
-            Integer cuocHopId, String trangThai);
+            Integer cuocHopId,
+            String trangThai);
 
     // Lịch chưa kết thúc (kể cả cuộc họp đang diễn ra quá giờ) và còn có thể sử dụng phòng.
     @Query("""
@@ -40,7 +40,8 @@ public interface LichHopRepository
                    (ch.thoiGianBatDauThucTe IS NOT NULL AND l.trangThai = 'DA_XAC_NHAN'))
             ORDER BY l.thoiGianBatDau, l.lichHopId
             """)
-    List<LichHop> timLichBiAnhHuongBoiPhong(@Param("phongId") Integer phongId,
+    List<LichHop> timLichBiAnhHuongBoiPhong(
+            @Param("phongId") Integer phongId,
             @Param("now") LocalDateTime now);
 
     // Đọc trạng thái đã commit gần nhất sau khi khóa phòng, kể cả với REPEATABLE READ.
@@ -94,8 +95,10 @@ public interface LichHopRepository
                     AND tv.nguoi_dung_id = nd.nguoi_dung_id AND tv.trang_thai_moi = 'DA_XAC_NHAN'
                     AND (tv.loai_tham_du IS NULL OR tv.loai_tham_du <> 'NAM_THONG_TIN')))
             """, nativeQuery = true)
-    List<String> timNguoiDieuHanhTrungLich(@Param("hop") Integer cuocHopId,
-            @Param("batDau") LocalDateTime batDau, @Param("ketThuc") LocalDateTime ketThuc);
+    List<String> timNguoiDieuHanhTrungLich(
+            @Param("hop") Integer cuocHopId,
+            @Param("batDau") LocalDateTime batDau,
+            @Param("ketThuc") LocalDateTime ketThuc);
 
     // Kiểm tra trùng với lịch đã xác nhận, bỏ qua lịch đang xử lý.
     @Query("""
@@ -111,8 +114,7 @@ public interface LichHopRepository
             @Param("phongHopId") Integer phongHopId,
             @Param("lichHopId") Integer lichHopId,
             @Param("thoiGianBatDau") LocalDateTime thoiGianBatDau,
-            @Param("thoiGianKetThuc") LocalDateTime thoiGianKetThuc
-    );
+            @Param("thoiGianKetThuc") LocalDateTime thoiGianKetThuc);
 
     // Khi thay thế, bỏ qua cả lịch cũ và lịch mới đang xử lý.
     @Query("""
@@ -129,8 +131,7 @@ public interface LichHopRepository
             @Param("lichHopCuId") Integer lichHopCuId,
             @Param("lichHopMoiId") Integer lichHopMoiId,
             @Param("thoiGianBatDau") LocalDateTime thoiGianBatDau,
-            @Param("thoiGianKetThuc") LocalDateTime thoiGianKetThuc
-    );
+            @Param("thoiGianKetThuc") LocalDateTime thoiGianKetThuc);
 
     // Danh sách lịch cho người đề xuất, chủ trì hoặc thành viên.
     @Query("""
@@ -151,8 +152,7 @@ public interface LichHopRepository
             ORDER BY l.thoiGianBatDau ASC
             """)
     List<LichHop> findLichHopCuaNguoiDung(
-            @Param("nguoiDungId") Integer nguoiDungId
-    );
+            @Param("nguoiDungId") Integer nguoiDungId);
 
     // Danh sách của LichHopService, có xét người duyệt ở lần trình mới nhất.
     @Query("""
@@ -187,13 +187,11 @@ public interface LichHopRepository
             """)
     List<LichHop> findLichHopCuaNguoiDung(
             @Param("nguoiDungId") Integer nguoiDungId,
-            @Param("loai") LoaiYeuCau loaiYeuCau
-    );
+            @Param("loai") LoaiYeuCau loaiYeuCau);
 
     boolean existsByCuocHop_CuocHopIdAndTrangThaiIn(
             Integer cuocHopId,
-            List<String> trangThai
-    );
+            List<String> trangThai);
 }
 
 interface LichHopLamMoiRepository {

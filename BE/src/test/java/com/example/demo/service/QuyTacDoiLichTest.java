@@ -12,7 +12,8 @@ class QuyTacDoiLichTest {
     @Test
     void coTheDeXuatLichMoiKhiLichCuDaQuaGio() {
         var now = java.time.LocalDateTime.of(2026, 12, 16, 10, 0);
-        var han = ThaoTacLichHop.chonHanPhanHoiDoiLich(now, now.minusHours(1), now.plusHours(2), null);
+        var han = ThaoTacLichHop
+                .chonHanPhanHoiDoiLich(now, now.minusHours(1), now.plusHours(2), null);
         assertTrue(han.isAfter(now));
         assertTrue(han.isBefore(now.plusHours(2)));
     }
@@ -24,6 +25,7 @@ class QuyTacDoiLichTest {
         assertTrue(new LichHopResponses.TienDoDoiLich(5, 5, 0).isDuocChot());
         assertTrue(new LichHopResponses.TienDoDoiLich(0, 0, 0).isDuocChot());
     }
+
     @Test
     void chiGiuLichCuKhiConHanVaPhongSanSang() {
         var hop = new com.example.demo.entity.CuocHop();

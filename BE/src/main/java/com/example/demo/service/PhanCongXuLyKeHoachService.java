@@ -42,9 +42,12 @@ public class PhanCongXuLyKeHoachService {
         if (nguoiDung == null || !NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
             return false;
         }
-        return nguoiDungVaiTroRepository.findByNguoiDungId(nguoiDung.getNguoiDungId())
-                .map(vaiTro -> Set.of("CAN_BO", "THU_KY")
-                        .contains(vaiTro.getVaiTro().getMaVaiTro()))
+        return nguoiDungVaiTroRepository
+                .findByNguoiDungId(nguoiDung.getNguoiDungId())
+                .map(
+                        vaiTro -> Set
+                                .of("CAN_BO", "THU_KY")
+                                .contains(vaiTro.getVaiTro().getMaVaiTro()))
                 .orElse(false);
     }
 
@@ -57,7 +60,8 @@ public class PhanCongXuLyKeHoachService {
         if (!laNguoiCoTheLamThuKy(nguoiDung)
                 || ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)
                 || ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Chọn cán bộ hoặc thư ký đang hoạt động, khác chủ trì và người đề xuất");
         }
 
@@ -87,15 +91,21 @@ public class PhanCongXuLyKeHoachService {
 
         return yeuCauPheDuyetRepository
                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHopId, LoaiYeuCau.KE_HOACH_CUOC_HOP)
+                        cuocHopId,
+                        LoaiYeuCau.KE_HOACH_CUOC_HOP)
                 .orElse(null);
     }
 
     public YeuCauPheDuyet layLanDuyetCoLichDaXacNhan(Integer cuocHopId) {
         return yeuCauPheDuyetRepository
-                .timLanDuyetCoLichDaXacNhan(cuocHopId, LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        TrangThai.DA_DUYET, PageRequest.of(0, 1))
-                .stream().findFirst().orElse(null);
+                .timLanDuyetCoLichDaXacNhan(
+                        cuocHopId,
+                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                        TrangThai.DA_DUYET,
+                        PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
     public YeuCauPheDuyet layBanGiaoHoSo(CuocHop cuocHop, YeuCauPheDuyet lanMoiNhat) {
@@ -106,7 +116,8 @@ public class PhanCongXuLyKeHoachService {
 
     public boolean daDenGiaiDoanToChuc(CuocHop cuocHop) {
         String trangThai = cuocHop.getTrangThai();
-        return "DA_DUYET".equals(trangThai) || "DANG_DIEN_RA".equals(trangThai)
+        return "DA_DUYET".equals(trangThai)
+                || "DANG_DIEN_RA".equals(trangThai)
                 || "DA_KET_THUC".equals(trangThai);
     }
 
@@ -118,13 +129,18 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public TrangThaiVanBan layTrangThaiVanBan(CuocHop cuocHop) {
-        if (!ThaoTacCuocHop.daKetThuc(cuocHop)) return new TrangThaiVanBan(null, null);
+        if (!ThaoTacCuocHop.daKetThuc(cuocHop))
+            return new TrangThaiVanBan(null, null);
         Integer cuocHopId = cuocHop.getCuocHopId();
         return new TrangThaiVanBan(
-                bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                        .map(bienBan -> bienBan.getTrangThai()).orElse("CHUA_SOAN"),
-                ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                        .map(ketLuan -> ketLuan.getTrangThai()).orElse("CHUA_SOAN"));
+                bienBanCuocHopRepository
+                        .findByCuocHop_CuocHopId(cuocHopId)
+                        .map(bienBan -> bienBan.getTrangThai())
+                        .orElse("CHUA_SOAN"),
+                ketLuanCuocHopRepository
+                        .findByCuocHop_CuocHopId(cuocHopId)
+                        .map(ketLuan -> ketLuan.getTrangThai())
+                        .orElse("CHUA_SOAN"));
     }
 
     public boolean daHoanTatHoSo(CuocHop cuocHop) {
@@ -136,7 +152,8 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public boolean laThuKyDuocBanGiaoHoSo(CuocHop cuocHop, Integer nguoiDungId) {
-        if (!daDenGiaiDoanToChuc(cuocHop)) return false;
+        if (!daDenGiaiDoanToChuc(cuocHop))
+            return false;
 
         YeuCauPheDuyet yeuCau = layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         if (yeuCau == null || yeuCau.getTrangThai() != TrangThai.DA_DUYET) {
@@ -152,14 +169,20 @@ public class PhanCongXuLyKeHoachService {
         return coVaiTro(cuocHopId, nguoiDungId, "THU_KY");
     }
 
-    public Integer layYeuCauChoChuyenCap(CuocHop cuocHop, YeuCauPheDuyet lanMoiNhat, Integer nguoiDungId) {
+    public Integer layYeuCauChoChuyenCap(
+            CuocHop cuocHop,
+            YeuCauPheDuyet lanMoiNhat,
+            Integer nguoiDungId) {
         if (!"DANG_CHUAN_BI".equals(cuocHop.getTrangThai())
                 || !"CHO_GUI_CAP_TREN".equals(cuocHop.getBuocXuLyHienTai())
-                || lanMoiNhat == null || lanMoiNhat.getTrangThai() != TrangThai.DA_DUYET
+                || lanMoiNhat == null
+                || lanMoiNhat.getTrangThai() != TrangThai.DA_DUYET
                 || !"TRUONG_PHONG".equals(lanMoiNhat.getCapPheDuyet())
                 || !laThuKyBanDau(cuocHop.getCuocHopId(), nguoiDungId)
                 || ("TRUONG_PHONG".equals(lanMoiNhat.getCapPheDuyet())
-                    && nguoiDungVaiTroRepository.findByNguoiDungIdAndVaiTro_MaVaiTro(nguoiDungId, "THU_KY").isEmpty())) {
+                        && nguoiDungVaiTroRepository
+                                .findByNguoiDungIdAndVaiTro_MaVaiTro(nguoiDungId, "THU_KY")
+                                .isEmpty())) {
             return null;
         }
         return lanMoiNhat.getYeuCauPheDuyetId();
@@ -167,18 +190,23 @@ public class PhanCongXuLyKeHoachService {
 
     boolean laNguoiTiepNhanLanTrinhMoiNhat(Integer cuocHopId, Integer nguoiDungId) {
         var yeuCau = layLanTrinhMoiNhat(cuocHopId);
-        return yeuCau != null && yeuCau.getThuKyTiepNhan() != null
+        return yeuCau != null
+                && yeuCau.getThuKyTiepNhan() != null
                 && nguoiDungId.equals(yeuCau.getThuKyTiepNhan().getNguoiDungId());
     }
 
     public boolean laThuKyThamGia(Integer cuocHopId, Integer nguoiDungId) {
-        if (cuocHopId == null || nguoiDungId == null) return false;
+        if (cuocHopId == null || nguoiDungId == null)
+            return false;
 
         return laThuKyBanDau(cuocHopId, nguoiDungId)
                 || coVaiTro(cuocHopId, nguoiDungId, "THU_KY_LANH_DAO")
-                || cuocHopRepository.findById(cuocHopId)
-                        .map(cuocHop -> laThuKyDaNhanBanGiao(
-                                layBanGiaoHoSo(cuocHop, layLanTrinhMoiNhat(cuocHopId)), nguoiDungId))
+                || cuocHopRepository
+                        .findById(cuocHopId)
+                        .map(
+                                cuocHop -> laThuKyDaNhanBanGiao(
+                                        layBanGiaoHoSo(cuocHop, layLanTrinhMoiNhat(cuocHopId)),
+                                        nguoiDungId))
                         .orElse(false);
     }
 
@@ -232,9 +260,12 @@ public class PhanCongXuLyKeHoachService {
     }
 
     private boolean coVaiTro(Integer cuocHopId, Integer nguoiDungId, String vaiTro) {
-        return cuocHopId != null && nguoiDungId != null
+        return cuocHopId != null
+                && nguoiDungId != null
                 && thanhVienCuocHopRepository
                         .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                                cuocHopId, nguoiDungId, vaiTro);
+                                cuocHopId,
+                                nguoiDungId,
+                                vaiTro);
     }
 }

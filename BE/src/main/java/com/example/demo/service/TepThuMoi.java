@@ -21,13 +21,17 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
     private static final int TOI_DA = 2 * 1024 * 1024;
 
     static TepThuMoi doc(TepDinhKem tep, Integer lichHopId) {
-        if (tep == null) return null;
+        if (tep == null)
+            return null;
         if (tep.lichHopId() != null && !Objects.equals(tep.lichHopId(), lichHopId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Lịch họp đã đổi. Tải lại lịch và tạo lại giấy mời.");
         }
         String ten = tep.tenTep().strip();
-        if (ten.contains("/") || ten.contains("\\") || ten.codePoints().anyMatch(Character::isISOControl)) {
+        if (ten.contains("/")
+                || ten.contains("\\")
+                || ten.codePoints().anyMatch(Character::isISOControl)) {
             throw loi("Tên tệp đính kèm không hợp lệ");
         }
         byte[] bytes;
@@ -40,12 +44,15 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
             throw loi("Tệp đính kèm phải có dung lượng tối đa 2 MB");
         }
         String tenThuong = ten.toLowerCase(Locale.ROOT);
-        if (tenThuong.endsWith(".pdf") && bytes.length >= 5
+        if (tenThuong.endsWith(".pdf")
+                && bytes.length >= 5
                 && "%PDF-".equals(new String(bytes, 0, 5, StandardCharsets.US_ASCII))) {
             return new TepThuMoi(ten, bytes, "application/pdf");
         }
         if (tenThuong.endsWith(".docx") && laWord(bytes)) {
-            return new TepThuMoi(ten, bytes,
+            return new TepThuMoi(
+                    ten,
+                    bytes,
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
         }
         throw loi("Tệp đính kèm phải là PDF hoặc Word .docx hợp lệ");
@@ -63,7 +70,8 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
                 coVanBan |= "word/document.xml".equals(tenMuc);
                 for (int soByte = zip.read(boDem); soByte != -1; soByte = zip.read(boDem)) {
                     tongKichThuoc += soByte;
-                    if (tongKichThuoc > 16 * TOI_DA) return false;
+                    if (tongKichThuoc > 16 * TOI_DA)
+                        return false;
                 }
             }
         } catch (IOException | IllegalArgumentException ex) {

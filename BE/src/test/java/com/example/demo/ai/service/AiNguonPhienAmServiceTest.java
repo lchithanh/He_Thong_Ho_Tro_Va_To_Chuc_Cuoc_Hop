@@ -14,38 +14,70 @@ class AiNguonPhienAmServiceTest {
     private final AiQuyenCuocHopService permissions = mock(AiQuyenCuocHopService.class);
     private final AiPhienAmRepository transcripts = mock(AiPhienAmRepository.class);
     private final AiGhiAmRepository recordings = mock(AiGhiAmRepository.class);
-    private final AiNguonPhienAmService service = new AiNguonPhienAmService(permissions, transcripts, recordings);
+    private final AiNguonPhienAmService service = new AiNguonPhienAmService(
+            permissions,
+            transcripts,
+            recordings);
 
     private void setup(String edited, LocalDateTime consent) {
-        when(transcripts.danhSach(170)).thenReturn(List.of(
-            new AiPhienAmRepository.PhienAm(2, 5, "model", "goc", edited, 2)));
-        when(recordings.tep(170, 5)).thenReturn(Optional.of(
-            new AiGhiAmRepository.Tep("file", "audio/mp4", consent)));
+        when(transcripts.danhSach(170))
+                .thenReturn(
+                        List
+                                .of(
+                                        new AiPhienAmRepository.PhienAm(
+                                                2,
+                                                5,
+                                                "model",
+                                                "goc",
+                                                edited,
+                                                2)));
+        when(recordings.tep(170, 5))
+                .thenReturn(
+                        Optional
+                                .of(
+                                        new AiGhiAmRepository.Tep("file", "audio/mp4", consent)));
     }
-    @Test void prefersEdited() {
+
+    @Test
+    void prefersEdited() {
         setup("sua", LocalDateTime.now());
         var result = service.lay(170, 6, 2, 2);
         assertTrue(result.daHieuChinh());
         assertEquals("sua", result.noiDung());
     }
-    @Test void usesOriginal() {
+
+    @Test
+    void usesOriginal() {
         setup(null, LocalDateTime.now());
         assertEquals("goc", service.lay(170, 6, 2, 2).noiDung());
     }
-    @Test void rejectsStale() {
+
+    @Test
+    void rejectsStale() {
         setup("sua", LocalDateTime.now());
-        assertEquals(409, assertThrows(ResponseStatusException.class,
-            () -> service.lay(170, 6, 2, 1)).getStatusCode().value());
+        assertEquals(
+                409,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.lay(170, 6, 2, 1)).getStatusCode().value());
         verifyNoInteractions(recordings);
     }
-    @Test void rejectsMissingConsent() {
+
+    @Test
+    void rejectsMissingConsent() {
         setup(null, null);
-        assertEquals(409, assertThrows(ResponseStatusException.class,
-            () -> service.lay(170, 6, 2, 2)).getStatusCode().value());
+        assertEquals(
+                409,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.lay(170, 6, 2, 2)).getStatusCode().value());
     }
-    @Test void rejectsUnauthorizedBeforeRead() {
+
+    @Test
+    void rejectsUnauthorizedBeforeRead() {
         doThrow(new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN))
-            .when(permissions).kiemTra(170, 17);
+                .when(permissions)
+                .kiemTra(170, 17);
         assertThrows(ResponseStatusException.class, () -> service.lay(170, 17, 2, 2));
         verifyNoInteractions(transcripts, recordings);
     }

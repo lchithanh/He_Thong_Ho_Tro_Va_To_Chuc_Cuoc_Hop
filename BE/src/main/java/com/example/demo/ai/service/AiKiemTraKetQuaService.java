@@ -12,28 +12,48 @@ import java.util.Set;
 @Service
 public class AiKiemTraKetQuaService {
     private final ObjectMapper mapper = new ObjectMapper();
-    private static final Set<String> FIELDS = Set.of("tomTat", "thaoLuan",
-        "quyetDinhDuKien", "vanDeTonDong", "thongTinCanDoiChieu", "nhiemVu", "thongTinThieu");
+    private static final Set<String> FIELDS = Set
+            .of(
+                    "tomTat",
+                    "thaoLuan",
+                    "quyetDinhDuKien",
+                    "vanDeTonDong",
+                    "thongTinCanDoiChieu",
+                    "nhiemVu",
+                    "thongTinThieu");
 
     public AiKetQuaPhanTich kiemTra(String raw) {
-        if (raw == null || raw.isBlank() || raw.length() > 200_000) throw invalid();
+        if (raw == null || raw.isBlank() || raw.length() > 200_000)
+            throw invalid();
         try {
             JsonNode n = mapper.readTree(raw);
-            if (n == null || !n.isObject() || n.size() != FIELDS.size()) throw invalid();
-            for (String field : FIELDS) if (!n.has(field)) throw invalid();
+            if (n == null || !n.isObject() || n.size() != FIELDS.size())
+                throw invalid();
+            for (String field : FIELDS)
+                if (!n.has(field))
+                    throw invalid();
             JsonNode tasks = n.get("nhiemVu");
-            if (!tasks.isArray() || tasks.size() > 100) throw invalid();
+            if (!tasks.isArray() || tasks.size() > 100)
+                throw invalid();
             List<AiKetQuaPhanTich.NhiemVu> result = new ArrayList<>();
             for (JsonNode task : tasks) {
-                if (!task.isObject() || task.size() != 3) throw invalid();
-                result.add(new AiKetQuaPhanTich.NhiemVu(
-                    str(task.get("noiDung"), false), str(task.get("phuTrach"), true),
-                    str(task.get("thoiHan"), true)));
+                if (!task.isObject() || task.size() != 3)
+                    throw invalid();
+                result
+                        .add(
+                                new AiKetQuaPhanTich.NhiemVu(
+                                        str(task.get("noiDung"), false),
+                                        str(task.get("phuTrach"), true),
+                                        str(task.get("thoiHan"), true)));
             }
-            return new AiKetQuaPhanTich(str(n.get("tomTat"), false),
-                strings(n.get("thaoLuan")), strings(n.get("quyetDinhDuKien")),
-                strings(n.get("vanDeTonDong")), strings(n.get("thongTinCanDoiChieu")),
-                List.copyOf(result), strings(n.get("thongTinThieu")));
+            return new AiKetQuaPhanTich(
+                    str(n.get("tomTat"), false),
+                    strings(n.get("thaoLuan")),
+                    strings(n.get("quyetDinhDuKien")),
+                    strings(n.get("vanDeTonDong")),
+                    strings(n.get("thongTinCanDoiChieu")),
+                    List.copyOf(result),
+                    strings(n.get("thongTinThieu")));
         } catch (AiGeminiException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -42,16 +62,20 @@ public class AiKiemTraKetQuaService {
     }
 
     private static List<String> strings(JsonNode n) {
-        if (n == null || !n.isArray() || n.size() > 100) throw invalid();
+        if (n == null || !n.isArray() || n.size() > 100)
+            throw invalid();
         List<String> result = new ArrayList<>();
-        for (JsonNode item : n) result.add(str(item, false));
+        for (JsonNode item : n)
+            result.add(str(item, false));
         return List.copyOf(result);
     }
 
     private static String str(JsonNode n, boolean allowEmpty) {
-        if (n == null || !n.isTextual()) throw invalid();
+        if (n == null || !n.isTextual())
+            throw invalid();
         String s = n.asText().strip();
-        if (s.length() > 20_000 || (!allowEmpty && s.isBlank())) throw invalid();
+        if (s.length() > 20_000 || (!allowEmpty && s.isBlank()))
+            throw invalid();
         return s;
     }
 

@@ -11,7 +11,8 @@ import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 
 final class ThaoTacBienBan {
-    private ThaoTacBienBan() { }
+    private ThaoTacBienBan() {
+    }
 
     static <T> T thucHien(Supplier<T> thaoTac) {
         try {
@@ -24,12 +25,19 @@ final class ThaoTacBienBan {
     }
 
     static void thucHien(Runnable thaoTac) {
-        thucHien(() -> { thaoTac.run(); return null; });
+        thucHien(() -> {
+            thaoTac.run();
+            return null;
+        });
     }
 
     static BienBanCuocHop taoNhap(
-            CuocHop cuocHop, NguoiDung nguoiSoan, String tieuDe,
-            String noiDungGoc, String noiDungChinhThuc, LocalDateTime thoiGian) {
+            CuocHop cuocHop,
+            NguoiDung nguoiSoan,
+            String tieuDe,
+            String noiDungGoc,
+            String noiDungChinhThuc,
+            LocalDateTime thoiGian) {
         BienBanCuocHop bienBan = new BienBanCuocHop();
         bienBan.setTrangThai("NHAP");
         bienBan.setCuocHop(cuocHop);
@@ -41,7 +49,9 @@ final class ThaoTacBienBan {
 
     static void capNhatNoiDung(
             BienBanCuocHop bienBan,
-            String tieuDe, String noiDungGoc, String noiDungChinhThuc) {
+            String tieuDe,
+            String noiDungGoc,
+            String noiDungChinhThuc) {
         if (!coTheChinhSua(bienBan)) {
             throw new IllegalStateException("Chỉ sửa biên bản nháp hoặc bị trả lại");
         }
@@ -55,7 +65,10 @@ final class ThaoTacBienBan {
                 || "BI_TRA_LAI".equals(bienBan.getTrangThai());
     }
 
-    static void trinhDuyet(BienBanCuocHop bienBan, NguoiDung nguoiDuocGiaoDuyet, LocalDateTime thoiGian) {
+    static void trinhDuyet(
+            BienBanCuocHop bienBan,
+            NguoiDung nguoiDuocGiaoDuyet,
+            LocalDateTime thoiGian) {
         if (!coTheChinhSua(bienBan)) {
             throw new IllegalStateException("Chỉ trình biên bản nháp hoặc bị trả lại");
         }

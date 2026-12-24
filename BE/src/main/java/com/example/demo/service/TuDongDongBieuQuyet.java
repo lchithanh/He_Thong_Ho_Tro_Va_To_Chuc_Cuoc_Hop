@@ -15,8 +15,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TuDongDongBieuQuyet {
 
-    private static final Logger LOGGER =
-            LoggerFactory.getLogger(TuDongDongBieuQuyet.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TuDongDongBieuQuyet.class);
 
     private final BieuQuyetRepository bieuQuyetRepository;
     private final BieuQuyetService bieuQuyetService;
@@ -25,10 +24,10 @@ public class TuDongDongBieuQuyet {
     public void dongCacPhienHetHan() {
         for (var phien : bieuQuyetRepository.timPhienDangMoDaHetHan(LocalDateTime.now())) {
             try {
-                bieuQuyetService.dongBieuQuyetHetHan(
-                        phien.getCuocHopId(),
-                        phien.getBieuQuyetId()
-                );
+                bieuQuyetService
+                        .dongBieuQuyetHetHan(
+                                phien.getCuocHopId(),
+                                phien.getBieuQuyetId());
             } catch (RuntimeException ex) {
                 LOGGER.warn("Không thể tự đóng biểu quyết {}", phien.getBieuQuyetId(), ex);
             }

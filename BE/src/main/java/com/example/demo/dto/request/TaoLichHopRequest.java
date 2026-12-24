@@ -7,6 +7,5 @@ public record TaoLichHopRequest(
         Integer phongHopId,
         LocalDateTime thoiGianBatDau,
         LocalDateTime thoiGianKetThuc,
-        String lyDoThayDoi
-) {
+        String lyDoThayDoi) {
 }

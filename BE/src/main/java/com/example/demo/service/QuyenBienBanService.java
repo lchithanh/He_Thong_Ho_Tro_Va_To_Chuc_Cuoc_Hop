@@ -25,7 +25,8 @@ public class QuyenBienBanService {
     public void kiemTraQuyenSoan(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "Chỉ thư ký cuộc họp được bàn giao sau khi duyệt cuối mới được xử lý biên bản");
         }
     }
@@ -33,14 +34,17 @@ public class QuyenBienBanService {
     public void kiemTraQuyenHoSoAi(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ thư ký được bàn giao mới được xử lý hồ sơ AI");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Chỉ thư ký được bàn giao mới được xử lý hồ sơ AI");
     }
 
     public void kiemTraQuyenXem(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!laThuKyCuocHop(cuocHop, nguoiDungId)
                 && !ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem biên bản và lịch sử phiên bản");
         }
     }
@@ -49,7 +53,9 @@ public class QuyenBienBanService {
         var banGiao = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         return phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId)
                 || thanhVienCuocHopRepository
-                .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                        cuocHop.getCuocHopId(), nguoiDungId, "THU_KY");
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
+                                cuocHop.getCuocHopId(),
+                                nguoiDungId,
+                                "THU_KY");
     }
 }

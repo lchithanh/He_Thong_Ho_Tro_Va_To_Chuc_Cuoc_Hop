@@ -14,7 +14,8 @@ import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.YeuCauPheDuyet;
 
 final class ThaoTacCuocHop {
-    private ThaoTacCuocHop() { }
+    private ThaoTacCuocHop() {
+    }
 
     static <T> T thucHien(Supplier<T> thaoTac) {
         try {
@@ -27,7 +28,10 @@ final class ThaoTacCuocHop {
     }
 
     static void thucHien(Runnable thaoTac) {
-        thucHien(() -> { thaoTac.run(); return null; });
+        thucHien(() -> {
+            thaoTac.run();
+            return null;
+        });
     }
 
     static boolean laCuocHopNoiBo(CuocHop cuocHop) {
@@ -56,8 +60,6 @@ final class ThaoTacCuocHop {
     static boolean daDuocPheDuyet(CuocHop cuocHop) {
         return "DA_DUYET".equals(cuocHop.getTrangThai());
     }
-
-
 
     static boolean biTuChoi(CuocHop cuocHop) {
         return "TU_CHOI".equals(cuocHop.getTrangThai());
@@ -107,8 +109,7 @@ final class ThaoTacCuocHop {
 
         if (!coTheCapNhat(cuocHop)) {
             throw new IllegalStateException(
-                    "Cuộc họp không được phép chỉnh sửa"
-            );
+                    "Cuộc họp không được phép chỉnh sửa");
         }
 
         cuocHop.setTieuDe(tieuDe);
@@ -130,8 +131,7 @@ final class ThaoTacCuocHop {
     static void ketThucCuocHop(CuocHop cuocHop) {
         if (!dangDienRa(cuocHop)) {
             throw new IllegalStateException(
-                    "Cuộc họp chưa bắt đầu hoặc đã kết thúc"
-            );
+                    "Cuộc họp chưa bắt đầu hoặc đã kết thúc");
         }
 
         cuocHop.setThoiGianKetThucThucTe(LocalDateTime.now());
@@ -142,8 +142,7 @@ final class ThaoTacCuocHop {
     static void huyCuocHop(CuocHop cuocHop) {
         if (!coTheHuy(cuocHop)) {
             throw new IllegalStateException(
-                    "Cuộc họp không thể hủy"
-            );
+                    "Cuộc họp không thể hủy");
         }
 
         cuocHop.setTrangThai("DA_HUY");
@@ -188,17 +187,25 @@ final class ThaoTacCuocHop {
     }
 
     static boolean coTheLapLich(CuocHop cuocHop) {
-        return daDuocPheDuyet(cuocHop) && "THU_KY_TO_CHUC".equals(cuocHop.getBuocXuLyHienTai())
-                && !daBatDau(cuocHop) && !daKetThuc(cuocHop);
+        return daDuocPheDuyet(cuocHop)
+                && "THU_KY_TO_CHUC".equals(cuocHop.getBuocXuLyHienTai())
+                && !daBatDau(cuocHop)
+                && !daKetThuc(cuocHop);
     }
 
     static LichHop lichHienHanh(CuocHop cuocHop) {
-        return cuocHop.getDanhSachLichHop().stream().filter(ThaoTacLichHop::daXacNhan)
-                .max(java.util.Comparator.comparing(LichHop::getLichHopId)).orElse(null);
+        return cuocHop
+                .getDanhSachLichHop()
+                .stream()
+                .filter(ThaoTacLichHop::daXacNhan)
+                .max(java.util.Comparator.comparing(LichHop::getLichHopId))
+                .orElse(null);
     }
 
     static boolean choXacNhanDoiLich(CuocHop cuocHop) {
-        return cuocHop.getDanhSachLichHop().stream()
+        return cuocHop
+                .getDanhSachLichHop()
+                .stream()
                 .anyMatch(lich -> lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich));
     }
 
@@ -209,8 +216,10 @@ final class ThaoTacCuocHop {
     static boolean coLichDaXacNhan(CuocHop cuocHop) {
         return !choXacNhanDoiLich(cuocHop) && lichHienHanh(cuocHop) != null;
     }
+
     static boolean coLichMoiThamDu(CuocHop cuocHop, YeuCauPheDuyet yeuCau) {
-        if (!coTheLapLich(cuocHop) || yeuCau == null
+        if (!coTheLapLich(cuocHop)
+                || yeuCau == null
                 || yeuCau.getTrangThai() != YeuCauPheDuyet.TrangThai.DA_DUYET) {
             return false;
         }
@@ -226,10 +235,16 @@ final class ThaoTacCuocHop {
     }
 
     static CuocHop taoDeXuatNhap(
-            String maCuocHop, NguoiDung nguoiDeXuat,
-            String tieuDe, String mucTieu, String noiDungDuKien,
-            String loaiHinh, String phamVi, PhongBan phongBan,
-            NguoiDung nguoiChuTri, boolean coKhachNgoai) {
+            String maCuocHop,
+            NguoiDung nguoiDeXuat,
+            String tieuDe,
+            String mucTieu,
+            String noiDungDuKien,
+            String loaiHinh,
+            String phamVi,
+            PhongBan phongBan,
+            NguoiDung nguoiChuTri,
+            boolean coKhachNgoai) {
         CuocHop ch = new CuocHop();
         ch.setTrangThai("NHAP");
         ch.setBuocXuLyHienTai("NHAP");
@@ -245,9 +260,14 @@ final class ThaoTacCuocHop {
 
     static void capNhatDeXuat(
             CuocHop cuocHop,
-            String tieuDe, String mucTieu, String noiDungDuKien,
-            String loaiHinh, String phamVi, PhongBan phongBan,
-            NguoiDung chuTri, boolean coKhachNgoai) {
+            String tieuDe,
+            String mucTieu,
+            String noiDungDuKien,
+            String loaiHinh,
+            String phamVi,
+            PhongBan phongBan,
+            NguoiDung chuTri,
+            boolean coKhachNgoai) {
         if (!laDeXuatNhap(cuocHop)) {
             throw new IllegalStateException("Chỉ được sửa đề xuất khi còn nháp");
         }
@@ -259,18 +279,32 @@ final class ThaoTacCuocHop {
 
     static void capNhatKeHoach(
             CuocHop cuocHop,
-            String tieuDe, String mucTieu, String noiDungDuKien,
-            String loaiHinh, NguoiDung chuTri, boolean coKhachNgoai) {
+            String tieuDe,
+            String mucTieu,
+            String noiDungDuKien,
+            String loaiHinh,
+            NguoiDung chuTri,
+            boolean coKhachNgoai) {
         kiemTraDangLapKeHoach(cuocHop);
-        capNhatThongTin(cuocHop, tieuDe, mucTieu, noiDungDuKien, loaiHinh, cuocHop.getPhamViCuocHop());
+        capNhatThongTin(
+                cuocHop,
+                tieuDe,
+                mucTieu,
+                noiDungDuKien,
+                loaiHinh,
+                cuocHop.getPhamViCuocHop());
         cuocHop.setNguoiChuTri(chuTri);
         cuocHop.setCoKhachMoiBenNgoai(coKhachNgoai);
     }
 
     // Giữ lịch đã công bố nếu nội dung thay đổi nhưng hình thức và khách ngoài không đổi.
-    static void kiemTraThayDoiKeHoachVoiLich(CuocHop cuocHop, String loaiHinh, boolean coKhachNgoai) {
+    static void kiemTraThayDoiKeHoachVoiLich(
+            CuocHop cuocHop,
+            String loaiHinh,
+            boolean coKhachNgoai) {
         boolean thayDoiHinhThuc = !Objects.equals(cuocHop.getLoaiHinh(), loaiHinh);
-        boolean thayDoiKhachNgoai = Boolean.TRUE.equals(cuocHop.getCoKhachMoiBenNgoai()) != coKhachNgoai;
+        boolean thayDoiKhachNgoai = Boolean.TRUE
+                .equals(cuocHop.getCoKhachMoiBenNgoai()) != coKhachNgoai;
         if ((thayDoiHinhThuc || thayDoiKhachNgoai) && lichHienHanh(cuocHop) != null) {
             throw new IllegalStateException(
                     "Phải hủy lịch đã xác nhận và thông báo người được mời trước khi đổi hình thức họp hoặc khai báo khách ngoài");
@@ -296,17 +330,25 @@ final class ThaoTacCuocHop {
 
     static void trinhKeHoach(CuocHop cuocHop, String buocChoDuyet) {
         kiemTraDangLapKeHoach(cuocHop);
-        if (buocChoDuyet == null || !java.util.Set.of(
-                "CHO_TRUONG_PHONG", "CHO_TRUONG_NHOM", "CHO_LANH_DAO", "CHO_THU_KY_LANH_DAO")
-                .contains(buocChoDuyet)) {
+        if (buocChoDuyet == null
+                || !java.util.Set
+                        .of(
+                                "CHO_TRUONG_PHONG",
+                                "CHO_TRUONG_NHOM",
+                                "CHO_LANH_DAO",
+                                "CHO_THU_KY_LANH_DAO")
+                        .contains(buocChoDuyet)) {
             throw new IllegalArgumentException("Bước trình kế hoạch không hợp lệ");
         }
         cuocHop.setBuocXuLyHienTai(buocChoDuyet);
     }
 
     static void dongYTrinhCapTren(CuocHop cuocHop) {
-        kiemTraBuocKeHoach(cuocHop, "CHO_TRUONG_NHOM".equals(cuocHop.getBuocXuLyHienTai())
-                ? "CHO_TRUONG_NHOM" : "CHO_TRUONG_PHONG");
+        kiemTraBuocKeHoach(
+                cuocHop,
+                "CHO_TRUONG_NHOM".equals(cuocHop.getBuocXuLyHienTai())
+                        ? "CHO_TRUONG_NHOM"
+                        : "CHO_TRUONG_PHONG");
         cuocHop.setBuocXuLyHienTai("CHO_GUI_CAP_TREN");
     }
 
@@ -341,8 +383,13 @@ final class ThaoTacCuocHop {
 
     static void traLaiKeHoach(CuocHop cuocHop) {
         kiemTraKeHoachChuaDienRa(cuocHop);
-        if (!java.util.Set.of("CHO_TRUONG_PHONG", "CHO_TRUONG_NHOM", "CHO_LANH_DAO",
-                "CHO_THU_KY_LANH_DAO", "THU_KY_LANH_DAO_XU_LY")
+        if (!java.util.Set
+                .of(
+                        "CHO_TRUONG_PHONG",
+                        "CHO_TRUONG_NHOM",
+                        "CHO_LANH_DAO",
+                        "CHO_THU_KY_LANH_DAO",
+                        "THU_KY_LANH_DAO_XU_LY")
                 .contains(cuocHop.getBuocXuLyHienTai())) {
             throw new IllegalStateException("Kế hoạch không ở bước được phép trả lại");
         }
@@ -357,13 +404,16 @@ final class ThaoTacCuocHop {
     }
 
     static void moLaiKeHoachBiTuChoi(CuocHop cuocHop) {
-        if (!"TU_CHOI".equals(cuocHop.getTrangThai()) || !"KET_THUC".equals(cuocHop.getBuocXuLyHienTai())
-                || daBatDau(cuocHop) || daKetThuc(cuocHop)) {
+        if (!"TU_CHOI".equals(cuocHop.getTrangThai())
+                || !"KET_THUC".equals(cuocHop.getBuocXuLyHienTai())
+                || daBatDau(cuocHop)
+                || daKetThuc(cuocHop)) {
             throw new IllegalStateException("Chỉ mở lại kế hoạch bị từ chối và chưa bắt đầu");
         }
         cuocHop.setTrangThai("DANG_CHUAN_BI");
         cuocHop.setBuocXuLyHienTai("LAP_KE_HOACH");
-        if (cuocHop.getDeXuat() != null) cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
+        if (cuocHop.getDeXuat() != null)
+            cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
     }
 
     static void moLaiDeBoSungKhachNgoai(CuocHop cuocHop) {
@@ -383,7 +433,9 @@ final class ThaoTacCuocHop {
     }
 
     private static void kiemTraKeHoachChuaDienRa(CuocHop cuocHop) {
-        if (!"DANG_CHUAN_BI".equals(cuocHop.getTrangThai()) || daBatDau(cuocHop) || daKetThuc(cuocHop)) {
+        if (!"DANG_CHUAN_BI".equals(cuocHop.getTrangThai())
+                || daBatDau(cuocHop)
+                || daKetThuc(cuocHop)) {
             throw new IllegalStateException("Kế hoạch không còn được phép xử lý");
         }
     }
@@ -403,6 +455,5 @@ final class ThaoTacCuocHop {
             throw new IllegalStateException("Kế hoạch chưa được trình đến người duyệt");
         }
     }
-    
-    
+
 }

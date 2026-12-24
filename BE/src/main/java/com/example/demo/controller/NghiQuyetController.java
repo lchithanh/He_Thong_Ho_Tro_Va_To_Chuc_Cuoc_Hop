@@ -39,7 +39,8 @@ public class NghiQuyetController {
     private final NghiQuyetService nghiQuyet;
     private final NguoiDungHienTaiService nguoiDung;
 
-    public record YeuCauSua(String lyDo) {}
+    public record YeuCauSua(String lyDo) {
+    }
 
     @GetMapping("/nghi-quyet/cua-toi")
     public List<NghiQuyetResponses.CuocHopCoNghiQuyet> cuaToi(Authentication auth) {
@@ -53,46 +54,81 @@ public class NghiQuyetController {
 
     @PostMapping(value = NGHI_QUYET, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Integer> tao(@PathVariable Integer cuocHopId,
-            @RequestParam(required = false) Integer nghiQuyetChaId, @RequestParam String tieuDe,
-            @RequestParam MultipartFile tep, Authentication auth) {
-        return Map.of("nghiQuyetId", nghiQuyet.tao(cuocHopId, nguoiDung.layNguoiDungId(auth),
-                new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null), tep));
+    public Map<String, Integer> tao(
+            @PathVariable Integer cuocHopId,
+            @RequestParam(required = false) Integer nghiQuyetChaId,
+            @RequestParam String tieuDe,
+            @RequestParam MultipartFile tep,
+            Authentication auth) {
+        return Map
+                .of(
+                        "nghiQuyetId",
+                        nghiQuyet
+                                .tao(
+                                        cuocHopId,
+                                        nguoiDung.layNguoiDungId(auth),
+                                        new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null),
+                                        tep));
     }
 
     @PutMapping(value = NGHI_QUYET + "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void sua(@PathVariable Integer cuocHopId, @PathVariable Integer id,
-            @RequestParam(required = false) Integer nghiQuyetChaId, @RequestParam String tieuDe,
-            @RequestParam(required = false) MultipartFile tep, Authentication auth) {
-        nghiQuyet.sua(cuocHopId, id, nguoiDung.layNguoiDungId(auth),
-                new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null), tep);
+    public void sua(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer id,
+            @RequestParam(required = false) Integer nghiQuyetChaId,
+            @RequestParam String tieuDe,
+            @RequestParam(required = false) MultipartFile tep,
+            Authentication auth) {
+        nghiQuyet
+                .sua(
+                        cuocHopId,
+                        id,
+                        nguoiDung.layNguoiDungId(auth),
+                        new NghiQuyetRequests.NoiDung(nghiQuyetChaId, tieuDe, null),
+                        tep);
     }
 
     @DeleteMapping(NGHI_QUYET + "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void xoa(@PathVariable Integer cuocHopId, @PathVariable Integer id, Authentication auth) {
+    public void xoa(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer id,
+            Authentication auth) {
         nghiQuyet.xoa(cuocHopId, id, nguoiDung.layNguoiDungId(auth));
     }
 
     @PostMapping(NGHI_QUYET + "/{id}/cong-bo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void congBo(@PathVariable Integer cuocHopId, @PathVariable Integer id, Authentication auth) {
+    public void congBo(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer id,
+            Authentication auth) {
         nghiQuyet.congBo(cuocHopId, id, nguoiDung.layNguoiDungId(auth));
     }
 
     @GetMapping(NGHI_QUYET + "/{id}/tep")
-    public ResponseEntity<byte[]> tep(@PathVariable Integer cuocHopId, @PathVariable Integer id, @RequestParam(defaultValue="false") boolean xemTruoc, Authentication auth) {
+    public ResponseEntity<byte[]> tep(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer id,
+            @RequestParam(defaultValue = "false") boolean xemTruoc,
+            Authentication auth) {
         var tep = nghiQuyet.taiTep(cuocHopId, id, nguoiDung.layNguoiDungId(auth));
         kho.ghi(cuocHopId, nguoiDung.layNguoiDungId(auth), tep.tenFile(), xemTruoc);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.APPLICATION_PDF)
                 .body(tep.noiDung());
     }
 
     @PostMapping(NGHI_QUYET + "/{id}/yeu-cau-sua")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void yeuCauSua(@PathVariable Integer cuocHopId, @PathVariable Integer id,
-            @RequestBody YeuCauSua request, Authentication auth) {
+    public void yeuCauSua(
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer id,
+            @RequestBody YeuCauSua request,
+            Authentication auth) {
         nghiQuyet.yeuCauSua(cuocHopId, id, nguoiDung.layNguoiDungId(auth), request.lyDo());
     }
 }

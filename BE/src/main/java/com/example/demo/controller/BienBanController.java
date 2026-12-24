@@ -43,16 +43,22 @@ public class BienBanController {
 
     @GetMapping("/{bienBanId}/doi-chieu-ket-qua")
     public com.example.demo.dto.response.DoiChieuBienBanResponses.BaoCao doiChieuKetQua(
-            @PathVariable("bienBanId") Integer bienBanId, Authentication auth) {
-        return doiChieuBienBanService.kiemTraBanDaLuu(bienBanId, nguoiDungHienTaiService.layNguoiDungId(auth));
+            @PathVariable("bienBanId") Integer bienBanId,
+            Authentication auth) {
+        return doiChieuBienBanService
+                .kiemTraBanDaLuu(bienBanId, nguoiDungHienTaiService.layNguoiDungId(auth));
     }
+
     private final com.example.demo.service.GoiYKetQuaBienBanService goiYKetQuaBienBanService;
 
     @GetMapping("/cuoc-hop/{cuocHopId}/goi-y-ket-qua")
     public List<com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY> layGoiYKetQua(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication auth) {
-        return goiYKetQuaBienBanService.layGoiY(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication auth) {
+        return goiYKetQuaBienBanService
+                .layGoiY(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
     }
+
     private final TaiLieuBienBanService taiLieuBienBanService;
 
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
@@ -67,10 +73,11 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        BienBanResponse response = bienBanService.taoBienBan(
-                cuocHopId,
-                request,
-                nguoiDungId);
+        BienBanResponse response = bienBanService
+                .taoBienBan(
+                        cuocHopId,
+                        request,
+                        nguoiDungId);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -86,10 +93,11 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        BienBanResponse response = bienBanService.capNhatBienBan(
-                bienBanId,
-                request,
-                nguoiDungId);
+        BienBanResponse response = bienBanService
+                .capNhatBienBan(
+                        bienBanId,
+                        request,
+                        nguoiDungId);
 
         return ResponseEntity.ok(response);
     }
@@ -102,8 +110,8 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        BienBanResponse response =
-                bienBanService.layBienBanTheoCuocHop(
+        BienBanResponse response = bienBanService
+                .layBienBanTheoCuocHop(
                         cuocHopId,
                         nguoiDungId);
 
@@ -116,49 +124,66 @@ public class BienBanController {
     }
 
     @GetMapping("/da-phat-hanh-cua-toi")
-    public List<BienBanDaPhatHanhResponse> layBienBanDaPhatHanhCuaToi(Authentication authentication) {
+    public List<BienBanDaPhatHanhResponse> layBienBanDaPhatHanhCuaToi(
+            Authentication authentication) {
         Integer nguoiDungId = nguoiDungHienTaiService.layNguoiDungId(authentication);
         return bienBanService.layBienBanDaPhatHanhCuaToi(nguoiDungId);
     }
 
     @PostMapping(value = "/cuoc-hop/{cuocHopId}/tai-lieu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Integer>> taiLenTaiLieu(
-            @PathVariable Integer cuocHopId, @RequestParam("file") MultipartFile file, Authentication auth) {
-        Integer taiLieuId = taiLieuBienBanService.taiLen(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), file);
+            @PathVariable Integer cuocHopId,
+            @RequestParam("file") MultipartFile file,
+            Authentication auth) {
+        Integer taiLieuId = taiLieuBienBanService
+                .taiLen(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth), file);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("taiLieuId", taiLieuId));
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/tai-lieu")
-    public List<TaiLieuBienBanResponse> layTaiLieu(@PathVariable Integer cuocHopId, Authentication auth) {
-        return taiLieuBienBanService.layDanhSach(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
+    public List<TaiLieuBienBanResponse> layTaiLieu(
+            @PathVariable Integer cuocHopId,
+            Authentication auth) {
+        return taiLieuBienBanService
+                .layDanhSach(cuocHopId, nguoiDungHienTaiService.layNguoiDungId(auth));
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/tai-lieu/{taiLieuId}/tai-xuong")
     public ResponseEntity<byte[]> taiXuongTaiLieu(
-            @PathVariable Integer cuocHopId, @PathVariable Integer taiLieuId, Authentication auth) {
-        var tep = taiLieuBienBanService.taiXuong(cuocHopId, taiLieuId, nguoiDungHienTaiService.layNguoiDungId(auth));
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename(tep.tenFile(), StandardCharsets.UTF_8).build().toString())
+            @PathVariable Integer cuocHopId,
+            @PathVariable Integer taiLieuId,
+            Authentication auth) {
+        var tep = taiLieuBienBanService
+                .taiXuong(cuocHopId, taiLieuId, nguoiDungHienTaiService.layNguoiDungId(auth));
+        return ResponseEntity
+                .ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition
+                                .attachment()
+                                .filename(tep.tenFile(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString())
                 .body(tep.noiDung());
     }
 
     @GetMapping("/{bienBanId}/phien-ban")
-    public ResponseEntity<List<PhienBanBienBanResponse>>
-            layLichSuPhienBan(
-                    @PathVariable("bienBanId") Integer bienBanId,
-                    Authentication authentication) {
+    public ResponseEntity<List<PhienBanBienBanResponse>> layLichSuPhienBan(
+            @PathVariable("bienBanId") Integer bienBanId,
+            Authentication authentication) {
 
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        List<PhienBanBienBanResponse> response =
-                bienBanService.layLichSuPhienBan(
+        List<PhienBanBienBanResponse> response = bienBanService
+                .layLichSuPhienBan(
                         bienBanId,
                         nguoiDungId);
 
         return ResponseEntity.ok(response);
     }
+
     @PostMapping("/{bienBanId}/trinh-duyet")
     public ResponseEntity<Map<String, Object>> trinhBienBan(
             @PathVariable("bienBanId") Integer bienBanId,
@@ -168,17 +193,26 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        Integer yeuCauId = quyTrinhBienBanService.trinhBienBan(
-                bienBanId,
-                nguoiDungId,
-                request.getGhiChuTrinh());
+        Integer yeuCauId = quyTrinhBienBanService
+                .trinhBienBan(
+                        bienBanId,
+                        nguoiDungId,
+                        request.getGhiChuTrinh());
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Trình duyệt biên bản thành công",
-                "bienBanId", bienBanId,
-                "yeuCauPheDuyetId", yeuCauId,
-                "trangThai", "CHO_DUYET"));
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Trình duyệt biên bản thành công",
+                                        "bienBanId",
+                                        bienBanId,
+                                        "yeuCauPheDuyetId",
+                                        yeuCauId,
+                                        "trangThai",
+                                        "CHO_DUYET"));
     }
+
     @PostMapping("/{bienBanId}/phe-duyet")
     public ResponseEntity<Map<String, Object>> pheDuyetBienBan(
             @PathVariable("bienBanId") Integer bienBanId,
@@ -188,16 +222,23 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        quyTrinhBienBanService.pheDuyetBienBan(
-                bienBanId,
-                request.getYeuCauPheDuyetId(),
-                nguoiDungId,
-                request.getYKien());
+        quyTrinhBienBanService
+                .pheDuyetBienBan(
+                        bienBanId,
+                        request.getYeuCauPheDuyetId(),
+                        nguoiDungId,
+                        request.getYKien());
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Biên bản đã được chủ trì duyệt và chờ thư ký phát hành",
-                "bienBanId", bienBanId,
-                "trangThai", "DA_PHE_DUYET"));
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Biên bản đã được chủ trì duyệt và chờ thư ký phát hành",
+                                        "bienBanId",
+                                        bienBanId,
+                                        "trangThai",
+                                        "DA_PHE_DUYET"));
     }
 
     @PostMapping("/{bienBanId}/tra-lai")
@@ -209,17 +250,25 @@ public class BienBanController {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
 
-        quyTrinhBienBanService.traLaiBienBan(
-                bienBanId,
-                request.getYeuCauPheDuyetId(),
-                nguoiDungId,
-                request.getYKien());
+        quyTrinhBienBanService
+                .traLaiBienBan(
+                        bienBanId,
+                        request.getYeuCauPheDuyetId(),
+                        nguoiDungId,
+                        request.getYKien());
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Trả lại biên bản để chỉnh sửa thành công",
-                "bienBanId", bienBanId,
-                "trangThai", "BI_TRA_LAI"));
+        return ResponseEntity
+                .ok(
+                        Map
+                                .of(
+                                        "message",
+                                        "Trả lại biên bản để chỉnh sửa thành công",
+                                        "bienBanId",
+                                        bienBanId,
+                                        "trangThai",
+                                        "BI_TRA_LAI"));
     }
+
     @GetMapping("/cho-toi-duyet")
     public List<BienBanChoDuyetResponse> layBienBanChoToiDuyet(
             Authentication authentication) {
@@ -234,7 +283,8 @@ public class BienBanController {
             Authentication authentication) {
         Integer nguoiDungId = nguoiDungHienTaiService
                 .layNguoiDungId(authentication);
-        return ResponseEntity.ok(
-                bienBanService.phatHanhBienBan(cuocHopId, nguoiDungId));
+        return ResponseEntity
+                .ok(
+                        bienBanService.phatHanhBienBan(cuocHopId, nguoiDungId));
     }
 }

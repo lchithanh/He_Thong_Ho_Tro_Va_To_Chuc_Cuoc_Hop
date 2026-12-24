@@ -4,9 +4,12 @@ import java.util.Objects;
 
 /** Kiểm tra lần trình đang chỉnh sửa trước khi tạo yêu cầu mới. */
 final class QuyTacTrinhLaiKeHoach {
-    enum KetQua { HOP_LE, SAI_LAN_TRINH, THIEU_GIAI_TRINH }
+    enum KetQua {
+        HOP_LE, SAI_LAN_TRINH, THIEU_GIAI_TRINH
+    }
 
-    private QuyTacTrinhLaiKeHoach() { }
+    private QuyTacTrinhLaiKeHoach() {
+    }
 
     static KetQua kiemTra(Integer idMoiNhat, Integer idDaXem, boolean biTraLai, String ghiChu) {
         if ((biTraLai || idDaXem != null) && !Objects.equals(idMoiNhat, idDaXem)) {

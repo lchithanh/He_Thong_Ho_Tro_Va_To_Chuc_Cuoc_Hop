@@ -13,6 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class LoiNghiepVuCuocHopHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ProblemDetail> phanHoi(ResponseStatusException loi) {
-        return ResponseEntity.status(loi.getStatusCode()).headers(loi.getHeaders()).body(loi.getBody());
+        return ResponseEntity
+                .status(loi.getStatusCode())
+                .headers(loi.getHeaders())
+                .body(loi.getBody());
     }
 }

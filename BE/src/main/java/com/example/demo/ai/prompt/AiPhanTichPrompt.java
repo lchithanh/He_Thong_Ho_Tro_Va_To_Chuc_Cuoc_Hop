@@ -1,7 +1,8 @@
 package com.example.demo.ai.prompt;
 
 public final class AiPhanTichPrompt {
-    private AiPhanTichPrompt() {}
+    private AiPhanTichPrompt() {
+    }
 
     public static final String VERSION = "6A.5-1";
     public static final String TEXT = """

@@ -28,9 +28,9 @@ public class PhanQuyenPheDuyetService {
 
     String buocChoNguoiDuyet(YeuCauPheDuyet yc) {
         return switch (Objects.toString(yc.getCapPheDuyet(), "")) {
-            case "TRUONG_PHONG" -> "CHO_TRUONG_PHONG";
-            case "LANH_DAO" -> "CHO_LANH_DAO";
-            default -> null;
+        case "TRUONG_PHONG" -> "CHO_TRUONG_PHONG";
+        case "LANH_DAO" -> "CHO_LANH_DAO";
+        default -> null;
         };
     }
 
@@ -41,13 +41,18 @@ public class PhanQuyenPheDuyetService {
         }
         CuocHop ch = yc.getCuocHop();
         if ("TRUONG_PHONG".equals(yc.getCapPheDuyet())) {
-            boolean canTrinhCapTren = QuyTacDuyetKeHoach.canTrinhCapTren(
-                    phanQuyenCuocHopService.coVaiTro(ch.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
-                    ch.getPhamViCuocHop(), coKhachNgoai(ch));
+            boolean canTrinhCapTren = QuyTacDuyetKeHoach
+                    .canTrinhCapTren(
+                            phanQuyenCuocHopService
+                                    .coVaiTro(ch.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
+                            ch.getPhamViCuocHop(),
+                            coKhachNgoai(ch));
             if (canTrinhCapTren) {
                 if (!ThaoTacCuocHop.laNguoiDeXuat(ch, nguoiId)
                         || !phanQuyenCuocHopService.laTruongPhong(nguoiId)) {
-                    throw loi(HttpStatus.FORBIDDEN, "Chỉ trưởng phòng đề xuất được đồng ý chuyển hồ sơ lên cấp trên");
+                    throw loi(
+                            HttpStatus.FORBIDDEN,
+                            "Chỉ trưởng phòng đề xuất được đồng ý chuyển hồ sơ lên cấp trên");
                 }
             } else {
                 kiemTraTruongPhongNoiBo(ch, nguoiId);
@@ -56,30 +61,41 @@ public class PhanQuyenPheDuyetService {
             if (!phanQuyenCuocHopService.coVaiTro(nguoiId, "LANH_DAO")) {
                 throw loi(HttpStatus.FORBIDDEN, "Người duyệt không còn vai trò lãnh đạo");
             }
-        } else throw loi(HttpStatus.CONFLICT, "Yêu cầu cũ chưa có cấp duyệt, cần rà soát chuyển đổi");
+        } else
+            throw loi(HttpStatus.CONFLICT, "Yêu cầu cũ chưa có cấp duyệt, cần rà soát chuyển đổi");
     }
 
     void kiemTraTruongPhongNoiBo(CuocHop ch, Integer nguoiId) {
-        if (!ThaoTacCuocHop.laCuocHopNoiBo(ch) || coKhachNgoai(ch) || ch.getPhongBanChuTri() == null
+        if (!ThaoTacCuocHop.laCuocHopNoiBo(ch)
+                || coKhachNgoai(ch)
+                || ch.getPhongBanChuTri() == null
                 || !ThaoTacCuocHop.laNguoiDeXuat(ch, nguoiId)
                 || phanQuyenCuocHopService.coVaiTro(nguoiId, "LANH_DAO")
-                || !phanQuyenCuocHopService.laTruongPhongCuaPhongBan(
-                        nguoiId, ch.getPhongBanChuTri().getPhongBanId())) {
-            throw loi(HttpStatus.FORBIDDEN, "Trưởng phòng chỉ duyệt nội bộ phòng mình, không có khách ngoài");
+                || !phanQuyenCuocHopService
+                        .laTruongPhongCuaPhongBan(
+                                nguoiId,
+                                ch.getPhongBanChuTri().getPhongBanId())) {
+            throw loi(
+                    HttpStatus.FORBIDDEN,
+                    "Trưởng phòng chỉ duyệt nội bộ phòng mình, không có khách ngoài");
         }
     }
 
     boolean coKhachNgoai(CuocHop ch) {
         return Boolean.TRUE.equals(ch.getCoKhachMoiBenNgoai())
-                || khachMoiCuocHopRepository.existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(
-                        ch.getCuocHopId(), "DA_HUY");
+                || khachMoiCuocHopRepository
+                        .existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(
+                                ch.getCuocHopId(),
+                                "DA_HUY");
     }
 
     void kiemTraThuKyNhan(YeuCauPheDuyet yc, Integer nguoiId) {
         if (yc.getThuKyTiepNhan() == null
                 || !Objects.equals(nguoiId, yc.getThuKyTiepNhan().getNguoiDungId())
                 || !phanQuyenCuocHopService.coVaiTro(nguoiId, "THU_KY")) {
-            throw loi(HttpStatus.FORBIDDEN, "Chỉ người được phân công rà soát mới được xử lý hồ sơ");
+            throw loi(
+                    HttpStatus.FORBIDDEN,
+                    "Chỉ người được phân công rà soát mới được xử lý hồ sơ");
         }
     }
 

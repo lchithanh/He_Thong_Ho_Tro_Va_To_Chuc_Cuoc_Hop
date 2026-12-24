@@ -1,4 +1,5 @@
 package com.example.demo.entity;
+
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public class VaiTro {
 
     @Column(name = "trang_thai", nullable = false, length = 20)
     private String trangThai = "HOAT_DONG";
- // Danh sách người dùng được gán vai trò này
+    // Danh sách người dùng được gán vai trò này
     @OneToMany(mappedBy = "vaiTro", fetch = FetchType.LAZY)
     private List<NguoiDungVaiTro> danhSachNguoiDungVaiTro = new ArrayList<>();
 }

@@ -29,23 +29,37 @@ public class DanhMucDeXuatService {
     @Transactional(readOnly = true)
     public NoiDungDeXuatGoc layNoiDungGoc(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var ch = cuocHopRepository.findById(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        var ch = cuocHopRepository
+                .findById(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
         if (!phanQuyenCuocHopService.coQuyenXemChiTietDeXuat(ch, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem đề xuất");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền xem đề xuất");
         }
         var deXuat = ch.getDeXuat();
-        if (deXuat == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hồ sơ chưa có đề xuất gốc");
-        return new NoiDungDeXuatGoc(deXuat.getTieuDe(), deXuat.getMucTieu(), deXuat.getNoiDungDuKien(),
-                deXuat.getLoaiHinh(), deXuat.getThoiLuongDuKienPhut(),
-                deXuat.getNguoiDeXuat().getHoTen(), ThongTinBoSungDeXuatDto.tu(deXuat.getThongTinBoSung()));
+        if (deXuat == null)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hồ sơ chưa có đề xuất gốc");
+        return new NoiDungDeXuatGoc(
+                deXuat.getTieuDe(),
+                deXuat.getMucTieu(),
+                deXuat.getNoiDungDuKien(),
+                deXuat.getLoaiHinh(),
+                deXuat.getThoiLuongDuKienPhut(),
+                deXuat.getNguoiDeXuat().getHoTen(),
+                ThongTinBoSungDeXuatDto.tu(deXuat.getThongTinBoSung()));
     }
 
     @Transactional(readOnly = true)
     public DanhMucDeXuat layDanhMucDeXuat(Integer nguoiDungId) {
         phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDungId);
         var nhanSu = truyVanDanhMucDeXuat.layNhanSu();
-        var phongBan = phongBanRepository.findByTrangThaiOrderByTenPhongBanAsc("HOAT_DONG").stream()
+        var phongBan = phongBanRepository
+                .findByTrangThaiOrderByTenPhongBanAsc("HOAT_DONG")
+                .stream()
                 .map(phong -> new PhongBanDeXuat(phong.getPhongBanId(), phong.getTenPhongBan()))
                 .toList();
         var phongHop = truyVanDanhMucDeXuat.layPhongHop();

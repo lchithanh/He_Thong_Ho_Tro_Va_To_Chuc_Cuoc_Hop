@@ -46,15 +46,10 @@ public class PhongBan {
 
     @Column(name = "ngay_tao", insertable = false, updatable = false)
     private LocalDateTime ngayTao;
-    
-    
- // Thông tin người được phân công làm trưởng phòng
+
+    // Thông tin người được phân công làm trưởng phòng
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "truong_phong_id",
-        insertable = false,
-        updatable = false
-    )
+    @JoinColumn(name = "truong_phong_id", insertable = false, updatable = false)
     private NguoiDung truongPhong;
 
     // Danh sách người dùng thuộc phòng ban

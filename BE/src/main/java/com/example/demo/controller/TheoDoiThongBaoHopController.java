@@ -15,8 +15,11 @@ import lombok.RequiredArgsConstructor;
 public class TheoDoiThongBaoHopController {
     private final TheoDoiThongBaoHopService service;
     private final NguoiDungHienTaiService nguoiDung;
+
     @GetMapping
-    public List<TheoDoiThongBaoHopResponses.Muc> xem(@PathVariable Integer cuocHopId, Authentication auth) {
+    public List<TheoDoiThongBaoHopResponses.Muc> xem(
+            @PathVariable Integer cuocHopId,
+            Authentication auth) {
         return service.xem(cuocHopId, nguoiDung.layNguoiDungId(auth));
     }
 }

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 public class MoRongKetLuanController {
     private final MoRongKetLuanService service;
     private final NguoiDungHienTaiService nguoiDung;
+
     @GetMapping("/phien-ban")
     public Object phienBan(@PathVariable Integer cuocHopId, Authentication auth) {
         return service.lichSu(cuocHopId, nguoiDung.layNguoiDungId(auth));

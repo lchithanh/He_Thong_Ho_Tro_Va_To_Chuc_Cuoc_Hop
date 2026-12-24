@@ -17,22 +17,33 @@ public class NoiDungLoiMoiKhachService {
     private final NoiDungLoiMoiKhachRepository truyVanNoiDungLoiMoiKhach;
 
     TepCongBo taiGiayMoi(KhachMoiCuocHop loiMoi) {
-        return truyVanNoiDungLoiMoiKhach.taiGiayMoi(loiMoi.getKhachMoiCuocHopId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tệp giấy mời"));
+        return truyVanNoiDungLoiMoiKhach
+                .taiGiayMoi(loiMoi.getKhachMoiCuocHopId())
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy tệp giấy mời"));
     }
 
     ThuMoiCongBo thuMoi(KhachMoiCuocHop loiMoi) {
         return truyVanNoiDungLoiMoiKhach.thuMoi(loiMoi.getKhachMoiCuocHopId()).orElse(null);
     }
 
-    void luuNoiDungThuMoi(KhachMoiCuocHop loiMoi, String tieuDe, NoiDungThuMoi thuMoi, TepThuMoi tep) {
-        truyVanNoiDungLoiMoiKhach.luuNoiDungThuMoi(loiMoi.getKhachMoiCuocHopId(),
-                tieuDe,
-                thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()
-                        ? "Trân trọng kính mời bạn tham dự cuộc họp." : thuMoi.noiDung().strip(),
-                tep == null ? null : tep.tenTep(),
-                tep == null ? null : tep.kieuTep(),
-                tep == null ? null : tep.noiDung());
+    void luuNoiDungThuMoi(
+            KhachMoiCuocHop loiMoi,
+            String tieuDe,
+            NoiDungThuMoi thuMoi,
+            TepThuMoi tep) {
+        truyVanNoiDungLoiMoiKhach
+                .luuNoiDungThuMoi(
+                        loiMoi.getKhachMoiCuocHopId(),
+                        tieuDe,
+                        thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()
+                                ? "Trân trọng kính mời bạn tham dự cuộc họp."
+                                : thuMoi.noiDung().strip(),
+                        tep == null ? null : tep.tenTep(),
+                        tep == null ? null : tep.kieuTep(),
+                        tep == null ? null : tep.noiDung());
     }
 
 }

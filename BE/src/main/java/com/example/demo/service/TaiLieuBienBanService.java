@@ -37,34 +37,57 @@ public class TaiLieuBienBanService {
     @Transactional
     public Integer taiLen(Integer cuocHopId, Integer nguoiDungId, MultipartFile file) {
         var nguoiTaiLen = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        var cuocHop = cuocHopRepository
+                .findByIdForUpdate(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
         quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
-        var bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Hãy lưu nháp biên bản trước"));
-        if (!"NHAP".equals(bienBan.getTrangThai()) && !"BI_TRA_LAI".equals(bienBan.getTrangThai())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+        var bienBan = bienBanRepository
+                .findByCuocHop_CuocHopId(cuocHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Hãy lưu nháp biên bản trước"));
+        if (!"NHAP".equals(bienBan.getTrangThai())
+                && !"BI_TRA_LAI".equals(bienBan.getTrangThai())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Chỉ thêm tệp khi biên bản đang nháp hoặc bị trả lại");
         }
-        return luuTaiLieuService.luuTaiLieu(cuocHop, nguoiTaiLen, file, LOAI_TAI_LIEU_BIEN_BAN,
-                Path.of(thuMucTaiLieu).toAbsolutePath().normalize());
+        return luuTaiLieuService
+                .luuTaiLieu(
+                        cuocHop,
+                        nguoiTaiLen,
+                        file,
+                        LOAI_TAI_LIEU_BIEN_BAN,
+                        Path.of(thuMucTaiLieu).toAbsolutePath().normalize());
     }
 
     @Transactional(readOnly = true)
     public List<TaiLieuBienBanResponse> layDanhSach(Integer cuocHopId, Integer nguoiDungId) {
         bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
-        return taiLieuRepository.findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId, LOAI_TAI_LIEU_BIEN_BAN)
-                .stream().map(TaiLieuBienBanResponse::tuTaiLieu)
+        return taiLieuRepository
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
+                        cuocHopId,
+                        LOAI_TAI_LIEU_BIEN_BAN)
+                .stream()
+                .map(TaiLieuBienBanResponse::tuTaiLieu)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public TepTaiLieu taiXuong(Integer cuocHopId, Integer taiLieuId, Integer nguoiDungId) {
         bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
-        var taiLieu = taiLieuRepository.findById(taiLieuId)
+        var taiLieu = taiLieuRepository
+                .findById(taiLieuId)
                 .filter(tep -> cuocHopId.equals(tep.getCuocHop().getCuocHopId()))
                 .filter(tep -> LOAI_TAI_LIEU_BIEN_BAN.equals(tep.getLoaiTaiLieu()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tệp biên bản"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy tệp biên bản"));
         return luuTaiLieuService.docTep(taiLieu, Path.of(thuMucTaiLieu));
     }
 }

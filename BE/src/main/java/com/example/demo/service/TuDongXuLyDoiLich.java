@@ -23,11 +23,13 @@ class TuDongXuLyDoiLich {
                 try {
                     daXuLy = lichHopService.tuChotDoiLichHetHan(lichHopId);
                 } catch (ResponseStatusException ex) {
-                    if (ex.getStatusCode() != HttpStatus.CONFLICT) throw ex;
+                    if (ex.getStatusCode() != HttpStatus.CONFLICT)
+                        throw ex;
                     // Giao dịch chốt đã rollback. Quyết định giữ lịch cũ trong giao dịch mới.
                     daXuLy = false;
                 }
-                if (!daXuLy) lichHopService.xuLyKhiKhongChotDuocDoiLich(lichHopId);
+                if (!daXuLy)
+                    lichHopService.xuLyKhiKhongChotDuocDoiLich(lichHopId);
             } catch (RuntimeException ex) {
                 LOGGER.warn("Không thể xử lý tự động yêu cầu dời lịch {}", lichHopId, ex);
             }

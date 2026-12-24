@@ -29,8 +29,7 @@ public class SecurityConfig {
     public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
             JwtAuthenticationFilter filter) {
 
-        FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>();
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>();
 
         registration.setFilter(filter);
         registration.setEnabled(false);
@@ -41,27 +40,25 @@ public class SecurityConfig {
     // Cấu hình CORS cho ReactJS
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.websocket.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
-            List<String> nguonWebSocket) {
+            @Value("${app.websocket.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}") List<String> nguonWebSocket) {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        configuration
+                .setAllowedOrigins(
+                        List.of("http://localhost:5173"));
 
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-        );
+        configuration
+                .setAllowedMethods(
+                        List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
-        configuration.setAllowedHeaders(
-                List.of("*")
-        );
+        configuration
+                .setAllowedHeaders(
+                        List.of("*"));
 
         configuration.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
         CorsConfiguration websocket = new CorsConfiguration(configuration);
         websocket.setAllowedOrigins(nguonWebSocket);
@@ -79,39 +76,58 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            // Bật CORS
-            .cors(cors ->
-                cors.configurationSource(corsConfigurationSource)
-            )
+                // Bật CORS
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
 
-            .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable())
 
-            .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .exceptionHandling(
+                        ex -> ex
+                                .authenticationEntryPoint(
+                                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
-            )
+                .sessionManagement(
+                        session -> session
+                                .sessionCreationPolicy(
+                                        SessionCreationPolicy.STATELESS))
 
-            .authorizeHttpRequests(auth -> auth
-                    // JWT được kiểm tra ở gói STOMP CONNECT sau khi nâng cấp WebSocket.
-                    .requestMatchers(HttpMethod.GET, "/ws", "/api/loi-moi-khach/danh-sach", "/api/loi-moi-khach/cap-nhat", "/api/loi-moi-khach", "/api/loi-moi-khach/giay-moi",
-                            "/api/loi-moi-khach/phong", "/api/loi-moi-khach/pdf/*/*", "/api/loi-moi-khach/tai-lieu/*").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/loi-moi-khach/phan-hoi", "/api/loi-moi-khach/phong",
-                            "/api/loi-moi-khach/dang-nhap", "/api/loi-moi-khach/dang-xuat").permitAll()
-            	    .requestMatchers("/api/auth/**").permitAll()
-            	    .requestMatchers("/error").permitAll()
-            	    .requestMatchers("/api/admin/**").hasRole("ADMIN")
-            	    .requestMatchers("/api/meetings/**").authenticated()
-            	    .requestMatchers("/api/lich-hop/**").authenticated()
-            	    .anyRequest().authenticated()
-            	)
+                .authorizeHttpRequests(
+                        auth -> auth
+                                // JWT được kiểm tra ở gói STOMP CONNECT sau khi nâng cấp WebSocket.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/ws",
+                                        "/api/loi-moi-khach/danh-sach",
+                                        "/api/loi-moi-khach/cap-nhat",
+                                        "/api/loi-moi-khach",
+                                        "/api/loi-moi-khach/giay-moi",
+                                        "/api/loi-moi-khach/phong",
+                                        "/api/loi-moi-khach/pdf/*/*",
+                                        "/api/loi-moi-khach/tai-lieu/*")
+                                .permitAll()
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/loi-moi-khach/phan-hoi",
+                                        "/api/loi-moi-khach/phong",
+                                        "/api/loi-moi-khach/dang-nhap",
+                                        "/api/loi-moi-khach/dang-xuat")
+                                .permitAll()
+                                .requestMatchers("/api/auth/**")
+                                .permitAll()
+                                .requestMatchers("/error")
+                                .permitAll()
+                                .requestMatchers("/api/admin/**")
+                                .hasRole("ADMIN")
+                                .requestMatchers("/api/meetings/**")
+                                .authenticated()
+                                .requestMatchers("/api/lich-hop/**")
+                                .authenticated()
+                                .anyRequest()
+                                .authenticated())
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

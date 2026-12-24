@@ -37,22 +37,34 @@ public class GiaHanCuocHopService {
     @Transactional(readOnly = true)
     public DuLieu xem(Integer id, Integer actor) {
         thanhVienService.layPhongHop(id, actor);
-        CuocHop hop = cuocHopRepository.findById(id).orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        CuocHop hop = cuocHopRepository
+                .findById(id)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         return duLieu(hop, actor);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public DuLieu giaHan(Integer id, Integer actor, YeuCau request) {
         var nguoi = nguoiDungService.layTaiKhoanHoatDong(actor);
-        CuocHop hop = cuocHopRepository.findByIdForUpdate(id).orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        CuocHop hop = cuocHopRepository
+                .findByIdForUpdate(id)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor))
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được gia hạn cuộc họp");
         if (!ThaoTacCuocHop.dangDienRa(hop))
             throw loi(HttpStatus.CONFLICT, "Chỉ gia hạn cuộc họp đang diễn ra");
-        if (request == null || request.soPhut() == null || request.soPhut() < 1 || request.soPhut() > 120
-                || request.lyDo() == null || request.lyDo().isBlank() || request.lyDo().strip().length() > 500)
-            throw loi(HttpStatus.BAD_REQUEST, "Chọn từ 1 đến 120 phút và nhập lý do tối đa 500 ký tự");
-        var lich = lichRepository.findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(id, "DA_XAC_NHAN")
+        if (request == null
+                || request.soPhut() == null
+                || request.soPhut() < 1
+                || request.soPhut() > 120
+                || request.lyDo() == null
+                || request.lyDo().isBlank()
+                || request.lyDo().strip().length() > 500)
+            throw loi(
+                    HttpStatus.BAD_REQUEST,
+                    "Chọn từ 1 đến 120 phút và nhập lý do tối đa 500 ký tự");
+        var lich = lichRepository
+                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(id, "DA_XAC_NHAN")
                 .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Chưa có lịch đã xác nhận"));
         LocalDateTime cu = lich.getThoiGianKetThuc();
         if (!Objects.equals(cu, request.ketThucDangHieuLuc()))
@@ -61,27 +73,60 @@ public class GiaHanCuocHopService {
         LocalDateTime moi = mocKetThucMoi(cu, now, request.soPhut());
         if (lich.getPhongHop() != null) {
             lichRepository.khoaPhongHop(lich.getPhongHop());
-            if (!lichRepository.khoaLichTrungPhong(lich.getPhongHop().getPhongHopId(), lich.getLichHopId(),
-                    lich.getLichHopId(), cu, moi).isEmpty())
+            if (!lichRepository
+                    .khoaLichTrungPhong(
+                            lich.getPhongHop().getPhongHopId(),
+                            lich.getLichHopId(),
+                            lich.getLichHopId(),
+                            cu,
+                            moi)
+                    .isEmpty())
                 throw loi(HttpStatus.CONFLICT, "Phòng họp đã có lịch khác trong thời gian gia hạn");
         }
-        Set<String> trung = new LinkedHashSet<>(lichRepository.timNguoiDieuHanhTrungLich(id, cu, moi));
+        Set<String> trung = new LinkedHashSet<>(
+                lichRepository.timNguoiDieuHanhTrungLich(id, cu, moi));
         var thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id);
-        Set<Integer> idsTrung = new LinkedHashSet<>(thanhVienRepository.timNguoiTrungLich(id, cu, moi));
-        thanhVien.stream().filter(tv -> "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
-                && !"NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(hop, tv)) && idsTrung.contains(tv.getId().getNguoiDungId()))
-                .map(tv -> tv.getNguoiDung().getHoTen()).forEach(trung::add);
-        if (!trung.isEmpty()) throw loi(HttpStatus.CONFLICT, "Trùng lịch của: " + String.join(", ", trung));
+        Set<Integer> idsTrung = new LinkedHashSet<>(
+                thanhVienRepository.timNguoiTrungLich(id, cu, moi));
+        thanhVien
+                .stream()
+                .filter(
+                        tv -> "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
+                                && !"NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(hop, tv))
+                                && idsTrung.contains(tv.getId().getNguoiDungId()))
+                .map(tv -> tv.getNguoiDung().getHoTen())
+                .forEach(trung::add);
+        if (!trung.isEmpty())
+            throw loi(HttpStatus.CONFLICT, "Trùng lịch của: " + String.join(", ", trung));
         lich.setThoiGianKetThuc(moi);
         lichRepository.save(lich);
-        var lan = new Lan(cu.toString(), moi.toString(), request.lyDo().strip(), now.toString(), nguoi.getHoTen());
+        var lan = new Lan(
+                cu.toString(),
+                moi.toString(),
+                request.lyDo().strip(),
+                now.toString(),
+                nguoi.getHoTen());
         var row = new NhatKyHeThong();
-        row.setNguoiDung(nguoi); row.setDoiTuong(DOI_TUONG); row.setDoiTuongId(id);
-        row.setHanhDong("GIA_HAN"); row.setChiTiet(JSON.writeValueAsString(lan)); nhatKy.save(row);
+        row.setNguoiDung(nguoi);
+        row.setDoiTuong(DOI_TUONG);
+        row.setDoiTuongId(id);
+        row.setHanhDong("GIA_HAN");
+        row.setChiTiet(JSON.writeValueAsString(lan));
+        nhatKy.save(row);
         Set<Integer> ids = realtime.nguoiNhanCapNhatLich(hop, lich, true);
-        thongBao.guiTheoId(hop, actor, "LICH_HOP_GIA_HAN", "Cuộc họp được gia hạn",
-                hop.getTieuDe() + " · Kết thúc mới: " + moi.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"))
-                        + " · Lý do: " + lan.lyDo(), ids);
+        thongBao
+                .guiTheoId(
+                        hop,
+                        actor,
+                        "LICH_HOP_GIA_HAN",
+                        "Cuộc họp được gia hạn",
+                        hop.getTieuDe() + " · Kết thúc mới: "
+                                + moi
+                                        .format(
+                                                java.time.format.DateTimeFormatter
+                                                        .ofPattern("HH:mm dd/MM/yyyy"))
+                                + " · Lý do: " + lan.lyDo(),
+                        ids);
         email.giaHanLich(lich, lan.lyDo());
         realtime.baoCuocHop(hop, actor);
         return duLieu(hop, actor);
@@ -92,12 +137,25 @@ public class GiaHanCuocHopService {
     }
 
     private DuLieu duLieu(CuocHop hop, Integer actor) {
-        var lich = lichRepository.findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(hop.getCuocHopId(), "DA_XAC_NHAN").orElse(null);
-        var lichSu = nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hop.getCuocHopId())
-                .stream().map(row -> JSON.readValue(row.getChiTiet(), Lan.class)).toList();
+        var lich = lichRepository
+                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
+                        hop.getCuocHopId(),
+                        "DA_XAC_NHAN")
+                .orElse(null);
+        var lichSu = nhatKy
+                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hop.getCuocHopId())
+                .stream()
+                .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))
+                .toList();
         String cu = lich == null ? null : lich.getThoiGianKetThuc().toString();
-        return new DuLieu(lichSu.isEmpty() ? cu : lichSu.getLast().ketThucCu(), cu, LocalDateTime.now().toString(),
-                lich != null && ThaoTacCuocHop.dangDienRa(hop) && ThaoTacCuocHop.laNguoiChuTri(hop, actor), lichSu);
+        return new DuLieu(
+                lichSu.isEmpty() ? cu : lichSu.getLast().ketThucCu(),
+                cu,
+                LocalDateTime.now().toString(),
+                lich != null
+                        && ThaoTacCuocHop.dangDienRa(hop)
+                        && ThaoTacCuocHop.laNguoiChuTri(hop, actor),
+                lichSu);
     }
 
     private static ResponseStatusException loi(HttpStatus status, String message) {

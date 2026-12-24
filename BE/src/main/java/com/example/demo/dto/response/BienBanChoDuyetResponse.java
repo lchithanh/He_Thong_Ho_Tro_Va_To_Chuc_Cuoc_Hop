@@ -12,8 +12,5 @@ public record BienBanChoDuyetResponse(
         String noiDung,
         String ghiChuTrinh,
         String capPheDuyet,
-        LocalDateTime thoiGianTrinh
-) {}
-
-
-
+        LocalDateTime thoiGianTrinh) {
+}

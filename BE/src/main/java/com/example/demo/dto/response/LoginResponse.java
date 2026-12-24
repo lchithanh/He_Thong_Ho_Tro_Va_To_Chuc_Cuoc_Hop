@@ -38,6 +38,7 @@ public class LoginResponse {
     public void setTenThuKyMacDinh(String tenThuKyMacDinh) {
         this.tenThuKyMacDinh = tenThuKyMacDinh;
     }
+
     public Integer getNguoiDungId() {
         return nguoiDungId;
     }
@@ -101,5 +102,5 @@ public class LoginResponse {
     public void setToken(String token) {
         this.token = token;
     }
-    
+
 }

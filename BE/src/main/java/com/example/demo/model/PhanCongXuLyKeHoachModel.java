@@ -1,7 +1,8 @@
 package com.example.demo.model;
 
 public final class PhanCongXuLyKeHoachModel {
-    private PhanCongXuLyKeHoachModel() {}
+    private PhanCongXuLyKeHoachModel() {
+    }
 
     public record TrangThaiVanBan(String bienBan, String ketLuan) {
         public boolean daHoanTat() {

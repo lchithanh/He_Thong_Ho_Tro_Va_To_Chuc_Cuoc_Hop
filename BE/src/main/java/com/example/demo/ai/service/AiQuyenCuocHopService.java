@@ -1,4 +1,5 @@
 package com.example.demo.ai.service;
+
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.service.QuyenBienBanService;
 import org.springframework.stereotype.Service;
@@ -11,14 +12,24 @@ import java.util.List;
 public class AiQuyenCuocHopService {
     private final CuocHopRepository meetings;
     private final QuyenBienBanService permissions;
-    public AiQuyenCuocHopService(CuocHopRepository meetings,QuyenBienBanService permissions) {
-        this.meetings=meetings;this.permissions=permissions;
+
+    public AiQuyenCuocHopService(CuocHopRepository meetings, QuyenBienBanService permissions) {
+        this.meetings = meetings;
+        this.permissions = permissions;
     }
-    @Transactional(readOnly=true)
-    public void kiemTra(int hop,int user) {
-        var meeting=meetings.findById(hop).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Không tìm thấy cuộc họp"));
-        permissions.kiemTraQuyenHoSoAi(meeting,user);
-        if(!List.of("DANG_DIEN_RA","DA_KET_THUC").contains(meeting.getTrangThai()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Cuộc họp chưa diễn ra hoặc đã hủy");
+
+    @Transactional(readOnly = true)
+    public void kiemTra(int hop, int user) {
+        var meeting = meetings
+                .findById(hop)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
+        permissions.kiemTraQuyenHoSoAi(meeting, user);
+        if (!List.of("DANG_DIEN_RA", "DA_KET_THUC").contains(meeting.getTrangThai()))
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cuộc họp chưa diễn ra hoặc đã hủy");
     }
 }

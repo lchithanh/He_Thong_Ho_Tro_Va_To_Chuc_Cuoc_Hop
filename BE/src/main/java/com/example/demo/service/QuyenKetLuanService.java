@@ -24,7 +24,8 @@ public class QuyenKetLuanService {
     void kiemTraThuKy(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
                     "Chỉ thư ký cuộc họp được bàn giao sau khi duyệt cuối mới được xử lý kết luận");
         }
     }
@@ -39,20 +40,28 @@ public class QuyenKetLuanService {
     void kiemTraQuyenXem(KetLuanCuocHop ketLuan, Integer nguoiDangNhapId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
         Integer cuocHopId = ketLuan.getCuocHop().getCuocHopId();
-        boolean duocXem = ThaoTacCuocHop.laNguoiChuTri(
-                ketLuan.getCuocHop(), nguoiDangNhapId)
+        boolean duocXem = ThaoTacCuocHop
+                .laNguoiChuTri(
+                        ketLuan.getCuocHop(),
+                        nguoiDangNhapId)
                 || phanCongXuLyKeHoachService.laThuKyToChuc(ketLuan.getCuocHop(), nguoiDangNhapId)
                 || thanhVienCuocHopRepository
                         .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                                cuocHopId, nguoiDangNhapId, "THU_KY")
+                                cuocHopId,
+                                nguoiDangNhapId,
+                                "THU_KY")
                 || ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())
-                        && cuocHopRepository.coQuyenDocVanBanDaPhatHanh(
-                                cuocHopId, nguoiDangNhapId,
-                                LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET));
+                        && cuocHopRepository
+                                .coQuyenDocVanBanDaPhatHanh(
+                                        cuocHopId,
+                                        nguoiDangNhapId,
+                                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                                        TrangThai.DA_DUYET));
 
         if (!duocXem) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Bạn không có quyền xem kết luận cuộc họp");
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền xem kết luận cuộc họp");
         }
 
     }

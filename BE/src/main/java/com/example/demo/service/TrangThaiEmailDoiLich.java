@@ -19,36 +19,59 @@ public class TrangThaiEmailDoiLich {
     private final TrangThaiEmailDoiLichRepository truyVanTrangThaiEmailDoiLich;
     private final ApplicationEventPublisher suKien;
 
-    void xepGui(int lichHopId, String loai, int nguoiNhanId, String diaChi,
-            String chuDe, String noiDung, boolean guiLai) {
-        if (diaChi == null || diaChi.isBlank() || diaChi.strip().toLowerCase(Locale.ROOT).endsWith(".invalid")) return;
+    void xepGui(
+            int lichHopId,
+            String loai,
+            int nguoiNhanId,
+            String diaChi,
+            String chuDe,
+            String noiDung,
+            boolean guiLai) {
+        if (diaChi == null
+                || diaChi.isBlank()
+                || diaChi.strip().toLowerCase(Locale.ROOT).endsWith(".invalid"))
+            return;
 
         LocalDateTime hienTai = LocalDateTime.now();
         int soDong = guiLai
-                ? truyVanTrangThaiEmailDoiLich.xepGuiLai(lichHopId, loai, nguoiNhanId, hienTai, hienTai.minusMinutes(5))
+                ? truyVanTrangThaiEmailDoiLich
+                        .xepGuiLai(lichHopId, loai, nguoiNhanId, hienTai, hienTai.minusMinutes(5))
                 : truyVanTrangThaiEmailDoiLich.xepGui(lichHopId, loai, nguoiNhanId, hienTai);
-        if (soDong == 0) return;
+        if (soDong == 0)
+            return;
 
         int lanGui = truyVanTrangThaiEmailDoiLich.layLanGui(lichHopId, loai, nguoiNhanId);
-        suKien.publishEvent(new EmailCanGui(lichHopId, List.of(diaChi.strip()), chuDe, noiDung,
-                null, new LanGui(lichHopId, loai, nguoiNhanId, lanGui)));
+        suKien
+                .publishEvent(
+                        new EmailCanGui(
+                                lichHopId,
+                                List.of(diaChi.strip()),
+                                chuDe,
+                                noiDung,
+                                null,
+                                new LanGui(lichHopId, loai, nguoiNhanId, lanGui)));
     }
 
     boolean conHieuLuc(LanGui muc) {
-        return truyVanTrangThaiEmailDoiLich.conHieuLuc(muc.lichHopId(), muc.loai(), muc.nguoiNhanId(), muc.lanGui());
+        return truyVanTrangThaiEmailDoiLich
+                .conHieuLuc(muc.lichHopId(), muc.loai(), muc.nguoiNhanId(), muc.lanGui());
     }
 
     void ghiKetQua(LanGui muc, boolean thanhCong) {
-        if (muc == null) return;
-        truyVanTrangThaiEmailDoiLich.ghiKetQua(thanhCong ? "DA_GUI" : "LOI",
-                LocalDateTime.now(),
-                muc.lichHopId(),
-                muc.loai(),
-                muc.nguoiNhanId(),
-                muc.lanGui());
+        if (muc == null)
+            return;
+        truyVanTrangThaiEmailDoiLich
+                .ghiKetQua(
+                        thanhCong ? "DA_GUI" : "LOI",
+                        LocalDateTime.now(),
+                        muc.lichHopId(),
+                        muc.loai(),
+                        muc.nguoiNhanId(),
+                        muc.lanGui());
     }
 
     List<KetQua> layKetQua(int lichHopId) {
-        return truyVanTrangThaiEmailDoiLich.layKetQua(lichHopId, LocalDateTime.now().minusMinutes(5));
+        return truyVanTrangThaiEmailDoiLich
+                .layKetQua(lichHopId, LocalDateTime.now().minusMinutes(5));
     }
 }

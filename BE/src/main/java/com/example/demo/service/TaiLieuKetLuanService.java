@@ -32,7 +32,7 @@ public class TaiLieuKetLuanService {
     private final KetLuanCuocHopRepository ketLuanCuocHopRepository;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
     private final LuuTaiLieuCuocHopService luuTaiLieuCuocHopService;
-    
+
     private static final int DUNG_LUONG_TOI_DA = 10 * 1024 * 1024;
 
     private final KetLuanCuocHopService ketLuanCuocHopService;
@@ -41,7 +41,6 @@ public class TaiLieuKetLuanService {
 
     @Value("${app.upload.ket-luan-dir:uploads/ket-luan-cuoc-hop}")
     private String thuMucTaiLieuKetLuan;
-    
 
     @Transactional
     public Integer taiLenTaiLieuKetLuan(
@@ -51,74 +50,94 @@ public class TaiLieuKetLuanService {
 
         if (nguoiDangNhapId == null) {
             throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập");
+                    HttpStatus.UNAUTHORIZED,
+                    "Bạn cần đăng nhập");
         }
         if (cuocHopId == null || cuocHopId <= 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Mã cuộc họp không hợp lệ");
+                    HttpStatus.BAD_REQUEST,
+                    "Mã cuộc họp không hợp lệ");
         }
 
         var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiTaiLen = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
-        CuocHop cuocHop = cuocHopDaKhoa.orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        CuocHop cuocHop = cuocHopDaKhoa
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
 
         quyenKetLuanService.kiemTraThuKy(cuocHop, nguoiDangNhapId);
 
         KetLuanCuocHop ketLuan = ketLuanCuocHopRepository
                 .findByCuocHop_CuocHopId(cuocHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Cuộc họp chưa có kết luận"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Cuộc họp chưa có kết luận"));
 
         if (!"NHAP".equals(ketLuan.getTrangThai())
                 && !"BI_TRA_LAI".equals(ketLuan.getTrangThai())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Chỉ được thêm tài liệu khi kết luận còn nháp hoặc bị trả lại");
         }
 
         Path thuMuc = Path.of(thuMucTaiLieuKetLuan).toAbsolutePath().normalize();
 
-        return luuTaiLieuCuocHopService.luuTaiLieu(
-                cuocHop, nguoiTaiLen, file, LOAI_KET_LUAN, thuMuc);
+        return luuTaiLieuCuocHopService
+                .luuTaiLieu(
+                        cuocHop,
+                        nguoiTaiLen,
+                        file,
+                        LOAI_KET_LUAN,
+                        thuMuc);
     }
-    
 
     @Transactional(readOnly = true)
     public List<TaiLieuKetLuanResponse> layDanhSachTaiLieuKetLuan(
-            Integer cuocHopId, Integer nguoiDangNhapId) {
+            Integer cuocHopId,
+            Integer nguoiDangNhapId) {
 
         ketLuanCuocHopService.timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
 
         return taiLieuCuocHopRepository
                 .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                        cuocHopId, LOAI_KET_LUAN)
+                        cuocHopId,
+                        LOAI_KET_LUAN)
                 .stream()
-                .map(taiLieu -> new TaiLieuKetLuanResponse(
-                        taiLieu.getTaiLieuId(),
-                        taiLieu.getTenFileGoc(),
-                        taiLieu.getDinhDangFile(),
-                        taiLieu.getDungLuongByte()))
+                .map(
+                        taiLieu -> new TaiLieuKetLuanResponse(
+                                taiLieu.getTaiLieuId(),
+                                taiLieu.getTenFileGoc(),
+                                taiLieu.getDinhDangFile(),
+                                taiLieu.getDungLuongByte()))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public TepKetLuanTaiXuong taiXuongTaiLieuKetLuan(
-            Integer cuocHopId, Integer taiLieuId, Integer nguoiDangNhapId) {
+            Integer cuocHopId,
+            Integer taiLieuId,
+            Integer nguoiDangNhapId) {
 
         ketLuanCuocHopService.timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
 
         if (taiLieuId == null || taiLieuId <= 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Mã tài liệu không hợp lệ");
+                    HttpStatus.BAD_REQUEST,
+                    "Mã tài liệu không hợp lệ");
         }
 
-        TaiLieuCuocHop taiLieu = taiLieuCuocHopRepository.findById(taiLieuId)
+        TaiLieuCuocHop taiLieu = taiLieuCuocHopRepository
+                .findById(taiLieuId)
                 .filter(tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId()))
                 .filter(tl -> LOAI_KET_LUAN.equals(tl.getLoaiTaiLieu()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy tài liệu kết luận"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy tài liệu kết luận"));
 
         var tep = luuTaiLieuCuocHopService.docTep(taiLieu, Path.of(thuMucTaiLieuKetLuan));
         return new TepKetLuanTaiXuong(tep.tenFile(), tep.noiDung());

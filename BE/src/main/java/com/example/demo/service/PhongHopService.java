@@ -15,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -46,13 +45,13 @@ public class PhongHopService {
                 phongHop.getViTri(),
                 phongHop.getSucChua(),
                 phongHop.getMoTa(),
-                phongHop.getTrangThai()
-        );
+                phongHop.getTrangThai());
     }
 
     // 1. Lấy danh sách phòng họp
     public List<PhongHopResponse> layDanhSachPhongHop() {
-        return phongHopRepository.findAll()
+        return phongHopRepository
+                .findAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -68,12 +67,12 @@ public class PhongHopService {
     @Transactional
     public PhongHopResponse themPhongHop(TaoPhongHopRequest request) {
 
-        if (phongHopRepository.existsByTenPhongHopIgnoreCase(
-                request.tenPhongHop().trim())) {
+        if (phongHopRepository
+                .existsByTenPhongHopIgnoreCase(
+                        request.tenPhongHop().trim())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Tên phòng họp đã tồn tại"
-            );
+                    "Tên phòng họp đã tồn tại");
         }
 
         PhongHop phongHop = new PhongHop();
@@ -85,9 +84,8 @@ public class PhongHopService {
         phongHop.setTrangThai("SAN_SANG");
 
         PhongHop saved = phongHopRepository.save(phongHop);
-        
+
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
-        
 
         return toResponse(saved);
     }
@@ -109,8 +107,7 @@ public class PhongHopService {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Tên phòng họp đã được sử dụng"
-            );
+                    "Tên phòng họp đã được sử dụng");
         }
 
         phongHop.setTenPhongHop(tenMoi);
@@ -120,7 +117,8 @@ public class PhongHopService {
 
         PhongHop daLuu = phongHopRepository.save(phongHop);
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
-        return toResponse(daLuu);    }
+        return toResponse(daLuu);
+    }
 
     // 5. Cập nhật trạng thái phòng họp
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -130,22 +128,22 @@ public class PhongHopService {
 
         PhongHop phongHop = timPhongHop(phongHopId);
 
-        List<String> trangThaiHopLe = List.of(
-                "SAN_SANG",
-                "BAO_TRI",
-                "NGUNG_SU_DUNG"
-        );
+        List<String> trangThaiHopLe = List
+                .of(
+                        "SAN_SANG",
+                        "BAO_TRI",
+                        "NGUNG_SU_DUNG");
 
         if (trangThai == null || !trangThaiHopLe.contains(trangThai)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Trạng thái phòng họp không hợp lệ"
-            );
+                    "Trạng thái phòng họp không hợp lệ");
         }
 
         // Dùng cùng khóa với thao tác xác nhận lịch để không bỏ sót lịch vừa được chốt.
         lichHopRepository.khoaPhongHop(phongHop);
-        if (trangThai.equals(phongHop.getTrangThai())) return toResponse(phongHop);
+        if (trangThai.equals(phongHop.getTrangThai()))
+            return toResponse(phongHop);
 
         phongHop.setTrangThai(trangThai);
         PhongHop daLuu = phongHopRepository.save(phongHop);
@@ -156,10 +154,11 @@ public class PhongHopService {
 
     // Hàm dùng chung để tìm phòng họp
     private PhongHop timPhongHop(Integer phongHopId) {
-        return phongHopRepository.findById(phongHopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy phòng họp với ID: " + phongHopId
-                ));
+        return phongHopRepository
+                .findById(phongHopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy phòng họp với ID: " + phongHopId));
     }
 }

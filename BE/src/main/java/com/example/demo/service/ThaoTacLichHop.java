@@ -17,24 +17,33 @@ final class ThaoTacLichHop {
     }
 
     static LocalDateTime hanPhanHoiDoiLich(LichHop lich) {
-        if (lich.getHanPhanHoiDoiLich() != null) return lich.getHanPhanHoiDoiLich();
+        if (lich.getHanPhanHoiDoiLich() != null)
+            return lich.getHanPhanHoiDoiLich();
         LocalDateTime batDau = lich.getThoiGianBatDau();
         LichHop lichCu = lich.getLichThayThe();
         return lichCu != null && lichCu.getThoiGianBatDau().isBefore(batDau)
-                ? lichCu.getThoiGianBatDau() : batDau;
+                ? lichCu.getThoiGianBatDau()
+                : batDau;
     }
 
-    static LocalDateTime chonHanPhanHoiDoiLich(LocalDateTime hienTai, LocalDateTime batDauCu,
-            LocalDateTime batDauMoi, LocalDateTime hanYeuCau) {
+    static LocalDateTime chonHanPhanHoiDoiLich(
+            LocalDateTime hienTai,
+            LocalDateTime batDauCu,
+            LocalDateTime batDauMoi,
+            LocalDateTime hanYeuCau) {
         // Nếu giờ cũ đã qua mà cuộc họp chưa mở, vẫn cho lập lịch thay thế.
-        LocalDateTime gioSomNhat = batDauCu.isAfter(hienTai) && batDauCu.isBefore(batDauMoi) ? batDauCu : batDauMoi;
+        LocalDateTime gioSomNhat = batDauCu.isAfter(hienTai) && batDauCu.isBefore(batDauMoi)
+                ? batDauCu
+                : batDauMoi;
         LocalDateTime han = hanYeuCau == null ? gioSomNhat.minusMinutes(15) : hanYeuCau;
         if (hanYeuCau == null && !han.isAfter(hienTai)) {
-            han = hienTai.plus(java.time.Duration.between(hienTai, gioSomNhat).dividedBy(2))
+            han = hienTai
+                    .plus(java.time.Duration.between(hienTai, gioSomNhat).dividedBy(2))
                     .withNano(0);
         }
         if (!han.isAfter(hienTai) || !han.isBefore(gioSomNhat)) {
-            throw new IllegalArgumentException("Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.");
+            throw new IllegalArgumentException(
+                    "Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.");
         }
         return han;
     }
@@ -44,15 +53,20 @@ final class ThaoTacLichHop {
     }
 
     static boolean phongSanSang(CuocHop hop, LichHop lich) {
-        if (lich == null) return false;
+        if (lich == null)
+            return false;
         PhongHop phong = lich.getPhongHop();
-        if (phong == null) return hop == null || !"TRUC_TIEP".equals(hop.getLoaiHinh());
+        if (phong == null)
+            return hop == null || !"TRUC_TIEP".equals(hop.getLoaiHinh());
         return "SAN_SANG".equals(phong.getTrangThai());
     }
 
     static boolean coTheGiuLichCu(CuocHop hop, LichHop lich, LocalDateTime now) {
-        return lich != null && daXacNhan(lich) && lich.getThoiGianBatDau() != null
-                && lich.getThoiGianBatDau().isAfter(now) && phongSanSang(hop, lich);
+        return lich != null
+                && daXacNhan(lich)
+                && lich.getThoiGianBatDau() != null
+                && lich.getThoiGianBatDau().isAfter(now)
+                && phongSanSang(hop, lich);
     }
 
     static boolean coTheXacNhan(LichHop lichHop) {
@@ -72,8 +86,7 @@ final class ThaoTacLichHop {
 
         if (!daXacNhan(lichHop)) {
             throw new IllegalStateException(
-                    "Chỉ được thay thế lịch đã xác nhận"
-            );
+                    "Chỉ được thay thế lịch đã xác nhận");
         }
 
         lichHop.setTrangThai("THAY_THE");
@@ -88,8 +101,7 @@ final class ThaoTacLichHop {
 
         if (!coTheCapNhat(lichHop)) {
             throw new IllegalStateException(
-                    "Chỉ được cập nhật lịch đang ở trạng thái đề xuất"
-            );
+                    "Chỉ được cập nhật lịch đang ở trạng thái đề xuất");
         }
 
         lichHop.setPhongHop(phongHopMoi);
@@ -148,7 +160,8 @@ final class ThaoTacLichHop {
     }
 
     static void dongLichThuocKeHoachBiTuChoi(LichHop lich) {
-        if (dangDeXuat(lich)) lich.setTrangThai("TU_CHOI");
+        if (dangDeXuat(lich))
+            lich.setTrangThai("TU_CHOI");
     }
 
     static void boLichBiTuChoi(LichHop lich, String lyDo) {
@@ -160,8 +173,12 @@ final class ThaoTacLichHop {
     }
 
     static LichHop taoDeXuat(
-            CuocHop cuocHop, PhongHop phongHop, NguoiDung nguoiDeXuat,
-            LocalDateTime batDau, LocalDateTime ketThuc, String lyDo) {
+            CuocHop cuocHop,
+            PhongHop phongHop,
+            NguoiDung nguoiDeXuat,
+            LocalDateTime batDau,
+            LocalDateTime ketThuc,
+            String lyDo) {
         LichHop lich = new LichHop();
         lich.setTrangThai("DE_XUAT");
         lich.setCuocHop(cuocHop);

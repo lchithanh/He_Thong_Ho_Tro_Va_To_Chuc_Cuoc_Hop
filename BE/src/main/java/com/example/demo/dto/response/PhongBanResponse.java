@@ -10,5 +10,5 @@ public record PhongBanResponse(
         String tenTruongPhong,
         String moTa,
         String trangThai,
-        LocalDateTime ngayTao
-) {}
+        LocalDateTime ngayTao) {
+}

@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 import tools.jackson.databind.JsonNode;
 
 public final class AiLichSuPhanTichResponses {
-    private AiLichSuPhanTichResponses() {}
+    private AiLichSuPhanTichResponses() {
+    }
 
-    public record ChiTiet(int ketQuaAiId, LocalDateTime thoiGianKetThuc, JsonNode hoSo) {}
+    public record ChiTiet(int ketQuaAiId, LocalDateTime thoiGianKetThuc, JsonNode hoSo) {
+    }
 }

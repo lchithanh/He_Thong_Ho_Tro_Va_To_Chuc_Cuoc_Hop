@@ -27,8 +27,13 @@ class DieuKienBatDauServiceTest {
     private final ThanhVienCuocHopRepository repository = mock(ThanhVienCuocHopRepository.class);
     private final PhanCongXuLyKeHoachService phanCong = mock(PhanCongXuLyKeHoachService.class);
     private final KhachMoiCuocHopRepository khachRepository = mock(KhachMoiCuocHopRepository.class);
-    private final com.example.demo.repository.LichSuPheDuyetRepository lichSu = mock(com.example.demo.repository.LichSuPheDuyetRepository.class);
-    private final DieuKienBatDauService service = new DieuKienBatDauService(repository, phanCong, khachRepository, lichSu);
+    private final com.example.demo.repository.LichSuPheDuyetRepository lichSu = mock(
+            com.example.demo.repository.LichSuPheDuyetRepository.class);
+    private final DieuKienBatDauService service = new DieuKienBatDauService(
+            repository,
+            phanCong,
+            khachRepository,
+            lichSu);
     private final CuocHop hop = new CuocHop();
     private final LichHop lich = new LichHop();
     private final NguoiDung chuTri = nguoi(1);
@@ -86,8 +91,11 @@ class DieuKienBatDauServiceTest {
         var baoCao = service.baoCao(hop, 2, gioHop);
         assertFalse(baoCao.duocDiemDanh());
         assertFalse(baoCao.duocBatDau());
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, gioHop)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, gioHop)).getStatusCode());
     }
 
     @Test
@@ -141,20 +149,20 @@ class DieuKienBatDauServiceTest {
                 .thenReturn(List.of(coMat(chuTri), coMat(thuKy)));
         when(khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(10))
                 .thenReturn(List.of(khach));
-        for (String loai : List.of("THONG_THUONG","DU_THINH")) {
+        for (String loai : List.of("THONG_THUONG", "DU_THINH")) {
             khach.setLoaiKhach(loai);
-            var bc=service.baoCao(hop,1,gioHop);
-            assertEquals(3,bc.tongMoi());
-            assertEquals(2,bc.tongTinhTyLe());
+            var bc = service.baoCao(hop, 1, gioHop);
+            assertEquals(3, bc.tongMoi());
+            assertEquals(2, bc.tongTinhTyLe());
             assertTrue(bc.datTyLe());
         }
         khach.setLoaiKhach("BAT_BUOC");
-        var bc=service.baoCao(hop,1,gioHop);
-        assertEquals(3,bc.tongTinhTyLe());
+        var bc = service.baoCao(hop, 1, gioHop);
+        assertEquals(3, bc.tongTinhTyLe());
         assertFalse(bc.datTyLe());
         assertFalse(bc.thieuBatBuoc().isEmpty());
         khach.setTrangThaiMoi("DA_HUY");
-        assertEquals(2,service.baoCao(hop,1,gioHop).tongMoi());
+        assertEquals(2, service.baoCao(hop, 1, gioHop).tongMoi());
     }
 
     @Test
@@ -183,10 +191,16 @@ class DieuKienBatDauServiceTest {
         assertFalse(baoCao.datTyLe());
         assertTrue(baoCao.duocNgoaiLe());
         assertFalse(service.baoCao(hop, 2, gioHop).duocNgoaiLe());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, gioHop, "Khẩn")).getStatusCode());
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 1, gioHop, " ")).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, gioHop, "Khẩn")).getStatusCode());
+        assertEquals(
+                HttpStatus.BAD_REQUEST,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 1, gioHop, " ")).getStatusCode());
         service.kiemTraBatDau(hop, 1, gioHop, "Khẩn");
         assertEquals(4, hop.getTongMoiKhiBatDau());
         assertEquals(3, hop.getCoMatKhiBatDau());
@@ -285,10 +299,17 @@ class DieuKienBatDauServiceTest {
         assertFalse(bc.duocBatDau());
         assertTrue(bc.duocNgoaiLe());
         assertEquals(3, bc.thieuBatBuoc().getFirst().id());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, gioHop, "Xin ngoại lệ")).getStatusCode());
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 1, gioHop)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, gioHop, "Xin ngoại lệ"))
+                        .getStatusCode());
+        assertEquals(
+                HttpStatus.BAD_REQUEST,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 1, gioHop)).getStatusCode());
         service.kiemTraBatDau(hop, 1, gioHop, "Chủ trì chấp thuận");
         assertEquals("Chủ trì chấp thuận", hop.getLyDoBatDauThieu());
         tv.setTrangThaiMoi("DA_XAC_NHAN");
@@ -298,20 +319,37 @@ class DieuKienBatDauServiceTest {
     @Test
     void khongMoiHoacThuHoiNguoiBatBuocTrongDeXuatGocVanCanXacNhan() {
         var dx = new com.example.demo.entity.DeXuatCuocHop();
-        dx.setThongTinBoSung(new com.example.demo.entity.ThongTinBoSungDeXuat(
-                null, null, null, null, null, null, null, null, "Người 3", null, null, null));
+        dx
+                .setThongTinBoSung(
+                        new com.example.demo.entity.ThongTinBoSungDeXuat(
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                "Người 3",
+                                null,
+                                null,
+                                null));
         dx.ganDinhDanhThanhPhan("BAT_BUOC", List.of(3));
         hop.setDeXuat(dx);
         var c1 = coMat(chuTri);
         var c2 = coMat(thuKy);
-        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10)).thenReturn(List.of(c1, c2));
+        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(List.of(c1, c2));
         var bc = service.baoCao(hop, 2, gioHop);
         assertFalse(bc.duocBatDau());
         assertEquals("CHUA_MOI", bc.thieuBatBuoc().getFirst().trangThaiMoi());
         var tv = coMat(nguoi(3));
         tv.setTrangThaiMoi("DA_HUY");
-        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10)).thenReturn(List.of(c1, c2, tv));
-        assertEquals("DA_HUY", service.baoCao(hop, 2, gioHop).thieuBatBuoc().getFirst().trangThaiMoi());
+        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(List.of(c1, c2, tv));
+        assertEquals(
+                "DA_HUY",
+                service.baoCao(hop, 2, gioHop).thieuBatBuoc().getFirst().trangThaiMoi());
         tv.setTrangThaiMoi("DA_XAC_NHAN");
         assertTrue(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
@@ -322,8 +360,14 @@ class DieuKienBatDauServiceTest {
         deNghi.setHanhDong(QuyTacDeNghiHuyCuocHop.DE_NGHI);
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
                 .thenReturn(List.of(coMat(chuTri), coMat(thuKy)));
-        when(lichSu.findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
-                20, 30, "LICH_HOP", QuyTacDeNghiHuyCuocHop.HANH_DONG)).thenReturn(List.of(deNghi));
+        when(
+                lichSu
+                        .findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+                                20,
+                                30,
+                                "LICH_HOP",
+                                QuyTacDeNghiHuyCuocHop.HANH_DONG))
+                .thenReturn(List.of(deNghi));
         assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
         assertFalse(service.baoCao(hop, 1, gioHop).duocNgoaiLe());
         deNghi.setHanhDong(QuyTacDeNghiHuyCuocHop.RUT);
@@ -343,8 +387,11 @@ class DieuKienBatDauServiceTest {
         phong.setTrangThai("BAO_TRI");
         assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
         org.springframework.test.util.ReflectionTestUtils.setField(service, "cheDoDemo", true);
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, gioHop, "Kiểm thử")).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, gioHop, "Kiểm thử")).getStatusCode());
         phong.setTrangThai("NGUNG_SU_DUNG");
         assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
@@ -371,10 +418,17 @@ class DieuKienBatDauServiceTest {
         assertTrue(bc.batDauSom());
         assertTrue(bc.canXuLy().isEmpty());
         assertFalse(bc.canXacNhan().isEmpty());
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, som)).getStatusCode());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 3, som, "Không được phân công")).getStatusCode());
+        assertEquals(
+                HttpStatus.BAD_REQUEST,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, som)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 3, som, "Không được phân công"))
+                        .getStatusCode());
         service.kiemTraBatDau(hop, 2, som, "Kiểm thử");
         assertEquals("[DEMO] Kiểm thử", hop.getLyDoBatDauThieu());
         assertEquals(0, hop.getCoMatKhiBatDau());
@@ -384,10 +438,15 @@ class DieuKienBatDauServiceTest {
     void demoKhongBoQuaLichHetGioHoSoChuaDuyetHoacDoiLich() {
         org.springframework.test.util.ReflectionTestUtils.setField(service, "cheDoDemo", true);
         assertFalse(service.baoCao(hop, 2, gioHop.plusHours(1)).duocNgoaiLe());
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.kiemTraBatDau(hop, 2, gioHop.plusHours(1), "Kiểm thử")).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.kiemTraBatDau(hop, 2, gioHop.plusHours(1), "Kiểm thử"))
+                        .getStatusCode());
         var doi = new LichHop();
-        doi.setLaLichDoi(true); doi.setTrangThai("DE_XUAT");
+        doi.setLaLichDoi(true);
+        doi.setTrangThai("DE_XUAT");
         hop.getDanhSachLichHop().add(doi);
         assertFalse(service.baoCao(hop, 2, gioHop.minusHours(2)).duocNgoaiLe());
         hop.getDanhSachLichHop().remove(doi);
@@ -400,8 +459,14 @@ class DieuKienBatDauServiceTest {
         org.springframework.test.util.ReflectionTestUtils.setField(service, "cheDoDemo", true);
         var log = new com.example.demo.entity.LichSuPheDuyet();
         log.setHanhDong(QuyTacDeNghiHuyCuocHop.DE_NGHI);
-        when(lichSu.findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
-                20, 30, "LICH_HOP", QuyTacDeNghiHuyCuocHop.HANH_DONG)).thenReturn(List.of(log));
+        when(
+                lichSu
+                        .findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
+                                20,
+                                30,
+                                "LICH_HOP",
+                                QuyTacDeNghiHuyCuocHop.HANH_DONG))
+                .thenReturn(List.of(log));
         assertFalse(service.baoCao(hop, 2, gioHop).duocNgoaiLe());
         log.setHanhDong(QuyTacDeNghiHuyCuocHop.RUT);
         when(phanCong.laThuKyToChuc(hop, 2)).thenReturn(false);

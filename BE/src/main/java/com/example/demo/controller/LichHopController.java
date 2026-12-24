@@ -37,12 +37,13 @@ public class LichHopController {
 
     private final LichHopService lichHopService;
     private final DeXuatLichHopService deXuatLichHopService;
-    
+
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
 
     private Integer layNguoiDungId(Authentication authentication) {
         return nguoiDungHienTaiService.layNguoiDungId(authentication);
     }
+
     @GetMapping
     public ResponseEntity<List<LichHopResponse>> layDanhSachLichHop(
             Authentication authentication) {
@@ -51,9 +52,14 @@ public class LichHopController {
 
     @GetMapping("/cuoc-hop/{cuocHopId}")
     public ResponseEntity<List<LichHopResponse>> layLichTheoCuocHop(
-            @PathVariable("cuocHopId") Integer cuocHopId, Authentication authentication) {
-        return ResponseEntity.ok(lichHopService.layLichTheoCuocHop(
-                cuocHopId, layNguoiDungId(authentication)));
+            @PathVariable("cuocHopId") Integer cuocHopId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        lichHopService
+                                .layLichTheoCuocHop(
+                                        cuocHopId,
+                                        layNguoiDungId(authentication)));
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/phong-hop")
@@ -62,69 +68,93 @@ public class LichHopController {
             @RequestParam(value = "batDau", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime batDau,
             @RequestParam(value = "ketThuc", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ketThuc,
             Authentication authentication) {
-        return lichHopService.layPhongHopDeXuat(cuocHopId, layNguoiDungId(authentication), batDau, ketThuc);
+        return lichHopService
+                .layPhongHopDeXuat(cuocHopId, layNguoiDungId(authentication), batDau, ketThuc);
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/lich-ban-phong")
-    public List<LichHopResponses.LichBanPhong> lichBanPhong(@PathVariable("cuocHopId") Integer cuocHopId,
+    public List<LichHopResponses.LichBanPhong> lichBanPhong(
+            @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
             Authentication auth) {
         return lichHopService.layLichBanPhong(cuocHopId, layNguoiDungId(auth), ngay);
     }
 
     @GetMapping("/cuoc-hop/{cuocHopId}/goi-y")
-    public List<LichHopResponses.GoiYLich> goiY(@PathVariable("cuocHopId") Integer cuocHopId,
+    public List<LichHopResponses.GoiYLich> goiY(
+            @PathVariable("cuocHopId") Integer cuocHopId,
             @RequestParam("ngay") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ngay,
-            @RequestParam("phut") int phut, Authentication auth) {
+            @RequestParam("phut") int phut,
+            Authentication auth) {
         return lichHopService.goiYLich(cuocHopId, layNguoiDungId(auth), ngay, phut);
     }
 
     @GetMapping("/{lichHopId}")
     public ResponseEntity<LichHopResponse> layChiTiet(
-            @PathVariable("lichHopId") Integer lichHopId, Authentication authentication) {
-        return ResponseEntity.ok(lichHopService.layChiTiet(lichHopId, layNguoiDungId(authentication)));
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(lichHopService.layChiTiet(lichHopId, layNguoiDungId(authentication)));
     }
 
     @GetMapping("/{lichHopId}/chi-tiet-calendar")
     public LichHopResponses.ChiTietLichCalendar layChiTietCalendar(
-            @PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication auth) {
         return lichHopService.layChiTietCalendar(lichHopId, layNguoiDungId(auth));
     }
 
     @PutMapping("/{lichHopId}/tu-choi")
-    public LichHopResponse tuChoiLich(@PathVariable("lichHopId") Integer lichHopId,
-            @RequestBody TuChoiLichHopRequest request, Authentication auth) {
+    public LichHopResponse tuChoiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            @RequestBody TuChoiLichHopRequest request,
+            Authentication auth) {
         return lichHopService.tuChoiLichHop(lichHopId, layNguoiDungId(auth), request.lyDoTuChoi());
     }
 
     @PutMapping("/{lichHopId}/tra-lai")
-    public LichHopResponse traLaiLich(@PathVariable("lichHopId") Integer lichHopId,
-            @RequestBody TuChoiLichHopRequest request, Authentication auth) {
+    public LichHopResponse traLaiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            @RequestBody TuChoiLichHopRequest request,
+            Authentication auth) {
         return lichHopService.traLaiLichHop(lichHopId, layNguoiDungId(auth), request.lyDoTuChoi());
     }
 
     @PostMapping
     public ResponseEntity<LichHopResponse> taoLichHop(
-            @RequestBody TaoLichHopRequest request, Authentication authentication) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                deXuatLichHopService.taoLichHop(request, layNguoiDungId(authentication)));
+            @RequestBody TaoLichHopRequest request,
+            Authentication authentication) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        deXuatLichHopService.taoLichHop(request, layNguoiDungId(authentication)));
     }
 
     @PutMapping("/{lichHopId}")
     public ResponseEntity<LichHopResponse> capNhatLichHop(
             @PathVariable("lichHopId") Integer lichHopId,
-            @RequestBody CapNhatLichHopRequest request, Authentication authentication) {
-        return ResponseEntity.ok(deXuatLichHopService.capNhatLichHop(
-                lichHopId, request, layNguoiDungId(authentication)));
+            @RequestBody CapNhatLichHopRequest request,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        deXuatLichHopService
+                                .capNhatLichHop(
+                                        lichHopId,
+                                        request,
+                                        layNguoiDungId(authentication)));
     }
 
     @PostMapping("/{lichHopId}/doi-lich")
-    public LichHopResponse doiLich(@PathVariable("lichHopId") Integer lichHopId,
-            @RequestBody CapNhatLichHopRequest request, Authentication auth) {
-        return lichHopService.doiLich(lichHopId, nguoiDungHienTaiService.layNguoiDungId(auth), request);
+    public LichHopResponse doiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            @RequestBody CapNhatLichHopRequest request,
+            Authentication auth) {
+        return lichHopService
+                .doiLich(lichHopId, nguoiDungHienTaiService.layNguoiDungId(auth), request);
     }
 
-    public record PhanHoiDoiLichRequest(Boolean dongY) {}
+    public record PhanHoiDoiLichRequest(Boolean dongY) {
+    }
 
     @GetMapping("/doi-lich/cua-toi")
     public java.util.List<LichHopResponses.LoiMoiDoiLich> loiMoiDoiLich(Authentication auth) {
@@ -142,48 +172,74 @@ public class LichHopController {
     }
 
     @GetMapping("/{lichHopId}/doi-lich/email")
-    public LichHopResponses.TrangThaiGuiEmailDoiLich xemEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TrangThaiGuiEmailDoiLich xemEmailDoiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication auth) {
         return lichHopService.xemTrangThaiGuiEmailDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @PostMapping("/{lichHopId}/doi-lich/email/gui-lai")
-    public LichHopResponses.TrangThaiGuiEmailDoiLich guiLaiEmailDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TrangThaiGuiEmailDoiLich guiLaiEmailDoiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication auth) {
         return lichHopService.guiLaiEmailDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @GetMapping("/{lichHopId}/doi-lich/phan-hoi")
-    public LichHopResponses.TienDoDoiLichResponse tienDoDoiLich(@PathVariable("lichHopId") Integer lichHopId, Authentication auth) {
+    public LichHopResponses.TienDoDoiLichResponse tienDoDoiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication auth) {
         return lichHopService.xemTienDoDoiLich(lichHopId, layNguoiDungId(auth));
     }
 
     @PutMapping("/{lichHopId}/doi-lich/phan-hoi")
-    public ResponseEntity<Void> phanHoiDoiLich(@PathVariable("lichHopId") Integer lichHopId,
-            @RequestBody PhanHoiDoiLichRequest request, Authentication auth) {
-        if (request.dongY() == null) return ResponseEntity.badRequest().build();
+    public ResponseEntity<Void> phanHoiDoiLich(
+            @PathVariable("lichHopId") Integer lichHopId,
+            @RequestBody PhanHoiDoiLichRequest request,
+            Authentication auth) {
+        if (request.dongY() == null)
+            return ResponseEntity.badRequest().build();
         lichHopService.phanHoiDoiLich(lichHopId, layNguoiDungId(auth), request.dongY());
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{lichHopId}/xac-nhan")
     public ResponseEntity<LichHopResponse> xacNhanLichHop(
-            @PathVariable("lichHopId") Integer lichHopId, Authentication authentication) {
-        return ResponseEntity.ok(lichHopService.xacNhanLichHop(
-                lichHopId, layNguoiDungId(authentication)));
+            @PathVariable("lichHopId") Integer lichHopId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        lichHopService
+                                .xacNhanLichHop(
+                                        lichHopId,
+                                        layNguoiDungId(authentication)));
     }
 
     @PutMapping("/{lichHopCuId}/thay-the/{lichHopMoiId}")
     public ResponseEntity<LichHopResponse> thayTheLichHop(
             @PathVariable("lichHopCuId") Integer lichHopCuId,
-            @PathVariable("lichHopMoiId") Integer lichHopMoiId, Authentication authentication) {
-        return ResponseEntity.ok(deXuatLichHopService.thayTheLichHop(
-                lichHopCuId, lichHopMoiId, layNguoiDungId(authentication)));
+            @PathVariable("lichHopMoiId") Integer lichHopMoiId,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        deXuatLichHopService
+                                .thayTheLichHop(
+                                        lichHopCuId,
+                                        lichHopMoiId,
+                                        layNguoiDungId(authentication)));
     }
 
     @PutMapping("/{lichHopId}/huy")
     public ResponseEntity<LichHopResponse> huyLichHop(
             @PathVariable("lichHopId") Integer lichHopId,
-            @RequestParam("lyDoHuy") String lyDoHuy, Authentication authentication) {
-        return ResponseEntity.ok(lichHopService.huyLichHop(
-                lichHopId, lyDoHuy, layNguoiDungId(authentication)));
+            @RequestParam("lyDoHuy") String lyDoHuy,
+            Authentication authentication) {
+        return ResponseEntity
+                .ok(
+                        lichHopService
+                                .huyLichHop(
+                                        lichHopId,
+                                        lyDoHuy,
+                                        layNguoiDungId(authentication)));
     }
 }

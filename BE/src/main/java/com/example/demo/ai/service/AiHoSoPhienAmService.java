@@ -15,8 +15,10 @@ public class AiHoSoPhienAmService {
     private final CuocHopRepository meetings;
     private final QuyenBienBanService permissions;
 
-    public AiHoSoPhienAmService(AiPhienAmRepository repository, CuocHopRepository meetings,
-                               QuyenBienBanService permissions) {
+    public AiHoSoPhienAmService(
+            AiPhienAmRepository repository,
+            CuocHopRepository meetings,
+            QuyenBienBanService permissions) {
         this.repository = repository;
         this.meetings = meetings;
         this.permissions = permissions;
@@ -32,16 +34,26 @@ public class AiHoSoPhienAmService {
     public void hieuChinh(int hopId, int id, int userId, int version, String text) {
         kiemTra(hopId, userId);
         if (version < 1 || text == null || text.isBlank() || text.length() > 200_000)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phiên âm hiệu chỉnh không hợp lệ");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Phiên âm hiệu chỉnh không hợp lệ");
         if (repository.hieuChinh(hopId, id, userId, version, text) != 1)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Phiên âm không tồn tại hoặc đã thay đổi");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Phiên âm không tồn tại hoặc đã thay đổi");
     }
 
     private void kiemTra(int hopId, int userId) {
-        var hop = meetings.findById(hopId).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        var hop = meetings
+                .findById(hopId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Không tìm thấy cuộc họp"));
         permissions.kiemTraQuyenHoSoAi(hop, userId);
         if (!List.of("DANG_DIEN_RA", "DA_KET_THUC").contains(hop.getTrangThai()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa diễn ra hoặc đã hủy");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cuộc họp chưa diễn ra hoặc đã hủy");
     }
 }

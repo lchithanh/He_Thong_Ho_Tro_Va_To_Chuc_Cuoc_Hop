@@ -54,23 +54,19 @@ public interface YeuCauPheDuyetRepository
             @Param("loaiYeuCau") LoaiYeuCau loaiYeuCau,
             @Param("trangThai") TrangThai trangThai,
             @Param("kiemTraBuocChoDuyet") boolean kiemTraBuocChoDuyet);
-    
-    List<YeuCauPheDuyet>
-    findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
+
+    List<YeuCauPheDuyet> findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
             Integer cuocHopId,
             LoaiYeuCau loaiYeuCau);
-    
+
     boolean existsByLichHop_LichHopIdAndLoaiYeuCauAndTrangThai(
             Integer lichHopId,
             LoaiYeuCau loaiYeuCau,
             TrangThai trangThai);
-    
-    
-    Optional<YeuCauPheDuyet>
-    findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
+
+    Optional<YeuCauPheDuyet> findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
             Integer cuocHopId,
-            LoaiYeuCau loaiYeuCau
-    );
+            LoaiYeuCau loaiYeuCau);
 
     @Query("""
             SELECT yc FROM YeuCauPheDuyet yc
@@ -85,11 +81,15 @@ public interface YeuCauPheDuyetRepository
             ORDER BY yc.yeuCauPheDuyetId DESC
             """)
     List<YeuCauPheDuyet> timLanDuyetCoLichDaXacNhan(
-            @Param("cuocHopId") Integer cuocHopId, @Param("loai") LoaiYeuCau loai,
-            @Param("trangThai") TrangThai trangThai, Pageable gioiHan);
+            @Param("cuocHopId") Integer cuocHopId,
+            @Param("loai") LoaiYeuCau loai,
+            @Param("trangThai") TrangThai trangThai,
+            Pageable gioiHan);
 
     Optional<YeuCauPheDuyet> findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
-            Integer cuocHopId, LoaiYeuCau loaiYeuCau, TrangThai trangThai);
+            Integer cuocHopId,
+            LoaiYeuCau loaiYeuCau,
+            TrangThai trangThai);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT yc FROM YeuCauPheDuyet yc WHERE yc.yeuCauPheDuyetId = :id")
@@ -105,8 +105,7 @@ public interface YeuCauPheDuyetRepository
     List<YeuCauPheDuyet> timTheoNguoiDuyet(
             @Param("loai") LoaiYeuCau loai,
             @Param("trangThai") TrangThai trangThai,
-            @Param("nguoiDungId") Integer nguoiDungId
-    );
+            @Param("nguoiDungId") Integer nguoiDungId);
 
     @Query("""
             SELECT yc FROM YeuCauPheDuyet yc
@@ -120,10 +119,8 @@ public interface YeuCauPheDuyetRepository
             @Param("loai") LoaiYeuCau loai,
             @Param("trangThai") TrangThai trangThai,
             @Param("nguoiDungId") Integer nguoiDungId,
-            @Param("cacBuoc") List<String> cacBuoc
-    );
-    
-    
+            @Param("cacBuoc") List<String> cacBuoc);
+
     @Query("""
             select yc from YeuCauPheDuyet yc
             join fetch yc.cuocHop ch
@@ -150,9 +147,12 @@ public interface YeuCauPheDuyetRepository
             order by yc.yeuCauPheDuyetId desc
             """)
     List<YeuCauPheDuyet> timDeNghiMoLaiChoXuLy(
-            @Param("loai") LoaiYeuCau loai, @Param("trangThai") TrangThai trangThai,
+            @Param("loai") LoaiYeuCau loai,
+            @Param("trangThai") TrangThai trangThai,
             @Param("nguoiId") Integer nguoiId);
 
     List<YeuCauPheDuyet> findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
-            Integer nguoiDungId, LoaiYeuCau loaiYeuCau, TrangThai trangThai);
+            Integer nguoiDungId,
+            LoaiYeuCau loaiYeuCau,
+            TrangThai trangThai);
 }

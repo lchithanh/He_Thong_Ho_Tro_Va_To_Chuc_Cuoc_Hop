@@ -10,14 +10,12 @@ public record LichSuKeHoachResponse(
         String trangThai,
         String capPheDuyet,
         Integer yeuCauTruocId,
-        List<HanhDong> hanhDongs
-) {
+        List<HanhDong> hanhDongs) {
     public record HanhDong(
             String hanhDong,
             Integer nguoiThucHienId,
             String hoTenNguoiThucHien,
             LocalDateTime thoiGian,
-            String yKien
-    ) {
+            String yKien) {
     }
 }

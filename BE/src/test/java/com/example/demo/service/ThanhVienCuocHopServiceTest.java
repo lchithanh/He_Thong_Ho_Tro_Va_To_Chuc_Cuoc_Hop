@@ -38,10 +38,12 @@ class ThanhVienCuocHopServiceTest {
     private static final int THU_KY_ID = 2;
     private static final int THANH_VIEN_ID = 3;
     private static final NoiDungThuMoi THU_MOI = new NoiDungThuMoi(
-            "Mời dự họp giao ban", "Kính mời anh/chị tham dự.\nVui lòng đọc trước báo cáo.");
+            "Mời dự họp giao ban",
+            "Kính mời anh/chị tham dự.\nVui lòng đọc trước báo cáo.");
 
     private final CuocHopRepository cuocHopRepository = mock(CuocHopRepository.class);
-    private final ThanhVienCuocHopRepository thanhVienRepository = mock(ThanhVienCuocHopRepository.class);
+    private final ThanhVienCuocHopRepository thanhVienRepository = mock(
+            ThanhVienCuocHopRepository.class);
     private final NguoiDungHienTaiService nguoiDungHienTai = mock(NguoiDungHienTaiService.class);
     private final PhanQuyenCuocHopService phanQuyen = mock(PhanQuyenCuocHopService.class);
     private final PhanCongXuLyKeHoachService phanCong = mock(PhanCongXuLyKeHoachService.class);
@@ -51,20 +53,39 @@ class ThanhVienCuocHopServiceTest {
     private final ApplicationEventPublisher suKien = mock(ApplicationEventPublisher.class);
     private final NhatKyThamDuService nhatKyThamDu = mock(NhatKyThamDuService.class);
     private final ThanhVienCuocHopService service = new ThanhVienCuocHopService(
-            cuocHopRepository, nguoiDungRepository, thanhVienRepository,
-            nguoiDungHienTai, phanQuyen, phanCong, yeuCauRepository,
-            mock(CapNhatHoSoRealtime.class), thongBao,
+            cuocHopRepository,
+            nguoiDungRepository,
+            thanhVienRepository,
+            nguoiDungHienTai,
+            phanQuyen,
+            phanCong,
+            yeuCauRepository,
+            mock(CapNhatHoSoRealtime.class),
+            thongBao,
             new ThongBaoEmailCuocHop(
-                    true, suKien, thanhVienRepository,
+                    true,
+                    suKien,
+                    thanhVienRepository,
                     new ThongTinThuMoiDaDuyet(
-                            tools.jackson.databind.json.JsonMapper.builder()
+                            tools.jackson.databind.json.JsonMapper
+                                    .builder()
                                     .findAndAddModules()
                                     .build()),
                     mock(LienKetLoiMoiKhachService.class),
                     mock(TrangThaiEmailDoiLich.class)),
-            new DiemDanhCuocHopService(cuocHopRepository, thanhVienRepository, nguoiDungHienTai,
-                    phanQuyen, phanCong, mock(CapNhatHoSoRealtime.class),
-                    new DieuKienBatDauService(thanhVienRepository, phanCong, mock(com.example.demo.repository.KhachMoiCuocHopRepository.class), mock(com.example.demo.repository.LichSuPheDuyetRepository.class)), nhatKyThamDu));
+            new DiemDanhCuocHopService(
+                    cuocHopRepository,
+                    thanhVienRepository,
+                    nguoiDungHienTai,
+                    phanQuyen,
+                    phanCong,
+                    mock(CapNhatHoSoRealtime.class),
+                    new DieuKienBatDauService(
+                            thanhVienRepository,
+                            phanCong,
+                            mock(com.example.demo.repository.KhachMoiCuocHopRepository.class),
+                            mock(com.example.demo.repository.LichSuPheDuyetRepository.class)),
+                    nhatKyThamDu));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 
@@ -76,8 +97,10 @@ class ThanhVienCuocHopServiceTest {
         cuocHop.setThoiGianBatDauThucTe(LocalDateTime.now().minusMinutes(2));
         when(cuocHopRepository.findByIdForUpdate(HOP_ID)).thenReturn(Optional.of(cuocHop));
         when(cuocHopRepository.findById(HOP_ID)).thenReturn(Optional.of(cuocHop));
-        when(thanhVienRepository.findByIdForUpdate(idThanhVien(THANH_VIEN_ID))).thenReturn(Optional.of(thanhVien));
-        when(thanhVienRepository.findById(idThanhVien(THANH_VIEN_ID))).thenReturn(Optional.of(thanhVien));
+        when(thanhVienRepository.findByIdForUpdate(idThanhVien(THANH_VIEN_ID)))
+                .thenReturn(Optional.of(thanhVien));
+        when(thanhVienRepository.findById(idThanhVien(THANH_VIEN_ID)))
+                .thenReturn(Optional.of(thanhVien));
         when(phanQuyen.laThuKyDuocPhanCong(HOP_ID, THU_KY_ID)).thenReturn(true);
     }
 
@@ -106,18 +129,30 @@ class ThanhVienCuocHopServiceTest {
         service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true);
         assertEquals("CO_MAT", thanhVien.getTrangThaiThamDu());
         thanhVien.setTrangThaiMoi("DA_HUY");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true))
+                        .getStatusCode());
     }
 
     @Test
     void thuKyKhongDiemDanhLoiMoiDaTuChoiHoacThuHoi() {
         thanhVien.setTrangThaiMoi("TU_CHOI");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true))
+                        .getStatusCode());
         thanhVien.setTrangThaiMoi("DA_HUY");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.diemDanhThanhVien(HOP_ID, THANH_VIEN_ID, THU_KY_ID, true))
+                        .getStatusCode());
     }
 
     @Test
@@ -165,19 +200,31 @@ class ThanhVienCuocHopServiceTest {
         service.ghiNhanRoiSom(HOP_ID, THANH_VIEN_ID, THU_KY_ID);
         LocalDateTime roi = thanhVien.getThoiGianRoiCuocHop();
         assertNotNull(roi);
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
         service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID);
         assertNull(thanhVien.getThoiGianRoiCuocHop());
         assertEquals(dau, thanhVien.getThoiGianDiemDanh());
         assertEquals("CO_MAT", thanhVien.getTrangThaiThamDu());
-        verify(nhatKyThamDu).ghi(org.mockito.ArgumentMatchers.eq(HOP_ID),
-                org.mockito.ArgumentMatchers.eq(THANH_VIEN_ID), org.mockito.ArgumentMatchers.eq(THU_KY_ID),
-                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.eq(thanhVien),
-                org.mockito.ArgumentMatchers.eq("QUAY_LAI"), org.mockito.ArgumentMatchers.any(LocalDateTime.class),
-                org.mockito.ArgumentMatchers.eq(roi));
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID)).getStatusCode());
+        verify(nhatKyThamDu)
+                .ghi(
+                        org.mockito.ArgumentMatchers.eq(HOP_ID),
+                        org.mockito.ArgumentMatchers.eq(THANH_VIEN_ID),
+                        org.mockito.ArgumentMatchers.eq(THU_KY_ID),
+                        org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.eq(thanhVien),
+                        org.mockito.ArgumentMatchers.eq("QUAY_LAI"),
+                        org.mockito.ArgumentMatchers.any(LocalDateTime.class),
+                        org.mockito.ArgumentMatchers.eq(roi));
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID))
+                        .getStatusCode());
     }
 
     @Test
@@ -185,11 +232,18 @@ class ThanhVienCuocHopServiceTest {
         thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
         thanhVien.setTrangThaiThamDu("CO_MAT");
         thanhVien.setThoiGianRoiCuocHop(LocalDateTime.now());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, 99)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, 99)).getStatusCode());
         thanhVien.setTrangThaiMoi("DA_HUY");
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.ghiNhanQuayLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID))
+                        .getStatusCode());
         assertNotNull(thanhVien.getThoiGianRoiCuocHop());
     }
 
@@ -197,10 +251,16 @@ class ThanhVienCuocHopServiceTest {
     void nguoiDaTuChoiLoiMoiKhongTheMoPhongHayTuDiemDanh() {
         thanhVien.setTrangThaiMoi("TU_CHOI");
 
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.layPhongHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.layPhongHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
     }
 
     @Test
@@ -218,8 +278,11 @@ class ThanhVienCuocHopServiceTest {
         cuocHop.setTrangThai("DANG_DIEN_RA");
         cuocHop.setBuocXuLyHienTai("DANG_HOP");
         cuocHop.setThoiGianBatDauThucTe(LocalDateTime.now());
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.thamGiaCuocHop(HOP_ID, THANH_VIEN_ID)).getStatusCode());
     }
 
     @Test
@@ -234,8 +297,12 @@ class ThanhVienCuocHopServiceTest {
         lichDoi.setTrangThai("DE_XUAT");
         cuocHop.getDanhSachLichHop().add(lichDoi);
 
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.thuHoiLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.thuHoiLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID))
+                        .getStatusCode());
         assertEquals("DA_XAC_NHAN", thanhVien.getTrangThaiMoi());
         verifyNoInteractions(thongBao);
     }
@@ -270,8 +337,16 @@ class ThanhVienCuocHopServiceTest {
 
         service.baoCuocHopBatDau(cuocHop, THU_KY_ID);
 
-        verify(thongBao).gui(cuocHop, THU_KY_ID, "CUOC_HOP_BAT_DAU", "Cuộc họp đã bắt đầu",
-                "Họp giao ban", chuTri, thuKy, thamDu);
+        verify(thongBao)
+                .gui(
+                        cuocHop,
+                        THU_KY_ID,
+                        "CUOC_HOP_BAT_DAU",
+                        "Cuộc họp đã bắt đầu",
+                        "Họp giao ban",
+                        chuTri,
+                        thuKy,
+                        thamDu);
     }
 
     @Test
@@ -284,7 +359,12 @@ class ThanhVienCuocHopServiceTest {
         when(nguoiDungRepository.findById(THANH_VIEN_ID)).thenReturn(Optional.of(nguoiNhan));
         when(nguoiDungRepository.findById(4)).thenReturn(Optional.of(taiKhoanMau));
 
-        service.moiDanhSachThanhVien(HOP_ID, List.of(THANH_VIEN_ID, 4, THANH_VIEN_ID), THU_KY_ID, THU_MOI);
+        service
+                .moiDanhSachThanhVien(
+                        HOP_ID,
+                        List.of(THANH_VIEN_ID, 4, THANH_VIEN_ID),
+                        THU_KY_ID,
+                        THU_MOI);
 
         var email = ArgumentCaptor.forClass(EmailCanGui.class);
         verify(suKien).publishEvent(email.capture());
@@ -320,8 +400,12 @@ class ThanhVienCuocHopServiceTest {
         thanhVien.setVaiTroTaiCuocHop("THAM_DU");
         thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
 
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.guiLaiEmailLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.guiLaiEmailLoiMoi(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI))
+                        .getStatusCode());
 
         verifyNoInteractions(suKien);
     }
@@ -329,8 +413,11 @@ class ThanhVienCuocHopServiceTest {
     @Test
     void thuMoiTuDongDungNoiDungBanChupVaLichDaXacNhan() {
         chuanBiLichSapToi();
-        var keHoach = yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                HOP_ID, YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP).orElseThrow();
+        var keHoach = yeuCauRepository
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
+                        HOP_ID,
+                        YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP)
+                .orElseThrow();
         keHoach.setKeHoachDaTrinh("""
                 {"tieuDe":"Họp đã duyệt","noiDungDuKien":"Chốt kế hoạch quý","thoiGianBatDau":"2020-01-01T07:00:00"}
                 """);
@@ -338,7 +425,12 @@ class ThanhVienCuocHopServiceTest {
         nguoiNhan.setEmail("canbo@example.org");
         when(nguoiDungRepository.findById(THANH_VIEN_ID)).thenReturn(Optional.of(nguoiNhan));
 
-        service.moiDanhSachThanhVien(HOP_ID, List.of(THANH_VIEN_ID), THU_KY_ID, new NoiDungThuMoi(null, null));
+        service
+                .moiDanhSachThanhVien(
+                        HOP_ID,
+                        List.of(THANH_VIEN_ID),
+                        THU_KY_ID,
+                        new NoiDungThuMoi(null, null));
 
         var email = ArgumentCaptor.forClass(EmailCanGui.class);
         verify(suKien).publishEvent(email.capture());
@@ -370,13 +462,20 @@ class ThanhVienCuocHopServiceTest {
         assertNotNull(thanhVien.getNgayMoi());
         assertNull(thanhVien.getLyDoPhanHoi());
         assertNull(thanhVien.getThoiGianPhanHoi());
-        org.mockito.Mockito.verify(thanhVienRepository, org.mockito.Mockito.never()).themMoi(
-                org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito
+                .verify(thanhVienRepository, org.mockito.Mockito.never())
+                .themMoi(
+                        org.mockito.ArgumentMatchers.any());
         var email = ArgumentCaptor.forClass(EmailCanGui.class);
         verify(suKien).publishEvent(email.capture());
         assertTrue(email.getValue().noiDung().contains("Bắt buộc tham dự"));
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.moiLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI, "BAT_BUOC", 4)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service
+                                .moiLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI, "BAT_BUOC", 4))
+                        .getStatusCode());
     }
 
     @Test
@@ -385,8 +484,12 @@ class ThanhVienCuocHopServiceTest {
         thanhVien.setCuocHop(cuocHop);
         thanhVien.setNguoiDung(nguoiDung(THANH_VIEN_ID));
         thanhVien.setLoaiThamDu("BAT_BUOC");
-        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
-                () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, false, " ", 0)).getStatusCode());
+        assertEquals(
+                HttpStatus.BAD_REQUEST,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, false, " ", 0))
+                        .getStatusCode());
         service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, false, "Có lịch công tác", 0);
         assertEquals("TU_CHOI", thanhVien.getTrangThaiMoi());
         assertEquals("TU_CHOI", thanhVien.getLoaiPhanHoi());
@@ -407,12 +510,20 @@ class ThanhVienCuocHopServiceTest {
     void khongDoiPhanHoiKhiDaThuHoiHoacDaDiemDanh() {
         chuanBiLichSapToi();
         thanhVien.setTrangThaiMoi("DA_HUY");
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, true, null, 0)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, true, null, 0))
+                        .getStatusCode());
         thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
         thanhVien.setTrangThaiThamDu("CO_MAT");
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, false, "Xin vắng", 0)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, false, "Xin vắng", 0))
+                        .getStatusCode());
         assertEquals("DA_XAC_NHAN", thanhVien.getTrangThaiMoi());
         assertEquals("CO_MAT", thanhVien.getTrangThaiThamDu());
         verifyNoInteractions(thongBao);
@@ -423,14 +534,22 @@ class ThanhVienCuocHopServiceTest {
         chuanBiLichSapToi();
         thanhVien.setTrangThaiMoi("TU_CHOI");
         when(phanQuyen.laThuKyDuocPhanCong(HOP_ID, 99)).thenReturn(false);
-        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
-                () -> service.moiLai(HOP_ID, THANH_VIEN_ID, 99, THU_MOI, null, 0)).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.moiLai(HOP_ID, THANH_VIEN_ID, 99, THU_MOI, null, 0))
+                        .getStatusCode());
         var lichDoi = new LichHop();
         lichDoi.setLaLichDoi(true);
         lichDoi.setTrangThai("DE_XUAT");
         cuocHop.getDanhSachLichHop().add(lichDoi);
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.moiLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI, null, 0)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.moiLai(HOP_ID, THANH_VIEN_ID, THU_KY_ID, THU_MOI, null, 0))
+                        .getStatusCode());
         assertEquals("TU_CHOI", thanhVien.getTrangThaiMoi());
         verifyNoInteractions(thongBao);
     }
@@ -440,8 +559,12 @@ class ThanhVienCuocHopServiceTest {
         chuanBiLichSapToi();
         thanhVien.setTrangThaiMoi("CHO_PHAN_HOI");
         thanhVien.setPhienBanLoiMoi(3);
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, true, null, 2)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.phanHoiLoiMoi(HOP_ID, THANH_VIEN_ID, true, null, 2))
+                        .getStatusCode());
         assertEquals("CHO_PHAN_HOI", thanhVien.getTrangThaiMoi());
         verifyNoInteractions(thongBao);
     }
@@ -461,8 +584,12 @@ class ThanhVienCuocHopServiceTest {
         keHoach.setCuocHop(cuocHop);
         keHoach.setTrangThai(YeuCauPheDuyet.TrangThai.DA_DUYET);
         keHoach.setLichHop(lich);
-        when(yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                HOP_ID, YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP)).thenReturn(Optional.of(keHoach));
+        when(
+                yeuCauRepository
+                        .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
+                                HOP_ID,
+                                YeuCauPheDuyet.LoaiYeuCau.KE_HOACH_CUOC_HOP))
+                .thenReturn(Optional.of(keHoach));
     }
 
     private ThanhVienCuocHopId idThanhVien(int nguoiDungId) {

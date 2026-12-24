@@ -64,6 +64,5 @@ public class KetLuanCuocHop {
 
     @Column(name = "ngay_phat_hanh")
     private LocalDateTime ngayPhatHanh;
-    
-    
+
 }

@@ -52,7 +52,7 @@ public class LichSuPheDuyet {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "yeu_cau_phe_duyet_id")
     private YeuCauPheDuyet yeuCauPheDuyet;
-    
+
     @Column(name = "loai_phe_duyet", nullable = false, length = 30)
     private String loaiPheDuyet;
 
@@ -62,11 +62,7 @@ public class LichSuPheDuyet {
     @Column(name = "y_kien", columnDefinition = "TEXT")
     private String yKien;
 
-    @Column(
-        name = "thoi_gian_phe_duyet",
-        insertable = false,
-        updatable = false
-    )
+    @Column(name = "thoi_gian_phe_duyet", insertable = false, updatable = false)
     private LocalDateTime thoiGianPheDuyet;
-    
+
 }

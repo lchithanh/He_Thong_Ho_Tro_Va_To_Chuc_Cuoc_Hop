@@ -23,14 +23,11 @@ import static org.mockito.Mockito.*;
 
 class AiGeminiClientTest {
 
-    private static final String PRIMARY =
-            "gemini-transcribe-1";
+    private static final String PRIMARY = "gemini-transcribe-1";
 
-    private static final String FALLBACK =
-            "gemini-3.5-transcribe";
+    private static final String FALLBACK = "gemini-3.5-transcribe";
 
-    private static final List<Map<String, Object>> PARTS =
-            List.of(Map.of("text", "Test"));
+    private static final List<Map<String, Object>> PARTS = List.of(Map.of("text", "Test"));
 
     private static final String SUCCESS_JSON = """
         {
@@ -91,11 +88,9 @@ class AiGeminiClientTest {
     @SuppressWarnings("unchecked")
     private HttpResponse<String> response(
             int status,
-            String body
-    ) {
+            String body) {
 
-        HttpResponse<String> result =
-                mock(HttpResponse.class);
+        HttpResponse<String> result = mock(HttpResponse.class);
 
         when(result.statusCode())
                 .thenReturn(status);
@@ -119,10 +114,12 @@ class AiGeminiClientTest {
         // Tao response truoc khi thuc hien stubbing.
         var success = response(200, SUCCESS_JSON);
 
-        when(http.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        )).thenReturn(success);
+        when(
+                http
+                        .send(
+                                any(HttpRequest.class),
+                                any(HttpResponse.BodyHandler.class)))
+                .thenReturn(success);
 
         var result = client.generate(PRIMARY, PARTS);
 
@@ -130,17 +127,16 @@ class AiGeminiClientTest {
 
         assertEquals(
                 "Nội dung kiểm thử",
-                result.text()
-        );
+                result.text());
 
         assertEquals(100, result.promptTokens());
         assertEquals(20, result.outputTokens());
         assertEquals(120, result.totalTokens());
 
-        verify(http, times(1)).send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        );
+        verify(http, times(1))
+                .send(
+                        any(HttpRequest.class),
+                        any(HttpResponse.BodyHandler.class));
     }
 
     // ==================================================
@@ -148,31 +144,31 @@ class AiGeminiClientTest {
     // ==================================================
 
     @ParameterizedTest
-    @ValueSource(ints = {400, 401, 403, 404, 429})
+    @ValueSource(ints = { 400, 401, 403, 404, 429 })
     void shouldNotRetryPermanentErrors(int status)
             throws Exception {
 
         var errorResponse = response(status, "{}");
 
-        when(http.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        )).thenReturn(errorResponse);
+        when(
+                http
+                        .send(
+                                any(HttpRequest.class),
+                                any(HttpResponse.BodyHandler.class)))
+                .thenReturn(errorResponse);
 
         var error = assertThrows(
                 AiGeminiException.class,
-                () -> client.generate(PRIMARY, PARTS)
-        );
+                () -> client.generate(PRIMARY, PARTS));
 
         assertEquals(
                 status,
-                error.providerStatus()
-        );
+                error.providerStatus());
 
-        verify(http, times(1)).send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        );
+        verify(http, times(1))
+                .send(
+                        any(HttpRequest.class),
+                        any(HttpResponse.BodyHandler.class));
     }
 
     // ==================================================
@@ -186,48 +182,47 @@ class AiGeminiClientTest {
 
         var success = response(200, SUCCESS_JSON);
 
-        when(http.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        )).thenReturn(
-                temporaryError,
-                success
-        );
+        when(
+                http
+                        .send(
+                                any(HttpRequest.class),
+                                any(HttpResponse.BodyHandler.class)))
+                .thenReturn(
+                        temporaryError,
+                        success);
 
-        try (MockedStatic<AiGeminiRetryPolicy> policy =
-                     mockStatic(
-                             AiGeminiRetryPolicy.class,
-                             CALLS_REAL_METHODS
-                     )) {
+        try (MockedStatic<AiGeminiRetryPolicy> policy = mockStatic(
+                AiGeminiRetryPolicy.class,
+                CALLS_REAL_METHODS)) {
 
-            policy.when(
-                    AiGeminiRetryPolicy::pauseBeforeRetry
-            ).thenAnswer(invocation -> null);
+            policy
+                    .when(
+                            AiGeminiRetryPolicy::pauseBeforeRetry)
+                    .thenAnswer(invocation -> null);
 
-            var result = client.generate(
-                    PRIMARY,
-                    PARTS
-            );
+            var result = client
+                    .generate(
+                            PRIMARY,
+                            PARTS);
 
             assertEquals(
                     PRIMARY,
-                    result.model()
-            );
+                    result.model());
 
-            verify(http, times(2)).send(
-                    any(HttpRequest.class),
-                    any(HttpResponse.BodyHandler.class)
-            );
+            verify(http, times(2))
+                    .send(
+                            any(HttpRequest.class),
+                            any(HttpResponse.BodyHandler.class));
 
-            policy.verify(
-                    AiGeminiRetryPolicy::pauseBeforeRetry,
-                    times(1)
-            );
+            policy
+                    .verify(
+                            AiGeminiRetryPolicy::pauseBeforeRetry,
+                            times(1));
 
-            policy.verify(
-                    AiGeminiRetryPolicy::pauseBeforeFallback,
-                    never()
-            );
+            policy
+                    .verify(
+                            AiGeminiRetryPolicy::pauseBeforeFallback,
+                            never());
         }
     }
 
@@ -244,81 +239,83 @@ class AiGeminiClientTest {
 
         var success = response(200, SUCCESS_JSON);
 
-        when(http.send(
-                any(HttpRequest.class),
-                any(HttpResponse.BodyHandler.class)
-        )).thenReturn(
-                firstError,
-                secondError,
-                success
-        );
+        when(
+                http
+                        .send(
+                                any(HttpRequest.class),
+                                any(HttpResponse.BodyHandler.class)))
+                .thenReturn(
+                        firstError,
+                        secondError,
+                        success);
 
-        try (MockedStatic<AiGeminiRetryPolicy> policy =
-                     mockStatic(
-                             AiGeminiRetryPolicy.class,
-                             CALLS_REAL_METHODS
-                     )) {
+        try (MockedStatic<AiGeminiRetryPolicy> policy = mockStatic(
+                AiGeminiRetryPolicy.class,
+                CALLS_REAL_METHODS)) {
 
-            policy.when(
-                    AiGeminiRetryPolicy::pauseBeforeRetry
-            ).thenAnswer(invocation -> null);
+            policy
+                    .when(
+                            AiGeminiRetryPolicy::pauseBeforeRetry)
+                    .thenAnswer(invocation -> null);
 
-            policy.when(
-                    AiGeminiRetryPolicy::pauseBeforeFallback
-            ).thenAnswer(invocation -> null);
+            policy
+                    .when(
+                            AiGeminiRetryPolicy::pauseBeforeFallback)
+                    .thenAnswer(invocation -> null);
 
-            var result = client.generate(
-                    PRIMARY,
-                    PARTS
-            );
+            var result = client
+                    .generate(
+                            PRIMARY,
+                            PARTS);
 
             assertEquals(
                     FALLBACK,
-                    result.model()
-            );
+                    result.model());
 
-            ArgumentCaptor<HttpRequest> requests =
-                    ArgumentCaptor.forClass(
-                            HttpRequest.class
-                    );
+            ArgumentCaptor<HttpRequest> requests = ArgumentCaptor
+                    .forClass(
+                            HttpRequest.class);
 
-            verify(http, times(3)).send(
-                    requests.capture(),
-                    any(HttpResponse.BodyHandler.class)
-            );
+            verify(http, times(3))
+                    .send(
+                            requests.capture(),
+                            any(HttpResponse.BodyHandler.class));
 
             var calls = requests.getAllValues();
 
             assertTrue(
-                    calls.get(0).uri().toString()
+                    calls
+                            .get(0)
+                            .uri()
+                            .toString()
                             .contains(
-                                    PRIMARY + ":generateContent"
-                            )
-            );
+                                    PRIMARY + ":generateContent"));
 
             assertTrue(
-                    calls.get(1).uri().toString()
+                    calls
+                            .get(1)
+                            .uri()
+                            .toString()
                             .contains(
-                                    PRIMARY + ":generateContent"
-                            )
-            );
+                                    PRIMARY + ":generateContent"));
 
             assertTrue(
-                    calls.get(2).uri().toString()
+                    calls
+                            .get(2)
+                            .uri()
+                            .toString()
                             .contains(
-                                    FALLBACK + ":generateContent"
-                            )
-            );
+                                    FALLBACK + ":generateContent"));
 
-            policy.verify(
-                    AiGeminiRetryPolicy::pauseBeforeRetry,
-                    times(1)
-            );
+            policy
+                    .verify(
+                            AiGeminiRetryPolicy::pauseBeforeRetry,
+                            times(1));
 
-            policy.verify(
-                    AiGeminiRetryPolicy::pauseBeforeFallback,
-                    times(1)
-            );
+            policy
+                    .verify(
+                            AiGeminiRetryPolicy::pauseBeforeFallback,
+                            times(1));
         }
     }
 
@@ -334,8 +331,7 @@ class AiGeminiClientTest {
 
         assertThrows(
                 AiGeminiException.class,
-                () -> client.generate(PRIMARY, PARTS)
-        );
+                () -> client.generate(PRIMARY, PARTS));
 
         verifyNoInteractions(http);
     }
@@ -352,8 +348,7 @@ class AiGeminiClientTest {
 
         assertThrows(
                 AiGeminiException.class,
-                () -> client.generate(PRIMARY, PARTS)
-        );
+                () -> client.generate(PRIMARY, PARTS));
 
         verifyNoInteractions(http);
     }
@@ -365,23 +360,22 @@ class AiGeminiClientTest {
     @Test
     void shouldRejectIncompleteResponse() {
 
-        Map<String, Object> data = Map.of(
-                "candidates",
-                List.of(
-                        Map.of(
-                                "finishReason",
-                                "MAX_TOKENS"
-                        )
-                )
-        );
+        Map<String, Object> data = Map
+                .of(
+                        "candidates",
+                        List
+                                .of(
+                                        Map
+                                                .of(
+                                                        "finishReason",
+                                                        "MAX_TOKENS")));
 
         assertThrows(
                 AiGeminiException.class,
-                () -> AiGeminiClient.parse(
-                        PRIMARY,
-                        data
-                )
-        );
+                () -> AiGeminiClient
+                        .parse(
+                                PRIMARY,
+                                data));
     }
 
     // ==================================================
@@ -390,12 +384,15 @@ class AiGeminiClientTest {
 
     @Test
     void dedicatedTranscriptionUsesAudioOnlyAndVerbatimConfig() {
-        var audio = Map.<String, Object>of("inlineData", Map.of("mimeType", "audio/webm", "data", "abc"));
+        var audio = Map
+                .<String, Object>of("inlineData", Map.of("mimeType", "audio/webm", "data", "abc"));
         var parts = List.of(Map.<String, Object>of("text", "Transcribe"), audio);
         for (var model : List.of(PRIMARY, FALLBACK)) {
             var body = AiGeminiClient.requestBody(model, parts);
             assertEquals(List.of(Map.of("parts", List.of(audio))), body.get("contents"));
-            assertEquals(Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")), body.get("generationConfig"));
+            assertEquals(
+                    Map.of("audioTranscriptionConfig", Map.of("mode", "VERBATIM")),
+                    body.get("generationConfig"));
         }
         var general = AiGeminiClient.requestBody("gemini-3.8-flash", parts);
         assertEquals(List.of(Map.of("parts", parts)), general.get("contents"));
@@ -407,11 +404,10 @@ class AiGeminiClientTest {
 
         assertThrows(
                 AiGeminiException.class,
-                () -> AiGeminiClient.parse(
-                        PRIMARY,
-                        Map.of()
-                )
-        );
+                () -> AiGeminiClient
+                        .parse(
+                                PRIMARY,
+                                Map.of()));
     }
 
     // ==================================================
@@ -421,37 +417,40 @@ class AiGeminiClientTest {
     @Test
     void shouldIgnoreThoughtContent() {
 
-        Map<String, Object> data = Map.of(
-                "candidates",
-                List.of(
-                        Map.of(
-                                "finishReason", "STOP",
-                                "content", Map.of(
-                                        "parts", List.of(
-                                                Map.of(
-                                                        "thought", true,
-                                                        "text",
-                                                        "Internal reasoning"
-                                                ),
-                                                Map.of(
-                                                        "text",
-                                                        "Nội dung chính thức"
-                                                )
-                                        )
-                                )
-                        )
-                )
-        );
+        Map<String, Object> data = Map
+                .of(
+                        "candidates",
+                        List
+                                .of(
+                                        Map
+                                                .of(
+                                                        "finishReason",
+                                                        "STOP",
+                                                        "content",
+                                                        Map
+                                                                .of(
+                                                                        "parts",
+                                                                        List
+                                                                                .of(
+                                                                                        Map
+                                                                                                .of(
+                                                                                                        "thought",
+                                                                                                        true,
+                                                                                                        "text",
+                                                                                                        "Internal reasoning"),
+                                                                                        Map
+                                                                                                .of(
+                                                                                                        "text",
+                                                                                                        "Nội dung chính thức"))))));
 
-        var result = AiGeminiClient.parse(
-                PRIMARY,
-                data
-        );
+        var result = AiGeminiClient
+                .parse(
+                        PRIMARY,
+                        data);
 
         assertEquals(
                 "Nội dung chính thức",
-                result.text()
-        );
+                result.text());
     }
 
     // ==================================================
@@ -461,42 +460,45 @@ class AiGeminiClientTest {
     @Test
     void shouldParseAudioTranscription() {
 
-        Map<String, Object> data = Map.of(
-                "candidates",
-                List.of(
-                        Map.of(
-                                "finishReason", "STOP",
-                                "content", Map.of(
-                                        "parts", List.of(
-                                                Map.of(
-                                                        "audioTranscription",
-                                                        Map.of(
-                                                                "text",
-                                                                "Phiên âm tiếng Việt"
-                                                        )
-                                                )
-                                        )
-                                )
-                        )
-                )
-        );
+        Map<String, Object> data = Map
+                .of(
+                        "candidates",
+                        List
+                                .of(
+                                        Map
+                                                .of(
+                                                        "finishReason",
+                                                        "STOP",
+                                                        "content",
+                                                        Map
+                                                                .of(
+                                                                        "parts",
+                                                                        List
+                                                                                .of(
+                                                                                        Map
+                                                                                                .of(
+                                                                                                        "audioTranscription",
+                                                                                                        Map
+                                                                                                                .of(
+                                                                                                                        "text",
+                                                                                                                        "Phiên âm tiếng Việt")))))));
 
-        var result = AiGeminiClient.parse(
-                PRIMARY,
-                data
-        );
+        var result = AiGeminiClient
+                .parse(
+                        PRIMARY,
+                        data);
 
         assertEquals(
                 "Phiên âm tiếng Việt",
-                result.text()
-        );
+                result.text());
     }
 
     @Test
     void minutesFastModeSwitchesOnceWithinSharedBudget() throws Exception {
         var unavailable = response(503, "{}");
         var success = response(200, SUCCESS_JSON);
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable, success);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(unavailable, success);
         var result = client.generateMinutes(PRIMARY, PARTS, false);
         assertEquals(FALLBACK, result.model());
         assertTrue(result.canhBao().contains("Gemini HTTP 503"));
@@ -506,23 +508,33 @@ class AiGeminiClientTest {
         assertTrue(calls.get(0).uri().toString().contains(PRIMARY + ":generateContent"));
         assertTrue(calls.get(1).uri().toString().contains(FALLBACK + ":generateContent"));
         assertEquals(java.time.Duration.ofSeconds(45), calls.get(0).timeout().orElseThrow());
-        assertTrue(calls.get(1).timeout().orElseThrow().compareTo(java.time.Duration.ofSeconds(45)) < 0);
+        assertTrue(
+                calls
+                        .get(1)
+                        .timeout()
+                        .orElseThrow()
+                        .compareTo(java.time.Duration.ofSeconds(45)) < 0);
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {400, 401, 403, 404, 429})
+    @ValueSource(ints = { 400, 401, 403, 404, 429 })
     void minutesDoesNotRetryPermanentProviderErrors(int status) throws Exception {
         var error = response(status, "{}");
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(error);
-        assertEquals(status, assertThrows(AiGeminiException.class,
-                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(error);
+        assertEquals(
+                status,
+                assertThrows(
+                        AiGeminiException.class,
+                        () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
         verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
 
     @Test
     void minutesStopsAfterFallbackFailure() throws Exception {
         var unavailable = response(503, "{}");
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(unavailable);
         assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
         verify(http, times(2)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
@@ -531,28 +543,41 @@ class AiGeminiClientTest {
     void minutesWithoutFallbackKeepsOriginalError() throws Exception {
         when(config.fallbackModelFor(PRIMARY)).thenReturn(null);
         var unavailable = response(503, "{}");
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
-        assertEquals(503, assertThrows(AiGeminiException.class,
-                () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(unavailable);
+        assertEquals(
+                503,
+                assertThrows(
+                        AiGeminiException.class,
+                        () -> client.generateMinutes(PRIMARY, PARTS, false)).providerStatus());
         verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
 
     @Test
     void minutesDeepModeUsesIndependentTimeout() throws Exception {
         var success = response(200, SUCCESS_JSON);
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(success);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(success);
         assertEquals(PRIMARY, client.generateMinutes(PRIMARY, PARTS, true).model());
         ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
         verify(http, times(1)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
-        assertEquals(java.time.Duration.ofSeconds(120), requests.getValue().timeout().orElseThrow());
+        assertEquals(
+                java.time.Duration.ofSeconds(120),
+                requests.getValue().timeout().orElseThrow());
     }
+
     @Test
     void minutesTemporarilyStopsAfterRepeatedProviderFailures() throws Exception {
         var unavailable = response(503, "{}");
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(unavailable);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(unavailable);
         for (int i = 0; i < 3; i++)
-            assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
-        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+            assertThrows(
+                    AiGeminiException.class,
+                    () -> client.generateMinutes(PRIMARY, PARTS, false));
+        var blocked = assertThrows(
+                AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false));
         assertEquals("AI_CIRCUIT_OPEN", blocked.code());
         verify(http, times(6)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
@@ -560,11 +585,16 @@ class AiGeminiClientTest {
     @Test
     void quotaErrorIsExplicitAndStopsRepeatedRequests() throws Exception {
         var quota = response(429, "{}");
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(quota);
-        var first = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(quota);
+        var first = assertThrows(
+                AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false));
         assertEquals("AI_RATE_LIMIT", first.code());
         assertEquals(429, first.safeBody().get("providerStatus"));
-        var blocked = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        var blocked = assertThrows(
+                AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false));
         assertEquals("AI_RATE_LIMIT_COOLDOWN", blocked.code());
         assertEquals(429, blocked.httpStatus());
         verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
@@ -574,7 +604,9 @@ class AiGeminiClientTest {
     void timeoutHasDistinctCodeAndIsNotRetried() throws Exception {
         when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenThrow(new java.net.http.HttpTimeoutException("test"));
-        var failure = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        var failure = assertThrows(
+                AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false));
         assertEquals("AI_TIMEOUT", failure.code());
         assertEquals(504, failure.httpStatus());
         verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
@@ -585,8 +617,11 @@ class AiGeminiClientTest {
         var invalid = response(400, """
             {"error":{"status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}
             """);
-        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(invalid);
-        var error = assertThrows(AiGeminiException.class, () -> client.generateMinutes(PRIMARY, PARTS, false));
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(invalid);
+        var error = assertThrows(
+                AiGeminiException.class,
+                () -> client.generateMinutes(PRIMARY, PARTS, false));
         assertEquals("AI_AUTHENTICATION", error.code());
         assertEquals(400, error.safeBody().get("providerStatus"));
         verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));

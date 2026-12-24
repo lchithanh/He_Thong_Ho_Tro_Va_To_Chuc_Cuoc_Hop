@@ -18,7 +18,8 @@ public class HoSoPheDuyetKeHoachService {
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
 
     void kiemTraDuLieuKeHoach(CuocHop ch) {
-        if (ch.getTieuDe() == null || ch.getTieuDe().isBlank()
+        if (ch.getTieuDe() == null
+                || ch.getTieuDe().isBlank()
                 || ch.getTieuDe().trim().length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Tiêu đề phải có từ 1 đến 255 ký tự");
         }
@@ -36,19 +37,25 @@ public class HoSoPheDuyetKeHoachService {
     }
 
     CuocHop timVaKhoaCuocHop(Integer id) {
-        if (id == null) throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
-        return cuocHopRepository.findByIdForUpdate(id)
+        if (id == null)
+            throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        return cuocHopRepository
+                .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
     YeuCauPheDuyet timVaKhoaYeuCau(CuocHop ch, Integer id) {
-        if (id == null) throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu phê duyệt");
+        if (id == null)
+            throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu phê duyệt");
         YeuCauPheDuyet yc = yeuCauPheDuyetRepository.findByIdForUpdate(id).orElse(null);
-        if (yc == null || yc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
+        if (yc == null
+                || yc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
                 || !ch.getCuocHopId().equals(yc.getCuocHop().getCuocHopId())) {
             throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu của cuộc họp");
         }
-        if (yc.getTrangThai() != TrangThai.CHO_DUYET || ThaoTacCuocHop.daBatDau(ch) || ThaoTacCuocHop.daKetThuc(ch)
+        if (yc.getTrangThai() != TrangThai.CHO_DUYET
+                || ThaoTacCuocHop.daBatDau(ch)
+                || ThaoTacCuocHop.daKetThuc(ch)
                 || !"DANG_CHUAN_BI".equals(ch.getTrangThai())) {
             throw loi(HttpStatus.CONFLICT, "Yêu cầu không còn chờ xử lý");
         }

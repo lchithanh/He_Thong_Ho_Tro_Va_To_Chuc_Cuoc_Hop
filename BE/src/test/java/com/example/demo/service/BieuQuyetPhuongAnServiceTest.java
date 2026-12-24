@@ -37,15 +37,27 @@ import com.example.demo.repository.ThanhVienCuocHopRepository;
 class BieuQuyetPhuongAnServiceTest {
     private final CuocHopRepository cuocHopRepository = mock(CuocHopRepository.class);
     private final BieuQuyetRepository bieuQuyetRepository = mock(BieuQuyetRepository.class);
-    private final LuaChonBieuQuyetRepository luaChonRepository = mock(LuaChonBieuQuyetRepository.class);
+    private final LuaChonBieuQuyetRepository luaChonRepository = mock(
+            LuaChonBieuQuyetRepository.class);
     private final NguoiDungHienTaiService nguoiDungService = mock(NguoiDungHienTaiService.class);
     private final PhieuBieuQuyetRepository phieuRepository = mock(PhieuBieuQuyetRepository.class);
-    private final ThanhVienCuocHopRepository thanhVienRepository = mock(ThanhVienCuocHopRepository.class);
-    private final ThanhVienBieuQuyetRepository cuTriRepository = mock(ThanhVienBieuQuyetRepository.class);
+    private final ThanhVienCuocHopRepository thanhVienRepository = mock(
+            ThanhVienCuocHopRepository.class);
+    private final ThanhVienBieuQuyetRepository cuTriRepository = mock(
+            ThanhVienBieuQuyetRepository.class);
     private final NhatKyHeThongRepository nhatKy = mock(NhatKyHeThongRepository.class);
-    private final BieuQuyetService service = new BieuQuyetService(mock(CapNhatHoSoRealtime.class),
-            mock(NghiQuyetService.class), cuocHopRepository, bieuQuyetRepository, luaChonRepository,
-            nguoiDungService, phieuRepository, thanhVienRepository, cuTriRepository, mock(ThongBaoService.class), nhatKy);
+    private final BieuQuyetService service = new BieuQuyetService(
+            mock(CapNhatHoSoRealtime.class),
+            mock(NghiQuyetService.class),
+            cuocHopRepository,
+            bieuQuyetRepository,
+            luaChonRepository,
+            nguoiDungService,
+            phieuRepository,
+            thanhVienRepository,
+            cuTriRepository,
+            mock(ThongBaoService.class),
+            nhatKy);
 
     private final NguoiDung chuTri = new NguoiDung();
     private final CuocHop cuocHop = new CuocHop();
@@ -74,9 +86,15 @@ class BieuQuyetPhuongAnServiceTest {
 
     @Test
     void nguongThamGiaTinhTheoSoCuTriKhongLamTron() {
-        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("67")));
-        org.junit.jupiter.api.Assertions.assertTrue(BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("66.66")));
-        org.junit.jupiter.api.Assertions.assertFalse(BieuQuyetService.datNguongThamGia(0, 0, new java.math.BigDecimal("50")));
+        org.junit.jupiter.api.Assertions
+                .assertFalse(
+                        BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("67")));
+        org.junit.jupiter.api.Assertions
+                .assertTrue(
+                        BieuQuyetService.datNguongThamGia(2, 3, new java.math.BigDecimal("66.66")));
+        org.junit.jupiter.api.Assertions
+                .assertFalse(
+                        BieuQuyetService.datNguongThamGia(0, 0, new java.math.BigDecimal("50")));
     }
 
     @Test
@@ -88,13 +106,17 @@ class BieuQuyetPhuongAnServiceTest {
             return banNhap;
         });
 
-        assertEquals(5, service.taoBieuQuyet(1, yeuCau(List.of(" Cách A ", "Cách B", "Cách C")), 2));
+        assertEquals(
+                5,
+                service.taoBieuQuyet(1, yeuCau(List.of(" Cách A ", "Cách B", "Cách C")), 2));
 
         ArgumentCaptor<List<LuaChonBieuQuyet>> cacPhuongAn = ArgumentCaptor.captor();
         verify(luaChonRepository).saveAll(cacPhuongAn.capture());
-        assertEquals(List.of("Cách A", "Cách B", "Cách C"),
+        assertEquals(
+                List.of("Cách A", "Cách B", "Cách C"),
                 cacPhuongAn.getValue().stream().map(LuaChonBieuQuyet::getNoiDungLuaChon).toList());
-        assertEquals(List.of(1, 2, 3),
+        assertEquals(
+                List.of(1, 2, 3),
                 cacPhuongAn.getValue().stream().map(LuaChonBieuQuyet::getThuTuHienThi).toList());
     }
 
@@ -107,14 +129,24 @@ class BieuQuyetPhuongAnServiceTest {
             phien.setBieuQuyetId(5);
             return phien;
         });
-        var request = new TaoBieuQuyetRequest("Chọn phương án", null, "AN_DANH",
-                null, batDau, ketThuc, List.of(2), null, "CHON_MOT", List.of("A", "B"));
+        var request = new TaoBieuQuyetRequest(
+                "Chọn phương án",
+                null,
+                "AN_DANH",
+                null,
+                batDau,
+                ketThuc,
+                List.of(2),
+                null,
+                "CHON_MOT",
+                List.of("A", "B"));
         assertEquals(5, service.taoBieuQuyet(1, request, 2));
     }
 
     @Test
     void tuChoiPhuongAnTrungSauKhiChuanHoaUnicodeVaKhoangTrang() {
-        var loi = assertThrows(ResponseStatusException.class,
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.taoBieuQuyet(1, yeuCau(List.of("Cách A", "  CA\u0301CH A ")), 2));
         assertEquals(HttpStatus.BAD_REQUEST, loi.getStatusCode());
         verify(bieuQuyetRepository, never()).save(any());
@@ -136,7 +168,8 @@ class BieuQuyetPhuongAnServiceTest {
         when(phieuRepository.findFirstByBieuQuyet_BieuQuyetIdAndNguoiDung_NguoiDungId(5, 2))
                 .thenReturn(Optional.of(phieu.getValue()));
 
-        var loi = assertThrows(ResponseStatusException.class,
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2));
         assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
     }
@@ -144,7 +177,8 @@ class BieuQuyetPhuongAnServiceTest {
     @Test
     void tuChoiPhuongAnKhongThuocPhien() {
         moPhienChonMot();
-        var loi = assertThrows(ResponseStatusException.class,
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.guiPhieuBieuQuyet(1, 5, 10, null, 2));
         assertEquals(HttpStatus.BAD_REQUEST, loi.getStatusCode());
         verify(phieuRepository, never()).save(any());
@@ -171,8 +205,11 @@ class BieuQuyetPhuongAnServiceTest {
         assertEquals(9, phieu.getLuaChonId());
         org.junit.jupiter.api.Assertions.assertNull(phieu.getLyDoKhongDongY());
         phien.setTrangThai("DA_DONG");
-        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
-                () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2)).getStatusCode());
+        assertEquals(
+                HttpStatus.CONFLICT,
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.guiPhieuBieuQuyet(1, 5, 9, null, 2)).getStatusCode());
     }
 
     @Test
@@ -181,7 +218,12 @@ class BieuQuyetPhuongAnServiceTest {
         phien.setTrangThai("DA_DONG");
         when(cuocHopRepository.findById(1)).thenReturn(Optional.of(cuocHop));
         when(bieuQuyetRepository.findById(5)).thenReturn(Optional.of(phien));
-        when(thanhVienRepository.existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(1, 3, "DA_HUY"))
+        when(
+                thanhVienRepository
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
+                                1,
+                                3,
+                                "DA_HUY"))
                 .thenReturn(true);
         var phieu = mock(PhieuBieuQuyetRepository.PhieuCongKhai.class);
         when(phieu.getHoTen()).thenReturn("Nguyễn Văn A");
@@ -229,8 +271,13 @@ class BieuQuyetPhuongAnServiceTest {
         congKhai.setBieuQuyetId(6);
         congKhai.setCuocHop(cuocHop);
         congKhai.setCheDoBieuQuyet("CONG_KHAI");
-        when(bieuQuyetRepository.timBieuQuyetDangMoCuaThanhVien(org.mockito.ArgumentMatchers.eq(1),
-                org.mockito.ArgumentMatchers.eq(2), any())).thenReturn(List.of(kin, congKhai));
+        when(
+                bieuQuyetRepository
+                        .timBieuQuyetDangMoCuaThanhVien(
+                                org.mockito.ArgumentMatchers.eq(1),
+                                org.mockito.ArgumentMatchers.eq(2),
+                                any()))
+                .thenReturn(List.of(kin, congKhai));
         var ds = service.layDanhSachBieuQuyetThamDu(2, 1);
         assertEquals(2, ds.size());
         org.junit.jupiter.api.Assertions.assertNull(ds.getFirst().daBoPhieu());
@@ -241,17 +288,30 @@ class BieuQuyetPhuongAnServiceTest {
     void khongChoSuaCauHinhPhienBieuQuyetLai() {
         cuocHop.setTrangThai("DANG_DIEN_RA");
         var row = new com.example.demo.entity.NhatKyHeThong();
-        row.setChiTiet("{\"phienGocId\":4,\"phienMoiId\":5,\"lyDo\":\"Đồng phiếu\",\"thoiDiem\":\"2026-12-17T10:00:00\"}");
-        when(nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc("BIEU_QUYET_LAI", 1)).thenReturn(List.of(row));
-        var loi = assertThrows(ResponseStatusException.class,
+        row
+                .setChiTiet(
+                        "{\"phienGocId\":4,\"phienMoiId\":5,\"lyDo\":\"Đồng phiếu\",\"thoiDiem\":\"2026-12-17T10:00:00\"}");
+        when(nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc("BIEU_QUYET_LAI", 1))
+                .thenReturn(List.of(row));
+        var loi = assertThrows(
+                ResponseStatusException.class,
                 () -> service.capNhatBieuQuyet(1, 5, yeuCau(List.of("A mới", "B mới")), 2));
         assertEquals(HttpStatus.CONFLICT, loi.getStatusCode());
         verify(bieuQuyetRepository, never()).save(any(BieuQuyet.class));
     }
 
     private TaoBieuQuyetRequest yeuCau(List<String> phuongAn) {
-        return new TaoBieuQuyetRequest("Chọn cách triển khai", null, "CONG_KHAI",
-                null, batDau, ketThuc, List.of(2), null, "CHON_MOT", phuongAn);
+        return new TaoBieuQuyetRequest(
+                "Chọn cách triển khai",
+                null,
+                "CONG_KHAI",
+                null,
+                batDau,
+                ketThuc,
+                List.of(2),
+                null,
+                "CHON_MOT",
+                phuongAn);
     }
 
     private BieuQuyet moPhienChonMot() {
@@ -262,7 +322,8 @@ class BieuQuyetPhuongAnServiceTest {
         phien.setTrangThai("DANG_MO");
         phien.setThoiGianBatDau(batDau);
         phien.setThoiGianKetThuc(ketThuc);
-        when(bieuQuyetRepository.findByIdAndCuocHopIdForUpdate(5, 1)).thenReturn(Optional.of(phien));
+        when(bieuQuyetRepository.findByIdAndCuocHopIdForUpdate(5, 1))
+                .thenReturn(Optional.of(phien));
         when(cuTriRepository.demThanhVienTrongLuot(5, 2)).thenReturn(1L);
         return phien;
     }
