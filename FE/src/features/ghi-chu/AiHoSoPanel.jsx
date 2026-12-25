@@ -9,6 +9,14 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
   const [selected,S]=useState(null), [result,K]=useState(null), [draft,D]=useState('')
   const [file,F]=useState(null), [consent,C]=useState(false), [busy,B]=useState(''), [error,E]=useState('')
   const [notice,N]=useState('')
+  const [filePreview, setFilePreview] = useState('')
+  const [errorCode, setErrorCode] = useState('')
+  useEffect(() => {
+    if (!file) { setFilePreview(''); return }
+    const url = URL.createObjectURL(file)
+    setFilePreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
   const [step, setStep]=useState('ghi-am')
   const [resultTab, setResultTab]=useState('tom-tat')
   const [micStatus, setMicStatus]=useState('idle')
@@ -26,7 +34,7 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
   const [editing,Edit]=useState(false), [original,O]=useState(false)
   const lock=useRef(false), alive=useRef(true)
   const p=transcripts.find(x=>x.phienAmId===selected)
-  const run=async(label,fn)=>{if(lock.current)return;lock.current=true;B(label);E('');N('');try{await fn()}catch(e){if(alive.current)E(e.message)}finally{lock.current=false;if(alive.current)B('')}}
+  const run=async(label,fn)=>{if(lock.current)return;lock.current=true;B(label);E('');setErrorCode('');N('');try{await fn()}catch(e){if(alive.current){E(e.message);setErrorCode(e.code || (e.status === 502 ? 'HTTP_502' : ''))}}finally{lock.current=false;if(alive.current)B('')}}
   const refresh = useCallback(async () => {
     const [r, t, h] = await Promise.all([
       aiApi.recordings(cuocHopId, token),
@@ -68,16 +76,23 @@ export default function AiHoSoPanel({cuocHopId, token, hop, thanhVien = [], onCh
       </button>)}
     </nav>
     {editing&&<p role="status" className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">Lưu hoặc hủy bản hiệu chỉnh trước khi chuyển mục.</p>}
-    {recordingActive&&<p role="status" className="text-xs text-rose-700 phong-toi:text-phong-do">Đang ghi âm hoặc xin quyền microphone. Kết thúc ghi âm trước khi chuyển mục.</p>}
+    {recordingActive&&<p role="status" className="text-xs text-rose-700 phong-toi:text-phong-do">Đang ghi âm hoặc xin quyền nguồn âm thanh. Kết thúc ghi âm trước khi chuyển mục.</p>}
     {notice&&<div role="status" className="fixed right-5 top-20 z-50 max-w-sm rounded-lg border border-teal-200 bg-white p-4 text-teal-800 shadow-lg"><strong>{notice}</strong><button type="button" className="ml-3" aria-label="Đóng thông báo" onClick={()=>N('')}>×</button></div>}
-    {error&&<p role="alert" className="text-rose-700">{error}</p>}{busy&&<div role="status" className="sticky top-0 z-10 rounded-lg border border-teal-300 bg-white phong-toi:bg-phong-nen p-3 shadow-sm space-y-2">
+    {error&&<div role="alert" className="rounded-lg border border-rose-200 p-3 text-rose-700 phong-toi:text-phong-do">
+      <strong>{error}</strong>
+      {['AI_RESPONSE_INVALID','AI_RESPONSE_EMPTY','HTTP_502','AI_PROVIDER_UNAVAILABLE','AI_CONNECTION'].includes(errorCode) && <p className="mt-2 text-xs">Nếu file nghe được nhưng phiên âm thất bại, kiểm tra log Backend (model, mã HTTP Gemini, finishReason). Nếu file im lặng, chọn lại nguồn Meet và bật chia sẻ âm thanh. Không cần tải lại file đã lưu để thử phiên âm lại.</p>}
+    </div>}{busy&&<div role="status" className="sticky top-0 z-10 rounded-lg border border-teal-300 bg-white phong-toi:bg-phong-nen p-3 shadow-sm space-y-2">
       <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border-2 border-teal-200 border-t-teal-600 motion-safe:animate-spin"/><strong className="flex-1">{busy}</strong><span className="tabular-nums text-xs">{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')}</span></div>
       <div aria-hidden="true" className="em-wait-track"/>
       <p className="text-xs text-slate-500">{busy.includes('Gemini')?'Đang chờ phản hồi Gemini. Vui lòng không đóng panel.':'Đang xử lý yêu cầu, vui lòng chờ.'}</p>
     </div>}
     <section hidden={step!=='ghi-am'} className="space-y-3"><h4 className="font-semibold">Bản ghi âm</h4>
       <GhiAmTrinhDuyet disabled={!!busy||hop?.trangThai!=='DANG_DIEN_RA'} onStatusChange={setMicStatus} onFile={f=>{F(f);C(false)}}/>
-      {file&&<p className="text-xs break-all">Tệp đã chọn: {file.name}</p>}
+      {file&&<div className="rounded-lg border p-3 space-y-2">
+        <p className="font-medium break-all">Tệp đã chọn: {file.name}</p>
+        <p className="text-xs opacity-75">Nghe thử bản ghi để xác nhận có tiếng người tham dự.</p>
+        {filePreview && <audio controls preload="metadata" src={filePreview} className="w-full"/>}
+      </div>}
       <input type="file" accept="audio/*,.m4a,.webm" disabled={!!busy||recordingActive} onChange={e=>{F(e.target.files?.[0]??null);C(false)}}/>
       <label className="flex gap-2"><input type="checkbox" checked={consent} onChange={e=>C(e.target.checked)}/> Tôi xác nhận có quyền và đồng ý gửi âm thanh đến Gemini.</label>
       <button type="button" className={buttons.primary} disabled={!!busy||recordingActive||!file||!consent||file.size>10485760} onClick={()=>run('Đang tải âm thanh…',async()=>{await aiApi.upload(cuocHopId,token,file);F(null);C(false);await refresh();N('Đã tải bản ghi âm')})}>Tải bản ghi (tối đa 10 MB)</button>

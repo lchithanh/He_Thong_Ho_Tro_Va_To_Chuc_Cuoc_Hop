@@ -129,6 +129,35 @@ class DieuKienBatDauServiceTest {
     }
 
     @Test
+    void khachThuongVaDuThinhKhongCanTroBatDauNhungKhachBatBuocCoCanhBao() {
+        hop.setTyLeThamDuToiThieu(100);
+        var khach = new KhachMoiCuocHop();
+        var nguoi = new KhachMoi();
+        nguoi.setHoTen("Khách ngoài");
+        khach.setKhachMoi(nguoi);
+        khach.setKhachMoiCuocHopId(1);
+        khach.setTrangThaiMoi("TU_CHOI");
+        when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
+                .thenReturn(List.of(coMat(chuTri), coMat(thuKy)));
+        when(khachRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(10))
+                .thenReturn(List.of(khach));
+        for (String loai : List.of("THONG_THUONG","DU_THINH")) {
+            khach.setLoaiKhach(loai);
+            var bc=service.baoCao(hop,1,gioHop);
+            assertEquals(3,bc.tongMoi());
+            assertEquals(2,bc.tongTinhTyLe());
+            assertTrue(bc.datTyLe());
+        }
+        khach.setLoaiKhach("BAT_BUOC");
+        var bc=service.baoCao(hop,1,gioHop);
+        assertEquals(3,bc.tongTinhTyLe());
+        assertFalse(bc.datTyLe());
+        assertFalse(bc.thieuBatBuoc().isEmpty());
+        khach.setTrangThaiMoi("DA_HUY");
+        assertEquals(2,service.baoCao(hop,1,gioHop).tongMoi());
+    }
+
+    @Test
     void tinhCaKhachNgoaiVaNguoiTuChoiTruLoiMoiHuy() {
         hop.setTyLeThamDuToiThieu(80);
         var tv = coMat(nguoi(3));
@@ -141,6 +170,7 @@ class DieuKienBatDauServiceTest {
         ndKhach.setHoTen("Khách ngoài");
         khach.setKhachMoi(ndKhach);
         khach.setKhachMoiCuocHopId(1);
+        khach.setLoaiKhach("BAT_BUOC");
         khach.setTrangThaiThamDu("CO_MAT");
         khach.setThoiGianDiemDanh(gioHop.minusMinutes(5));
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
@@ -208,6 +238,7 @@ class DieuKienBatDauServiceTest {
         ndKhach.setHoTen("Khách ngoài");
         khach.setKhachMoi(ndKhach);
         khach.setKhachMoiCuocHopId(1);
+        khach.setLoaiKhach("BAT_BUOC");
         khach.setTrangThaiThamDu("CO_MAT");
         when(repository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(10))
                 .thenReturn(List.of(tvChuTri, tvThuKy, tv));
@@ -309,6 +340,13 @@ class DieuKienBatDauServiceTest {
         phong.setTrangThai("SAN_SANG");
         lich.setPhongHop(phong);
         assertTrue(service.baoCao(hop, 2, gioHop).duocBatDau());
+        phong.setTrangThai("BAO_TRI");
+        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "cheDoDemo", true);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> service.kiemTraBatDau(hop, 2, gioHop, "Kiểm thử")).getStatusCode());
+        phong.setTrangThai("NGUNG_SU_DUNG");
+        assertFalse(service.baoCao(hop, 2, gioHop).duocBatDau());
     }
 
     @Test

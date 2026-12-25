@@ -13,14 +13,25 @@ import org.springframework.stereotype.Repository;
 public class PhanHoiDoiLichRepository {
     private final JdbcClient jdbc;
 
+    // Đề xuất còn chờ từ phiên bản cũ có thể đã đánh dấu người tạo là bắt buộc.
+    private static final String BAT_BUOC = """
+            CASE WHEN EXISTS (
+                SELECT 1 FROM lich_hop lx JOIN cuoc_hop cx ON cx.cuoc_hop_id = lx.cuoc_hop_id
+                WHERE lx.lich_hop_id = p.lich_hop_id AND lx.trang_thai = 'DE_XUAT'
+                  AND lx.nguoi_de_xuat_id = p.nguoi_dung_id
+                  AND NOT (cx.nguoi_chu_tri_id <=> p.nguoi_dung_id)
+            ) THEN 0 ELSE p.bat_buoc END
+            """;
+
     public int themThanhVien(Integer lichHopId, Integer cuocHopId, Integer nguoiDungId, boolean chiThongBao) {
         return jdbc.sql("""
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, nguoi_dung_id, bat_buoc)
                 SELECT :lich, nd.nguoi_dung_id,
-                    CASE WHEN tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
+                    CASE WHEN nd.nguoi_dung_id = :nguoiTaoLich
+                              AND NOT (nd.nguoi_dung_id <=> ch.nguoi_chu_tri_id) THEN 0
+                         WHEN tv.vai_tro_tai_cuoc_hop = 'THAM_DU'
                          AND (tv.loai_tham_du = 'NAM_THONG_TIN'
                               OR (tv.loai_tham_du IS NULL AND :chiThongBao))
-                         AND nd.nguoi_dung_id <> :nguoiTaoLich
                          AND NOT (nd.nguoi_dung_id <=> ch.nguoi_chu_tri_id)
                          AND NOT (nd.nguoi_dung_id <=> ch.thu_ky_cuoc_hop_id)
                          THEN 0 ELSE 1 END
@@ -42,38 +53,38 @@ public class PhanHoiDoiLichRepository {
                 INSERT INTO phan_hoi_doi_lich (lich_hop_id, khach_moi_cuoc_hop_id, bat_buoc)
                 SELECT :lich, tv.khach_moi_cuoc_hop_id, NULL
                 FROM khach_moi_cuoc_hop tv JOIN khach_moi km ON km.khach_moi_id = tv.khach_moi_id
-                WHERE tv.cuoc_hop_id = :hop AND tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
+                WHERE tv.cuoc_hop_id = :hop AND (tv.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y') OR (tv.trang_thai_moi='TU_CHOI' AND tv.nhan_doi_lich=1))
                   AND km.trang_thai = 'HOAT_DONG'
                 """).param("lich", lichHopId).param("hop", cuocHopId).update();
     }
 
     public List<NguoiNhanDoiLich> layNguoiNhan(Integer lichHopId) {
         return jdbc.sql("""
-                SELECT nguoi_dung_id, bat_buoc FROM phan_hoi_doi_lich WHERE lich_hop_id = ? AND nguoi_dung_id IS NOT NULL
-                """).param(lichHopId).query(NguoiNhanDoiLich.class).list();
+                SELECT nguoi_dung_id, %s AS bat_buoc FROM phan_hoi_doi_lich p WHERE lich_hop_id = ? AND nguoi_dung_id IS NOT NULL
+                """.formatted(BAT_BUOC)).param(lichHopId).query(NguoiNhanDoiLich.class).list();
     }
 
     public List<NguoiNhanDoiLich> layNguoiNhanEmail(Integer lichHopId) {
         return jdbc.sql("""
-                SELECT p.nguoi_dung_id, p.bat_buoc FROM phan_hoi_doi_lich p
+                SELECT p.nguoi_dung_id, %s AS bat_buoc FROM phan_hoi_doi_lich p
                 JOIN lich_su_gui_thong_bao e ON e.su_kien = 'DOI_LICH' AND e.lich_hop_id = p.lich_hop_id AND e.loai = 'NOI_BO'
                     AND e.nguoi_nhan_id = p.nguoi_dung_id
                 WHERE p.lich_hop_id = ?
-                """).param(lichHopId).query(NguoiNhanDoiLich.class).list();
+                """.formatted(BAT_BUOC)).param(lichHopId).query(NguoiNhanDoiLich.class).list();
     }
 
     public int ghiPhanHoi(boolean dongY, Integer lichHopId, Integer nguoiDungId) {
         return jdbc.sql("""
-                UPDATE phan_hoi_doi_lich SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
-                WHERE lich_hop_id = :lich AND nguoi_dung_id = :nguoi AND bat_buoc = 1
-                """).param("dongY", dongY).param("lich", lichHopId).param("nguoi", nguoiDungId).update();
+                UPDATE phan_hoi_doi_lich p SET dong_y = :dongY, thoi_gian_phan_hoi = CURRENT_TIMESTAMP
+                WHERE lich_hop_id = :lich AND nguoi_dung_id = :nguoi AND %s = 1
+                """.formatted(BAT_BUOC)).param("dongY", dongY).param("lich", lichHopId).param("nguoi", nguoiDungId).update();
     }
 
     public List<PhanHoiDoiLich> layPhanHoiBatBuoc(Integer lichHopId) {
         return jdbc.sql("""
                 SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
                 FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
-                WHERE p.lich_hop_id = :lich AND p.bat_buoc = 1
+                WHERE p.lich_hop_id = :lich AND %s = 1
                 UNION ALL
                 SELECT NULL, k.khach_moi_cuoc_hop_id, km.ho_ten, k.dong_y
                 FROM phan_hoi_doi_lich k
@@ -81,16 +92,16 @@ public class PhanHoiDoiLichRepository {
                 JOIN khach_moi km ON km.khach_moi_id = kmch.khach_moi_id
                 WHERE k.lich_hop_id = :lich
                 ORDER BY khach_moi_cuoc_hop_id, ho_ten
-                """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
     }
 
     public List<PhanHoiDoiLich> layNguoiChiThongBao(Integer lichHopId) {
         return jdbc.sql("""
                 SELECT p.nguoi_dung_id, NULL AS khach_moi_cuoc_hop_id, nd.ho_ten, p.dong_y
                 FROM phan_hoi_doi_lich p JOIN nguoi_dung nd ON nd.nguoi_dung_id = p.nguoi_dung_id
-                WHERE p.lich_hop_id = :lich AND p.bat_buoc = 0
+                WHERE p.lich_hop_id = :lich AND %s = 0
                 ORDER BY nd.ho_ten
-                """).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
+                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(PhanHoiDoiLich.class).list();
     }
 
     public TienDoDoiLich demPhanHoiDoiLich(Integer lichHopId) {
@@ -98,17 +109,18 @@ public class PhanHoiDoiLichRepository {
                 SELECT COUNT(*) AS tong, COUNT(CASE WHEN dong_y = 1 THEN 1 END) AS dong_y,
                        COUNT(CASE WHEN dong_y = 0 THEN 1 END) AS tu_choi
                 FROM (
-                    SELECT dong_y FROM phan_hoi_doi_lich WHERE lich_hop_id = :lich AND nguoi_dung_id IS NOT NULL AND bat_buoc = 1
+                    SELECT dong_y FROM phan_hoi_doi_lich p WHERE lich_hop_id = :lich AND nguoi_dung_id IS NOT NULL AND %s = 1
                     UNION ALL
                     SELECT dong_y FROM phan_hoi_doi_lich WHERE lich_hop_id = :lich AND khach_moi_cuoc_hop_id IS NOT NULL
                 ) p
-                """).param("lich", lichHopId).query(TienDoDoiLich.class).single();
+                """.formatted(BAT_BUOC)).param("lich", lichHopId).query(TienDoDoiLich.class).single();
     }
 
     public int dongBoThanhVien(Integer cuocHopId, Integer lichHopId) {
         return jdbc.sql("""
                 UPDATE thanh_vien_cuoc_hop tv
                 JOIN phan_hoi_doi_lich p ON p.nguoi_dung_id = tv.nguoi_dung_id
+                JOIN lich_hop l ON l.lich_hop_id=p.lich_hop_id AND l.nguoi_de_xuat_id<>tv.nguoi_dung_id
                 SET tv.trang_thai_moi = CASE p.dong_y
                     WHEN 1 THEN 'DA_XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END,
                     tv.loai_phan_hoi = CASE p.dong_y WHEN 1 THEN 'XAC_NHAN' WHEN 0 THEN 'TU_CHOI' ELSE NULL END,
@@ -126,9 +138,9 @@ public class PhanHoiDoiLichRepository {
                 UPDATE khach_moi_cuoc_hop km
                 JOIN phan_hoi_doi_lich p ON p.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
                 SET km.trang_thai_moi = CASE p.dong_y
-                    WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE 'CHO_PHAN_HOI' END
+                    WHEN 1 THEN 'DONG_Y' WHEN 0 THEN 'TU_CHOI' ELSE IF(km.trang_thai_moi='TU_CHOI','TU_CHOI','CHO_PHAN_HOI') END
                 WHERE km.cuoc_hop_id = :hop AND p.lich_hop_id = :lich
-                  AND km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y')
+                  AND (km.trang_thai_moi IN ('CHO_PHAN_HOI', 'DONG_Y') OR (km.trang_thai_moi='TU_CHOI' AND km.nhan_doi_lich=1))
                 """).param("hop", cuocHopId).param("lich", lichHopId).update();
     }
 

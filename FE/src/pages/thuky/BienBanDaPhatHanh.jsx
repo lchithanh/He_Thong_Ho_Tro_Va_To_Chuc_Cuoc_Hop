@@ -6,7 +6,7 @@ import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import SoSanhPhienBan from '../../components/SoSanhPhienBan.jsx'
 import {NoiDungSoanThao} from '../../components/SoanThaoVanBan.jsx'
 
-const tabs=[['tep','PDF & hiệu lực'],['thong-tin','Thông tin'],['lich-su','Lịch sử'],['nguon','Ghi chú gốc']]
+const tabs=[['tep','Tệp & điều chỉnh'],['thong-tin','Thông tin'],['lich-su','Lịch sử'],['nguon','Ghi chú gốc']]
 const date=d=>d?new Date(d).toLocaleString('vi-VN'):'Chưa ghi nhận'
 export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phienBan,loiPhienBan,ghiChuGoc,loiGhiChuGoc,lanTai,onTaiLai,onTaiGhiChu}){
   const [tab,T]=useState('tep'), [toanManHinh,F]=useState(false), [loi,E]=useState('')
@@ -51,7 +51,7 @@ export default function BienBanDaPhatHanh({bienBan,cuocHopId,token,tenChuTri,phi
             {loiPhienBan&&<p role="alert">{loiPhienBan}</p>}
             <SoSanhPhienBan phienBan={phienBan}/>
             {phienBan.map(muc=><details key={muc.phienBanId} className="em-document-tools"><summary>Phiên bản {muc.soPhienBan}{muc.ghiChuThayDoi?' · '+muc.ghiChuThayDoi:''}</summary><NoiDungSoanThao noiDung={muc.noiDung}/></details>)}
-            <p className="text-xs">Lịch sử điều chỉnh sau phát hành nằm trong tab PDF & hiệu lực.</p>
+            <p className="text-xs">Lịch sử điều chỉnh sau phát hành nằm trong tab Tệp & điều chỉnh.</p>
           </div>
           <div hidden={tab!=='nguon'} className="space-y-2">
             <h4 className="font-semibold">Nhật ký ghi chú · Chỉ đọc</h4>

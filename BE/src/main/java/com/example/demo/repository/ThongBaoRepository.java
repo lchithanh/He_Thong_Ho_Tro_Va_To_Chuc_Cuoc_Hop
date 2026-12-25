@@ -31,6 +31,9 @@ public interface ThongBaoRepository
     List<ThongBao> findByCuocHop_CuocHopId(Integer cuocHopId);
     Slice<ThongBao> findByNguoiDung_NguoiDungIdOrderByThongBaoIdDesc(Integer nguoiDungId, Pageable pageable);
 
+    List<ThongBao> findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
+            Integer cuocHopId, Integer nguoiDungId, String loaiThongBao);
+
     long countByNguoiDung_NguoiDungIdAndDaDocFalse(Integer nguoiDungId);
 
     Optional<ThongBao> findByThongBaoIdAndNguoiDung_NguoiDungId(Integer thongBaoId, Integer nguoiDungId);

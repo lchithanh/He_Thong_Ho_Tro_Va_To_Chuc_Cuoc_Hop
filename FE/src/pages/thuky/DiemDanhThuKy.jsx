@@ -11,7 +11,7 @@ const TRANG_THAI = {
   VANG_MAT: ['Vắng mặt', 'bg-rose-50 text-rose-800 phong-toi:bg-phong-nhan-do phong-toi:text-phong-do'],
   DA_ROI: ['Đã rời họp', 'bg-amber-50 text-amber-800 phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang'],
 }
-const LOAI = { BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Nắm thông tin', CHUA_PHAN_LOAI: 'Chưa phân loại' }
+const LOAI = { THONG_THUONG:'Khách thông thường', DU_THINH:'Dự thính', BAT_BUOC: 'Bắt buộc tham dự', NAM_THONG_TIN: 'Nắm thông tin', CHUA_PHAN_LOAI: 'Chưa phân loại' }
 const NUT = 'rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-45 phong-toi:hover:bg-phong-mat-noi'
 const VIEN = 'border-slate-200 phong-toi:border-phong-vien'
 const PHU = 'text-xs leading-relaxed text-slate-500 phong-toi:text-phong-chu-phu'
@@ -118,7 +118,7 @@ export default function DiemDanhThuKy({ hienTieuDe = true, cuocHopId, token, rea
               return <tr key={tv.nguoiDungId} className="align-top">
                 <td className="px-3 py-3"><p className="font-semibold">{tv.hoTen}</p>
                   <p className={PHU}>{tv.vaiTroHienHanh}{tv.tenPhongBan ? ' · '+tv.tenPhongBan : ''}</p>
-                  {!phanCong && <p className={'mt-1 font-medium '+PHU}>{LOAI[tv.loaiThamDu] || 'Chưa phân loại'}{tv.loaiThamDu==='NAM_THONG_TIN' ? ' · Không tính ngưỡng' : ''}</p>}
+                  {!phanCong && <p className={'mt-1 font-medium '+PHU}>{LOAI[tv.loaiThamDu] || 'Chưa phân loại'}{['NAM_THONG_TIN','THONG_THUONG','DU_THINH'].includes(tv.loaiThamDu) ? ' · Không tính ngưỡng' : ''}</p>}
                   {tv.trangThaiMoi==='TU_CHOI' && <p className={PHU}>{tv.loaiPhanHoi==='XIN_VANG' ? 'Đã xin vắng' : 'Đã từ chối lời mời'}{tv.lyDoPhanHoi ? ' · '+tv.lyDoPhanHoi : ''}</p>}
                   {!tv.hoatDong && <p className={PHU}>Tài khoản không hoạt động</p>}
                 </td>

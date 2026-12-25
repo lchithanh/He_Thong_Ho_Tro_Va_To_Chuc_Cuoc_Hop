@@ -1,4 +1,4 @@
-import { maNgay, trangThaiLich } from './lichHopHienThi.js'
+import { maNgay, trangThaiLich, canhBaoPhongLich } from './lichHopHienThi.js'
 
 const NGAY = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' })
 const THU = ['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật']
@@ -12,7 +12,7 @@ function TheLich({ muc, ngay, onXemLich, ngan }) {
     onClick={() => onXemLich(ngay, lich.lichHopId)}
     className={'em-event em-event-list ' + tt.the + (ngan ? ' em-event-month' : '')}>
     <span className="em-event-time">{gio(batDau)}{!ngan && ' – ' + gio(ketThuc)}</span>
-    <span className="em-event-title">{tenHop(lich)}</span>
+    <span className="em-event-title">{canhBaoPhongLich(lich) ? canhBaoPhongLich(lich) + " · " : ""}{tenHop(lich)}</span>
     {!ngan && <span className="em-event-meta">{lich.tenPhongHop || 'Chưa xác định phòng'} · {tt.ten}</span>}
   </button>
 }

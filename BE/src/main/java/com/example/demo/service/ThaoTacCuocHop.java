@@ -220,6 +220,7 @@ final class ThaoTacCuocHop {
                 && lichHop.getCuocHop() != null
                 && Objects.equals(cuocHop.getCuocHopId(), lichHop.getCuocHop().getCuocHopId())
                 && ThaoTacLichHop.daXacNhan(lichHop)
+                && ThaoTacLichHop.phongSanSang(cuocHop, lichHop)
                 && lichHop.getThoiGianBatDau() != null
                 && lichHop.getThoiGianBatDau().isAfter(LocalDateTime.now());
     }

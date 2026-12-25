@@ -1,4 +1,6 @@
+import DieuHanhKhach from './DieuHanhKhach.jsx'
 import { useEffect, useState } from 'react'
+import TepHoSo from './TepHoSo.jsx'
 import { goiApi, docPhanHoiJson } from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 
@@ -66,33 +68,19 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
     finally { setTai('') }
   }
 
-  async function taiVe(v) {
-    setTai('Đang tải PDF…')
-    setLoi('')
-    try {
-      const r = await goiApi(url + '/' + v, {token})
-      if (!r.ok) await docPhanHoiJson(r, 'Không tải được PDF (HTTP '+r.status+').')
-      if (!r.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('Máy chủ không trả về tệp PDF.')
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(await r.blob())
-      a.download = `${loai}-${cuocHopId}-v${v}.pdf`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    } catch (error) { setLoi(error.message || 'Không tải được PDF.') }
-    finally { setTai('') }
-  }
-
   return <section className="space-y-2 rounded-lg border p-3 text-sm">
-    <strong>Kho PDF đã ký (tùy chọn)</strong>
+    <h4 className="font-semibold text-base">Tệp PDF đã phát hành</h4><p className="text-xs opacity-75">Xem và tải đúng tệp được lưu theo từng phiên bản.</p>
     {chuaCauHinh && <div role="status" className="rounded-md bg-slate-100 p-3 text-slate-700">
       <p>Kho PDF đã ký chưa được cấu hình. Việc đính kèm tệp khi điều chỉnh văn bản và tải bản sao (nếu còn hiệu lực) vẫn hoạt động độc lập.</p>
       <button type="button" className="mt-2 underline" onClick={()=>{setChuaCauHinh(false);setLan(n=>n+1)}}>Kiểm tra lại kho PDF</button>
     </div>}
     {ds && !thuHoi && !ds.tep.some(t => t.phienBan === hl.phienBan) && <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>}
     {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
+    {!thuHoi && ds?.tep.some(t=>t.phienBan===hl.phienBan) &&
+      <DieuHanhKhach hop={cuocHopId} token={token} loai={loai} ban={hl.phienBan}/>}
     {ds?.tep.map(t => <div key={t.phienBan} className="space-y-1 border-t pt-2">
-      <p>{!thuHoi && t.phienBan === hl.phienBan ? 'Hiện hành' : 'Lịch sử'} · Bản {t.phienBan}</p>
-      <button type="button" disabled={!!tai} onClick={()=>taiVe(t.phienBan)} className="break-all font-semibold text-teal-700 underline">Tải {t.tenTep}</button>
+      <TepHoSo duongDan={url + '/' + t.phienBan} token={token} ten={t.tenTep} dinhDang="pdf"
+        tomTat={<div className="min-w-0 flex-1"><span className={`rounded px-2 py-1 text-xs font-semibold ${!thuHoi && t.phienBan===hl.phienBan?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-700'}`}>{!thuHoi && t.phienBan===hl.phienBan?'Hiện hành':'Lịch sử'} · Bản {t.phienBan}</span><p className="mt-2 font-medium break-all">{t.tenTep}</p></div>}/>
       <p className="text-xs">{t.nguoiTai} · {new Date(t.ngayTai).toLocaleString('vi-VN')}</p>
       <details className="text-xs"><summary>Mã kiểm tra SHA-256</summary><code className="break-all">{t.sha256}</code></details>
     </div>)}

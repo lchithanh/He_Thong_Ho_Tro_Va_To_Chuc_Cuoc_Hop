@@ -74,6 +74,7 @@ public class CapNhatHoSoRealtime {
     public void baoCuocHop(CuocHop cuocHop, Integer nguoiThaoTacId) {
         Set<Integer> ids = nguoiPhuTrach(cuocHop);
         ids.add(nguoiThaoTacId);
+        suKien.publishEvent(new DongBoKhach.Hop(cuocHop.getCuocHopId()));
         for (var thanhVien : thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())) {
             if ("CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
@@ -170,6 +171,7 @@ public class CapNhatHoSoRealtime {
 
     private List<Integer> layIdDangKetNoi() {
         return nguoiDungDangKetNoi.getUsers().stream()
+                .filter(u -> u.getName().matches("[0-9]+"))
                 .map(nguoiDung -> Integer.valueOf(nguoiDung.getName()))
                 .toList();
     }

@@ -1,4 +1,5 @@
 import DoiChieuLichHop from './DoiChieuLichHop.jsx'
+import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import { HopThoaiHoSo, NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NOI, LOP_NUT_CHINH, LOP_NUT_PHU, LOP_NUT_XOA, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
@@ -30,6 +31,7 @@ function DanhSachLich({ lich, loaiHinh, onTrinhLai, dangTrinh, thoiDiemTai }) {
         <li key={muc.lichHopId} className="space-y-1.5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <strong>{muc.laLichDoi && muc.trangThai === 'DE_XUAT' ? 'Chờ xác nhận dời lịch' : TEN_TRANG_THAI[muc.trangThai] || muc.trangThai}</strong>
+            {canhBaoPhongLich(muc) && <NhanHoSo mau="do">{canhBaoPhongLich(muc)}</NhanHoSo>}
             {onTrinhLai && !muc.laLichDoi && muc.trangThai === 'DE_XUAT' && Date.parse(muc.thoiGianBatDau) > thoiDiemTai && (
               <button type="button" disabled={dangTrinh != null}
                 className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
@@ -151,13 +153,16 @@ export default function LichCuaHoSo({
             setThongBaoDoiLich('')
             setMoFormDoiLich(true)
           }}>
-            <CalendarDays size={16} aria-hidden="true" /> Dời lịch
+            <CalendarDays size={16} aria-hidden="true" /> {canhBaoPhongLich(lichDaXacNhan) ? 'Đổi phòng / dời lịch' : 'Dời lịch'}
           </button>
         )}
       </div>
       {loi ? <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loi}</p>
         : !duLieuLich ? <p role="status">Đang tải lịch…</p>
           : hienTai.length === 0 && <p className={LOP_CHU_PHU}>Chưa có lịch hiện hành.</p>}
+      {canhBaoPhongLich(lichDaXacNhan) && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+        {canhBaoPhongLich(lichDaXacNhan)}. Không thể bắt đầu tại phòng này. Nếu giờ họp còn hiệu lực, thư ký có thể giữ nguyên giờ và chọn phòng khác.
+      </p>}
       {loiTrinh && <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loiTrinh}</p>}
       {thongBaoDoiLich && <p role="status" className={LOP_CHU_PHU}>{thongBaoDoiLich}</p>}
       {moFormDoiLich && !loi && coQuyenTrinhLai && lichDaXacNhan && !lichDangDoi && (
@@ -205,6 +210,7 @@ function KhungGio({ nhan, lich, loaiHinh }) {
             {dinhDangNgayGio(lich.thoiGianBatDau)} – {dinhDangNgayGio(lich.thoiGianKetThuc)}
           </p>
           <p className={LOP_CHU_PHU}>{lich.tenPhongHop || (loaiHinh === 'TRUC_TUYEN' ? 'Trực tuyến' : 'Chưa có thông tin phòng')}</p>
+          {canhBaoPhongLich(lich) && <NhanHoSo mau="do">{canhBaoPhongLich(lich)}</NhanHoSo>}
         </>
       ) : <p className={LOP_CHU_PHU}>Chưa có thông tin lịch.</p>}
     </div>
@@ -219,7 +225,8 @@ function mocNhap(ngay) {
 export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich = false }) {
   const [batDau, setBatDau] = useState(() => lich.thoiGianBatDau?.slice(0, 16) ?? '')
   const [ketThuc, setKetThuc] = useState(() => lich.thoiGianKetThuc?.slice(0, 16) ?? '')
-  const [phongId, setPhongId] = useState(() => String(lich.phongHopId ?? ''))
+  const [phongId, setPhongId] = useState(() => canhBaoPhongLich(lich) ? '' : String(lich.phongHopId ?? ''))
+  const phienDongBoPhong = useDongBoDuLieu()
   const [ketQuaPhong, setKetQuaPhong] = useState(null)
   const [daChinhKetThuc, setDaChinhKetThuc] = useState(false)
   const [loi, setLoi] = useState('')
@@ -242,7 +249,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
       .then((ds) => { if (!controller.signal.aborted) setKetQuaPhong({ khoa, ds }) })
       .catch((error) => { if (!controller.signal.aborted) setKetQuaPhong({ khoa, loi: error.message }) })
     return () => controller.abort()
-  }, [coPhong, hopLe, lich.cuocHopId, token, batDau, ketThuc, khoa])
+  }, [coPhong, hopLe, lich.cuocHopId, token, batDau, ketThuc, khoa, phienDongBoPhong])
 
 
   function doiBatDau(giaTri) {
@@ -292,7 +299,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
   }
 
   return (
-    <HopThoaiHoSo tieuDe={laSuaLich ? 'Cập nhật lịch đề xuất' : 'Dời lịch họp'} Icon={CalendarDays} onDong={onDong} dangLuu={dangGui} rong={moLich}
+    <HopThoaiHoSo tieuDe={laSuaLich ? 'Cập nhật lịch đề xuất' : 'Đổi phòng / dời lịch họp'} Icon={CalendarDays} onDong={onDong} dangLuu={dangGui} rong={moLich}
       thaoTac={<button type="button" className={LOP_NUT_PHU} aria-expanded={moLich} aria-controls="doi-chieu-lich-hop"
         onClick={() => setMoLich((cu) => !cu)}><CalendarDays size={16} aria-hidden="true" />
         {moLich ? 'Ẩn lịch đối chiếu' : 'Mở lịch họp'}
@@ -355,17 +362,18 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
               <legend className="font-semibold text-sm">Phản hồi lịch mới theo loại tham dự</legend>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="false" defaultChecked />
-                <span><strong>Người chưa phân loại cũng cần phản hồi</strong><small>Người bắt buộc, chủ trì, thư ký và khách ngoài phải phản hồi; người nắm thông tin chỉ nhận thông báo.</small></span>
+                <span><strong>Người chưa phân loại cũng cần phản hồi</strong><small>Chủ trì, khách ngoài và thành viên bắt buộc cần phản hồi. Thư ký tạo đề xuất chỉ theo dõi tiến độ.</small></span>
               </label>
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="radio" name="chiThongBaoThanhVien" value="true" />
-                <span><strong>Người chưa phân loại chỉ nhận thông báo</strong><small>Chỉ áp dụng với lời mời cũ chưa phân loại; người bắt buộc, người tổ chức và khách ngoài vẫn phải phản hồi.</small></span>
+                <span><strong>Người chưa phân loại chỉ nhận thông báo</strong><small>Chỉ áp dụng với lời mời cũ chưa phân loại; chủ trì, khách ngoài và người bắt buộc vẫn phản hồi. Thư ký tạo đề xuất không cần phản hồi.</small></span>
               </label>
             </fieldset>
           )}
           <label className="space-y-1 font-medium sm:col-span-2">
             <span>{laSuaLich ? 'Ghi chú cập nhật' : 'Lý do dời lịch'}</span>
-            <textarea name="lyDoThayDoi" rows={2} maxLength={500} required={!laSuaLich} className={LOP_TRUONG} />
+            <textarea name="lyDoThayDoi" rows={2} maxLength={500} required={!laSuaLich} className={LOP_TRUONG}
+              defaultValue={canhBaoPhongLich(lich) ? `${canhBaoPhongLich(lich)}. Cần bố trí phòng hoặc thời gian thay thế.` : ''} />
           </label>
         </fieldset>
         {loi && <p role="alert" className="text-red-800 phong-toi:text-phong-do">{loi}</p>}
@@ -388,6 +396,7 @@ export function FormDoiLich({ lich, loaiHinh, token, onDong, onDaGui, laSuaLich 
 const THAO_TAC_DOI_LICH = {
   chot: { ten: 'Chốt lịch mới', thongBao: 'Đã chốt lịch mới.' },
   giu: { ten: 'Giữ lịch cũ', thongBao: 'Đã giữ lịch cũ.' },
+  lamLai: { ten: 'Yêu cầu đề xuất lại', thongBao: 'Đã trả lại đề xuất. Thư ký có thể chọn lịch khác.' },
   huy: { ten: 'Hủy cuộc họp', thongBao: 'Đã hủy cuộc họp và tạo thông báo cho người liên quan.' },
 }
 
@@ -489,6 +498,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
   const coTheXuLy = {
     chot: coTheChot,
     giu: dangChoXuLy && quyen.duocGiuLichCu,
+    lamLai: dangChoXuLy && quyen.duocDeXuatLaiDoiLich,
     huy: dangChoXuLy && quyen.duocHuyCuocHop,
   }
 
@@ -502,6 +512,7 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
     try {
       if (thaoTac === 'chot') await xacNhanLichHop(lichHopId, token)
       if (thaoTac === 'giu') await xuLyLichKhongDuyet(lichHopId, 'tu-choi', lyDo, token)
+      if (thaoTac === 'lamLai') await xuLyLichKhongDuyet(lichHopId, 'tra-lai', lyDo, token)
       if (thaoTac === 'huy') await huyCuocHop(lich.cuocHopId, lyDo, token)
       setDaXuLy(true)
       setThaoTac(null)
@@ -591,15 +602,17 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
           <button type="button" className={LOP_NUT_PHU} onClick={() => setLanTai((lan) => lan + 1)}>Tải lại</button>
         </div>
       )}
-      {dangChoXuLy && !daXuLy && !quyen.duocXacNhan && !quyen.duocGiuLichCu && !quyen.duocHuyCuocHop && (
+      {dangChoXuLy && !daXuLy && !quyen.duocXacNhan && !quyen.duocGiuLichCu && !quyen.duocDeXuatLaiDoiLich && !quyen.duocHuyCuocHop && (
         <p className={LOP_CHU_PHU}>Hồ sơ đang chờ người có thẩm quyền quyết định lịch họp.</p>
       )}
-      {dangChoXuLy && !daXuLy && (quyen.duocXacNhan || quyen.duocGiuLichCu || quyen.duocHuyCuocHop) && (
+      {dangChoXuLy && !daXuLy && (quyen.duocXacNhan || quyen.duocGiuLichCu || quyen.duocDeXuatLaiDoiLich || quyen.duocHuyCuocHop) && (
         <div className="flex flex-wrap gap-2">
           {quyen.duocXacNhan && <button type="button" className={LOP_NUT_CHINH} disabled={!coTheChot}
             onClick={() => moThaoTac('chot')}>Chốt lịch mới</button>}
           {quyen.duocGiuLichCu && <button type="button" className={LOP_NUT_PHU}
             onClick={() => moThaoTac('giu')}>Giữ lịch cũ</button>}
+          {quyen.duocDeXuatLaiDoiLich && <button type="button" className={LOP_NUT_PHU}
+            onClick={() => moThaoTac('lamLai')}>Yêu cầu đề xuất lại</button>}
           {quyen.duocHuyCuocHop && <button type="button" className={LOP_NUT_XOA}
             onClick={() => moThaoTac('huy')}>Hủy cuộc họp</button>}
         </div>
@@ -611,7 +624,9 @@ function ChoPhanHoiLich({ lich, lichCu, loaiHinh, token, phienDongBo, onDaXuLy, 
             {thaoTac === 'chot' ? <KhungGio nhan="Lịch sẽ áp dụng" lich={lich} loaiHinh={loaiHinh} /> : (
               <>
                 <p className={LOP_CHU_PHU}>
-                  {thaoTac === 'giu' ? 'Lịch hiện tại tiếp tục có hiệu lực.' : 'Cuộc họp và các lịch liên quan sẽ bị hủy. Người liên quan sẽ nhận thông báo kèm lý do.'}
+                  {thaoTac === 'giu' ? 'Lịch hiện tại tiếp tục có hiệu lực.'
+                    : thaoTac === 'lamLai' ? 'Giữ hồ sơ cuộc họp, kết thúc đề xuất chưa chốt để thư ký bố trí lịch khác. Người liên quan sẽ nhận thông báo.'
+                      : 'Cuộc họp và các lịch liên quan sẽ bị hủy. Người liên quan sẽ nhận thông báo kèm lý do.'}
                 </p>
                 <label className="block space-y-1 font-medium">
                   <span>Lý do</span>

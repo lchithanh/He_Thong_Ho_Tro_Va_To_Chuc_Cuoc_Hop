@@ -28,6 +28,10 @@ public class KhachNgoaiCuocHopRepository {
                 .query(PhanHoiLichMoi.class).optional();
     }
 
+    public void thuHoiHet(int id) {
+        jdbc.sql("DELETE FROM quyen_tai_lieu_khach WHERE khach_moi_cuoc_hop_id=?").param(id).update();
+    }
+
     public int thuHoiTep(Integer khachMoiCuocHopId, Integer taiLieuId) {
         return jdbc.sql("""
                 DELETE FROM quyen_tai_lieu_khach

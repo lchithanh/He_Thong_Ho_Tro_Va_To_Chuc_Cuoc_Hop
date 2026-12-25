@@ -13,7 +13,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
+
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -55,18 +55,12 @@ public class LienKetLoiMoiKhachService {
         byte[] duLieu = new byte[32];
         NGUON_MA.nextBytes(duLieu);
         String ma = Base64.getUrlEncoder().withoutPadding().encodeToString(duLieu);
-        return new MaMoi(layUrl(ma), bamMa(ma));
+        return new MaMoi(layUrl(), bamMa(ma));
     }
 
     void ghiNhan(KhachMoiCuocHop loiMoi, MaMoi ma, String noiDung) {
+        suKien.publishEvent(new DongBoKhach.ThayDoi(loiMoi.getKhachMoi().getKhachMoiId()));
         truyVanLienKetLoiMoiKhach.ghiNhan(loiMoi.getKhachMoiCuocHopId(), ma.bam(), noiDung);
-    }
-
-    Optional<KhachMoiCuocHop> timTheoMa(String ma) {
-        if (ma == null || !ma.matches("[A-Za-z0-9_-]{43}")) return Optional.empty();
-        String bam = bamMa(ma);
-        return truyVanLienKetLoiMoiKhach.timIdTheoMa(bam).flatMap(loiMoiRepository::findById)
-                .or(() -> loiMoiRepository.findByMaTruyCapSha256(bam));
     }
 
     List<CapNhat> lichSu(KhachMoiCuocHop loiMoi) {
@@ -81,7 +75,7 @@ public class LienKetLoiMoiKhachService {
                 .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
                 .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId).collect(java.util.stream.Collectors.toSet()) : Set.<Integer>of();
         for (var khach : loiMoi) {
-            if (!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
+            if ((!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi()) && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
                     || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
                     || khach.getHanTruyCap() == null
                     || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId()))) continue;
@@ -124,14 +118,14 @@ public class LienKetLoiMoiKhachService {
         }
     }
 
-    private String layUrl(String ma) {
+    private String layUrl() {
         try {
             URI uri = URI.create(urlCongKhai.strip());
             String host = uri.getHost();
             boolean local = "localhost".equals(host) || "127.0.0.1".equals(host);
             if (host != null && uri.getUserInfo() == null && uri.getQuery() == null && uri.getFragment() == null
                     && ("https".equalsIgnoreCase(uri.getScheme()) || local && "http".equalsIgnoreCase(uri.getScheme()))) {
-                return uri.toASCIIString().replaceFirst("/+$", "") + "/loi-moi-khach#" + ma;
+                return uri.toASCIIString().replaceFirst("/+$", "") + "/khach";
             }
         } catch (IllegalArgumentException ignored) {
             // Báo cùng một lỗi cấu hình cho mọi URL không hợp lệ.

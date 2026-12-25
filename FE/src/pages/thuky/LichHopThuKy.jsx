@@ -1,6 +1,7 @@
 import GoiYLich from '../../components/GoiYLich.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
+import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
@@ -434,6 +435,9 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
       {!chiTiet && !loi && <p role="status">Đang tải chi tiết…</p>}
       {chiTiet && (
         <>
+          {canhBaoPhongLich(chiTiet.lich) && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+            {canhBaoPhongLich(chiTiet.lich)}. Cần đổi phòng hoặc dời lịch trước khi tổ chức.
+          </p>}
           <dl className="grid gap-3 sm:grid-cols-2">
             {[
               ['Phòng họp', chiTiet.phong?.tenPhongHop || 'Trực tuyến'],
@@ -469,7 +473,7 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
                   <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('sua')}>{lich.trangThai === 'DA_HUY' ? 'Đề xuất lịch mới' : 'Sửa lịch đề xuất'}</button>
                 )}
                 {chiTiet.duocDoiLich && (
-                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Dời lịch</button>
+                  <button type="button" className={LOP_NUT_CHINH} onClick={() => setFormSua('doi')}>Đổi phòng / dời lịch</button>
                 )}
                 {chiTiet.duocHuyLich && (
                   <button type="button" className={LOP_NUT_PHU}
@@ -506,7 +510,7 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
             <p className="rounded-lg bg-blue-50 p-3">Đồng ý {tienDo.dongY}/{tienDo.tong} · Không đồng ý {tienDo.tuChoi} · Chưa trả lời {tienDo.tong - tienDo.dongY - tienDo.tuChoi}
               {tienDo.tong > 0 && !tienDo.duocChot && ' · Chưa đủ điều kiện chốt lịch mới.'}</p>
           )}
-          {!daHuyCuocHop && (chiTiet.duocXacNhan || (lich.laLichDoi && (chiTiet.duocHuyCuocHop || chiTiet.duocGiuLichCu))) && lich.trangThai === 'DE_XUAT' && (
+          {!daHuyCuocHop && (chiTiet.duocXacNhan || (lich.laLichDoi && (chiTiet.duocHuyCuocHop || chiTiet.duocGiuLichCu || chiTiet.duocDeXuatLaiDoiLich))) && lich.trangThai === 'DE_XUAT' && (
             <div className="space-y-3 border-t border-slate-100 pt-3">
               <label className="block font-semibold">Lý do xử lý
                 <textarea className={LOP_TRUONG} rows={2} maxLength={500} value={lyDo} onChange={(event) => setLyDo(event.target.value)} />
@@ -515,10 +519,12 @@ export function ChiTietLich({ lich, token, onDaXuLy, onMoHoSo }) {
                 {(lich.laLichDoi
                   ? [...(chiTiet.duocXacNhan ? [['xac-nhan', 'Chốt lịch mới']] : []),
                     ...(chiTiet.duocGiuLichCu ? [['tu-choi', 'Giữ lịch cũ']] : []),
+                    ...(chiTiet.duocDeXuatLaiDoiLich ? [['tra-lai', 'Yêu cầu đề xuất lại']] : []),
                     ...(chiTiet.duocHuyCuocHop ? [['huy-cuoc-hop', 'Hủy cuộc họp']] : [])]
                   : [['xac-nhan', 'Xác nhận lịch'], ['tu-choi', 'Từ chối lịch'], ['tra-lai', 'Trả lại để chỉnh lịch']]
                 ).map(([ma, ten]) => (
-                  <button key={ma} type="button" disabled={dangLuu || (lich.laLichDoi && ma === 'xac-nhan' && tienDo?.duocChot !== true)} onClick={() => xuLy(ma)}
+                  <button key={ma} type="button" disabled={dangLuu || (ma === 'xac-nhan' && (Boolean(canhBaoPhongLich(chiTiet.lich))
+                    || (lich.laLichDoi && tienDo?.duocChot !== true)))} onClick={() => xuLy(ma)}
                     className={`rounded-lg border px-3 py-2 font-semibold disabled:opacity-60 ${ma === 'xac-nhan' ? 'bg-emerald-800 text-white' : 'border-slate-200'}`}>{ten}</button>
                 ))}
               </div>

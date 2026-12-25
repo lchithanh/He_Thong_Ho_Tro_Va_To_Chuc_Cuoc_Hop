@@ -10,6 +10,8 @@ import com.example.demo.entity.KhachMoiCuocHop;
 public interface KhachMoiCuocHopRepository
         extends JpaRepository<KhachMoiCuocHop, Integer> {
 
+    List<KhachMoiCuocHop> findByKhachMoi_KhachMoiIdOrderByNgayMoiDesc(Integer id);
+
     Optional<KhachMoiCuocHop> findByMaTruyCapSha256(String maTruyCapSha256);
 
     List<KhachMoiCuocHop> findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(Integer cuocHopId);

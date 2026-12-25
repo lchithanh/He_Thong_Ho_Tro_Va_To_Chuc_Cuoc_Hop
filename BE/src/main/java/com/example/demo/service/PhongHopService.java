@@ -4,9 +4,12 @@ import com.example.demo.dto.request.*;
 
 import com.example.demo.dto.response.*;
 import com.example.demo.entity.PhongHop;
+import com.example.demo.model.TrangThaiPhongHopThayDoi;
+import com.example.demo.repository.LichHopRepository;
 import com.example.demo.repository.PhongHopRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,18 +17,25 @@ import org.springframework.web.server.ResponseStatusException;
 
 
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 public class PhongHopService {
 
     private final PhongHopRepository phongHopRepository;
     private final CapNhatHoSoRealtime capNhatRealtime;
-    
+    private final LichHopRepository lichHopRepository;
+    private final ApplicationEventPublisher suKien;
+
     public PhongHopService(
             PhongHopRepository phongHopRepository,
-            CapNhatHoSoRealtime capNhatRealtime) {
+            CapNhatHoSoRealtime capNhatRealtime,
+            LichHopRepository lichHopRepository,
+            ApplicationEventPublisher suKien) {
         this.phongHopRepository = phongHopRepository;
         this.capNhatRealtime = capNhatRealtime;
+        this.lichHopRepository = lichHopRepository;
+        this.suKien = suKien;
     }
 
     // Chuyển Entity sang Response DTO
@@ -113,7 +123,7 @@ public class PhongHopService {
         return toResponse(daLuu);    }
 
     // 5. Cập nhật trạng thái phòng họp
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public PhongHopResponse capNhatTrangThai(
             Integer phongHopId,
             String trangThai) {
@@ -133,11 +143,16 @@ public class PhongHopService {
             );
         }
 
-        phongHop.setTrangThai(trangThai);
+        // Dùng cùng khóa với thao tác xác nhận lịch để không bỏ sót lịch vừa được chốt.
+        lichHopRepository.khoaPhongHop(phongHop);
+        if (trangThai.equals(phongHop.getTrangThai())) return toResponse(phongHop);
 
+        phongHop.setTrangThai(trangThai);
         PhongHop daLuu = phongHopRepository.save(phongHop);
+        suKien.publishEvent(new TrangThaiPhongHopThayDoi(phongHopId, trangThai));
         capNhatRealtime.baoDanhMucPhongVaThietBiThayDoi();
-        return toResponse(daLuu);    }
+        return toResponse(daLuu);
+    }
 
     // Hàm dùng chung để tìm phòng họp
     private PhongHop timPhongHop(Integer phongHopId) {

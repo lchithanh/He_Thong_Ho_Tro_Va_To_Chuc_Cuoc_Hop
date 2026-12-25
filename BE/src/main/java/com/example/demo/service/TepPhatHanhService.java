@@ -43,6 +43,11 @@ public class TepPhatHanhService {
                 .orElseThrow(TepPhatHanhService::khongTimThay);
         if (!hops.coQuyenDocVanBanDaPhatHanh(hopId, nd, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền đọc văn bản");
+        return banDaPhatHanh(hop, loai, nguoi);
+    }
+
+    private Ban banDaPhatHanh(CuocHop hop, String loai, NguoiDung nguoi) {
+        int hopId = hop.getCuocHopId();
         return switch (loai) {
             case "bien-ban" -> bienBan.findByCuocHop_CuocHopId(hopId)
                     .filter(b -> "DA_PHAT_HANH".equals(b.getTrangThai()))
@@ -58,6 +63,28 @@ public class TepPhatHanhService {
                     .orElseThrow(TepPhatHanhService::khongTimThay);
             default -> throw khongTimThay();
         };
+    }
+
+    // Chỉ gọi sau khi kiểm tra quyền chia sẻ hoặc quyền tải theo lời mời.
+    int banPdfHienHanh(CuocHop hop, String loai, Integer nguoiChiaSe) {
+        if (nguoiChiaSe != null && !hops.coQuyenDocVanBanDaPhatHanh(hop.getCuocHopId(), nguoiChiaSe,
+                LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền đọc văn bản");
+        var ban = banDaPhatHanh(hop, loai, null);
+        int v = ban.hl().phienBan();
+        if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
+        if (!"HIEN_HANH".equals(ban.hl().trangThai()) || ban.hl().lichSu().stream()
+                .noneMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null)) throw khongTimThay();
+        return v;
+    }
+
+    byte[] taiChoKhach(CuocHop hop, String loai, int v) {
+        if (banPdfHienHanh(hop, loai, null) != v) throw khongTimThay();
+        var pdf = banDaPhatHanh(hop, loai, null).hl().lichSu().stream()
+                .filter(m -> m.phienBan() == v && m.pdfChinhThuc() != null)
+                .findFirst().orElseThrow(TepPhatHanhService::khongTimThay).pdfChinhThuc();
+        return kho.tai(hop.getCuocHopId(), loai, pdf.tep()).noiDung();
     }
 
     private static ResponseStatusException khongTimThay() {

@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.util.Collection;
+import java.util.List;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -24,6 +26,16 @@ public class ThongBaoService {
     private final ThongBaoRepository thongBaoRepository;
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final NguoiDungRepository nguoiDungRepository;
+
+    public record DeNghiVanBan(Integer id, String tieuDe, String noiDung, LocalDateTime ngayTao, Boolean daDoc) {}
+
+    @Transactional(readOnly = true)
+    public List<DeNghiVanBan> deNghiVanBan(Integer hopId, Integer nguoiNhanId, String loaiThongBao) {
+        return thongBaoRepository.findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
+                hopId, nguoiNhanId, loaiThongBao).stream()
+                .map(tb -> new DeNghiVanBan(tb.getThongBaoId(), tb.getTieuDe(), tb.getNoiDung(), tb.getNgayTao(), tb.getDaDoc()))
+                .toList();
+    }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void guiTheoId(CuocHop cuocHop, Integer nguoiThaoTacId, String loai, String tieuDe,

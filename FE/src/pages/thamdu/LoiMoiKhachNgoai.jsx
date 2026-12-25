@@ -1,3 +1,4 @@
+import PhongKhach from './PhongKhach.jsx'
 import { useEffect, useState } from 'react'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { phanHoiLoiMoiKhach, xemLoiMoiKhach } from '../../api/nghiepVuCuocHopApi.js'
@@ -25,25 +26,16 @@ function tuLucCapNhat(giaTri, bayGio) {
   return TUONG_DOI.format(-Math.floor(phut / 1440), 'day')
 }
 
-export default function LoiMoiKhachNgoai() {
+export default function LoiMoiKhachNgoai({ ma, phien, coTheMoi, giaiDoan, thoat }) {
   const [loiMoi, setLoiMoi] = useState(null)
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
   const [lanTai, setLanTai] = useState(0)
   const [bayGio, setBayGio] = useState(Date.now)
-  const [ma, setMa] = useState(() => window.location.hash.slice(1))
+  const [nhan, setNhan] = useState(null)
 
   useEffect(() => {
-    function doiLienKet() {
-      setLoiMoi(null)
-      setLoi('')
-      setMa(window.location.hash.slice(1))
-    }
-    window.addEventListener('hashchange', doiLienKet)
-    return () => window.removeEventListener('hashchange', doiLienKet)
-  }, [])
-
-  useEffect(() => {
+    if (dangGui) return
     const controller = new AbortController()
     xemLoiMoiKhach(ma, controller.signal)
       .then((duLieu) => {
@@ -54,24 +46,19 @@ export default function LoiMoiKhachNgoai() {
       })
       .catch((error) => {
         if (controller.signal.aborted) return
-        if ([403, 404].includes(error.status)) setLoiMoi(null)
+        if ([401, 403, 404].includes(error.status)) setLoiMoi(null)
         setLoi(error.message)
       })
     return () => controller.abort()
-  }, [ma, lanTai])
-
-  useEffect(() => {
-    if (dangGui) return
-    const hen = setInterval(() => setLanTai((lan) => lan + 1), 60000)
-    return () => clearInterval(hen)
-  }, [dangGui])
+  }, [ma, lanTai, phien, dangGui])
 
   async function phanHoi(thamDu, lichHopId) {
     setDangGui(true)
     setLoi('')
     try {
-      setLoiMoi(await phanHoiLoiMoiKhach(ma, thamDu, lichHopId))
+      setLoiMoi(await phanHoiLoiMoiKhach(ma, thamDu, lichHopId, nhan ?? loiMoi.nhanDoiLich, loiMoi.trangThaiMoi))
     } catch (error) {
+      if (error.status===409) setLanTai(n=>n+1)
       setLoi(error.message)
     } finally {
       setDangGui(false)
@@ -88,12 +75,6 @@ export default function LoiMoiKhachNgoai() {
 
   return (
     <main translate="no" lang="vi" className="em-guest min-h-[var(--chieu-cao-khong-gian)] bg-[var(--em-bg)] text-slate-950">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
-          <span className="text-lg font-bold text-blue-900">eMeeting</span>
-          <span className="text-sm text-slate-600">Cổng thông tin khách mời</span>
-        </div>
-      </div>
       <article className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
         <header className="em-panel space-y-2 rounded-lg border border-slate-200 bg-white p-5">
           <p className="text-sm font-medium text-slate-600">Thư mời tham dự cuộc họp{loiMoi?.maCuocHop && ` · ${loiMoi.maCuocHop}`}</p>
@@ -103,7 +84,8 @@ export default function LoiMoiKhachNgoai() {
         {loi && <p role="alert" className="rounded-lg bg-white p-4 text-red-800">{loi}</p>}
         {!loiMoi && !loi && <p role="status">Đang tải hồ sơ cuộc họp…</p>}
         {loiMoi && <>
-          <div className="em-guest-grid">
+          <PhongKhach ma={ma} phien={phien+lanTai} moi={loiMoi} thoat={thoat}/>
+          {!(loiMoi.trangThaiMoi==='DONG_Y' && ['DANG_HOP','KET_THUC'].includes(giaiDoan)) && <div className="em-guest-grid">
           <section className={KHUNG + " em-guest-schedule"}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -131,7 +113,7 @@ export default function LoiMoiKhachNgoai() {
             {loiMoi.duongDanHop && <a href={loiMoi.duongDanHop} target="_blank" rel="noreferrer"
               className="font-semibold text-emerald-800 underline">Mở phòng họp trực tuyến</a>}
             {loiMoi.lyDoDoiLich && <p className="whitespace-pre-wrap text-sm">Lý do dời lịch · {loiMoi.lyDoDoiLich}</p>}
-            {loiMoi.duocPhanHoiLichMoi && <div className="space-y-2 rounded-lg bg-blue-50 p-3">
+            {!coTheMoi && loiMoi.duocPhanHoiLichMoi && <div className="space-y-2 rounded-lg bg-blue-50 p-3">
               <p role="status">{loiMoi.dongYLichMoi == null ? 'Bạn có thể tham dự theo lịch mới không?'
                 : loiMoi.dongYLichMoi ? 'Bạn đã đồng ý lịch mới.' : 'Bạn không đồng ý lịch mới.'}</p>
               <div className="flex flex-wrap gap-2">
@@ -141,14 +123,18 @@ export default function LoiMoiKhachNgoai() {
                   onClick={() => phanHoi(false, loiMoi.lichDoiId)}>Không đồng ý</button>
               </div>
             </div>}
+            {loiMoi.duocPhanHoi && <label className="flex gap-2 text-sm">
+              <input type="checkbox" checked={nhan ?? loiMoi.nhanDoiLich} onChange={e=>setNhan(e.target.checked)}/>
+              Nếu từ chối, báo tôi khi có đề xuất dời lịch
+            </label>}
             {loiMoi.duocPhanHoi && <div className="flex flex-wrap gap-2">
-              <button className={NUT + ' bg-emerald-800 text-white'} type="button" disabled={dangGui}
+              <button className={NUT + ' bg-emerald-800 text-white'} type="button" disabled={dangGui || loiMoi.trangThaiMoi==="DONG_Y"}
                 onClick={() => phanHoi(true)}>Xác nhận tham dự</button>
               <button className={NUT} type="button" disabled={dangGui}
-                onClick={() => phanHoi(false)}>Từ chối tham dự</button>
+                onClick={() => phanHoi(false)}>{loiMoi.trangThaiMoi==='TU_CHOI'?'Lưu tùy chọn từ chối':'Từ chối tham dự'}</button>
             </div>}
-            {loiMoi.trangThaiMoi === 'DONG_Y' && <p role="status">Bạn đã xác nhận tham dự.</p>}
-            {loiMoi.trangThaiMoi === 'TU_CHOI' && <p role="status">Bạn đã từ chối tham dự.</p>}
+            {!loiMoi.lichDoiId && loiMoi.trangThaiMoi === 'DONG_Y' && <p role="status">Bạn đã xác nhận tham dự.</p>}
+            {!loiMoi.lichDoiId && loiMoi.trangThaiMoi === 'TU_CHOI' && <p role="status">Bạn đã từ chối tham dự.</p>}
           </section>
             <div className="em-guest-letter space-y-4">
               {(loiMoi.mucTieu || loiMoi.noiDung) && <section className={KHUNG}>
@@ -185,7 +171,7 @@ export default function LoiMoiKhachNgoai() {
                 </li>)}
               </ul> : <p>Chưa có cập nhật được ghi lại.</p>}
             </aside>
-          </div>
+          </div>}
         </>}
       </article>
     </main>

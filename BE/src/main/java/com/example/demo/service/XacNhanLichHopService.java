@@ -85,6 +85,10 @@ class XacNhanLichHopService {
                 || !lichPhuHop(cuocHop, lich)) {
             throw loi(status, "Lịch đã xác nhận không còn phù hợp. Chọn lịch đề xuất còn hiệu lực.");
         }
+        if (lich.getPhongHop() != null) lichHopRepository.khoaPhongHop(lich.getPhongHop());
+        if (!ThaoTacLichHop.phongSanSang(cuocHop, lich)) {
+            throw loi(HttpStatus.CONFLICT, "Phòng của lịch đã xác nhận không còn sẵn sàng. Hãy đề xuất lại lịch.");
+        }
     }
 
     void kiemTraLichTruocKhiTrinh(CuocHop cuocHop, LichHop lich, HttpStatus status) {

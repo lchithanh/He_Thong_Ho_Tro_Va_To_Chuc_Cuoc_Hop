@@ -1,0 +1,22 @@
+# Cổng khách eMeeting
+1. Sao lưu MySQL, dừng BE. Chọn quan_ly_cuoc_hop_v2. Kiểm tra trùng email bằng SELECT đầu file database/migrations/20261221_cong_khach.sql. Nếu có dòng trùng thì dừng, đối chiếu danh tính trước. Chạy hai ALTER một lần. Không chạy lại các migration cũ. MySQL DDL có thể đã ghi thay đổi nếu lệnh sau lỗi.
+2. JDK 25, chạy .\mvnw.cmd clean test tại BE. Chạy npm run build tại FE. Cập nhật FE và BE cùng lúc. Đặt APP_URL_CONG_KHAI là URL HTTPS frontend có thể truy cập từ ngoài. Máy chủ cần trả index.html cho /khach và chuyển /api sang BE. localhost chỉ dùng cùng máy.
+3. Khách đã có từ trước được mặc định là thông thường. Kiểm tra lại loại khách cho họp sắp tới. Thư ký gửi cập nhật lời mời cho khách chưa có tài khoản trước khi dùng. Đường dẫn cũ không cấp quyền truy cập. Khách không có email không đăng nhập được. Chưa có chức năng tự đặt lại mật khẩu đã quên.
+4. Thư đầu cấp mật khẩu tạm 24 giờ. Gửi tiếp khi chưa đổi mật khẩu làm mật khẩu tạm trước hết hiệu lực. Đã đặt mật khẩu thì giữ nguyên. Sai 5 lần khóa 15 phút. Mỗi tài khoản một phiên 60 phút. Tải lại trang cần đăng nhập lại. Không chuyển tiếp thư. Một email đại diện một danh tính. Không dùng email chung nhiều người.
+5. Kiểm tra bằng hai hộp thư thử A và B. A chỉ thấy cuộc họp của A, không thể dùng URL cũ để mở hồ sơ. Kiểm tra giấy mời, chia sẻ tệp, thu hồi, mời lại có lý do và không cấp lại tệp cũ. B không bị ảnh hưởng. Mật khẩu cá nhân không đổi khi có nhiều cuộc họp.
+6. Đổi xác nhận sang từ chối, chọn báo khi đổi lịch. Tạo đề xuất dời lịch, phản hồi, kiểm tra lịch gốc khi phương án bị hủy. Khách từ chối không đăng ký không nhận đề xuất mới. Quy tắc chốt dời lịch vẫn dùng cơ chế phản hồi hiện có, tách biệt với tỷ lệ điểm danh bắt đầu họp.
+7. Xác nhận lại khi còn chỗ. Sau điểm danh hoặc bắt đầu họp không thể đổi. Kiểm tra khách thường, dự thính vắng không giảm tỷ lệ. Khách bắt buộc vắng phải xuất hiện cảnh báo và được tính vào mẫu số.
+
+## Phòng khách, điểm danh và WebSocket
+
+Sau khi đã áp dụng migration cổng khách, sao lưu cơ sở dữ liệu và dừng BE. Chạy một lần `database/migrations/20261221_phong_khach.sql` để thêm cột `tuong_tac_khach` vào bảng `khach_moi_cuoc_hop`. Nếu cột đã tồn tại thì bỏ qua. Cột lưu yêu cầu, ý kiến và quyền xem PDF theo từng lời mời. Không xóa cột khi quay về mã cũ vì sẽ mất dữ liệu tương tác.
+
+Vite đã chuyển tiếp /ws. Khi dùng HTTPS ngoài máy, đặt APP_URL_CONG_KHAI và cấu hình `app.websocket.allowed-origins` trong Spring đúng nguồn frontend, gồm giao thức, tên máy và cổng nếu có. Proxy phải hỗ trợ nâng cấp kết nối WebSocket tại /ws. Cổng khách dùng phiên riêng trong STOMP CONNECT. Không ghi nhật ký khung CONNECT, không truyền token qua URL. Kênh riêng chỉ báo thay đổi. Mỗi lần đọc, ghi hoặc tải PDF, API kiểm tra lại phiên và lời mời. Khi tab mở, cổng khách tự tải lại mỗi 15 giây và khi quay lại tab. Broker hiện tại chạy trong một tiến trình backend.
+
+### Kiểm tra trên ba phiên độc lập
+
+1. Đăng nhập thư ký tổ chức, chủ trì và khách đã xác nhận ở ba trình duyệt hoặc hồ sơ trình duyệt. Chọn cuộc họp có mời khách ngoài. Cổng khách tại /khach. Với đăng nhập lại cùng tài khoản khách, phiên trước sẽ hết hiệu lực.
+2. Trước giờ họp trong khung điểm danh, khách chọn Tôi đã có mặt. Trong hồ sơ, thư ký mở phần Khách mời bên ngoài và thử từ chối. Kiểm tra tỷ lệ chưa tăng. Gửi lại và xác nhận có mặt. Không cho phép khách tự ghi nhận có mặt.
+3. Bắt đầu cuộc họp. Mở phòng từ cổng khách. Kiểm tra đồng hồ, nội dung và nút vào phòng trực tuyến nếu có liên kết. Khách đã có mặt chọn Đăng ký phát biểu. Chủ trì mời phát biểu hoặc hẹn sau. Kiểm tra rút yêu cầu và kết thúc lượt. Khách gửi tối đa 50 ý kiến, mỗi ý kiến tối đa 1.000 ký tự. Khách dự thính không được gửi ý kiến hoặc xin phát biểu. Không cấp quyền biểu quyết, bầu cử hay xem ghi âm nội bộ.
+4. Trong tab Điểm danh, thư ký chia sẻ tệp cho khách A. Khách B không thấy. Thu hồi tệp và thử tải lại. Thử ngắt mạng rồi kết nối lại. Việc rời giao diện hay mở Meet không làm đổi trạng thái điểm danh.
+5. Kết thúc họp. Kiểm tra đồng hồ dừng và các thao tác trong họp bị khóa. Trong văn bản đã phát hành có PDF hiện hành, mở Quản lý quyền xem và chia sẻ cho khách A. Chủ trì được chia sẻ biên bản và kết luận, thư ký được bàn giao hồ sơ có quyền với biên bản theo phân quyền hiện tại. Kiểm tra bản PDF ở mục Văn bản sau họp. Thu hồi quyền hoặc thay phiên bản rồi kiểm tra không thể tải lại bản cũ. Bản mới phải chia sẻ lại. Không thể xóa bản mà khách đã tải về máy.

@@ -31,6 +31,11 @@ public class XacThucWebSocket implements ChannelInterceptor {
 
     public static final String KENH_RIENG = "/user/queue/cap-nhat";
 
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private com.example.demo.service.TaiKhoanKhachService khach;
+    private final Map<String, java.util.function.BooleanSupplier> phienKhach = new ConcurrentHashMap<>();
+
     private final JwtService jwtService;
     private final NguoiDungRepository nguoiDungRepository;
     private final Map<String, Instant> hanTheoPhien = new ConcurrentHashMap<>();
@@ -60,6 +65,22 @@ public class XacThucWebSocket implements ChannelInterceptor {
     private void xacThucKetNoi(StompHeaderAccessor header) {
         String authorization = header.getFirstNativeHeader("Authorization");
         header.removeNativeHeader("Authorization");
+        String guest = header.getFirstNativeHeader("X-Ma-Loi-Moi");
+        header.removeNativeHeader("X-Ma-Loi-Moi");
+        if (guest != null) {
+            String sid = header.getSessionId();
+            if (authorization != null || sid == null || hanTheoPhien.containsKey(sid))
+                throw new AccessDeniedException("Phiên không hợp lệ");
+            try {
+                int id = khach.chuPhien(guest);
+                header.setUser(() -> "khach-" + id);
+                phienKhach.put(sid, khach.kiemTraKenh(guest, id));
+                hanTheoPhien.put(sid, Instant.now().plusSeconds(3600));
+                return;
+            } catch (org.springframework.web.server.ResponseStatusException ex) {
+                throw new AccessDeniedException("Phiên khách đã hết hạn");
+            }
+        }
         if (authorization == null || !authorization.startsWith("Bearer ") || header.getSessionId() == null
                 || hanTheoPhien.containsKey(header.getSessionId())) {
             throw new AccessDeniedException("Yêu cầu JWT hợp lệ để kết nối");
@@ -84,7 +105,9 @@ public class XacThucWebSocket implements ChannelInterceptor {
 
     private boolean phienConHan(String phienId) {
         Instant hetHan = phienId == null ? null : hanTheoPhien.get(phienId);
-        return hetHan != null && hetHan.isAfter(Instant.now());
+        if (hetHan == null || !hetHan.isAfter(Instant.now())) return false;
+        var kiemTra = phienKhach.get(phienId);
+        return kiemTra == null || kiemTra.getAsBoolean();
     }
 
     public ChannelInterceptor kiemTraHanKhiGui() {
@@ -103,5 +126,6 @@ public class XacThucWebSocket implements ChannelInterceptor {
     @EventListener
     public void huyPhien(SessionDisconnectEvent suKien) {
         hanTheoPhien.remove(suKien.getSessionId());
+        phienKhach.remove(suKien.getSessionId());
     }
 }

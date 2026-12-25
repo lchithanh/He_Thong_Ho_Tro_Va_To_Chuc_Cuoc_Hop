@@ -8,6 +8,13 @@ const TRANG_THAI_LICH = {
 
 export const CHIEU_CAO_GIO = 70
 
+export function canhBaoPhongLich(lich) {
+  if (!lich || !['DA_XAC_NHAN', 'DE_XUAT'].includes(lich.trangThai)) return ''
+  if (lich.trangThaiPhongHop === 'BAO_TRI') return 'Phòng đang bảo trì'
+  if (lich.trangThaiPhongHop === 'NGUNG_SU_DUNG') return 'Phòng ngừng sử dụng'
+  return ''
+}
+
 export function maNgay(ngay) {
   return [ngay.getFullYear(), ngay.getMonth() + 1, ngay.getDate()]
     .map((phan) => String(phan).padStart(2, '0'))
@@ -30,8 +37,10 @@ function lichTrongNgay(danhSach, ngay) {
 }
 
 export function trangThaiLich(lich) {
-  return TRANG_THAI_LICH[lich.trangThai]
+  const tt = TRANG_THAI_LICH[lich.trangThai]
     ?? { ten: lich.trangThai, the: 'em-event-inactive' }
+  const canhBao = canhBaoPhongLich(lich)
+  return canhBao ? { ten: tt.ten + ' · ' + canhBao, the: 'em-event-proposed' } : tt
 }
 
 export function congNgay(ngay, soNgay) {

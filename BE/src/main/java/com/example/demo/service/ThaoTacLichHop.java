@@ -43,6 +43,18 @@ final class ThaoTacLichHop {
         return "DA_XAC_NHAN".equals(lichHop.getTrangThai());
     }
 
+    static boolean phongSanSang(CuocHop hop, LichHop lich) {
+        if (lich == null) return false;
+        PhongHop phong = lich.getPhongHop();
+        if (phong == null) return hop == null || !"TRUC_TIEP".equals(hop.getLoaiHinh());
+        return "SAN_SANG".equals(phong.getTrangThai());
+    }
+
+    static boolean coTheGiuLichCu(CuocHop hop, LichHop lich, LocalDateTime now) {
+        return lich != null && daXacNhan(lich) && lich.getThoiGianBatDau() != null
+                && lich.getThoiGianBatDau().isAfter(now) && phongSanSang(hop, lich);
+    }
+
     static boolean coTheXacNhan(LichHop lichHop) {
         return dangDeXuat(lichHop);
     }

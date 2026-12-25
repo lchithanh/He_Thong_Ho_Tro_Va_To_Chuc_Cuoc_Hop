@@ -32,3 +32,18 @@ test('lịch ngang dùng cụm trùng lớn nhất thay vì cụm đầu tiên',
 test('bỏ thời gian sai và khoảng thời gian rỗng', () => {
   assert.equal(xepLichTrongNgay([{lichHopId:3}, {lichHopId:4,thoiGianBatDau:'2026-12-09T09:00:00',thoiGianKetThuc:'2026-12-09T08:00:00'}], new Date(2026,11,9)).length,0)
 })
+
+import { canhBaoPhongLich, trangThaiLich } from './lichHopHienThi.js'
+test('cảnh báo sự cố phòng trên lịch đã xác nhận hoặc đề xuất', () => {
+  const lich = { trangThai: 'DA_XAC_NHAN', trangThaiPhongHop: 'BAO_TRI' }
+  assert.equal(canhBaoPhongLich(lich), 'Phòng đang bảo trì')
+  assert.match(trangThaiLich(lich).ten, /Đã xác nhận · Phòng đang bảo trì/)
+  assert.equal(lich.trangThai, 'DA_XAC_NHAN')
+  assert.equal(canhBaoPhongLich({ trangThai: 'DE_XUAT', trangThaiPhongHop: 'NGUNG_SU_DUNG' }), 'Phòng ngừng sử dụng')
+})
+test('không báo sự cố cho lịch cũ đã hủy, trực tuyến hay phòng đã sẵn sàng', () => {
+  assert.equal(canhBaoPhongLich({ trangThai: 'DA_HUY', trangThaiPhongHop: 'BAO_TRI' }), '')
+  assert.equal(canhBaoPhongLich({ trangThai: 'THAY_THE', trangThaiPhongHop: 'BAO_TRI' }), '')
+  assert.equal(canhBaoPhongLich({ trangThai: 'DA_XAC_NHAN' }), '')
+  assert.equal(canhBaoPhongLich({ trangThai: 'DA_XAC_NHAN', trangThaiPhongHop: 'SAN_SANG' }), '')
+})

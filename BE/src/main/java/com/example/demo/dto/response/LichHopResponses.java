@@ -19,11 +19,20 @@ public final class LichHopResponses {
             String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId,
             String ghiChuTrinh, boolean duocXacNhan, boolean duocXemThanhVien,
             boolean duocHuyLich, boolean duocHuyCuocHop, boolean duocGiuLichCu,
-            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {}
+            boolean duocSuaLich, boolean duocDoiLich, String loaiHinh, boolean duocDeXuatLaiDoiLich) {
+        public ChiTietLichCalendar(LichHopResponse lich, LuaChonPhongHop phong,
+                String mucTieu, String noiDungDuKien, Integer yeuCauPheDuyetId, String ghiChuTrinh,
+                boolean duocXacNhan, boolean duocXemThanhVien, boolean duocHuyLich, boolean duocHuyCuocHop,
+                boolean duocGiuLichCu, boolean duocSuaLich, boolean duocDoiLich, String loaiHinh) {
+            this(lich, phong, mucTieu, noiDungDuKien, yeuCauPheDuyetId, ghiChuTrinh, duocXacNhan,
+                    duocXemThanhVien, duocHuyLich, duocHuyCuocHop, duocGiuLichCu, duocSuaLich,
+                    duocDoiLich, loaiHinh, false);
+        }
+    }
 
     public record LoiMoiDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime batDauCu, LocalDateTime ketThucCu,
             LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String lyDo, Boolean dongY, boolean conHan,
-            String tenPhongCu, String tenPhongMoi, LocalDateTime hanPhanHoi, boolean batBuoc) {}
+            String tenPhongCu, String tenPhongMoi, LocalDateTime hanPhanHoi, boolean batBuoc, boolean laChuTri) {}
 
     public record NhatKyDoiLich(Integer lichHopId, Integer cuocHopId, String tieuDe,
             LocalDateTime batDauCu, LocalDateTime ketThucCu, String tenPhongCu,
@@ -38,7 +47,10 @@ public final class LichHopResponses {
 
     public record PhanHoiDoiLich(Integer nguoiDungId, Integer khachMoiCuocHopId, String hoTen, Boolean dongY) {}
 
-    public record DoiLichCanXuLy(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime hanPhanHoi) {}
+    public record DoiLichCanXuLy(Integer lichHopId, Integer cuocHopId, String tieuDe, LocalDateTime hanPhanHoi,
+            boolean duocChot, int tong, int dongY, int tuChoi, String lyDo,
+            LocalDateTime batDauCu, LocalDateTime ketThucCu, String tenPhongCu,
+            LocalDateTime batDauMoi, LocalDateTime ketThucMoi, String tenPhongMoi) {}
 
     public record TrangThaiGuiEmailDoiLich(List<TrangThaiEmailDoiLichResponses.KetQua> email, boolean duocGuiLai) {}
 

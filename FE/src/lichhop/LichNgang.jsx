@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CHIEU_CAO_GIO, maNgay, trangThaiLich, soHangLich } from './lichHopHienThi.js'
+import { CHIEU_CAO_GIO, maNgay, trangThaiLich, canhBaoPhongLich, soHangLich } from './lichHopHienThi.js'
 
 const PHUT_MOI_NAC = 15
 const GIO = Array.from({ length: 24 }, (_, i) => i)
@@ -119,7 +119,7 @@ export default function LichNgang({ ngayHienThi, lichTungNgay, ngayChon, bayGio,
                       style={{ left: batDau * CHIEU_CAO_GIO / 60, top: cot * CAO_HANG + 4, height: CAO_HANG - 8,
                         width: Math.min((1440 - batDau) * CHIEU_CAO_GIO / 60, Math.max(20, (ketThuc - batDau) * CHIEU_CAO_GIO / 60)) }}>
                       <span className="block truncate font-semibold">{ten}</span>
-                      <span className="block truncate">{gio}</span>
+                      <span className="block truncate">{canhBaoPhongLich(lich) || gio}</span>
                     </button>
                   )
                 })}
