@@ -23,8 +23,12 @@ import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiGeminiResult;
 import com.example.demo.dto.response.GhiChuCuocHopResponses;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
 import com.example.demo.dto.response.TroLyVanBanResponses.GoiY;
+import com.example.demo.entity.BienBanCuocHop;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
@@ -54,7 +58,7 @@ public class TroLyVanBanService {
 
     @Transactional
     public GoiY tao(Integer hopId, Integer nd, String loai, boolean dungAi, String maNguon) {
-        var hop = hopRepository
+        CuocHop hop = hopRepository
                 .findById(hopId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
@@ -85,7 +89,7 @@ public class TroLyVanBanService {
                     .reduce("", (a, b) -> a + "\n" + b);
         } else
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
-        var danhSach = ketQua.tongHopKetQua(hopId);
+        List<GoiYKetQuaBienBanResponses.GoiY> danhSach = ketQua.tongHopKetQua(hopId);
         danhSach.forEach(m -> refs.add(m.ma() + " – " + m.tieuDe()));
         String kq = danhSach
                 .stream()
@@ -119,9 +123,14 @@ public class TroLyVanBanService {
             goc = "";
         }
         String duLieu = bb.isBlank() ? goc : (bb + "\n\n" + goc).strip();
-        String dichVu = aiSanSang()
-                ? "AI của đơn vị"
-                : cauHinh.enabled() && !cauHinh.apiKey().isBlank() ? "Gemini" : "";
+        String dichVu;
+        if (aiSanSang()) {
+            dichVu = "AI của đơn vị";
+        } else if (cauHinh.enabled() && !cauHinh.apiKey().isBlank()) {
+                dichVu = "Gemini";
+            } else {
+                dichVu = "";
+            }
         String ma = maNguon(hopId + "|" + nd + "|" + loai + "|" + dichVu + "\n" + duLieu);
         String chan = ketLuan && ghiChuBatThuong
                 ? "Có ghi chú chứa chuỗi ký tự lặp bất thường. Hãy chỉnh sửa hoặc loại bỏ ghi chú không có nội dung thực chất trước khi gửi dữ liệu cho AI."
@@ -166,20 +175,19 @@ public class TroLyVanBanService {
         String text;
         try {
             if ("Gemini".equals(dichVu)) {
-                var result = gemini
-                        .generate(
-                                cauHinh.analysisModel(),
+                AiGeminiResult result = gemini
+                        .generate(cauHinh.analysisModel(),
                                 List.of(
                                                 Map.of("text", chiDan),
                                                 Map.of("text", duLieu)));
                 text = result.text();
             } else {
-                var uri = URI.create(url);
+                URI uri = URI.create(url);
                 if (!"https".equalsIgnoreCase(uri.getScheme())) {
                     throw new IllegalArgumentException("HTTPS required");
                 }
                 ObjectMapper mapper = new ObjectMapper();
-                var payload = Map
+                Map<String, Object> payload = Map
                         .of(
                                 "model",
                                 model,
@@ -187,16 +195,15 @@ public class TroLyVanBanService {
                                 List.of(
                                                 Map.of("role", "system", "content", chiDan),
                                                 Map.of("role", "user", "content", duLieu)));
-                var request = HttpRequest
+                HttpRequest request = HttpRequest
                         .newBuilder(uri)
                         .timeout(Duration.ofSeconds(25))
                         .header("Authorization", "Bearer " + key)
                         .header("Content-Type", "application/json")
-                        .POST(
-                                HttpRequest.BodyPublishers
+                        .POST(HttpRequest.BodyPublishers
                                         .ofString(mapper.writeValueAsString(payload)))
                         .build();
-                var response = HttpClient
+                HttpResponse<String> response = HttpClient
                         .newBuilder()
                         .connectTimeout(Duration.ofSeconds(8))
                         .build()
@@ -239,11 +246,11 @@ public class TroLyVanBanService {
     }
 
     private String bienBanHienHanh(Integer hopId) {
-        var bb = bienBan.findByCuocHop_CuocHopId(hopId).orElse(null);
+        BienBanCuocHop bb = bienBan.findByCuocHop_CuocHopId(hopId).orElse(null);
         if (bb == null || !DoiChieuKetLuanService.daDuyet(bb.getTrangThai())) {
             return "";
         }
-        var hl = LichSuVanBanPhatHanh
+        LichSuVanBanPhatHanh.HieuLuc hl = LichSuVanBanPhatHanh
                 .xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
         if (!"HIEN_HANH".equals(hl.trangThai()) || hl.noiDung() == null || hl.noiDung().isBlank()) {
             return "";
@@ -257,7 +264,7 @@ public class TroLyVanBanService {
             return false;
         }
         try {
-            var uri = URI.create(url);
+            URI uri = URI.create(url);
             return "https".equalsIgnoreCase(uri.getScheme())
                     && uri.getHost() != null
                     && uri.getUserInfo() == null;
@@ -268,8 +275,7 @@ public class TroLyVanBanService {
 
     static String maNguon(String noiDung) {
         try {
-            return HexFormat
-                    .of()
+            return HexFormat.of()
                     .formatHex(
                             MessageDigest.getInstance("SHA-256")
                                     .digest(noiDung.getBytes(StandardCharsets.UTF_8)));

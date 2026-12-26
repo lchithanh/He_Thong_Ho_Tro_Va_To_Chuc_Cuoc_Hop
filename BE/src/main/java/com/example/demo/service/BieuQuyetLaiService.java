@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -15,8 +17,13 @@ import tools.jackson.databind.json.JsonMapper;
 import com.example.demo.dto.request.BieuQuyetLaiRequests.YeuCau;
 import com.example.demo.dto.request.TaoBieuQuyetRequest;
 import com.example.demo.dto.response.BieuQuyetLaiResponses.Lan;
+import com.example.demo.dto.response.ChiTietBieuQuyetResponse;
 import com.example.demo.dto.response.KetQuaBieuQuyetResponse;
 import com.example.demo.entity.*;
+import com.example.demo.entity.BieuQuyet;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.NhatKyHeThong;
 import com.example.demo.repository.*;
 
 import lombok.RequiredArgsConstructor;
@@ -39,7 +46,7 @@ public class BieuQuyetLaiService {
     @Transactional(readOnly = true)
     public List<Lan> lichSu(Integer hopId, Integer actor) {
         nguoiDung.layTaiKhoanHoatDong(actor);
-        var hop = cuocHop
+        CuocHop hop = cuocHop
                 .findById(hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         kiemTraChuTri(hop, actor);
@@ -49,8 +56,8 @@ public class BieuQuyetLaiService {
     /** Kiểm tra phiên gốc trong cùng cuộc họp trước khi tạo lần biểu quyết tiếp theo. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Integer tao(Integer hopId, Integer gocId, Integer actor, YeuCau request) {
-        var nd = nguoiDung.layTaiKhoanHoatDong(actor);
-        var hop = cuocHop
+        NguoiDung nd = nguoiDung.layTaiKhoanHoatDong(actor);
+        CuocHop hop = cuocHop
                 .findByIdForUpdate(hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         kiemTraChuTri(hop, actor);
@@ -69,7 +76,7 @@ public class BieuQuyetLaiService {
                     HttpStatus.BAD_REQUEST,
                     "Nhập thời lượng 1–120 phút và lý do tối đa 500 ký tự");
         }
-        var goc = repository
+        BieuQuyet goc = repository
                 .findByIdAndCuocHopIdForUpdate(gocId, hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy biểu quyết gốc"));
         if (!List
@@ -77,7 +84,7 @@ public class BieuQuyetLaiService {
                 .contains(Objects.toString(goc.getPhuongThuc(), "TAN_THANH"))) {
             throw loi(HttpStatus.CONFLICT, "Kiểu biểu quyết cũ không được hỗ trợ khi tạo lại");
         }
-        var ketQua = bieuQuyet.layKetQuaBieuQuyet(hopId, gocId, actor);
+        KetQuaBieuQuyetResponse ketQua = bieuQuyet.layKetQuaBieuQuyet(hopId, gocId, actor);
         if (!coTheBieuQuyetLai(ketQua, goc.getNghiQuyetId() != null)) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -106,25 +113,27 @@ public class BieuQuyetLaiService {
             }
             nghiQuyet.chuanBiBieuQuyetLai(hopId, goc);
         }
-        var chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
-        var thanhVienHopLe = new HashSet<>(
+        ChiTietBieuQuyetResponse chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
+        HashSet<Integer> thanhVienHopLe = new HashSet<>(
                 thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)
                         .stream()
                         .map(tv -> tv.getId().getNguoiDungId())
                         .toList());
-        var ids = cuTri
-                .timNguoiDuocBieuQuyet(gocId)
-                .stream()
-                .filter(thanhVienHopLe::contains)
-                .toList();
+        List<Integer> idsTam = new ArrayList<>();
+        for (Integer ma : cuTri.timNguoiDuocBieuQuyet(gocId)) {
+            if (!thanhVienHopLe.contains(ma)) {
+                continue;
+            }
+            idsTam.add(ma);
+        }
+        List<Integer> ids = Collections.unmodifiableList(idsTam);
         if (ids.isEmpty()) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
         }
         Integer moi = bieuQuyet
-                .taoBieuQuyetLai(
-                        hopId,
+                .taoBieuQuyetLai(hopId,
                         new TaoBieuQuyetRequest(
                                 goc.getTieuDe(),
                                 goc.getNoiDung(),
@@ -140,13 +149,12 @@ public class BieuQuyetLaiService {
                                 false,
                                 goc.isChoPhepSuaPhieu()),
                         actor);
-        var row = new NhatKyHeThong();
+        NhatKyHeThong row = new NhatKyHeThong();
         row.setNguoiDung(nd);
         row.setDoiTuong(DOI_TUONG);
         row.setDoiTuongId(hopId);
         row.setHanhDong("BIEU_QUYET_LAI");
-        row.setChiTiet(
-                        JSON
+        row.setChiTiet(JSON
                                 .writeValueAsString(
                                         new Lan(
                                                 gocId,

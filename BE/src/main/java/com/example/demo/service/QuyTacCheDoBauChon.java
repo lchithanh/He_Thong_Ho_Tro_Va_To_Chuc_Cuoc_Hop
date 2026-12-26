@@ -16,10 +16,12 @@ final class QuyTacCheDoBauChon {
     }
 
     static String ten(String cheDo) {
-        return switch (cheDo == null ? "LICH_SU" : cheDo) {
-        case "CONG_KHAI" -> "Công khai";
-        case "AN_DANH" -> "Bỏ phiếu kín (ẩn danh)";
-        default -> "Dữ liệu lịch sử (không công khai từng phiếu)";
-        };
+        if ("CONG_KHAI".equals(cheDo)) {
+            return "Công khai";
+        }
+        if ("AN_DANH".equals(cheDo)) {
+            return "Bỏ phiếu kín (ẩn danh)";
+        }
+        return "Dữ liệu lịch sử (không công khai từng phiếu)";
     }
 }

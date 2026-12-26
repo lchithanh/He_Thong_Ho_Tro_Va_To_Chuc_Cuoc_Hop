@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -16,6 +17,10 @@ import com.example.demo.dto.request.GiaHanCuocHopRequests.YeuCau;
 import com.example.demo.dto.response.GiaHanCuocHopResponses.DuLieu;
 import com.example.demo.dto.response.GiaHanCuocHopResponses.Lan;
 import com.example.demo.entity.*;
+import com.example.demo.entity.LichHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.NhatKyHeThong;
+import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.*;
 
 import lombok.RequiredArgsConstructor;
@@ -47,7 +52,7 @@ public class GiaHanCuocHopService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public DuLieu giaHan(Integer id, Integer actor, YeuCau request) {
-        var nguoi = nguoiDungService.layTaiKhoanHoatDong(actor);
+        NguoiDung nguoi = nguoiDungService.layTaiKhoanHoatDong(actor);
         CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -68,7 +73,7 @@ public class GiaHanCuocHopService {
                     HttpStatus.BAD_REQUEST,
                     "Chọn từ 1 đến 120 phút và nhập lý do tối đa 500 ký tự");
         }
-        var lich = lichRepository
+        LichHop lich = lichRepository
                 .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(id, "DA_XAC_NHAN")
                 .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Chưa có lịch đã xác nhận"));
         LocalDateTime cu = lich.getThoiGianKetThuc();
@@ -92,7 +97,7 @@ public class GiaHanCuocHopService {
         }
         Set<String> trung = new LinkedHashSet<>(
                 lichRepository.timNguoiDieuHanhTrungLich(id, cu, moi));
-        var thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id);
+        List<ThanhVienCuocHop> thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id);
         Set<Integer> idsTrung = new LinkedHashSet<>(
                 thanhVienRepository.timNguoiTrungLich(id, cu, moi));
         thanhVien.stream()
@@ -107,13 +112,13 @@ public class GiaHanCuocHopService {
         }
         lich.setThoiGianKetThuc(moi);
         lichRepository.save(lich);
-        var lan = new Lan(
+        Lan lan = new Lan(
                 cu.toString(),
                 moi.toString(),
                 request.lyDo().strip(),
                 now.toString(),
                 nguoi.getHoTen());
-        var row = new NhatKyHeThong();
+        NhatKyHeThong row = new NhatKyHeThong();
         row.setNguoiDung(nguoi);
         row.setDoiTuong(DOI_TUONG);
         row.setDoiTuongId(id);
@@ -122,15 +127,13 @@ public class GiaHanCuocHopService {
         nhatKy.save(row);
         Set<Integer> ids = realtime.nguoiNhanCapNhatLich(cuocHop, lich, true);
         thongBao
-                .guiTheoId(
-                        cuocHop,
+                .guiTheoId(cuocHop,
                         actor,
                         "LICH_HOP_GIA_HAN",
                         "Cuộc họp được gia hạn",
                         cuocHop.getTieuDe() + " · Kết thúc mới: "
                                 + moi
-                                        .format(
-                                                java.time.format.DateTimeFormatter
+                                        .format(java.time.format.DateTimeFormatter
                                                         .ofPattern("HH:mm dd/MM/yyyy"))
                                 + " · Lý do: " + lan.lyDo(),
                         ids);
@@ -144,12 +147,11 @@ public class GiaHanCuocHopService {
     }
 
     private DuLieu duLieu(CuocHop cuocHop, Integer actor) {
-        var lich = lichRepository
-                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
-                        cuocHop.getCuocHopId(),
+        LichHop lich = lichRepository
+                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(cuocHop.getCuocHopId(),
                         "DA_XAC_NHAN")
                 .orElse(null);
-        var lichSu = nhatKy
+        List<Lan> lichSu = nhatKy
                 .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHop.getCuocHopId())
                 .stream()
                 .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))

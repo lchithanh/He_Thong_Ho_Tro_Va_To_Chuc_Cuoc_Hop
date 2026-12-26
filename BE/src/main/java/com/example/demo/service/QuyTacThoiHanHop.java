@@ -35,9 +35,7 @@ public final class QuyTacThoiHanHop {
 
     /** Loại thời điểm đã qua trước khi xét ngoại lệ cho đề xuất dưới 72 giờ. */
     static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime thoiDiemHienTai) {
-        if (gio == null
-                || gio.isEmpty()
-                || gio.stream().anyMatch(g -> g == null || !g.isAfter(thoiDiemHienTai))) {
+        if (!tatCaTrongTuongLai(gio, thoiDiemHienTai)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chọn thời gian họp trong tương lai.");
@@ -51,5 +49,17 @@ public final class QuyTacThoiHanHop {
                     "Đề xuất dưới 72 giờ: nhập lý do (1–1000 ký tự).");
         }
         return lyDo.strip();
+    }
+
+    private static boolean tatCaTrongTuongLai(List<LocalDateTime> danhSach, LocalDateTime hienTai) {
+        if (danhSach == null || danhSach.isEmpty()) {
+            return false;
+        }
+        for (LocalDateTime thoiDiem : danhSach) {
+            if (thoiDiem == null || !thoiDiem.isAfter(hienTai)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

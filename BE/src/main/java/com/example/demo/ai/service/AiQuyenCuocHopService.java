@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.service.QuyenBienBanService;
 
@@ -24,7 +25,7 @@ public class AiQuyenCuocHopService {
     /** Từ chối truy cập nếu người dùng không có quyền xem biên bản cuộc họp. */
     @Transactional(readOnly = true)
     public void kiemTra(int hop, int user) {
-        var meeting = meetings
+        CuocHop meeting = meetings
                 .findById(hop)
                 .orElseThrow(
                         () -> new ResponseStatusException(

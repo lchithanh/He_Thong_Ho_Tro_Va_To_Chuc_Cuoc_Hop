@@ -3,6 +3,8 @@ package com.example.demo.service;
 import static com.example.demo.service.BienBanService.LOAI_TAI_LIEU_BIEN_BAN;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -12,11 +14,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 import com.example.demo.dto.response.TaiLieuBienBanResponse;
+import com.example.demo.entity.BienBanCuocHop;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
-import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,15 +43,15 @@ public class TaiLieuBienBanService {
 
     @Transactional
     public Integer taiLen(Integer cuocHopId, Integer nguoiDungId, MultipartFile file) {
-        var nguoiTaiLen = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var cuocHop = cuocHopRepository
+        NguoiDung nguoiTaiLen = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy cuộc họp"));
         quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
-        var bienBan = bienBanRepository
+        BienBanCuocHop bienBan = bienBanRepository
                 .findByCuocHop_CuocHopId(cuocHopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
@@ -58,8 +64,7 @@ public class TaiLieuBienBanService {
                     "Chỉ thêm tệp khi biên bản đang nháp hoặc bị trả lại");
         }
         return luuTaiLieuService
-                .luuTaiLieu(
-                        cuocHop,
+                .luuTaiLieu(cuocHop,
                         nguoiTaiLen,
                         file,
                         LOAI_TAI_LIEU_BIEN_BAN,
@@ -69,19 +74,18 @@ public class TaiLieuBienBanService {
     @Transactional(readOnly = true)
     public List<TaiLieuBienBanResponse> layDanhSach(Integer cuocHopId, Integer nguoiDungId) {
         bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
-        return taiLieuRepository
-                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                        cuocHopId,
-                        LOAI_TAI_LIEU_BIEN_BAN)
-                .stream()
-                .map(TaiLieuBienBanResponse::tuTaiLieu)
-                .toList();
+        List<TaiLieuBienBanResponse> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieuCuocHop : taiLieuRepository
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId, LOAI_TAI_LIEU_BIEN_BAN)) {
+            ketQua.add(TaiLieuBienBanResponse.tuTaiLieu(taiLieuCuocHop));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
     public TepTaiLieu taiXuong(Integer cuocHopId, Integer taiLieuId, Integer nguoiDungId) {
         bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
-        var taiLieu = taiLieuRepository
+        TaiLieuCuocHop taiLieu = taiLieuRepository
                 .findById(taiLieuId)
                 .filter(tep -> cuocHopId.equals(tep.getCuocHop().getCuocHopId()))
                 .filter(tep -> LOAI_TAI_LIEU_BIEN_BAN.equals(tep.getLoaiTaiLieu()))

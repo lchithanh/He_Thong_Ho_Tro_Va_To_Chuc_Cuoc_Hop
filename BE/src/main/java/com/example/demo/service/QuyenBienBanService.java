@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -53,7 +54,7 @@ public class QuyenBienBanService {
     }
 
     private boolean laThuKyCuocHop(CuocHop cuocHop, Integer nguoiDungId) {
-        var banGiao = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
+        YeuCauPheDuyet banGiao = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         return phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId)
                 || thanhVienCuocHopRepository
                         .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(

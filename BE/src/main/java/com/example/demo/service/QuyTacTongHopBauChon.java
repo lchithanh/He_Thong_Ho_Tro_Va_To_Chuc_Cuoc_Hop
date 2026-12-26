@@ -31,7 +31,11 @@ final class QuyTacTongHopBauChon {
     }
 
     private static Set<Integer> ids(Luot luot) {
-        return luot.ungVien().stream().map(UngVien::ungVienId).collect(Collectors.toSet());
+        Set<Integer> ketQua = new HashSet<>();
+        for (UngVien ungVienHienTai : luot.ungVien()) {
+            ketQua.add(ungVienHienTai.ungVienId());
+        }
+        return ketQua;
     }
 
     private static KetQuaVong loi(int soVong, Integer goc, List<Integer> luot, String lyDo) {
@@ -44,16 +48,20 @@ final class QuyTacTongHopBauChon {
             throw new IllegalArgumentException("Thiếu lượt bầu");
         }
         int soVong = cacLuot.get(0).vong().soVong();
-        var theoId = new HashMap<Integer, Luot>();
+        HashMap<Integer, Luot> theoId = new HashMap<Integer, Luot>();
         for (Luot l : cacLuot) {
             if (l.vong().soVong() != soVong || theoId.put(l.vong().vongBauId(), l) != null) {
                 return loi(soVong, null, List.of(), "Có lượt trùng hoặc khác vòng");
             }
         }
-        var cacVongGoc = cacLuot
-                .stream()
-                .filter(l -> !theoId.containsKey(l.vong().vongTruocId()))
-                .toList();
+        List<Luot> cacVongGocTam = new ArrayList<>();
+        for (Luot luot : cacLuot) {
+            if (!(!theoId.containsKey(luot.vong().vongTruocId()))) {
+                continue;
+            }
+            cacVongGocTam.add(luot);
+        }
+        List<Luot> cacVongGoc = Collections.unmodifiableList(cacVongGocTam);
         if (cacVongGoc.size() != 1) {
             return loi(soVong, null, List.of(), "Không xác định được một vòng gốc");
         }
@@ -67,10 +75,14 @@ final class QuyTacTongHopBauChon {
                 return loi(soVong, gocId, List.copyOf(daDuyet), "Chuỗi phân định bị lặp");
             }
             daDuyet.add(vongBau.vongBauId());
-            var con = cacLuot
-                    .stream()
-                    .filter(l -> Objects.equals(l.vong().vongTruocId(), vongBau.vongBauId()))
-                    .toList();
+            List<Luot> conTam = new ArrayList<>();
+            for (Luot luot : cacLuot) {
+                if (!(Objects.equals(luot.vong().vongTruocId(), vongBau.vongBauId()))) {
+                    continue;
+                }
+                conTam.add(luot);
+            }
+            List<Luot> con = Collections.unmodifiableList(conTam);
             if (con.size() > 1) {
                 return loi(soVong, gocId, List.copyOf(daDuyet), "Một lượt có nhiều lượt phân định");
             }
@@ -87,8 +99,7 @@ final class QuyTacTongHopBauChon {
             }
             if ("NHAP".equals(tt) || "DANG_MO".equals(tt)) {
                 if (!con.isEmpty() || daDuyet.size() != cacLuot.size()) {
-                    return loi(
-                            soVong,
+                    return loi(soVong,
                             gocId,
                             List.copyOf(daDuyet),
                             "Có lượt sau khi lượt trước chưa đóng");
@@ -113,14 +124,12 @@ final class QuyTacTongHopBauChon {
             for (UngVien u : k.ungVien()) {
                 if ("DUOC_CHON".equals(u.ketQua())) {
                     if (daChon
-                            .putIfAbsent(
-                                    u.ungVienId(),
+                            .putIfAbsent(u.ungVienId(),
                                     new NguoiTrungVong(
                                             u.ungVienId(),
                                             u.hoTen(),
                                             vongBau.vongBauId())) != null) {
-                        return loi(
-                                soVong,
+                        return loi(soVong,
                                 gocId,
                                 List.copyOf(daDuyet),
                                 "Ứng viên đã chọn không được phân định lại");
@@ -132,8 +141,7 @@ final class QuyTacTongHopBauChon {
                         || !con.isEmpty()
                         || daDuyet.size() != cacLuot.size()
                         || daChon.size() != goc.vong().soNguoiDuocChon()) {
-                    return loi(
-                            soVong,
+                    return loi(soVong,
                             gocId,
                             List.copyOf(daDuyet),
                             "Số suất hoặc chuỗi phân định không khớp");
@@ -147,13 +155,12 @@ final class QuyTacTongHopBauChon {
                         null);
             }
             if (con.isEmpty()) {
-                return loi(
-                        soVong,
+                return loi(soVong,
                         gocId,
                         List.copyOf(daDuyet),
                         "Thiếu lượt bầu phụ cho ứng viên đồng phiếu");
             }
-            var nhomDongPhieu = k
+            Set<Integer> nhomDongPhieu = k
                     .ungVien()
                     .stream()
                     .filter(u -> "DONG_PHIEU".equals(u.ketQua()))
@@ -163,8 +170,7 @@ final class QuyTacTongHopBauChon {
             if (phu.vong().soNguoiDuocChon() != k.soSuatConLai()
                     || !ids(phu).equals(nhomDongPhieu)
                     || ids(phu).size() != phu.ungVien().size()) {
-                return loi(
-                        soVong,
+                return loi(soVong,
                         gocId,
                         List.copyOf(daDuyet),
                         "Danh sách ứng viên hoặc số suất bầu phụ không khớp");
@@ -185,15 +191,16 @@ final class QuyTacTongHopBauChon {
                 || !Objects.equals(goc.vong().vongTruocId(), truoc.vongGocId())) {
             return false;
         }
-        Set<Integer> nguoiTrungVongTruoc = truoc.nguoiDuocChon().stream()
-                .map(NguoiTrungVong::ungVienId)
-                .collect(Collectors.toSet());
+        Set<Integer> nguoiTrungVongTruoc = new HashSet<>();
+        for (NguoiTrungVong nguoiTrungVong : truoc.nguoiDuocChon()) {
+            nguoiTrungVongTruoc.add(nguoiTrungVong.ungVienId());
+        }
         return ids(goc).equals(nguoiTrungVongTruoc);
     }
 
     /** Gom các lượt phụ về cùng số vòng trước khi kiểm tra thứ tự các vòng chính. */
     static KetQuaCuocBau tongHop(List<Luot> cacLuot, int soVongCauHinh) {
-        var nhom = cacLuot.stream().collect(Collectors.groupingBy(
+        TreeMap<Integer, List<Luot>> nhom = cacLuot.stream().collect(Collectors.groupingBy(
                 luot -> luot.vong().soVong(), TreeMap::new, Collectors.toList()));
         List<KetQuaVong> ketQuaCacVong = nhom
                 .values()

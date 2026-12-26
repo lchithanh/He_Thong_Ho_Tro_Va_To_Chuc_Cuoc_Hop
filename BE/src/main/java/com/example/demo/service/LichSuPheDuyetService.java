@@ -41,8 +41,7 @@ public class LichSuPheDuyetService {
             String hanhDong,
             String yKien) {
 
-        return ghiNhan(
-                cuocHopId,
+        return ghiNhan(cuocHopId,
                 lichHopId,
                 bienBanId,
                 nguoiPheDuyetId,
@@ -62,25 +61,7 @@ public class LichSuPheDuyetService {
             String yKien,
             YeuCauPheDuyet yeuCauPheDuyet) {
 
-        if (cuocHopId == null) {
-            throw new RuntimeException("Mã cuộc họp không được để trống");
-        }
-
-        if (nguoiPheDuyetId == null
-                && !("LICH_HOP".equals(loaiPheDuyet)
-                        && ("TU_CHOT_LICH_MOI".equals(hanhDong)
-                                || "TU_GIU_LICH_CU".equals(hanhDong)
-                                || "TU_DE_XUAT_LAI".equals(hanhDong)))) {
-            throw new RuntimeException("Mã người phê duyệt không được để trống");
-        }
-
-        if (loaiPheDuyet == null || loaiPheDuyet.isBlank()) {
-            throw new RuntimeException("Loại phê duyệt không được để trống");
-        }
-
-        if (hanhDong == null || hanhDong.isBlank()) {
-            throw new RuntimeException("Hành động phê duyệt không được để trống");
-        }
+        kiemTraDuLieuGhiNhan(cuocHopId, nguoiPheDuyetId, loaiPheDuyet, hanhDong);
 
         loaiPheDuyet = loaiPheDuyet.trim().toUpperCase(Locale.ROOT);
         hanhDong = hanhDong.trim().toUpperCase(Locale.ROOT);
@@ -104,6 +85,62 @@ public class LichSuPheDuyetService {
                                 () -> new RuntimeException(
                                         "Không tìm thấy người phê duyệt"));
 
+        LichHop lichHop = layLichThuocCuocHop(cuocHopId, lichHopId);
+
+        BienBanCuocHop bienBan = layBienBanThuocCuocHop(cuocHopId, bienBanId);
+
+        kiemTraDoiTuongPheDuyet(loaiPheDuyet, lichHop, bienBan);
+
+        kiemTraHanhDong(loaiPheDuyet, hanhDong, yeuCauPheDuyet, lichHop, bienBan);
+
+        if (yeuCauPheDuyet != null
+                && !cuocHopId
+                        .equals(
+                                yeuCauPheDuyet.getCuocHop().getCuocHopId())) {
+            throw new IllegalArgumentException(
+                    "Yêu cầu phê duyệt không thuộc cuộc họp được ghi nhận");
+        }
+
+        LichSuPheDuyet lichSu = new LichSuPheDuyet();
+        lichSu.setCuocHop(cuocHop);
+        lichSu.setLichHop(lichHop);
+        lichSu.setBienBan(bienBan);
+        lichSu.setNguoiPheDuyet(nguoiPheDuyet);
+        lichSu.setLoaiPheDuyet(loaiPheDuyet);
+        lichSu.setHanhDong(hanhDong);
+        lichSu.setYeuCauPheDuyet(yeuCauPheDuyet);
+        lichSu.setYKien(yKien == null || yKien.isBlank() ? null : yKien.trim());
+
+        return lichSuPheDuyetRepository.save(lichSu);
+    }
+
+    private void kiemTraDuLieuGhiNhan(
+            Integer cuocHopId,
+            Integer nguoiPheDuyetId,
+            String loaiPheDuyet,
+            String hanhDong) {
+        if (cuocHopId == null) {
+            throw new RuntimeException("Mã cuộc họp không được để trống");
+        }
+
+        if (nguoiPheDuyetId == null
+                && !("LICH_HOP".equals(loaiPheDuyet)
+                        && ("TU_CHOT_LICH_MOI".equals(hanhDong)
+                                || "TU_GIU_LICH_CU".equals(hanhDong)
+                                || "TU_DE_XUAT_LAI".equals(hanhDong)))) {
+            throw new RuntimeException("Mã người phê duyệt không được để trống");
+        }
+
+        if (loaiPheDuyet == null || loaiPheDuyet.isBlank()) {
+            throw new RuntimeException("Loại phê duyệt không được để trống");
+        }
+
+        if (hanhDong == null || hanhDong.isBlank()) {
+            throw new RuntimeException("Hành động phê duyệt không được để trống");
+        }
+    }
+
+    private LichHop layLichThuocCuocHop(Integer cuocHopId, Integer lichHopId) {
         LichHop lichHop = null;
 
         if (lichHopId != null) {
@@ -118,7 +155,10 @@ public class LichSuPheDuyetService {
                         "Lịch họp không thuộc cuộc họp được ghi nhận");
             }
         }
+        return lichHop;
+    }
 
+    private BienBanCuocHop layBienBanThuocCuocHop(Integer cuocHopId, Integer bienBanId) {
         BienBanCuocHop bienBan = null;
 
         if (bienBanId != null) {
@@ -133,7 +173,11 @@ public class LichSuPheDuyetService {
                         "Biên bản không thuộc cuộc họp được ghi nhận");
             }
         }
+        return bienBan;
+    }
 
+    /** Kiểm tra hồ sơ được duyệt có đúng loại và đúng cuộc họp hay không. */
+    private void kiemTraDoiTuongPheDuyet(String loaiPheDuyet, LichHop lichHop, BienBanCuocHop bienBan) {
         switch (loaiPheDuyet) {
         case "KE_HOACH" -> {
             if (lichHop != null || bienBan != null) {
@@ -154,7 +198,14 @@ public class LichSuPheDuyetService {
             }
         }
         }
+    }
 
+    private void kiemTraHanhDong(
+            String loaiPheDuyet,
+            String hanhDong,
+            YeuCauPheDuyet yeuCauPheDuyet,
+            LichHop lichHop,
+            BienBanCuocHop bienBan) {
         switch (hanhDong) {
         case "TRINH_DUYET", "TRINH_CAP_TREN", "DONG_Y_TRINH_CAP_TREN",
                 "TIEP_NHAN", "PHE_DUYET", "TU_CHOI",
@@ -187,26 +238,6 @@ public class LichSuPheDuyetService {
         default -> throw new RuntimeException(
                 "Hành động phê duyệt không hợp lệ");
         }
-
-        if (yeuCauPheDuyet != null
-                && !cuocHopId
-                        .equals(
-                                yeuCauPheDuyet.getCuocHop().getCuocHopId())) {
-            throw new IllegalArgumentException(
-                    "Yêu cầu phê duyệt không thuộc cuộc họp được ghi nhận");
-        }
-
-        LichSuPheDuyet lichSu = new LichSuPheDuyet();
-        lichSu.setCuocHop(cuocHop);
-        lichSu.setLichHop(lichHop);
-        lichSu.setBienBan(bienBan);
-        lichSu.setNguoiPheDuyet(nguoiPheDuyet);
-        lichSu.setLoaiPheDuyet(loaiPheDuyet);
-        lichSu.setHanhDong(hanhDong);
-        lichSu.setYeuCauPheDuyet(yeuCauPheDuyet);
-        lichSu.setYKien(yKien == null || yKien.isBlank() ? null : yKien.trim());
-
-        return lichSuPheDuyetRepository.save(lichSu);
     }
 
     @Transactional(readOnly = true)

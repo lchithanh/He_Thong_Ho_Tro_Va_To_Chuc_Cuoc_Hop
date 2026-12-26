@@ -28,69 +28,69 @@ public class AiKiemTraKetQuaService {
     /** Đọc JSON kết quả AI và chuyển thành mô hình phân tích của hệ thống. */
     public AiKetQuaPhanTich kiemTra(String raw) {
         if (raw == null || raw.isBlank() || raw.length() > 200_000) {
-            throw invalid();
+            throw loiKetQuaKhongHopLe();
         }
         try {
             JsonNode nutDuLieu = mapper.readTree(raw);
             if (nutDuLieu == null || !nutDuLieu.isObject() || nutDuLieu.size() != FIELDS.size()) {
-                throw invalid();
+                throw loiKetQuaKhongHopLe();
             }
             for (String field : FIELDS)
                 if (!nutDuLieu.has(field)) {
-                    throw invalid();
+                    throw loiKetQuaKhongHopLe();
                 }
             JsonNode tasks = nutDuLieu.get("nhiemVu");
             if (!tasks.isArray() || tasks.size() > 100) {
-                throw invalid();
+                throw loiKetQuaKhongHopLe();
             }
             List<AiKetQuaPhanTich.NhiemVu> result = new ArrayList<>();
             for (JsonNode task : tasks) {
                 if (!task.isObject() || task.size() != 3) {
-                    throw invalid();
+                    throw loiKetQuaKhongHopLe();
                 }
                 result.add(
                                 new AiKetQuaPhanTich.NhiemVu(
-                                        str(task.get("noiDung"), false),
-                                        str(task.get("phuTrach"), true),
-                                        str(task.get("thoiHan"), true)));
+                                        docChuoi(task.get("noiDung"), false),
+                                        docChuoi(task.get("phuTrach"), true),
+                                        docChuoi(task.get("thoiHan"), true)));
             }
             return new AiKetQuaPhanTich(
-                    str(nutDuLieu.get("tomTat"), false),
-                    strings(nutDuLieu.get("thaoLuan")),
-                    strings(nutDuLieu.get("quyetDinhDuKien")),
-                    strings(nutDuLieu.get("vanDeTonDong")),
-                    strings(nutDuLieu.get("thongTinCanDoiChieu")),
+                    docChuoi(nutDuLieu.get("tomTat"), false),
+                    docDanhSachChuoi(nutDuLieu.get("thaoLuan")),
+                    docDanhSachChuoi(nutDuLieu.get("quyetDinhDuKien")),
+                    docDanhSachChuoi(nutDuLieu.get("vanDeTonDong")),
+                    docDanhSachChuoi(nutDuLieu.get("thongTinCanDoiChieu")),
                     List.copyOf(result),
-                    strings(nutDuLieu.get("thongTinThieu")));
+                    docDanhSachChuoi(nutDuLieu.get("thongTinThieu")));
         } catch (AiGeminiException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw invalid();
+            throw loiKetQuaKhongHopLe();
         }
     }
 
-    private static List<String> strings(JsonNode nutDuLieu) {
+    private static List<String> docDanhSachChuoi(JsonNode nutDuLieu) {
         if (nutDuLieu == null || !nutDuLieu.isArray() || nutDuLieu.size() > 100) {
-            throw invalid();
+            throw loiKetQuaKhongHopLe();
         }
         List<String> result = new ArrayList<>();
         for (JsonNode item : nutDuLieu)
-            result.add(str(item, false));
+            result.add(docChuoi(item, false));
         return List.copyOf(result);
     }
 
-    private static String str(JsonNode nutDuLieu, boolean allowEmpty) {
+    private static String docChuoi(JsonNode nutDuLieu, boolean allowEmpty) {
         if (nutDuLieu == null || !nutDuLieu.isTextual()) {
-            throw invalid();
+            throw loiKetQuaKhongHopLe();
         }
         String s = nutDuLieu.asText().strip();
         if (s.length() > 20_000 || (!allowEmpty && s.isBlank())) {
-            throw invalid();
+            throw loiKetQuaKhongHopLe();
         }
         return s;
     }
 
-    private static AiGeminiException invalid() {
+    private static AiGeminiException loiKetQuaKhongHopLe() {
         return new AiGeminiException("Ket qua phan tich AI khong dung cau truc.", 502);
     }
 }

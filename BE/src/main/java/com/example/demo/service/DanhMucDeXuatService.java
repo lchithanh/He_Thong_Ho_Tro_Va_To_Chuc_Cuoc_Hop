@@ -1,5 +1,9 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +13,10 @@ import com.example.demo.dto.ThongTinBoSungDeXuatDto;
 import com.example.demo.dto.response.DanhMucDeXuatResponses.DanhMucDeXuat;
 import com.example.demo.dto.response.DanhMucDeXuatResponses.NoiDungDeXuatGoc;
 import com.example.demo.dto.response.DanhMucDeXuatResponses.PhongBanDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.DeXuatCuocHop;
+import com.example.demo.entity.PhongBan;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.DanhMucDeXuatRepository;
 import com.example.demo.repository.PhongBanRepository;
@@ -29,7 +37,7 @@ public class DanhMucDeXuatService {
     @Transactional(readOnly = true)
     public NoiDungDeXuatGoc layNoiDungGoc(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var cuocHop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
@@ -40,7 +48,7 @@ public class DanhMucDeXuatService {
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem đề xuất");
         }
-        var deXuat = cuocHop.getDeXuat();
+        DeXuatCuocHop deXuat = cuocHop.getDeXuat();
         if (deXuat == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hồ sơ chưa có đề xuất gốc");
         }
@@ -57,13 +65,13 @@ public class DanhMucDeXuatService {
     @Transactional(readOnly = true)
     public DanhMucDeXuat layDanhMucDeXuat(Integer nguoiDungId) {
         phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDungId);
-        var nhanSu = truyVanDanhMucDeXuat.layNhanSu();
-        var phongBan = phongBanRepository
-                .findByTrangThaiOrderByTenPhongBanAsc("HOAT_DONG")
-                .stream()
-                .map(phong -> new PhongBanDeXuat(phong.getPhongBanId(), phong.getTenPhongBan()))
-                .toList();
-        var phongHop = truyVanDanhMucDeXuat.layPhongHop();
+        List<DanhMucDeXuatResponses.NhanSuDeXuat> nhanSu = truyVanDanhMucDeXuat.layNhanSu();
+        List<PhongBanDeXuat> phongBanTam = new ArrayList<>();
+        for (PhongBan phong : phongBanRepository.findByTrangThaiOrderByTenPhongBanAsc("HOAT_DONG")) {
+            phongBanTam.add(new PhongBanDeXuat(phong.getPhongBanId(), phong.getTenPhongBan()));
+        }
+        List<PhongBanDeXuat> phongBan = Collections.unmodifiableList(phongBanTam);
+        List<DanhMucDeXuatResponses.PhongHopDeXuat> phongHop = truyVanDanhMucDeXuat.layPhongHop();
         return new DanhMucDeXuat(nhanSu, phongBan, phongHop);
     }
 }

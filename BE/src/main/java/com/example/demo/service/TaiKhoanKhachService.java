@@ -32,8 +32,7 @@ public class TaiKhoanKhachService {
 
     private static String hash(String text) {
         try {
-            return HexFormat
-                    .of()
+            return HexFormat.of()
                     .formatHex(
                             MessageDigest.getInstance("SHA-256")
                                     .digest(text.getBytes(StandardCharsets.UTF_8)));
@@ -44,7 +43,7 @@ public class TaiKhoanKhachService {
 
     // Caller holds the invitation transaction. Never rotate a permanent password on re-invite.
     String capTam(String email) {
-        var c = repo.lock(email).orElseThrow();
+        TaiKhoanKhachRepository.Credential c = repo.lock(email).orElseThrow();
         if (c.password() != null && c.temporary() == null) {
             return null;
         }
@@ -71,7 +70,7 @@ public class TaiKhoanKhachService {
                 || pass.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw tuChoi();
         }
-        var c = repo.lock(email).orElseThrow(TaiKhoanKhachService::tuChoi);
+        TaiKhoanKhachRepository.Credential c = repo.lock(email).orElseThrow(TaiKhoanKhachService::tuChoi);
         LocalDateTime now = LocalDateTime.now();
         if (c.password() == null
                 || c.locked() != null && c.locked().isAfter(now)

@@ -1,6 +1,8 @@
 
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -43,11 +45,11 @@ public class PhongBanService {
     // Lấy danh sách phòng ban
     @Transactional(readOnly = true)
     public List<PhongBanResponse> layDanhSachPhongBan() {
-        return phongBanRepository
-                .findAll()
-                .stream()
-                .map(this::chuyenDoiResponse)
-                .toList();
+        List<PhongBanResponse> ketQua = new ArrayList<>();
+        for (PhongBan phongBan : phongBanRepository.findAll()) {
+            ketQua.add(chuyenDoiResponse(phongBan));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // Lấy chi tiết phòng ban
@@ -118,8 +120,7 @@ public class PhongBanService {
         String tenPhongBan = request.tenPhongBan().trim();
 
         if (phongBanRepository
-                .existsByTenPhongBanIgnoreCaseAndPhongBanIdNot(
-                        tenPhongBan,
+                .existsByTenPhongBanIgnoreCaseAndPhongBanIdNot(tenPhongBan,
                         id)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

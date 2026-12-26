@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,7 +57,7 @@ public class DoiSoatKhoTepService {
         List<MucDoiSoat> chiTiet = new ArrayList<>();
         long tong = 0;
         long hopLe = 0;
-        var thongKe = new java.util.LinkedHashMap<String, Long>();
+        LinkedHashMap<String, Long> thongKe = new java.util.LinkedHashMap<String, Long>();
 
         int trang = 0;
         Page<TaiLieuCuocHop> ketQua;
@@ -94,9 +95,12 @@ public class DoiSoatKhoTepService {
         String loai = taiLieu.getLoaiTaiLieu();
         String duongDan = taiLieu.getDuongDanFile();
         String noiDung = taiLieu.getNoiDungVanBan();
-        String ten = taiLieu.getTenFileGoc() == null
-                ? taiLieu.getTenTaiLieu()
-                : taiLieu.getTenFileGoc();
+        String ten;
+        if (taiLieu.getTenFileGoc() == null) {
+            ten = taiLieu.getTenTaiLieu();
+        } else {
+            ten = taiLieu.getTenFileGoc();
+        }
 
         /*
          * TAI_LIEU_DAU_VAO co the la ghi chu van ban,
@@ -108,8 +112,7 @@ public class DoiSoatKhoTepService {
                 return null;
             }
 
-            return vanDe(
-                    taiLieu,
+            return vanDe(taiLieu,
                     ten,
                     "THIEU_NOI_DUNG",
                     "Tai lieu dau vao khong co tep dinh kem va cung khong co noi dung van ban.",
@@ -119,8 +122,7 @@ public class DoiSoatKhoTepService {
         Path root = thuMucTheoLoai(loai);
 
         if (root == null) {
-            return vanDe(
-                    taiLieu,
+            return vanDe(taiLieu,
                     ten,
                     "KHONG_RO_NHOM_TEP",
                     "Chua co cau hinh thu muc doi soat cho loai tai lieu: " + loai,
@@ -128,8 +130,7 @@ public class DoiSoatKhoTepService {
         }
 
         if (duongDan == null || duongDan.isBlank()) {
-            return vanDe(
-                    taiLieu,
+            return vanDe(taiLieu,
                     ten,
                     "THIEU_DUONG_DAN",
                     "Ban ghi database chua co duong dan tep.",
@@ -142,8 +143,7 @@ public class DoiSoatKhoTepService {
             Long kichThuocDb = taiLieu.getDungLuongByte();
 
             if (kichThuocDb != null && kichThuocDb.longValue() != kichThuoc) {
-                return vanDe(
-                        taiLieu,
+                return vanDe(taiLieu,
                         ten,
                         "SAI_KICH_THUOC",
                         "Dung luong trong database khac dung luong tep thuc te.",
@@ -152,14 +152,16 @@ public class DoiSoatKhoTepService {
 
             return null;
         } catch (ResponseStatusException ex) {
-            String ma = ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()
-                    ? "THIEU_TEP"
-                    : "DUONG_DAN_KHONG_HOP_LE";
+            String ma;
+            if (ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
+                ma = "THIEU_TEP";
+            } else {
+                ma = "DUONG_DAN_KHONG_HOP_LE";
+            }
 
             return vanDe(taiLieu, ten, ma, ex.getReason(), null);
         } catch (IOException ex) {
-            return vanDe(
-                    taiLieu,
+            return vanDe(taiLieu,
                     ten,
                     "KHONG_DOC_DUOC",
                     "Khong the doc metadata cua tep tren may chu.",

@@ -49,7 +49,12 @@ public class DongHoSoCuocHopService {
             String trangThai,
             String phien) {
         boolean duDieuKien() {
-            return dk.stream().allMatch(DieuKien::dat);
+            for (DieuKien dieuKien : dk) {
+                if (!(dieuKien.dat())) {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 
@@ -62,7 +67,7 @@ public class DongHoSoCuocHopService {
         if (!"DA_PHAT_HANH".equals(trangThai)) {
             return new VanBan(id, 0, trangThai, false);
         }
-        var hl = LichSuVanBanPhatHanh.xem(tieuDe, noiDung, ls);
+        LichSuVanBanPhatHanh.HieuLuc hl = LichSuVanBanPhatHanh.xem(tieuDe, noiDung, ls);
         return new VanBan(id, hl.phienBan(), hl.trangThai(), "HIEN_HANH".equals(hl.trangThai()));
     }
 
@@ -79,7 +84,7 @@ public class DongHoSoCuocHopService {
 
     private KiemTra kiemTra(CuocHop cuocHop) {
         int id = cuocHop.getCuocHopId();
-        var bb = bienBan
+        VanBan bb = bienBan
                 .findByCuocHop_CuocHopId(id)
                 .map(
                         b -> vanBan(
@@ -89,7 +94,7 @@ public class DongHoSoCuocHopService {
                                 b.getNoiDungChinhThuc(),
                                 b.getLichSuSauPhatHanh()))
                 .orElseGet(DongHoSoCuocHopService::chuaCo);
-        var kl = ketLuan
+        VanBan kl = ketLuan
                 .findByCuocHop_CuocHopId(id)
                 .map(
                         k -> vanBan(
@@ -105,7 +110,7 @@ public class DongHoSoCuocHopService {
                 .isEmpty();
         boolean bcDaChot = bauChon.layVongCanXuLy(id).isEmpty()
                 && bauChon.layDeCuDangMo(id).isEmpty();
-        var dk = List
+        List<DieuKien> dk = List
                 .of(
                         new DieuKien(
                                 "HOP",
@@ -134,7 +139,7 @@ public class DongHoSoCuocHopService {
                                 bcDaChot ? "Đã kiểm tra" : "Còn lượt bầu hoặc đề cử chưa xử lý"));
         // Gắn mốc đóng với đúng hai văn bản, kể cả trường hợp thay đổi phiên bản mà vẫn còn hiệu lực.
         String dauVet = "BB=" + bb.id() + ":" + bb.phien() + ";KL=" + kl.id() + ":" + kl.phien();
-        var moc = lichSu
+        List<LichSuPheDuyet> moc = lichSu
                 .findByCuocHop_CuocHopId(id)
                 .stream()
                 .filter(
@@ -142,7 +147,7 @@ public class DongHoSoCuocHopService {
                                 && (DONG.equals(m.getHanhDong()) || MO.equals(m.getHanhDong())))
                 .sorted(Comparator.comparing(LichSuPheDuyet::getLichSuPheDuyetId).reversed())
                 .toList();
-        var cuoi = moc.isEmpty() ? null : moc.getFirst();
+        LichSuPheDuyet cuoi = moc.isEmpty() ? null : moc.getFirst();
         String tt = trangThai(
                 dk.stream().allMatch(DieuKien::dat),
                 cuoi == null ? null : cuoi.getHanhDong(),
@@ -159,7 +164,7 @@ public class DongHoSoCuocHopService {
     @Transactional(readOnly = true)
     public TrangThaiHoSo xem(int id, int nd) {
         nguoiDung.layTaiKhoanHoatDong(nd);
-        var hop = hops
+        CuocHop hop = hops
                 .findById(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         boolean chuTri = ThaoTacCuocHop.laNguoiChuTri(hop, nd);
@@ -167,16 +172,15 @@ public class DongHoSoCuocHopService {
         if (!chuTri
                 && !thuKy
                 && !hops
-                        .coQuyenDocVanBanDaPhatHanh(
-                                id,
+                        .coQuyenDocVanBanDaPhatHanh(id,
                                 nd,
                                 LoaiYeuCau.KE_HOACH_CUOC_HOP,
                                 TrangThai.DA_DUYET)) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền xem hồ sơ");
         }
-        var k = kiemTra(hop);
+        KiemTra k = kiemTra(hop);
         // Người chỉ có quyền đọc không nhận trạng thái bản nháp hoặc ghi chú nội bộ.
-        var moc = chuTri || thuKy
+        List<Moc> moc = chuTri || thuKy
                 ? k
                         .moc()
                         .stream()
@@ -203,13 +207,13 @@ public class DongHoSoCuocHopService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void xuLy(int id, int nd, String thaoTac, YeuCau yc) {
         nguoiDung.layTaiKhoanHoatDong(nd);
-        var hop = hops
+        CuocHop hop = hops
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (!ThaoTacCuocHop.laNguoiChuTri(hop, nd)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được đóng hoặc mở lại hồ sơ");
         }
-        var k = kiemTra(hop);
+        KiemTra k = kiemTra(hop);
         if (yc == null || !Objects.equals(yc.phienKiemTra(), k.phien())) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -230,29 +234,26 @@ public class DongHoSoCuocHopService {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do mở lại (tối đa 1000 ký tự)");
         }
         ghiLichSu
-                .ghiNhan(
-                        id,
+                .ghiNhan(id,
                         null,
                         null,
                         nd,
                         "CUOC_HOP",
                         dong ? DONG : MO,
                         dong ? k.dauVet() : lyDo);
-        var ids = java.util.Arrays
+        List<Integer> ids = java.util.Arrays
                 .stream(realtime.nguoiDocVanBan(hop))
                 .filter(Objects::nonNull)
                 .map(n -> n.getNguoiDungId())
                 .filter(
                         n -> hops
-                                .coQuyenDocVanBanDaPhatHanh(
-                                        id,
+                                .coQuyenDocVanBanDaPhatHanh(id,
                                         n,
                                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                                         TrangThai.DA_DUYET))
                 .toList();
         thongBao
-                .guiTheoId(
-                        hop,
+                .guiTheoId(hop,
                         nd,
                         dong ? "HO_SO_DA_DONG" : "HO_SO_MO_LAI",
                         dong ? "Hồ sơ cuộc họp đã hoàn tất" : "Hồ sơ cuộc họp được mở lại",

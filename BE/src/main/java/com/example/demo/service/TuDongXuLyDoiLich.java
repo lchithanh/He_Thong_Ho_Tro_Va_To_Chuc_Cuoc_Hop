@@ -16,6 +16,7 @@ class TuDongXuLyDoiLich {
     private static final Logger LOGGER = LoggerFactory.getLogger(TuDongXuLyDoiLich.class);
     private final LichHopService lichHopService;
 
+    /** Rà các đề xuất đã hết hạn phản hồi để xét chốt từng lịch. */
     @Scheduled(fixedDelayString = "${app.doi-lich.tu-dong-xu-ly-delay-ms:5000}")
     public void xuLyCacLichHetHan() {
         for (Integer lichHopId : lichHopService.layDoiLichHetHan()) {

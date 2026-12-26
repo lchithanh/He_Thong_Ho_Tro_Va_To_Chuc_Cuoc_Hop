@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class PhanHoiDoiLichService {
     private final PhanHoiDoiLichRepository truyVanPhanHoiDoiLich;
 
+    /** Xác định người cần phản hồi và người chỉ nhận thông báo cho lần dời lịch này. */
     List<NguoiNhanDoiLich> taoDanhSach(
             Integer lichHopId,
             Integer cuocHopId,

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.PhongHop;
 import com.example.demo.model.TrangThaiPhongHopThayDoi;
@@ -41,29 +43,31 @@ public class ThongBaoSuCoPhongHopService {
     }
 
     private void baoLichBiAnhHuong(PhongHop phong) {
-        var theoCuocHop = lichHopRepository
+        LinkedHashMap<Integer, List<LichHop>> theoCuocHop = lichHopRepository
                 .timLichBiAnhHuongBoiPhong(phong.getPhongHopId(), LocalDateTime.now())
                 .stream()
-                .collect(
-                        Collectors
+                .collect(Collectors
                                 .groupingBy(
                                         l -> l.getCuocHop().getCuocHopId(),
                                         LinkedHashMap::new,
                                         Collectors.toList()));
         boolean sanSang = "SAN_SANG".equals(phong.getTrangThai());
-        String tinhTrang = sanSang
-                ? "sẵn sàng trở lại"
-                : "BAO_TRI".equals(phong.getTrangThai()) ? "đang bảo trì" : "đã ngừng sử dụng";
-        var fmt = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
-        for (var lichCuaHop : theoCuocHop.values()) {
-            var hop = lichCuaHop.getFirst().getCuocHop();
-            var ids = new HashSet<Integer>();
+        String tinhTrang;
+        if (sanSang) {
+            tinhTrang = "sẵn sàng trở lại";
+        } else if ("BAO_TRI".equals(phong.getTrangThai())) {
+                tinhTrang = "đang bảo trì";
+            } else {
+                tinhTrang = "đã ngừng sử dụng";
+            }
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+        for (List<LichHop> lichCuaHop : theoCuocHop.values()) {
+            CuocHop hop = lichCuaHop.getFirst().getCuocHop();
+            HashSet<Integer> ids = new HashSet<Integer>();
             for (LichHop lich : lichCuaHop) {
                 ids
-                        .addAll(
-                                capNhatRealtime
-                                        .nguoiNhanCapNhatLich(
-                                                hop,
+                        .addAll(capNhatRealtime
+                                        .nguoiNhanCapNhatLich(hop,
                                                 lich,
                                                 ThaoTacLichHop.daXacNhan(lich)));
             }
@@ -78,8 +82,7 @@ public class ThongBaoSuCoPhongHopService {
                     ? "Kiểm tra lịch còn hiệu lực và các điều kiện tổ chức. Lịch đã hủy hoặc hết giờ không được khôi phục."
                     : "Không tổ chức tại phòng này khi chưa sẵn sàng. Người phụ trách cần kiểm tra, đổi phòng hoặc dời lịch.";
             thongBao
-                    .guiTheoId(
-                            hop,
+                    .guiTheoId(hop,
                             null,
                             sanSang ? "PHONG_HOP_SAN_SANG" : "PHONG_HOP_SU_CO",
                             sanSang ? "Phòng họp sẵn sàng trở lại" : "Phòng họp không sẵn sàng",

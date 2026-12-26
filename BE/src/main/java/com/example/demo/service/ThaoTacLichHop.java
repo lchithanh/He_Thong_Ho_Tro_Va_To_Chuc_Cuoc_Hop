@@ -23,20 +23,26 @@ final class ThaoTacLichHop {
         }
         LocalDateTime batDau = lich.getThoiGianBatDau();
         LichHop lichCu = lich.getLichThayThe();
-        return lichCu != null && lichCu.getThoiGianBatDau().isBefore(batDau)
-                ? lichCu.getThoiGianBatDau()
-                : batDau;
+        if (lichCu != null && lichCu.getThoiGianBatDau().isBefore(batDau)) {
+            return lichCu.getThoiGianBatDau();
+        } else {
+            return batDau;
+        }
     }
 
+    /** Chọn hạn mặc định trước giờ họp 15 phút. Nếu quá sát giờ, dùng nửa khoảng thời gian còn lại. */
     static LocalDateTime chonHanPhanHoiDoiLich(
             LocalDateTime hienTai,
             LocalDateTime batDauCu,
             LocalDateTime batDauMoi,
             LocalDateTime hanYeuCau) {
         // Nếu giờ cũ đã qua mà cuộc họp chưa mở, vẫn cho lập lịch thay thế.
-        LocalDateTime gioSomNhat = batDauCu.isAfter(hienTai) && batDauCu.isBefore(batDauMoi)
-                ? batDauCu
-                : batDauMoi;
+        LocalDateTime gioSomNhat;
+        if (batDauCu.isAfter(hienTai) && batDauCu.isBefore(batDauMoi)) {
+            gioSomNhat = batDauCu;
+        } else {
+            gioSomNhat = batDauMoi;
+        }
         LocalDateTime han = hanYeuCau == null ? gioSomNhat.minusMinutes(15) : hanYeuCau;
         if (hanYeuCau == null && !han.isAfter(hienTai)) {
             han = hienTai

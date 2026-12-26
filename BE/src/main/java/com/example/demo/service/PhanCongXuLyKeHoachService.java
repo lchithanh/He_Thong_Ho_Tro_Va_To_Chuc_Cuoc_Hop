@@ -91,16 +91,14 @@ public class PhanCongXuLyKeHoachService {
         }
 
         return yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHopId,
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP)
                 .orElse(null);
     }
 
     public YeuCauPheDuyet layLanDuyetCoLichDaXacNhan(Integer cuocHopId) {
         return yeuCauPheDuyetRepository
-                .timLanDuyetCoLichDaXacNhan(
-                        cuocHopId,
+                .timLanDuyetCoLichDaXacNhan(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET,
                         PageRequest.of(0, 1))
@@ -110,9 +108,11 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public YeuCauPheDuyet layBanGiaoHoSo(CuocHop cuocHop, YeuCauPheDuyet lanMoiNhat) {
-        return daDenGiaiDoanToChuc(cuocHop)
-                ? lanMoiNhat
-                : layLanDuyetCoLichDaXacNhan(cuocHop.getCuocHopId());
+        if (daDenGiaiDoanToChuc(cuocHop)) {
+            return lanMoiNhat;
+        } else {
+            return layLanDuyetCoLichDaXacNhan(cuocHop.getCuocHopId());
+        }
     }
 
     public boolean daDenGiaiDoanToChuc(CuocHop cuocHop) {
@@ -190,7 +190,7 @@ public class PhanCongXuLyKeHoachService {
     }
 
     boolean laNguoiTiepNhanLanTrinhMoiNhat(Integer cuocHopId, Integer nguoiDungId) {
-        var yeuCau = layLanTrinhMoiNhat(cuocHopId);
+        YeuCauPheDuyet yeuCau = layLanTrinhMoiNhat(cuocHopId);
         return yeuCau != null
                 && yeuCau.getThuKyTiepNhan() != null
                 && nguoiDungId.equals(yeuCau.getThuKyTiepNhan().getNguoiDungId());
@@ -265,8 +265,7 @@ public class PhanCongXuLyKeHoachService {
         return cuocHopId != null
                 && nguoiDungId != null
                 && thanhVienCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                                cuocHopId,
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(cuocHopId,
                                 nguoiDungId,
                                 vaiTro);
     }

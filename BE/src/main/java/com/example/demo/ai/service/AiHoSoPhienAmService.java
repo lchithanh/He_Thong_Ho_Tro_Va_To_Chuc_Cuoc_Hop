@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.ai.repository.AiPhienAmRepository;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.service.QuyenBienBanService;
 
@@ -51,7 +52,7 @@ public class AiHoSoPhienAmService {
     }
 
     private void kiemTra(int hopId, int userId) {
-        var hop = meetings
+        CuocHop hop = meetings
                 .findById(hopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(

@@ -75,11 +75,11 @@ public final class LichSuVanBanPhatHanh {
     }
 
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {
-        var danhSach = doc(duLieu);
+        List<Lan> danhSach = doc(duLieu);
         if (danhSach.isEmpty()) {
             return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, danhSach);
         }
-        var moi = danhSach.getLast();
+        Lan moi = danhSach.getLast();
         boolean thuHoi = "THU_HOI".equals(moi.thaoTac());
         return new HieuLuc(
                 moi.tieuDe(),
@@ -121,9 +121,9 @@ public final class LichSuVanBanPhatHanh {
             LocalDateTime ngayPhatHanh,
             int phienBan,
             PdfChinhThuc pdf) {
-        var danhSach = new ArrayList<>(
+        ArrayList<Lan> danhSach = new ArrayList<>(
                 doc(ghiPhatHanhLanDau(duLieu, tieuDe, noiDung, ngayPhatHanh, null, null)));
-        var moc = danhSach.getLast();
+        Lan moc = danhSach.getLast();
         if (moc.phienBan() != phienBan
                 || "THU_HOI".equals(moc.thaoTac())
                 || moc.pdfChinhThuc() != null) {

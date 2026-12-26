@@ -1,11 +1,13 @@
 package com.example.demo.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import com.example.demo.dto.response.DoiChieuKetLuanResponses.BaoCao;
 import com.example.demo.dto.response.DoiChieuKetLuanResponses.Muc;
 import com.example.demo.dto.response.DoiChieuKetLuanResponses.NguonBienBan;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
@@ -72,7 +75,7 @@ public class DoiChieuKetLuanService {
     }
 
     void kiemTraBatBuoc(CuocHop cuocHop, String noiDung) {
-        var baoCao = taoBaoCao(cuocHop, noiDung);
+        BaoCao baoCao = taoBaoCao(cuocHop, noiDung);
         if (!baoCao.duocTrinh()) {
             String lyDo = baoCao.bienBan() == null
                     || !daDuyet(baoCao.bienBan().trangThai())
@@ -83,8 +86,8 @@ public class DoiChieuKetLuanService {
     }
 
     private BaoCao taoBaoCao(CuocHop cuocHop, String noiDung) {
-        var bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHop.getCuocHopId()).orElse(null);
-        var hieuLuc = bienBan == null
+        BienBanCuocHop bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHop.getCuocHopId()).orElse(null);
+        LichSuVanBanPhatHanh.HieuLuc hieuLuc = bienBan == null
                 ? null
                 : LichSuVanBanPhatHanh
                         .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
@@ -99,7 +102,7 @@ public class DoiChieuKetLuanService {
                         "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bienBan.getTrangThai(),
                         hieuLuc.phienBan(),
                         bienBanDaDuyet ? hieuLuc.noiDung() : null);
-        var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(cuocHop.getCuocHopId()));
+        List<Muc> cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(cuocHop.getCuocHopId()));
         List<String> canhBao = new ArrayList<>();
         if (!bienBanDaDuyet) {
             canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
@@ -130,7 +133,7 @@ public class DoiChieuKetLuanService {
         List<String> hienTai = null;
         for (String dongGoc : DoiChieuBienBanService.chuanHoaBoMaNguon(noiDung).split("\\n")) {
             String dong = dongGoc.strip();
-            var dau = DAU_KHOI.matcher(dong);
+            Matcher dau = DAU_KHOI.matcher(dong);
             if (dau.matches()) {
                 String ma = ("Biểu quyết".equals(dau.group(1)) ? "BQ-" : "BC-") + dau.group(2);
                 hienTai = new ArrayList<>();
@@ -144,9 +147,9 @@ public class DoiChieuKetLuanService {
         }
         List<Muc> danhSach = new ArrayList<>();
         Set<String> maNguon = new HashSet<>();
-        for (var muc : nguon) {
+        for (GoiYKetQuaBienBanResponses.GoiY muc : nguon) {
             maNguon.add(muc.ma());
-            var cacKhoi = khoi.getOrDefault(muc.ma(), List.of());
+            List<List<String>> cacKhoi = khoi.getOrDefault(muc.ma(), List.of());
             List<String> canhBao = new ArrayList<>(muc.canhBao());
             String trangThai;
             boolean chan = muc.batThuong();
@@ -159,17 +162,20 @@ public class DoiChieuKetLuanService {
                                 "Chưa có khối tham chiếu chuẩn. Cần bổ sung hoặc đối chiếu chính xác với nguồn đã chốt trước khi trình.");
             } else {
                 List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
-                List<String> dongCauTrucChuan = chuan
-                        .stream()
-                        .filter(DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
-                        .toList();
+                List<String> dongCauTrucChuanTam = new ArrayList<>();
+                for (String chuoi : chuan) {
+                    if (!DoiChieuKetLuanService.laDongDuLieuCoCauTruc(chuoi)) {
+                        continue;
+                    }
+                    dongCauTrucChuanTam.add(chuoi);
+                }
+                List<String> dongCauTrucChuan = Collections.unmodifiableList(dongCauTrucChuanTam);
                 chan = cacKhoi
                         .stream()
                         .anyMatch(
                                 k -> saiDuLieu(k, chuan)
                                         || !dongCauTrucChuan
-                                                .equals(
-                                                        k.stream()
+                                                .equals(k.stream()
                                                                 .map(String::strip)
                                                                 .filter(
                                                                         DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
@@ -207,8 +213,7 @@ public class DoiChieuKetLuanService {
                                     chan,
                                     List.copyOf(canhBao)));
         }
-        khoi
-                .keySet()
+        khoi.keySet()
                 .stream()
                 .filter(ma -> !maNguon.contains(ma))
                 .sorted()
@@ -247,11 +252,11 @@ public class DoiChieuKetLuanService {
 
     private static boolean saiDuLieu(List<String> khoi, List<String> chuan) {
         for (String dong : khoi) {
-            var thamGia = THAM_GIA.matcher(dong);
-            var phieu = SO_PHIEU.matcher(dong);
+            Matcher thamGia = THAM_GIA.matcher(dong);
+            Matcher phieu = SO_PHIEU.matcher(dong);
             for (String goc : chuan) {
-                var thamGiaGoc = THAM_GIA.matcher(goc);
-                var phieuGoc = SO_PHIEU.matcher(goc);
+                Matcher thamGiaGoc = THAM_GIA.matcher(goc);
+                Matcher phieuGoc = SO_PHIEU.matcher(goc);
                 if (thamGia.matches()
                         && thamGiaGoc.matches()
                         && (!thamGia.group(1).equals(thamGiaGoc.group(1))

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiGeminiResult;
 import com.example.demo.ai.repository.AiGhiAmRepository;
 import com.example.demo.ai.repository.AiPhienAmRepository;
 
@@ -30,10 +31,10 @@ public class AiXuLyPhienAmService {
     private final AiPhienAmService gemini;
     private final AiGeminiConfig config;
 
-    // Gioi han toi da 2 yeu cau AI dong thoi.
+    // Giới hạn số yêu cầu AI chạy đồng thời trong tiến trình này.
     private final Semaphore slots = new Semaphore(2);
 
-    // Ngan xu ly trung trong cung tien trinh Backend.
+    // Chặn hai yêu cầu phiên âm cùng một bản ghi.
     private final Set<Integer> active = ConcurrentHashMap.newKeySet();
 
     public AiXuLyPhienAmService(
@@ -57,18 +58,18 @@ public class AiXuLyPhienAmService {
             int id,
             int user) {
 
-        // 1. Kiem tra quyen truoc khi truy cap du lieu.
+        // Kiểm tra quyền trước khi đọc bản ghi.
         permissions.kiemTra(hop, user);
 
-        // 2. Kiem tra ban ghi am thuoc dung cuoc hop.
-        var file = recordings
+        // Bản ghi phải thuộc cuộc họp được yêu cầu.
+        AiGhiAmRepository.Tep file = recordings
                 .tep(hop, id)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy ghi âm"));
 
-        // 3. Tai su dung ban phien am da ton tai.
+        // Dùng lại kết quả đã lưu để tránh gửi âm thanh lần nữa.
         if (transcripts.daCoPhienAm(hop, id)) {
 
             log
@@ -80,26 +81,10 @@ public class AiXuLyPhienAmService {
             return transcripts.danhSach(hop);
         }
 
-        // 4. Kiem tra su dong y gui du lieu den AI.
-        if (file.dongYGuiAiLuc() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Chưa xác nhận được phép gửi ghi âm tới Gemini");
-        }
+        // Kiểm tra sự đồng ý của người dùng và cấu hình AI.
+        kiemTraDieuKienGuiAi(file);
 
-        // 5. Kiem tra cau hinh Gemini.
-        if (!config.enabled()) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Chức năng AI chưa được bật.");
-        }
-        if (config.apiKey() == null || config.apiKey().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Chưa cấu hình Gemini API Key.");
-        }
-
-        // 6. Ngan yeu cau xu ly trung cung ban ghi am.
+        // Giữ khóa theo bản ghi trước khi xin lượt xử lý.
         if (!active.add(id)) {
 
             throw new ResponseStatusException(
@@ -109,7 +94,7 @@ public class AiXuLyPhienAmService {
 
         try {
 
-            // Kiem tra lai sau khi lay khoa xu ly.
+            // Một yêu cầu khác có thể đã hoàn tất trước khi lấy được khóa.
             permissions.kiemTra(hop, user);
 
             if (transcripts.daCoPhienAm(hop, id)) {
@@ -123,7 +108,7 @@ public class AiXuLyPhienAmService {
                 return transcripts.danhSach(hop);
             }
 
-            // 7. Gioi han so luong yeu cau AI.
+            // Giới hạn số lượt gọi AI đồng thời.
             if (!slots.tryAcquire()) {
 
                 throw new ResponseStatusException(
@@ -133,11 +118,11 @@ public class AiXuLyPhienAmService {
 
             try {
 
-                // Kiem tra lai ban ghi am va su dong y
-                // truoc khi gui du lieu ra ben ngoai.
+                // Kiểm tra lại bản ghi và sự đồng ý
+                // ngay trước khi gửi âm thanh ra ngoài.
                 permissions.kiemTra(hop, user);
 
-                var currentFile = recordings
+                AiGhiAmRepository.Tep currentFile = recordings
                         .tep(hop, id)
                         .orElseThrow(
                                 () -> new ResponseStatusException(
@@ -161,20 +146,19 @@ public class AiXuLyPhienAmService {
                                 id,
                                 user);
 
-                // 8. Goi Gemini.
-                var result = gemini
+                // Gửi âm thanh để phiên âm.
+                AiGeminiResult result = gemini
                         .phienAm(
                                 storage.doc(currentFile.khoaLuuTru()),
                                 currentFile.mimeType());
 
-                // 9. Kiem tra lai quyen truoc khi luu.
+                // Kiểm tra lại quyền vì việc phiên âm có thể mất nhiều thời gian.
                 permissions.kiemTra(hop, user);
 
                 try {
 
                     int inserted = transcripts
-                            .luu(
-                                    hop,
+                            .luu(hop,
                                     id,
                                     user,
                                     result);
@@ -188,8 +172,8 @@ public class AiXuLyPhienAmService {
 
                 } catch (DuplicateKeyException ex) {
 
-                    // Database da co ban phien am tu
-                    // mot yeu cau xu ly khac.
+                    // Một yêu cầu khác đã lưu kết quả
+                    // trong lúc chờ phản hồi.
                     permissions.kiemTra(hop, user);
 
                     if (transcripts.daCoPhienAm(hop, id)) {
@@ -214,19 +198,39 @@ public class AiXuLyPhienAmService {
                                 result.model(),
                                 result.totalTokens());
 
-                // 10. Tra ve danh sach phien am.
+                // Trả về danh sách phiên âm mới nhất.
                 return transcripts.danhSach(hop);
 
             } finally {
 
-                // Luon giai phong slot AI.
+                // Trả lại lượt xử lý kể cả khi có lỗi.
                 slots.release();
             }
 
         } finally {
 
-            // Luon giai phong khoa ghi am.
+            // Nhả khóa bản ghi để có thể thử lại.
             active.remove(id);
+        }
+    }
+
+    private void kiemTraDieuKienGuiAi(AiGhiAmRepository.Tep file) {
+        if (file.dongYGuiAiLuc() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Chưa xác nhận được phép gửi ghi âm tới Gemini");
+        }
+
+        // Kiểm tra cấu hình Gemini.
+        if (!config.enabled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Chức năng AI chưa được bật.");
+        }
+        if (config.apiKey() == null || config.apiKey().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Chưa cấu hình Gemini API Key.");
         }
     }
 }

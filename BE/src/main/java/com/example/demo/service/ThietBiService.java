@@ -1,6 +1,8 @@
 
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -10,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.*;
 import com.example.demo.dto.response.*;
+import com.example.demo.dto.response.ThietBiResponse;
 import com.example.demo.entity.PhongHop;
 import com.example.demo.entity.ThietBi;
 import com.example.demo.repository.PhongHopRepository;
@@ -37,11 +40,11 @@ public class ThietBiService {
     @Transactional(readOnly = true)
     public List<ThietBiResponse> layDanhSachThietBi() {
 
-        return thietBiRepository
-                .findAll()
-                .stream()
-                .map(this::chuyenDoiResponse)
-                .toList();
+        List<ThietBiResponse> ketQua = new ArrayList<>();
+        for (ThietBi thietBi : thietBiRepository.findAll()) {
+            ketQua.add(chuyenDoiResponse(thietBi));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // Lấy chi tiết thiết bị
@@ -61,10 +64,12 @@ public class ThietBiService {
         kiemTraMaThietBi(request.maThietBi(), null);
 
         // Kiểm tra tình trạng
-        String tinhTrang = request.tinhTrang() == null
-                || request.tinhTrang().isBlank()
-                        ? "TOT"
-                        : request.tinhTrang();
+        String tinhTrang;
+        if (request.tinhTrang() == null || request.tinhTrang().isBlank()) {
+            tinhTrang = "TOT";
+        } else {
+            tinhTrang = request.tinhTrang();
+        }
 
         kiemTraTinhTrang(tinhTrang);
 
@@ -96,10 +101,12 @@ public class ThietBiService {
 
         kiemTraMaThietBi(request.maThietBi(), id);
 
-        String tinhTrang = request.tinhTrang() == null
-                || request.tinhTrang().isBlank()
-                        ? thietBi.getTinhTrang()
-                        : request.tinhTrang();
+        String tinhTrang;
+        if (request.tinhTrang() == null || request.tinhTrang().isBlank()) {
+            tinhTrang = thietBi.getTinhTrang();
+        } else {
+            tinhTrang = request.tinhTrang();
+        }
 
         kiemTraTinhTrang(tinhTrang);
 
@@ -178,8 +185,7 @@ public class ThietBiService {
         boolean biTrung = idHienTai == null
                 ? thietBiRepository.existsByMaThietBi(ma)
                 : thietBiRepository
-                        .existsByMaThietBiAndThietBiIdNot(
-                                ma,
+                        .existsByMaThietBiAndThietBiIdNot(ma,
                                 idHienTai);
 
         if (biTrung) {

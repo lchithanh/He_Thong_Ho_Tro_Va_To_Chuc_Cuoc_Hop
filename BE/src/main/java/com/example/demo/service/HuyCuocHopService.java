@@ -77,7 +77,7 @@ public class HuyCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
         CuocHop cuocHop = khoaCuocHop(cuocHopId);
         kiemTraQuyenDeNghi(cuocHop, actor);
-        var tt = trangThaiDeNghi(cuocHop, actor);
+        TrangThaiDeNghiHuy tt = trangThaiDeNghi(cuocHop, actor);
         // Yêu cầu hủy phải gắn với đúng lịch mà người dùng đang xem.
         if (!tt.duocDeNghi() || !java.util.Objects.equals(tt.lichHopId(), lichHopId)) {
             throw loi(
@@ -87,8 +87,7 @@ public class HuyCuocHopService {
         String noiDung = chuanHoaLyDo(lyDo);
         YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
         lichSuService
-                .ghiNhan(
-                        cuocHopId,
+                .ghiNhan(cuocHopId,
                         lichHopId,
                         null,
                         actor,
@@ -96,8 +95,7 @@ public class HuyCuocHopService {
                         QuyTacDeNghiHuyCuocHop.DE_NGHI,
                         noiDung,
                         yeuCau);
-        thongBao.gui(
-                        cuocHop,
+        thongBao.gui(cuocHop,
                         actor,
                         "CUOC_HOP_DE_NGHI_HUY",
                         "Có đề nghị hủy cuộc họp",
@@ -120,7 +118,7 @@ public class HuyCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
         CuocHop cuocHop = khoaCuocHop(cuocHopId);
         kiemTraQuyenDeNghi(cuocHop, actor);
-        var tt = trangThaiDeNghi(cuocHop, actor);
+        TrangThaiDeNghiHuy tt = trangThaiDeNghi(cuocHop, actor);
         if (!"CHO_XU_LY".equals(tt.trangThai())
                 || !QuyTacDeNghiHuyCuocHop.dungDeNghi(tt.deNghiId(), deNghiId)) {
             throw loi(HttpStatus.CONFLICT, "Đề nghị không còn chờ xử lý. Hãy tải lại hồ sơ.");
@@ -135,7 +133,7 @@ public class HuyCuocHopService {
         }
         String noiDung = chuanHoaLyDo(lyDo);
         YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
-        var deNghi = lichSuRepository
+        LichSuPheDuyet deNghi = lichSuRepository
                 .findById(deNghiId)
                 .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Không tìm thấy đề nghị."));
         lichSuService
@@ -155,8 +153,7 @@ public class HuyCuocHopService {
                     false,
                     false);
         }
-        thongBao.gui(
-                        cuocHop,
+        thongBao.gui(cuocHop,
                         actor,
                         "CUOC_HOP_XU_LY_DE_NGHI_HUY",
                         rut ? "Đã rút đề nghị hủy cuộc họp" : "Không đồng ý đề nghị hủy cuộc họp",
@@ -172,9 +169,9 @@ public class HuyCuocHopService {
     private TrangThaiDeNghiHuy trangThaiDeNghi(CuocHop cuocHop, Integer actor) {
         LichHop lich = ThaoTacCuocHop.lichHienHanh(cuocHop);
         YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
-        var logs = QuyTacDeNghiHuyCuocHop.lichSu(lichSuRepository, cuocHop, lich, yeuCau);
-        var moiNhat = logs.isEmpty() ? null : logs.getFirst();
-        var deNghi = logs
+        List<LichSuPheDuyet> logs = QuyTacDeNghiHuyCuocHop.lichSu(lichSuRepository, cuocHop, lich, yeuCau);
+        LichSuPheDuyet moiNhat = logs.isEmpty() ? null : logs.getFirst();
+        LichSuPheDuyet deNghi = logs
                 .stream()
                 .filter(l -> QuyTacDeNghiHuyCuocHop.DE_NGHI.equals(l.getHanhDong()))
                 .findFirst()
@@ -196,17 +193,20 @@ public class HuyCuocHopService {
                 && deNghi != null
                 && deNghi.getNguoiPheDuyet() != null
                 && !java.util.Objects.equals(actor, deNghi.getNguoiPheDuyet().getNguoiDungId());
-        String trangThai = !conHieuLuc
-                ? "KHONG_HIEU_LUC"
-                : pending
-                        ? "CHO_XU_LY"
-                        : moiNhat == null
-                                ? "CHUA_DE_NGHI"
-                                : QuyTacDeNghiHuyCuocHop.TU_CHOI.equals(moiNhat.getHanhDong())
-                                        ? "KHONG_DONG_Y"
-                                        : QuyTacDeNghiHuyCuocHop.RUT.equals(moiNhat.getHanhDong())
-                                                ? "DA_RUT"
-                                                : "DA_HUY";
+        String trangThai;
+        if (!conHieuLuc) {
+            trangThai = "KHONG_HIEU_LUC";
+        } else if (pending) {
+                trangThai = "CHO_XU_LY";
+            } else if (moiNhat == null) {
+                    trangThai = "CHUA_DE_NGHI";
+                } else if (QuyTacDeNghiHuyCuocHop.TU_CHOI.equals(moiNhat.getHanhDong())) {
+                        trangThai = "KHONG_DONG_Y";
+                    } else if (QuyTacDeNghiHuyCuocHop.RUT.equals(moiNhat.getHanhDong())) {
+                            trangThai = "DA_RUT";
+                        } else {
+                            trangThai = "DA_HUY";
+                        }
         return new TrangThaiDeNghiHuy(
                 trangThai,
                 deNghi == null ? null : deNghi.getLichSuPheDuyetId(),
@@ -299,8 +299,7 @@ public class HuyCuocHopService {
         YeuCauPheDuyet lanHienHanh = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
         if (QuyTacDeNghiHuyCuocHop.dangCho(lichSuRepository, cuocHop, lichHienHanh, lanHienHanh)) {
             lichSuService
-                    .ghiNhan(
-                            cuocHopId,
+                    .ghiNhan(cuocHopId,
                             lichHienHanh.getLichHopId(),
                             null,
                             nguoiDungId,
@@ -328,8 +327,7 @@ public class HuyCuocHopService {
             if (ThaoTacLichHop.coTheHuy(lich)) {
                 ThaoTacLichHop.huyLich(lich, lyDoHuy);
                 lichSuService
-                        .ghiNhan(
-                                cuocHopId,
+                        .ghiNhan(cuocHopId,
                                 lich.getLichHopId(),
                                 null,
                                 nguoiDungId,
@@ -342,8 +340,7 @@ public class HuyCuocHopService {
             if (yeuCauPheDuyet.getTrangThai() == TrangThai.CHO_DUYET) {
                 ThaoTacYeuCauPheDuyet.huy(yeuCauPheDuyet);
                 lichSuService
-                        .ghiNhan(
-                                cuocHopId,
+                        .ghiNhan(cuocHopId,
                                 null,
                                 null,
                                 nguoiDungId,
@@ -366,8 +363,7 @@ public class HuyCuocHopService {
         ThaoTacCuocHop.huyCuocHop(cuocHop);
         lichSuService.ghiNhan(cuocHopId, null, null, nguoiDungId, "CUOC_HOP", "HUY", lyDoHuy);
         thongBao
-                .guiTheoId(
-                        cuocHop,
+                .guiTheoId(cuocHop,
                         nguoiDungId,
                         "CUOC_HOP_HUY",
                         "Cuộc họp đã bị hủy",
@@ -402,8 +398,7 @@ public class HuyCuocHopService {
 
     private List<YeuCauPheDuyet> layLanTrinh(Integer cuocHopId) {
         return yeuCauRepository
-                .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
-                        cuocHopId,
+                .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
     }
 }

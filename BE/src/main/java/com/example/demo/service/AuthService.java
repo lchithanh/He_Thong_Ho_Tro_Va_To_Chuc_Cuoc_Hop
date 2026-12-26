@@ -1,7 +1,6 @@
 package com.example.demo.service;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,75 +42,15 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse dangNhap(LoginRequest request) {
 
-        if (request.getTaiKhoan() == null
-                || request.getTaiKhoan().isBlank()
-                || request.getMatKhau() == null
-                || request.getMatKhau().isBlank()) {
+        kiemTraDuLieuDangNhap(request);
+        NguoiDung nguoiDung = timTaiKhoan(request.getTaiKhoan().trim());
+        kiemTraTrangThai(nguoiDung);
+        kiemTraMatKhau(nguoiDung, request.getMatKhau());
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Vui long nhap tai khoan va mat khau");
-        }
-
-        String taiKhoan = request.getTaiKhoan().trim();
-
-        NguoiDung nguoiDung = nguoiDungRepository
-                .findByTenDangNhap(taiKhoan)
-                .or(() -> nguoiDungRepository.findByEmail(taiKhoan))
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED,
-                                "Tai khoan hoac mat khau khong chinh xac"));
-
-        if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Tai khoan da bi khoa hoac ngung hoat dong");
-        }
-
-        if (!passwordEncoder
-                .matches(
-                        request.getMatKhau(),
-                        nguoiDung.getMatKhauMaHoa())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Tai khoan hoac mat khau khong chinh xac");
-        }
-
-        NguoiDungVaiTro nguoiDungVaiTro = nguoiDungVaiTroRepository
-                .findByNguoiDungId(nguoiDung.getNguoiDungId())
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.FORBIDDEN,
-                                "Tai khoan chua duoc gan vai tro"));
-
-        LoginResponse response = new LoginResponse();
-
-        response.setNguoiDungId(nguoiDung.getNguoiDungId());
-        response.setHoTen(nguoiDung.getHoTen());
-        response.setEmail(nguoiDung.getEmail());
-        response.setTenDangNhap(nguoiDung.getTenDangNhap());
-
-        if (nguoiDung.getPhongBan() != null) {
-            response.setPhongBanId(nguoiDung.getPhongBan().getPhongBanId());
-            response.setTenPhongBan(
-                            nguoiDung.getPhongBan().getTenPhongBan());
-        }
-
-        response.setMaVaiTro(
-                        nguoiDungVaiTro.getVaiTro().getMaVaiTro());
-
-        response.setTenVaiTro(
-                        nguoiDungVaiTro.getVaiTro().getTenVaiTro());
-
-        // Tạo JWT Token
-        response.setToken(
-                        jwtService
-                                .generateToken(
-                                        nguoiDung.getTenDangNhap(),
-                                        nguoiDungVaiTro.getVaiTro().getMaVaiTro()));
-
+        NguoiDungVaiTro vaiTro = layVaiTro(nguoiDung);
+        LoginResponse response = taoHoSo(nguoiDung, vaiTro);
+        response.setToken(jwtService.generateToken(
+                nguoiDung.getTenDangNhap(), vaiTro.getVaiTro().getMaVaiTro()));
         ganThongTinPhanCong(response, nguoiDung);
         return response;
     }
@@ -126,19 +65,63 @@ public class AuthService {
                                 HttpStatus.NOT_FOUND,
                                 "Khong tim thay nguoi dung"));
 
+        kiemTraTrangThai(nguoiDung);
+        LoginResponse response = taoHoSo(nguoiDung, layVaiTro(nguoiDung));
+        // Không tạo JWT mới khi lấy thông tin tài khoản
+        ganThongTinPhanCong(response, nguoiDung);
+        return response;
+    }
+
+    private void kiemTraDuLieuDangNhap(LoginRequest request) {
+        if (request.getTaiKhoan() == null
+                || request.getTaiKhoan().isBlank()
+                || request.getMatKhau() == null
+                || request.getMatKhau().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Vui long nhap tai khoan va mat khau");
+        }
+    }
+
+    /** Ưu tiên tên đăng nhập, chỉ tra email khi không tìm thấy tên tương ứng. */
+    private NguoiDung timTaiKhoan(String taiKhoan) {
+        return nguoiDungRepository
+                .findByTenDangNhap(taiKhoan)
+                .or(() -> nguoiDungRepository.findByEmail(taiKhoan))
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Tai khoan hoac mat khau khong chinh xac"));
+    }
+
+    private void kiemTraTrangThai(NguoiDung nguoiDung) {
         if (!"HOAT_DONG".equals(nguoiDung.getTrangThai())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Tai khoan da bi khoa hoac ngung hoat dong");
         }
+    }
 
-        NguoiDungVaiTro nguoiDungVaiTro = nguoiDungVaiTroRepository
+    private void kiemTraMatKhau(NguoiDung nguoiDung, String matKhau) {
+        if (!passwordEncoder.matches(matKhau, nguoiDung.getMatKhauMaHoa())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Tai khoan hoac mat khau khong chinh xac");
+        }
+    }
+
+    private NguoiDungVaiTro layVaiTro(NguoiDung nguoiDung) {
+        return nguoiDungVaiTroRepository
                 .findByNguoiDungId(nguoiDung.getNguoiDungId())
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.FORBIDDEN,
                                 "Tai khoan chua duoc gan vai tro"));
+    }
 
+    /** Hồ sơ dùng chung cho đăng nhập và tải lại phiên. Chỉ bước đăng nhập được cấp token. */
+    private LoginResponse taoHoSo(NguoiDung nguoiDung, NguoiDungVaiTro nguoiDungVaiTro) {
         LoginResponse response = new LoginResponse();
 
         response.setNguoiDungId(nguoiDung.getNguoiDungId());
@@ -157,9 +140,6 @@ public class AuthService {
 
         response.setTenVaiTro(
                         nguoiDungVaiTro.getVaiTro().getTenVaiTro());
-
-        // Không tạo JWT mới khi lấy thông tin tài khoản
-        ganThongTinPhanCong(response, nguoiDung);
         return response;
     }
 

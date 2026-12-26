@@ -238,6 +238,7 @@ public class PhanQuyenCuocHopService {
 
     // =====================================================
 
+    /** Kiểm tra vai trò gắn với cuộc họp cụ thể, vì cùng một người có thể đảm nhận nhiều vai trò ở các cuộc họp khác nhau. */
     private boolean coVaiTroTaiCuocHop(
 
             Integer cuocHopId,
@@ -275,8 +276,7 @@ public class PhanQuyenCuocHopService {
     public boolean laThanhVien(Integer cuocHopId, Integer nguoiDungId) {
         return (coVaiTroTaiCuocHop(cuocHopId, nguoiDungId, "THAM_DU")
                 && thanhVienCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
-                                cuocHopId,
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(cuocHopId,
                                 nguoiDungId,
                                 "DA_HUY"))
                 || phanCongXuLyKeHoachService.laThuKyThamGia(cuocHopId, nguoiDungId)
@@ -309,8 +309,7 @@ public class PhanQuyenCuocHopService {
                 .xacDinhCapDuyet(
                         coVaiTro(cuocHop.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
                         cuocHop.getPhamViCuocHop(),
-                        Boolean.TRUE.equals(
-                                        cuocHop
+                        Boolean.TRUE.equals(cuocHop
                                                 .getCoKhachMoiBenNgoai())) == QuyTacDuyetKeHoach.CapPheDuyet.LANH_DAO;
     }
 
@@ -439,13 +438,11 @@ public class PhanQuyenCuocHopService {
                                 || phanCongXuLyKeHoachService
                                         .laThuKyThamGia(cuocHop.getCuocHopId(), nguoiDungId)
                                 || phanCongXuLyKeHoachService
-                                        .laNguoiTiepNhanLanTrinhMoiNhat(
-                                                cuocHop.getCuocHopId(),
+                                        .laNguoiTiepNhanLanTrinhMoiNhat(cuocHop.getCuocHopId(),
                                                 nguoiDungId)
                                 || ("CHO_GUI_CAP_TREN".equals(cuocHop.getBuocXuLyHienTai())
                                         && phanCongXuLyKeHoachService
-                                                .laThuKyDangXuLy(
-                                                        cuocHop.getCuocHopId(),
+                                                .laThuKyDangXuLy(cuocHop.getCuocHopId(),
                                                         nguoiDungId))
                                 || phanCongXuLyKeHoachService
                                         .laNguoiDuyetMoiNhat(cuocHop.getCuocHopId(), nguoiDungId)));

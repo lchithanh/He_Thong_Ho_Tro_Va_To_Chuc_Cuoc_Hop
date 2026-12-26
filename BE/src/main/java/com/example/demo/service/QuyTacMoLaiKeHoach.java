@@ -32,6 +32,7 @@ final class QuyTacMoLaiKeHoach {
         return hoSoDaDong && laThuKy && coNguoiQuyetDinh && hanhDong == null;
     }
 
+    /** Người từ chối hồ sơ chỉ được quyết định khi có đề nghị mở lại đang chờ. */
     static boolean duocXuLy(boolean hoSoDaDong, boolean laNguoiTuChoi, String hanhDong) {
         return hoSoDaDong && laNguoiTuChoi && DE_NGHI.equals(hanhDong);
     }

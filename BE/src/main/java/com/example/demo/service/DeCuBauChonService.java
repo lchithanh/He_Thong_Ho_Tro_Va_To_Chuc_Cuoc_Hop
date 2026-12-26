@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -69,7 +71,14 @@ public class DeCuBauChonService {
                 || new HashSet<>(ids).size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn danh sách ứng viên không trùng");
         }
-        var daChon = danhSachUngVien().stream().filter(n -> ids.contains(n.nguoiDungId())).toList();
+        List<Nguoi> daChonTam = new ArrayList<>();
+        for (Nguoi nguoi : danhSachUngVien()) {
+            if (!(ids.contains(nguoi.nguoiDungId()))) {
+                continue;
+            }
+            daChonTam.add(nguoi);
+        }
+        List<Nguoi> daChon = Collections.unmodifiableList(daChonTam);
         if (daChon.size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Ứng viên phải là tài khoản hoạt động");
         }

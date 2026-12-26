@@ -71,6 +71,7 @@ public class NguoiDungHienTaiService {
                 && phongBanId.equals(nguoiDung.getPhongBan().getPhongBanId());
     }
 
+    /** Đối chiếu người đứng đầu với đúng phòng ban mà tài khoản đang trực thuộc. */
     static boolean laTruongPhongCuaPhongBanMinh(NguoiDung nguoiDung) {
         return nguoiDung.getNguoiDungId() != null
                 && nguoiDung.getPhongBan() != null

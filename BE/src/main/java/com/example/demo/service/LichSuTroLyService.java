@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class LichSuTroLyService {
     private final LichSuTroLyRepository truyVanLichSuTroLy;
 
+    /** Xác định nhóm lịch sử cần tra cứu theo loại yêu cầu của người dùng. */
     private static String loaiXuLy(String loai) {
         return switch (loai) {
         case "bien-ban" -> "DU_THAO_BIEN_BAN";

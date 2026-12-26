@@ -6,9 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 import jakarta.mail.MessagingException;
+
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -64,8 +66,8 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
         boolean coVanBan = false;
         int tongKichThuoc = 0;
         byte[] boDem = new byte[4096];
-        try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
-            for (var muc = zip.getNextEntry(); muc != null; muc = zip.getNextEntry()) {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+            for (ZipEntry muc = zip.getNextEntry(); muc != null; muc = zip.getNextEntry()) {
                 String tenMuc = muc.getName();
                 coLoaiNoiDung |= "[Content_Types].xml".equals(tenMuc);
                 coVanBan |= "word/document.xml".equals(tenMuc);

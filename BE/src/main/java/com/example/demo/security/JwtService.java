@@ -3,11 +3,12 @@ package com.example.demo.security;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+import javax.crypto.SecretKey;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -37,8 +38,7 @@ public class JwtService {
         Date thoiDiemHienTai = new Date();
         Date expiryDate = new Date(thoiDiemHienTai.getTime() + expiration);
 
-        return Jwts
-                .builder()
+        return Jwts.builder()
                 .subject(username)
                 .claim("role", maVaiTro)
                 .issuedAt(thoiDiemHienTai)
@@ -77,8 +77,11 @@ public class JwtService {
         try {
             String tokenUsername = extractUsername(token);
 
-            return tokenUsername.equals(username)
-                    && extractClaims(token).getExpiration().after(new Date());
+            if (!tokenUsername.equals(username)) {
+                return false;
+            }
+            Date hetHanLuc = extractClaims(token).getExpiration();
+            return hetHanLuc.after(new Date());
 
         } catch (JwtException | IllegalArgumentException e) {
             return false;
@@ -88,8 +91,7 @@ public class JwtService {
     // Đọc thông tin trong token
     private Claims extractClaims(String token) {
 
-        return Jwts
-                .parser()
+        return Jwts.parser()
                 .verifyWith(secretKey)
                 .build()
                 .parseSignedClaims(token)

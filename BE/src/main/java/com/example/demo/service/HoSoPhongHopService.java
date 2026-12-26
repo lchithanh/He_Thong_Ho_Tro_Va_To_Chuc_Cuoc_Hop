@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -18,7 +19,10 @@ import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
 import com.example.demo.dto.response.HoSoPhongHopResponses.TaiLieu;
 import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
 import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
+import com.example.demo.dto.response.TaiLieuKeHoachResponses;
+import com.example.demo.dto.response.TaiLieuKetLuanResponses;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
@@ -49,7 +53,7 @@ public class HoSoPhongHopService {
 
     @Transactional(readOnly = true)
     public HoSo xem(Integer cuocHopId, Integer nguoiDungId) {
-        var phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
+        CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
         boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
         List<TaiLieu> keHoach = taiLieuKeHoachService
                 .taiLieuDaDuyetCuaPhongHop(cuocHopId)
@@ -57,8 +61,7 @@ public class HoSoPhongHopService {
                 .map(taiLieu -> taiLieu(cuocHopId, "ke-hoach", taiLieu))
                 .toList();
         List<TaiLieu> chiaSe = taiLieuRepository
-                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                        cuocHopId,
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId,
                         LOAI_TAI_LIEU_CHIA_SE)
                 .stream()
                 .sorted(Comparator.comparing(TaiLieuCuocHop::getTaiLieuId).reversed())
@@ -84,11 +87,11 @@ public class HoSoPhongHopService {
         if (moTa != null && moTa.length() > 500) {
             throw loi(HttpStatus.BAD_REQUEST, "Ghi chú tài liệu tối đa 500 ký tự");
         }
-        var nguoiDung = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
+        NguoiDung nguoiDung = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        var phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
+        CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
         if (!ThaoTacCuocHop.dangDienRa(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Chỉ tải tài liệu khi cuộc họp đang diễn ra");
         }
@@ -114,11 +117,11 @@ public class HoSoPhongHopService {
             Integer nguoiDungId,
             String nhom,
             Integer taiLieuId) {
-        var phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
+        CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
         boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
         return switch (nhom) {
         case "ke-hoach" -> {
-            var tep = taiLieuKeHoachService.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
+            TaiLieuKeHoachResponses.TepTaiXuong tep = taiLieuKeHoachService.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
             yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
         }
         case "chia-se" -> luuTaiLieuService
@@ -139,7 +142,7 @@ public class HoSoPhongHopService {
         }
         case "ket-luan" -> {
             kiemTraDuocDoc(xemKetLuan(cuocHopId, nguoiDungId, dieuHanh));
-            var tep = taiLieuKetLuanService
+            TaiLieuKetLuanResponses.TepKetLuanTaiXuong tep = taiLieuKetLuanService
                     .taiXuongTaiLieuKetLuan(cuocHopId, taiLieuId, nguoiDungId);
             yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
         }
@@ -152,7 +155,7 @@ public class HoSoPhongHopService {
             if (!dieuHanh && !"DA_PHAT_HANH".equals(bienBan.getTrangThai())) {
                 return new VanBan(null, null, bienBan.getTrangThai(), false, List.of(), null);
             }
-            var tep = taiLieuBienBanService
+            List<TaiLieu> tep = taiLieuBienBanService
                     .layDanhSach(cuocHopId, nguoiDungId)
                     .stream()
                     .map(
@@ -164,10 +167,9 @@ public class HoSoPhongHopService {
                                     muc.dinhDangFile(),
                                     muc.dungLuongByte()))
                     .toList();
-            var hl = "DA_PHAT_HANH".equals(bienBan.getTrangThai())
+            LichSuVanBanPhatHanh.HieuLuc hl = "DA_PHAT_HANH".equals(bienBan.getTrangThai())
                     ? LichSuVanBanPhatHanh
-                            .xem(
-                                    bienBan.getTieuDe(),
+                            .xem(bienBan.getTieuDe(),
                                     bienBan.getNoiDungChinhThuc(),
                                     bienBan.getLichSuSauPhatHanh())
                     : null;
@@ -186,7 +188,7 @@ public class HoSoPhongHopService {
             if (!dieuHanh && !"DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
                 return new VanBan(null, null, ketLuan.getTrangThai(), false, List.of(), null);
             }
-            var tep = taiLieuKetLuanService
+            List<TaiLieu> tep = taiLieuKetLuanService
                     .layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDungId)
                     .stream()
                     .map(
@@ -198,13 +200,12 @@ public class HoSoPhongHopService {
                                     muc.dinhDangFile(),
                                     muc.dungLuongByte()))
                     .toList();
-            var hl = "DA_PHAT_HANH".equals(ketLuan.getTrangThai())
-                    ? LichSuVanBanPhatHanh
-                            .xem(
-                                    ketLuan.getTieuDe(),
-                                    ketLuan.getNoiDung(),
-                                    ketLuan.getLichSuSauPhatHanh())
-                    : null;
+            LichSuVanBanPhatHanh.HieuLuc hl;
+            if ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
+                hl = LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
+            } else {
+                hl = null;
+            }
             return new VanBan(
                     hl == null ? ketLuan.getTieuDe() : hl.tieuDe(),
                     hl == null ? ketLuan.getNoiDung() : hl.noiDung(),
@@ -269,7 +270,7 @@ public class HoSoPhongHopService {
                 || !file.getOriginalFilename().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             return;
         }
-        try (var stream = file.getInputStream()) {
+        try (InputStream stream = file.getInputStream()) {
             if (!"%PDF-".equals(new String(stream.readNBytes(5), StandardCharsets.US_ASCII))) {
                 throw loi(HttpStatus.BAD_REQUEST, "Tệp xem trước phải là PDF hợp lệ");
             }

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -61,7 +62,7 @@ public class KetLuanCuocHopService {
         }
         kiemTraNoiDungKetLuan(request);
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiSoan = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
@@ -173,8 +174,7 @@ public class KetLuanCuocHopService {
             String tieuDeGoc,
             String noiDungGoc) {
         return quyTrinhKetLuanService
-                .trinhDuyetKetLuan(
-                        cuocHopId,
+                .trinhDuyetKetLuan(cuocHopId,
                         ghiChuTrinh,
                         nguoiTrinhId,
                         kiemTraBanGoc,
@@ -226,32 +226,32 @@ public class KetLuanCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
         Map<Integer, KetLuanCuocHopResponse> ketLuanTheoId = new LinkedHashMap<>();
-        yeuCauPheDuyetRepository
-                .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
-                        nguoiDungId,
-                        LoaiYeuCau.KET_LUAN,
-                        TrangThai.CHO_DUYET)
-                .forEach(
-                        yeuCau -> ketLuanCuocHopRepository
-                                .findByCuocHop_CuocHopId(yeuCau.getCuocHop().getCuocHopId())
-                                .filter(ketLuan -> "CHO_DUYET".equals(ketLuan.getTrangThai()))
-                                .ifPresent(
-                                        ketLuan -> ketLuanTheoId
-                                                .put(
-                                                        ketLuan.getKetLuanId(),
-                                                        toResponse(ketLuan))));
-
-        ketLuanCuocHopRepository.findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
-                        nguoiDungId,
-                        "DA_KET_THUC",
-                        "DA_DUYET")
-                .stream()
-                .forEach(
-                        ketLuan -> ketLuanTheoId
-                                .put(
-                                        ketLuan.getKetLuanId(),
-                                        toResponse(ketLuan)));
+        // Giữ thứ tự trình duyệt và chỉ hiển thị mỗi kết luận một lần.
+        themKetLuanChoDuyet(nguoiDungId, ketLuanTheoId);
+        themKetLuanChoPhatHanh(nguoiDungId, ketLuanTheoId);
         return new ArrayList<>(ketLuanTheoId.values());
+    }
+
+    private void themKetLuanChoDuyet(Integer nguoiDungId, Map<Integer, KetLuanCuocHopResponse> ketLuanTheoId) {
+        List<YeuCauPheDuyet> danhSachYeuCau = yeuCauPheDuyetRepository
+                .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
+                        nguoiDungId, LoaiYeuCau.KET_LUAN, TrangThai.CHO_DUYET);
+        for (YeuCauPheDuyet yeuCau : danhSachYeuCau) {
+            Integer cuocHopId = yeuCau.getCuocHop().getCuocHopId();
+            KetLuanCuocHop ketLuan = ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+            if (ketLuan != null && "CHO_DUYET".equals(ketLuan.getTrangThai())) {
+                ketLuanTheoId.put(ketLuan.getKetLuanId(), toResponse(ketLuan));
+            }
+        }
+    }
+
+    private void themKetLuanChoPhatHanh(Integer nguoiDungId, Map<Integer, KetLuanCuocHopResponse> ketLuanTheoId) {
+        List<KetLuanCuocHop> daDuyet = ketLuanCuocHopRepository
+                .findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
+                        nguoiDungId, "DA_KET_THUC", "DA_DUYET");
+        for (KetLuanCuocHop ketLuan : daDuyet) {
+            ketLuanTheoId.put(ketLuan.getKetLuanId(), toResponse(ketLuan));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -261,8 +261,7 @@ public class KetLuanCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
         return ketLuanCuocHopRepository
-                .timKetLuanDaPhatHanhDuocXem(
-                        nguoiDungId,
+                .timKetLuanDaPhatHanhDuocXem(nguoiDungId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)
                 .stream()
@@ -282,36 +281,45 @@ public class KetLuanCuocHopService {
         CuocHop cuocHop = ketLuan.getCuocHop();
 
         LocalDateTime ketThuc = cuocHop.getThoiGianKetThucThucTe();
-        LocalDate hanPhatHanh = ketThuc == null
-                ? null
-                : ketThuc.toLocalDate().plusDays(3);
+        LocalDate hanPhatHanh;
+        if (ketThuc == null) {
+            hanPhatHanh = null;
+        } else {
+            hanPhatHanh = ketThuc.toLocalDate().plusDays(3);
+        }
 
         LocalDateTime ngayPhatHanh = ketLuan.getNgayPhatHanh();
-        LocalDate ngayKiemTra = ngayPhatHanh == null
-                ? LocalDate.now()
-                : ngayPhatHanh.toLocalDate();
+        LocalDate ngayKiemTra;
+        if (ngayPhatHanh == null) {
+            ngayKiemTra = LocalDate.now();
+        } else {
+            ngayKiemTra = ngayPhatHanh.toLocalDate();
+        }
 
         Boolean quaHanPhatHanh = hanPhatHanh == null
                 ? null
                 : ngayKiemTra.isAfter(hanPhatHanh);
         YeuCauPheDuyet yeuCau = yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHop.getCuocHopId(),
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(cuocHop.getCuocHopId(),
                         LoaiYeuCau.KET_LUAN)
                 .orElse(null);
 
         boolean choChuTriDuyet = "CHO_DUYET".equals(ketLuan.getTrangThai()) && yeuCau != null;
-        NguoiDung nguoiDuyet = choChuTriDuyet
-                ? cuocHop.getNguoiChuTri()
-                : yeuCau == null ? null : yeuCau.getNguoiDuyet();
+        NguoiDung nguoiDuyet;
+        if (choChuTriDuyet) {
+            nguoiDuyet = cuocHop.getNguoiChuTri();
+        } else if (yeuCau == null) {
+                nguoiDuyet = null;
+            } else {
+                nguoiDuyet = yeuCau.getNguoiDuyet();
+            }
 
-        var hieuLuc = "DA_PHAT_HANH".equals(ketLuan.getTrangThai())
-                ? LichSuVanBanPhatHanh
-                        .xem(
-                                ketLuan.getTieuDe(),
-                                ketLuan.getNoiDung(),
-                                ketLuan.getLichSuSauPhatHanh())
-                : null;
+        LichSuVanBanPhatHanh.HieuLuc hieuLuc;
+        if ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
+            hieuLuc = LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
+        } else {
+            hieuLuc = null;
+        }
         return new KetLuanCuocHopResponse(
                 ketLuan.getKetLuanId(),
                 cuocHop.getCuocHopId(),

@@ -13,6 +13,8 @@ import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.ChiTiet;
 import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.Tep;
 import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.TomTat;
 import com.example.demo.dto.response.TaiLieuCuocHopResponses;
+import com.example.demo.dto.response.TaiLieuKeHoachResponses;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.TaiLieuCuocHop;
@@ -36,8 +38,7 @@ public class ChiTietLoiMoiCuocHopService {
     public List<TomTat> danhSach(Integer nguoiDungId) {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiDungId);
         return thanhVienRepository
-                .findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoiIn(
-                        nguoiDungId,
+                .findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoiIn(nguoiDungId,
                         "THAM_DU",
                         List.of("CHO_PHAN_HOI", "DA_XAC_NHAN", "TU_CHOI", "DA_HUY"))
                 .stream()
@@ -46,8 +47,7 @@ public class ChiTietLoiMoiCuocHopService {
                                 || ThaoTacCuocHop.lichHienHanh(tv.getCuocHop()) != null
                                 || lichDaCongBoBiHuy(tv) != null
                                 || "DA_HUY".equals(tv.getCuocHop().getTrangThai()))
-                .sorted(
-                        Comparator
+                .sorted(Comparator
                                 .comparing(
                                         ThanhVienCuocHop::getNgayMoi,
                                         Comparator.nullsLast(Comparator.reverseOrder())))
@@ -63,8 +63,8 @@ public class ChiTietLoiMoiCuocHopService {
 
     @Transactional(readOnly = true)
     public ChiTiet xem(Integer cuocHopId, Integer nguoiDungId) {
-        var thanhVien = kiemTraQuyenXem(cuocHopId, nguoiDungId);
-        var cuocHop = thanhVien.getCuocHop();
+        ThanhVienCuocHop thanhVien = kiemTraQuyenXem(cuocHopId, nguoiDungId);
+        CuocHop cuocHop = thanhVien.getCuocHop();
         return new ChiTiet(
                 tomTat(thanhVien, true),
                 cuocHop.getPhamViCuocHop(),
@@ -77,8 +77,7 @@ public class ChiTietLoiMoiCuocHopService {
                 cuocHop.getNoiDungDuKien(),
                 ThaoTacCuocHop.choXacNhanDoiLich(cuocHop),
                 danhSachTep(cuocHopId, "de-xuat", taiLieuDeXuat.taiLieuDeXuat(cuocHopId)),
-                danhSachTep(
-                        cuocHopId,
+                danhSachTep(cuocHopId,
                         "ke-hoach",
                         taiLieuKeHoach.taiLieuDaDuyetCuaPhongHop(cuocHopId)));
     }
@@ -93,7 +92,7 @@ public class ChiTietLoiMoiCuocHopService {
         return switch (nhom) {
         case "de-xuat" -> taiLieuDeXuat.docTepDeXuat(cuocHopId, taiLieuId);
         case "ke-hoach" -> {
-            var tep = taiLieuKeHoach.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
+            TaiLieuKeHoachResponses.TepTaiXuong tep = taiLieuKeHoach.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
             yield new TaiLieuCuocHopResponses.FileDeXuat(tep.noiDung(), tep.tenFile());
         }
         default ->
@@ -120,7 +119,7 @@ public class ChiTietLoiMoiCuocHopService {
     }
 
     private TomTat tomTat(ThanhVienCuocHop thanhVien, boolean coTheXem) {
-        var cuocHop = thanhVien.getCuocHop();
+        CuocHop cuocHop = thanhVien.getCuocHop();
         LichHop lich = ThaoTacCuocHop.lichHienHanh(cuocHop);
         if (lich == null) {
             lich = lichDaCongBoBiHuy(thanhVien);
@@ -156,8 +155,7 @@ public class ChiTietLoiMoiCuocHopService {
     }
 
     private LichHop lichDaCongBoBiHuy(ThanhVienCuocHop thanhVien) {
-        return thanhVien
-                .getCuocHop()
+        return thanhVien.getCuocHop()
                 .getDanhSachLichHop()
                 .stream()
                 .filter(lich -> ThaoTacLichHop.daHuy(lich) && lich.getThoiGianXacNhan() != null)
@@ -166,14 +164,12 @@ public class ChiTietLoiMoiCuocHopService {
     }
 
     private List<Tep> danhSachTep(Integer cuocHopId, String nhom, List<TaiLieuCuocHop> taiLieu) {
-        return taiLieu
-                .stream()
+        return taiLieu.stream()
                 .map(
                         tep -> new Tep(
                                 tep.getTaiLieuId(),
                                 Objects
-                                        .requireNonNullElse(
-                                                tep.getTenFileGoc(),
+                                        .requireNonNullElse(tep.getTenFileGoc(),
                                                 Objects.toString(tep.getTenTaiLieu(), "Tài liệu")),
                                 tep.getDinhDangFile(),
                                 "/api/cuoc-hop/" + cuocHopId + "/thanh-vien/loi-moi/" + nhom

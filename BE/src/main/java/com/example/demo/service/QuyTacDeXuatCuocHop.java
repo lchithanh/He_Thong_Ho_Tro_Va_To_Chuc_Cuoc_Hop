@@ -39,6 +39,7 @@ final class QuyTacDeXuatCuocHop {
         }
     }
 
+    /** Kiểm tra các thông tin dùng để nhận diện và bố trí cuộc họp. */
     private static void kiemTraTieuDeVaLoaiHinh(String tieuDe, String loaiHinh) {
         if (tieuDe == null || tieuDe.isBlank()) {
             throw new ResponseStatusException(

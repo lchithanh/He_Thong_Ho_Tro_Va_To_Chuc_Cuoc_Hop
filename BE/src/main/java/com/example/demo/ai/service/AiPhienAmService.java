@@ -41,21 +41,12 @@ public class AiPhienAmService {
                 || !TYPES.contains(mimeType)) {
             throw new IllegalArgumentException("File âm thanh không hợp lệ hoặc vượt 10 MiB.");
         }
-        return client
-                .generate(
-                        config.transcriptionModel(),
-                        List.of(
-                                        Map.of(
-                                                        "text",
-                                                        "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information."),
-                                        Map.of(
-                                                        "inlineData",
-                                                        Map.of(
-                                                                        "mimeType",
-                                                                        mimeType,
-                                                                        "data",
-                                                                        Base64.getEncoder()
-                                                                                .encodeToString(
-                                                                                        audio)))));
+        String duLieuMaHoa = Base64.getEncoder().encodeToString(audio);
+        Map<String, String> amThanh = Map.of("mimeType", mimeType, "data", duLieuMaHoa);
+        String huongDan = "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information.";
+        List<Map<String, Object>> noiDung = List.of(
+                Map.of("text", huongDan),
+                Map.of("inlineData", amThanh));
+        return client.generate(config.transcriptionModel(), noiDung);
     }
 }

@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -40,10 +42,17 @@ final class QuyTacKiemPhieuBau {
         int soHon = (int) xepHang.stream().filter(u -> u.soLuotChon() > diemChot).count();
         long soBang = xepHang.stream().filter(u -> u.soLuotChon() == diemChot).count();
         boolean canBauPhu = soHon + soBang > soSuat;
-        List<UngVien> ketQua = xepHang.stream()
-                .map(u -> new UngVien(u.ungVienId(), u.hoTen(), u.soLuotChon(),
-                        trangThaiUngVien(u.soLuotChon(), diemChot, canBauPhu)))
-                .toList();
+        List<UngVien> ketQuaTam = new ArrayList<>();
+        for (UngVien ungVienHienTai : xepHang) {
+            ketQuaTam.add(new UngVien(
+                    ungVienHienTai.ungVienId(),
+                    ungVienHienTai.hoTen(),
+                    ungVienHienTai.soLuotChon(),
+                    trangThaiUngVien(ungVienHienTai.soLuotChon(),
+                    diemChot,
+                    canBauPhu)));
+        }
+        List<UngVien> ketQua = Collections.unmodifiableList(ketQuaTam);
         return new KetQua(ketQua, canBauPhu ? soSuat - soHon : 0);
     }
 

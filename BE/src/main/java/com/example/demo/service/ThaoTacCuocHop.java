@@ -195,8 +195,7 @@ final class ThaoTacCuocHop {
     }
 
     static LichHop lichHienHanh(CuocHop cuocHop) {
-        return cuocHop
-                .getDanhSachLichHop()
+        return cuocHop.getDanhSachLichHop()
                 .stream()
                 .filter(ThaoTacLichHop::daXacNhan)
                 .max(java.util.Comparator.comparing(LichHop::getLichHopId))
@@ -204,10 +203,12 @@ final class ThaoTacCuocHop {
     }
 
     static boolean choXacNhanDoiLich(CuocHop cuocHop) {
-        return cuocHop
-                .getDanhSachLichHop()
-                .stream()
-                .anyMatch(lich -> lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich));
+        for (LichHop lich : cuocHop.getDanhSachLichHop()) {
+            if (lich.isLaLichDoi() && ThaoTacLichHop.dangDeXuat(lich)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean coTheThuHoiLoiMoi(CuocHop cuocHop) {
@@ -287,8 +288,7 @@ final class ThaoTacCuocHop {
             NguoiDung chuTri,
             boolean coKhachNgoai) {
         kiemTraDangLapKeHoach(cuocHop);
-        capNhatThongTin(
-                cuocHop,
+        capNhatThongTin(cuocHop,
                 tieuDe,
                 mucTieu,
                 noiDungDuKien,
@@ -345,8 +345,7 @@ final class ThaoTacCuocHop {
     }
 
     static void dongYTrinhCapTren(CuocHop cuocHop) {
-        kiemTraBuocKeHoach(
-                cuocHop,
+        kiemTraBuocKeHoach(cuocHop,
                 "CHO_TRUONG_NHOM".equals(cuocHop.getBuocXuLyHienTai())
                         ? "CHO_TRUONG_NHOM"
                         : "CHO_TRUONG_PHONG");

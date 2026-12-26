@@ -47,12 +47,11 @@ public class TepPhatHanhService {
     }
 
     private Ban doc(int hopId, String loai, int nguoiDungId, boolean ghi) {
-        var nguoi = taiKhoan.layTaiKhoanHoatDong(nguoiDungId);
-        var hop = (ghi ? hops.findByIdForUpdate(hopId) : hops.findById(hopId))
+        NguoiDung nguoi = taiKhoan.layTaiKhoanHoatDong(nguoiDungId);
+        CuocHop hop = (ghi ? hops.findByIdForUpdate(hopId) : hops.findById(hopId))
                 .orElseThrow(TepPhatHanhService::khongTimThay);
         if (!hops
-                .coQuyenDocVanBanDaPhatHanh(
-                        hopId,
+                .coQuyenDocVanBanDaPhatHanh(hopId,
                         nguoiDungId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)) {
@@ -77,8 +76,7 @@ public class TepPhatHanhService {
                                 b.getLichSuSauPhatHanh(),
                                 b.getNgayPhatHanh(),
                                 LichSuVanBanPhatHanh
-                                        .xem(
-                                                b.getTieuDe(),
+                                        .xem(b.getTieuDe(),
                                                 b.getNoiDungChinhThuc(),
                                                 b.getLichSuSauPhatHanh()),
                                 b::setLichSuSauPhatHanh))
@@ -94,8 +92,7 @@ public class TepPhatHanhService {
                                 k.getLichSuSauPhatHanh(),
                                 k.getNgayPhatHanh(),
                                 LichSuVanBanPhatHanh
-                                        .xem(
-                                                k.getTieuDe(),
+                                        .xem(k.getTieuDe(),
                                                 k.getNoiDung(),
                                                 k.getLichSuSauPhatHanh()),
                                 k::setLichSuSauPhatHanh))
@@ -108,14 +105,13 @@ public class TepPhatHanhService {
     int banPdfHienHanh(CuocHop cuocHop, String loai, Integer nguoiChiaSe) {
         if (nguoiChiaSe != null
                 && !hops
-                        .coQuyenDocVanBanDaPhatHanh(
-                                cuocHop.getCuocHopId(),
+                        .coQuyenDocVanBanDaPhatHanh(cuocHop.getCuocHopId(),
                                 nguoiChiaSe,
                                 LoaiYeuCau.KE_HOACH_CUOC_HOP,
                                 TrangThai.DA_DUYET)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền đọc văn bản");
         }
-        var ban = banDaPhatHanh(cuocHop, loai, null);
+        Ban ban = banDaPhatHanh(cuocHop, loai, null);
         int v = ban.hl().phienBan();
         if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
@@ -136,7 +132,7 @@ public class TepPhatHanhService {
         if (banPdfHienHanh(cuocHop, loai, null) != v) {
             throw khongTimThay();
         }
-        var pdf = banDaPhatHanh(cuocHop, loai, null)
+        LichSuVanBanPhatHanh.PdfChinhThuc pdf = banDaPhatHanh(cuocHop, loai, null)
                 .hl()
                 .lichSu()
                 .stream()
@@ -161,14 +157,14 @@ public class TepPhatHanhService {
 
     @Transactional(readOnly = true)
     public DanhSach danhSach(int hopId, String loai, int nd) {
-        var ban = doc(hopId, loai, nd, false);
+        Ban ban = doc(hopId, loai, nd, false);
         List<Tep> ds = ban
                 .hl()
                 .lichSu()
                 .stream()
                 .filter(m -> m.pdfChinhThuc() != null)
                 .map(m -> {
-                    var pdf = m.pdfChinhThuc();
+                    LichSuVanBanPhatHanh.PdfChinhThuc pdf = m.pdfChinhThuc();
                     return new Tep(
                             m.phienBan(),
                             pdf.tep().tenTep(),
@@ -190,8 +186,8 @@ public class TepPhatHanhService {
 
     @Transactional(readOnly = true)
     public byte[] tai(int hopId, String loai, int nd, int v) {
-        var ban = doc(hopId, loai, nd, false);
-        var pdf = ban
+        Ban ban = doc(hopId, loai, nd, false);
+        LichSuVanBanPhatHanh.PdfChinhThuc pdf = ban
                 .hl()
                 .lichSu()
                 .stream()
@@ -204,7 +200,7 @@ public class TepPhatHanhService {
 
     @Transactional(rollbackFor = IOException.class)
     public void luu(int hopId, String loai, int nd, int v, MultipartFile tep) throws IOException {
-        var ban = doc(hopId, loai, nd, true);
+        Ban ban = doc(hopId, loai, nd, true);
         if (!duocGhi(ban, nd)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền tải lên");
         }
@@ -219,17 +215,14 @@ public class TepPhatHanhService {
                     "Phiên bản đã có PDF chính thức");
         }
         kiemTraPdf(tep);
-        var meta = kho.luu(ban.hop(), ban.nguoi(), loai, tep);
-        var pdf = new LichSuVanBanPhatHanh.PdfChinhThuc(
+        LichSuVanBanPhatHanh.Tep meta = kho.luu(ban.hop(), ban.nguoi(), loai, tep);
+        LichSuVanBanPhatHanh.PdfChinhThuc pdf = new LichSuVanBanPhatHanh.PdfChinhThuc(
                 meta,
                 ban.nguoi().getHoTen(),
                 LocalDateTime.now().toString());
-        ban
-                .capNhatLichSu()
-                .accept(
-                        LichSuVanBanPhatHanh
-                                .ganPdfChinhThuc(
-                                        ban.lichSu(),
+        ban.capNhatLichSu()
+                .accept(LichSuVanBanPhatHanh
+                                .ganPdfChinhThuc(ban.lichSu(),
                                         ban.hl().tieuDe(),
                                         ban.hl().noiDung(),
                                         ban.ngayPhatHanh(),
@@ -242,7 +235,7 @@ public class TepPhatHanhService {
         if (tep == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn tệp PDF");
         }
-        var ten = tep.getOriginalFilename();
+        String ten = tep.getOriginalFilename();
         if (ten == null
                 || ten.length() > 180
                 || ten.contains("/")
@@ -255,7 +248,7 @@ public class TepPhatHanhService {
                     HttpStatus.BAD_REQUEST,
                     "Chọn PDF tối đa 10 MB, tên tối đa 180 ký tự");
         }
-        var data = tep.getBytes();
+        byte[] data = tep.getBytes();
         int start = Math.max(0, data.length - 1024);
         if (data.length < 12
                 || !new String(data, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-")

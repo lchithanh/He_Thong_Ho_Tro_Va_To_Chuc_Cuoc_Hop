@@ -33,6 +33,7 @@ public class AiKiemTraSoLieuService {
         }
     }
 
+    /** Giữ nguyên giá trị chưa biết. Số âm hoặc số vượt miền Integer là dữ liệu sai. */
     private static Integer number(JsonNode nutDuLieu) {
         if (nutDuLieu == null) {
             throw invalid();

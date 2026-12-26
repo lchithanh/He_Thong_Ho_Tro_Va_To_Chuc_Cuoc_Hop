@@ -32,7 +32,7 @@ public class NhatKyThamDuService {
             LocalDateTime thoiDiemHienTai,
             LocalDateTime roiLucTruoc) {
         NguoiDung nguoiDung = thanhVien.getNguoiDung();
-        var moc = new Moc(
+        Moc moc = new Moc(
                 nguoiDungId,
                 nguoiDung == null ? null : nguoiDung.getHoTen(),
                 hanhDong,

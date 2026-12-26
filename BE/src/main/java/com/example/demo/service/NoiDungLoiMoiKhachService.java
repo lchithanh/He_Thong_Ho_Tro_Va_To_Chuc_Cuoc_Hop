@@ -31,14 +31,14 @@ public class NoiDungLoiMoiKhachService {
         return truyVanNoiDungLoiMoiKhach.thuMoi(loiMoi.getKhachMoiCuocHopId()).orElse(null);
     }
 
+    /** Lưu nội dung thư mời để có thể xem lại thông tin đã gửi cho khách. */
     void luuNoiDungThuMoi(
             KhachMoiCuocHop loiMoi,
             String tieuDe,
             NoiDungThuMoi thuMoi,
             TepThuMoi tep) {
         truyVanNoiDungLoiMoiKhach
-                .luuNoiDungThuMoi(
-                        loiMoi.getKhachMoiCuocHopId(),
+                .luuNoiDungThuMoi(loiMoi.getKhachMoiCuocHopId(),
                         tieuDe,
                         thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()
                                 ? "Trân trọng kính mời bạn tham dự cuộc họp."

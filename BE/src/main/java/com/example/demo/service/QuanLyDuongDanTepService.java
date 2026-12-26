@@ -41,6 +41,7 @@ public class QuanLyDuongDanTepService {
         }
     }
 
+    /** Kiểm tra đường dẫn thực tế trước khi cho phép truy cập tệp trong kho. */
     public Path resolve(Path thuMucGoc, String duongDanLuu, boolean batBuocTonTai) {
         if (duongDanLuu == null || duongDanLuu.isBlank()) {
             throw loi(HttpStatus.NOT_FOUND, "Tài liệu chưa có tệp");

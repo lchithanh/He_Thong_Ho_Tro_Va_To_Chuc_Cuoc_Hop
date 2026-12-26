@@ -1,12 +1,14 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.NhacChuanBiCuocHopRepository;
 import com.example.demo.repository.projection.NhacChuanBiCuocHopProjection.Nhac;
@@ -25,9 +27,9 @@ public class NhacChuanBiCuocHop {
     @Transactional
     public void nhac() {
         LocalDateTime thoiDiemHienTai = QuyTacThoiHanHop.bayGio();
-        var danhSach = truyVanNhacChuanBiCuocHop.sapHop(thoiDiemHienTai, thoiDiemHienTai.plusDays(2));
-        var quaHan = truyVanNhacChuanBiCuocHop.quaHan(thoiDiemHienTai, thoiDiemHienTai.minusDays(7));
-        var canNhac = new java.util.ArrayList<>(danhSach);
+        List<Nhac> danhSach = truyVanNhacChuanBiCuocHop.sapHop(thoiDiemHienTai, thoiDiemHienTai.plusDays(2));
+        List<Nhac> quaHan = truyVanNhacChuanBiCuocHop.quaHan(thoiDiemHienTai, thoiDiemHienTai.minusDays(7));
+        ArrayList<Nhac> canNhac = new java.util.ArrayList<>(danhSach);
         canNhac.addAll(quaHan);
         for (Nhac n : canNhac) {
             boolean tre = "NHAC_QUA_HAN_DUYET".equals(n.loai());
@@ -37,7 +39,7 @@ public class NhacChuanBiCuocHop {
             if (inserted == 0) {
                 continue;
             }
-            var hop = cuocHopRepository.getReferenceById(n.cuocHopId());
+            CuocHop hop = cuocHopRepository.getReferenceById(n.cuocHopId());
             String title = switch (n.loai()) {
             case "NHAC_QUA_HAN_DUYET" -> "Hồ sơ đã quá giờ dự kiến họp, chưa duyệt";
             case "NHAC_DUYET_HOP" -> "Nhắc xử lý hồ sơ chờ duyệt";
@@ -45,8 +47,7 @@ public class NhacChuanBiCuocHop {
             default -> "Nhắc chuẩn bị cuộc họp";
             };
             thongBao
-                    .guiTheoId(
-                            hop,
+                    .guiTheoId(hop,
                             null,
                             n.loai(),
                             title,

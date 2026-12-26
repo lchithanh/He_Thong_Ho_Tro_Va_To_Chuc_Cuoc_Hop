@@ -49,13 +49,13 @@ final class BoXepHangLichHop {
             throw new IllegalArgumentException("Thời lượng không hợp lệ");
         }
         List<GoiY> ketQua = new ArrayList<>();
-        var phongTheoSucChua = phong
+        List<Phong> phongTheoSucChua = phong
                 .stream()
                 .filter(p -> p.sucChua() >= soNguoiDuKien)
                 .sorted(Comparator.comparingInt(Phong::sucChua).thenComparingInt(Phong::id))
                 .toList();
         for (int d = 0; d < 5; d++) {
-            var n = ngay.plusDays(d);
+            LocalDate n = ngay.plusDays(d);
             for (LocalDateTime b = n.atTime(8, 0); !b
                     .plusMinutes(phut)
                     .isAfter(n.atTime(17, 0)); b = b.plusMinutes(30)) {
@@ -97,8 +97,7 @@ final class BoXepHangLichHop {
                 }
             }
         }
-        return ketQua
-                .stream()
+        return ketQua.stream()
                 .sorted(Comparator.comparingInt(GoiY::soNguoiBan).thenComparing(GoiY::batDau))
                 .limit(10)
                 .toList();

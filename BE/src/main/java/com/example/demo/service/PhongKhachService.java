@@ -12,6 +12,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KhachMoiCuocHop;
+import com.example.demo.entity.LichHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
 
@@ -107,10 +108,13 @@ public class PhongKhachService {
     }
 
     private DuLieu doc(KhachMoiCuocHop khachMoi) {
-        DuLieu duLieu = khachMoi.getTuongTacKhach() == null
-                ? new DuLieu()
-                : json.readValue(khachMoi.getTuongTacKhach(), DuLieu.class);
-        var lichHienHanh = ThaoTacCuocHop.lichHienHanh(khachMoi.getCuocHop());
+        DuLieu duLieu;
+        if (khachMoi.getTuongTacKhach() == null) {
+            duLieu = new DuLieu();
+        } else {
+            duLieu = json.readValue(khachMoi.getTuongTacKhach(), DuLieu.class);
+        }
+        LichHop lichHienHanh = ThaoTacCuocHop.lichHienHanh(khachMoi.getCuocHop());
         Integer id = lichHienHanh == null ? null : lichHienHanh.getLichHopId();
         // Yêu cầu điểm danh chỉ có hiệu lực với đúng lịch mà khách đã gửi yêu cầu.
         if (!Objects.equals(id, duLieu.lich) || "CO_MAT".equals(khachMoi.getTrangThaiThamDu())) {
@@ -267,12 +271,15 @@ public class PhongKhachService {
             }
         } else if (!laThuKy && !laChuTri)
             throw cam();
-        List<Dong> danhSachKhach = guests
-                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)
-                .stream()
-                .filter(this::thamGia)
-                .map(khachMoi -> taoDongQuanLy(khachMoi, loai))
-                .toList();
+        List<Dong> danhSachKhachTam = new ArrayList<>();
+        for (KhachMoiCuocHop khachMoiCuocHop : guests
+                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)) {
+            if (!thamGia(khachMoiCuocHop)) {
+                continue;
+            }
+            danhSachKhachTam.add(taoDongQuanLy(khachMoiCuocHop, loai));
+        }
+        List<Dong> danhSachKhach = Collections.unmodifiableList(danhSachKhachTam);
         return new QuanLy(laThuKy, laChuTri, danhSachKhach);
     }
 

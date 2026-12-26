@@ -17,7 +17,8 @@ public class KhoHoSoService {
     private final KhoHoSoRepository truyVanKhoHoSo;
 
     public void ghi(int hop, int nd, String ten, boolean xem) {
-        truyVanKhoHoSo.ghiNhatKy(nd, xem ? "XEM_TRUOC" : "TAI_XUONG", hop, ten);
+        String thaoTac = xem ? "XEM_TRUOC" : "TAI_XUONG";
+        truyVanKhoHoSo.ghiNhatKy(nd, thaoTac, hop, ten);
     }
 
     /** Kiểm tra quyền vào phòng trước khi đọc các lần xem hoặc tải của tài khoản. */

@@ -3,6 +3,8 @@ package com.example.demo.service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -72,8 +74,7 @@ public class TaiLieuCuocHopService {
 
     Integer luuTepDeXuat(CuocHop cuocHop, NguoiDung nguoiTaiLen, MultipartFile file) {
         return luuTaiLieuCuocHopService
-                .luuTaiLieu(
-                        cuocHop,
+                .luuTaiLieu(cuocHop,
                         nguoiTaiLen,
                         file,
                         LOAI_DE_XUAT,
@@ -90,23 +91,22 @@ public class TaiLieuCuocHopService {
 
         kiemTraQuyenXemDeXuat(cuocHopId, nguoiDungId);
 
-        return taiLieuDeXuat(cuocHopId)
-                .stream()
-                .map(
-                        taiLieu -> new TaiLieuDeXuatResponse(
-                                taiLieu.getTaiLieuId(),
-                                taiLieu.getTenTaiLieu(),
-                                taiLieu.getTenFileGoc(),
-                                taiLieu.getDinhDangFile(),
-                                taiLieu.getDungLuongByte(),
-                                taiLieu.getNgayTaiLen()))
-                .toList();
+        List<TaiLieuDeXuatResponse> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieu : taiLieuDeXuat(cuocHopId)) {
+            ketQua.add(new TaiLieuDeXuatResponse(
+                    taiLieu.getTaiLieuId(),
+                    taiLieu.getTenTaiLieu(),
+                    taiLieu.getTenFileGoc(),
+                    taiLieu.getDinhDangFile(),
+                    taiLieu.getDungLuongByte(),
+                    taiLieu.getNgayTaiLen()));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     List<TaiLieuCuocHop> taiLieuDeXuat(Integer cuocHopId) {
         return taiLieuCuocHopRepository
-                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                        cuocHopId,
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId,
                         LOAI_DE_XUAT);
     }
 
@@ -244,8 +244,7 @@ public class TaiLieuCuocHopService {
 
         if (!ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)
                 && !phanQuyenCuocHopService
-                        .coQuyenXemChiTietDeXuat(
-                                cuocHop,
+                        .coQuyenXemChiTietDeXuat(cuocHop,
                                 nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -330,11 +329,11 @@ public class TaiLieuCuocHopService {
     private String layDinhDang(String tenFile) {
         int viTriCham = tenFile.lastIndexOf('.');
 
-        return viTriCham >= 0
-                ? tenFile
-                        .substring(viTriCham + 1)
-                        .toLowerCase(Locale.ROOT)
-                : "";
+        if (viTriCham >= 0) {
+            return tenFile.substring(viTriCham + 1).toLowerCase(Locale.ROOT);
+        } else {
+            return "";
+        }
     }
 
     private Path layThuMucUpload() {
@@ -346,8 +345,7 @@ public class TaiLieuCuocHopService {
 
     private Path layDuongDanFile(TaiLieuCuocHop taiLieu) {
         return duongDanTep
-                .resolve(
-                        layThuMucUpload(),
+                .resolve(layThuMucUpload(),
                         taiLieu.getDuongDanFile(),
                         false);
     }
@@ -370,8 +368,7 @@ public class TaiLieuCuocHopService {
             Files.deleteIfExists(file);
         } catch (IOException e) {
             System.getLogger(TaiLieuCuocHopService.class.getName())
-                    .log(
-                            System.Logger.Level.ERROR,
+                    .log(System.Logger.Level.ERROR,
                             "Không thể dọn file: " + file,
                             e);
         }

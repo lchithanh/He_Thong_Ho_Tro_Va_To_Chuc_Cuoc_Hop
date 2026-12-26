@@ -6,6 +6,7 @@ import java.util.concurrent.*;
 import java.util.function.Supplier;
 
 import jakarta.annotation.PreDestroy;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -61,10 +62,10 @@ public class AiTacVuNenService {
     /** Đăng ký và khởi chạy một tác vụ AI nền nếu chưa có tác vụ trùng. */
     public TacVu gui(int hop, int user, String loai, String cheDo, Supplier<?> work) {
         quyen.kiemTra(hop, user);
-        var key = new Khoa(hop, user, loai);
+        Khoa key = new Khoa(hop, user, loai);
         synchronized (jobs) {
             prune();
-            var old = jobs.get(key);
+            TacVu old = jobs.get(key);
             if (busy(old)) {
                 return old;
             }
@@ -73,7 +74,7 @@ public class AiTacVuNenService {
                         HttpStatus.TOO_MANY_REQUESTS,
                         "Hàng đợi AI đang đầy. Hãy thử lại sau.");
             }
-            var j = new TacVu(
+            TacVu j = new TacVu(
                     UUID.randomUUID().toString(),
                     "CHO_XU_LY",
                     cheDo,
@@ -106,12 +107,11 @@ public class AiTacVuNenService {
             quyen.kiemTra(k.hop(), k.user());
             capNhat(k, j, "HOAN_THANH", result, null);
         } catch (AiGeminiException e) {
-            var error = new LinkedHashMap<String, Object>(e.safeBody());
+            LinkedHashMap<String, Object> error = new LinkedHashMap<String, Object>(e.safeBody());
             error.put("httpStatus", e.httpStatus());
             capNhat(k, j, "LOI", null, error);
         } catch (ResponseStatusException e) {
-            capNhat(
-                    k,
+            capNhat(k,
                     j,
                     "LOI",
                     null,
@@ -129,8 +129,7 @@ public class AiTacVuNenService {
                             k.loai(),
                             j.id(),
                             e.getClass().getSimpleName());
-            capNhat(
-                    k,
+            capNhat(k,
                     j,
                     "LOI",
                     null,
@@ -146,7 +145,7 @@ public class AiTacVuNenService {
 
     private void capNhat(Khoa k, TacVu j, String state, Object result, Map<String, Object> error) {
         synchronized (jobs) {
-            var current = jobs.get(k);
+            TacVu current = jobs.get(k);
             if (current == null || !current.id().equals(j.id())) {
                 return;
             }

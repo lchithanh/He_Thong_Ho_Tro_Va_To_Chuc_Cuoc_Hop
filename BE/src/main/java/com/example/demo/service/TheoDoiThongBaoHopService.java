@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.response.TheoDoiThongBaoHopResponses.Muc;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.ThongBaoRepository;
 
@@ -26,13 +28,13 @@ public class TheoDoiThongBaoHopService {
     @Transactional(readOnly = true)
     public List<Muc> xem(Integer id, Integer actor) {
         nguoiDung.layTaiKhoanHoatDong(actor);
-        var hop = cuocHop
+        CuocHop hop = cuocHop
                 .findById(id)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy cuộc họp"));
-        var thuKy = dieuKien.thuKyToChuc(hop);
+        NguoiDung thuKy = dieuKien.thuKyToChuc(hop);
         if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)
                 && (thuKy == null || !Objects.equals(thuKy.getNguoiDungId(), actor))) {
             throw new ResponseStatusException(
@@ -43,8 +45,7 @@ public class TheoDoiThongBaoHopService {
                 .findByCuocHop_CuocHopId(id)
                 .stream()
                 .filter(tb -> quanTrong(tb.getLoaiThongBao()))
-                .sorted(
-                        java.util.Comparator
+                .sorted(java.util.Comparator
                                 .comparing(com.example.demo.entity.ThongBao::getThongBaoId)
                                 .reversed())
                 .map(

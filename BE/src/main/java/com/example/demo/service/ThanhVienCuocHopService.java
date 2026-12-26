@@ -2,7 +2,9 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -67,8 +69,7 @@ public class ThanhVienCuocHopService {
             Integer thuKyId,
             NoiDungThuMoi thuMoi,
             String loaiThamDu) {
-        moiDanhSachThanhVien(
-                cuocHopId,
+        moiDanhSachThanhVien(cuocHopId,
                 java.util.Collections.singletonList(nguoiDuocMoiId),
                 thuKyId,
                 thuMoi,
@@ -131,11 +132,10 @@ public class ThanhVienCuocHopService {
                     .computeIfAbsent(thanhVien.getLoaiThamDu(), k -> new ArrayList<>())
                     .add(thanhVien.getNguoiDung());
         }
-        for (var muc : nguoiNhanTheoLoai.entrySet()) {
+        for (Map.Entry<String, List<NguoiDung>> muc : nguoiNhanTheoLoai.entrySet()) {
             String nhan = QuyTacLoiMoiHop.nhan(muc.getKey());
             thongBaoEmail.moiHop(keHoachMoi, muc.getValue(), thuMoi, nhan);
-            thongBaoService.gui(
-                            cuocHop,
+            thongBaoService.gui(cuocHop,
                             thuKyId,
                             "LOI_MOI_HOP",
                             "Bạn có lời mời họp",
@@ -178,8 +178,7 @@ public class ThanhVienCuocHopService {
         khoiTaoLoiMoi(thanhVien, loai);
         String nhan = QuyTacLoiMoiHop.nhan(loai);
         thongBaoEmail.moiHop(keHoach, List.of(nguoiNhan), thuMoi, nhan);
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         thuKyId,
                         "LOI_MOI_HOP",
                         "Bạn được mời lại tham dự cuộc họp",
@@ -216,8 +215,7 @@ public class ThanhVienCuocHopService {
         }
         thanhVien.setLoaiThamDu(loai);
         thanhVien.setPhienBanLoiMoi(thanhVien.getPhienBanLoiMoi() + 1);
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         thuKyId,
                         "LOI_MOI_HOP",
                         "Đã bổ sung loại tham dự",
@@ -245,8 +243,7 @@ public class ThanhVienCuocHopService {
         }
         NguoiDung nguoiNhan = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocMoiId);
         if (!thongBaoEmail
-                .moiHop(
-                        keHoachMoi,
+                .moiHop(keHoachMoi,
                         List.of(nguoiNhan),
                         thuMoi,
                         QuyTacLoiMoiHop.nhan(loaiThamDu(thanhVien)))) {
@@ -280,8 +277,7 @@ public class ThanhVienCuocHopService {
         }
         thanhVien.setTrangThaiMoi("DA_HUY");
         thanhVien.setPhienBanLoiMoi(thanhVien.getPhienBanLoiMoi() + 1);
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         thuKyId,
                         "LOI_MOI_THU_HOI",
                         "Lời mời họp đã được thu hồi",
@@ -391,33 +387,31 @@ public class ThanhVienCuocHopService {
                     "Bạn không có quyền xem danh sách thành viên cuộc họp này");
         }
         Set<Integer> trungLich = nguoiTrungLich(cuocHop);
-        return thanhVienCuocHopRepository
-                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
-                .stream()
-                .map(
-                        thanhVien -> new ThanhVienCuocHopResponse(
-                                thanhVien.getId().getNguoiDungId(),
-                                thanhVien.getNguoiDung().getHoTen(),
-                                thanhVien.getNguoiDung().getChucVu(),
-                                thanhVien.getNguoiDung().getPhongBan() == null
-                                        ? null
-                                        : thanhVien.getNguoiDung().getPhongBan().getTenPhongBan(),
-                                thanhVien.getVaiTroTaiCuocHop(),
-                                thanhVien.getTrangThaiMoi(),
-                                thanhVien.getTrangThaiThamDu(),
-                                thanhVien.getThoiGianDiemDanh(),
-                                thanhVien.getThoiGianRoiCuocHop(),
-                                thanhVien.getThoiGianTuDiemDanh(),
-                                thanhVien.getThoiGianDoiChieuDiemDanh(),
-                                thanhVien.getNgayMoi(),
-                                trungLich.contains(thanhVien.getId().getNguoiDungId()),
-                                loaiThamDu(thanhVien),
-                                thanhVien.getLoaiPhanHoi(),
-                                thanhVien.getLyDoPhanHoi(),
-                                thanhVien.getThoiGianPhanHoi(),
-                                thanhVien.getPhienBanLoiMoi(),
-                                QuyTacLoiMoiHop.coTheMoiLai(thanhVien)))
-                .toList();
+        List<ThanhVienCuocHopResponse> ketQua = new ArrayList<>();
+        for (ThanhVienCuocHop thanhVien : thanhVienCuocHopRepository
+                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)) {
+            ketQua.add(new ThanhVienCuocHopResponse(
+                    thanhVien.getId().getNguoiDungId(),
+                    thanhVien.getNguoiDung().getHoTen(),
+                    thanhVien.getNguoiDung().getChucVu(),
+                    thanhVien.getNguoiDung().getPhongBan() == null ? null : thanhVien.getNguoiDung().getPhongBan().getTenPhongBan(),
+                    thanhVien.getVaiTroTaiCuocHop(),
+                    thanhVien.getTrangThaiMoi(),
+                    thanhVien.getTrangThaiThamDu(),
+                    thanhVien.getThoiGianDiemDanh(),
+                    thanhVien.getThoiGianRoiCuocHop(),
+                    thanhVien.getThoiGianTuDiemDanh(),
+                    thanhVien.getThoiGianDoiChieuDiemDanh(),
+                    thanhVien.getNgayMoi(),
+                    trungLich.contains(thanhVien.getId().getNguoiDungId()),
+                    loaiThamDu(thanhVien),
+                    thanhVien.getLoaiPhanHoi(),
+                    thanhVien.getLyDoPhanHoi(),
+                    thanhVien.getThoiGianPhanHoi(),
+                    thanhVien.getPhienBanLoiMoi(),
+                    QuyTacLoiMoiHop.coTheMoiLai(thanhVien)));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
@@ -442,15 +436,14 @@ public class ThanhVienCuocHopService {
         YeuCauPheDuyet keHoach = layKeHoachCoTheMoi(cuocHop);
         Set<Integer> dieuHanh = idsDieuHanh(cuocHop, keHoach);
 
-        Set<Integer> idsDaThamGia = thanhVienCuocHopRepository
-                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
-                .stream()
-                .map(thanhVien -> thanhVien.getId().getNguoiDungId())
-                .collect(Collectors.toSet());
+        Set<Integer> idsDaThamGia = new HashSet<>();
+        for (ThanhVienCuocHop thanhVien : thanhVienCuocHopRepository
+                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)) {
+            idsDaThamGia.add(thanhVien.getId().getNguoiDungId());
+        }
 
         Set<Integer> trungLich = nguoiTrungLich(cuocHop);
-        return nguoiDungRepository
-                .findAll()
+        return nguoiDungRepository.findAll()
                 .stream()
                 .filter(NguoiDungHienTaiService::dangHoatDong)
                 .filter(
@@ -478,16 +471,14 @@ public class ThanhVienCuocHopService {
         }
         return new java.util.HashSet<>(
                 thanhVienCuocHopRepository
-                        .timNguoiTrungLich(
-                                cuocHop.getCuocHopId(),
+                        .timNguoiTrungLich(cuocHop.getCuocHopId(),
                                 lich.getThoiGianBatDau(),
                                 lich.getThoiGianKetThuc()));
     }
 
     private Set<Integer> idsDieuHanh(CuocHop cuocHop, YeuCauPheDuyet keHoach) {
         return java.util.stream.Stream
-                .of(
-                        cuocHop.getNguoiChuTri(),
+                .of(cuocHop.getNguoiChuTri(),
                         cuocHop.getThuKyCuocHop(),
                         keHoach == null ? null : keHoach.getThuKyBanGiao())
                 .filter(Objects::nonNull)
@@ -546,8 +537,7 @@ public class ThanhVienCuocHopService {
         thanhVien.setPhienBanLoiMoi(thanhVien.getPhienBanLoiMoi() + 1);
         YeuCauPheDuyet lanTrinh = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
         String hanhDong = moTaPhanHoi(thamDu, trangThaiCu, cachPhanHoi);
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         nguoiDungId,
                         "PHAN_HOI_LOI_MOI",
                         "Có phản hồi lời mời họp",
@@ -574,16 +564,18 @@ public class ThanhVienCuocHopService {
     public List<LoiMoiChoPhanHoiResponse> layLoiMoiChoPhanHoi(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
-        return thanhVienCuocHopRepository
-                .findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoi(
-                        nguoiDungId,
-                        "THAM_DU",
-                        "CHO_PHAN_HOI")
-                .stream()
-                .filter(tv -> ThaoTacCuocHop.coTheLapLich(tv.getCuocHop()))
-                .filter(tv -> coLichKeHoachDaDuyet(tv.getCuocHop()))
-                .map(this::chuyenLoiMoi)
-                .toList();
+        List<LoiMoiChoPhanHoiResponse> ketQua = new ArrayList<>();
+        for (ThanhVienCuocHop thanhVienCuocHop : thanhVienCuocHopRepository
+                .findById_NguoiDungIdAndVaiTroTaiCuocHopAndTrangThaiMoi(nguoiDungId, "THAM_DU", "CHO_PHAN_HOI")) {
+            if (!(ThaoTacCuocHop.coTheLapLich(thanhVienCuocHop.getCuocHop()))) {
+                continue;
+            }
+            if (!(coLichKeHoachDaDuyet(thanhVienCuocHop.getCuocHop()))) {
+                continue;
+            }
+            ketQua.add(chuyenLoiMoi(thanhVienCuocHop));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     private LoiMoiChoPhanHoiResponse chuyenLoiMoi(ThanhVienCuocHop thanhVien) {
@@ -612,15 +604,13 @@ public class ThanhVienCuocHopService {
     boolean coLichKeHoachDaDuyet(CuocHop cuocHop) {
         return ThaoTacCuocHop.coTheLapLich(cuocHop)
                 && ThaoTacCuocHop
-                        .coLichMoiThamDu(
-                                cuocHop,
+                        .coLichMoiThamDu(cuocHop,
                                 layKeHoachMoiNhat(cuocHop.getCuocHopId()));
     }
 
     private YeuCauPheDuyet layKeHoachMoiNhat(Integer cuocHopId) {
         return yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
-                        cuocHopId,
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP)
                 .orElse(null);
     }
@@ -628,9 +618,12 @@ public class ThanhVienCuocHopService {
     void baoCuocHopBatDau(CuocHop cuocHop, Integer nguoiBatDauId) {
         YeuCauPheDuyet lanTrinh = phanCongXuLyKeHoachService
                 .layLanTrinhMoiNhat(cuocHop.getCuocHopId());
-        NguoiDung thuKy = lanTrinh != null && lanTrinh.getThuKyBanGiao() != null
-                ? lanTrinh.getThuKyBanGiao()
-                : phanCongXuLyKeHoachService.layThuKyBanDau(cuocHop.getCuocHopId());
+        NguoiDung thuKy;
+        if (lanTrinh != null && lanTrinh.getThuKyBanGiao() != null) {
+            thuKy = lanTrinh.getThuKyBanGiao();
+        } else {
+            thuKy = phanCongXuLyKeHoachService.layThuKyBanDau(cuocHop.getCuocHopId());
+        }
         themNguoiDieuHanhNeuThieu(cuocHop, cuocHop.getNguoiChuTri(), "CHU_TRI");
         themNguoiDieuHanhNeuThieu(cuocHop, thuKy, "THU_KY_CUOC_HOP");
 
@@ -642,8 +635,7 @@ public class ThanhVienCuocHopService {
                 .filter(ThanhVienCuocHopService::coLoiMoiHopLe)
                 .map(ThanhVienCuocHop::getNguoiDung)
                 .forEach(nguoiNhan::add);
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         nguoiBatDauId,
                         "CUOC_HOP_BAT_DAU",
                         "Cuộc họp đã bắt đầu",

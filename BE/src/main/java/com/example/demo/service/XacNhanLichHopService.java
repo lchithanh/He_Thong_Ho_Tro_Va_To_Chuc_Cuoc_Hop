@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -37,8 +38,7 @@ class XacNhanLichHopService {
         if (phong != null
                 && (!"SAN_SANG".equals(phong.getTrangThai())
                         || !lichHopRepository
-                                .khoaLichTrungPhong(
-                                        phong.getPhongHopId(),
+                                .khoaLichTrungPhong(phong.getPhongHopId(),
                                         lich.getLichHopId(),
                                         lichCuId,
                                         lich.getThoiGianBatDau(),
@@ -59,14 +59,16 @@ class XacNhanLichHopService {
         });
         Integer nguoiDuyetId = nguoiDuyet == null ? null : nguoiDuyet.getNguoiDungId();
         String hanhDong = nguoiDuyet == null ? "TU_CHOT_LICH_MOI" : "PHE_DUYET";
-        String noiDung = nguoiDuyet == null
-                ? "Hệ thống chốt lịch mới sau khi đủ phản hồi đồng ý."
-                : yeuCau == null
-                        ? "Lịch họp đã được xác nhận"
-                        : "Lịch họp được xác nhận cùng kế hoạch";
+        String noiDung;
+        if (nguoiDuyet == null) {
+            noiDung = "Hệ thống chốt lịch mới sau khi đủ phản hồi đồng ý.";
+        } else if (yeuCau == null) {
+                noiDung = "Lịch họp đã được xác nhận";
+            } else {
+                noiDung = "Lịch họp được xác nhận cùng kế hoạch";
+            }
         lichSuPheDuyetService
-                .ghiNhan(
-                        cuocHop.getCuocHopId(),
+                .ghiNhan(cuocHop.getCuocHopId(),
                         lich.getLichHopId(),
                         null,
                         nguoiDuyetId,
@@ -98,8 +100,7 @@ class XacNhanLichHopService {
             }
             ThaoTacLichHop.huyLich(lich, lyDoLich);
             lichSuPheDuyetService
-                    .ghiNhan(
-                            cuocHop.getCuocHopId(),
+                    .ghiNhan(cuocHop.getCuocHopId(),
                             lich.getLichHopId(),
                             null,
                             nguoiThucHien.getNguoiDungId(),
@@ -145,8 +146,7 @@ class XacNhanLichHopService {
             Integer lichCuId = lichCu == null ? lich.getLichHopId() : lichCu.getLichHopId();
             if (!"SAN_SANG".equals(phong.getTrangThai())
                     || lichHopRepository
-                            .existsLichHopTrungKhiThayThe(
-                                    phong.getPhongHopId(),
+                            .existsLichHopTrungKhiThayThe(phong.getPhongHopId(),
                                     lichCuId,
                                     lich.getLichHopId(),
                                     lich.getThoiGianBatDau(),
@@ -160,9 +160,8 @@ class XacNhanLichHopService {
     }
 
     private void kiemTraNguoiVaSucChua(CuocHop cuocHop, LichHop lich, HttpStatus status) {
-        var trung = lichHopRepository
-                .timNguoiDieuHanhTrungLich(
-                        cuocHop.getCuocHopId(),
+        List<String> trung = lichHopRepository
+                .timNguoiDieuHanhTrungLich(cuocHop.getCuocHopId(),
                         lich.getThoiGianBatDau(),
                         lich.getThoiGianKetThuc());
         if (!trung.isEmpty()) {
@@ -215,8 +214,7 @@ class XacNhanLichHopService {
 
     LichHop layLichDaXacNhan(Integer cuocHopId) {
         return lichHopRepository
-                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
-                        cuocHopId,
+                .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(cuocHopId,
                         "DA_XAC_NHAN")
                 .orElse(null);
     }

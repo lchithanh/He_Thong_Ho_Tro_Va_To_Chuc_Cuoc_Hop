@@ -11,6 +11,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.request.NoiDungThuMoi;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
@@ -56,10 +57,9 @@ class ThongBaoEmailCuocHop {
             List<NguoiDung> nguoiDuocMoi,
             NoiDungThuMoi thuMoi,
             String loaiThamDu) {
-        var thongTin = thongTinThuMoi.doc(keHoach);
-        var tep = TepThuMoi.doc(thuMoi.tepDinhKem(), thongTin.lichHopId());
-        return gui(
-                thongTin.lichHopId(),
+        ThongTinThuMoiDaDuyet.DuLieu thongTin = thongTinThuMoi.doc(keHoach);
+        TepThuMoi tep = TepThuMoi.doc(thuMoi.tepDinhKem(), thongTin.lichHopId());
+        return gui(thongTin.lichHopId(),
                 nguoiDuocMoi,
                 thongTin.chuDe(thuMoi),
                 thongTin.noiDungEmail(thuMoi, "anh/chị", thongTin.diaDiem())
@@ -85,8 +85,7 @@ class ThongBaoEmailCuocHop {
         }
         for (NguoiDung nd : batBuoc) {
             trangThaiDoiLich
-                    .xepGui(
-                            lich.getLichHopId(),
+                    .xepGui(lich.getLichHopId(),
                             "NOI_BO",
                             nd.getNguoiDungId(),
                             nd.getEmail(),
@@ -102,8 +101,7 @@ class ThongBaoEmailCuocHop {
                         + lich.getLyDoThayDoi());
         for (NguoiDung nd : chiThongBao) {
             trangThaiDoiLich
-                    .xepGui(
-                            lich.getLichHopId(),
+                    .xepGui(lich.getLichHopId(),
                             "NOI_BO",
                             nd.getNguoiDungId(),
                             nd.getEmail(),
@@ -114,23 +112,22 @@ class ThongBaoEmailCuocHop {
     }
 
     static String huongDanLichCu(LichHop lich) {
-        return ThaoTacLichHop
-                .coTheGiuLichCu(lich.getCuocHop(), lich.getLichThayThe(), LocalDateTime.now())
-                        ? "Lịch cũ vẫn có hiệu lực cho tới khi có quyết định."
-                        : "Lịch cũ không đủ điều kiện sử dụng. Vui lòng chờ thông báo chính thức trước khi tham dự.";
+        if (ThaoTacLichHop.coTheGiuLichCu(lich.getCuocHop(), lich.getLichThayThe(), LocalDateTime.now())) {
+            return "Lịch cũ vẫn có hiệu lực cho tới khi có quyết định.";
+        } else {
+            return "Lịch cũ không đủ điều kiện sử dụng. Vui lòng chờ thông báo chính thức trước khi tham dự.";
+        }
     }
 
     void baoTrangThaiPhong(LichHop lich, String tinhTrang, String huongDan, boolean sanSang) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 sanSang ? "Phòng họp sẵn sàng trở lại" : "Phòng họp không sẵn sàng",
                 "Phòng họp " + tinhTrang + ". " + huongDan);
     }
 
     void deXuatDoiLichKhongThanhCong(LichHop lich, String lyDo) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 "Cần đề xuất lại lịch họp",
                 "Đề xuất dời lịch chưa được thông qua. Lịch cũ không đủ điều kiện sử dụng. "
@@ -138,32 +135,28 @@ class ThongBaoEmailCuocHop {
     }
 
     void giaHanLich(LichHop lich, String lyDo) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 "Gia hạn cuộc họp",
                 "Giờ kết thúc đã được cập nhật. Lý do: " + lyDo);
     }
 
     void giuLichCu(LichHop lich, String lyDo) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 "Giữ lịch họp cũ",
                 "Tiếp tục dùng lịch đã xác nhận. Lý do: " + lyDo);
     }
 
     void xacNhanLich(LichHop lich, boolean coLichCu) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 coLichCu ? "Thay đổi lịch họp" : "Xác nhận lịch họp",
                 "Mở mục Lịch họp trong hệ thống để xem lịch đã xác nhận.");
     }
 
     void huyLich(LichHop lich, String lyDo) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 "Hủy lịch họp",
                 "Lịch ở trên đã bị hủy.\nLý do: " + lyDo
@@ -171,8 +164,7 @@ class ThongBaoEmailCuocHop {
     }
 
     void huyCuocHop(LichHop lich, String lyDo) {
-        bao(
-                lich,
+        bao(lich,
                 nguoiDuocMoi(lich),
                 "Hủy cuộc họp",
                 "Cuộc họp đã bị hủy.\nLý do: " + lyDo);
@@ -208,7 +200,7 @@ class ThongBaoEmailCuocHop {
     }
 
     private String noiDungLich(LichHop lich, String moDau, String huongDan) {
-        var cuocHop = lich.getCuocHop();
+        CuocHop cuocHop = lich.getCuocHop();
         return """
                 %s
 
@@ -219,8 +211,7 @@ class ThongBaoEmailCuocHop {
 
                 %s
                 """
-                .formatted(
-                        moDau,
+                .formatted(moDau,
                         cuocHop.getTieuDe(),
                         gio(lich.getThoiGianBatDau()),
                         gio(lich.getThoiGianKetThuc()),

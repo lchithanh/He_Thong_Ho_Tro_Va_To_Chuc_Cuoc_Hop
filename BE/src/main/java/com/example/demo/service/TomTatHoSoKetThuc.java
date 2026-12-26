@@ -14,6 +14,7 @@ public class TomTatHoSoKetThuc {
         this.truyVanTomTatHoSoKetThuc = truyVanTomTatHoSoKetThuc;
     }
 
+    /** Tổng hợp tình trạng hồ sơ sau khi kết thúc cuộc họp. */
     public SoLieu lay(int hop) {
         return truyVanTomTatHoSoKetThuc.laySoLieu(hop);
     }

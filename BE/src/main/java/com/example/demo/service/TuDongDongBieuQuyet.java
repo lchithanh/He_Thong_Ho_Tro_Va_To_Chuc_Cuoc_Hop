@@ -21,6 +21,7 @@ public class TuDongDongBieuQuyet {
     private final BieuQuyetRepository bieuQuyetRepository;
     private final BieuQuyetService bieuQuyetService;
 
+    /** Xử lý từng phiên đã đến hạn đóng để ghi nhận kết quả biểu quyết. */
     @Scheduled(fixedDelayString = "${app.bieu-quyet.tu-dong-dong-delay-ms:5000}")
     public void dongCacPhienHetHan() {
         LocalDateTime thoiDiemQuet = LocalDateTime.now();

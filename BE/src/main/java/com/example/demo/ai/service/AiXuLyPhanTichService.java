@@ -13,7 +13,12 @@ import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiGeminiResult;
 import com.example.demo.ai.dto.AiHoSoPhanTich;
+import com.example.demo.ai.dto.AiKetQuaPhanTich;
+import com.example.demo.ai.dto.AiNguCanhCuocHop;
+import com.example.demo.ai.dto.AiSoLieuTrichXuat;
+import com.example.demo.ai.dto.AiYeuCauPhanTich;
 import com.example.demo.ai.dto.response.AiXuLyPhanTichResponses.KetQua;
 import com.example.demo.ai.prompt.AiPhanTichPrompt;
 import com.example.demo.ai.repository.AiKetQuaPhanTichRepository;
@@ -55,8 +60,8 @@ public class AiXuLyPhanTichService {
     // No transaction is held across the external request.
     /** Phân tích một phiên âm đã chọn và lưu kết quả theo cuộc họp/người dùng. */
     public KetQua phanTich(int hopId, int userId, int paId, int version) {
-        var input = source.lay(hopId, userId, paId, version);
-        var snapshot = context.lay(hopId, userId);
+        AiYeuCauPhanTich input = source.lay(hopId, userId, paId, version);
+        AiNguCanhCuocHop snapshot = context.lay(hopId, userId);
         if (!config.enabled()) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
@@ -75,7 +80,7 @@ public class AiXuLyPhanTichService {
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI dang ban");
             }
             try {
-                var inputJson = mapper
+                String inputJson = mapper
                         .writeValueAsString(
                                 Map.of(
                                                 "phienAm",
@@ -84,9 +89,8 @@ public class AiXuLyPhanTichService {
                                                 snapshot,
                                                 "promptVersion",
                                                 AiPhanTichPrompt.VERSION));
-                var result = client
-                        .generate(
-                                config.analysisModel(),
+                AiGeminiResult result = client
+                        .generate(config.analysisModel(),
                                 List.of(
                                                 Map.of("text", AiPhanTichPrompt.TEXT),
                                                 Map.of("text", input.noiDung())));
@@ -112,10 +116,10 @@ public class AiXuLyPhanTichService {
                             0,
                             "AI_RESPONSE_INVALID");
                 }
-                var validated = validator
+                AiKetQuaPhanTich validated = validator
                         .kiemTra(mapper.writeValueAsString(envelope.get("duThao")));
-                var extracted = numbers.kiemTra(mapper.writeValueAsString(envelope.get("soLieu")));
-                var output = new AiHoSoPhanTich(
+                AiSoLieuTrichXuat extracted = numbers.kiemTra(mapper.writeValueAsString(envelope.get("soLieu")));
+                AiHoSoPhanTich output = new AiHoSoPhanTich(
                         paId,
                         version,
                         AiPhanTichPrompt.VERSION,

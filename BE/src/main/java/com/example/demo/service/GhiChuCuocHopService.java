@@ -1,5 +1,8 @@
 package com.example.demo.service;
 
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,6 +19,7 @@ import com.example.demo.dto.response.GhiChuCuocHopResponses.DuLieuBanNhap;
 import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
 import com.example.demo.dto.response.GhiChuCuocHopResponses.NguonAi;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
@@ -135,6 +139,16 @@ public class GhiChuCuocHopService {
                     HttpStatus.CONFLICT,
                     "Cuộc họp chưa có ghi chú đã lưu");
         }
+        StringBuilder ghiChu = tongHopNoiDungGhiChu(cacGhiChu);
+        StringBuilder noiDung = new StringBuilder("THÔNG TIN CUỘC HỌP");
+        themThongTinCuocHop(cuocHop, noiDung);
+        themDiemDanhThanhVien(cuocHopId, noiDung);
+
+        themDiemDanhKhachMoi(cuocHopId, noiDung);
+        return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
+    }
+
+    private StringBuilder tongHopNoiDungGhiChu(List<GhiChu> cacGhiChu) {
         StringBuilder ghiChu = new StringBuilder("GHI CHÚ CUỘC HỌP");
         if (cacGhiChu.isEmpty()) {
             ghiChu.append("\nChưa có ghi chú đã lưu.");
@@ -149,16 +163,18 @@ public class GhiChuCuocHopService {
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
         }
-        StringBuilder noiDung = new StringBuilder("THÔNG TIN CUỘC HỌP");
+        return ghiChu;
+    }
+
+    private void themThongTinCuocHop(CuocHop cuocHop, StringBuilder noiDung) {
         themDong(noiDung, "Tên cuộc họp", cuocHop.getTieuDe());
         themDong(noiDung, "Mã cuộc họp", cuocHop.getMaCuocHop());
-        var dinhDangGio = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter dinhDangGio = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         if (cuocHop.getThoiGianBatDauThucTe() != null) {
             themDong(noiDung, "Bắt đầu thực tế", cuocHop.getThoiGianBatDauThucTe().format(dinhDangGio));
         }
         if (cuocHop.getThoiGianKetThucThucTe() != null) {
-            themDong(
-                    noiDung,
+            themDong(noiDung,
                     "Kết thúc thực tế",
                     cuocHop.getThoiGianKetThucThucTe().format(dinhDangGio));
         }
@@ -168,6 +184,9 @@ public class GhiChuCuocHopService {
         if (cuocHop.getThuKyCuocHop() != null) {
             themDong(noiDung, "Thư ký", cuocHop.getThuKyCuocHop().getHoTen());
         }
+    }
+
+    private void themDiemDanhThanhVien(Integer cuocHopId, StringBuilder noiDung) {
         noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
@@ -216,9 +235,11 @@ public class GhiChuCuocHopService {
                     .append(" — ")
                     .append(trangThai);
         }
+    }
 
+    private void themDiemDanhKhachMoi(Integer cuocHopId, StringBuilder noiDung) {
         noiDung.append("\n\nĐIỂM DANH KHÁCH MỜI");
-        var khach = khachMoiRepository
+        List<KhachMoiCuocHop> khach = khachMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)
                 .stream()
                 .filter(
@@ -242,7 +263,7 @@ public class GhiChuCuocHopService {
                 .append(khachVang)
                 .append("; chưa điểm danh: ")
                 .append(khach.size() - khachCoMat - khachVang);
-        for (var k : khach) {
+        for (KhachMoiCuocHop k : khach) {
             String tt = switch (Objects.toString(k.getTrangThaiThamDu(), "")) {
             case "CO_MAT" -> "Có mặt";
             case "VANG_MAT" -> "Vắng mặt";
@@ -258,14 +279,21 @@ public class GhiChuCuocHopService {
             }
             noiDung.append(" — ").append(tt);
         }
-        return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
     }
 
     private List<GhiChu> danhSach(Integer cuocHopId) {
-        return ghiChuRepository.danhSach(cuocHopId).stream()
-                .map(g -> new GhiChu(g.id(), g.chuDe(), g.nguoiPhatBieu(), g.yKienChinh(),
-                        g.noiDungChot(), g.phienBan(), docNguon(g.nguonAi())))
-                .toList();
+        List<GhiChu> ketQua = new ArrayList<>();
+        for (GhiChuCuocHopRepository.DongGhiChu dongGhiChu : ghiChuRepository.danhSach(cuocHopId)) {
+            ketQua.add(new GhiChu(
+                    dongGhiChu.id(),
+                    dongGhiChu.chuDe(),
+                    dongGhiChu.nguoiPhatBieu(),
+                    dongGhiChu.yKienChinh(),
+                    dongGhiChu.noiDungChot(),
+                    dongGhiChu.phienBan(),
+                    docNguon(dongGhiChu.nguonAi())));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     private List<NguonAi> docNguon(String raw) {
@@ -295,8 +323,7 @@ public class GhiChuCuocHopService {
                     throw nguonSai();
                 }
                 int count = ghiChuRepository
-                        .demPhienAm(
-                                cuocHopId,
+                        .demPhienAm(cuocHopId,
                                 n.phienAmId(),
                                 n.phienBan(),
                                 "BAN_GOC".equals(n.loai()) && n.phienBan() == 1 ? 1 : 0);

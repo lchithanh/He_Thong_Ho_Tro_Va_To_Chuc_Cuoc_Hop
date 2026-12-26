@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -169,11 +170,7 @@ public class BauChonService {
     private List<UngVien> ungVienHienThi(Vong vong) {
         if ("DA_HUY".equals(vong.trangThai())) {
             // Phiếu đã nhận được giữ nguyên; không suy diễn người trúng cử của vòng bị dừng.
-            return phieuService
-                    .xepHang(vong.vongBauId())
-                    .stream()
-                    .map(u -> new UngVien(u.ungVienId(), u.hoTen(), u.soLuotChon(), null))
-                    .toList();
+            return anKetQuaTrungCu(phieuService.xepHang(vong.vongBauId()));
         }
         List<UngVien> danhSachUngVien = vongService.ungVien(vong.vongBauId());
         if (List.of("DA_CHOT", "CHO_PHAN_DINH").contains(vong.trangThai())) {
@@ -182,13 +179,19 @@ public class BauChonService {
                         .ketQuaLuot(new QuyTacTongHopBauChon.Luot(vong, danhSachUngVien))
                         .ungVien();
             } catch (IllegalArgumentException ex) {
-                return danhSachUngVien
-                        .stream()
-                        .map(u -> new UngVien(u.ungVienId(), u.hoTen(), u.soLuotChon(), null))
-                        .toList();
+                // Thiếu dữ liệu phân định nên chỉ hiển thị số phiếu.
+                return anKetQuaTrungCu(danhSachUngVien);
             }
         }
         return danhSachUngVien;
+    }
+
+    private List<UngVien> anKetQuaTrungCu(List<UngVien> danhSach) {
+        List<UngVien> ketQua = new ArrayList<>();
+        for (UngVien ungVien : danhSach) {
+            ketQua.add(new UngVien(ungVien.ungVienId(), ungVien.hoTen(), ungVien.soLuotChon(), null));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     private CuocBau timCuocBau(int hopId, int bauId) {
@@ -247,8 +250,7 @@ public class BauChonService {
         }
         truyVanBauChon.ghiDeCu(ungVienId, nguoiId);
         if (cuocHop.getNguoiChuTri() != null) {
-            thongBao.gui(
-                            cuocHop,
+            thongBao.gui(cuocHop,
                             nguoiId,
                             "BAU_CHON_DE_CU_MOI",
                             "Có đề cử ứng viên mới",
@@ -347,9 +349,12 @@ public class BauChonService {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn hình thức bỏ phiếu công khai hoặc kín");
         }
         boolean moDeCu = cauHinhDeCu != null && cauHinhDeCu.choDeCu();
-        List<Nguoi> ungVien = moDeCu && (ungVienIds == null || ungVienIds.isEmpty())
-                ? List.<Nguoi>of()
-                : deCuService.chonUngVien(ungVienIds);
+        List<Nguoi> ungVien;
+        if (moDeCu && (ungVienIds == null || ungVienIds.isEmpty())) {
+            ungVien = List.<Nguoi>of();
+        } else {
+            ungVien = deCuService.chonUngVien(ungVienIds);
+        }
         if (moDeCu
                 && (cauHinhDeCu.gioiHanDeCu() < 1
                         || cauHinhDeCu.gioiHanDeCu() > 20
@@ -362,8 +367,7 @@ public class BauChonService {
         vongService.kiemTraCauHinhVong(cacVong, moDeCu ? Integer.MAX_VALUE : ungVien.size());
         GeneratedKeyHolder khoa = new GeneratedKeyHolder();
         truyVanBauChon
-                .taoCuocBau(
-                        cuocHopId,
+                .taoCuocBau(cuocHopId,
                         tieuDe.strip(),
                         nguoiDungId,
                         moDeCu,
@@ -376,8 +380,7 @@ public class BauChonService {
         for (int i = 0; i < cacVong.size(); i++) {
             CauHinhVong cauHinh = cacVong.get(i);
             truyVanBauChon
-                    .luuCauHinhVong(
-                            cuocBauId,
+                    .luuCauHinhVong(cuocBauId,
                             i + 1,
                             cauHinh.soNguoiDuocChon(),
                             "FREE".equals(cauHinh.kieuLuaChon())
@@ -393,8 +396,7 @@ public class BauChonService {
                 truyVanBauChon.themCuTriDeCu(cuocBauId, n.nguoiDungId());
             }
             thongBao
-                    .guiTheoId(
-                            cuocHop,
+                    .guiTheoId(cuocHop,
                             nguoiDungId,
                             "BAU_CHON_DE_CU_MO",
                             "Đã mở lượt đề cử",
@@ -403,8 +405,7 @@ public class BauChonService {
                             cuTriDeCu.stream().map(Nguoi::nguoiDungId).toList());
         } else {
             vongService
-                    .taoVong(
-                            cuocBauId,
+                    .taoVong(cuocBauId,
                             null,
                             1,
                             cacVong.getFirst(),
@@ -434,8 +435,11 @@ public class BauChonService {
         Vong vong = vongService.timVong(cuocHopId, vongId);
         kiemTraThuTuMoVong(vong, vongId);
 
-        List<Integer> danhSachCuTri = chonNguoiCoMat(cuocHopId, cuTriIds, "người bỏ phiếu")
-                .stream().map(Nguoi::nguoiDungId).toList();
+        List<Integer> danhSachCuTriTam = new ArrayList<>();
+        for (Nguoi nguoi : chonNguoiCoMat(cuocHopId, cuTriIds, "người bỏ phiếu")) {
+            danhSachCuTriTam.add(nguoi.nguoiDungId());
+        }
+        List<Integer> danhSachCuTri = Collections.unmodifiableList(danhSachCuTriTam);
         kiemTraCuTriBauPhu(cuocHopId, vong, danhSachCuTri);
 
         CuocBau cuocBau = timCuocBau(cuocHopId, vong.cuocBauId());
@@ -536,7 +540,11 @@ public class BauChonService {
 
     /** Kiểu FREE vẫn giới hạn lựa chọn trong danh sách ứng viên của vòng và cấm chọn trùng. */
     private void kiemTraLuaChonTrenPhieu(Integer vongId, Vong vong, List<Integer> luaChon) {
-        List<Integer> ungVienHopLe = vongService.ungVien(vongId).stream().map(UngVien::ungVienId).toList();
+        List<Integer> ungVienHopLeTam = new ArrayList<>();
+        for (UngVien ungVienHienTai : vongService.ungVien(vongId)) {
+            ungVienHopLeTam.add(ungVienHienTai.ungVienId());
+        }
+        List<Integer> ungVienHopLe = Collections.unmodifiableList(ungVienHopLeTam);
         int canChon = "FREE".equals(vong.kieuLuaChon()) ? ungVienHopLe.size() : vong.soLuaChonMoiPhieu();
         if (luaChon == null
                 || !QuyTacPhieuBau.hopLe(vong.kieuLuaChon(), canChon, luaChon.size())
@@ -583,13 +591,11 @@ public class BauChonService {
             vongService.capNhatTrangThai(vongId, "CHO_PHAN_DINH");
             int soSuatConLai = ketQua.soSuatConLai();
             vongService
-                    .taoVong(
-                            vong.cuocBauId(),
+                    .taoVong(vong.cuocBauId(),
                             vongId,
                             vong.soVong(),
                             new CauHinhVong(soSuatConLai, soSuatConLai),
-                            ketQua
-                                    .ungVien()
+                            ketQua.ungVien()
                                     .stream()
                                     .filter(u -> "DONG_PHIEU".equals(u.ketQua()))
                                     .map(u -> new UngVienVong(u.ungVienId(), u.hoTen()))
@@ -618,8 +624,7 @@ public class BauChonService {
         }
         cuocBauRepository.dungCacVong(lyDo.strip(), vong.cuocBauId());
         thongBao
-                .guiTheoId(
-                        cuocHop,
+                .guiTheoId(cuocHop,
                         nguoiDungId,
                         "BAU_CHON_MO",
                         "Cuộc bầu dừng khi chưa hoàn tất",
@@ -671,10 +676,14 @@ public class BauChonService {
         if (idsDaChon.size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Danh sách " + vaiTro + " có người bị chọn trùng");
         }
-        List<Nguoi> daChon = danhSachCoMat(cuocHopId)
-                .stream()
-                .filter(nguoi -> idsDaChon.contains(nguoi.nguoiDungId()))
-                .toList();
+        List<Nguoi> daChonTam = new ArrayList<>();
+        for (Nguoi nguoi : danhSachCoMat(cuocHopId)) {
+            if (!(idsDaChon.contains(nguoi.nguoiDungId()))) {
+                continue;
+            }
+            daChonTam.add(nguoi);
+        }
+        List<Nguoi> daChon = Collections.unmodifiableList(daChonTam);
         if (daChon.size() != idsDaChon.size()) {
             throw loi(
                     HttpStatus.BAD_REQUEST,

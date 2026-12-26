@@ -86,6 +86,7 @@ final class ThaoTacBienBan {
         bienBan.setYKienPhanHoi(yKien);
     }
 
+    /** Ghi nhận phản hồi để thư ký biết nội dung cần chỉnh trước khi trình lại. */
     static void traLai(BienBanCuocHop bienBan, String lyDo) {
         kiemTraDangChoDuyet(bienBan);
         bienBan.setTrangThai("BI_TRA_LAI");

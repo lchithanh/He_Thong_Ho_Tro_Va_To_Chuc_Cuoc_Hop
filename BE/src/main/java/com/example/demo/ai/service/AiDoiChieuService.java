@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.ai.dto.*;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
 
 /** Đối chiếu kết quả AI với nội dung nguồn để phát hiện khác biệt cần xác nhận. */
 @Service
@@ -21,7 +22,7 @@ public class AiDoiChieuService {
         for (String noiDung : draft.thongTinCanDoiChieu()) {
             cacMucDoiChieu.add(new AiDoiChieu("noiDungCanDoiChieu", noiDung, null, "CAN_XAC_NHAN"));
         }
-        for (var ketQua : db.ketQuaDaChot()) {
+        for (GoiYKetQuaBienBanResponses.GoiY ketQua : db.ketQuaDaChot()) {
             cacMucDoiChieu.add(new AiDoiChieu(ketQua.ma(), null, ketQua.noiDung(), "CAN_XAC_NHAN"));
         }
         return List.copyOf(cacMucDoiChieu);

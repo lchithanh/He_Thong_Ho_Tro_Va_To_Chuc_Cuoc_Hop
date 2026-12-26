@@ -8,6 +8,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.dto.request.NoiDungThuMoi;
 import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse;
+import com.example.demo.entity.LichHop;
+import com.example.demo.entity.PhongHop;
 import com.example.demo.entity.YeuCauPheDuyet;
 
 /** Đọc nội dung thư mời từ bản chụp của lần duyệt tương ứng. */
@@ -22,15 +24,17 @@ public class ThongTinThuMoiDaDuyet {
 
     ChiTietKeHoachPheDuyetResponse docBanChup(YeuCauPheDuyet yeuCau) {
         String daTrinh = yeuCau.getKeHoachDaTrinh();
-        return daTrinh == null || daTrinh.isBlank()
-                ? PheDuyetKeHoachService.taoBanChup(yeuCau)
-                : objectMapper.readValue(daTrinh, ChiTietKeHoachPheDuyetResponse.class);
+        if (daTrinh == null || daTrinh.isBlank()) {
+            return PheDuyetKeHoachService.taoBanChup(yeuCau);
+        } else {
+            return objectMapper.readValue(daTrinh, ChiTietKeHoachPheDuyetResponse.class);
+        }
     }
 
     DuLieu doc(YeuCauPheDuyet yeuCau) {
-        var banChup = docBanChup(yeuCau);
-        var lich = ThaoTacCuocHop.lichHienHanh(yeuCau.getCuocHop());
-        var phong = lich.getPhongHop();
+        ChiTietKeHoachPheDuyetResponse banChup = docBanChup(yeuCau);
+        LichHop lich = ThaoTacCuocHop.lichHienHanh(yeuCau.getCuocHop());
+        PhongHop phong = lich.getPhongHop();
         String diaDiem = phong == null
                 ? "Họp trực tuyến"
                 : phong.getTenPhongHop()
@@ -63,9 +67,12 @@ public class ThongTinThuMoiDaDuyet {
         }
 
         String noiDungEmail(NoiDungThuMoi thuMoi, String nguoiNhan, String diaDiemGui) {
-            String moDau = thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()
-                    ? "Trân trọng kính mời " + nguoiNhan + " tham dự cuộc họp."
-                    : thuMoi.noiDung().strip();
+            String moDau;
+            if (thuMoi.noiDung() == null || thuMoi.noiDung().isBlank()) {
+                moDau = "Trân trọng kính mời " + nguoiNhan + " tham dự cuộc họp.";
+            } else {
+                moDau = thuMoi.noiDung().strip();
+            }
             return """
                     %s
 
@@ -75,8 +82,7 @@ public class ThongTinThuMoiDaDuyet {
                     Kết thúc: %s (giờ Việt Nam)
                     Địa điểm/Hình thức: %s
                     """
-                    .formatted(
-                            moDau,
+                    .formatted(moDau,
                             tieuDe,
                             noiDung == null || noiDung.isBlank() ? "Chưa ghi nội dung" : noiDung,
                             GIO.format(thoiGianBatDau),

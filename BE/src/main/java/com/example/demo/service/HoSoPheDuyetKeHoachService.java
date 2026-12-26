@@ -48,6 +48,7 @@ public class HoSoPheDuyetKeHoachService {
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
+    /** Khóa yêu cầu khi xử lý để tránh hai quyết định đồng thời trên cùng hồ sơ. */
     YeuCauPheDuyet timVaKhoaYeuCau(CuocHop cuocHop, Integer id) {
         if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu phê duyệt");

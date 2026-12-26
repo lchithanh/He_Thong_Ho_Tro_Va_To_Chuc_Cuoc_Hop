@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -10,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
 import com.example.demo.dto.response.TaiLieuKetLuanResponse;
 import com.example.demo.dto.response.TaiLieuKetLuanResponses.TepKetLuanTaiXuong;
 import com.example.demo.entity.CuocHop;
@@ -60,7 +64,7 @@ public class TaiLieuKetLuanService {
                     "Mã cuộc họp không hợp lệ");
         }
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiTaiLen = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
@@ -88,8 +92,7 @@ public class TaiLieuKetLuanService {
         Path thuMuc = Path.of(thuMucTaiLieuKetLuan).toAbsolutePath().normalize();
 
         return luuTaiLieuCuocHopService
-                .luuTaiLieu(
-                        cuocHop,
+                .luuTaiLieu(cuocHop,
                         nguoiTaiLen,
                         file,
                         LOAI_KET_LUAN,
@@ -103,18 +106,16 @@ public class TaiLieuKetLuanService {
 
         ketLuanCuocHopService.timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
 
-        return taiLieuCuocHopRepository
-                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
-                        cuocHopId,
-                        LOAI_KET_LUAN)
-                .stream()
-                .map(
-                        taiLieu -> new TaiLieuKetLuanResponse(
-                                taiLieu.getTaiLieuId(),
-                                taiLieu.getTenFileGoc(),
-                                taiLieu.getDinhDangFile(),
-                                taiLieu.getDungLuongByte()))
-                .toList();
+        List<TaiLieuKetLuanResponse> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieu : taiLieuCuocHopRepository
+                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId, LOAI_KET_LUAN)) {
+            ketQua.add(new TaiLieuKetLuanResponse(
+                    taiLieu.getTaiLieuId(),
+                    taiLieu.getTenFileGoc(),
+                    taiLieu.getDinhDangFile(),
+                    taiLieu.getDungLuongByte()));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
@@ -140,7 +141,7 @@ public class TaiLieuKetLuanService {
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy tài liệu kết luận"));
 
-        var tep = luuTaiLieuCuocHopService.docTep(taiLieu, Path.of(thuMucTaiLieuKetLuan));
+        LuuTaiLieuCuocHopResponses.TepTaiLieu tep = luuTaiLieuCuocHopService.docTep(taiLieu, Path.of(thuMucTaiLieuKetLuan));
         return new TepKetLuanTaiXuong(tep.tenFile(), tep.noiDung());
     }
 }

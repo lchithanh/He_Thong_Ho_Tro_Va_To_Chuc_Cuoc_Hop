@@ -38,19 +38,7 @@ public class PhieuBauChonService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void luuPhieu(int vongId, int nguoiDungId, List<Integer> luaChon, String cheDo) {
         if ("AN_DANH".equals(cheDo)) {
-            // Biên nhận chỉ xác nhận đã gửi. Phiếu chứa mã ngẫu nhiên, không có khóa nối đến cử tri.
-            int daNhan = truyVanPhieuBauChon.danhDauDaBoPhieuKin(vongId, nguoiDungId);
-            // Chỉ tiếp tục khi thao tác ghi nhận quyền bỏ phiếu tác động đúng một dòng.
-            if (daNhan != 1) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Đã gửi phiếu hoặc không thuộc danh sách cử tri");
-            }
-            String maPhieu = UUID.randomUUID().toString();
-            truyVanPhieuBauChon.luuPhieuKin(vongId, maPhieu);
-            for (Integer id : luaChon) {
-                truyVanPhieuBauChon.luuLuaChonKin(vongId, maPhieu, id);
-            }
+            luuPhieuKin(vongId, nguoiDungId, luaChon);
             return;
         }
         if (!"CONG_KHAI".equals(cheDo) && !"LICH_SU".equals(cheDo)) {
@@ -58,6 +46,26 @@ public class PhieuBauChonService {
                     HttpStatus.CONFLICT,
                     "Hình thức cuộc bầu không hợp lệ");
         }
+        luuPhieuCongKhai(vongId, nguoiDungId, luaChon);
+    }
+
+    private void luuPhieuKin(int vongId, int nguoiDungId, List<Integer> luaChon) {
+        // Biên nhận chỉ xác nhận đã gửi. Phiếu chứa mã ngẫu nhiên, không có khóa nối đến cử tri.
+        int daNhan = truyVanPhieuBauChon.danhDauDaBoPhieuKin(vongId, nguoiDungId);
+        // Chỉ tiếp tục khi thao tác ghi nhận quyền bỏ phiếu tác động đúng một dòng.
+        if (daNhan != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Đã gửi phiếu hoặc không thuộc danh sách cử tri");
+        }
+        String maPhieu = UUID.randomUUID().toString();
+        truyVanPhieuBauChon.luuPhieuKin(vongId, maPhieu);
+        for (Integer id : luaChon) {
+            truyVanPhieuBauChon.luuLuaChonKin(vongId, maPhieu, id);
+        }
+    }
+
+    private void luuPhieuCongKhai(int vongId, int nguoiDungId, List<Integer> luaChon) {
         String maPhieu = UUID.randomUUID().toString();
         truyVanPhieuBauChon.luuPhieuCongKhai(vongId, maPhieu, nguoiDungId);
         for (Integer id : luaChon) {

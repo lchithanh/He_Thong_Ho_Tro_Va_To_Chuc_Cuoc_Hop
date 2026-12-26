@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -11,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.*;
 import com.example.demo.dto.response.*;
+import com.example.demo.dto.response.PhongHopResponse;
 import com.example.demo.entity.PhongHop;
 import com.example.demo.model.TrangThaiPhongHopThayDoi;
 import com.example.demo.repository.LichHopRepository;
@@ -49,11 +52,11 @@ public class PhongHopService {
 
     // 1. Lấy danh sách phòng họp
     public List<PhongHopResponse> layDanhSachPhongHop() {
-        return phongHopRepository
-                .findAll()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        List<PhongHopResponse> ketQua = new ArrayList<>();
+        for (PhongHop phongHop : phongHopRepository.findAll()) {
+            ketQua.add(toResponse(phongHop));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // 2. Lấy chi tiết phòng họp
@@ -100,8 +103,7 @@ public class PhongHopService {
         String tenMoi = request.tenPhongHop().trim();
 
         if (phongHopRepository
-                .existsByTenPhongHopIgnoreCaseAndPhongHopIdNot(
-                        tenMoi,
+                .existsByTenPhongHopIgnoreCaseAndPhongHopIdNot(tenMoi,
                         phongHopId)) {
 
             throw new ResponseStatusException(

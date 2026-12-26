@@ -38,7 +38,7 @@ public class DongBoKhach {
 
     public SseEmitter theoDoi(String token) {
         int id = taiKhoan.chuPhien(token);
-        var s = new SseEmitter(55000L);
+        SseEmitter s = new SseEmitter(55000L);
         s.onCompletion(() -> kenh.remove(s));
         s.onError(e -> kenh.remove(s));
         s.onTimeout(() -> {

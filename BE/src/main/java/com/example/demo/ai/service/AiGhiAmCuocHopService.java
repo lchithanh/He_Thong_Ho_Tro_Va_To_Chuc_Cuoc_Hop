@@ -1,6 +1,7 @@
 package com.example.demo.ai.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -45,7 +46,7 @@ public class AiGhiAmCuocHopService {
                     "File phải từ 1 byte đến 10 MiB");
         }
         byte[] data;
-        try (var in = file.getInputStream()) {
+        try (InputStream in = file.getInputStream()) {
             data = in.readNBytes(AiPhienAmService.MAX_AUDIO_BYTES + 1);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không đọc được file");

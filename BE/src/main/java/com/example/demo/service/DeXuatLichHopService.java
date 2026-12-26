@@ -39,8 +39,7 @@ public class DeXuatLichHopService {
         PhongHop phong = null;
         if (request.phongHopId() != null) {
             phong = lichHopService.timPhongHop(request.phongHopId());
-            lichHopService.kiemTraTrungLichDeXuat(
-                            cuocHop.getCuocHopId(),
+            lichHopService.kiemTraTrungLichDeXuat(cuocHop.getCuocHopId(),
                             request.phongHopId(),
                             -1,
                             request.thoiGianBatDau(),
@@ -50,8 +49,7 @@ public class DeXuatLichHopService {
         LichHop lich = ThaoTacCuocHop
                 .thucHien(
                         () -> ThaoTacLichHop
-                                .taoDeXuat(
-                                        cuocHop,
+                                .taoDeXuat(cuocHop,
                                         phongDaChon,
                                         nguoiDeXuat,
                                         request.thoiGianBatDau(),
@@ -86,8 +84,7 @@ public class DeXuatLichHopService {
         PhongHop phong = null;
         if (request.phongHopId() != null) {
             phong = lichHopService.timPhongHop(request.phongHopId());
-            lichHopService.kiemTraTrungLichDeXuat(
-                            cuocHop.getCuocHopId(),
+            lichHopService.kiemTraTrungLichDeXuat(cuocHop.getCuocHopId(),
                             request.phongHopId(),
                             lichHopId,
                             request.thoiGianBatDau(),
@@ -102,9 +99,8 @@ public class DeXuatLichHopService {
             }
             ThaoTacLichHop.dongLichThuocKeHoachBiTuChoi(lich);
             ThaoTacCuocHop.moLaiKeHoachBiTuChoi(cuocHop);
-            var lichMoi = ThaoTacLichHop
-                    .taoDeXuat(
-                            cuocHop,
+            LichHop lichMoi = ThaoTacLichHop
+                    .taoDeXuat(cuocHop,
                             phong,
                             lichHopService.timNguoiDung(nguoiDungId),
                             request.thoiGianBatDau(),
@@ -119,8 +115,7 @@ public class DeXuatLichHopService {
         ThaoTacCuocHop
                 .thucHien(
                         () -> ThaoTacLichHop
-                                .capNhatLich(
-                                        lichDaKhoa,
+                                .capNhatLich(lichDaKhoa,
                                         phongDaChon,
                                         request.thoiGianBatDau(),
                                         request.thoiGianKetThuc(),

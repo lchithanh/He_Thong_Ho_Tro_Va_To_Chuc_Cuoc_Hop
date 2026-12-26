@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.dto.response.MoRongKetLuanResponses.PhienBan;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.repository.PhienBanKetLuanRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ public class MoRongKetLuanService {
 
     @Transactional(readOnly = true)
     public List<PhienBan> lichSu(Integer hop, Integer nd) {
-        var ketLuan = ketLuanService.timKetLuanDuocXem(hop, nd);
+        KetLuanCuocHop ketLuan = ketLuanService.timKetLuanDuocXem(hop, nd);
         quyen.kiemTraQuyenDoiChieu(ketLuan.getCuocHop(), nd);
         return phienBanKetLuanRepository.layPhienBan(ketLuan.getKetLuanId());
     }

@@ -7,14 +7,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.ai.client.AiGeminiClient;
 import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiGeminiResult;
 import com.example.demo.ai.dto.AiNguCanhCuocHop;
 import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses.DuThao;
 import com.example.demo.ai.dto.response.AiSoanThaoBienBanResponses.Nguon;
 import com.example.demo.ai.exception.AiGeminiException;
+import com.example.demo.ai.repository.AiPhienAmRepository;
 import com.example.demo.ai.repository.AiSoanThaoBienBanRepository;
 import com.example.demo.dto.response.GhiChuCuocHopResponses;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
@@ -79,13 +82,13 @@ public class AiSoanThaoBienBanService {
         }
         boolean deep = CHUYEN_SAU.equals(mode);
         permissions.kiemTra(hopId, userId);
-        var meeting = context.lay(hopId, userId);
+        AiNguCanhCuocHop meeting = context.lay(hopId, userId);
         if (!"DA_KET_THUC".equals(meeting.trangThai())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Chỉ tạo dự thảo biên bản sau khi cuộc họp kết thúc.");
         }
-        var processing = local ? activeLocal : active;
+        Set<Integer> processing = local ? activeLocal : active;
         if (!processing.add(hopId)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -98,47 +101,20 @@ public class AiSoanThaoBienBanService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI đang bận.");
         }
         try {
-            var noteRows = notes.xem(hopId, userId);
-            var transcriptRows = deep
-                    ? transcripts.danhSach(hopId, userId)
-                    : List.<com.example.demo.ai.repository.AiPhienAmRepository.PhienAm>of();
-            var sourceIds = new ArrayList<String>();
-            var noteData = noteRows.stream().map(n -> {
-                sourceIds.add("GC-" + n.ghiChuId() + "-V" + n.phienBan());
-                return Map
-                        .of(
-                                "maNguon",
-                                "GC-" + n.ghiChuId(),
-                                "phienBan",
-                                n.phienBan(),
-                                "chuDe",
-                                Objects.toString(n.chuDe(), ""),
-                                "nguoiPhatBieu",
-                                Objects.toString(n.nguoiPhatBieu(), ""),
-                                "yKienChinh",
-                                Objects.toString(n.yKienChinh(), ""),
-                                "noiDungChot",
-                                Objects.toString(n.noiDungChot(), ""));
-            }).toList();
-            var transcriptData = transcriptRows.stream().map(t -> {
-                sourceIds.add("PA-" + t.phienAmId() + "-V" + t.phienBan());
-                String edited = t.noiDungHieuChinh();
-                String body = edited != null && !edited.isBlank() ? edited : t.noiDungGoc();
-                return Map
-                        .of(
-                                "maNguon",
-                                "PA-" + t.phienAmId(),
-                                "ghiAmId",
-                                t.ghiAmId(),
-                                "phienBan",
-                                t.phienBan(),
-                                "daHieuChinh",
-                                edited != null && !edited.isBlank(),
-                                "noiDung",
-                                Objects.toString(body, ""));
-            }).toList();
-            var finalizedResults = meeting.ketQuaDaChot();
-            finalizedResults.forEach(r -> sourceIds.add(r.ma()));
+            List<GhiChuCuocHopResponses.GhiChu> noteRows = notes.xem(hopId, userId);
+            List<AiPhienAmRepository.PhienAm> transcriptRows;
+            if (deep) {
+                transcriptRows = transcripts.danhSach(hopId, userId);
+            } else {
+                transcriptRows = List.<com.example.demo.ai.repository.AiPhienAmRepository.PhienAm>of();
+            }
+            List<String> sourceIds = new ArrayList<>();
+            List<Map<String, Object>> noteData = taoNguonGhiChu(noteRows, sourceIds);
+            List<Map<String, Object>> transcriptData = taoNguonPhienAm(transcriptRows, sourceIds);
+            List<GoiY> finalizedResults = meeting.ketQuaDaChot();
+            for (GoiY ketQua : finalizedResults) {
+                sourceIds.add(ketQua.ma());
+            }
             if (noteData.isEmpty() && transcriptData.isEmpty() && finalizedResults.isEmpty()) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -169,45 +145,39 @@ public class AiSoanThaoBienBanService {
                                                     .entry(
                                                             "thoiGianBatDau",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting.batDauThucTe(),
+                                                                    .toString(meeting.batDauThucTe(),
                                                                             "")),
                                             Map
                                                     .entry(
                                                             "thoiGianKetThuc",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting.ketThucThucTe(),
+                                                                    .toString(meeting.ketThucThucTe(),
                                                                             "")),
                                             Map
                                                     .entry(
                                                             "tongMoi",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting
+                                                                    .toString(meeting
                                                                                     .tongMoiHienTai(),
                                                                             "")),
                                             Map
                                                     .entry(
                                                             "coMat",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting.coMatHienTai(),
+                                                                    .toString(meeting.coMatHienTai(),
                                                                             "")),
                                             Map
                                                     .entry(
                                                             "tongMoiKhiBatDau",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting
+                                                                    .toString(meeting
                                                                                     .tongMoiKhiBatDau(),
                                                                             "")),
                                             Map
                                                     .entry(
                                                             "coMatKhiBatDau",
                                                             Objects
-                                                                    .toString(
-                                                                            meeting
+                                                                    .toString(meeting
                                                                                     .coMatKhiBatDau(),
                                                                             "")),
                                             Map.entry("khachNgoai", meeting.khachNgoai()),
@@ -234,15 +204,18 @@ public class AiSoanThaoBienBanService {
                                 : "Ghi chú quá dài cho chế độ nhanh. Hãy rút gọn hoặc chọn chuyên sâu.");
             }
 
-            var nguon = new Nguon(
+            Nguon nguon = new Nguon(
                     noteRows.size(),
                     transcriptRows.size(),
                     finalizedResults.size(),
                     canGoiAI ? aiInput.length() : 0,
                     List.copyOf(sourceIds));
-            var cached = taoLai
-                    ? Optional.<DuThao>empty()
-                    : timBanCu(hopId, userId, fingerprint, nguon, mode);
+            Optional<DuThao> cached;
+            if (taoLai) {
+                cached = Optional.<DuThao>empty();
+            } else {
+                cached = timBanCu(hopId, userId, fingerprint, nguon, mode);
+            }
             String model;
             String draft;
             String canhBao = null;
@@ -279,9 +252,8 @@ public class AiSoanThaoBienBanService {
                         """ + (deep
                             ? "Tổng hợp diễn biến và các ý chính trong phiên âm, tránh lặp."
                             : "Tóm tắt các ý chính từ ghi chú; ưu tiên khoảng 400–700 từ hoặc ngắn hơn.");
-                    var result = client
-                            .generateMinutes(
-                                    config.analysisModel(),
+                    AiGeminiResult result = client
+                            .generateMinutes(config.analysisModel(),
                                     List.of(
                                                     Map.of("text", prompt),
                                                     Map.of("text", aiInput)),
@@ -348,9 +320,47 @@ public class AiSoanThaoBienBanService {
     }
 
     // Giữ thứ tự khóa ổn định khi so sánh dữ liệu nguồn giữa các lần chạy.
+    /** Kèm phiên bản để phát hiện ghi chú bị sửa trong lúc tạo dự thảo. */
+    private List<Map<String, Object>> taoNguonGhiChu(
+            List<GhiChuCuocHopResponses.GhiChu> danhSach, List<String> maNguon) {
+        List<Map<String, Object>> ketQua = new ArrayList<>();
+        for (GhiChuCuocHopResponses.GhiChu ghiChu : danhSach) {
+            String ma = "GC-" + ghiChu.ghiChuId();
+            maNguon.add(ma + "-V" + ghiChu.phienBan());
+            ketQua.add(Map.of(
+                    "maNguon", ma,
+                    "phienBan", ghiChu.phienBan(),
+                    "chuDe", Objects.toString(ghiChu.chuDe(), ""),
+                    "nguoiPhatBieu", Objects.toString(ghiChu.nguoiPhatBieu(), ""),
+                    "yKienChinh", Objects.toString(ghiChu.yKienChinh(), ""),
+                    "noiDungChot", Objects.toString(ghiChu.noiDungChot(), "")));
+        }
+        return List.copyOf(ketQua);
+    }
+
+    /** Ưu tiên bản đã hiệu chỉnh khi người dùng đã sửa nội dung phiên âm. */
+    private List<Map<String, Object>> taoNguonPhienAm(
+            List<AiPhienAmRepository.PhienAm> danhSach, List<String> maNguon) {
+        List<Map<String, Object>> ketQua = new ArrayList<>();
+        for (AiPhienAmRepository.PhienAm phienAm : danhSach) {
+            String ma = "PA-" + phienAm.phienAmId();
+            maNguon.add(ma + "-V" + phienAm.phienBan());
+            String banSua = phienAm.noiDungHieuChinh();
+            boolean daSua = banSua != null && !banSua.isBlank();
+            String noiDung = daSua ? banSua : phienAm.noiDungGoc();
+            ketQua.add(Map.of(
+                    "maNguon", ma,
+                    "ghiAmId", phienAm.ghiAmId(),
+                    "phienBan", phienAm.phienBan(),
+                    "daHieuChinh", daSua,
+                    "noiDung", Objects.toString(noiDung, "")));
+        }
+        return List.copyOf(ketQua);
+    }
+
     private static Object onDinh(Object value) {
         if (value instanceof Map<?, ?> map) {
-            var ordered = new TreeMap<String, Object>();
+            TreeMap<String, Object> ordered = new TreeMap<String, Object>();
             map.forEach((key, v) -> ordered.put(key.toString(), onDinh(v)));
             return ordered;
         }
@@ -362,13 +372,11 @@ public class AiSoanThaoBienBanService {
 
     private static String dauVanTay(String source) {
         try {
-            return HexFormat
-                    .of()
+            return HexFormat.of()
                     .formatHex(
                             java.security.MessageDigest.getInstance("SHA-256")
                                     .digest(
-                                            source.getBytes(
-                                                            java.nio.charset.StandardCharsets.UTF_8)));
+                                            source.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 không khả dụng", e);
         }
@@ -381,12 +389,11 @@ public class AiSoanThaoBienBanService {
             Nguon nguon,
             String mode) {
         return truyVanAiSoanThaoBienBan
-                .timBanCu(
-                        hopId,
+                .timBanCu(hopId,
                         userId,
                         fingerprint,
                         (rs, row) -> {
-                            var meta = json.readTree(rs.getString("noi_dung_dau_vao"));
+                            JsonNode meta = json.readTree(rs.getString("noi_dung_dau_vao"));
                             return new DuThao(
                                     rs.getInt("ket_qua_ai_id"),
                                     meta.path("modelThucTe").asText("Dự thảo đã lưu"),
@@ -402,9 +409,9 @@ public class AiSoanThaoBienBanService {
 
     /** A deterministic compilation: preserve recorded speech and confirmed-note categories, never invent a conclusion. */
     static String tongHopHeThong(List<GhiChuCuocHopResponses.GhiChu> rows) {
-        var discussion = new StringBuilder();
-        var conclusions = new StringBuilder();
-        for (var n : rows) {
+        StringBuilder discussion = new StringBuilder();
+        StringBuilder conclusions = new StringBuilder();
+        for (GhiChuCuocHopResponses.GhiChu n : rows) {
             String name = Objects.toString(n.nguoiPhatBieu(), "").strip();
             if (name.isBlank()) {
                 name = "Chưa xác định người phát biểu";
@@ -425,8 +432,7 @@ public class AiSoanThaoBienBanService {
         }
         discussion.append("\nKết luận ghi nhận, cần thư ký xác nhận:\n");
         return discussion
-                .append(
-                        conclusions.isEmpty()
+                .append(conclusions.isEmpty()
                                 ? "[CẦN THƯ KÝ BỔ SUNG: Kết luận của chủ trì]"
                                 : conclusions.toString())
                 .toString();
@@ -436,7 +442,7 @@ public class AiSoanThaoBienBanService {
             AiNguCanhCuocHop meeting,
             String discussion,
             List<GoiY> results) {
-        var out = new StringBuilder("BIÊN BẢN CUỘC HỌP\n")
+        StringBuilder out = new StringBuilder("BIÊN BẢN CUỘC HỌP\n")
                 .append(Objects.toString(meeting.tieuDe(), "[CẦN THƯ KÝ BỔ SUNG: Tiêu đề]"))
                 .append("\nBắt đầu: ")
                 .append(Objects.toString(meeting.batDauThucTe(), "[CẦN BỔ SUNG]"))
@@ -482,15 +488,14 @@ public class AiSoanThaoBienBanService {
     public List<DuThao> lichSu(int hopId, int userId) {
         permissions.kiemTra(hopId, userId);
         return truyVanAiSoanThaoBienBan
-                .lichSu(
-                        hopId,
+                .lichSu(hopId,
                         userId,
                         (rs, row) -> {
                             try {
-                                var input = json.readTree(rs.getString("noi_dung_dau_vao"));
-                                var notes = input.path("ghiChu").size();
-                                var transcript = input.path("phienAm").size();
-                                var results = input.path("ketQuaBieuQuyetBauChonDaChot").size();
+                                JsonNode input = json.readTree(rs.getString("noi_dung_dau_vao"));
+                                int notes = input.path("ghiChu").size();
+                                int transcript = input.path("phienAm").size();
+                                int results = input.path("ketQuaBieuQuyetBauChonDaChot").size();
                                 String mode = input.path("cheDo").asText("LICH_SU");
                                 return new DuThao(
                                         rs.getInt("ket_qua_ai_id"),

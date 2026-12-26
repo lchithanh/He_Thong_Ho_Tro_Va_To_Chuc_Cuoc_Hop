@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -128,11 +130,11 @@ public class PhanCongThuKyService {
 
         kiemTraQuyenAdmin(nguoiDangNhapId);
 
-        return phanCongThuKyRepository
-                .findAllByOrderByNgayPhanCongDesc()
-                .stream()
-                .map(this::chuyenSangResponse)
-                .toList();
+        List<PhanCongThuKyResponse> ketQua = new ArrayList<>();
+        for (PhanCongThuKy phanCongThuKy : phanCongThuKyRepository.findAllByOrderByNgayPhanCongDesc()) {
+            ketQua.add(chuyenSangResponse(phanCongThuKy));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // ADMIN xem phân công của một lãnh đạo/trưởng phòng.
@@ -166,11 +168,12 @@ public class PhanCongThuKyService {
                     "Không tìm thấy người dùng");
         }
 
-        return phanCongThuKyRepository
-                .findByThuKy_NguoiDungIdOrderByNgayPhanCongDesc(thuKyId)
-                .stream()
-                .map(this::chuyenSangResponse)
-                .toList();
+        List<PhanCongThuKyResponse> ketQua = new ArrayList<>();
+        for (PhanCongThuKy phanCongThuKy : phanCongThuKyRepository
+                .findByThuKy_NguoiDungIdOrderByNgayPhanCongDesc(thuKyId)) {
+            ketQua.add(chuyenSangResponse(phanCongThuKy));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // Chỉ hủy quan hệ mặc định, không xóa tài khoản hay thành viên cuộc họp.
@@ -194,12 +197,10 @@ public class PhanCongThuKyService {
                     "Bạn chưa đăng nhập");
         }
 
-        nguoiDungHienTaiService.layTaiKhoanHoatDong(
-                        nguoiDangNhapId);
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
 
         if (!phanQuyenCuocHopService
-                .coVaiTro(
-                        nguoiDangNhapId,
+                .coVaiTro(nguoiDangNhapId,
                         "ADMIN")) {
 
             throw new ResponseStatusException(

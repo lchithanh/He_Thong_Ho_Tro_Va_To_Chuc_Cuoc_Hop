@@ -1,11 +1,16 @@
 package com.example.demo.ai.service;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.ai.dto.AiNguCanhCuocHop;
+import com.example.demo.dto.response.DieuKienBatDauResponses;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.service.DieuKienBatDauService;
 import com.example.demo.service.GoiYKetQuaBienBanService;
@@ -33,15 +38,15 @@ public class AiNguCanhCuocHopService {
     @Transactional(readOnly = true)
     public AiNguCanhCuocHop lay(int hopId, int userId) {
         permissions.kiemTra(hopId, userId);
-        var hop = meetings
+        CuocHop hop = meetings
                 .findById(hopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Khong tim thay cuoc hop"));
         // Read-only source, independent of minutes publication.
-        var finalized = results.layNguonChoAi(hopId, userId);
-        var counts = attendance.tongHopChoAi(hop, userId);
+        List<GoiYKetQuaBienBanResponses.GoiY> finalized = results.layNguonChoAi(hopId, userId);
+        DieuKienBatDauResponses.TongHopThamDu counts = attendance.tongHopChoAi(hop, userId);
         return new AiNguCanhCuocHop(
                 hopId,
                 hop.getTieuDe(),

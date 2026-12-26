@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -12,14 +14,24 @@ final class QuyTacKetThucCuocHop {
 
     static List<Luot> luotCanXuLy(List<Luot> cacLuot) {
         List<String> trangThaiCanXuLy = List.of("NHAP", "DANG_MO", "CHO_PHAN_DINH");
-        List<Luot> dangCho = cacLuot.stream()
-                .filter(luot -> trangThaiCanXuLy.contains(luot.trangThai()))
-                .toList();
+        List<Luot> dangChoTam = new ArrayList<>();
+        for (Luot luotHienTai : cacLuot) {
+            if (!(trangThaiCanXuLy.contains(luotHienTai.trangThai()))) {
+                continue;
+            }
+            dangChoTam.add(luotHienTai);
+        }
+        List<Luot> dangCho = Collections.unmodifiableList(dangChoTam);
 
         // Nếu đã có lượt phân định tiếp theo, chỉ hiển thị lượt mà chủ trì cần xử lý.
-        List<Luot> hienThi = dangCho.stream()
-                .filter(luot -> !daCoLuotPhanDinh(luot, dangCho))
-                .toList();
+        List<Luot> hienThiTam = new ArrayList<>();
+        for (Luot luotHienTai : dangCho) {
+            if (daCoLuotPhanDinh(luotHienTai, dangCho)) {
+                continue;
+            }
+            hienThiTam.add(luotHienTai);
+        }
+        List<Luot> hienThi = Collections.unmodifiableList(hienThiTam);
 
         // Chuỗi tham chiếu vòng có thể làm mất hết các lượt. Khi đó vẫn phải chặn kết thúc họp.
         return hienThi.isEmpty() ? dangCho : hienThi;

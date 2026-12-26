@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.LichSuPheDuyet;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.PhongHop;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.entity.YeuCauPheDuyet;
@@ -57,8 +59,7 @@ public class PheDuyetKeHoachService {
             String ghiChuTrinh,
             Integer lanhDaoDuyetId) {
         return quyTrinhKeHoachService
-                .trinhKeHoachCuocHop(
-                        cuocHopId,
+                .trinhKeHoachCuocHop(cuocHopId,
                         lichHopId,
                         nguoiTrinhId,
                         ghiChuTrinh,
@@ -73,8 +74,7 @@ public class PheDuyetKeHoachService {
             Integer nguoiDuyetId,
             String yKien) {
         return quyTrinhKeHoachService
-                .pheDuyetKeHoach(
-                        cuocHopId,
+                .pheDuyetKeHoach(cuocHopId,
                         yeuCauPheDuyetId,
                         nguoiDuyetId,
                         yKien);
@@ -116,15 +116,18 @@ public class PheDuyetKeHoachService {
             Integer nguoiDungId,
             TrangThai trangThai) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        return yeuCauPheDuyetRepository
-                .timTheoNguoiDuyet(LoaiYeuCau.KE_HOACH_CUOC_HOP, trangThai, nguoiDungId)
-                .stream()
-                .filter(
-                        yc -> trangThai != TrangThai.CHO_DUYET
-                                || quyTrinhKeHoachService.dangChoDungCapDuyet(yc))
-                .filter(yc -> trangThai != TrangThai.DA_DUYET || !laDuyetCapTrungGian(yc))
-                .map(this::chuyenDanhSachResponse)
-                .toList();
+        List<KeHoachPheDuyetResponse> ketQua = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCauPheDuyet : yeuCauPheDuyetRepository
+                .timTheoNguoiDuyet(LoaiYeuCau.KE_HOACH_CUOC_HOP, trangThai, nguoiDungId)) {
+            if (!(trangThai != TrangThai.CHO_DUYET || quyTrinhKeHoachService.dangChoDungCapDuyet(yeuCauPheDuyet))) {
+                continue;
+            }
+            if (!(trangThai != TrangThai.DA_DUYET || !laDuyetCapTrungGian(yeuCauPheDuyet))) {
+                continue;
+            }
+            ketQua.add(chuyenDanhSachResponse(yeuCauPheDuyet));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
@@ -217,12 +220,12 @@ public class PheDuyetKeHoachService {
             YeuCauPheDuyet yeuCau,
             QuyetDinh quyetDinh) {
 
-        var banChup = yeuCau.getKeHoachDaTrinh() == null
-                ? taoBanChup(yeuCau)
-                : objectMapper
-                        .readValue(
-                                yeuCau.getKeHoachDaTrinh(),
-                                ChiTietKeHoachPheDuyetResponse.class);
+        ChiTietKeHoachPheDuyetResponse banChup;
+        if (yeuCau.getKeHoachDaTrinh() == null) {
+            banChup = taoBanChup(yeuCau);
+        } else {
+            banChup = objectMapper.readValue(yeuCau.getKeHoachDaTrinh(), ChiTietKeHoachPheDuyetResponse.class);
+        }
         return new ChiTietKeHoachPheDuyetResponse(
                 banChup.yeuCauPheDuyetId() == null
                         ? yeuCau.getYeuCauPheDuyetId()
@@ -259,7 +262,7 @@ public class PheDuyetKeHoachService {
     static ChiTietKeHoachPheDuyetResponse taoBanChup(YeuCauPheDuyet yeuCau) {
         CuocHop cuocHop = yeuCau.getCuocHop();
         LichHop lichHop = yeuCau.getLichHop();
-        var phong = lichHop == null ? null : lichHop.getPhongHop();
+        PhongHop phong = lichHop == null ? null : lichHop.getPhongHop();
 
         return new ChiTietKeHoachPheDuyetResponse(
                 yeuCau.getYeuCauPheDuyetId(),
@@ -314,8 +317,7 @@ public class PheDuyetKeHoachService {
                                 "Không tìm thấy cuộc họp"));
 
         List<YeuCauPheDuyet> cacLanTrinh = yeuCauPheDuyetRepository
-                .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
-                        cuocHopId,
+                .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
         boolean duocXem = phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")
                 || ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
@@ -330,10 +332,11 @@ public class PheDuyetKeHoachService {
             return List.of();
         }
 
-        List<Integer> yeuCauIds = cacLanTrinh
-                .stream()
-                .map(YeuCauPheDuyet::getYeuCauPheDuyetId)
-                .toList();
+        List<Integer> yeuCauIdsTam = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCauPheDuyet : cacLanTrinh) {
+            yeuCauIdsTam.add(yeuCauPheDuyet.getYeuCauPheDuyetId());
+        }
+        List<Integer> yeuCauIds = Collections.unmodifiableList(yeuCauIdsTam);
 
         Map<Integer, List<HanhDong>> hanhDongTheoYeuCau = new HashMap<>();
 
@@ -356,22 +359,19 @@ public class PheDuyetKeHoachService {
                                     lichSu.getYKien()));
         }
 
-        return cacLanTrinh
-                .stream()
-                .map(
-                        yeuCau -> new LichSuKeHoachResponse(
-                                yeuCau.getYeuCauPheDuyetId(),
-                                yeuCau.getThoiGianTrinh(),
-                                yeuCau.getGhiChuTrinh(),
-                                yeuCau.getTrangThai().name(),
-                                yeuCau.getCapPheDuyet(),
-                                yeuCau.getYeuCauTruoc() == null
-                                        ? null
-                                        : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
-                                hanhDongTheoYeuCau.getOrDefault(
-                                                yeuCau.getYeuCauPheDuyetId(),
-                                                List.of())))
-                .toList();
+        List<LichSuKeHoachResponse> ketQua = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCau : cacLanTrinh) {
+            ketQua.add(new LichSuKeHoachResponse(
+                    yeuCau.getYeuCauPheDuyetId(),
+                    yeuCau.getThoiGianTrinh(),
+                    yeuCau.getGhiChuTrinh(),
+                    yeuCau.getTrangThai().name(),
+                    yeuCau.getCapPheDuyet(),
+                    yeuCau.getYeuCauTruoc() == null ? null : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
+                    hanhDongTheoYeuCau.getOrDefault(yeuCau.getYeuCauPheDuyetId(),
+                    List.of())));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
@@ -381,8 +381,7 @@ public class PheDuyetKeHoachService {
             return List.of();
         }
         return yeuCauPheDuyetRepository
-                .timTheoThuKyTiepNhan(
-                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                .timTheoThuKyTiepNhan(LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.CHO_DUYET,
                         nguoiDungId,
                         List.of("CHO_THU_KY_LANH_DAO", "THU_KY_LANH_DAO_XU_LY"))
@@ -470,8 +469,7 @@ public class PheDuyetKeHoachService {
     private boolean laDuyetCapTrungGian(YeuCauPheDuyet yeuCauPheDuyet) {
         return ("TRUONG_PHONG".equals(yeuCauPheDuyet.getCapPheDuyet())
                 && QuyTacDuyetKeHoach
-                        .canTrinhCapTren(
-                                phanQuyenCuocHopService
+                        .canTrinhCapTren(phanQuyenCuocHopService
                                         .coVaiTro(
                                                 yeuCauPheDuyet.getCuocHop().getNguoiDeXuat().getNguoiDungId(),
                                                 "LANH_DAO"),
@@ -523,8 +521,7 @@ public class PheDuyetKeHoachService {
             Integer lanhDaoDuyetId,
             List<Integer> taiLieuIds) {
         return quyTrinhKeHoachService
-                .trinhKeHoachCuocHop(
-                        cuocHopId,
+                .trinhKeHoachCuocHop(cuocHopId,
                         lichHopId,
                         nguoiTrinhId,
                         ghiChuTrinh,

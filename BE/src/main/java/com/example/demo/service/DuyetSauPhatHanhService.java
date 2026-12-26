@@ -1,24 +1,33 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.request.VanBanSauPhatHanhRequests.Lenh;
-import com.example.demo.dto.request.VanBanSauPhatHanhRequests.YeuCau;
-import com.example.demo.dto.response.VanBanSauPhatHanhResponses.Moc;
-import com.example.demo.dto.response.VanBanSauPhatHanhResponses.KetQua;
-import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
-import com.example.demo.entity.CuocHop;
-import com.example.demo.repository.BienBanCuocHopRepository;
-import com.example.demo.repository.KetLuanCuocHopRepository;
-import com.example.demo.repository.CuocHopRepository;
+import static org.springframework.http.HttpStatus.*;
+
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Consumer;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
-import static org.springframework.http.HttpStatus.*;
+
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests.Lenh;
+import com.example.demo.dto.request.VanBanSauPhatHanhRequests.YeuCau;
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses.KetQua;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses.Moc;
+import com.example.demo.dto.response.VanBanSauPhatHanhResponses;
+import com.example.demo.entity.BienBanCuocHop;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.YeuCauPheDuyet;
+import com.example.demo.repository.BienBanCuocHopRepository;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.KetLuanCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
 
 /** Xử lý yêu cầu đính chính, thay thế hoặc thu hồi theo phiên bản của văn bản đã phát hành. */
 @Service
@@ -37,15 +46,17 @@ public class DuyetSauPhatHanhService {
 
     private record HoSo(LichSuVanBanPhatHanh.HieuLuc hl, String json, Consumer<String> luu) {
         List<Moc> doc() {
-            return json == null || json.isBlank()
-                    ? List.of()
-                    : List.of(JSON.readValue(json, Moc[].class));
+            if (json == null || json.isBlank()) {
+                return List.of();
+            } else {
+                return List.of(JSON.readValue(json, Moc[].class));
+            }
         }
     }
 
     private HoSo mo(Integer id, String loai) {
         if ("bien-ban".equals(loai)) {
-            var b = minutes
+            BienBanCuocHop b = minutes
                     .findByCuocHop_CuocHopId(id)
                     .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
             daPhatHanh(b.getTrangThai());
@@ -56,7 +67,7 @@ public class DuyetSauPhatHanhService {
                     b::setXuLySauPhatHanh);
         }
         if ("ket-luan".equals(loai)) {
-            var k = conclusions
+            KetLuanCuocHop k = conclusions
                     .findByCuocHop_CuocHopId(id)
                     .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
             daPhatHanh(k.getTrangThai());
@@ -77,7 +88,7 @@ public class DuyetSauPhatHanhService {
 
     @Transactional(readOnly = true)
     public List<Moc> xem(Integer id, String loai, Integer user) {
-        var q = vanBan.quyen(id, user);
+        VanBanSauPhatHanhResponses.Quyen q = vanBan.quyen(id, user);
         if (!q.dieuChinh() && !q.deNghi()) {
             throw new ResponseStatusException(FORBIDDEN);
         }
@@ -86,7 +97,7 @@ public class DuyetSauPhatHanhService {
 
     @Transactional(readOnly = true)
     public TepTaiLieu tai(Integer id, String loai, Integer user, String ma) {
-        var m = xem(id, loai, user)
+        Moc m = xem(id, loai, user)
                 .stream()
                 .filter(x -> x.maMoc().equals(ma) && x.tep() != null)
                 .findFirst()
@@ -106,17 +117,17 @@ public class DuyetSauPhatHanhService {
     /** Đối chiếu phiên bản và mốc xử lý để ngăn hai người ghi đè quyết định của nhau. */
     @Transactional
     public KetQua gui(Integer id, String loai, Integer nguoiDungId, Lenh lenh, MultipartFile tep) {
-        var hop = meetings
+        CuocHop hop = meetings
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-        var nguoi = users.layTaiKhoanHoatDong(nguoiDungId);
+        NguoiDung nguoi = users.layTaiKhoanHoatDong(nguoiDungId);
         boolean chuTri = ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId);
         if (!chuTri && !phanCong.laThuKyDuocBanGiaoHoSo(hop, nguoiDungId)) {
             throw new ResponseStatusException(FORBIDDEN);
         }
-        var hoSo = mo(id, loai);
-        var lichSu = new ArrayList<>(hoSo.doc());
-        var mocCuoi = lichSu.isEmpty() ? null : lichSu.getLast();
+        HoSo hoSo = mo(id, loai);
+        ArrayList<Moc> lichSu = new ArrayList<>(hoSo.doc());
+        Moc mocCuoi = lichSu.isEmpty() ? null : lichSu.getLast();
         // Cả phiên bản văn bản và mốc xử lý phải khớp với lúc người dùng mở hồ sơ.
         if (!Objects.equals(lenh.phienBan(), hoSo.hl().phienBan())
                 || !Objects.equals(lenh.maMoc(), mocCuoi == null ? null : mocCuoi.maMoc())) {
@@ -148,10 +159,10 @@ public class DuyetSauPhatHanhService {
         if (tep != null && !trinh) {
             throw new ResponseStatusException(BAD_REQUEST, "Chỉ thư ký trình tệp");
         }
-        var lyDo = taoYeuCauMoi || trinh ? batBuoc(lenh.lyDo(), 1000) : mocCuoi.lyDo();
+        String lyDo = taoYeuCauMoi || trinh ? batBuoc(lenh.lyDo(), 1000) : mocCuoi.lyDo();
         String ten = taoYeuCauMoi ? null : mocCuoi.tieuDe();
         String noiDung = taoYeuCauMoi ? null : mocCuoi.noiDung();
-        var meta = taoYeuCauMoi ? null : mocCuoi.tep();
+        LichSuVanBanPhatHanh.Tep meta = taoYeuCauMoi ? null : mocCuoi.tep();
         if (trinh) {
             if (!"THU_HOI".equals(tacVu)) {
                 ten = batBuoc(lenh.tieuDe(), 255);
@@ -159,9 +170,12 @@ public class DuyetSauPhatHanhService {
             }
             meta = tep == null ? null : files.luu(hop, nguoi, loai, tep);
         }
-        String yKien = Set.of("TRA_LAI", "TU_CHOI", "HUY").contains(lenh.hanhDong())
-                ? batBuoc(lenh.lyDo(), 1000)
-                : null;
+        String yKien;
+        if (Set.of("TRA_LAI", "TU_CHOI", "HUY").contains(lenh.hanhDong())) {
+            yKien = batBuoc(lenh.lyDo(), 1000);
+        } else {
+            yKien = null;
+        }
         LichSuVanBanPhatHanh.HieuLuc ketQua = null;
         // Kiểm tra lại người trình và tệp đã lưu trước khi đổi hiệu lực văn bản.
         if ("DA_DUYET".equals(trangThaiMoi)) {
@@ -172,8 +186,7 @@ public class DuyetSauPhatHanhService {
                 files.tai(id, loai, meta);
             }
             ketQua = vanBan
-                    .apDung(
-                            id,
+                    .apDung(id,
                             loai,
                             nguoiDungId,
                             new YeuCau(tacVu, lyDo, ten, noiDung, lenh.phienBan()),
@@ -183,7 +196,7 @@ public class DuyetSauPhatHanhService {
             bao(hop, nguoiDungId, chuTri, loai, trangThaiMoi, yKien == null ? lyDo : yKien);
             realtime.baoCuocHop(hop, nguoiDungId);
         }
-        var moc = new Moc(
+        Moc moc = new Moc(
                 UUID.randomUUID().toString(),
                 trangThaiMoi,
                 lenh.phienBan(),
@@ -208,9 +221,9 @@ public class DuyetSauPhatHanhService {
             String loai,
             String state,
             String reason) {
-        var nhan = cuocHop.getNguoiChuTri();
+        NguoiDung nhan = cuocHop.getNguoiChuTri();
         if (chuTri) {
-            var lan = phanCong.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
+            YeuCauPheDuyet lan = phanCong.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
             nhan = lan != null && lan.getThuKyBanGiao() != null
                     ? lan.getThuKyBanGiao()
                     : phanCong.layThuKyBanDau(cuocHop.getCuocHopId());
@@ -231,8 +244,7 @@ public class DuyetSauPhatHanhService {
         default -> "Chủ trì từ chối";
         };
         boolean bb = "bien-ban".equals(loai);
-        thongBao.gui(
-                        cuocHop,
+        thongBao.gui(cuocHop,
                         user,
                         bb ? "BIEN_BAN_DE_NGHI_DIEU_CHINH" : "KET_LUAN_DE_NGHI_DIEU_CHINH",
                         title + (bb ? " biên bản" : " kết luận"),

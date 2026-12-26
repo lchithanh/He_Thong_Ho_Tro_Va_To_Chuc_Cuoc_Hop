@@ -12,6 +12,7 @@ record EmailCanGui(
         String noiDung,
         TepThuMoi tep,
         TrangThaiEmailDoiLichModel.LanGui lanGui) {
+    /** Thư mời thông thường không gắn với lần gửi thông báo dời lịch. */
     EmailCanGui(
             Integer lichHopId,
             List<String> diaChi,

@@ -1,10 +1,16 @@
 package com.example.demo.service;
 
+import java.util.HashSet;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.ThongTinBoSungDeXuatDto;
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.DeXuatCuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.ThongTinBoSungDeXuat;
 
 /** Đồng bộ nội dung đề xuất với danh sách thời gian và thành phần tham dự. */
 @Service
@@ -23,32 +29,36 @@ public class NoiDungDeXuatService {
             deXuat.setThoiLuongDuKienPhut(request.getThoiLuongDuKienPhut());
         }
         if (request.getThongTinDeXuat() != null) {
-            var thongTin = request.getThongTinDeXuat();
-            var cu = deXuat.getThongTinBoSung();
-            var moi = thongTin.denHoSo(request.getLoaiHinh());
-            var idsCuBatBuoc = deXuat.idsThanhPhan("BAT_BUOC");
-            var idsCuNamThongTin = deXuat.idsThanhPhan("TUY_CHON");
+            ThongTinBoSungDeXuatDto thongTin = request.getThongTinDeXuat();
+            ThongTinBoSungDeXuat cu = deXuat.getThongTinBoSung();
+            ThongTinBoSungDeXuat moi = thongTin.denHoSo(request.getLoaiHinh());
+            List<Integer> idsCuBatBuoc = deXuat.idsThanhPhan("BAT_BUOC");
+            List<Integer> idsCuNamThongTin = deXuat.idsThanhPhan("TUY_CHON");
             boolean cungBatBuoc = cu != null
                     && java.util.Objects
                             .equals(cu.getThanhPhanBatBuoc(), moi.getThanhPhanBatBuoc());
             boolean cungNamThongTin = cu != null
                     && java.util.Objects
                             .equals(cu.getThanhPhanTuyChon(), moi.getThanhPhanTuyChon());
-            var idsBatBuoc = thongTin.idsBatBuoc() == null && cungBatBuoc
-                    ? idsCuBatBuoc
-                    : thongTin.idsBatBuoc();
-            var idsNamThongTin = thongTin.idsNamThongTin() == null && cungNamThongTin
-                    ? idsCuNamThongTin
-                    : thongTin.idsNamThongTin();
+            List<Integer> idsBatBuoc;
+            if (thongTin.idsBatBuoc() == null && cungBatBuoc) {
+                idsBatBuoc = idsCuBatBuoc;
+            } else {
+                idsBatBuoc = thongTin.idsBatBuoc();
+            }
+            List<Integer> idsNamThongTin;
+            if (thongTin.idsNamThongTin() == null && cungNamThongTin) {
+                idsNamThongTin = idsCuNamThongTin;
+            } else {
+                idsNamThongTin = thongTin.idsNamThongTin();
+            }
             try {
-                var daChon = new java.util.HashSet<Integer>();
-                kiemTraDinhDanh(
-                        idsBatBuoc,
+                HashSet<Integer> daChon = new java.util.HashSet<Integer>();
+                kiemTraDinhDanh(idsBatBuoc,
                         moi.getThanhPhanBatBuoc(),
                         daChon,
                         cungBatBuoc && java.util.Objects.equals(idsBatBuoc, idsCuBatBuoc));
-                kiemTraDinhDanh(
-                        idsNamThongTin,
+                kiemTraDinhDanh(idsNamThongTin,
                         moi.getThanhPhanTuyChon(),
                         daChon,
                         cungNamThongTin
@@ -72,7 +82,7 @@ public class NoiDungDeXuatService {
         if (ids == null) {
             return;
         }
-        var dong = text == null
+        List<String> dong = text == null
                 ? java.util.List.<String>of()
                 : java.util.Arrays
                         .stream(text.split("\\R"))
@@ -91,7 +101,7 @@ public class NoiDungDeXuatService {
             }
             if (giuBanChupCu)
                 continue; // Không thay đổi thành phần khi chỉ sửa thời gian/nội dung.
-            var nguoiDung = nguoiDungRepository
+            NguoiDung nguoiDung = nguoiDungRepository
                     .findById(id)
                     .orElseThrow(
                             () -> new IllegalArgumentException(

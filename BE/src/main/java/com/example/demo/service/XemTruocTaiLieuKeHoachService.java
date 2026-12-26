@@ -29,6 +29,7 @@ public class XemTruocTaiLieuKeHoachService {
         this.lenhLibreOffice = lenhLibreOffice;
     }
 
+    /** Tạo bản PDF phục vụ xem trước tài liệu kế hoạch. */
     public byte[] taoPdf(TepTaiXuong tep) {
         String dinhDang = tep.dinhDangFile();
         if ("pdf".equals(dinhDang)) {

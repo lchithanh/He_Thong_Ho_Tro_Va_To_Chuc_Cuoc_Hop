@@ -1,10 +1,11 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -41,20 +42,19 @@ public class ThongBaoService {
             Integer hopId,
             Integer nguoiNhanId,
             String loaiThongBao) {
-        return thongBaoRepository
+        List<ThongBao> danhSach = thongBaoRepository
                 .findTop50ByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndLoaiThongBaoOrderByThongBaoIdDesc(
-                        hopId,
-                        nguoiNhanId,
-                        loaiThongBao)
-                .stream()
-                .map(
-                        tb -> new DeNghiVanBan(
-                                tb.getThongBaoId(),
-                                tb.getTieuDe(),
-                                tb.getNoiDung(),
-                                tb.getNgayTao(),
-                                tb.getDaDoc()))
-                .toList();
+                        hopId, nguoiNhanId, loaiThongBao);
+        List<DeNghiVanBan> ketQua = new ArrayList<>();
+        for (ThongBao thongBao : danhSach) {
+            ketQua.add(new DeNghiVanBan(
+                    thongBao.getThongBaoId(),
+                    thongBao.getTieuDe(),
+                    thongBao.getNoiDung(),
+                    thongBao.getNgayTao(),
+                    thongBao.getDaDoc()));
+        }
+        return List.copyOf(ketQua);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -65,12 +65,21 @@ public class ThongBaoService {
             String tieuDe,
             String noiDung,
             Collection<Integer> ids) {
-        NguoiDung[] nguoiNhan = nguoiDungRepository
-                .findAllById(ids.stream().filter(Objects::nonNull).distinct().toList())
-                .stream()
-                .filter(NguoiDungHienTaiService::dangHoatDong)
-                .toArray(NguoiDung[]::new);
-        gui(cuocHop, nguoiThaoTacId, loai, tieuDe, noiDung, nguoiNhan);
+        // Một người có thể nhận thông báo từ nhiều vai trò trong cùng cuộc họp.
+        Set<Integer> maNguoiNhan = new LinkedHashSet<>();
+        for (Integer id : ids) {
+            if (id != null) {
+                maNguoiNhan.add(id);
+            }
+        }
+
+        List<NguoiDung> nguoiNhan = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiDungRepository.findAllById(List.copyOf(maNguoiNhan))) {
+            if (NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                nguoiNhan.add(nguoiDung);
+            }
+        }
+        gui(cuocHop, nguoiThaoTacId, loai, tieuDe, noiDung, nguoiNhan.toArray(new NguoiDung[0]));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

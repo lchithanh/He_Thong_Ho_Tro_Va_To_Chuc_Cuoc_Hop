@@ -46,28 +46,10 @@ public class LuuTaiLieuCuocHopService {
             String loaiTaiLieu,
             Path thuMuc) {
 
-        if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Vui lòng chọn file");
-        }
-        if (file.getSize() > DUNG_LUONG_TOI_DA) {
-            throw new ResponseStatusException(
-                    HttpStatus.PAYLOAD_TOO_LARGE,
-                    "File không được vượt quá 10 MB");
-        }
+        kiemTraTepTaiLen(file);
 
         String tenGoc = layTenFileGoc(file);
-        int viTriCham = tenGoc.lastIndexOf('.');
-        String dinhDang = viTriCham >= 0
-                ? tenGoc.substring(viTriCham + 1).toLowerCase(Locale.ROOT)
-                : "";
-
-        if (!DINH_DANG_HO_TRO.contains(dinhDang)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Chỉ hỗ trợ PDF, Word và Excel");
-        }
+        String dinhDang = layDinhDangHopLe(tenGoc);
 
         Path duongDan = null;
 
@@ -130,6 +112,36 @@ public class LuuTaiLieuCuocHopService {
         }
     }
 
+    private void kiemTraTepTaiLen(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Vui lòng chọn file");
+        }
+        if (file.getSize() > DUNG_LUONG_TOI_DA) {
+            throw new ResponseStatusException(
+                    HttpStatus.PAYLOAD_TOO_LARGE,
+                    "File không được vượt quá 10 MB");
+        }
+    }
+
+    private String layDinhDangHopLe(String tenGoc) {
+        int viTriCham = tenGoc.lastIndexOf('.');
+        String dinhDang;
+        if (viTriCham >= 0) {
+            dinhDang = tenGoc.substring(viTriCham + 1).toLowerCase(Locale.ROOT);
+        } else {
+            dinhDang = "";
+        }
+
+        if (!DINH_DANG_HO_TRO.contains(dinhDang)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Chỉ hỗ trợ PDF, Word và Excel");
+        }
+        return dinhDang;
+    }
+
     TepTaiLieu docTep(TaiLieuCuocHop taiLieu, Path thuMucUpload) {
         Path file = duongDanTep.resolve(thuMucUpload, taiLieu.getDuongDanFile(), true);
         try {
@@ -186,8 +198,7 @@ public class LuuTaiLieuCuocHopService {
             Files.deleteIfExists(file);
         } catch (IOException ex) {
             System.getLogger(LuuTaiLieuCuocHopService.class.getName())
-                    .log(
-                            System.Logger.Level.ERROR,
+                    .log(System.Logger.Level.ERROR,
                             "Không thể dọn file: " + file,
                             ex);
         }

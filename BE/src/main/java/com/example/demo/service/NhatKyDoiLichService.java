@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class NhatKyDoiLichService {
     private final NhatKyDoiLichRepository truyVanNhatKyDoiLich;
 
+    /** Tra cứu lịch sử dời lịch trong phạm vi cuộc họp được phép xem. */
     List<NhatKyDoiLich> layNhatKy(Integer nguoiDungId) {
         return truyVanNhatKyDoiLich.layNhatKy(nguoiDungId);
     }

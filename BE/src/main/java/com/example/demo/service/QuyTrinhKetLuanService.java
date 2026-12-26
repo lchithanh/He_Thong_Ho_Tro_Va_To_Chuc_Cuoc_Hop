@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -95,16 +96,14 @@ public class QuyTrinhKetLuanService {
                 && !ketLuan.getNoiDung().isBlank();
         if (!coNoiDung
                 && !taiLieuCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndLoaiTaiLieu(
-                                cuocHopId,
+                        .existsByCuocHop_CuocHopIdAndLoaiTaiLieu(cuocHopId,
                                 "KET_LUAN_CUOC_HOP")) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Kết luận cần có nội dung hoặc ít nhất một tệp đính kèm");
         }
         if (yeuCauPheDuyetRepository
-                .existsByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThai(
-                        cuocHopId,
+                .existsByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThai(cuocHopId,
                         LoaiYeuCau.KET_LUAN,
                         TrangThai.CHO_DUYET)) {
             throw new ResponseStatusException(
@@ -119,8 +118,7 @@ public class QuyTrinhKetLuanService {
         yeuCau.setNguoiTrinh(nguoiTrinh);
         yeuCau.setNguoiDuyet(cuocHop.getNguoiChuTri());
         yeuCau.setCapPheDuyet("CHU_TRI");
-        yeuCau.setYeuCauTruoc(
-                        yeuCauPheDuyetRepository
+        yeuCau.setYeuCauTruoc(yeuCauPheDuyetRepository
                                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
                                         cuocHopId,
                                         LoaiYeuCau.KET_LUAN)
@@ -130,16 +128,14 @@ public class QuyTrinhKetLuanService {
         yeuCau.setGhiChuTrinh(ghiChuTrinh == null ? null : ghiChuTrinh.strip());
         yeuCauPheDuyetRepository.save(yeuCau);
         ketLuan.setTrangThai("CHO_DUYET");
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         nguoiTrinhId,
                         "KET_LUAN_CHO_DUYET",
                         "Kết luận cuộc họp cần được duyệt",
                         ketLuan.getTieuDe(),
                         cuocHop.getNguoiChuTri());
         lichSuPheDuyetService
-                .ghiNhan(
-                        cuocHopId,
+                .ghiNhan(cuocHopId,
                         null,
                         null,
                         nguoiTrinhId,
@@ -200,16 +196,14 @@ public class QuyTrinhKetLuanService {
             }
             yeuCau.setTrangThai(TrangThai.TRA_LAI);
             ketLuan.setTrangThai("BI_TRA_LAI");
-            thongBaoService.gui(
-                            cuocHop,
+            thongBaoService.gui(cuocHop,
                             nguoiDuyetId,
                             "KET_LUAN_TRA_LAI",
                             "Kết luận cần được chỉnh sửa",
                             yKien.strip(),
                             ketLuan.getNguoiSoan());
             lichSuPheDuyetService
-                    .ghiNhan(
-                            cuocHopId,
+                    .ghiNhan(cuocHopId,
                             null,
                             null,
                             nguoiDuyetId,
@@ -230,8 +224,7 @@ public class QuyTrinhKetLuanService {
         ketLuan.setTrangThai("DA_DUYET");
         thongBaoChoThuKy(cuocHop, nguoiDuyetId, ketLuan);
         lichSuPheDuyetService
-                .ghiNhan(
-                        cuocHopId,
+                .ghiNhan(cuocHopId,
                         null,
                         null,
                         nguoiDuyetId,
@@ -258,7 +251,7 @@ public class QuyTrinhKetLuanService {
                     "Mã cuộc họp không hợp lệ");
         }
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiPhatHanh = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
@@ -296,8 +289,7 @@ public class QuyTrinhKetLuanService {
 
         if (!coNoiDung
                 && !taiLieuCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndLoaiTaiLieu(
-                                cuocHopId,
+                        .existsByCuocHop_CuocHopIdAndLoaiTaiLieu(cuocHopId,
                                 "KET_LUAN_CUOC_HOP")) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -308,17 +300,14 @@ public class QuyTrinhKetLuanService {
         ketLuan.setNguoiPhatHanh(nguoiPhatHanh);
         ketLuan.setNgayPhatHanh(LocalDateTime.now());
         ketLuan.setTrangThai("DA_PHAT_HANH");
-        ketLuan.setLichSuSauPhatHanh(
-                        LichSuVanBanPhatHanh
-                                .ghiPhatHanhLanDau(
-                                        ketLuan.getLichSuSauPhatHanh(),
+        ketLuan.setLichSuSauPhatHanh(LichSuVanBanPhatHanh
+                                .ghiPhatHanhLanDau(ketLuan.getLichSuSauPhatHanh(),
                                         ketLuan.getTieuDe(),
                                         ketLuan.getNoiDung(),
                                         ketLuan.getNgayPhatHanh(),
                                         nguoiDangNhapId,
                                         nguoiPhatHanh == null ? null : nguoiPhatHanh.getHoTen()));
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         nguoiDangNhapId,
                         "KET_LUAN_DA_PHAT_HANH",
                         "Kết luận cuộc họp đã được phát hành",
@@ -333,8 +322,7 @@ public class QuyTrinhKetLuanService {
             CuocHop cuocHop,
             Integer nguoiThaoTacId,
             KetLuanCuocHop ketLuan) {
-        thongBaoService.gui(
-                        cuocHop,
+        thongBaoService.gui(cuocHop,
                         nguoiThaoTacId,
                         "KET_LUAN_DA_DUYET",
                         "Kết luận đã được duyệt và chờ chủ trì phát hành",

@@ -25,9 +25,7 @@ public final class QuyTacDuyetKeHoach {
             boolean doLanhDaoDeXuat,
             String phamVi,
             boolean coKhachNgoai) {
-        if (phamVi == null || !PHAM_VI.contains(phamVi)) {
-            throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
-        }
+        kiemTraPhamVi(phamVi);
         if (doLanhDaoDeXuat || coKhachNgoai || !"NOI_BO".equals(phamVi)) {
             return CapPheDuyet.LANH_DAO;
         }
@@ -38,18 +36,20 @@ public final class QuyTacDuyetKeHoach {
             boolean doLanhDaoDeXuat,
             String phamVi,
             boolean coKhachNgoai) {
-        if (phamVi == null || !PHAM_VI.contains(phamVi)) {
-            throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
-        }
+        kiemTraPhamVi(phamVi);
         return !doLanhDaoDeXuat && (coKhachNgoai || !"NOI_BO".equals(phamVi));
     }
 
     public static boolean canDuyetVanBanHaiCap(
             String phamVi,
             boolean coKhachNgoai) {
+        kiemTraPhamVi(phamVi);
+        return coKhachNgoai || !"NOI_BO".equals(phamVi);
+    }
+
+    private static void kiemTraPhamVi(String phamVi) {
         if (phamVi == null || !PHAM_VI.contains(phamVi)) {
             throw new IllegalArgumentException("Phạm vi cuộc họp không hợp lệ");
         }
-        return coKhachNgoai || !"NOI_BO".equals(phamVi);
     }
 }

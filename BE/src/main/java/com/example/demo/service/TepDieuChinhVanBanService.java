@@ -7,6 +7,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -70,7 +72,7 @@ public class TepDieuChinhVanBanService {
             Integer hopId,
             String loai,
             LichSuVanBanPhatHanh.Tep meta) {
-        var taiLieu = taiLieuRepository
+        TaiLieuCuocHop taiLieu = taiLieuRepository
                 .findById(meta.taiLieuId())
                 .filter(
                         t -> loaiTep(loai).equals(t.getLoaiTaiLieu())
@@ -80,7 +82,7 @@ public class TepDieuChinhVanBanService {
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy tệp phiên bản"));
-        var tep = luuTaiLieu.docTep(taiLieu, thuMuc(loai));
+        LuuTaiLieuCuocHopResponses.TepTaiLieu tep = luuTaiLieu.docTep(taiLieu, thuMuc(loai));
         if (!sha256(tep.noiDung()).equals(meta.sha256())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -124,8 +126,8 @@ public class TepDieuChinhVanBanService {
             int entries = 0;
             long expanded = 0;
             byte[] buffer = new byte[8192];
-            try (var zip = new ZipInputStream(new ByteArrayInputStream(data))) {
-                for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(data))) {
+                for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
                     if (++entries > 2048
                             || entry.getName().toLowerCase(Locale.ROOT).endsWith("vbaproject.bin")) {
                         throw new ResponseStatusException(

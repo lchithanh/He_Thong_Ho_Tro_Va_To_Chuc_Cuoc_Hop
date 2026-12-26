@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.ai.dto.response.AiLichSuPhanTichResponses.ChiTiet;
@@ -39,14 +40,14 @@ public class AiLichSuPhanTichService {
     @Transactional(readOnly = true)
     public ChiTiet chiTiet(int hopId, int userId, int id) {
         permissions.kiemTra(hopId, userId);
-        var row = repository
+        AiKetQuaPhanTichRepository.ChiTiet row = repository
                 .chiTiet(hopId, id)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Khong tim thay ho so AI"));
         try {
-            var node = mapper.readTree(row.ketQuaDauRa());
+            JsonNode node = mapper.readTree(row.ketQuaDauRa());
             if (node == null || !node.isObject()) {
                 throw new IllegalStateException();
             }

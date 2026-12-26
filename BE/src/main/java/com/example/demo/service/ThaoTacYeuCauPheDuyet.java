@@ -39,6 +39,7 @@ final class ThaoTacYeuCauPheDuyet {
         yeuCau.setTrangThai(TrangThai.DA_HUY);
     }
 
+    /** Khởi tạo yêu cầu cho lần trình mới, giữ lịch sử các lần trước để đối chiếu. */
     static YeuCauPheDuyet taoYeuCauKeHoach(
             CuocHop cuocHop,
             NguoiDung nguoiTrinh,

@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.annotation.PreDestroy;
 import jakarta.mail.MessagingException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,7 +65,7 @@ class GuiEmailCuocHopSauCommit {
 
     private boolean gui(EmailCanGui email, String diaChi) {
         try {
-            var message = new MimeMessageHelper(
+            MimeMessageHelper message = new MimeMessageHelper(
                     mailSender.createMimeMessage(),
                     email.tep() != null,
                     "UTF-8");

@@ -38,6 +38,7 @@ public class PhanQuyenPheDuyetService {
         };
     }
 
+    /** Đối chiếu cả người được giao và cấp đang chờ duyệt trước khi nhận quyết định. */
     void kiemTraDanhTinhVaCapDuyet(YeuCauPheDuyet yeuCauPheDuyet, Integer nguoiId) {
         if (yeuCauPheDuyet.getNguoiDuyet() == null
                 || !Objects.equals(nguoiId, yeuCauPheDuyet.getNguoiDuyet().getNguoiDungId())) {
@@ -46,8 +47,7 @@ public class PhanQuyenPheDuyetService {
         CuocHop cuocHop = yeuCauPheDuyet.getCuocHop();
         if ("TRUONG_PHONG".equals(yeuCauPheDuyet.getCapPheDuyet())) {
             boolean canTrinhCapTren = QuyTacDuyetKeHoach
-                    .canTrinhCapTren(
-                            phanQuyenCuocHopService
+                    .canTrinhCapTren(phanQuyenCuocHopService
                                     .coVaiTro(cuocHop.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
                             cuocHop.getPhamViCuocHop(),
                             coKhachNgoai(cuocHop));
@@ -76,8 +76,7 @@ public class PhanQuyenPheDuyetService {
                 || !ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiId)
                 || phanQuyenCuocHopService.coVaiTro(nguoiId, "LANH_DAO")
                 || !phanQuyenCuocHopService
-                        .laTruongPhongCuaPhongBan(
-                                nguoiId,
+                        .laTruongPhongCuaPhongBan(nguoiId,
                                 cuocHop.getPhongBanChuTri().getPhongBanId())) {
             throw loi(
                     HttpStatus.FORBIDDEN,
@@ -88,8 +87,7 @@ public class PhanQuyenPheDuyetService {
     boolean coKhachNgoai(CuocHop cuocHop) {
         return Boolean.TRUE.equals(cuocHop.getCoKhachMoiBenNgoai())
                 || khachMoiCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(
-                                cuocHop.getCuocHopId(),
+                        .existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(cuocHop.getCuocHopId(),
                                 "DA_HUY");
     }
 

@@ -57,6 +57,7 @@ public class TrangThaiEmailDoiLich {
                                 new LanGui(lichHopId, loai, nguoiNhanId, lanGui)));
     }
 
+    /** Kiểm tra lần gửi còn hiệu lực trước khi xử lý thông báo dời lịch. */
     boolean conHieuLuc(LanGui muc) {
         return lichSuGuiThongBaoRepository
                 .conHieuLuc(muc.lichHopId(), muc.loai(), muc.nguoiNhanId(), muc.lanGui());

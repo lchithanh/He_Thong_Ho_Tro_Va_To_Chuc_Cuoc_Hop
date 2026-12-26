@@ -13,7 +13,8 @@ final class QuyTacTrinhLaiKeHoach {
 
     /** Kiểm tra lần trình người dùng đã xem còn là lần mới nhất trước khi nhận chỉnh sửa. */
     static KetQua kiemTra(Integer idMoiNhat, Integer idDaXem, boolean biTraLai, String ghiChu) {
-        if ((biTraLai || idDaXem != null) && !Objects.equals(idMoiNhat, idDaXem)) {
+        boolean canDoiChieuLanTrinh = biTraLai || idDaXem != null;
+        if (canDoiChieuLanTrinh && !Objects.equals(idMoiNhat, idDaXem)) {
             return KetQua.SAI_LAN_TRINH;
         }
         if (biTraLai && (ghiChu == null || ghiChu.isBlank())) {

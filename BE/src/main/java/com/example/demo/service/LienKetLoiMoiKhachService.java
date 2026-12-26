@@ -74,10 +74,10 @@ public class LienKetLoiMoiKhachService {
         if (guiLai && !batGuiEmail) {
             return;
         }
-        var loiMoi = loiMoiRepository
+        List<KhachMoiCuocHop> loiMoi = loiMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
                         lich.getCuocHop().getCuocHopId());
-        var canGuiLai = guiLai
+        Set<Integer> canGuiLai = guiLai
                 ? trangThaiDoiLich
                         .layKetQua(lich.getLichHopId())
                         .stream()
@@ -85,7 +85,7 @@ public class LienKetLoiMoiKhachService {
                         .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId)
                         .collect(java.util.stream.Collectors.toSet())
                 : Set.<Integer>of();
-        for (var khach : loiMoi) {
+        for (KhachMoiCuocHop khach : loiMoi) {
             if ((!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
                     && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
                     || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
@@ -93,12 +93,11 @@ public class LienKetLoiMoiKhachService {
                     || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId()))) {
                 continue;
             }
-            var ma = taoMa();
+            MaMoi ma = taoMa();
             ghiNhan(khach, ma, tieuDe);
             if (batGuiEmail) {
                 trangThaiDoiLich
-                        .xepGui(
-                                lich.getLichHopId(),
+                        .xepGui(lich.getLichHopId(),
                                 "KHACH",
                                 khach.getKhachMoiCuocHopId(),
                                 khach.getKhachMoi().getEmail(),
@@ -127,7 +126,7 @@ public class LienKetLoiMoiKhachService {
                 || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai())) {
             return;
         }
-        var ma = taoMa();
+        MaMoi ma = taoMa();
         ghiNhan(loiMoi, ma, tieuDe);
         String email = loiMoi.getKhachMoi().getEmail();
         if (batGuiEmail
@@ -147,8 +146,7 @@ public class LienKetLoiMoiKhachService {
 
     private static String bamMa(String ma) {
         try {
-            return HexFormat
-                    .of()
+            return HexFormat.of()
                     .formatHex(
                             MessageDigest.getInstance("SHA-256")
                                     .digest(ma.getBytes(StandardCharsets.US_ASCII)));

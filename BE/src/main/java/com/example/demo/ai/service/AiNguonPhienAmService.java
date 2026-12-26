@@ -29,7 +29,7 @@ public class AiNguonPhienAmService {
     @Transactional(readOnly = true)
     public AiYeuCauPhanTich lay(int hopId, int userId, int phienAmId, int phienBan) {
         permissions.kiemTra(hopId, userId);
-        var phienAm = transcripts
+        AiPhienAmRepository.PhienAm phienAm = transcripts
                 .danhSach(hopId)
                 .stream()
                 .filter(p -> java.util.Objects.equals(p.phienAmId(), phienAmId))
@@ -43,7 +43,7 @@ public class AiNguonPhienAmService {
                     HttpStatus.CONFLICT,
                     "Phien am da thay doi");
         }
-        var recording = recordings
+        AiGhiAmRepository.Tep recording = recordings
                 .tep(hopId, phienAm.ghiAmId())
                 .orElseThrow(
                         () -> new ResponseStatusException(

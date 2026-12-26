@@ -18,8 +18,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.NguoiDungVaiTroRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
@@ -65,7 +67,7 @@ public class CapNhatHoSoRealtime {
     }
 
     void baoBuocDeXuat(Collection<Integer> nguoiNhanIds) {
-        var ketNoi = layIdDangKetNoi();
+        List<Integer> ketNoi = layIdDangKetNoi();
         Set<Integer> ids = new HashSet<>(nguoiNhanIds);
         if (!ketNoi.isEmpty()) {
             ids.addAll(vaiTroRepository.locQuanTriVienHoatDong(ketNoi));
@@ -77,7 +79,7 @@ public class CapNhatHoSoRealtime {
         Set<Integer> ids = nguoiPhuTrach(cuocHop);
         ids.add(nguoiThaoTacId);
         suKien.publishEvent(new DongBoKhach.Hop(cuocHop.getCuocHopId()));
-        for (var thanhVien : thanhVienRepository
+        for (ThanhVienCuocHop thanhVien : thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())) {
             if ("CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
                     || "DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())) {
@@ -88,7 +90,7 @@ public class CapNhatHoSoRealtime {
     }
 
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
-        var nguoiNhan = new ArrayList<>(
+        ArrayList<NguoiDung> nguoiNhan = new ArrayList<>(
                 thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
                         .stream()
                         .filter(thanhVien -> !"DA_HUY".equals(thanhVien.getTrangThaiMoi()))
@@ -114,19 +116,19 @@ public class CapNhatHoSoRealtime {
             themId(ids, lich.getNguoiDeXuat());
             themId(ids, lich.getNguoiXacNhan());
         }
-        var cacLan = yeuCauRepository
+        List<YeuCauPheDuyet> cacLan = yeuCauRepository
                 .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(
                         cuocHop.getCuocHopId(),
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
         if (!cacLan.isEmpty()) {
-            var yeuCau = cacLan.getFirst();
+            YeuCauPheDuyet yeuCau = cacLan.getFirst();
             themId(ids, yeuCau.getNguoiTrinh());
             themId(ids, yeuCau.getNguoiDuyet());
             themId(ids, yeuCau.getThuKyTiepNhan());
             themId(ids, yeuCau.getThuKyBanGiao());
         }
         if (daCongBo) {
-            for (var thanhVien : thanhVienRepository
+            for (ThanhVienCuocHop thanhVien : thanhVienRepository
                     .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())) {
                 if ("CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
                         || "DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
@@ -145,9 +147,8 @@ public class CapNhatHoSoRealtime {
         themId(ids, cuocHop.getNguoiDeXuat());
         themId(ids, cuocHop.getNguoiChuTri());
         themId(ids, cuocHop.getThuKyCuocHop());
-        for (var thuKy : thanhVienRepository
-                .findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(
-                        cuocHop.getCuocHopId(),
+        for (ThanhVienCuocHop thuKy : thanhVienRepository
+                .findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(cuocHop.getCuocHopId(),
                         "THU_KY")) {
             ids.add(thuKy.getId().getNguoiDungId());
         }
@@ -185,8 +186,7 @@ public class CapNhatHoSoRealtime {
     }
 
     private List<Integer> layIdDangKetNoi() {
-        return nguoiDungDangKetNoi
-                .getUsers()
+        return nguoiDungDangKetNoi.getUsers()
                 .stream()
                 .filter(u -> u.getName().matches("[0-9]+"))
                 .map(nguoiDung -> Integer.valueOf(nguoiDung.getName()))

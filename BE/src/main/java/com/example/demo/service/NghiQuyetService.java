@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +20,7 @@ import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
 import com.example.demo.dto.response.NghiQuyetResponses.CuocHopCoNghiQuyet;
 import com.example.demo.dto.response.NghiQuyetResponses.Muc;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.NghiQuyetRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
@@ -85,8 +87,8 @@ public class NghiQuyetService {
             Integer cuocHopId,
             Integer id,
             Integer nguoiDungId) {
-        var hop = xemCuocHop(cuocHopId, nguoiDungId);
-        var muc = tim(cuocHopId, id);
+        CuocHop hop = xemCuocHop(cuocHopId, nguoiDungId);
+        Muc muc = tim(cuocHopId, id);
         if (muc.ngayCongBo() == null && !duocQuanLy(hop, nguoiDungId)) {
             throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa được công bố");
         }
@@ -97,7 +99,7 @@ public class NghiQuyetService {
         if (taiLieuId == null) {
             throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
         }
-        var taiLieu = taiLieuRepository
+        TaiLieuCuocHop taiLieu = taiLieuRepository
                 .findById(taiLieuId)
                 .filter(
                         tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId())
@@ -108,16 +110,15 @@ public class NghiQuyetService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void congBo(Integer cuocHopId, Integer id, Integer nguoiDungId) {
-        var hop = khoaHop(cuocHopId, nguoiDungId);
-        var muc = tim(cuocHopId, id);
+        CuocHop hop = khoaHop(cuocHopId, nguoiDungId);
+        Muc muc = tim(cuocHopId, id);
         if (!"NHAP".equals(muc.trangThai())
                 || muc.ngayCongBo() != null
                 || muc.taiLieuId() == null) {
             throw loi(HttpStatus.CONFLICT, "Chỉ công bố nghị quyết nháp đã có tệp");
         }
         xuLyNghiQuyetRepository.congBo(id);
-        thongBao.gui(
-                        hop,
+        thongBao.gui(hop,
                         nguoiDungId,
                         "NGHI_QUYET_CONG_BO",
                         "Đã công bố nghị quyết",
@@ -204,9 +205,12 @@ public class NghiQuyetService {
                     HttpStatus.CONFLICT,
                     "Nghị quyết đã thay đổi; cần tạo biểu quyết cho nội dung mới");
         }
-        String can = "KHONG_DU_DIEU_KIEN".equals(bieuQuyet.getKetQuaNghiQuyet())
-                ? "NHAP"
-                : "CHUA_DAT_DA_SO";
+        String can;
+        if ("KHONG_DU_DIEU_KIEN".equals(bieuQuyet.getKetQuaNghiQuyet())) {
+            can = "NHAP";
+        } else {
+            can = "CHUA_DAT_DA_SO";
+        }
         if (!can.equals(muc.trangThai())) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -250,9 +254,14 @@ public class NghiQuyetService {
     }
 
     String chotBieuQuyet(Integer id, long soDongY, long soKhongDongY, long coQuyenBoPhieu) {
-        String ketQua = soDongY > coQuyenBoPhieu / 2
-                ? "THONG_QUA"
-                : soKhongDongY > coQuyenBoPhieu / 2 ? "KHONG_THONG_QUA" : "CHUA_DAT_DA_SO";
+        String ketQua;
+        if (soDongY > coQuyenBoPhieu / 2) {
+            ketQua = "THONG_QUA";
+        } else if (soKhongDongY > coQuyenBoPhieu / 2) {
+                ketQua = "KHONG_THONG_QUA";
+            } else {
+                ketQua = "CHUA_DAT_DA_SO";
+            }
         capNhatTrangThai(id, ketQua);
         return ketQua;
     }
@@ -291,7 +300,7 @@ public class NghiQuyetService {
         if (ten == null || !ten.toLowerCase(Locale.ROOT).endsWith(".pdf") || tep.isEmpty()) {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
         }
-        try (var input = tep.getInputStream()) {
+        try (InputStream input = tep.getInputStream()) {
             if (!"%PDF-"
                     .equals(
                             new String(
@@ -303,8 +312,7 @@ public class NghiQuyetService {
             throw loi(HttpStatus.BAD_REQUEST, "Không thể đọc tệp nghị quyết");
         }
         return luuTaiLieu
-                .luuTaiLieu(
-                        cuocHop,
+                .luuTaiLieu(cuocHop,
                         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId),
                         tep,
                         "NGHI_QUYET",

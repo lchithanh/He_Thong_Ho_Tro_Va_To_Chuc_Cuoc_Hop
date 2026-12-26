@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.util.Set;
 
+import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
 
 /** Quy tắc chung cho lời mời nội bộ. Phân loại tham dự dùng chung; không tự cấp quyền bỏ phiếu. */
@@ -39,7 +40,13 @@ final class QuyTacLoiMoiHop {
 
     /** Phân biệt từ chối ngay từ đầu với xin vắng sau khi đã nhận lời. */
     static String loaiPhanHoi(String truoc, boolean thamDu) {
-        return thamDu ? "XAC_NHAN" : "DA_XAC_NHAN".equals(truoc) ? "XIN_VANG" : "TU_CHOI";
+        if (thamDu) {
+            return "XAC_NHAN";
+        } else if ("DA_XAC_NHAN".equals(truoc)) {
+                return "XIN_VANG";
+            } else {
+                return "TU_CHOI";
+            }
     }
 
     static boolean loaiHopLe(String loai) {
@@ -48,8 +55,7 @@ final class QuyTacLoiMoiHop {
 
     static String banChupNguoiDung(com.example.demo.entity.NguoiDung nguoiDung) {
         return java.util.stream.Stream
-                .of(
-                        nguoiDung.getHoTen(),
+                .of(nguoiDung.getHoTen(),
                         nguoiDung.getPhongBan() == null ? null : nguoiDung.getPhongBan().getTenPhongBan(),
                         nguoiDung.getChucVu())
                 .filter(v -> v != null && !v.isBlank())
@@ -63,18 +69,23 @@ final class QuyTacLoiMoiHop {
         if (loaiHopLe(thanhVien.getLoaiThamDu())) {
             return thanhVien.getLoaiThamDu();
         }
-        var nguoiDung = thanhVien.getNguoiDung();
-        String loai = cuocHop == null || cuocHop.getDeXuat() == null || nguoiDung == null
-                ? null
-                : cuocHop.getDeXuat().loaiThamDuDeXuat(nguoiDung.getNguoiDungId(), banChupNguoiDung(nguoiDung));
+        NguoiDung nguoiDung = thanhVien.getNguoiDung();
+        String loai;
+        if (cuocHop == null || cuocHop.getDeXuat() == null || nguoiDung == null) {
+            loai = null;
+        } else {
+            loai = cuocHop.getDeXuat().loaiThamDuDeXuat(nguoiDung.getNguoiDungId(), banChupNguoiDung(nguoiDung));
+        }
         return loai == null ? CHUA_PHAN_LOAI : loai;
     }
 
     static String nhan(String loai) {
-        return BAT_BUOC.equals(loai)
-                ? "Bắt buộc tham dự"
-                : NAM_THONG_TIN.equals(loai)
-                        ? "Tham dự để nắm thông tin"
-                        : "Chưa phân loại tham dự";
+        if (BAT_BUOC.equals(loai)) {
+            return "Bắt buộc tham dự";
+        } else if (NAM_THONG_TIN.equals(loai)) {
+                return "Tham dự để nắm thông tin";
+            } else {
+                return "Chưa phân loại tham dự";
+            }
     }
 }

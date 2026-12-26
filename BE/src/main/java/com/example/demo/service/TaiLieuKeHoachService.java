@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -78,9 +79,12 @@ public class TaiLieuKeHoachService {
             throw loi(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp không được vượt quá 10 MB");
         }
         String ten = tenAnToan(file.getOriginalFilename());
-        String duoi = ten.contains(".")
-                ? ten.substring(ten.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)
-                : "";
+        String duoi;
+        if (ten.contains(".")) {
+            duoi = ten.substring(ten.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        } else {
+            duoi = "";
+        }
         if (!DINH_DANG.contains(duoi)) {
             throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ PDF, Word và Excel");
         }
@@ -141,12 +145,14 @@ public class TaiLieuKeHoachService {
         Set<Integer> daTrinh = Set
                 .copyOf(
                         yeuCauPheDuyetTaiLieuRepository.timIdTaiLieuDaTrinh(cuocHopId));
-        return taiLieuCuocHopRepository
-                .findByCuocHop_CuocHopId(cuocHopId)
-                .stream()
-                .filter(tl -> LOAI_KE_HOACH.equals(tl.getLoaiTaiLieu()))
-                .map(tl -> response(tl, daTrinh.contains(tl.getTaiLieuId())))
-                .toList();
+        List<TaiLieuKeHoachResponse> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieuCuocHop : taiLieuCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)) {
+            if (!(LOAI_KE_HOACH.equals(taiLieuCuocHop.getLoaiTaiLieu()))) {
+                continue;
+            }
+            ketQua.add(response(taiLieuCuocHop, daTrinh.contains(taiLieuCuocHop.getTaiLieuId())));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
@@ -165,8 +171,7 @@ public class TaiLieuKeHoachService {
     // Hồ sơ phòng họp đã kiểm tra quyền tham dự trước khi đọc bản được duyệt.
     List<TaiLieuCuocHop> taiLieuDaDuyetCuaPhongHop(Integer cuocHopId) {
         return yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
-                        cuocHopId,
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         YeuCauPheDuyet.TrangThai.DA_DUYET)
                 .map(
@@ -309,11 +314,12 @@ public class TaiLieuKeHoachService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void saoChepTepLanTrinh(YeuCauPheDuyet lanTrinhCu, YeuCauPheDuyet lanTrinhMoi) {
-        List<TaiLieuCuocHop> taiLieu = yeuCauPheDuyetTaiLieuRepository
-                .timIdTaiLieuTheoLanTrinh(lanTrinhCu.getYeuCauPheDuyetId())
-                .stream()
-                .map(id -> timTaiLieu(lanTrinhCu.getCuocHop().getCuocHopId(), id))
-                .toList();
+        List<TaiLieuCuocHop> taiLieuTam = new ArrayList<>();
+        for (Integer ma : yeuCauPheDuyetTaiLieuRepository
+                .timIdTaiLieuTheoLanTrinh(lanTrinhCu.getYeuCauPheDuyetId())) {
+            taiLieuTam.add(timTaiLieu(lanTrinhCu.getCuocHop().getCuocHopId(), ma));
+        }
+        List<TaiLieuCuocHop> taiLieu = Collections.unmodifiableList(taiLieuTam);
         ganVaoLanTrinh(lanTrinhMoi, taiLieu);
     }
 
@@ -463,8 +469,7 @@ public class TaiLieuKeHoachService {
                 dau = in.readNBytes(8);
             }
             boolean ole = java.util.Arrays
-                    .equals(
-                            dau,
+                    .equals(dau,
                             new byte[] {
                                     (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1,
                                     (byte) 0xB1, 0x1A, (byte) 0xE1 });

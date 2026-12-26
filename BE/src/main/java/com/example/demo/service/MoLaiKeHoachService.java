@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -51,23 +52,25 @@ public class MoLaiKeHoachService {
         return taoTrangThai(cuocHop, yeuCauPheDuyet, nguoiId);
     }
 
+    /** Chỉ đưa vào danh sách những đề nghị mà người đang đăng nhập có thể quyết định. */
     @Transactional(readOnly = true)
     public List<HoSoChoMoLai> layChoXuLy(Integer nguoiId) {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiId);
-        return yeuCauPheDuyetRepository
-                .timDeNghiMoLaiChoXuLy(
-                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        TrangThai.TU_CHOI,
-                        nguoiId)
-                .stream()
-                .map(
-                        yeuCau -> new HoSoChoMoLai(
-                                yeuCau.getCuocHop().getCuocHopId(),
-                                yeuCau.getYeuCauPheDuyetId(),
-                                yeuCau.getCuocHop().getTieuDe(),
-                                taoTrangThai(yeuCau.getCuocHop(), yeuCau, nguoiId)))
-                .filter(muc -> muc.moLai().duocXuLy())
-                .toList();
+        List<YeuCauPheDuyet> danhSach = yeuCauPheDuyetRepository.timDeNghiMoLaiChoXuLy(
+                LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.TU_CHOI, nguoiId);
+        List<HoSoChoMoLai> ketQua = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCau : danhSach) {
+            CuocHop cuocHop = yeuCau.getCuocHop();
+            HoSoChoMoLai hoSo = new HoSoChoMoLai(
+                    cuocHop.getCuocHopId(),
+                    yeuCau.getYeuCauPheDuyetId(),
+                    cuocHop.getTieuDe(),
+                    taoTrangThai(cuocHop, yeuCau, nguoiId));
+            if (hoSo.moLai().duocXuLy()) {
+                ketQua.add(hoSo);
+            }
+        }
+        return List.copyOf(ketQua);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -87,8 +90,7 @@ public class MoLaiKeHoachService {
         String noiDung = kiemTraLyDo(lyDo);
         NguoiDung nguoiTuChoi = layLichSu(yeuCauPheDuyet, "TU_CHOI").getNguoiPheDuyet();
         lichSu
-                .ghiNhan(
-                        cuocHopId,
+                .ghiNhan(cuocHopId,
                         null,
                         null,
                         nguoiId,
@@ -96,8 +98,7 @@ public class MoLaiKeHoachService {
                         QuyTacMoLaiKeHoach.DE_NGHI,
                         noiDung,
                         yeuCauPheDuyet);
-        thongBao.gui(
-                        cuocHop,
+        thongBao.gui(cuocHop,
                         nguoiId,
                         "KE_HOACH_DE_NGHI_MO_LAI",
                         "Có đề nghị mở lại hồ sơ cuộc họp",
@@ -134,8 +135,7 @@ public class MoLaiKeHoachService {
             ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiKeHoachBiTuChoi(cuocHop));
         }
         lichSu
-                .ghiNhan(
-                        cuocHopId,
+                .ghiNhan(cuocHopId,
                         null,
                         null,
                         nguoiId,
@@ -143,8 +143,7 @@ public class MoLaiKeHoachService {
                         dongY ? QuyTacMoLaiKeHoach.DONG_Y : QuyTacMoLaiKeHoach.TU_CHOI,
                         noiDung,
                         yeuCauPheDuyet);
-        thongBao.gui(
-                        cuocHop,
+        thongBao.gui(cuocHop,
                         nguoiId,
                         dongY ? "KE_HOACH_DA_MO_LAI" : "KE_HOACH_KHONG_MO_LAI",
                         dongY
@@ -174,8 +173,7 @@ public class MoLaiKeHoachService {
                 .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
                         yeuCauPheDuyet.getYeuCauPheDuyetId(),
                         "KE_HOACH",
-                        List.of(
-                                        QuyTacMoLaiKeHoach.DE_NGHI,
+                        List.of(QuyTacMoLaiKeHoach.DE_NGHI,
                                         QuyTacMoLaiKeHoach.DONG_Y,
                                         QuyTacMoLaiKeHoach.TU_CHOI))
                 .orElse(null);

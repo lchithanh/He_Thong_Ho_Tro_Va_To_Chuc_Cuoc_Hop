@@ -1,6 +1,7 @@
 package com.example.demo.ai.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.*;
 import java.util.UUID;
 
@@ -48,7 +49,7 @@ public class AiLuuTruGhiAmService {
                     || Files.size(p) > AiPhienAmService.MAX_AUDIO_BYTES) {
                 throw new IOException();
             }
-            try (var in = Files.newInputStream(p, LinkOption.NOFOLLOW_LINKS)) {
+            try (InputStream in = Files.newInputStream(p, LinkOption.NOFOLLOW_LINKS)) {
                 byte[] data = in.readNBytes(AiPhienAmService.MAX_AUDIO_BYTES + 1);
                 if (data.length == 0 || data.length > AiPhienAmService.MAX_AUDIO_BYTES) {
                     throw new IOException();

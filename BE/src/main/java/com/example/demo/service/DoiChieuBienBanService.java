@@ -2,8 +2,10 @@ package com.example.demo.service;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -15,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.response.DoiChieuBienBanResponses.BaoCao;
 import com.example.demo.dto.response.DoiChieuBienBanResponses.Muc;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -45,7 +48,7 @@ public class DoiChieuBienBanService {
 
     @Transactional(readOnly = true)
     public BaoCao kiemTraBanDaLuu(Integer bienBanId, Integer nguoiDungId) {
-        var bienBan = bienBanRepository
+        BienBanCuocHop bienBan = bienBanRepository
                 .findById(bienBanId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
@@ -72,12 +75,12 @@ public class DoiChieuBienBanService {
     static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanResponses.GoiY> nguon) {
         String vanBan = chuanHoaBoMaNguon(noiDung);
         List<Muc> danhSach = new ArrayList<>();
-        for (var muc : nguon) {
+        for (GoiYKetQuaBienBanResponses.GoiY muc : nguon) {
             String chuan = chuanHoa(muc.noiDung());
             String dau = chuan.split("\\n", 2)[0];
             // Mã nguồn ổn định: không phụ thuộc tiêu đề do người dùng sửa.
             String tienTo = dau.split(":", 2)[0] + ":";
-            var dong = Pattern.compile("(?m)^" + Pattern.quote(tienTo)).matcher(vanBan);
+            Matcher dong = Pattern.compile("(?m)^" + Pattern.quote(tienTo)).matcher(vanBan);
             int dem = 0;
             while (dong.find())
                 dem++;
@@ -101,12 +104,13 @@ public class DoiChieuBienBanService {
                                     muc.noiDung(),
                                     muc.canhBao()));
         }
-        var maNguon = nguon
-                .stream()
-                .map(GoiYKetQuaBienBanResponses.GoiY::ma)
-                .collect(java.util.stream.Collectors.toSet());
-        var thamChieu = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #([0-9]+):").matcher(vanBan);
-        var daBao = new java.util.HashSet<String>();
+        Set<String> maNguonTam = new HashSet<>();
+        for (GoiYKetQuaBienBanResponses.GoiY goiY : nguon) {
+            maNguonTam.add(goiY.ma());
+        }
+        Set<String> maNguon = maNguonTam;
+        Matcher thamChieu = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #([0-9]+):").matcher(vanBan);
+        HashSet<String> daBao = new java.util.HashSet<String>();
         while (thamChieu.find()) {
             String loai = "Biểu quyết".equals(thamChieu.group(1)) ? "BIEU_QUYET" : "BAU_CHON";
             String ma = ("BIEU_QUYET".equals(loai) ? "BQ-" : "BC-") + thamChieu.group(2);
@@ -123,7 +127,7 @@ public class DoiChieuBienBanService {
             }
         }
         // Sau khi bỏ mã hợp lệ, mã còn gắn với tiêu đề là mã sai hoặc không đúng loại.
-        var maSai = Pattern
+        Matcher maSai = Pattern
                 .compile("(?m)^\\[(BQ|BC)-([0-9]+)\\] +(?:Biểu quyết|Bầu chọn) #[0-9]+:")
                 .matcher(vanBan);
         while (maSai.find()) {
@@ -146,13 +150,13 @@ public class DoiChieuBienBanService {
 
     // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.
     private static boolean coDuDuLieuCoCauTruc(String vanBan, String chuan, String tienTo) {
-        var dauKhoi = Pattern.compile("(?m)^" + Pattern.quote(tienTo) + ".*$").matcher(vanBan);
+        Matcher dauKhoi = Pattern.compile("(?m)^" + Pattern.quote(tienTo) + ".*$").matcher(vanBan);
         if (!dauKhoi.find()) {
             return false;
         }
         int batDau = dauKhoi.start();
         int ketThuc = vanBan.length();
-        var dauKhoiKeTiep = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #[0-9]+:").matcher(vanBan);
+        Matcher dauKhoiKeTiep = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #[0-9]+:").matcher(vanBan);
         if (dauKhoiKeTiep.find(batDau + 1)) {
             ketThuc = dauKhoiKeTiep.start();
         }
@@ -163,8 +167,7 @@ public class DoiChieuBienBanService {
     }
 
     private static List<String> layDuLieuCoCauTruc(String noiDung) {
-        return noiDung
-                .lines()
+        return noiDung.lines()
                 .map(DoiChieuBienBanService::chuanHoaDongDuLieu)
                 .filter(java.util.Objects::nonNull)
                 .sorted()

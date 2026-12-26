@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.DieuKienBatDauResponses;
 import com.example.demo.dto.response.NhatKyThamDuResponses;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
@@ -76,8 +77,7 @@ public class DiemDanhCuocHopService {
         if (themMoi) {
             thanhVienCuocHopRepository.themMoi(thanhVien);
         }
-        nhatKyThamDu.ghi(
-                        cuocHopId,
+        nhatKyThamDu.ghi(cuocHopId,
                         nguoiDungId,
                         nguoiDungId,
                         nguoiDung,
@@ -111,7 +111,7 @@ public class DiemDanhCuocHopService {
                     HttpStatus.CONFLICT,
                     "Chỉ điểm danh trước họp từ 30 phút trước giờ họp đã xác nhận");
         }
-        var id = taoId(cuocHopId, nguoiDuocDiemDanhId);
+        ThanhVienCuocHopId id = taoId(cuocHopId, nguoiDuocDiemDanhId);
         ThanhVienCuocHop thanhVien = thanhVienCuocHopRepository.findByIdForUpdate(id).orElse(null);
         boolean themMoi = thanhVien == null;
         if (!dieuKienBatDau.laNguoiDieuHanh(cuocHop, nguoiDuocDiemDanhId)
@@ -131,7 +131,7 @@ public class DiemDanhCuocHopService {
             nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);
         }
 
-        var thamDuTruocKhiSua = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
+        DieuKienBatDauResponses.BaoCao thamDuTruocKhiSua = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
         if (coMat && thanhVien.getThoiGianRoiCuocHop() != null) {
             throw loi(HttpStatus.CONFLICT, "Thành viên đã rời cuộc họp; không ghi đè lượt tham dự");
         }
@@ -159,8 +159,7 @@ public class DiemDanhCuocHopService {
             thanhVienCuocHopRepository.themMoi(thanhVien);
         }
         if (canGhiNhatKy) {
-            nhatKyThamDu.ghi(
-                            cuocHopId,
+            nhatKyThamDu.ghi(cuocHopId,
                             nguoiDuocDiemDanhId,
                             thuKyId,
                             thuKy,
@@ -202,11 +201,10 @@ public class DiemDanhCuocHopService {
         }
 
         if (thanhVien.getThoiGianRoiCuocHop() == null) {
-            var truoc = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
+            DieuKienBatDauResponses.BaoCao truoc = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
             LocalDateTime bayGio = LocalDateTime.now();
             thanhVien.setThoiGianRoiCuocHop(bayGio);
-            nhatKyThamDu.ghi(
-                            cuocHopId,
+            nhatKyThamDu.ghi(cuocHopId,
                             nguoiDungId,
                             thuKyId,
                             actor,
@@ -228,7 +226,7 @@ public class DiemDanhCuocHopService {
         if (!ThaoTacCuocHop.dangDienRa(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Chỉ ghi nhận quay lại khi cuộc họp đang diễn ra");
         }
-        var thanhVien = thanhVienCuocHopRepository
+        ThanhVienCuocHop thanhVien = thanhVienCuocHopRepository
                 .findByIdForUpdate(taoId(cuocHopId, nguoiDungId))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Người dùng không thuộc cuộc họp"));
         kiemTraThanhPhanHienHanh(cuocHop, thanhVien, nguoiDungId);
@@ -238,7 +236,7 @@ public class DiemDanhCuocHopService {
         }
         LocalDateTime bayGio = LocalDateTime.now();
         // Giữ lần điểm danh đầu tiên. Mốc rời họp trước được lưu trong nhật ký kể cả hồ sơ cũ.
-        var roiLuc = thanhVien.getThoiGianRoiCuocHop();
+        LocalDateTime roiLuc = thanhVien.getThoiGianRoiCuocHop();
         thanhVien.setThoiGianRoiCuocHop(null);
         thanhVien.setThoiGianDoiChieuDiemDanh(bayGio);
         nhatKyThamDu.ghi(cuocHopId, nguoiDungId, thuKyId, actor, thanhVien, "QUAY_LAI", bayGio, roiLuc);

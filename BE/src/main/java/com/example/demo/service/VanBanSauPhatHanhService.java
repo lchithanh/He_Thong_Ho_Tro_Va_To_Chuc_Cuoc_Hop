@@ -14,6 +14,10 @@ import com.example.demo.dto.request.VanBanSauPhatHanhRequests.DeNghi;
 import com.example.demo.dto.request.VanBanSauPhatHanhRequests.YeuCau;
 import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
 import com.example.demo.dto.response.VanBanSauPhatHanhResponses.Quyen;
+import com.example.demo.entity.BienBanCuocHop;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
+import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.*;
@@ -38,7 +42,7 @@ public class VanBanSauPhatHanhService {
     @Transactional(readOnly = true)
     public Quyen quyen(Integer cuocHopId, Integer nguoiId) {
         nguoiDungService.layTaiKhoanHoatDong(nguoiId);
-        var hop = cuocHopRepository.findById(cuocHopId).orElse(null);
+        CuocHop hop = cuocHopRepository.findById(cuocHopId).orElse(null);
         if (hop == null) {
             return new Quyen(false, false);
         }
@@ -66,8 +70,8 @@ public class VanBanSauPhatHanhService {
     /** Đề nghị chỉ gửi thông báo riêng cho chủ trì, không sửa bản đã phát hành. */
     @Transactional
     public void deNghi(Integer cuocHopId, String loai, Integer nguoiId, DeNghi yc) {
-        var nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
-        var hop = cuocHopRepository
+        NguoiDung nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
+        CuocHop hop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (ThaoTacCuocHop.laNguoiChuTri(hop, nguoiId)
@@ -88,14 +92,14 @@ public class VanBanSauPhatHanhService {
         }
         LichSuVanBanPhatHanh.HieuLuc hl;
         if ("bien-ban".equals(loai)) {
-            var bienBan = bienBanRepository
+            BienBanCuocHop bienBan = bienBanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có biên bản"));
             kiemTraDaPhatHanh(bienBan.getTrangThai());
             hl = LichSuVanBanPhatHanh
                     .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
         } else if ("ket-luan".equals(loai)) {
-            var ketLuan = ketLuanRepository
+            KetLuanCuocHop ketLuan = ketLuanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
             kiemTraDaPhatHanh(ketLuan.getTrangThai());
@@ -110,8 +114,7 @@ public class VanBanSauPhatHanhService {
         case "THU_HOI" -> "thu hồi";
         default -> "thay thế";
         };
-        thongBao.gui(
-                        hop,
+        thongBao.gui(hop,
                         nguoiId,
                         "bien-ban".equals(loai)
                                 ? "BIEN_BAN_DE_NGHI_DIEU_CHINH"
@@ -145,8 +148,8 @@ public class VanBanSauPhatHanhService {
             YeuCau yeuCau,
             MultipartFile tep,
             LichSuVanBanPhatHanh.Tep tepDaTrinh) {
-        var nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
-        var hop = cuocHopRepository
+        NguoiDung nguoi = nguoiDungService.layTaiKhoanHoatDong(nguoiId);
+        CuocHop hop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (!ThaoTacCuocHop.laNguoiChuTri(hop, nguoiId)) {
@@ -176,11 +179,11 @@ public class VanBanSauPhatHanhService {
         }
         LichSuVanBanPhatHanh.HieuLuc kq;
         if ("bien-ban".equals(loai)) {
-            var bienBan = bienBanRepository
+            BienBanCuocHop bienBan = bienBanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có biên bản"));
             kiemTraDaPhatHanh(bienBan.getTrangThai());
-            var cu = LichSuVanBanPhatHanh
+            LichSuVanBanPhatHanh.HieuLuc cu = LichSuVanBanPhatHanh
                     .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
             kiemTraPhienBan(cu, yeuCau);
             if (!thuHoi
@@ -191,7 +194,7 @@ public class VanBanSauPhatHanhService {
                         HttpStatus.CONFLICT,
                         "Nội dung biên bản mới chưa khớp kết quả biểu quyết/bầu chọn đã chốt");
             }
-            var moi = new LichSuVanBanPhatHanh.Lan(
+            LichSuVanBanPhatHanh.Lan moi = new LichSuVanBanPhatHanh.Lan(
                     cu.phienBan() + 1,
                     yeuCau.thaoTac(),
                     yeuCau.lyDo().strip(),
@@ -202,8 +205,7 @@ public class VanBanSauPhatHanhService {
                     LocalDateTime.now().toString(),
                     tep == null ? tepDaTrinh : tepDieuChinh.luu(hop, nguoi, loai, tep));
             bienBan.setLichSuSauPhatHanh(
-                            LichSuVanBanPhatHanh.ghi(
-                                            bienBan.getLichSuSauPhatHanh(),
+                            LichSuVanBanPhatHanh.ghi(bienBan.getLichSuSauPhatHanh(),
                                             bienBan.getTieuDe(),
                                             bienBan.getNoiDungChinhThuc(),
                                             bienBan.getNgayPhatHanh(),
@@ -213,17 +215,17 @@ public class VanBanSauPhatHanhService {
             kq = LichSuVanBanPhatHanh
                     .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
         } else if ("ket-luan".equals(loai)) {
-            var ketLuan = ketLuanRepository
+            KetLuanCuocHop ketLuan = ketLuanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
             kiemTraDaPhatHanh(ketLuan.getTrangThai());
-            var cu = LichSuVanBanPhatHanh
+            LichSuVanBanPhatHanh.HieuLuc cu = LichSuVanBanPhatHanh
                     .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
             kiemTraPhienBan(cu, yeuCau);
             if (!thuHoi) {
                 doiChieuKetLuan.kiemTraBatBuoc(hop, yeuCau.noiDung());
             }
-            var moi = new LichSuVanBanPhatHanh.Lan(
+            LichSuVanBanPhatHanh.Lan moi = new LichSuVanBanPhatHanh.Lan(
                     cu.phienBan() + 1,
                     yeuCau.thaoTac(),
                     yeuCau.lyDo().strip(),
@@ -233,10 +235,9 @@ public class VanBanSauPhatHanhService {
                     nguoi.getHoTen(),
                     LocalDateTime.now().toString(),
                     tep == null ? tepDaTrinh : tepDieuChinh.luu(hop, nguoi, loai, tep));
-            var phatHanh = ketLuan.getNguoiPhatHanh();
+            NguoiDung phatHanh = ketLuan.getNguoiPhatHanh();
             ketLuan.setLichSuSauPhatHanh(
-                            LichSuVanBanPhatHanh.ghi(
-                                            ketLuan.getLichSuSauPhatHanh(),
+                            LichSuVanBanPhatHanh.ghi(ketLuan.getLichSuSauPhatHanh(),
                                             ketLuan.getTieuDe(),
                                             ketLuan.getNoiDung(),
                                             ketLuan.getNgayPhatHanh(),
@@ -253,8 +254,7 @@ public class VanBanSauPhatHanhService {
         case "THU_HOI" -> "thu hồi";
         default -> "thay thế";
         };
-        thongBao.gui(
-                        hop,
+        thongBao.gui(hop,
                         nguoiId,
                         "bien-ban".equals(loai) ? "BIEN_BAN_DIEU_CHINH" : "KET_LUAN_DIEU_CHINH",
                         ten + " đã được " + hanhDong,
@@ -280,8 +280,7 @@ public class VanBanSauPhatHanhService {
             int phienBan) {
         nguoiDungService.layTaiKhoanHoatDong(nguoiId);
         if (!cuocHopRepository
-                .coQuyenDocVanBanDaPhatHanh(
-                        cuocHopId,
+                .coQuyenDocVanBanDaPhatHanh(cuocHopId,
                         nguoiId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)) {
@@ -289,14 +288,14 @@ public class VanBanSauPhatHanhService {
         }
         LichSuVanBanPhatHanh.HieuLuc hl;
         if ("bien-ban".equals(loai)) {
-            var bienBan = bienBanRepository
+            BienBanCuocHop bienBan = bienBanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có biên bản"));
             kiemTraDaPhatHanh(bienBan.getTrangThai());
             hl = LichSuVanBanPhatHanh
                     .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
         } else if ("ket-luan".equals(loai)) {
-            var ketLuan = ketLuanRepository
+            KetLuanCuocHop ketLuan = ketLuanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
             kiemTraDaPhatHanh(ketLuan.getTrangThai());
@@ -304,7 +303,7 @@ public class VanBanSauPhatHanhService {
                     .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
         } else
             throw loi(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
-        var meta = hl
+        LichSuVanBanPhatHanh.Tep meta = hl
                 .lichSu()
                 .stream()
                 .filter(m -> m.phienBan() == phienBan && m.tep() != null)

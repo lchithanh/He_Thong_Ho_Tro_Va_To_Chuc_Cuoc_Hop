@@ -3,6 +3,7 @@ package com.example.demo.service;
 import java.io.IOException;
 
 import jakarta.persistence.EntityManager;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class PhatHanhKemTepService {
     private final TepPhatHanhService kho;
     private final EntityManager entityManager;
 
+    /** Ghi trạng thái phát hành và tệp đầu tiên trong cùng giao dịch. */
     @Transactional(rollbackFor = IOException.class)
     public Object phatHanh(int hop, String loai, int nd, MultipartFile tep) throws IOException {
         // Kiểm tra tệp trước khi cập nhật nghiệp vụ. Tệp lỗi không được phát hành.

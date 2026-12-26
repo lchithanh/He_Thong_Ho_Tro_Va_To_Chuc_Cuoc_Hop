@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -54,91 +56,27 @@ public class NguoiDungService {
     // Lấy danh sách người dùng
     @Transactional(readOnly = true)
     public List<NguoiDungResponse> layDanhSachNguoiDung() {
-        return nguoiDungRepository
-                .findAll()
-                .stream()
-                .map(this::chuyenDoiResponse)
-                .toList();
+        List<NguoiDungResponse> ketQua = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiDungRepository.findAll()) {
+            ketQua.add(chuyenDoiResponse(nguoiDung));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     // Thêm người dùng
     @Transactional
     public NguoiDungResponse themNguoiDung(TaoNguoiDungRequest request) {
 
-        // Kiểm tra dữ liệu bắt buộc
-        if (request.hoTen() == null
-                || request.hoTen().isBlank()
-                || request.email() == null
-                || request.email().isBlank()
-                || request.tenDangNhap() == null
-                || request.tenDangNhap().isBlank()
-                || request.matKhau() == null
-                || request.matKhau().isBlank()
-                || request.vaiTroId() == null) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Vui long nhap day du thong tin bat buoc");
-        }
+        kiemTraThongTinBatBuoc(request);
 
         String email = request.email().trim();
         String tenDangNhap = request.tenDangNhap().trim();
 
-        // Kiểm tra email trùng
-        if (nguoiDungRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Email da ton tai");
-        }
+        kiemTraThongTinTrung(request, email, tenDangNhap);
 
-        // Kiểm tra tên đăng nhập trùng
-        if (nguoiDungRepository.existsByTenDangNhap(tenDangNhap)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ten dang nhap da ton tai");
-        }
+        VaiTro vaiTro = timVaiTroHoatDong(request);
 
-        // Kiểm tra mã nhân viên trùng nếu có nhập
-        if (request.maNhanVien() != null
-                && !request.maNhanVien().isBlank()
-                && nguoiDungRepository.existsByMaNhanVien(request.maNhanVien().trim())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Ma nhan vien da ton tai");
-        }
-
-        // Tìm vai trò
-        VaiTro vaiTro = vaiTroRepository
-                .findById(request.vaiTroId())
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Khong tim thay vai tro"));
-
-        if (!"HOAT_DONG".equals(vaiTro.getTrangThai())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Vai tro dang khong hoat dong");
-        }
-
-        // Tìm phòng ban nếu người dùng có chọn
-        PhongBan phongBan = null;
-
-        if (request.phongBanId() != null) {
-            phongBan = phongBanRepository
-                    .findById(request.phongBanId())
-                    .orElseThrow(
-                            () -> new ResponseStatusException(
-                                    HttpStatus.NOT_FOUND,
-                                    "Khong tim thay phong ban"));
-
-            if (!"HOAT_DONG".equals(phongBan.getTrangThai())) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Phong ban dang khong hoat dong");
-            }
-        }
+        PhongBan phongBan = timPhongBanKhiTao(request);
 
         // Tạo người dùng
         NguoiDung nguoiDung = new NguoiDung();
@@ -172,6 +110,88 @@ public class NguoiDungService {
         nguoiDungVaiTroRepository.save(nguoiDungVaiTro);
 
         return chuyenDoiResponse(nguoiDung);
+    }
+
+    private void kiemTraThongTinBatBuoc(TaoNguoiDungRequest request) {
+        // Kiểm tra dữ liệu bắt buộc
+        if (request.hoTen() == null
+                || request.hoTen().isBlank()
+                || request.email() == null
+                || request.email().isBlank()
+                || request.tenDangNhap() == null
+                || request.tenDangNhap().isBlank()
+                || request.matKhau() == null
+                || request.matKhau().isBlank()
+                || request.vaiTroId() == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Vui long nhap day du thong tin bat buoc");
+        }
+    }
+
+    private void kiemTraThongTinTrung(TaoNguoiDungRequest request, String email, String tenDangNhap) {
+        // Kiểm tra email trùng
+        if (nguoiDungRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email da ton tai");
+        }
+
+        // Kiểm tra tên đăng nhập trùng
+        if (nguoiDungRepository.existsByTenDangNhap(tenDangNhap)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ten dang nhap da ton tai");
+        }
+
+        // Kiểm tra mã nhân viên trùng nếu có nhập
+        if (request.maNhanVien() != null
+                && !request.maNhanVien().isBlank()
+                && nguoiDungRepository.existsByMaNhanVien(request.maNhanVien().trim())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ma nhan vien da ton tai");
+        }
+    }
+
+    private VaiTro timVaiTroHoatDong(TaoNguoiDungRequest request) {
+        // Tìm vai trò
+        VaiTro vaiTro = vaiTroRepository
+                .findById(request.vaiTroId())
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Khong tim thay vai tro"));
+
+        if (!"HOAT_DONG".equals(vaiTro.getTrangThai())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Vai tro dang khong hoat dong");
+        }
+        return vaiTro;
+    }
+
+    private PhongBan timPhongBanKhiTao(TaoNguoiDungRequest request) {
+        // Tìm phòng ban nếu người dùng có chọn
+        PhongBan phongBan = null;
+
+        if (request.phongBanId() != null) {
+            phongBan = phongBanRepository
+                    .findById(request.phongBanId())
+                    .orElseThrow(
+                            () -> new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Khong tim thay phong ban"));
+
+            if (!"HOAT_DONG".equals(phongBan.getTrangThai())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Phong ban dang khong hoat dong");
+            }
+        }
+        return phongBan;
     }
 
     // Lấy chi tiết người dùng
@@ -404,15 +424,16 @@ public class NguoiDungService {
 
     @Transactional(readOnly = true)
     public List<VaiTroLuaChonResponse> layVaiTroHoatDong() {
-        return vaiTroRepository
-                .findAll()
-                .stream()
-                .filter(vaiTro -> "HOAT_DONG".equals(vaiTro.getTrangThai()))
-                .map(
-                        vaiTro -> new VaiTroLuaChonResponse(
-                                vaiTro.getVaiTroId(),
-                                vaiTro.getMaVaiTro(),
-                                vaiTro.getTenVaiTro()))
-                .toList();
+        List<VaiTroLuaChonResponse> ketQua = new ArrayList<>();
+        for (VaiTro vaiTro : vaiTroRepository.findAll()) {
+            if (!("HOAT_DONG".equals(vaiTro.getTrangThai()))) {
+                continue;
+            }
+            ketQua.add(new VaiTroLuaChonResponse(
+                    vaiTro.getVaiTroId(),
+                    vaiTro.getMaVaiTro(),
+                    vaiTro.getTenVaiTro()));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

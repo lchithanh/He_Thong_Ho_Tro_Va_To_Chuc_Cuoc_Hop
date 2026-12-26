@@ -40,23 +40,21 @@ public class QuyenKetLuanService {
         }
     }
 
+    /** Kiểm tra quyền xem theo cuộc họp và tình trạng xử lý kết luận. */
     void kiemTraQuyenXem(KetLuanCuocHop ketLuan, Integer nguoiDangNhapId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
         Integer cuocHopId = ketLuan.getCuocHop().getCuocHopId();
         boolean duocXem = ThaoTacCuocHop
-                .laNguoiChuTri(
-                        ketLuan.getCuocHop(),
+                .laNguoiChuTri(ketLuan.getCuocHop(),
                         nguoiDangNhapId)
                 || phanCongXuLyKeHoachService.laThuKyToChuc(ketLuan.getCuocHop(), nguoiDangNhapId)
                 || thanhVienCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                                cuocHopId,
+                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(cuocHopId,
                                 nguoiDangNhapId,
                                 "THU_KY")
                 || ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())
                         && cuocHopRepository
-                                .coQuyenDocVanBanDaPhatHanh(
-                                        cuocHopId,
+                                .coQuyenDocVanBanDaPhatHanh(cuocHopId,
                                         nguoiDangNhapId,
                                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                                         TrangThai.DA_DUYET));

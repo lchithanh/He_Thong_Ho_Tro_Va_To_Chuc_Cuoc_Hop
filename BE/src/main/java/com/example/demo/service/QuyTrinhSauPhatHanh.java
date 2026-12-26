@@ -4,11 +4,13 @@ import java.util.Set;
 
 /** Kiểm tra quyền chuyển trạng thái độc lập với lưu trữ và giao diện. */
 final class QuyTrinhSauPhatHanh {
+    private static final Set<String> TRANG_THAI_KET_THUC = Set.of("DA_DUYET", "TU_CHOI", "HUY");
+
     private QuyTrinhSauPhatHanh() {
     }
 
     static boolean daXong(String trangThai) {
-        return Set.of("DA_DUYET", "TU_CHOI", "HUY").contains(trangThai);
+        return TRANG_THAI_KET_THUC.contains(trangThai);
     }
 
     /** Chủ trì có thể giao xử lý hoặc duyệt bản đã trình. Thư ký tiếp nhận và trình lại khi cần sửa. */

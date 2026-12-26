@@ -47,7 +47,7 @@ final class QuyTacDeNghiHuyCuocHop {
         if (!ThaoTacCuocHop.coTheLapLich(cuocHop)) {
             return false;
         }
-        var logs = lichSu(repo, cuocHop, lich, yeuCauPheDuyet);
+        List<LichSuPheDuyet> logs = lichSu(repo, cuocHop, lich, yeuCauPheDuyet);
         return !logs.isEmpty() && DE_NGHI.equals(logs.getFirst().getHanhDong());
     }
 

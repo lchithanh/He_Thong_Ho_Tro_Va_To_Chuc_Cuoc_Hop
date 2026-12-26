@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -48,10 +50,8 @@ public class PhienBanBienBanService {
             String noiDung,
             String ghiChuThayDoi) {
         kiemTraMaBienBan(bienBanId);
-        return chuyenDoiDTO(
-                bienBanService
-                        .taoPhienBan(
-                                bienBanId,
+        return chuyenDoiDTO(bienBanService
+                        .taoPhienBan(bienBanId,
                                 nguoiDungId,
                                 noiDung,
                                 ghiChuThayDoi));
@@ -64,11 +64,12 @@ public class PhienBanBienBanService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         BienBanCuocHop bienBan = layBienBan(bienBanId);
         quyenBienBanService.kiemTraQuyenXem(bienBan.getCuocHop(), nguoiDungId);
-        return phienBanBienBanRepository
-                .findByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)
-                .stream()
-                .map(this::chuyenDoiDTO)
-                .toList();
+        List<PhienBanBienBanResponse> ketQua = new ArrayList<>();
+        for (PhienBanBienBan phienBanBienBan : phienBanBienBanRepository
+                .findByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)) {
+            ketQua.add(chuyenDoiDTO(phienBanBienBan));
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     @Transactional(readOnly = true)
