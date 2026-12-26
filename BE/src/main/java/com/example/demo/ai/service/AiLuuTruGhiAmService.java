@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 @Service
+/** Lưu, đọc và xóa tệp ghi âm AI trong thư mục lưu trữ riêng. */
 public class AiLuuTruGhiAmService {
     private final Path root;
 
@@ -22,6 +23,7 @@ public class AiLuuTruGhiAmService {
         return root.resolve(key);
     }
 
+    /** Ghi dữ liệu âm thanh vào tệp mới và trả về khóa tệp. */
     public String luu(byte[] data) {
         String key = UUID.randomUUID().toString();
         try {
@@ -36,6 +38,7 @@ public class AiLuuTruGhiAmService {
         }
     }
 
+    /** Đọc toàn bộ dữ liệu âm thanh theo khóa tệp. */
     public byte[] doc(String key) {
         try {
             Path p = path(key);
@@ -53,6 +56,7 @@ public class AiLuuTruGhiAmService {
         }
     }
 
+    /** Xóa tệp ghi âm theo khóa nếu tệp tồn tại. */
     public void xoa(String key) {
         try {
             Files.deleteIfExists(path(key));

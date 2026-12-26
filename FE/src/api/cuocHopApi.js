@@ -1,5 +1,7 @@
+// API client cho đề xuất cuộc họp, kế hoạch, lịch họp và vòng đời cuộc họp.
 import apiClient from './apiClient.js'
 
+// Lấy danh sách đề xuất mà người dùng hiện tại có thể truy cập.
 export async function layDanhSachDeXuat(token, signal) {
   const { data } = await apiClient.get('/api/cuoc-hop/de-xuat', {
     token,
@@ -38,6 +40,7 @@ export async function tiepNhanDeXuat(cuocHopId, token) {
   return data
 }
 
+// Cập nhật bản kế hoạch của cuộc họp.
 export async function capNhatKeHoach(cuocHopId, duLieu, token) {
   const { data } = await apiClient.put(`/api/cuoc-hop/${cuocHopId}/ke-hoach`, duLieu, {
     token,
@@ -144,6 +147,7 @@ export async function xuLyMoLaiKeHoach(cuocHopId, yeuCauId, duLieu, token) {
   return data
 }
 
+// Trình kế hoạch vào quy trình phê duyệt.
 export async function trinhKeHoach(cuocHopId, duLieu, token) {
   const { data } = await apiClient.post(`/api/quy-trinh-ke-hoach/${cuocHopId}/trinh`, duLieu, {
     token,
@@ -263,6 +267,7 @@ export async function layLichTheoCuocHop(cuocHopId, token, signal) {
   return data
 }
 
+// Tạo lịch họp mới từ dữ liệu đã được chuẩn bị.
 export async function taoLichHop(duLieu, token) {
   const { data } = await apiClient.post('/api/lich-hop', duLieu, {
     token,
@@ -334,6 +339,7 @@ export async function diemDanhKhachCuocHop(cuocHopId, khachId, coMat, token) {
   )
 }
 
+// Bắt đầu cuộc họp sau khi backend kiểm tra điều kiện bắt đầu.
 export async function batDauCuocHop(cuocHopId, token, lyDoNgoaiLe) {
   const { data } = await apiClient.post(
     `/api/cuoc-hop/${cuocHopId}/bat-dau`,
@@ -364,6 +370,7 @@ export async function layDieuKienKetThuc(cuocHopId, token, signal) {
   return data
 }
 
+// Kết thúc cuộc họp sau khi kiểm tra các phiên/thành viên còn mở.
 export async function ketThucCuocHop(cuocHopId, token) {
   const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/ket-thuc`, undefined, {
     token,

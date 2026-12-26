@@ -1,3 +1,4 @@
+// Các request mời thành viên, phản hồi lời mời và điểm danh cuộc họp.
 import apiClient from './apiClient.js'
 
 export async function moiLaiThanhVienCuocHop(
@@ -43,6 +44,7 @@ export async function guiLaiEmailLoiMoi(cuocHopId, nguoiDungId, thuMoi, token) {
   return data
 }
 
+// Lấy danh sách thành viên của cuộc họp.
 export async function layThanhVienCuocHop(cuocHopId, token, signal) {
   const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/thanh-vien`, {
     token,
@@ -53,6 +55,7 @@ export async function layThanhVienCuocHop(cuocHopId, token, signal) {
   return data
 }
 
+// Gửi lời mời một người dùng tham gia cuộc họp.
 export async function moiThanhVienCuocHop(cuocHopId, nguoiDuocMoiId, thuMoi, token) {
   await apiClient.post(
     `/api/cuoc-hop/${cuocHopId}/thanh-vien`,
@@ -69,6 +72,7 @@ export async function moiThanhVienCuocHop(cuocHopId, nguoiDuocMoiId, thuMoi, tok
   )
 }
 
+// Ghi nhận phản hồi của người dùng đối với lời mời cuộc họp.
 export async function phanHoiLoiMoiCuocHop(
   cuocHopId,
   thamDu,
@@ -129,6 +133,7 @@ export async function layChiTietLoiMoi(cuocHopId, token, signal) {
   return data
 }
 
+// Cập nhật trạng thái có mặt của thành viên.
 export async function diemDanhThanhVienCuocHop(cuocHopId, nguoiDungId, coMat, token) {
   await apiClient.put(
     `/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/diem-danh`,
@@ -181,6 +186,7 @@ export async function moiDanhSachThanhVienCuocHop(
   return data
 }
 
+// Lấy các cuộc họp đang diễn ra mà người dùng có thể tham gia.
 export async function layCuocHopDangDienRaCuaToi(token, signal) {
   const { data } = await apiClient.get('/api/cuoc-hop/thanh-vien/dang-dien-ra-cua-toi', {
     token,
@@ -199,6 +205,7 @@ export async function layPhongHop(cuocHopId, token, signal) {
   return data
 }
 
+// Ghi nhận thao tác tham gia và tự điểm danh người dùng.
 export async function thamGiaCuocHop(cuocHopId, token) {
   const { data } = await apiClient.put(
     `/api/cuoc-hop/${cuocHopId}/thanh-vien/tham-gia`,

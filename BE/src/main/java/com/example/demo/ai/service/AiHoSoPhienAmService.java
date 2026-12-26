@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+/** Quản lý danh sách và hiệu chỉnh phiên âm đã lưu của cuộc họp. */
 public class AiHoSoPhienAmService {
     private final AiPhienAmRepository repository;
     private final CuocHopRepository meetings;
@@ -25,12 +26,14 @@ public class AiHoSoPhienAmService {
     }
 
     @Transactional(readOnly = true)
+    /** Lấy toàn bộ phiên âm của cuộc họp mà người dùng được phép xem. */
     public List<AiPhienAmRepository.PhienAm> danhSach(int hopId, int userId) {
         kiemTra(hopId, userId);
         return repository.danhSach(hopId);
     }
 
     @Transactional
+    /** Cập nhật nội dung phiên âm theo optimistic version được cung cấp. */
     public void hieuChinh(int hopId, int id, int userId, int version, String text) {
         kiemTra(hopId, userId);
         if (version < 1 || text == null || text.isBlank() || text.length() > 200_000)

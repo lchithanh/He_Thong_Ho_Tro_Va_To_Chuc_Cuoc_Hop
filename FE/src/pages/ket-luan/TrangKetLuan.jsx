@@ -29,6 +29,7 @@ const TEN_TRANG_THAI = {
   DA_PHAT_HANH: 'Đã phát hành',
 }
 
+/** Màn hình soạn thảo, đối chiếu và phát hành kết luận cuộc họp. */
 export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri }) {
   const oNoiDung = useRef(null)
   const banGoc = useRef(null)

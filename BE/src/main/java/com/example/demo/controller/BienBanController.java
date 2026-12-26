@@ -36,6 +36,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/bien-ban")
 @RequiredArgsConstructor
+/** HTTP API soạn thảo, phê duyệt, phát hành và đối chiếu biên bản. */
 public class BienBanController {
 
     private final BienBanService bienBanService;

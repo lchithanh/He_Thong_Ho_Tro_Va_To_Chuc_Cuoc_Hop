@@ -9,6 +9,7 @@ import java.util.List;
 import java.io.IOException;
 
 @Service
+/** Quản lý metadata và tải lên các tệp ghi âm của cuộc họp. */
 public class AiGhiAmCuocHopService {
     private final AiQuyenCuocHopService permissions;
     private final AiGhiAmRepository repo;
@@ -23,11 +24,13 @@ public class AiGhiAmCuocHopService {
         this.storage = storage;
     }
 
+    /** Lấy danh sách bản ghi âm thuộc cuộc họp. */
     public List<AiGhiAmRepository.GhiAm> danhSach(int hop, int user) {
         permissions.kiemTra(hop, user);
         return repo.danhSach(hop);
     }
 
+    /** Lưu một hoặc nhiều tệp ghi âm và tạo metadata tương ứng. */
     public List<AiGhiAmRepository.GhiAm> upload(
             int hop,
             int user,

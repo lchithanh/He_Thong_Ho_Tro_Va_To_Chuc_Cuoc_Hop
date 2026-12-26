@@ -1,5 +1,7 @@
+// Các request cho kết luận cuộc họp, tài liệu và đối chiếu sau họp.
 import apiClient from './apiClient.js'
 
+// Lấy kết luận hiện tại của cuộc họp.
 export async function layKetLuanTheoCuocHop(cuocHopId, token, signal) {
   const response = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/ket-luan`, {
     token,
@@ -13,6 +15,7 @@ export async function layKetLuanTheoCuocHop(cuocHopId, token, signal) {
   return response.data
 }
 
+// Tạo bản nháp kết luận.
 export async function taoKetLuanNhap(cuocHopId, duLieu, token) {
   const { data } = await apiClient.post(`/api/cuoc-hop/${cuocHopId}/ket-luan`, duLieu, {
     token,
@@ -29,6 +32,7 @@ export async function capNhatKetLuanNhap(cuocHopId, duLieu, token) {
   return data
 }
 
+// Trình kết luận để duyệt hoặc phát hành.
 export async function trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token, banGoc) {
   const { data } = await apiClient.post(
     `/api/cuoc-hop/${cuocHopId}/ket-luan/trinh-duyet`,
@@ -101,6 +105,7 @@ export async function layKetLuanChoToiPhatHanh(token, signal) {
   return data
 }
 
+// Phát hành kết luận, có thể gửi kèm tệp.
 export async function phatHanhKetLuan(cuocHopId, token, tep = null) {
   if (tep) {
     const body = new FormData()

@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/lich-hop")
 @CrossOrigin(origins = "http://localhost:5173")
 @RequiredArgsConstructor
+/** HTTP API quản lý lịch họp, xác nhận, hủy và quy trình đổi lịch. */
 public class LichHopController {
 
     private final LichHopService lichHopService;

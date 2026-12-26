@@ -46,6 +46,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/cuoc-hop")
 @RequiredArgsConstructor
+/** HTTP API cho đề xuất, kế hoạch, điều kiện và vòng đời cuộc họp. */
 public class CuocHopController {
 
     private final CuocHopService cuocHopService;

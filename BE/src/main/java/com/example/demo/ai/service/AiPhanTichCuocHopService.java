@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+/** Gọi Gemini để phân tích nội dung cuộc họp từ văn bản phiên âm. */
 public class AiPhanTichCuocHopService {
     private final AiGeminiClient client;
     private final AiGeminiConfig config;
@@ -17,6 +18,7 @@ public class AiPhanTichCuocHopService {
         this.config = config;
     }
 
+    /** Phân tích phiên âm và trả về kết quả thô từ AI. */
     public AiGeminiResult phanTich(String phienAm) {
         if (phienAm == null || phienAm.isBlank() || phienAm.length() > 200_000)
             throw new IllegalArgumentException("Phiên âm rỗng hoặc vượt giới hạn nội bộ.");

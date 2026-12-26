@@ -11,6 +11,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 
 @Service
+/** Cung cấp danh sách và chi tiết lịch sử phân tích AI của cuộc họp. */
 public class AiLichSuPhanTichService {
     private final AiQuyenCuocHopService permissions;
     private final AiKetQuaPhanTichRepository repository;
@@ -24,6 +25,7 @@ public class AiLichSuPhanTichService {
     }
 
     @Transactional(readOnly = true)
+    /** Lấy một trang lịch sử phân tích sau khi kiểm tra quyền. */
     public List<AiKetQuaPhanTichRepository.LichSu> danhSach(int hopId, int userId, int page) {
         permissions.kiemTra(hopId, userId);
         if (page < 0 || page > 10000)
@@ -32,6 +34,7 @@ public class AiLichSuPhanTichService {
     }
 
     @Transactional(readOnly = true)
+    /** Lấy chi tiết một kết quả phân tích và giải mã dữ liệu JSON. */
     public ChiTiet chiTiet(int hopId, int userId, int id) {
         permissions.kiemTra(hopId, userId);
         var row = repository

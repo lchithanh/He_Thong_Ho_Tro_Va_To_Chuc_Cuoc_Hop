@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
+/** Kiểm tra cấu trúc và chuẩn hóa kết quả phân tích do AI trả về. */
 public class AiKiemTraKetQuaService {
     private final ObjectMapper mapper = new ObjectMapper();
     private static final Set<String> FIELDS = Set
@@ -22,6 +23,7 @@ public class AiKiemTraKetQuaService {
                     "nhiemVu",
                     "thongTinThieu");
 
+    /** Đọc JSON kết quả AI và chuyển thành mô hình phân tích của hệ thống. */
     public AiKetQuaPhanTich kiemTra(String raw) {
         if (raw == null || raw.isBlank() || raw.length() > 200_000)
             throw invalid();

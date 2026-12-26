@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
 @Service
+/** Điều phối việc gửi tệp ghi âm của cuộc họp đến dịch vụ AI để phiên âm. */
 public class AiXuLyPhienAmService {
 
     private static final Logger log = LoggerFactory.getLogger(AiXuLyPhienAmService.class);
@@ -51,6 +52,7 @@ public class AiXuLyPhienAmService {
         this.config = config;
     }
 
+    /** Phiên âm tệp ghi âm và trả về các bản ghi phiên âm theo cuộc họp. */
     public List<AiPhienAmRepository.PhienAm> phienAm(
             int hop,
             int id,

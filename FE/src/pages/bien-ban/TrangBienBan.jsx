@@ -45,6 +45,7 @@ const TEN_TRANG_THAI = {
   BI_TRA_LAI: 'Bị trả lại',
 }
 
+/** Màn hình soạn thảo và quản lý biên bản của cuộc họp. */
 export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri, onPhatHanh }) {
   const phienDongBo = useDongBoDuLieu()
   const [lanTaiGhiChu, setLanTaiGhiChu] = useState(0)

@@ -31,6 +31,7 @@ import com.example.demo.dto.response.NguoiCoTheMoiResponse;
 @RestController
 @RequestMapping("/api/cuoc-hop")
 @RequiredArgsConstructor
+/** HTTP API mời, phản hồi, điểm danh và theo dõi thành viên cuộc họp. */
 public class ThanhVienCuocHopController {
 
     private final ThanhVienCuocHopService thanhVienCuocHopService;

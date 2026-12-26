@@ -129,6 +129,7 @@ function TrangThaiThanhVien({ thongKe, moDanhSach }) {
   )
 }
 
+/** Màn hình bao quanh các khu vực điều hành và tài liệu của một phòng họp. */
 export default function PhongCuocHop({
   cuocHopId,
   nguoiDung,

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+/** Tập hợp ngữ cảnh cuộc họp và số liệu tham dự cho các prompt AI. */
 public class AiNguCanhCuocHopService {
     private final AiQuyenCuocHopService permissions;
     private final CuocHopRepository meetings;
@@ -28,6 +29,7 @@ public class AiNguCanhCuocHopService {
     }
 
     @Transactional(readOnly = true)
+    /** Tải ngữ cảnh cuộc họp sau khi kiểm tra quyền người dùng. */
     public AiNguCanhCuocHop lay(int hopId, int userId) {
         permissions.kiemTra(hopId, userId);
         var hop = meetings

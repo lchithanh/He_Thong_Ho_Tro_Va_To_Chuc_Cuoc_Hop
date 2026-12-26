@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+/** Đối chiếu kết quả AI với nội dung nguồn để phát hiện khác biệt cần xác nhận. */
 public class AiDoiChieuService {
+    /** Tạo danh sách điểm đối chiếu giữa kết quả phân tích và nguồn cuộc họp. */
     public List<AiDoiChieu> doiChieu(
             AiSoLieuTrichXuat ai,
             AiNguCanhCuocHop db,

@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 
 /** Ephemeral bounded job queue. Source data and official records remain in their existing stores. */
 @Service
+/** Quản lý các tác vụ AI chạy nền và trạng thái gửi qua WebSocket. */
 public class AiTacVuNenService {
     private static final Logger log = LoggerFactory.getLogger(AiTacVuNenService.class);
 
@@ -49,6 +50,7 @@ public class AiTacVuNenService {
         jobs.values().removeIf(j -> !busy(j) && j.capNhat().isBefore(cutoff));
     }
 
+    /** Lấy trạng thái tác vụ nền hiện tại của người dùng và cuộc họp. */
     public TacVu xem(int hop, int user, String loai) {
         quyen.kiemTra(hop, user);
         synchronized (jobs) {
@@ -57,6 +59,7 @@ public class AiTacVuNenService {
         }
     }
 
+    /** Đăng ký và khởi chạy một tác vụ AI nền nếu chưa có tác vụ trùng. */
     public TacVu gui(int hop, int user, String loai, String cheDo, Supplier<?> work) {
         quyen.kiemTra(hop, user);
         var key = new Khoa(hop, user, loai);
@@ -160,6 +163,7 @@ public class AiTacVuNenService {
     }
 
     @PreDestroy
+    /** Đóng worker pool khi ứng dụng dừng. */
     public void shutdown() {
         workers.shutdownNow();
     }

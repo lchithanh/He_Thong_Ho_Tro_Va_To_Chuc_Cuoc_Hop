@@ -12,6 +12,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai/cuoc-hop/{cuocHopId}")
+/** HTTP API quản lý ghi âm và phiên âm AI trong một cuộc họp. */
 public class AiCuocHopController {
     private final AiGhiAmCuocHopService recordings;
     private final AiXuLyPhienAmService processing;
@@ -30,11 +31,13 @@ public class AiCuocHopController {
     }
 
     @GetMapping("/ghi-am")
+    /** Lấy danh sách tệp ghi âm của cuộc họp. */
     public Object recordings(@PathVariable int cuocHopId, Authentication auth) {
         return recordings.danhSach(cuocHopId, users.layNguoiDungId(auth));
     }
 
     @PostMapping(value = "/ghi-am", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    /** Nhận các tệp ghi âm mới và lưu metadata. */
     public Object upload(
             @PathVariable int cuocHopId,
             @RequestParam MultipartFile file,
@@ -44,6 +47,7 @@ public class AiCuocHopController {
     }
 
     @PostMapping("/ghi-am/{gaId}/phien-am")
+    /** Đưa một bản ghi âm vào luồng phiên âm AI. */
     public Object process(
             @PathVariable int cuocHopId,
             @PathVariable int gaId,
@@ -52,6 +56,7 @@ public class AiCuocHopController {
     }
 
     @GetMapping("/phien-am")
+    /** Lấy danh sách phiên âm của cuộc họp. */
     public Object transcripts(@PathVariable int cuocHopId, Authentication auth) {
         return transcripts.danhSach(cuocHopId, users.layNguoiDungId(auth));
     }
@@ -61,6 +66,7 @@ public class AiCuocHopController {
 
     @PutMapping("/phien-am/{paId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    /** Hiệu chỉnh nội dung phiên âm theo phiên bản được gửi lên. */
     public void edit(
             @PathVariable int cuocHopId,
             @PathVariable int paId,

@@ -58,6 +58,7 @@ function rutGonMaHoSo(ma) {
   return `${giaTri.slice(0, 13)}…${giaTri.slice(-8)}`
 }
 
+/** Dashboard tổng hợp lịch, việc chờ xử lý và các cuộc họp của người dùng. */
 export default function TrangTongQuan({
   token,
   nguoiDung,

@@ -3,6 +3,7 @@ import Radio from 'lucide-react/dist/esm/icons/radio.mjs'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { layCuocHopDangDienRaCuaToi, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
 
+/** Hiển thị các cuộc họp đang diễn ra mà người dùng hiện tại có thể tham gia. */
 export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   const phienDongBo = useDongBoDuLieu()
   const [danhSach, setDanhSach] = useState(null)
@@ -10,6 +11,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
   const [loiThamGia, setLoiThamGia] = useState('')
   const [dangThamGiaId, setDangThamGiaId] = useState(null)
 
+  // Tải lại danh sách khi token hoặc tín hiệu đồng bộ realtime thay đổi.
   useEffect(() => {
     const controller = new AbortController()
     layCuocHopDangDienRaCuaToi(token, controller.signal)
@@ -24,6 +26,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
     return () => controller.abort()
   }, [token, phienDongBo])
 
+  // Ghi nhận tham gia trước khi mở không gian phòng họp.
   async function xuLyThamGia(id) {
     setDangThamGiaId(id)
     setLoiThamGia('')

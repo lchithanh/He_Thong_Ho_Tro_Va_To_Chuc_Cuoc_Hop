@@ -7,9 +7,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
+/** Kiểm tra và chuyển JSON số liệu trích xuất từ kết quả AI thành DTO an toàn. */
 public class AiKiemTraSoLieuService {
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /** Phân tích JSON số liệu và ném lỗi nghiệp vụ nếu dữ liệu không hợp lệ. */
     public AiSoLieuTrichXuat kiemTra(String raw) {
         try {
             if (raw == null || raw.length() > 200000)

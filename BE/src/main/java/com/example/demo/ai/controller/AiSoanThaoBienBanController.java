@@ -16,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai/cuoc-hop/{cuocHopId}/bien-ban")
+/** HTTP API cho việc tạo, theo dõi và xem lịch sử dự thảo biên bản bằng AI. */
 public class AiSoanThaoBienBanController {
     private final AiSoanThaoBienBanService service;
     private final NguoiDungHienTaiService users;
@@ -34,6 +35,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @PostMapping("/du-thao")
+    /** Tạo dự thảo biên bản đồng bộ sau khi nhận yêu cầu từ thư ký. */
     public AiSoanThaoBienBanResponses.DuThao taoDuThao(
             @PathVariable int cuocHopId,
             @RequestBody YeuCau request,
@@ -48,6 +50,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @PostMapping("/tac-vu")
+    /** Đăng ký tạo dự thảo dưới dạng tác vụ nền. */
     public ResponseEntity<AiTacVuNenResponses.TacVu> guiTacVu(
             @PathVariable int cuocHopId,
             @RequestBody YeuCau request,
@@ -82,6 +85,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @GetMapping("/tac-vu")
+    /** Trả về trạng thái tác vụ tạo dự thảo đang chạy. */
     public ResponseEntity<AiTacVuNenResponses.TacVu> xemTacVu(
             @PathVariable int cuocHopId,
             Authentication auth) {
@@ -90,6 +94,7 @@ public class AiSoanThaoBienBanController {
     }
 
     @GetMapping("/du-thao")
+    /** Lấy lịch sử các dự thảo của cuộc họp hiện tại. */
     public List<AiSoanThaoBienBanResponses.DuThao> lichSu(
             @PathVariable int cuocHopId,
             Authentication authentication) {

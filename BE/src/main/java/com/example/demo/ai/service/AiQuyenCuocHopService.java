@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
+/** Kiểm tra quyền của người dùng trước khi truy cập dữ liệu AI của cuộc họp. */
 public class AiQuyenCuocHopService {
     private final CuocHopRepository meetings;
     private final QuyenBienBanService permissions;
@@ -19,6 +20,7 @@ public class AiQuyenCuocHopService {
     }
 
     @Transactional(readOnly = true)
+    /** Từ chối truy cập nếu người dùng không có quyền xem biên bản cuộc họp. */
     public void kiemTra(int hop, int user) {
         var meeting = meetings
                 .findById(hop)

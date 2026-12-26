@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+/** Đọc một phiên bản phiên âm làm nguồn cho các tác vụ phân tích AI. */
 public class AiNguonPhienAmService {
     private final AiQuyenCuocHopService permissions;
     private final AiPhienAmRepository transcripts;
@@ -24,6 +25,7 @@ public class AiNguonPhienAmService {
     }
 
     @Transactional(readOnly = true)
+    /** Lấy và kiểm tra quyền truy cập một bản phiên âm cụ thể. */
     public AiYeuCauPhanTich lay(int hopId, int userId, int phienAmId, int phienBan) {
         permissions.kiemTra(hopId, userId);
         var pa = transcripts

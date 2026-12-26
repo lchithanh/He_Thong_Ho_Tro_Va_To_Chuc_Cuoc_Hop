@@ -39,6 +39,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/cuoc-hop")
 @RequiredArgsConstructor
+/** HTTP API quản lý kết luận, tài liệu kết luận và phát hành sau họp. */
 public class KetLuanCuocHopController {
 
     private final KetLuanCuocHopService ketLuanCuocHopService;

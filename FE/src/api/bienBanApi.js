@@ -1,5 +1,7 @@
+// Các request liên quan đến biên bản, phê duyệt, phát hành và tệp biên bản.
 import apiClient from './apiClient.js'
 
+// Lấy biên bản hiện tại của một cuộc họp.
 export async function layBienBanTheoCuocHop(cuocHopId, token, signal) {
   try {
     const response = await apiClient.get(`/api/bien-ban/cuoc-hop/${cuocHopId}`, {
@@ -19,6 +21,7 @@ export async function layBienBanTheoCuocHop(cuocHopId, token, signal) {
   }
 }
 
+// Tạo bản biên bản đầu tiên cho cuộc họp.
 export async function taoBienBanCuocHop(cuocHopId, duLieu, token) {
   const { data } = await apiClient.post(`/api/bien-ban/cuoc-hop/${cuocHopId}`, duLieu, {
     token,
@@ -27,6 +30,7 @@ export async function taoBienBanCuocHop(cuocHopId, duLieu, token) {
   return data
 }
 
+// Lưu nội dung biên bản đang soạn.
 export async function capNhatBienBan(bienBanId, duLieu, token) {
   const { data } = await apiClient.put(`/api/bien-ban/${bienBanId}`, duLieu, {
     token,
@@ -44,6 +48,7 @@ export async function layLichSuPhienBan(bienBanId, token, signal) {
   return data
 }
 
+// Trình biên bản vào quy trình phê duyệt.
 export async function trinhDuyetBienBan(bienBanId, ghiChuTrinh, token) {
   const { data } = await apiClient.post(
     `/api/bien-ban/${bienBanId}/trinh-duyet`,
@@ -77,6 +82,7 @@ export async function xuLyDuyetBienBan(bienBan, thaoTac, yKien, token) {
   return data
 }
 
+// Phát hành biên bản, có thể kèm tệp chính thức.
 export async function phatHanhBienBan(cuocHopId, token, tep = null) {
   if (tep) {
     const body = new FormData()

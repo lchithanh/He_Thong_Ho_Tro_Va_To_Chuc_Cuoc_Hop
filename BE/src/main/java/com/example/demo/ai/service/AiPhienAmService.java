@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
+/** Gọi Gemini để chuyển dữ liệu âm thanh thành văn bản phiên âm. */
 public class AiPhienAmService {
     private final AiGeminiClient client;
     private final AiGeminiConfig config;
@@ -29,6 +30,7 @@ public class AiPhienAmService {
         this.config = config;
     }
 
+    /** Gửi dữ liệu âm thanh và loại MIME đến client AI để phiên âm. */
     public AiGeminiResult phienAm(byte[] audio, String mimeType) {
         if (audio == null
                 || audio.length == 0

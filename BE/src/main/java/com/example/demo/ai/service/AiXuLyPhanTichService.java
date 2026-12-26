@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
 @Service
+/** Điều phối việc phân tích nội dung phiên âm bằng AI. */
 public class AiXuLyPhanTichService {
     private final AiNguonPhienAmService source;
     private final AiNguCanhCuocHopService context;
@@ -51,6 +52,7 @@ public class AiXuLyPhanTichService {
     }
 
     // No transaction is held across the external request.
+    /** Phân tích một phiên âm đã chọn và lưu kết quả theo cuộc họp/người dùng. */
     public KetQua phanTich(int hopId, int userId, int paId, int version) {
         var input = source.lay(hopId, userId, paId, version);
         var snapshot = context.lay(hopId, userId);

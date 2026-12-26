@@ -314,11 +314,34 @@ public class AiTongHopGhiChuController {
                 var sources = item.path("nguon");
                 if (!sources.isArray() || sources.isEmpty())
                     throw new InvalidSummary("SOURCE_" + field);
-                for (var id : sources)
-                    if (!id.isIntegralNumber()
-                            || !id.canConvertToInt()
-                            || !ids.contains(id.asInt()))
-                        throw new InvalidSummary("SOURCE_ID_" + field);
+                for (var id : sources) {
+
+    // Kiểm tra kiểu dữ liệu của ID nguồn
+    boolean laSoNguyen = id.isIntegralNumber();
+
+    // Kiểm tra khả năng chuyển sang kiểu int
+    boolean chuyenDuocInt = id.canConvertToInt();
+
+    // Kiểm tra ID có thuộc danh sách nguồn hợp lệ
+    boolean nguonHopLe = laSoNguyen
+            && chuyenDuocInt
+            && ids.contains(id.asInt());
+
+    // Kiểm tra tính hợp lệ của nguồn AI
+    if (!laSoNguyen || !chuyenDuocInt || !nguonHopLe) {
+
+        System.out.println("===== KIEM TRA NGUON AI =====");
+        System.out.println("Truong: " + field);
+        System.out.println("ID AI tra ve: " + id);
+        System.out.println("Kieu JSON: " + id.getNodeType());
+        System.out.println("Danh sach ID hop le: " + ids);
+        System.out.println("La so nguyen: " + laSoNguyen);
+        System.out.println("Chuyen duoc int: " + chuyenDuocInt);
+        System.out.println("Nguon hop le: " + nguonHopLe);
+
+        throw new InvalidSummary("SOURCE_ID_" + field);
+    }
+}
                 if (field.equals("nhiemVu"))
                     for (String optional : List.of("phuTrach", "thoiHan")) {
                         var value = item.path(optional);

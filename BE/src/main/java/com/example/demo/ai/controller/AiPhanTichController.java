@@ -12,6 +12,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ai/cuoc-hop/{cuocHopId}/phan-tich")
+/** HTTP API cho phân tích phiên âm và tra cứu kết quả phân tích AI. */
 public class AiPhanTichController {
     private final AiXuLyPhanTichService processing;
     private final AiLichSuPhanTichService history;
@@ -31,6 +32,7 @@ public class AiPhanTichController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    /** Bắt đầu phân tích một phiên âm theo yêu cầu của người dùng. */
     public Object phanTich(
             @PathVariable int cuocHopId,
             @RequestBody YeuCau body,
@@ -44,6 +46,7 @@ public class AiPhanTichController {
     }
 
     @GetMapping
+    /** Liệt kê lịch sử phân tích của cuộc họp. */
     public Object danhSach(
             @PathVariable int cuocHopId,
             @RequestParam(defaultValue = "0") int page,
@@ -52,6 +55,7 @@ public class AiPhanTichController {
     }
 
     @GetMapping("/{id}")
+    /** Trả về chi tiết một kết quả phân tích. */
     public Object chiTiet(@PathVariable int cuocHopId, @PathVariable int id, Authentication auth) {
         return history.chiTiet(cuocHopId, users.layNguoiDungId(auth), id);
     }
