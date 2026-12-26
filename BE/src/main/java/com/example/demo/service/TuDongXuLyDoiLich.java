@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
 
+/** Thử chốt đề xuất hết hạn trước khi xét phương án giữ lịch cũ. */
 @Component
 @RequiredArgsConstructor
 class TuDongXuLyDoiLich {
@@ -28,6 +29,7 @@ class TuDongXuLyDoiLich {
         }
     }
 
+    /** Khi gặp xung đột, kết thúc lần thử trước khi giao Service xử lý lịch cũ. */
     private boolean thuChotLich(Integer lichHopId) {
         try {
             return lichHopService.tuChotDoiLichHetHan(lichHopId);

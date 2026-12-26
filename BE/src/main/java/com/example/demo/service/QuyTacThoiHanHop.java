@@ -3,9 +3,11 @@ package com.example.demo.service;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+/** Kiểm tra thời điểm đề xuất theo giờ Việt Nam và yêu cầu lý do khi còn dưới 72 giờ. */
 public final class QuyTacThoiHanHop {
     private QuyTacThoiHanHop() {
     }
@@ -31,15 +33,16 @@ public final class QuyTacThoiHanHop {
         return kiemTraGui(gio, lyDo, bayGio());
     }
 
-    static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime now) {
+    /** Loại thời điểm đã qua trước khi xét ngoại lệ cho đề xuất dưới 72 giờ. */
+    static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime thoiDiemHienTai) {
         if (gio == null
                 || gio.isEmpty()
-                || gio.stream().anyMatch(g -> g == null || !g.isAfter(now))) {
+                || gio.stream().anyMatch(g -> g == null || !g.isAfter(thoiDiemHienTai))) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chọn thời gian họp trong tương lai.");
         }
-        if (hopLe(gio, now)) {
+        if (hopLe(gio, thoiDiemHienTai)) {
             return null;
         }
         if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000) {

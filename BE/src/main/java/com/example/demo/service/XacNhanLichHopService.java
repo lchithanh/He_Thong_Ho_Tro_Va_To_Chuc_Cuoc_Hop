@@ -15,6 +15,7 @@ import com.example.demo.repository.LichHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Kiểm tra lịch đi kèm lần trình và xử lý lịch cũ khi chốt phương án thay thế. */
 @Service
 @RequiredArgsConstructor
 class XacNhanLichHopService {
@@ -79,7 +80,7 @@ class XacNhanLichHopService {
     // Từ chối hồ sơ là kết thúc lần trình, không để lịch đã công bố còn chiếm phòng.
     // Không sửa các quyết định phê duyệt cũ; ghi riêng sự kiện hủy lịch.
     void dongLichKhiTuChoiKeHoach(
-            CuocHop hop,
+            CuocHop cuocHop,
             YeuCauPheDuyet yeuCau,
             NguoiDung nguoiThucHien,
             String lyDo) {
@@ -91,14 +92,14 @@ class XacNhanLichHopService {
         if (lichTrinh != null && ThaoTacLichHop.dangDeXuat(lichTrinh)) {
             ThaoTacLichHop.tuChoi(lichTrinh, nguoiThucHien, lyDoLich);
         }
-        for (LichHop lich : hop.getDanhSachLichHop()) {
+        for (LichHop lich : cuocHop.getDanhSachLichHop()) {
             if (!ThaoTacLichHop.daXacNhan(lich)) {
                 continue;
             }
             ThaoTacLichHop.huyLich(lich, lyDoLich);
             lichSuPheDuyetService
                     .ghiNhan(
-                            hop.getCuocHopId(),
+                            cuocHop.getCuocHopId(),
                             lich.getLichHopId(),
                             null,
                             nguoiThucHien.getNguoiDungId(),
@@ -158,10 +159,10 @@ class XacNhanLichHopService {
         kiemTraNguoiVaSucChua(cuocHop, lich, status);
     }
 
-    private void kiemTraNguoiVaSucChua(CuocHop hop, LichHop lich, HttpStatus status) {
+    private void kiemTraNguoiVaSucChua(CuocHop cuocHop, LichHop lich, HttpStatus status) {
         var trung = lichHopRepository
                 .timNguoiDieuHanhTrungLich(
-                        hop.getCuocHopId(),
+                        cuocHop.getCuocHopId(),
                         lich.getThoiGianBatDau(),
                         lich.getThoiGianKetThuc());
         if (!trung.isEmpty()) {
@@ -171,7 +172,7 @@ class XacNhanLichHopService {
                             + ". Chọn thời gian khác.");
         }
         if (lich.getPhongHop() != null) {
-            int soNguoi = lichHopRepository.demNguoiDuKien(hop.getCuocHopId());
+            int soNguoi = lichHopRepository.demNguoiDuKien(cuocHop.getCuocHopId());
             Integer sucChua = lich.getPhongHop().getSucChua();
             if (sucChua == null || soNguoi > sucChua) {
                 throw loi(

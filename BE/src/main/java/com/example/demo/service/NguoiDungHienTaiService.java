@@ -12,6 +12,7 @@ import com.example.demo.repository.NguoiDungRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Lấy danh tính từ phiên đăng nhập và kiểm tra tình trạng tài khoản trước khi xử lý. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

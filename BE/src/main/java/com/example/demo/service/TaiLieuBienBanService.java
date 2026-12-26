@@ -20,6 +20,7 @@ import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý tệp đính kèm biên bản khi tải lên, tra cứu và tải xuống. */
 @Service
 @RequiredArgsConstructor
 public class TaiLieuBienBanService {

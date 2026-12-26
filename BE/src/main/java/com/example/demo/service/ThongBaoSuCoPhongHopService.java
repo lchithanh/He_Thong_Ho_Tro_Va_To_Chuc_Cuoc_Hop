@@ -20,6 +20,7 @@ import com.example.demo.repository.PhongHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Tìm các lịch chịu ảnh hưởng khi phòng thay đổi trạng thái và thông báo cho người liên quan. */
 @Service
 @RequiredArgsConstructor
 public class ThongBaoSuCoPhongHopService {
@@ -34,8 +35,7 @@ public class ThongBaoSuCoPhongHopService {
     @TransactionalEventListener
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public void xuLy(TrangThaiPhongHopThayDoi suKien) {
-        phongHopRepository
-                .findById(suKien.phongHopId())
+        phongHopRepository.findById(suKien.phongHopId())
                 .filter(p -> suKien.trangThai().equals(p.getTrangThai()))
                 .ifPresent(this::baoLichBiAnhHuong);
     }
@@ -88,8 +88,7 @@ public class ThongBaoSuCoPhongHopService {
                                     + ". " + huongDan,
                             ids);
             // Chỉ thông báo email/khách ngoài về lịch đã công bố, không phát tán lịch nháp.
-            lichCuaHop
-                    .stream()
+            lichCuaHop.stream()
                     .filter(ThaoTacLichHop::daXacNhan)
                     .max(java.util.Comparator.comparing(LichHop::getLichHopId))
                     .ifPresent(

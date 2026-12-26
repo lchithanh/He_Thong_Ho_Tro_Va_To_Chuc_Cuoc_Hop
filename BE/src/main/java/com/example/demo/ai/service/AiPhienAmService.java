@@ -1,16 +1,18 @@
 package com.example.demo.ai.service;
 
-import com.example.demo.ai.client.AiGeminiClient;
-import com.example.demo.ai.config.AiGeminiConfig;
-import com.example.demo.ai.dto.AiGeminiResult;
-import org.springframework.stereotype.Service;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@Service
+import org.springframework.stereotype.Service;
+
+import com.example.demo.ai.client.AiGeminiClient;
+import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.dto.AiGeminiResult;
+
 /** Gọi Gemini để chuyển dữ liệu âm thanh thành văn bản phiên âm. */
+@Service
 public class AiPhienAmService {
     private final AiGeminiClient client;
     private final AiGeminiConfig config;
@@ -36,27 +38,23 @@ public class AiPhienAmService {
                 || audio.length == 0
                 || audio.length > MAX_AUDIO_BYTES
                 || mimeType == null
-                || !TYPES.contains(mimeType))
+                || !TYPES.contains(mimeType)) {
             throw new IllegalArgumentException("File âm thanh không hợp lệ hoặc vượt 10 MiB.");
+        }
         return client
                 .generate(
                         config.transcriptionModel(),
-                        List
-                                .of(
-                                        Map
-                                                .of(
+                        List.of(
+                                        Map.of(
                                                         "text",
                                                         "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information."),
-                                        Map
-                                                .of(
+                                        Map.of(
                                                         "inlineData",
-                                                        Map
-                                                                .of(
+                                                        Map.of(
                                                                         "mimeType",
                                                                         mimeType,
                                                                         "data",
-                                                                        Base64
-                                                                                .getEncoder()
+                                                                        Base64.getEncoder()
                                                                                 .encodeToString(
                                                                                         audio)))));
     }

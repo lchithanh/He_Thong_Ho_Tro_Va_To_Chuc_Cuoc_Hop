@@ -17,6 +17,7 @@ import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
+/** Soạn thư cho từng tình huống mời họp, dời lịch và thay đổi tình trạng phòng. */
 @Service
 class ThongBaoEmailCuocHop {
     private static final Set<String> LOI_MOI_CON_HIEU_LUC = Set.of("CHO_PHAN_HOI", "DA_XAC_NHAN");
@@ -182,9 +183,9 @@ class ThongBaoEmailCuocHop {
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(lich.getCuocHop().getCuocHopId())
                 .stream()
                 .filter(
-                        tv -> "THAM_DU".equals(tv.getVaiTroTaiCuocHop())
-                                && tv.getTrangThaiMoi() != null
-                                && LOI_MOI_CON_HIEU_LUC.contains(tv.getTrangThaiMoi()))
+                        thanhVien -> "THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
+                                && thanhVien.getTrangThaiMoi() != null
+                                && LOI_MOI_CON_HIEU_LUC.contains(thanhVien.getTrangThaiMoi()))
                 .map(ThanhVienCuocHop::getNguoiDung)
                 .filter(NguoiDungHienTaiService::dangHoatDong)
                 .toList();

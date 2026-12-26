@@ -1,37 +1,38 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.PheDuyetKeHoachResponses.DoiChieuLanTrinh;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
-import java.util.Objects;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse;
 import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse.QuyetDinh;
+import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse;
 import com.example.demo.dto.response.KeHoachPheDuyetResponse;
-import com.example.demo.dto.response.LichSuKeHoachResponse;
 import com.example.demo.dto.response.LichSuKeHoachResponse.HanhDong;
+import com.example.demo.dto.response.LichSuKeHoachResponse;
+import com.example.demo.dto.response.PheDuyetKeHoachResponses.DoiChieuLanTrinh;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.LichSuPheDuyet;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
 import com.example.demo.repository.LichSuPheDuyetRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Xử lý quyết định duyệt, trả lại hoặc từ chối đối với từng lần trình kế hoạch. */
 @Service
 @RequiredArgsConstructor
 public class PheDuyetKeHoachService {
@@ -161,12 +162,12 @@ public class PheDuyetKeHoachService {
             Integer yeuCauPheDuyetId,
             Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        YeuCauPheDuyet yc = layYeuCauKeHoach(yeuCauPheDuyetId);
-        kiemTraQuyenXemYeuCau(yc, nguoiDungId);
-        if (yc.getTrangThai() != TrangThai.CHO_DUYET) {
+        YeuCauPheDuyet yeuCauPheDuyet = layYeuCauKeHoach(yeuCauPheDuyetId);
+        kiemTraQuyenXemYeuCau(yeuCauPheDuyet, nguoiDungId);
+        if (yeuCauPheDuyet.getTrangThai() != TrangThai.CHO_DUYET) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Yêu cầu không còn chờ xử lý");
         }
-        return taoChiTietKeHoachResponse(yc, null);
+        return taoChiTietKeHoachResponse(yeuCauPheDuyet, null);
     }
 
     @Transactional(readOnly = true)
@@ -291,8 +292,8 @@ public class PheDuyetKeHoachService {
                 null);
     }
 
-    private static String ten(NguoiDung nd) {
-        return nd == null ? null : nd.getHoTen();
+    private static String ten(NguoiDung nguoiDung) {
+        return nguoiDung == null ? null : nguoiDung.getHoTen();
     }
 
     @Transactional(readOnly = true)
@@ -367,8 +368,7 @@ public class PheDuyetKeHoachService {
                                 yeuCau.getYeuCauTruoc() == null
                                         ? null
                                         : yeuCau.getYeuCauTruoc().getYeuCauPheDuyetId(),
-                                hanhDongTheoYeuCau
-                                        .getOrDefault(
+                                hanhDongTheoYeuCau.getOrDefault(
                                                 yeuCau.getYeuCauPheDuyetId(),
                                                 List.of())))
                 .toList();
@@ -449,37 +449,37 @@ public class PheDuyetKeHoachService {
                 lanSua.getGhiChuTrinh());
     }
 
-    private KeHoachPheDuyetResponse chuyenDanhSachResponse(YeuCauPheDuyet yc) {
-        LichHop lich = yc.getLichHop();
+    private KeHoachPheDuyetResponse chuyenDanhSachResponse(YeuCauPheDuyet yeuCauPheDuyet) {
+        LichHop lich = yeuCauPheDuyet.getLichHop();
         return new KeHoachPheDuyetResponse(
-                yc.getYeuCauPheDuyetId(),
-                yc.getCuocHop().getCuocHopId(),
-                yc.getCuocHop().getTieuDe(),
+                yeuCauPheDuyet.getYeuCauPheDuyetId(),
+                yeuCauPheDuyet.getCuocHop().getCuocHopId(),
+                yeuCauPheDuyet.getCuocHop().getTieuDe(),
                 lich == null ? null : lich.getLichHopId(),
                 lich == null ? null : lich.getThoiGianBatDau(),
                 lich == null ? null : lich.getThoiGianKetThuc(),
-                yc.getTrangThai().name(),
-                yc.getYeuCauTruoc() == null
+                yeuCauPheDuyet.getTrangThai().name(),
+                yeuCauPheDuyet.getYeuCauTruoc() == null
                         ? null
-                        : yc.getYeuCauTruoc().getYeuCauPheDuyetId(),
-                yc.getCapPheDuyet(),
-                yc.getTrangThai() == TrangThai.CHO_DUYET && laDuyetCapTrungGian(yc),
-                yc.getThoiGianTrinh());
+                        : yeuCauPheDuyet.getYeuCauTruoc().getYeuCauPheDuyetId(),
+                yeuCauPheDuyet.getCapPheDuyet(),
+                yeuCauPheDuyet.getTrangThai() == TrangThai.CHO_DUYET && laDuyetCapTrungGian(yeuCauPheDuyet),
+                yeuCauPheDuyet.getThoiGianTrinh());
     }
 
-    private boolean laDuyetCapTrungGian(YeuCauPheDuyet yc) {
-        return ("TRUONG_PHONG".equals(yc.getCapPheDuyet())
+    private boolean laDuyetCapTrungGian(YeuCauPheDuyet yeuCauPheDuyet) {
+        return ("TRUONG_PHONG".equals(yeuCauPheDuyet.getCapPheDuyet())
                 && QuyTacDuyetKeHoach
                         .canTrinhCapTren(
                                 phanQuyenCuocHopService
                                         .coVaiTro(
-                                                yc.getCuocHop().getNguoiDeXuat().getNguoiDungId(),
+                                                yeuCauPheDuyet.getCuocHop().getNguoiDeXuat().getNguoiDungId(),
                                                 "LANH_DAO"),
-                                yc.getCuocHop().getPhamViCuocHop(),
-                                Boolean.TRUE.equals(yc.getCuocHop().getCoKhachMoiBenNgoai())
+                                yeuCauPheDuyet.getCuocHop().getPhamViCuocHop(),
+                                Boolean.TRUE.equals(yeuCauPheDuyet.getCuocHop().getCoKhachMoiBenNgoai())
                                         || khachMoiCuocHopRepository
                                                 .existsByCuocHop_CuocHopIdAndTrangThaiMoiNot(
-                                                        yc.getCuocHop().getCuocHopId(),
+                                                        yeuCauPheDuyet.getCuocHop().getCuocHopId(),
                                                         "DA_HUY")));
     }
 
@@ -489,25 +489,25 @@ public class PheDuyetKeHoachService {
         }
         return yeuCauPheDuyetRepository
                 .findById(id)
-                .filter(yc -> yc.getLoaiYeuCau() == LoaiYeuCau.KE_HOACH_CUOC_HOP)
+                .filter(yeuCau -> yeuCau.getLoaiYeuCau() == LoaiYeuCau.KE_HOACH_CUOC_HOP)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy kế hoạch"));
     }
 
-    private boolean coQuyenXemYeuCau(YeuCauPheDuyet yc, Integer id) {
-        return phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(yc, id)
+    private boolean coQuyenXemYeuCau(YeuCauPheDuyet yeuCauPheDuyet, Integer id) {
+        return phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(yeuCauPheDuyet, id)
                 || phanQuyenCuocHopService.coVaiTro(id, "ADMIN")
-                || ThaoTacCuocHop.laNguoiDeXuat(yc.getCuocHop(), id)
-                || (yc.getNguoiTrinh() != null && id.equals(yc.getNguoiTrinh().getNguoiDungId()))
-                || (yc.getNguoiDuyet() != null && id.equals(yc.getNguoiDuyet().getNguoiDungId()))
-                || (yc.getThuKyTiepNhan() != null
-                        && id.equals(yc.getThuKyTiepNhan().getNguoiDungId()));
+                || ThaoTacCuocHop.laNguoiDeXuat(yeuCauPheDuyet.getCuocHop(), id)
+                || (yeuCauPheDuyet.getNguoiTrinh() != null && id.equals(yeuCauPheDuyet.getNguoiTrinh().getNguoiDungId()))
+                || (yeuCauPheDuyet.getNguoiDuyet() != null && id.equals(yeuCauPheDuyet.getNguoiDuyet().getNguoiDungId()))
+                || (yeuCauPheDuyet.getThuKyTiepNhan() != null
+                        && id.equals(yeuCauPheDuyet.getThuKyTiepNhan().getNguoiDungId()));
     }
 
-    private void kiemTraQuyenXemYeuCau(YeuCauPheDuyet yc, Integer id) {
-        if (!coQuyenXemYeuCau(yc, id)) {
+    private void kiemTraQuyenXemYeuCau(YeuCauPheDuyet yeuCauPheDuyet, Integer id) {
+        if (!coQuyenXemYeuCau(yeuCauPheDuyet, id)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem hồ sơ này");

@@ -15,19 +15,20 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.request.LuuKetLuanCuocHopRequest;
 import com.example.demo.dto.response.KetLuanCuocHopResponse;
 import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.LichSuPheDuyet;
 import com.example.demo.entity.KetLuanCuocHop;
+import com.example.demo.entity.LichSuPheDuyet;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.LichSuPheDuyetRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
+import com.example.demo.repository.LichSuPheDuyetRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý bản dự thảo kết luận và chuyển yêu cầu xử lý tới quy trình duyệt. */
 @Service
 @RequiredArgsConstructor
 public class KetLuanCuocHopService {
@@ -87,8 +88,7 @@ public class KetLuanCuocHopService {
         ketLuan.setTieuDe(request.tieuDe().strip());
 
         String noiDung = request.noiDung();
-        ketLuan
-                .setNoiDung(
+        ketLuan.setNoiDung(
                         noiDung == null || noiDung.isBlank() ? null : noiDung.strip());
         ketLuan.setTrangThai("NHAP");
 
@@ -143,8 +143,7 @@ public class KetLuanCuocHopService {
         String tieuDeCu = ketLuan.getTieuDe();
         String noiDungCu = ketLuan.getNoiDung();
         ketLuan.setTieuDe(request.tieuDe().strip());
-        ketLuan
-                .setNoiDung(
+        ketLuan.setNoiDung(
                         request.noiDung() == null || request.noiDung().isBlank()
                                 ? null
                                 : request.noiDung().strip());
@@ -156,8 +155,8 @@ public class KetLuanCuocHopService {
         return toResponse(ketLuan);
     }
 
-    private void luuPhienBan(KetLuanCuocHop kl, Integer nd) {
-        phienBanKetLuanRepository.luuPhienBan(kl.getKetLuanId(), nd, kl.getTieuDe(), kl.getNoiDung());
+    private void luuPhienBan(KetLuanCuocHop ketLuanCuocHop, Integer nguoiDungId) {
+        phienBanKetLuanRepository.luuPhienBan(ketLuanCuocHop.getKetLuanId(), nguoiDungId, ketLuanCuocHop.getTieuDe(), ketLuanCuocHop.getNoiDung());
     }
 
     @Transactional
@@ -242,8 +241,7 @@ public class KetLuanCuocHopService {
                                                         ketLuan.getKetLuanId(),
                                                         toResponse(ketLuan))));
 
-        ketLuanCuocHopRepository
-                .findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
+        ketLuanCuocHopRepository.findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(
                         nguoiDungId,
                         "DA_KET_THUC",
                         "DA_DUYET")

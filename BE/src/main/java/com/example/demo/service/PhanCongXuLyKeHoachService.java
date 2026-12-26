@@ -1,7 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.model.PhanCongXuLyKeHoachModel.TrangThaiVanBan;
-
 import java.util.Objects;
 import java.util.Set;
 
@@ -13,9 +11,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
+import com.example.demo.model.PhanCongXuLyKeHoachModel.TrangThaiVanBan;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
@@ -25,6 +24,7 @@ import com.example.demo.repository.YeuCauPheDuyetRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Xác định thư ký phụ trách theo phân công ban đầu và lần bàn giao gần nhất. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -84,6 +84,7 @@ public class PhanCongXuLyKeHoachService {
                 .orElse(null);
     }
 
+    /** Dùng lần trình gần nhất làm căn cứ xác định người đang phụ trách. */
     public YeuCauPheDuyet layLanTrinhMoiNhat(Integer cuocHopId) {
         if (cuocHopId == null) {
             return null;
@@ -134,12 +135,10 @@ public class PhanCongXuLyKeHoachService {
         }
         Integer cuocHopId = cuocHop.getCuocHopId();
         return new TrangThaiVanBan(
-                bienBanCuocHopRepository
-                        .findByCuocHop_CuocHopId(cuocHopId)
+                bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
                         .map(bienBan -> bienBan.getTrangThai())
                         .orElse("CHUA_SOAN"),
-                ketLuanCuocHopRepository
-                        .findByCuocHop_CuocHopId(cuocHopId)
+                ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
                         .map(ketLuan -> ketLuan.getTrangThai())
                         .orElse("CHUA_SOAN"));
     }

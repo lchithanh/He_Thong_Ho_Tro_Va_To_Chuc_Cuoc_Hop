@@ -1,18 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
-
-import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.NguoiDung;
-import com.example.demo.repository.TaiLieuCuocHopRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -22,6 +9,22 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.zip.ZipInputStream;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.repository.TaiLieuCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Kiểm tra và lưu tệp quyết định kèm yêu cầu điều chỉnh văn bản sau phát hành. */
 @Service
 @RequiredArgsConstructor
 public class TepDieuChinhVanBanService {
@@ -67,7 +70,7 @@ public class TepDieuChinhVanBanService {
             Integer hopId,
             String loai,
             LichSuVanBanPhatHanh.Tep meta) {
-        var tl = taiLieuRepository
+        var taiLieu = taiLieuRepository
                 .findById(meta.taiLieuId())
                 .filter(
                         t -> loaiTep(loai).equals(t.getLoaiTaiLieu())
@@ -77,7 +80,7 @@ public class TepDieuChinhVanBanService {
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy tệp phiên bản"));
-        var tep = luuTaiLieu.docTep(tl, thuMuc(loai));
+        var tep = luuTaiLieu.docTep(taiLieu, thuMuc(loai));
         if (!sha256(tep.noiDung()).equals(meta.sha256())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

@@ -1,10 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.ChiTiet;
-import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.Tep;
-import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.TomTat;
-import com.example.demo.dto.response.TaiLieuCuocHopResponses;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -14,6 +9,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.ChiTiet;
+import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.Tep;
+import com.example.demo.dto.response.ChiTietLoiMoiCuocHopResponses.TomTat;
+import com.example.demo.dto.response.TaiLieuCuocHopResponses;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.TaiLieuCuocHop;
@@ -23,6 +22,7 @@ import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Cung cấp thông tin cuộc họp và tệp đính kèm trong phạm vi lời mời của người xem. */
 @Service
 @RequiredArgsConstructor
 public class ChiTietLoiMoiCuocHopService {
@@ -103,7 +103,7 @@ public class ChiTietLoiMoiCuocHopService {
 
     private ThanhVienCuocHop kiemTraQuyenXem(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTai.layTaiKhoanHoatDong(nguoiDungId);
-        var id = new ThanhVienCuocHopId();
+        ThanhVienCuocHopId id = new ThanhVienCuocHopId();
         id.setCuocHopId(cuocHopId);
         id.setNguoiDungId(nguoiDungId);
         return thanhVienRepository
@@ -155,8 +155,8 @@ public class ChiTietLoiMoiCuocHopService {
                 thanhVien.getPhienBanLoiMoi());
     }
 
-    private LichHop lichDaCongBoBiHuy(ThanhVienCuocHop tv) {
-        return tv
+    private LichHop lichDaCongBoBiHuy(ThanhVienCuocHop thanhVien) {
+        return thanhVien
                 .getCuocHop()
                 .getDanhSachLichHop()
                 .stream()

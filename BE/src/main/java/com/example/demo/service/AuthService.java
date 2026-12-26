@@ -1,7 +1,7 @@
 package com.example.demo.service;
 
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +13,10 @@ import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.NguoiDungVaiTro;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.NguoiDungVaiTroRepository;
-import com.example.demo.security.JwtService;
 import com.example.demo.repository.PhanCongThuKyRepository;
+import com.example.demo.security.JwtService;
 
+/** Xác thực thông tin đăng nhập và trả hồ sơ tài khoản cho giao diện. */
 @Service
 public class AuthService {
 
@@ -94,22 +95,18 @@ public class AuthService {
 
         if (nguoiDung.getPhongBan() != null) {
             response.setPhongBanId(nguoiDung.getPhongBan().getPhongBanId());
-            response
-                    .setTenPhongBan(
+            response.setTenPhongBan(
                             nguoiDung.getPhongBan().getTenPhongBan());
         }
 
-        response
-                .setMaVaiTro(
+        response.setMaVaiTro(
                         nguoiDungVaiTro.getVaiTro().getMaVaiTro());
 
-        response
-                .setTenVaiTro(
+        response.setTenVaiTro(
                         nguoiDungVaiTro.getVaiTro().getTenVaiTro());
 
         // Tạo JWT Token
-        response
-                .setToken(
+        response.setToken(
                         jwtService
                                 .generateToken(
                                         nguoiDung.getTenDangNhap(),
@@ -151,17 +148,14 @@ public class AuthService {
 
         if (nguoiDung.getPhongBan() != null) {
             response.setPhongBanId(nguoiDung.getPhongBan().getPhongBanId());
-            response
-                    .setTenPhongBan(
+            response.setTenPhongBan(
                             nguoiDung.getPhongBan().getTenPhongBan());
         }
 
-        response
-                .setMaVaiTro(
+        response.setMaVaiTro(
                         nguoiDungVaiTro.getVaiTro().getMaVaiTro());
 
-        response
-                .setTenVaiTro(
+        response.setTenVaiTro(
                         nguoiDungVaiTro.getVaiTro().getTenVaiTro());
 
         // Không tạo JWT mới khi lấy thông tin tài khoản
@@ -174,8 +168,7 @@ public class AuthService {
                 && NguoiDungHienTaiService.laTruongPhongCuaPhongBanMinh(nguoiDung);
         response.setTruongPhong(laTruongPhong);
         if (laTruongPhong || "LANH_DAO".equals(response.getMaVaiTro())) {
-            phanCongThuKyRepository
-                    .findById(nguoiDung.getNguoiDungId())
+            phanCongThuKyRepository.findById(nguoiDung.getNguoiDungId())
                     .map(phanCong -> phanCong.getThuKy().getHoTen())
                     .ifPresent(response::setTenThuKyMacDinh);
         }

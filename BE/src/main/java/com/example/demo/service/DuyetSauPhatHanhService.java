@@ -20,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 import static org.springframework.http.HttpStatus.*;
 
+/** Xử lý yêu cầu đính chính, thay thế hoặc thu hồi theo phiên bản của văn bản đã phát hành. */
 @Service
 @RequiredArgsConstructor
 public class DuyetSauPhatHanhService {
@@ -102,6 +103,7 @@ public class DuyetSauPhatHanhService {
         return s.strip();
     }
 
+    /** Đối chiếu phiên bản và mốc xử lý để ngăn hai người ghi đè quyết định của nhau. */
     @Transactional
     public KetQua gui(Integer id, String loai, Integer nguoiDungId, Lenh lenh, MultipartFile tep) {
         var hop = meetings
@@ -200,19 +202,19 @@ public class DuyetSauPhatHanhService {
     }
 
     private void bao(
-            CuocHop hop,
+            CuocHop cuocHop,
             Integer user,
             boolean chuTri,
             String loai,
             String state,
             String reason) {
-        var nhan = hop.getNguoiChuTri();
+        var nhan = cuocHop.getNguoiChuTri();
         if (chuTri) {
-            var lan = phanCong.layLanTrinhMoiNhat(hop.getCuocHopId());
+            var lan = phanCong.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
             nhan = lan != null && lan.getThuKyBanGiao() != null
                     ? lan.getThuKyBanGiao()
-                    : phanCong.layThuKyBanDau(hop.getCuocHopId());
-            if (nhan == null || !phanCong.laThuKyDuocBanGiaoHoSo(hop, nhan.getNguoiDungId())) {
+                    : phanCong.layThuKyBanDau(cuocHop.getCuocHopId());
+            if (nhan == null || !phanCong.laThuKyDuocBanGiaoHoSo(cuocHop, nhan.getNguoiDungId())) {
                 throw new ResponseStatusException(CONFLICT, "Chưa có thư ký phụ trách hồ sơ");
             }
         }
@@ -229,9 +231,8 @@ public class DuyetSauPhatHanhService {
         default -> "Chủ trì từ chối";
         };
         boolean bb = "bien-ban".equals(loai);
-        thongBao
-                .gui(
-                        hop,
+        thongBao.gui(
+                        cuocHop,
                         user,
                         bb ? "BIEN_BAN_DE_NGHI_DIEU_CHINH" : "KET_LUAN_DE_NGHI_DIEU_CHINH",
                         title + (bb ? " biên bản" : " kết luận"),

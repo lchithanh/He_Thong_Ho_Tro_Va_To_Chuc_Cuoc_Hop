@@ -13,11 +13,12 @@ import com.example.demo.dto.response.BauChonResponses.DeCu;
 import com.example.demo.dto.response.BauChonResponses.Nguoi;
 import com.example.demo.model.BauChonModel.UngVienVong;
 import com.example.demo.repository.DeCuBauChonRepository;
-import com.example.demo.repository.UngVienBauRepository;
 import com.example.demo.repository.NguoiDungRepository;
+import com.example.demo.repository.UngVienBauRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý người được quyền đề cử và chuyển các ứng viên đã duyệt sang bước lập vòng bầu. */
 @Service
 @RequiredArgsConstructor
 public class DeCuBauChonService {
@@ -40,7 +41,7 @@ public class DeCuBauChonService {
             String donVi,
             String chucVu,
             String trangThai) {
-        var key = new GeneratedKeyHolder();
+        GeneratedKeyHolder key = new GeneratedKeyHolder();
         truyVanDeCuBauChon.taoUngVien(bauId, nguoiId, ten, donVi, chucVu, trangThai, key);
         return Objects.requireNonNull(key.getKey()).intValue();
     }

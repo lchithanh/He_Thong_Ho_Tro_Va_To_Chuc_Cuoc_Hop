@@ -1,31 +1,31 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.GhiChuCuocHopResponses.DuLieuBanNhap;
-import com.example.demo.dto.request.GhiChuCuocHopRequests.LuuGhiChu;
-import com.example.demo.dto.response.GhiChuCuocHopResponses.NguonAi;
-import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
-
 import java.util.List;
 import java.util.Objects;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.JsonNode;
 
 import org.springframework.http.HttpStatus;
-import com.example.demo.repository.GhiChuCuocHopRepository;
-import com.example.demo.repository.KetQuaXuLyAIRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
+import com.example.demo.dto.request.GhiChuCuocHopRequests.LuuGhiChu;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.DuLieuBanNhap;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.GhiChu;
+import com.example.demo.dto.response.GhiChuCuocHopResponses.NguonAi;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.GhiChuCuocHopRepository;
+import com.example.demo.repository.KetQuaXuLyAIRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Lưu ý kiến và nội dung đã chốt để thư ký sử dụng khi lập biên bản. */
 @Service
 @RequiredArgsConstructor
 public class GhiChuCuocHopService {
@@ -42,24 +42,25 @@ public class GhiChuCuocHopService {
 
     @Transactional(readOnly = true)
     public List<GhiChu> xem(Integer cuocHopId, Integer nguoiDungId) {
-        CuocHop hop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
-        quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
-        if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
-            kiemTraQuyenGhiChu(hop, nguoiDungId);
+        CuocHop cuocHop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
+        quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
+        if (!"DA_KET_THUC".equals(cuocHop.getTrangThai())) {
+            kiemTraQuyenGhiChu(cuocHop, nguoiDungId);
         }
         return danhSach(cuocHopId);
     }
 
+    /** Dùng phiên bản của ghi chú khi sửa để phát hiện cập nhật đồng thời. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<GhiChu> luu(
             Integer cuocHopId,
             Integer ghiChuId,
             Integer nguoiDungId,
             LuuGhiChu request) {
-        CuocHop hop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(this::khongTimThayCuocHop);
-        kiemTraQuyenGhiChu(hop, nguoiDungId);
+        kiemTraQuyenGhiChu(cuocHop, nguoiDungId);
         // Khi sửa ghi chú, cần phiên bản mà người dùng đã đọc để phát hiện thay đổi đồng thời.
         if (ghiChuId != null && (request.phienBan() == null || request.phienBan() < 1)) {
             throw new ResponseStatusException(
@@ -83,7 +84,7 @@ public class GhiChuCuocHopService {
                 : ghiChuRepository.sua(cuocHopId, ghiChuId, chuDe, nguoiPhatBieu, yKienChinh,
                         noiDungChot, request.phienBan());
         kiemTraDaCapNhat(soDong);
-        realtime.baoNguoiPhuTrach(hop, nguoiDungId);
+        realtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
         return danhSach(cuocHopId);
     }
 
@@ -93,13 +94,13 @@ public class GhiChuCuocHopService {
             Integer ghiChuId,
             int phienBan,
             Integer nguoiDungId) {
-        CuocHop hop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(this::khongTimThayCuocHop);
-        kiemTraQuyenGhiChu(hop, nguoiDungId);
+        kiemTraQuyenGhiChu(cuocHop, nguoiDungId);
         int soDong = ghiChuRepository.xoa(cuocHopId, ghiChuId, phienBan);
         kiemTraDaCapNhat(soDong);
-        realtime.baoNguoiPhuTrach(hop, nguoiDungId);
+        realtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
         return danhSach(cuocHopId);
     }
 
@@ -113,9 +114,9 @@ public class GhiChuCuocHopService {
             Integer cuocHopId,
             Integer nguoiDungId,
             boolean batBuocGhiChu) {
-        CuocHop hop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
-        quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
-        if (!"DA_KET_THUC".equals(hop.getTrangThai())) {
+        CuocHop cuocHop = cuocHopRepository.findById(cuocHopId).orElseThrow(this::khongTimThayCuocHop);
+        quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
+        if (!"DA_KET_THUC".equals(cuocHop.getTrangThai())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Chỉ được lấy ghi chú cho biên bản sau khi cuộc họp kết thúc");
@@ -149,23 +150,23 @@ public class GhiChuCuocHopService {
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
         }
         StringBuilder noiDung = new StringBuilder("THÔNG TIN CUỘC HỌP");
-        themDong(noiDung, "Tên cuộc họp", hop.getTieuDe());
-        themDong(noiDung, "Mã cuộc họp", hop.getMaCuocHop());
+        themDong(noiDung, "Tên cuộc họp", cuocHop.getTieuDe());
+        themDong(noiDung, "Mã cuộc họp", cuocHop.getMaCuocHop());
         var dinhDangGio = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-        if (hop.getThoiGianBatDauThucTe() != null) {
-            themDong(noiDung, "Bắt đầu thực tế", hop.getThoiGianBatDauThucTe().format(dinhDangGio));
+        if (cuocHop.getThoiGianBatDauThucTe() != null) {
+            themDong(noiDung, "Bắt đầu thực tế", cuocHop.getThoiGianBatDauThucTe().format(dinhDangGio));
         }
-        if (hop.getThoiGianKetThucThucTe() != null) {
+        if (cuocHop.getThoiGianKetThucThucTe() != null) {
             themDong(
                     noiDung,
                     "Kết thúc thực tế",
-                    hop.getThoiGianKetThucThucTe().format(dinhDangGio));
+                    cuocHop.getThoiGianKetThucThucTe().format(dinhDangGio));
         }
-        if (hop.getNguoiChuTri() != null) {
-            themDong(noiDung, "Chủ trì", hop.getNguoiChuTri().getHoTen());
+        if (cuocHop.getNguoiChuTri() != null) {
+            themDong(noiDung, "Chủ trì", cuocHop.getNguoiChuTri().getHoTen());
         }
-        if (hop.getThuKyCuocHop() != null) {
-            themDong(noiDung, "Thư ký", hop.getThuKyCuocHop().getHoTen());
+        if (cuocHop.getThuKyCuocHop() != null) {
+            themDong(noiDung, "Thư ký", cuocHop.getThuKyCuocHop().getHoTen());
         }
         noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository
@@ -274,7 +275,7 @@ public class GhiChuCuocHopService {
         return List.of(JSON.readValue(raw, NguonAi[].class));
     }
 
-    private List<NguonAi> kiemTraNguon(Integer hop, List<NguonAi> sources) {
+    private List<NguonAi> kiemTraNguon(Integer cuocHopId, List<NguonAi> sources) {
         if (sources == null || sources.isEmpty()) {
             return List.of();
         }
@@ -295,7 +296,7 @@ public class GhiChuCuocHopService {
                 }
                 int count = ghiChuRepository
                         .demPhienAm(
-                                hop,
+                                cuocHopId,
                                 n.phienAmId(),
                                 n.phienBan(),
                                 "BAN_GOC".equals(n.loai()) && n.phienBan() == 1 ? 1 : 0);
@@ -309,7 +310,7 @@ public class GhiChuCuocHopService {
                     throw nguonSai();
                 }
                 String raw = ketQuaAiRepository
-                        .layDuLieuAi(hop, n.ketQuaAiId())
+                        .layDuLieuAi(cuocHopId, n.ketQuaAiId())
                         .orElseThrow(this::nguonSai);
                 JsonNode json = JSON.readTree(raw);
                 if (json.path("phienAmId").asInt() != n.phienAmId()
@@ -327,9 +328,9 @@ public class GhiChuCuocHopService {
                 "Nguồn AI không hợp lệ hoặc phiên âm đã thay đổi. Hãy chọn lại nguồn.");
     }
 
-    private void kiemTraQuyenGhiChu(CuocHop hop, Integer nguoiDungId) {
-        quyenBienBanService.kiemTraQuyenSoan(hop, nguoiDungId);
-        if (!"DANG_DIEN_RA".equals(hop.getTrangThai()) || !ThaoTacCuocHop.dangDienRa(hop)) {
+    private void kiemTraQuyenGhiChu(CuocHop cuocHop, Integer nguoiDungId) {
+        quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
+        if (!"DANG_DIEN_RA".equals(cuocHop.getTrangThai()) || !ThaoTacCuocHop.dangDienRa(cuocHop)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Chỉ ghi chú khi cuộc họp đang diễn ra");

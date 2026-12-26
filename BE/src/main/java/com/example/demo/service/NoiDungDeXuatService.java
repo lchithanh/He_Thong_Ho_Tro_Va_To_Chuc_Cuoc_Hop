@@ -1,9 +1,10 @@
 package com.example.demo.service;
 
+import org.springframework.stereotype.Service;
+
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.DeXuatCuocHop;
-import org.springframework.stereotype.Service;
 
 /** Đồng bộ nội dung đề xuất với danh sách thời gian và thành phần tham dự. */
 @Service
@@ -90,12 +91,12 @@ public class NoiDungDeXuatService {
             }
             if (giuBanChupCu)
                 continue; // Không thay đổi thành phần khi chỉ sửa thời gian/nội dung.
-            var nd = nguoiDungRepository
+            var nguoiDung = nguoiDungRepository
                     .findById(id)
                     .orElseThrow(
                             () -> new IllegalArgumentException(
                                     "Không tìm thấy thành viên đã chọn"));
-            if (!dong.get(i).equals(QuyTacLoiMoiHop.banChupNguoiDung(nd))) {
+            if (!dong.get(i).equals(QuyTacLoiMoiHop.banChupNguoiDung(nguoiDung))) {
                 throw new IllegalArgumentException(
                         "Thông tin thành viên đã thay đổi. Vui lòng tải lại danh mục và chọn lại");
             }

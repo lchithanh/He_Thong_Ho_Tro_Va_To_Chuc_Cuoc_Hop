@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+/** Kiểm tra số ứng viên được chọn trên một phiếu theo kiểu bầu của vòng. */
 final class QuyTacPhieuBau {
     private QuyTacPhieuBau() {
     }

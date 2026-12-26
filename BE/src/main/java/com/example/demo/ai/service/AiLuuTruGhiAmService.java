@@ -1,15 +1,16 @@
 package com.example.demo.ai.service;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import java.nio.file.*;
 import java.io.IOException;
+import java.nio.file.*;
 import java.util.UUID;
 
-@Service
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 /** Lưu, đọc và xóa tệp ghi âm AI trong thư mục lưu trữ riêng. */
+@Service
 public class AiLuuTruGhiAmService {
     private final Path root;
 
@@ -18,8 +19,9 @@ public class AiLuuTruGhiAmService {
     }
 
     private Path path(String key) {
-        if (!key.matches("[0-9a-f-]{36}"))
+        if (!key.matches("[0-9a-f-]{36}")) {
             throw new IllegalArgumentException("Invalid storage key");
+        }
         return root.resolve(key);
     }
 
@@ -43,12 +45,14 @@ public class AiLuuTruGhiAmService {
         try {
             Path p = path(key);
             if (!Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)
-                    || Files.size(p) > AiPhienAmService.MAX_AUDIO_BYTES)
+                    || Files.size(p) > AiPhienAmService.MAX_AUDIO_BYTES) {
                 throw new IOException();
+            }
             try (var in = Files.newInputStream(p, LinkOption.NOFOLLOW_LINKS)) {
                 byte[] data = in.readNBytes(AiPhienAmService.MAX_AUDIO_BYTES + 1);
-                if (data.length == 0 || data.length > AiPhienAmService.MAX_AUDIO_BYTES)
+                if (data.length == 0 || data.length > AiPhienAmService.MAX_AUDIO_BYTES) {
                     throw new IOException();
+                }
                 return data;
             }
         } catch (IOException e) {

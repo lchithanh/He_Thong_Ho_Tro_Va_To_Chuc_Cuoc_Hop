@@ -1,17 +1,21 @@
 package com.example.demo.service;
 
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.dto.response.PhienBanBienBanResponse;
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.PhienBanBienBan;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.PhienBanBienBanRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý các bản chụp nội dung để truy lại biên bản ở từng lần thay đổi. */
 @Service
 @RequiredArgsConstructor
 @Transactional

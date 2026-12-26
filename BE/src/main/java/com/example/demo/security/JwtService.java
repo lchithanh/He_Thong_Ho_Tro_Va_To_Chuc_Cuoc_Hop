@@ -1,20 +1,19 @@
 package com.example.demo.security;
 
-import com.example.demo.model.JwtModel.PhienJwt;
-
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-
-import javax.crypto.SecretKey;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
+import com.example.demo.model.JwtModel.PhienJwt;
+
+/** Tạo và đọc thông tin xác thực của phiên đăng nhập. Quyền theo cuộc họp do Service nghiệp vụ kiểm tra. */
 @Service
 public class JwtService {
 
@@ -35,14 +34,14 @@ public class JwtService {
     // Tạo JWT token
     public String generateToken(String username, String maVaiTro) {
 
-        Date now = new Date();
-        Date expiryDate = new Date(now.getTime() + expiration);
+        Date thoiDiemHienTai = new Date();
+        Date expiryDate = new Date(thoiDiemHienTai.getTime() + expiration);
 
         return Jwts
                 .builder()
                 .subject(username)
                 .claim("role", maVaiTro)
-                .issuedAt(now)
+                .issuedAt(thoiDiemHienTai)
                 .expiration(expiryDate)
                 .signWith(secretKey)
                 .compact();
@@ -58,6 +57,7 @@ public class JwtService {
         return extractClaims(token).getSubject();
     }
 
+    /** Đọc thông tin phiên từ token trước khi đối chiếu với tài khoản. */
     public PhienJwt docPhien(String token) {
         Claims claims = extractClaims(token);
         if (claims.getSubject() == null

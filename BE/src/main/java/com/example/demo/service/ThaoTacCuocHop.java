@@ -13,6 +13,7 @@ import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.YeuCauPheDuyet;
 
+/** Tập hợp cách nhận diện phạm vi, lịch hiện hành và trạng thái nghiệp vụ của cuộc họp. */
 final class ThaoTacCuocHop {
     private ThaoTacCuocHop() {
     }
@@ -245,17 +246,17 @@ final class ThaoTacCuocHop {
             PhongBan phongBan,
             NguoiDung nguoiChuTri,
             boolean coKhachNgoai) {
-        CuocHop ch = new CuocHop();
-        ch.setTrangThai("NHAP");
-        ch.setBuocXuLyHienTai("NHAP");
-        capNhatThongTin(ch, tieuDe, mucTieu, noiDungDuKien, loaiHinh, phamVi);
-        ch.setMaCuocHop(maCuocHop);
-        ch.setNguoiTao(nguoiDeXuat);
-        ch.setNguoiDeXuat(nguoiDeXuat);
-        ch.setPhongBanChuTri(phongBan);
-        ch.setNguoiChuTri(nguoiChuTri);
-        ch.setCoKhachMoiBenNgoai(coKhachNgoai);
-        return ch;
+        CuocHop cuocHop = new CuocHop();
+        cuocHop.setTrangThai("NHAP");
+        cuocHop.setBuocXuLyHienTai("NHAP");
+        capNhatThongTin(cuocHop, tieuDe, mucTieu, noiDungDuKien, loaiHinh, phamVi);
+        cuocHop.setMaCuocHop(maCuocHop);
+        cuocHop.setNguoiTao(nguoiDeXuat);
+        cuocHop.setNguoiDeXuat(nguoiDeXuat);
+        cuocHop.setPhongBanChuTri(phongBan);
+        cuocHop.setNguoiChuTri(nguoiChuTri);
+        cuocHop.setCoKhachMoiBenNgoai(coKhachNgoai);
+        return cuocHop;
     }
 
     static void capNhatDeXuat(

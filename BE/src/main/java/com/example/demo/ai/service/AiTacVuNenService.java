@@ -1,8 +1,10 @@
 package com.example.demo.ai.service;
 
-import com.example.demo.ai.dto.response.AiTacVuNenResponses.TacVu;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Supplier;
 
-import com.example.demo.ai.exception.AiGeminiException;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,14 +13,11 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.Supplier;
+import com.example.demo.ai.dto.response.AiTacVuNenResponses.TacVu;
+import com.example.demo.ai.exception.AiGeminiException;
 
-/** Ephemeral bounded job queue. Source data and official records remain in their existing stores. */
+/** Giới hạn hàng đợi AI trong bộ nhớ và báo trạng thái tác vụ qua WebSocket. */
 @Service
-/** Quản lý các tác vụ AI chạy nền và trạng thái gửi qua WebSocket. */
 public class AiTacVuNenService {
     private static final Logger log = LoggerFactory.getLogger(AiTacVuNenService.class);
 
@@ -66,12 +65,14 @@ public class AiTacVuNenService {
         synchronized (jobs) {
             prune();
             var old = jobs.get(key);
-            if (busy(old))
+            if (busy(old)) {
                 return old;
-            if (old == null && jobs.size() >= 128)
+            }
+            if (old == null && jobs.size() >= 128) {
                 throw new ResponseStatusException(
                         HttpStatus.TOO_MANY_REQUESTS,
                         "Hàng đợi AI đang đầy. Hãy thử lại sau.");
+            }
             var j = new TacVu(
                     UUID.randomUUID().toString(),
                     "CHO_XU_LY",
@@ -83,10 +84,12 @@ public class AiTacVuNenService {
             try {
                 workers.execute(() -> xuLy(key, j, work));
             } catch (RejectedExecutionException e) {
-                if (old == null)
+                if (old == null) {
                     jobs.remove(key);
-                else
+                }
+                else {
                     jobs.put(key, old);
+                }
                 throw new ResponseStatusException(
                         HttpStatus.TOO_MANY_REQUESTS,
                         "Hàng đợi AI đang bận. Hãy thử lại sau.");
@@ -112,8 +115,7 @@ public class AiTacVuNenService {
                     j,
                     "LOI",
                     null,
-                    Map
-                            .of(
+                    Map.of(
                                     "message",
                                     Objects.toString(e.getReason(), "Không thể xử lý tác vụ."),
                                     "httpStatus",
@@ -132,8 +134,7 @@ public class AiTacVuNenService {
                     j,
                     "LOI",
                     null,
-                    Map
-                            .of(
+                    Map.of(
                                     "message",
                                     "Máy chủ không xử lý được tác vụ. Kiểm tra nhật ký Backend.",
                                     "httpStatus",
@@ -146,14 +147,14 @@ public class AiTacVuNenService {
     private void capNhat(Khoa k, TacVu j, String state, Object result, Map<String, Object> error) {
         synchronized (jobs) {
             var current = jobs.get(k);
-            if (current == null || !current.id().equals(j.id()))
+            if (current == null || !current.id().equals(j.id())) {
                 return;
+            }
             jobs.put(k, new TacVu(j.id(), state, j.cheDo(), Instant.now(), result, error));
         }
         // Only a private signal, never meeting contents or error details in WebSocket.
         try {
-            ws
-                    .convertAndSendToUser(
+            ws.convertAndSendToUser(
                             Integer.toString(k.user()),
                             "/queue/cap-nhat",
                             "AI_TAC_VU_" + state);
@@ -162,8 +163,8 @@ public class AiTacVuNenService {
         }
     }
 
-    @PreDestroy
     /** Đóng worker pool khi ứng dụng dừng. */
+    @PreDestroy
     public void shutdown() {
         workers.shutdownNow();
     }

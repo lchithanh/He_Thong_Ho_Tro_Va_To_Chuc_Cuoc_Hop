@@ -7,35 +7,36 @@ final class QuyTrinhSauPhatHanh {
     private QuyTrinhSauPhatHanh() {
     }
 
-    static boolean daXong(String state) {
-        return Set.of("DA_DUYET", "TU_CHOI", "HUY").contains(state);
+    static boolean daXong(String trangThai) {
+        return Set.of("DA_DUYET", "TU_CHOI", "HUY").contains(trangThai);
     }
 
-    static String chuyen(String state, boolean chuTri, String action) {
-        if (state == null || daXong(state)) {
-            if (chuTri && "GIAO".equals(action)) {
+    /** Chủ trì có thể giao xử lý hoặc duyệt bản đã trình. Thư ký tiếp nhận và trình lại khi cần sửa. */
+    static String chuyen(String trangThai, boolean chuTri, String hanhDong) {
+        if (trangThai == null || daXong(trangThai)) {
+            if (chuTri && "GIAO".equals(hanhDong)) {
                 return "CHO_TIEP_NHAN";
             }
-            if (!chuTri && "TRINH".equals(action)) {
+            if (!chuTri && "TRINH".equals(hanhDong)) {
                 return "CHO_DUYET";
             }
-        } else if ("CHO_DUYET".equals(state) && chuTri) {
-            if ("DUYET".equals(action)) {
+        } else if ("CHO_DUYET".equals(trangThai) && chuTri) {
+            if ("DUYET".equals(hanhDong)) {
                 return "DA_DUYET";
             }
-            if ("TRA_LAI".equals(action)) {
+            if ("TRA_LAI".equals(hanhDong)) {
                 return "CAN_SUA";
             }
-            if ("TU_CHOI".equals(action)) {
+            if ("TU_CHOI".equals(hanhDong)) {
                 return "TU_CHOI";
             }
-        } else if (chuTri && "HUY".equals(action)) {
+        } else if (chuTri && "HUY".equals(hanhDong)) {
             return "HUY";
         } else if (!chuTri) {
-            if ("CHO_TIEP_NHAN".equals(state) && "NHAN".equals(action)) {
+            if ("CHO_TIEP_NHAN".equals(trangThai) && "NHAN".equals(hanhDong)) {
                 return "DANG_XU_LY";
             }
-            if (("DANG_XU_LY".equals(state) || "CAN_SUA".equals(state)) && "TRINH".equals(action)) {
+            if (("DANG_XU_LY".equals(trangThai) || "CAN_SUA".equals(trangThai)) && "TRINH".equals(hanhDong)) {
                 return "CHO_DUYET";
             }
         }

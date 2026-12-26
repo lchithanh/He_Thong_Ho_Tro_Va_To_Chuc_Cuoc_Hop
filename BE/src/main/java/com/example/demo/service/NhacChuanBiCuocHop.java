@@ -1,16 +1,19 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.projection.NhacChuanBiCuocHopProjection.Nhac;
-
 import java.time.LocalDateTime;
 import java.util.List;
-import com.example.demo.repository.NhacChuanBiCuocHopRepository;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.NhacChuanBiCuocHopRepository;
+import com.example.demo.repository.projection.NhacChuanBiCuocHopProjection.Nhac;
+
 import lombok.RequiredArgsConstructor;
 
+/** Chạy định kỳ để nhắc người liên quan chuẩn bị cho cuộc họp sắp diễn ra. */
 @Service
 @RequiredArgsConstructor
 public class NhacChuanBiCuocHop {
@@ -21,14 +24,14 @@ public class NhacChuanBiCuocHop {
     @Scheduled(fixedDelayString = "${app.nhac-hop.delay-ms:300000}")
     @Transactional
     public void nhac() {
-        LocalDateTime now = QuyTacThoiHanHop.bayGio();
-        var ds = truyVanNhacChuanBiCuocHop.sapHop(now, now.plusDays(2));
-        var quaHan = truyVanNhacChuanBiCuocHop.quaHan(now, now.minusDays(7));
-        var canNhac = new java.util.ArrayList<>(ds);
+        LocalDateTime thoiDiemHienTai = QuyTacThoiHanHop.bayGio();
+        var danhSach = truyVanNhacChuanBiCuocHop.sapHop(thoiDiemHienTai, thoiDiemHienTai.plusDays(2));
+        var quaHan = truyVanNhacChuanBiCuocHop.quaHan(thoiDiemHienTai, thoiDiemHienTai.minusDays(7));
+        var canNhac = new java.util.ArrayList<>(danhSach);
         canNhac.addAll(quaHan);
         for (Nhac n : canNhac) {
             boolean tre = "NHAC_QUA_HAN_DUYET".equals(n.loai());
-            int ngay = tre ? 0 : n.mocHop().isAfter(now.plusDays(1)) ? 2 : 1;
+            int ngay = tre ? 0 : n.mocHop().isAfter(thoiDiemHienTai.plusDays(1)) ? 2 : 1;
             int inserted = truyVanNhacChuanBiCuocHop
                     .ghiNhanGui(n.cuocHopId(), n.nguoiDungId(), n.mocHop(), ngay, n.loai());
             if (inserted == 0) {

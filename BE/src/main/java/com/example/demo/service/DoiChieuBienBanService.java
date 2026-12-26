@@ -1,23 +1,25 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.DoiChieuBienBanResponses.BaoCao;
-import com.example.demo.dto.response.DoiChieuBienBanResponses.Muc;
-import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
-
 import java.text.Normalizer;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.example.demo.repository.BienBanCuocHopRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.DoiChieuBienBanResponses.BaoCao;
+import com.example.demo.dto.response.DoiChieuBienBanResponses.Muc;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
+import com.example.demo.repository.BienBanCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Đối chiếu nội dung biên bản với dữ liệu cuộc họp và phiên bản đã trình. */
 @Service
 @RequiredArgsConstructor
 public class DoiChieuBienBanService {
@@ -43,17 +45,17 @@ public class DoiChieuBienBanService {
 
     @Transactional(readOnly = true)
     public BaoCao kiemTraBanDaLuu(Integer bienBanId, Integer nguoiDungId) {
-        var bb = bienBanRepository
+        var bienBan = bienBanRepository
                 .findById(bienBanId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy biên bản"));
         return doiChieu(
-                bb.getCuocHop().getCuocHopId(),
+                bienBan.getCuocHop().getCuocHopId(),
                 nguoiDungId,
                 LichSuVanBanPhatHanh
-                        .xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh())
+                        .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh())
                         .noiDung());
     }
 
@@ -69,7 +71,7 @@ public class DoiChieuBienBanService {
 
     static BaoCao soSanh(String noiDung, List<GoiYKetQuaBienBanResponses.GoiY> nguon) {
         String vanBan = chuanHoaBoMaNguon(noiDung);
-        List<Muc> ds = new ArrayList<>();
+        List<Muc> danhSach = new ArrayList<>();
         for (var muc : nguon) {
             String chuan = chuanHoa(muc.noiDung());
             String dau = chuan.split("\\n", 2)[0];
@@ -90,8 +92,7 @@ public class DoiChieuBienBanService {
                 trangThai = "KHONG_KHOP";
             else
                 trangThai = "KHOP";
-            ds
-                    .add(
+            danhSach.add(
                             new Muc(
                                     muc.ma(),
                                     muc.loai(),
@@ -110,16 +111,14 @@ public class DoiChieuBienBanService {
             String loai = "Biểu quyết".equals(thamChieu.group(1)) ? "BIEU_QUYET" : "BAU_CHON";
             String ma = ("BIEU_QUYET".equals(loai) ? "BQ-" : "BC-") + thamChieu.group(2);
             if (!maNguon.contains(ma) && daBao.add(ma)) {
-                ds
-                        .add(
+                danhSach.add(
                                 new Muc(
                                         ma,
                                         loai,
                                         thamChieu.group(),
                                         "KHONG_CO_NGUON",
                                         "",
-                                        List
-                                                .of(
+                                        List.of(
                                                         "Không có kết quả đã chốt tương ứng trong cuộc họp này.")));
             }
         }
@@ -129,22 +128,20 @@ public class DoiChieuBienBanService {
                 .matcher(vanBan);
         while (maSai.find()) {
             String ma = maSai.group(1) + "-" + maSai.group(2);
-            ds
-                    .add(
+            danhSach.add(
                             new Muc(
                                     ma,
                                     "BQ".equals(maSai.group(1)) ? "BIEU_QUYET" : "BAU_CHON",
                                     maSai.group(),
                                     "MA_NGUON_SAI",
                                     "",
-                                    List
-                                            .of(
+                                    List.of(
                                                     "Mã nguồn không khớp loại hoặc ID của tiêu đề kết quả.")));
         }
         return new BaoCao(
                 "DOI_CHIEU_KHOI_KET_QUA_V3",
-                ds.stream().allMatch(m -> "KHOP".equals(m.trangThai())),
-                List.copyOf(ds));
+                danhSach.stream().allMatch(m -> "KHOP".equals(m.trangThai())),
+                List.copyOf(danhSach));
     }
 
     // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.

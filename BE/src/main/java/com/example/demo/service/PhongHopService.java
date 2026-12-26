@@ -1,23 +1,22 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.request.*;
+import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.request.*;
 import com.example.demo.dto.response.*;
 import com.example.demo.entity.PhongHop;
 import com.example.demo.model.TrangThaiPhongHopThayDoi;
 import com.example.demo.repository.LichHopRepository;
 import com.example.demo.repository.PhongHopRepository;
 
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Transactional;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import org.springframework.context.ApplicationEventPublisher;
-
+/** Quản lý thông tin phòng và tình trạng sử dụng phục vụ bố trí lịch. */
 @Service
 public class PhongHopService {
 

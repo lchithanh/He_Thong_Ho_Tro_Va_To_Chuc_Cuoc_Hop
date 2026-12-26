@@ -14,16 +14,17 @@ import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhienBanBienBan;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.BienBanCuocHopRepository;
-import com.example.demo.repository.ThanhVienCuocHopRepository;
 import com.example.demo.repository.PhienBanBienBanRepository;
+import com.example.demo.repository.ThanhVienCuocHopRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Điều phối lần trình biên bản, quyết định duyệt và yêu cầu chỉnh sửa của chủ trì. */
 @Service
 @RequiredArgsConstructor
 public class QuyTrinhBienBanService {
@@ -44,6 +45,7 @@ public class QuyTrinhBienBanService {
 
     private final LichSuPheDuyetService lichSuPheDuyetService;
 
+    /** Kiểm tra nội dung và lưu căn cứ đối chiếu cho lần trình biên bản. */
     @Transactional
     public Integer trinhBienBan(
             Integer bienBanId,
@@ -151,12 +153,10 @@ public class QuyTrinhBienBanService {
         yeuCau.setNguoiTrinh(nguoiTrinh);
         yeuCau.setNguoiDuyet(nguoiDuyet);
         yeuCau.setThoiGianTrinh(thoiGianTrinh);
-        yeuCau
-                .setGhiChuTrinh(
+        yeuCau.setGhiChuTrinh(
                         ghiChuTrinh == null ? null : ghiChuTrinh.trim());
         yeuCau.setCapPheDuyet("CHU_TRI");
-        yeuCau
-                .setYeuCauTruoc(
+        yeuCau.setYeuCauTruoc(
                         yeuCauPheDuyetRepository
                                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
                                         cuocHopId,
@@ -182,8 +182,7 @@ public class QuyTrinhBienBanService {
                         "TRINH_DUYET",
                         yeuCau.getGhiChuTrinh(),
                         yeuCau);
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiTrinhId,
                         "BIEN_BAN_CHO_DUYET",
@@ -221,8 +220,7 @@ public class QuyTrinhBienBanService {
                 || yeuCau.getPhienBanBienBan() == null
                 || !Objects
                         .equals(
-                                yeuCau
-                                        .getPhienBanBienBan()
+                                yeuCau.getPhienBanBienBan()
                                         .getBienBan()
                                         .getBienBanId(),
                                 bienBan.getBienBanId())) {
@@ -273,6 +271,7 @@ public class QuyTrinhBienBanService {
         return yeuCau;
     }
 
+    /** Kiểm tra phiên bản đã trình trước khi ghi nhận quyết định của người duyệt. */
     @Transactional
     public void pheDuyetBienBan(
             Integer bienBanId,
@@ -323,8 +322,7 @@ public class QuyTrinhBienBanService {
                         "PHE_DUYET",
                         yKienDaXuLy,
                         yeuCau);
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiDuyetId,
                         "BIEN_BAN_DA_DUYET",
@@ -340,8 +338,7 @@ public class QuyTrinhBienBanService {
             Integer nguoiDuyetId,
             String lyDo) {
 
-        nguoiDungHienTaiService
-                .layTaiKhoanHoatDong(
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(
                         nguoiDuyetId);
 
         if (lyDo == null || lyDo.isBlank()) {
@@ -378,8 +375,7 @@ public class QuyTrinhBienBanService {
                         "YEU_CAU_CHINH_SUA",
                         lyDo.trim(),
                         yeuCau);
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         bienBan.getCuocHop(),
                         nguoiDuyetId,
                         "BIEN_BAN_TRA_LAI",

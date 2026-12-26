@@ -1,18 +1,22 @@
 package com.example.demo.service;
 
-import java.security.SecureRandom;
-import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import com.example.demo.repository.TaiKhoanKhachRepository;
+import java.util.*;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
+
+import com.example.demo.repository.TaiKhoanKhachRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý tài khoản tạm và xác thực khách khi đăng nhập cổng khách. */
 @Service
 @RequiredArgsConstructor
 public class TaiKhoanKhachService {
@@ -31,8 +35,7 @@ public class TaiKhoanKhachService {
             return HexFormat
                     .of()
                     .formatHex(
-                            MessageDigest
-                                    .getInstance("SHA-256")
+                            MessageDigest.getInstance("SHA-256")
                                     .digest(text.getBytes(StandardCharsets.UTF_8)));
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
@@ -69,7 +72,7 @@ public class TaiKhoanKhachService {
             throw tuChoi();
         }
         var c = repo.lock(email).orElseThrow(TaiKhoanKhachService::tuChoi);
-        var now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
         if (c.password() == null
                 || c.locked() != null && c.locked().isAfter(now)
                 || c.temporary() != null && !c.temporary().isAfter(now)) {

@@ -2,22 +2,26 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 import com.example.demo.repository.YeuCauPheDuyetRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Kiểm tra từng bước từ khi trình dự thảo kết luận đến khi phát hành. */
 @Service
 @RequiredArgsConstructor
 public class QuyTrinhKetLuanService {
@@ -115,8 +119,7 @@ public class QuyTrinhKetLuanService {
         yeuCau.setNguoiTrinh(nguoiTrinh);
         yeuCau.setNguoiDuyet(cuocHop.getNguoiChuTri());
         yeuCau.setCapPheDuyet("CHU_TRI");
-        yeuCau
-                .setYeuCauTruoc(
+        yeuCau.setYeuCauTruoc(
                         yeuCauPheDuyetRepository
                                 .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
                                         cuocHopId,
@@ -127,8 +130,7 @@ public class QuyTrinhKetLuanService {
         yeuCau.setGhiChuTrinh(ghiChuTrinh == null ? null : ghiChuTrinh.strip());
         yeuCauPheDuyetRepository.save(yeuCau);
         ketLuan.setTrangThai("CHO_DUYET");
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiTrinhId,
                         "KET_LUAN_CHO_DUYET",
@@ -198,8 +200,7 @@ public class QuyTrinhKetLuanService {
             }
             yeuCau.setTrangThai(TrangThai.TRA_LAI);
             ketLuan.setTrangThai("BI_TRA_LAI");
-            thongBaoService
-                    .gui(
+            thongBaoService.gui(
                             cuocHop,
                             nguoiDuyetId,
                             "KET_LUAN_TRA_LAI",
@@ -307,8 +308,7 @@ public class QuyTrinhKetLuanService {
         ketLuan.setNguoiPhatHanh(nguoiPhatHanh);
         ketLuan.setNgayPhatHanh(LocalDateTime.now());
         ketLuan.setTrangThai("DA_PHAT_HANH");
-        ketLuan
-                .setLichSuSauPhatHanh(
+        ketLuan.setLichSuSauPhatHanh(
                         LichSuVanBanPhatHanh
                                 .ghiPhatHanhLanDau(
                                         ketLuan.getLichSuSauPhatHanh(),
@@ -317,8 +317,7 @@ public class QuyTrinhKetLuanService {
                                         ketLuan.getNgayPhatHanh(),
                                         nguoiDangNhapId,
                                         nguoiPhatHanh == null ? null : nguoiPhatHanh.getHoTen()));
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiDangNhapId,
                         "KET_LUAN_DA_PHAT_HANH",
@@ -334,8 +333,7 @@ public class QuyTrinhKetLuanService {
             CuocHop cuocHop,
             Integer nguoiThaoTacId,
             KetLuanCuocHop ketLuan) {
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiThaoTacId,
                         "KET_LUAN_DA_DUYET",

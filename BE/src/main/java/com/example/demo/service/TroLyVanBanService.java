@@ -1,34 +1,37 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.GhiChuCuocHopResponses;
-import com.example.demo.dto.response.TroLyVanBanResponses.GoiY;
-
-import com.example.demo.ai.client.AiGeminiClient;
-import com.example.demo.ai.config.AiGeminiConfig;
-import com.example.demo.repository.BienBanCuocHopRepository;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Duration;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.HexFormat;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.KetLuanCuocHopRepository;
-import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
+import com.example.demo.ai.client.AiGeminiClient;
+import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.dto.response.GhiChuCuocHopResponses;
+import com.example.demo.dto.response.TroLyVanBanResponses.GoiY;
+import com.example.demo.repository.BienBanCuocHopRepository;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.KetLuanCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Xây dựng gợi ý soạn văn bản từ nội dung và kết quả có trong hồ sơ. */
 @Service
 @RequiredArgsConstructor
 public class TroLyVanBanService {
@@ -59,11 +62,10 @@ public class TroLyVanBanService {
         }
         String nguon;
         List<GhiChuCuocHopResponses.GhiChu> ghiChuKetLuan = List.of();
-        var refs = new ArrayList<String>();
+        List<String> refs = new ArrayList<>();
         if ("bien-ban".equals(loai)) {
             nguon = ghiChu.taoDuLieuBanNhap(hopId, nd, false).noiDungChinhThuc();
-            refs
-                    .add(
+            refs.add(
                             "Điểm danh nội bộ; nội dung thảo luận và kết luận cần chọn riêng từ Sổ thư ký");
             // Đã kiểm tra quyền soạn và tình trạng bản nháp trong service.
         } else if ("ket-luan".equals(loai)) {
@@ -83,9 +85,9 @@ public class TroLyVanBanService {
                     .reduce("", (a, b) -> a + "\n" + b);
         } else
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
-        var ds = ketQua.tongHopKetQua(hopId);
-        ds.forEach(m -> refs.add(m.ma() + " – " + m.tieuDe()));
-        String kq = ds
+        var danhSach = ketQua.tongHopKetQua(hopId);
+        danhSach.forEach(m -> refs.add(m.ma() + " – " + m.tieuDe()));
+        String kq = danhSach
                 .stream()
                 .map(
                         m -> "[" + m.ma() + "] " + m.noiDung()
@@ -167,8 +169,7 @@ public class TroLyVanBanService {
                 var result = gemini
                         .generate(
                                 cauHinh.analysisModel(),
-                                List
-                                        .of(
+                                List.of(
                                                 Map.of("text", chiDan),
                                                 Map.of("text", duLieu)));
                 text = result.text();
@@ -177,14 +178,13 @@ public class TroLyVanBanService {
                 if (!"https".equalsIgnoreCase(uri.getScheme())) {
                     throw new IllegalArgumentException("HTTPS required");
                 }
-                var mapper = new ObjectMapper();
+                ObjectMapper mapper = new ObjectMapper();
                 var payload = Map
                         .of(
                                 "model",
                                 model,
                                 "messages",
-                                List
-                                        .of(
+                                List.of(
                                                 Map.of("role", "system", "content", chiDan),
                                                 Map.of("role", "user", "content", duLieu)));
                 var request = HttpRequest
@@ -271,8 +271,7 @@ public class TroLyVanBanService {
             return HexFormat
                     .of()
                     .formatHex(
-                            MessageDigest
-                                    .getInstance("SHA-256")
+                            MessageDigest.getInstance("SHA-256")
                                     .digest(noiDung.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);

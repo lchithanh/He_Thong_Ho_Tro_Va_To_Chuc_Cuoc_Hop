@@ -1,28 +1,30 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
-import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
 
-import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
-import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
-import com.example.demo.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Locale;
-import java.util.Comparator;
-import java.util.function.Consumer;
+import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
+import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
+import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.repository.*;
 
+import lombok.RequiredArgsConstructor;
+
+/** Xác định bản PDF hiện hành và kiểm tra phiên bản khi chia sẻ tệp cho khách. */
 @Service
 @RequiredArgsConstructor
 public class TepPhatHanhService {
@@ -44,14 +46,14 @@ public class TepPhatHanhService {
             Consumer<String> capNhatLichSu) {
     }
 
-    private Ban doc(int hopId, String loai, int nd, boolean ghi) {
-        var nguoi = taiKhoan.layTaiKhoanHoatDong(nd);
+    private Ban doc(int hopId, String loai, int nguoiDungId, boolean ghi) {
+        var nguoi = taiKhoan.layTaiKhoanHoatDong(nguoiDungId);
         var hop = (ghi ? hops.findByIdForUpdate(hopId) : hops.findById(hopId))
                 .orElseThrow(TepPhatHanhService::khongTimThay);
         if (!hops
                 .coQuyenDocVanBanDaPhatHanh(
                         hopId,
-                        nd,
+                        nguoiDungId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)) {
             throw new ResponseStatusException(
@@ -61,15 +63,15 @@ public class TepPhatHanhService {
         return banDaPhatHanh(hop, loai, nguoi);
     }
 
-    private Ban banDaPhatHanh(CuocHop hop, String loai, NguoiDung nguoi) {
-        int hopId = hop.getCuocHopId();
+    private Ban banDaPhatHanh(CuocHop cuocHop, String loai, NguoiDung nguoi) {
+        int hopId = cuocHop.getCuocHopId();
         return switch (loai) {
         case "bien-ban" -> bienBan
                 .findByCuocHop_CuocHopId(hopId)
                 .filter(b -> "DA_PHAT_HANH".equals(b.getTrangThai()))
                 .map(
                         b -> new Ban(
-                                hop,
+                                cuocHop,
                                 loai,
                                 nguoi,
                                 b.getLichSuSauPhatHanh(),
@@ -86,7 +88,7 @@ public class TepPhatHanhService {
                 .filter(k -> "DA_PHAT_HANH".equals(k.getTrangThai()))
                 .map(
                         k -> new Ban(
-                                hop,
+                                cuocHop,
                                 loai,
                                 nguoi,
                                 k.getLichSuSauPhatHanh(),
@@ -103,17 +105,17 @@ public class TepPhatHanhService {
     }
 
     // Chỉ gọi sau khi kiểm tra quyền chia sẻ hoặc quyền tải theo lời mời.
-    int banPdfHienHanh(CuocHop hop, String loai, Integer nguoiChiaSe) {
+    int banPdfHienHanh(CuocHop cuocHop, String loai, Integer nguoiChiaSe) {
         if (nguoiChiaSe != null
                 && !hops
                         .coQuyenDocVanBanDaPhatHanh(
-                                hop.getCuocHopId(),
+                                cuocHop.getCuocHopId(),
                                 nguoiChiaSe,
                                 LoaiYeuCau.KE_HOACH_CUOC_HOP,
                                 TrangThai.DA_DUYET)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền đọc văn bản");
         }
-        var ban = banDaPhatHanh(hop, loai, null);
+        var ban = banDaPhatHanh(cuocHop, loai, null);
         int v = ban.hl().phienBan();
         if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
@@ -129,11 +131,12 @@ public class TepPhatHanhService {
         return v;
     }
 
-    byte[] taiChoKhach(CuocHop hop, String loai, int v) {
-        if (banPdfHienHanh(hop, loai, null) != v) {
+    /** Kiểm tra lại bản PDF của văn bản trước khi trả tệp cho khách. */
+    byte[] taiChoKhach(CuocHop cuocHop, String loai, int v) {
+        if (banPdfHienHanh(cuocHop, loai, null) != v) {
             throw khongTimThay();
         }
-        var pdf = banDaPhatHanh(hop, loai, null)
+        var pdf = banDaPhatHanh(cuocHop, loai, null)
                 .hl()
                 .lichSu()
                 .stream()
@@ -141,7 +144,7 @@ public class TepPhatHanhService {
                 .findFirst()
                 .orElseThrow(TepPhatHanhService::khongTimThay)
                 .pdfChinhThuc();
-        return kho.tai(hop.getCuocHopId(), loai, pdf.tep()).noiDung();
+        return kho.tai(cuocHop.getCuocHopId(), loai, pdf.tep()).noiDung();
     }
 
     private static ResponseStatusException khongTimThay() {
@@ -150,10 +153,10 @@ public class TepPhatHanhService {
                 "Không tìm thấy văn bản hoặc tệp đã phát hành");
     }
 
-    private boolean duocGhi(Ban ban, int nd) {
-        return ThaoTacCuocHop.laNguoiChuTri(ban.hop(), nd)
+    private boolean duocGhi(Ban ban, int nguoiDungId) {
+        return ThaoTacCuocHop.laNguoiChuTri(ban.hop(), nguoiDungId)
                 || ("bien-ban".equals(ban.loai())
-                        && phanCong.laThuKyDuocBanGiaoHoSo(ban.hop(), nd));
+                        && phanCong.laThuKyDuocBanGiaoHoSo(ban.hop(), nguoiDungId));
     }
 
     @Transactional(readOnly = true)

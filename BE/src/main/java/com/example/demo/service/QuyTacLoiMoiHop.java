@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.util.Set;
+
 import com.example.demo.entity.ThanhVienCuocHop;
 
 /** Quy tắc chung cho lời mời nội bộ. Phân loại tham dự dùng chung; không tự cấp quyền bỏ phiếu. */
@@ -13,29 +14,30 @@ final class QuyTacLoiMoiHop {
     private QuyTacLoiMoiHop() {
     }
 
-    static boolean coTheMoiLai(ThanhVienCuocHop tv) {
-        return tv != null
-                && "THAM_DU".equals(tv.getVaiTroTaiCuocHop())
-                && ("DA_HUY".equals(tv.getTrangThaiMoi()) || "TU_CHOI".equals(tv.getTrangThaiMoi()))
-                && chuaDiemDanh(tv);
+    static boolean coTheMoiLai(ThanhVienCuocHop thanhVien) {
+        return thanhVien != null
+                && "THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
+                && ("DA_HUY".equals(thanhVien.getTrangThaiMoi()) || "TU_CHOI".equals(thanhVien.getTrangThaiMoi()))
+                && chuaDiemDanh(thanhVien);
     }
 
-    static boolean chuaDiemDanh(ThanhVienCuocHop tv) {
-        return "CHUA_DIEM_DANH".equals(tv.getTrangThaiThamDu())
-                && tv.getThoiGianDiemDanh() == null
-                && tv.getThoiGianTuDiemDanh() == null
-                && tv.getThoiGianDoiChieuDiemDanh() == null
-                && tv.getThoiGianRoiCuocHop() == null;
+    static boolean chuaDiemDanh(ThanhVienCuocHop thanhVien) {
+        return "CHUA_DIEM_DANH".equals(thanhVien.getTrangThaiThamDu())
+                && thanhVien.getThoiGianDiemDanh() == null
+                && thanhVien.getThoiGianTuDiemDanh() == null
+                && thanhVien.getThoiGianDoiChieuDiemDanh() == null
+                && thanhVien.getThoiGianRoiCuocHop() == null;
     }
 
-    static boolean coThePhanHoi(ThanhVienCuocHop tv) {
-        return tv != null
-                && "THAM_DU".equals(tv.getVaiTroTaiCuocHop())
-                && tv.getTrangThaiMoi() != null
-                && PHAN_HOI.contains(tv.getTrangThaiMoi())
-                && chuaDiemDanh(tv);
+    static boolean coThePhanHoi(ThanhVienCuocHop thanhVien) {
+        return thanhVien != null
+                && "THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
+                && thanhVien.getTrangThaiMoi() != null
+                && PHAN_HOI.contains(thanhVien.getTrangThaiMoi())
+                && chuaDiemDanh(thanhVien);
     }
 
+    /** Phân biệt từ chối ngay từ đầu với xin vắng sau khi đã nhận lời. */
     static String loaiPhanHoi(String truoc, boolean thamDu) {
         return thamDu ? "XAC_NHAN" : "DA_XAC_NHAN".equals(truoc) ? "XIN_VANG" : "TU_CHOI";
     }
@@ -44,27 +46,27 @@ final class QuyTacLoiMoiHop {
         return BAT_BUOC.equals(loai) || NAM_THONG_TIN.equals(loai);
     }
 
-    static String banChupNguoiDung(com.example.demo.entity.NguoiDung nd) {
+    static String banChupNguoiDung(com.example.demo.entity.NguoiDung nguoiDung) {
         return java.util.stream.Stream
                 .of(
-                        nd.getHoTen(),
-                        nd.getPhongBan() == null ? null : nd.getPhongBan().getTenPhongBan(),
-                        nd.getChucVu())
+                        nguoiDung.getHoTen(),
+                        nguoiDung.getPhongBan() == null ? null : nguoiDung.getPhongBan().getTenPhongBan(),
+                        nguoiDung.getChucVu())
                 .filter(v -> v != null && !v.isBlank())
                 .collect(java.util.stream.Collectors.joining(" · "));
     }
 
-    static String loaiThamDu(com.example.demo.entity.CuocHop hop, ThanhVienCuocHop tv) {
-        if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop())) {
+    static String loaiThamDu(com.example.demo.entity.CuocHop cuocHop, ThanhVienCuocHop thanhVien) {
+        if (!"THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())) {
             return null;
         }
-        if (loaiHopLe(tv.getLoaiThamDu())) {
-            return tv.getLoaiThamDu();
+        if (loaiHopLe(thanhVien.getLoaiThamDu())) {
+            return thanhVien.getLoaiThamDu();
         }
-        var nd = tv.getNguoiDung();
-        String loai = hop == null || hop.getDeXuat() == null || nd == null
+        var nguoiDung = thanhVien.getNguoiDung();
+        String loai = cuocHop == null || cuocHop.getDeXuat() == null || nguoiDung == null
                 ? null
-                : hop.getDeXuat().loaiThamDuDeXuat(nd.getNguoiDungId(), banChupNguoiDung(nd));
+                : cuocHop.getDeXuat().loaiThamDuDeXuat(nguoiDung.getNguoiDungId(), banChupNguoiDung(nguoiDung));
         return loai == null ? CHUA_PHAN_LOAI : loai;
     }
 

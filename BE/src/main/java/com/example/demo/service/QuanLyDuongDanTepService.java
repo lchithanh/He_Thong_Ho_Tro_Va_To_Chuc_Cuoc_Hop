@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class QuanLyDuongDanTepService {
 
+    /** Kiểm tra cả đường dẫn thực để liên kết tượng trưng không dẫn ra ngoài thư mục lưu trữ. */
     public String taoDuongDanLuu(Path thuMucGoc, Path tep) {
         Path root = thuMucGoc.toAbsolutePath().normalize();
         Path file = tep.toAbsolutePath().normalize();

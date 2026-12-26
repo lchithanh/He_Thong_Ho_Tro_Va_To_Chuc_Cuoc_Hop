@@ -1,19 +1,20 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses.KetQua;
-import com.example.demo.model.TrangThaiEmailDoiLichModel.LanGui;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
-import com.example.demo.repository.TrangThaiEmailDoiLichRepository;
-import com.example.demo.repository.LichSuGuiThongBaoRepository;
 import org.springframework.stereotype.Service;
+
+import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses.KetQua;
+import com.example.demo.model.TrangThaiEmailDoiLichModel.LanGui;
+import com.example.demo.repository.LichSuGuiThongBaoRepository;
+import com.example.demo.repository.TrangThaiEmailDoiLichRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Theo dõi từng lần gửi thư dời lịch để phân biệt yêu cầu còn hiệu lực với yêu cầu cũ. */
 @Service
 @RequiredArgsConstructor
 public class TrangThaiEmailDoiLich {

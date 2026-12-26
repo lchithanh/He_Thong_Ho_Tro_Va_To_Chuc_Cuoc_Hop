@@ -2,8 +2,9 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Arrays;
+import java.util.List;
+
 import tools.jackson.databind.ObjectMapper;
 
 /** Lịch sử hậu phát hành riêng với lịch sử soạn/trình duyệt. Không ghi đè bản gốc. */
@@ -74,18 +75,18 @@ public final class LichSuVanBanPhatHanh {
     }
 
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {
-        var ds = doc(duLieu);
-        if (ds.isEmpty()) {
-            return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, ds);
+        var danhSach = doc(duLieu);
+        if (danhSach.isEmpty()) {
+            return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, danhSach);
         }
-        var moi = ds.getLast();
+        var moi = danhSach.getLast();
         boolean thuHoi = "THU_HOI".equals(moi.thaoTac());
         return new HieuLuc(
                 moi.tieuDe(),
                 thuHoi ? null : moi.noiDung(),
                 thuHoi ? "DA_THU_HOI" : "HIEN_HANH",
                 moi.phienBan(),
-                ds);
+                danhSach);
     }
 
     static String ghiPhatHanhLanDau(
@@ -100,8 +101,7 @@ public final class LichSuVanBanPhatHanh {
         }
         return JSON
                 .writeValueAsString(
-                        List
-                                .of(
+                        List.of(
                                         new Lan(
                                                 1,
                                                 "PHAT_HANH",
@@ -121,18 +121,17 @@ public final class LichSuVanBanPhatHanh {
             LocalDateTime ngayPhatHanh,
             int phienBan,
             PdfChinhThuc pdf) {
-        var ds = new ArrayList<>(
+        var danhSach = new ArrayList<>(
                 doc(ghiPhatHanhLanDau(duLieu, tieuDe, noiDung, ngayPhatHanh, null, null)));
-        var moc = ds.getLast();
+        var moc = danhSach.getLast();
         if (moc.phienBan() != phienBan
                 || "THU_HOI".equals(moc.thaoTac())
                 || moc.pdfChinhThuc() != null) {
             throw new IllegalStateException(
                     "Không thể ghi đè PDF hoặc gắn PDF vào phiên bản không hiện hành");
         }
-        ds
-                .set(
-                        ds.size() - 1,
+        danhSach.set(
+                        danhSach.size() - 1,
                         new Lan(
                                 moc.phienBan(),
                                 moc.thaoTac(),
@@ -144,7 +143,7 @@ public final class LichSuVanBanPhatHanh {
                                 moc.thoiDiem(),
                                 moc.tep(),
                                 pdf));
-        return JSON.writeValueAsString(ds);
+        return JSON.writeValueAsString(danhSach);
     }
 
     static String ghi(
@@ -155,10 +154,9 @@ public final class LichSuVanBanPhatHanh {
             Integer nguoiPhatHanhId,
             String tenNguoiPhatHanh,
             Lan moi) {
-        List<Lan> ds = new ArrayList<>(doc(duLieu));
-        if (ds.isEmpty()) {
-            ds
-                    .add(
+        List<Lan> danhSach = new ArrayList<>(doc(duLieu));
+        if (danhSach.isEmpty()) {
+            danhSach.add(
                             new Lan(
                                     1,
                                     "PHAT_HANH",
@@ -169,7 +167,7 @@ public final class LichSuVanBanPhatHanh {
                                     tenNguoiPhatHanh,
                                     ngayPhatHanh == null ? null : ngayPhatHanh.toString()));
         }
-        ds.add(moi);
-        return JSON.writeValueAsString(ds);
+        danhSach.add(moi);
+        return JSON.writeValueAsString(danhSach);
     }
 }

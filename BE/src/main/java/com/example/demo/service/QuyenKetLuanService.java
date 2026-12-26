@@ -4,14 +4,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
-import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.ThanhVienCuocHopRepository;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.ThanhVienCuocHopRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Kiểm tra riêng quyền soạn, đối chiếu và đọc kết luận của cuộc họp. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

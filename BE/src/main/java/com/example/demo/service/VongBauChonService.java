@@ -1,21 +1,24 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.BauChonResponses.KetQuaCuocBau;
-import com.example.demo.dto.response.BauChonResponses.Vong;
-import com.example.demo.model.BauChonModel.UngVienVong;
-import com.example.demo.dto.request.BauChonRequests.CauHinhVong;
-import com.example.demo.dto.response.BauChonResponses.UngVien;
-
 import java.util.List;
 import java.util.Objects;
+
 import org.springframework.http.HttpStatus;
-import com.example.demo.repository.VongBauChonRepository;
-import com.example.demo.repository.VongBauRepository;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.request.BauChonRequests.CauHinhVong;
+import com.example.demo.dto.response.BauChonResponses.KetQuaCuocBau;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
+import com.example.demo.dto.response.BauChonResponses.Vong;
+import com.example.demo.model.BauChonModel.UngVienVong;
+import com.example.demo.repository.VongBauChonRepository;
+import com.example.demo.repository.VongBauRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Tạo vòng bầu, kiểm tra cấu hình và liên kết các lượt phân định với vòng gốc. */
 @Service
 @RequiredArgsConstructor
 public class VongBauChonService {
@@ -53,12 +56,11 @@ public class VongBauChonService {
         }
     }
 
-    KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> vongs) {
+    KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> danhSachVong) {
         int soVong = vongBauRepository.demSoVong(cuocBauId);
         return QuyTacTongHopBauChon
                 .tongHop(
-                        vongs
-                                .stream()
+                        danhSachVong.stream()
                                 .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId())))
                                 .toList(),
                         soVong);
@@ -93,7 +95,7 @@ public class VongBauChonService {
             int soVong,
             CauHinhVong cauHinh,
             List<UngVienVong> ungVien) {
-        var khoa = new GeneratedKeyHolder();
+        GeneratedKeyHolder khoa = new GeneratedKeyHolder();
         truyVanVongBauChon
                 .taoVong(
                         cuocBauId,

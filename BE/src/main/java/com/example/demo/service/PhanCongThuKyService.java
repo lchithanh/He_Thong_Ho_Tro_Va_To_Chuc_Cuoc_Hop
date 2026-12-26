@@ -17,6 +17,7 @@ import com.example.demo.repository.PhongBanRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý việc giao và hủy phân công thư ký theo từng cuộc họp. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -193,8 +194,7 @@ public class PhanCongThuKyService {
                     "Bạn chưa đăng nhập");
         }
 
-        nguoiDungHienTaiService
-                .layTaiKhoanHoatDong(
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(
                         nguoiDangNhapId);
 
         if (!phanQuyenCuocHopService

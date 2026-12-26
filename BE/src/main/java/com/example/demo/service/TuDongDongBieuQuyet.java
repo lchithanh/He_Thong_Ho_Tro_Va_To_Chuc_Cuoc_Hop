@@ -11,6 +11,7 @@ import com.example.demo.repository.BieuQuyetRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quét các phiên hết hạn rồi giao từng phiên cho Service biểu quyết xử lý. */
 @Component
 @RequiredArgsConstructor
 public class TuDongDongBieuQuyet {

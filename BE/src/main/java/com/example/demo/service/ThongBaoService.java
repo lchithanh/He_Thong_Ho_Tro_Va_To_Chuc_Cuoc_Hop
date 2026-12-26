@@ -1,9 +1,9 @@
 package com.example.demo.service;
 
-import java.util.Collection;
-import java.util.List;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -19,6 +19,7 @@ import com.example.demo.repository.ThongBaoRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Tập hợp người nhận thông báo theo tài khoản, vai trò và sự kiện của cuộc họp. */
 @Service
 @RequiredArgsConstructor
 public class ThongBaoService {

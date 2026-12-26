@@ -7,6 +7,7 @@ import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongHop;
 
+/** Kiểm tra mốc thời gian và điều kiện chuyển trạng thái của từng lịch. */
 final class ThaoTacLichHop {
 
     private ThaoTacLichHop() {
@@ -54,23 +55,23 @@ final class ThaoTacLichHop {
         return "DA_XAC_NHAN".equals(lichHop.getTrangThai());
     }
 
-    static boolean phongSanSang(CuocHop hop, LichHop lich) {
+    static boolean phongSanSang(CuocHop cuocHop, LichHop lich) {
         if (lich == null) {
             return false;
         }
         PhongHop phong = lich.getPhongHop();
         if (phong == null) {
-            return hop == null || !"TRUC_TIEP".equals(hop.getLoaiHinh());
+            return cuocHop == null || !"TRUC_TIEP".equals(cuocHop.getLoaiHinh());
         }
         return "SAN_SANG".equals(phong.getTrangThai());
     }
 
-    static boolean coTheGiuLichCu(CuocHop hop, LichHop lich, LocalDateTime now) {
+    static boolean coTheGiuLichCu(CuocHop cuocHop, LichHop lich, LocalDateTime thoiDiemHienTai) {
         return lich != null
                 && daXacNhan(lich)
                 && lich.getThoiGianBatDau() != null
-                && lich.getThoiGianBatDau().isAfter(now)
-                && phongSanSang(hop, lich);
+                && lich.getThoiGianBatDau().isAfter(thoiDiemHienTai)
+                && phongSanSang(cuocHop, lich);
     }
 
     static boolean coTheXacNhan(LichHop lichHop) {

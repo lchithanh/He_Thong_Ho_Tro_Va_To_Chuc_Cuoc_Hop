@@ -1,17 +1,18 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.NhatKyThamDuResponses.Moc;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
+
+import com.example.demo.dto.response.NhatKyThamDuResponses.Moc;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.NhatKyHeThong;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.NhatKyHeThongRepository;
+
 import lombok.RequiredArgsConstructor;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Nhật ký điểm danh nội bộ, lưu cùng giao dịch nghiệp vụ trong bảng nhật ký hệ thống hiện có. */
 @Service
@@ -26,19 +27,19 @@ public class NhatKyThamDuService {
             Integer nguoiDungId,
             Integer actorId,
             NguoiDung actor,
-            ThanhVienCuocHop tv,
+            ThanhVienCuocHop thanhVien,
             String hanhDong,
-            LocalDateTime now,
+            LocalDateTime thoiDiemHienTai,
             LocalDateTime roiLucTruoc) {
-        var nd = tv.getNguoiDung();
+        NguoiDung nguoiDung = thanhVien.getNguoiDung();
         var moc = new Moc(
                 nguoiDungId,
-                nd == null ? null : nd.getHoTen(),
+                nguoiDung == null ? null : nguoiDung.getHoTen(),
                 hanhDong,
-                now.toString(),
+                thoiDiemHienTai.toString(),
                 actorId,
                 roiLucTruoc == null ? null : roiLucTruoc.toString());
-        var row = new NhatKyHeThong();
+        NhatKyHeThong row = new NhatKyHeThong();
         row.setNguoiDung(actor);
         row.setDoiTuong(DOI_TUONG);
         row.setDoiTuongId(cuocHopId);

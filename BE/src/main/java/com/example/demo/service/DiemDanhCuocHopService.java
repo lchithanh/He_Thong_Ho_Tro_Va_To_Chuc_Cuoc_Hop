@@ -1,23 +1,25 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.NhatKyThamDuResponses;
-
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.response.NhatKyThamDuResponses;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.ThanhVienCuocHopId;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Theo dõi có mặt, rời sớm và quay lại để giữ đúng lịch sử tham dự của từng người. */
 @Service
 @RequiredArgsConstructor
 public class DiemDanhCuocHopService {
@@ -74,8 +76,7 @@ public class DiemDanhCuocHopService {
         if (themMoi) {
             thanhVienCuocHopRepository.themMoi(thanhVien);
         }
-        nhatKyThamDu
-                .ghi(
+        nhatKyThamDu.ghi(
                         cuocHopId,
                         nguoiDungId,
                         nguoiDungId,
@@ -88,6 +89,7 @@ public class DiemDanhCuocHopService {
         return bayGio;
     }
 
+    /** Đối chiếu thời gian và quyền của thư ký trước khi ghi trạng thái tham dự. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void diemDanhThanhVien(
             Integer cuocHopId,
@@ -157,8 +159,7 @@ public class DiemDanhCuocHopService {
             thanhVienCuocHopRepository.themMoi(thanhVien);
         }
         if (canGhiNhatKy) {
-            nhatKyThamDu
-                    .ghi(
+            nhatKyThamDu.ghi(
                             cuocHopId,
                             nguoiDuocDiemDanhId,
                             thuKyId,
@@ -172,6 +173,7 @@ public class DiemDanhCuocHopService {
         capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDuocDiemDanhId);
     }
 
+    /** Lưu mốc rời phòng để vẫn phân biệt người từng tham dự với người vắng mặt. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanRoiSom(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         NguoiDung actor = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
@@ -201,10 +203,9 @@ public class DiemDanhCuocHopService {
 
         if (thanhVien.getThoiGianRoiCuocHop() == null) {
             var truoc = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
-            var bayGio = LocalDateTime.now();
+            LocalDateTime bayGio = LocalDateTime.now();
             thanhVien.setThoiGianRoiCuocHop(bayGio);
-            nhatKyThamDu
-                    .ghi(
+            nhatKyThamDu.ghi(
                             cuocHopId,
                             nguoiDungId,
                             thuKyId,
@@ -218,29 +219,30 @@ public class DiemDanhCuocHopService {
         }
     }
 
+    /** Cập nhật người đã rời sớm khi họ quay lại cuộc họp. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void ghiNhanQuayLai(Integer cuocHopId, Integer nguoiDungId, Integer thuKyId) {
         NguoiDung actor = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
-        CuocHop hop = khoaCuocHop(cuocHopId);
+        CuocHop cuocHop = khoaCuocHop(cuocHopId);
         kiemTraThuKy(cuocHopId, thuKyId);
-        if (!ThaoTacCuocHop.dangDienRa(hop)) {
+        if (!ThaoTacCuocHop.dangDienRa(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Chỉ ghi nhận quay lại khi cuộc họp đang diễn ra");
         }
-        var tv = thanhVienCuocHopRepository
+        var thanhVien = thanhVienCuocHopRepository
                 .findByIdForUpdate(taoId(cuocHopId, nguoiDungId))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Người dùng không thuộc cuộc họp"));
-        kiemTraThanhPhanHienHanh(hop, tv, nguoiDungId);
+        kiemTraThanhPhanHienHanh(cuocHop, thanhVien, nguoiDungId);
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        if (!"CO_MAT".equals(tv.getTrangThaiThamDu()) || tv.getThoiGianRoiCuocHop() == null) {
+        if (!"CO_MAT".equals(thanhVien.getTrangThaiThamDu()) || thanhVien.getThoiGianRoiCuocHop() == null) {
             throw loi(HttpStatus.CONFLICT, "Thành viên chưa được ghi nhận rời sớm");
         }
-        var bayGio = LocalDateTime.now();
+        LocalDateTime bayGio = LocalDateTime.now();
         // Giữ lần điểm danh đầu tiên. Mốc rời họp trước được lưu trong nhật ký kể cả hồ sơ cũ.
-        var roiLuc = tv.getThoiGianRoiCuocHop();
-        tv.setThoiGianRoiCuocHop(null);
-        tv.setThoiGianDoiChieuDiemDanh(bayGio);
-        nhatKyThamDu.ghi(cuocHopId, nguoiDungId, thuKyId, actor, tv, "QUAY_LAI", bayGio, roiLuc);
-        capNhatRealtime.baoNguoiPhuTrach(hop, nguoiDungId);
+        var roiLuc = thanhVien.getThoiGianRoiCuocHop();
+        thanhVien.setThoiGianRoiCuocHop(null);
+        thanhVien.setThoiGianDoiChieuDiemDanh(bayGio);
+        nhatKyThamDu.ghi(cuocHopId, nguoiDungId, thuKyId, actor, thanhVien, "QUAY_LAI", bayGio, roiLuc);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
     }
 
     @Transactional(readOnly = true)
@@ -248,10 +250,10 @@ public class DiemDanhCuocHopService {
             Integer cuocHopId,
             Integer actorId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actorId);
-        CuocHop hop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!dieuKienBatDau.laNguoiDieuHanh(hop, actorId)) {
+        if (!dieuKienBatDau.laNguoiDieuHanh(cuocHop, actorId)) {
             throw loi(
                     HttpStatus.FORBIDDEN,
                     "Chỉ chủ trì và thư ký tổ chức được xem nhật ký tham dự");
@@ -259,21 +261,21 @@ public class DiemDanhCuocHopService {
         return nhatKyThamDu.lay(cuocHopId);
     }
 
-    private void kiemTraThanhPhanHienHanh(CuocHop hop, ThanhVienCuocHop tv, Integer id) {
-        if (!dieuKienBatDau.laNguoiDieuHanh(hop, id) && !coLoiMoiHopLe(tv)) {
+    private void kiemTraThanhPhanHienHanh(CuocHop cuocHop, ThanhVienCuocHop thanhVien, Integer id) {
+        if (!dieuKienBatDau.laNguoiDieuHanh(cuocHop, id) && !coLoiMoiHopLe(thanhVien)) {
             throw loi(HttpStatus.FORBIDDEN, "Người này không thuộc thành phần tham dự hiện hành");
         }
     }
 
-    private static void xacNhanKhiCoMat(ThanhVienCuocHop tv, LocalDateTime now) {
-        if ("THAM_DU".equals(tv.getVaiTroTaiCuocHop())
-                && "CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())) {
-            tv.setLoaiPhanHoi("XAC_NHAN");
-            tv.setLyDoPhanHoi(null);
-            tv.setThoiGianPhanHoi(now);
-            tv.setPhienBanLoiMoi(tv.getPhienBanLoiMoi() + 1);
+    private static void xacNhanKhiCoMat(ThanhVienCuocHop thanhVien, LocalDateTime thoiDiemHienTai) {
+        if ("THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
+                && "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())) {
+            thanhVien.setLoaiPhanHoi("XAC_NHAN");
+            thanhVien.setLyDoPhanHoi(null);
+            thanhVien.setThoiGianPhanHoi(thoiDiemHienTai);
+            thanhVien.setPhienBanLoiMoi(thanhVien.getPhienBanLoiMoi() + 1);
         }
-        tv.setTrangThaiMoi("DA_XAC_NHAN");
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
     }
 
     private static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {

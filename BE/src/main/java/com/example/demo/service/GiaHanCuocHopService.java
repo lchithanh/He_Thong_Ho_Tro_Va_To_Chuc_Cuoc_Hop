@@ -1,22 +1,24 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.GiaHanCuocHopResponses.DuLieu;
-import com.example.demo.dto.response.GiaHanCuocHopResponses.Lan;
-import com.example.demo.dto.request.GiaHanCuocHopRequests.YeuCau;
-
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
+
+import com.example.demo.dto.request.GiaHanCuocHopRequests.YeuCau;
+import com.example.demo.dto.response.GiaHanCuocHopResponses.DuLieu;
+import com.example.demo.dto.response.GiaHanCuocHopResponses.Lan;
 import com.example.demo.entity.*;
 import com.example.demo.repository.*;
+
 import lombok.RequiredArgsConstructor;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Thay đổi giờ kết thúc hiện hành, không thay đổi hồ sơ kế hoạch đã duyệt. */
 @Service
@@ -37,22 +39,22 @@ public class GiaHanCuocHopService {
     @Transactional(readOnly = true)
     public DuLieu xem(Integer id, Integer actor) {
         thanhVienService.layPhongHop(id, actor);
-        CuocHop hop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findById(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        return duLieu(hop, actor);
+        return duLieu(cuocHop, actor);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public DuLieu giaHan(Integer id, Integer actor, YeuCau request) {
         var nguoi = nguoiDungService.layTaiKhoanHoatDong(actor);
-        CuocHop hop = cuocHopRepository
+        CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)) {
+        if (!ThaoTacCuocHop.laNguoiChuTri(cuocHop, actor)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được gia hạn cuộc họp");
         }
-        if (!ThaoTacCuocHop.dangDienRa(hop)) {
+        if (!ThaoTacCuocHop.dangDienRa(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Chỉ gia hạn cuộc họp đang diễn ra");
         }
         if (request == null
@@ -93,11 +95,10 @@ public class GiaHanCuocHopService {
         var thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id);
         Set<Integer> idsTrung = new LinkedHashSet<>(
                 thanhVienRepository.timNguoiTrungLich(id, cu, moi));
-        thanhVien
-                .stream()
+        thanhVien.stream()
                 .filter(
                         tv -> "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
-                                && !"NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(hop, tv))
+                                && !"NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(cuocHop, tv))
                                 && idsTrung.contains(tv.getId().getNguoiDungId()))
                 .map(tv -> tv.getNguoiDung().getHoTen())
                 .forEach(trung::add);
@@ -119,14 +120,14 @@ public class GiaHanCuocHopService {
         row.setHanhDong("GIA_HAN");
         row.setChiTiet(JSON.writeValueAsString(lan));
         nhatKy.save(row);
-        Set<Integer> ids = realtime.nguoiNhanCapNhatLich(hop, lich, true);
+        Set<Integer> ids = realtime.nguoiNhanCapNhatLich(cuocHop, lich, true);
         thongBao
                 .guiTheoId(
-                        hop,
+                        cuocHop,
                         actor,
                         "LICH_HOP_GIA_HAN",
                         "Cuộc họp được gia hạn",
-                        hop.getTieuDe() + " · Kết thúc mới: "
+                        cuocHop.getTieuDe() + " · Kết thúc mới: "
                                 + moi
                                         .format(
                                                 java.time.format.DateTimeFormatter
@@ -134,22 +135,22 @@ public class GiaHanCuocHopService {
                                 + " · Lý do: " + lan.lyDo(),
                         ids);
         email.giaHanLich(lich, lan.lyDo());
-        realtime.baoCuocHop(hop, actor);
-        return duLieu(hop, actor);
+        realtime.baoCuocHop(cuocHop, actor);
+        return duLieu(cuocHop, actor);
     }
 
-    static LocalDateTime mocKetThucMoi(LocalDateTime cu, LocalDateTime now, int phut) {
-        return (cu.isAfter(now) ? cu : now).plusMinutes(phut);
+    static LocalDateTime mocKetThucMoi(LocalDateTime cu, LocalDateTime thoiDiemHienTai, int phut) {
+        return (cu.isAfter(thoiDiemHienTai) ? cu : thoiDiemHienTai).plusMinutes(phut);
     }
 
-    private DuLieu duLieu(CuocHop hop, Integer actor) {
+    private DuLieu duLieu(CuocHop cuocHop, Integer actor) {
         var lich = lichRepository
                 .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(
-                        hop.getCuocHopId(),
+                        cuocHop.getCuocHopId(),
                         "DA_XAC_NHAN")
                 .orElse(null);
         var lichSu = nhatKy
-                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hop.getCuocHopId())
+                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHop.getCuocHopId())
                 .stream()
                 .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))
                 .toList();
@@ -159,8 +160,8 @@ public class GiaHanCuocHopService {
                 cu,
                 LocalDateTime.now().toString(),
                 lich != null
-                        && ThaoTacCuocHop.dangDienRa(hop)
-                        && ThaoTacCuocHop.laNguoiChuTri(hop, actor),
+                        && ThaoTacCuocHop.dangDienRa(cuocHop)
+                        && ThaoTacCuocHop.laNguoiChuTri(cuocHop, actor),
                 lichSu);
     }
 

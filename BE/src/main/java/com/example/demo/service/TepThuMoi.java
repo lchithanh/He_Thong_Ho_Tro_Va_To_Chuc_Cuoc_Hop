@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.zip.ZipInputStream;
 
+import jakarta.mail.MessagingException;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -15,8 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.NoiDungThuMoi.TepDinhKem;
 
-import jakarta.mail.MessagingException;
-
+/** Đọc và kiểm tra tệp người gửi chọn đính kèm thư mời. */
 record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
     private static final int TOI_DA = 2 * 1024 * 1024;
 

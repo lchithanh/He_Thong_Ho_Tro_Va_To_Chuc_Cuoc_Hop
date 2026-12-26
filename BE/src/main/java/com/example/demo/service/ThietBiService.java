@@ -1,6 +1,13 @@
 
 package com.example.demo.service;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.dto.request.*;
 import com.example.demo.dto.response.*;
 import com.example.demo.entity.PhongHop;
@@ -10,13 +17,7 @@ import com.example.demo.repository.ThietBiRepository;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-
+/** Quản lý thiết bị và tình trạng sử dụng khi bố trí phòng. */
 @Service
 @RequiredArgsConstructor
 public class ThietBiService {
@@ -69,8 +70,7 @@ public class ThietBiService {
 
         ThietBi thietBi = new ThietBi();
 
-        thietBi
-                .setPhongHop(
+        thietBi.setPhongHop(
                         timPhongHop(request.phongHopId()));
 
         thietBi.setTenThietBi(request.tenThietBi());
@@ -103,8 +103,7 @@ public class ThietBiService {
 
         kiemTraTinhTrang(tinhTrang);
 
-        thietBi
-                .setPhongHop(
+        thietBi.setPhongHop(
                         timPhongHop(request.phongHopId()));
 
         thietBi.setTenThietBi(request.tenThietBi());

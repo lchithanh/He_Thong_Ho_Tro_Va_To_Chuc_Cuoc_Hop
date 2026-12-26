@@ -1,9 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
-import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
-import com.example.demo.dto.response.HoSoPhongHopResponses.TaiLieu;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -18,16 +14,20 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.response.CuocHopDangDienRaResponse;
+import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
+import com.example.demo.dto.response.HoSoPhongHopResponses.TaiLieu;
+import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
+import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
-import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
 
 import lombok.RequiredArgsConstructor;
 
+/** Tra cứu và tải tệp trong hồ sơ theo quyền của người tham gia phòng họp. */
 @Service
 @RequiredArgsConstructor
 public class HoSoPhongHopService {
@@ -99,8 +99,7 @@ public class HoSoPhongHopService {
         Integer taiLieuId = luuTaiLieuService
                 .luuTaiLieu(cuocHop, nguoiDung, file, LOAI_TAI_LIEU_CHIA_SE, THU_MUC_CHIA_SE);
         if (moTa != null && !moTa.isBlank()) {
-            taiLieuRepository
-                    .findById(taiLieuId)
+            taiLieuRepository.findById(taiLieuId)
                     .orElseThrow(
                             () -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy tài liệu vừa tải lên"))
                     .setMoTa(moTa);
@@ -124,8 +123,7 @@ public class HoSoPhongHopService {
         }
         case "chia-se" -> luuTaiLieuService
                 .docTep(
-                        taiLieuRepository
-                                .findById(taiLieuId)
+                        taiLieuRepository.findById(taiLieuId)
                                 .filter(
                                         tep -> LOAI_TAI_LIEU_CHIA_SE.equals(tep.getLoaiTaiLieu())
                                                 && cuocHopId
@@ -231,16 +229,16 @@ public class HoSoPhongHopService {
                                 && phongHop.thoiGianRoiCuocHop() == null));
     }
 
-    private TaiLieu taiLieu(Integer cuocHopId, String nhom, TaiLieuCuocHop muc) {
+    private TaiLieu taiLieu(Integer cuocHopId, String nhom, TaiLieuCuocHop taiLieuCuocHop) {
         return new TaiLieu(
-                muc.getTaiLieuId(),
-                muc.getTenTaiLieu(),
-                muc.getDinhDangFile(),
-                muc.getDungLuongByte(),
-                muc.getNguoiTaiLen().getHoTen(),
-                muc.getNgayTaiLen(),
-                duongDan(cuocHopId, nhom, muc.getTaiLieuId()),
-                LOAI_TAI_LIEU_CHIA_SE.equals(muc.getLoaiTaiLieu()) ? muc.getMoTa() : null);
+                taiLieuCuocHop.getTaiLieuId(),
+                taiLieuCuocHop.getTenTaiLieu(),
+                taiLieuCuocHop.getDinhDangFile(),
+                taiLieuCuocHop.getDungLuongByte(),
+                taiLieuCuocHop.getNguoiTaiLen().getHoTen(),
+                taiLieuCuocHop.getNgayTaiLen(),
+                duongDan(cuocHopId, nhom, taiLieuCuocHop.getTaiLieuId()),
+                LOAI_TAI_LIEU_CHIA_SE.equals(taiLieuCuocHop.getLoaiTaiLieu()) ? taiLieuCuocHop.getMoTa() : null);
     }
 
     private TaiLieu taiLieuVanBan(

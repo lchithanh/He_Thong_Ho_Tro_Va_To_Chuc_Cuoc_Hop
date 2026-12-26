@@ -29,8 +29,11 @@ final class BoXepHangLichHop {
             int sucChua) {
     }
 
-    static boolean giaoNhau(LocalDateTime a, LocalDateTime b, LocalDateTime c, LocalDateTime d) {
-        return a.isBefore(d) && c.isBefore(b);
+    /** Hai lịch nối tiếp tại cùng một thời điểm không chiếm trùng khoảng thời gian. */
+    static boolean giaoNhau(
+            LocalDateTime batDauA, LocalDateTime ketThucA,
+            LocalDateTime batDauB, LocalDateTime ketThucB) {
+        return batDauA.isBefore(ketThucB) && batDauB.isBefore(ketThucA);
     }
 
     static List<GoiY> xep(
@@ -45,7 +48,7 @@ final class BoXepHangLichHop {
         if (phut < 15 || phut > 480) {
             throw new IllegalArgumentException("Thời lượng không hợp lệ");
         }
-        var ketQua = new ArrayList<GoiY>();
+        List<GoiY> ketQua = new ArrayList<>();
         var phongTheoSucChua = phong
                 .stream()
                 .filter(p -> p.sucChua() >= soNguoiDuKien)
@@ -69,8 +72,7 @@ final class BoXepHangLichHop {
                 if (trucTuyen) {
                     ketQua.add(new GoiY(dau, cuoi, null, "Trực tuyến", ban, 0));
                 } else {
-                    phongTheoSucChua
-                            .stream()
+                    phongTheoSucChua.stream()
                             .filter(
                                     p -> banPhong
                                             .stream()

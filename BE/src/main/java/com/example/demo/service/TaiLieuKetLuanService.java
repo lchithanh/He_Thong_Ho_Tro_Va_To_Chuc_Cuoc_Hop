@@ -1,7 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.TaiLieuKetLuanResponses.TepKetLuanTaiXuong;
-
 import java.nio.file.Path;
 import java.util.List;
 
@@ -11,17 +9,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.dto.response.TaiLieuKetLuanResponse;
-import com.example.demo.entity.TaiLieuCuocHop;
+import com.example.demo.dto.response.TaiLieuKetLuanResponses.TepKetLuanTaiXuong;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Kiểm soát việc tải lên và tải xuống tệp kèm theo kết luận. */
 @Service
 @RequiredArgsConstructor
 public class TaiLieuKetLuanService {

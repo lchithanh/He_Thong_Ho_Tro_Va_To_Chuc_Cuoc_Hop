@@ -1,13 +1,15 @@
 package com.example.demo.service;
 
-import jakarta.persistence.EntityManager;
 import java.io.IOException;
-import lombok.RequiredArgsConstructor;
+
+import jakarta.persistence.EntityManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
+import lombok.RequiredArgsConstructor;
 
 /** Dùng lại quyền phát hành và kho tài liệu cuộc họp, không tạo bảng mới. */
 @Service

@@ -1,10 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.DoiChieuKetLuanResponses.BaoCao;
-import com.example.demo.dto.response.DoiChieuKetLuanResponses.Muc;
-import com.example.demo.dto.response.DoiChieuKetLuanResponses.NguonBienBan;
-import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,10 +13,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.BaoCao;
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.Muc;
+import com.example.demo.dto.response.DoiChieuKetLuanResponses.NguonBienBan;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
+
 import lombok.RequiredArgsConstructor;
 
 /** Kiểm tra dữ liệu đã chốt; không suy diễn kết quả từ văn bản tự do. */
@@ -47,7 +47,7 @@ public class DoiChieuKetLuanService {
             Integer nguoiDungId,
             String noiDung,
             boolean dungBanDaLuu) {
-        var hop = cuocHopRepository
+        CuocHop hop = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
@@ -63,16 +63,16 @@ public class DoiChieuKetLuanService {
             noiDung = ketLuanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .map(
-                            kl -> LichSuVanBanPhatHanh
-                                    .xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh())
+                            ketLuan -> LichSuVanBanPhatHanh
+                                    .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh())
                                     .noiDung())
                     .orElse(null);
         }
         return taoBaoCao(hop, noiDung);
     }
 
-    void kiemTraBatBuoc(CuocHop hop, String noiDung) {
-        var baoCao = taoBaoCao(hop, noiDung);
+    void kiemTraBatBuoc(CuocHop cuocHop, String noiDung) {
+        var baoCao = taoBaoCao(cuocHop, noiDung);
         if (!baoCao.duocTrinh()) {
             String lyDo = baoCao.bienBan() == null
                     || !daDuyet(baoCao.bienBan().trangThai())
@@ -82,35 +82,33 @@ public class DoiChieuKetLuanService {
         }
     }
 
-    private BaoCao taoBaoCao(CuocHop hop, String noiDung) {
-        var bb = bienBanRepository.findByCuocHop_CuocHopId(hop.getCuocHopId()).orElse(null);
-        var hieuLuc = bb == null
+    private BaoCao taoBaoCao(CuocHop cuocHop, String noiDung) {
+        var bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHop.getCuocHopId()).orElse(null);
+        var hieuLuc = bienBan == null
                 ? null
                 : LichSuVanBanPhatHanh
-                        .xem(bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getLichSuSauPhatHanh());
-        boolean bienBanDaDuyet = bb != null
-                && daDuyet(bb.getTrangThai())
+                        .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
+        boolean bienBanDaDuyet = bienBan != null
+                && daDuyet(bienBan.getTrangThai())
                 && !"DA_THU_HOI".equals(hieuLuc.trangThai());
-        NguonBienBan nguon = bb == null
+        NguonBienBan nguon = bienBan == null
                 ? null
                 : new NguonBienBan(
-                        bb.getBienBanId(),
+                        bienBan.getBienBanId(),
                         hieuLuc.tieuDe(),
-                        "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bb.getTrangThai(),
+                        "DA_THU_HOI".equals(hieuLuc.trangThai()) ? "DA_THU_HOI" : bienBan.getTrangThai(),
                         hieuLuc.phienBan(),
                         bienBanDaDuyet ? hieuLuc.noiDung() : null);
-        var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(hop.getCuocHopId()));
+        var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(cuocHop.getCuocHopId()));
         List<String> canhBao = new ArrayList<>();
         if (!bienBanDaDuyet) {
             canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
         }
-        canhBao
-                .add(
+        canhBao.add(
                         "Nội dung tự do và tệp đính kèm chưa được phân tích tự động. Chủ trì cần kiểm tra ngữ nghĩa trước khi phát hành.");
         boolean noiDungLapBatThuong = NOI_DUNG_LAP_BAT_THUONG.matcher(chuanHoa(noiDung)).find();
         if (noiDungLapBatThuong) {
-            canhBao
-                    .add(
+            canhBao.add(
                             "Nội dung kết luận chứa chuỗi ký tự lặp bất thường; hãy kiểm tra hoặc sửa ghi chú trước khi trình.");
         }
         return new BaoCao(
@@ -144,7 +142,7 @@ public class DoiChieuKetLuanService {
                 hienTai.add(dong);
             }
         }
-        List<Muc> ds = new ArrayList<>();
+        List<Muc> danhSach = new ArrayList<>();
         Set<String> maNguon = new HashSet<>();
         for (var muc : nguon) {
             maNguon.add(muc.ma());
@@ -157,8 +155,7 @@ public class DoiChieuKetLuanService {
             } else if (cacKhoi.isEmpty()) {
                 trangThai = "CAN_XAC_MINH";
                 chan = true;
-                canhBao
-                        .add(
+                canhBao.add(
                                 "Chưa có khối tham chiếu chuẩn. Cần bổ sung hoặc đối chiếu chính xác với nguồn đã chốt trước khi trình.");
             } else {
                 List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
@@ -172,23 +169,20 @@ public class DoiChieuKetLuanService {
                                 k -> saiDuLieu(k, chuan)
                                         || !dongCauTrucChuan
                                                 .equals(
-                                                        k
-                                                                .stream()
+                                                        k.stream()
                                                                 .map(String::strip)
                                                                 .filter(
                                                                         DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
                                                                 .toList()));
                 if (chan) {
                     trangThai = "KHONG_KHOP";
-                    canhBao
-                            .add(
+                    canhBao.add(
                                     "Số liệu hoặc kết quả ghi trong khối tham chiếu khác dữ liệu đã chốt.");
                 } else if (cacKhoi.size() == 1
                         && !dongCauTrucChuan.isEmpty()
                         && dongCauTrucChuan
                                 .equals(
-                                        khoi
-                                                .get(muc.ma())
+                                        khoi.get(muc.ma())
                                                 .getFirst()
                                                 .stream()
                                                 .map(String::strip)
@@ -199,13 +193,11 @@ public class DoiChieuKetLuanService {
                 } else {
                     trangThai = "CAN_XAC_MINH";
                     chan = true;
-                    canhBao
-                            .add(
+                    canhBao.add(
                                     "Khối kết quả được diễn đạt khác, thiếu dòng hoặc lặp. Cần chuẩn hóa theo nguồn đã chốt trước khi trình.");
                 }
             }
-            ds
-                    .add(
+            danhSach.add(
                             new Muc(
                                     muc.ma(),
                                     muc.loai(),
@@ -221,7 +213,7 @@ public class DoiChieuKetLuanService {
                 .filter(ma -> !maNguon.contains(ma))
                 .sorted()
                 .forEach(
-                        ma -> ds
+                        ma -> danhSach
                                 .add(
                                         new Muc(
                                                 ma,
@@ -230,10 +222,9 @@ public class DoiChieuKetLuanService {
                                                 "",
                                                 "KHONG_CO_NGUON",
                                                 true,
-                                                List
-                                                        .of(
+                                                List.of(
                                                                 "Không có kết quả đã chốt mang mã này trong cuộc họp."))));
-        return List.copyOf(ds);
+        return List.copyOf(danhSach);
     }
 
     // Chỉ đối chiếu các dòng dữ liệu có cấu trúc; câu dẫn/diễn giải do thư ký bổ sung được phép.

@@ -1,20 +1,23 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.BauChonResponses.PhieuCongKhai;
-import com.example.demo.dto.response.BauChonResponses.ThongKeVong;
-import com.example.demo.dto.response.BauChonResponses.UngVien;
-
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.response.BauChonResponses.PhieuCongKhai;
+import com.example.demo.dto.response.BauChonResponses.ThongKeVong;
+import com.example.demo.dto.response.BauChonResponses.UngVien;
 import com.example.demo.repository.PhieuBauChonRepository;
 import com.example.demo.repository.PhieuBauRepository;
-import org.springframework.stereotype.Service;
+
 import lombok.RequiredArgsConstructor;
 
+/** Gán cử tri và ghi nhận lựa chọn theo chế độ công khai hoặc ẩn danh của cuộc bầu. */
 @Service
 @RequiredArgsConstructor
 public class PhieuBauChonService {
@@ -31,6 +34,7 @@ public class PhieuBauChonService {
         }
     }
 
+    /** Ghi lựa chọn theo chế độ của cuộc bầu và kiểm tra quyền nhận phiếu kín. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void luuPhieu(int vongId, int nguoiDungId, List<Integer> luaChon, String cheDo) {
         if ("AN_DANH".equals(cheDo)) {

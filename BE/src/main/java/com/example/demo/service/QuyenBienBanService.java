@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
+
 import lombok.RequiredArgsConstructor;
 
 /** Quyền biên bản dựa trên phân công tại cuộc họp, độc lập hồ sơ kế hoạch. */
@@ -31,6 +32,7 @@ public class QuyenBienBanService {
         }
     }
 
+    /** Dùng phân công của cuộc họp để giới hạn truy cập dữ liệu phục vụ trợ lý. */
     public void kiemTraQuyenHoSoAi(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (!phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId)) {

@@ -2,11 +2,14 @@ package com.example.demo.service;
 
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import lombok.RequiredArgsConstructor;
+
+/** Theo dõi thay đổi của cuộc họp để cập nhật đúng kênh của khách mời sau khi lưu. */
 @Service
 @RequiredArgsConstructor
 public class DongBoKhach {

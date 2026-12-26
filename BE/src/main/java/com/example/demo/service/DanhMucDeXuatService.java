@@ -1,21 +1,21 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.DanhMucDeXuatResponses.DanhMucDeXuat;
-import com.example.demo.dto.response.DanhMucDeXuatResponses.PhongBanDeXuat;
-import com.example.demo.dto.response.DanhMucDeXuatResponses.NoiDungDeXuatGoc;
-
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import com.example.demo.repository.DanhMucDeXuatRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import com.example.demo.repository.PhongBanRepository;
-import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.dto.ThongTinBoSungDeXuatDto;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.DanhMucDeXuat;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.NoiDungDeXuatGoc;
+import com.example.demo.dto.response.DanhMucDeXuatResponses.PhongBanDeXuat;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.DanhMucDeXuatRepository;
+import com.example.demo.repository.PhongBanRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Cung cấp nội dung gốc và dữ liệu lựa chọn để lập đề xuất họp. */
 @Service
 @RequiredArgsConstructor
 public class DanhMucDeXuatService {
@@ -29,18 +29,18 @@ public class DanhMucDeXuatService {
     @Transactional(readOnly = true)
     public NoiDungDeXuatGoc layNoiDungGoc(Integer cuocHopId, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        var ch = cuocHopRepository
+        var cuocHop = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy cuộc họp"));
-        if (!phanQuyenCuocHopService.coQuyenXemChiTietDeXuat(ch, nguoiDungId)) {
+        if (!phanQuyenCuocHopService.coQuyenXemChiTietDeXuat(cuocHop, nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem đề xuất");
         }
-        var deXuat = ch.getDeXuat();
+        var deXuat = cuocHop.getDeXuat();
         if (deXuat == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hồ sơ chưa có đề xuất gốc");
         }

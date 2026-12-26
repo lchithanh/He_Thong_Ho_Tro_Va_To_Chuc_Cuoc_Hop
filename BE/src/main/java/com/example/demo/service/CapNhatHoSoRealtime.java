@@ -1,6 +1,5 @@
 package com.example.demo.service;
 
-import org.springframework.messaging.simp.user.SimpUserRegistry;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -11,6 +10,7 @@ import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -27,6 +27,7 @@ import com.example.demo.repository.YeuCauPheDuyetRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+/** Xác định người nhận theo hồ sơ và gửi tín hiệu tải lại dữ liệu sau khi giao dịch hoàn tất. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -88,20 +89,18 @@ public class CapNhatHoSoRealtime {
 
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
         var nguoiNhan = new ArrayList<>(
-                thanhVienRepository
-                        .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
+                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
                         .stream()
                         .filter(thanhVien -> !"DA_HUY".equals(thanhVien.getTrangThaiMoi()))
                         .map(thanhVien -> thanhVien.getNguoiDung())
                         .toList());
         nguoiNhan.add(cuocHop.getThuKyCuocHop());
         nguoiNhan.add(cuocHop.getNguoiChuTri());
-        yeuCauRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
+        yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
                         cuocHop.getCuocHopId(),
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)
-                .ifPresent(yc -> nguoiNhan.add(yc.getThuKyBanGiao()));
+                .ifPresent(yeuCau -> nguoiNhan.add(yeuCau.getThuKyBanGiao()));
         return nguoiNhan.toArray(NguoiDung[]::new);
     }
 
@@ -120,21 +119,21 @@ public class CapNhatHoSoRealtime {
                         cuocHop.getCuocHopId(),
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
         if (!cacLan.isEmpty()) {
-            var yc = cacLan.getFirst();
-            themId(ids, yc.getNguoiTrinh());
-            themId(ids, yc.getNguoiDuyet());
-            themId(ids, yc.getThuKyTiepNhan());
-            themId(ids, yc.getThuKyBanGiao());
+            var yeuCau = cacLan.getFirst();
+            themId(ids, yeuCau.getNguoiTrinh());
+            themId(ids, yeuCau.getNguoiDuyet());
+            themId(ids, yeuCau.getThuKyTiepNhan());
+            themId(ids, yeuCau.getThuKyBanGiao());
         }
         if (daCongBo) {
-            for (var tv : thanhVienRepository
+            for (var thanhVien : thanhVienRepository
                     .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())) {
-                if ("CHO_PHAN_HOI".equals(tv.getTrangThaiMoi())
-                        || "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
-                        || "CHU_TRI".equals(tv.getVaiTroTaiCuocHop())
-                        || "THU_KY".equals(tv.getVaiTroTaiCuocHop())
-                        || "THU_KY_CUOC_HOP".equals(tv.getVaiTroTaiCuocHop())) {
-                    ids.add(tv.getId().getNguoiDungId());
+                if ("CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
+                        || "DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
+                        || "CHU_TRI".equals(thanhVien.getVaiTroTaiCuocHop())
+                        || "THU_KY".equals(thanhVien.getVaiTroTaiCuocHop())
+                        || "THU_KY_CUOC_HOP".equals(thanhVien.getVaiTroTaiCuocHop())) {
+                    ids.add(thanhVien.getId().getNguoiDungId());
                 }
             }
         }

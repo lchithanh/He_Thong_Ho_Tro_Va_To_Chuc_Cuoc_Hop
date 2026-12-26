@@ -1,25 +1,24 @@
 
 package com.example.demo.ai.service;
 
-import com.example.demo.ai.config.AiGeminiConfig;
-import com.example.demo.ai.repository.AiGhiAmRepository;
-import com.example.demo.ai.repository.AiPhienAmRepository;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
-@Service
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.ai.config.AiGeminiConfig;
+import com.example.demo.ai.repository.AiGhiAmRepository;
+import com.example.demo.ai.repository.AiPhienAmRepository;
+
 /** Điều phối việc gửi tệp ghi âm của cuộc họp đến dịch vụ AI để phiên âm. */
+@Service
 public class AiXuLyPhienAmService {
 
     private static final Logger log = LoggerFactory.getLogger(AiXuLyPhienAmService.class);
@@ -89,14 +88,16 @@ public class AiXuLyPhienAmService {
         }
 
         // 5. Kiem tra cau hinh Gemini.
-        if (!config.enabled())
+        if (!config.enabled()) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "Chức năng AI chưa được bật.");
-        if (config.apiKey() == null || config.apiKey().isBlank())
+        }
+        if (config.apiKey() == null || config.apiKey().isBlank()) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "Chưa cấu hình Gemini API Key.");
+        }
 
         // 6. Ngan yeu cau xu ly trung cung ban ghi am.
         if (!active.add(id)) {

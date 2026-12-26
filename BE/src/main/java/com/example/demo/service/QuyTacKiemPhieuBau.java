@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.util.Comparator;
 import java.util.List;
+
 import com.example.demo.dto.response.BauChonResponses.UngVien;
 
 /** Xếp hạng theo số phiếu của một lượt bầu, độc lập với việc lưu kết quả. */
@@ -20,6 +21,7 @@ final class QuyTacKiemPhieuBau {
                         .count() >= soSuat;
     }
 
+    /** Dùng điểm của suất cuối để tách người trúng, người bị loại và nhóm phải bầu phụ. */
     static KetQua tinh(List<UngVien> ungVien, int soSuat) {
         if (soSuat < 1 || soSuat > ungVien.size()) {
             throw new IllegalArgumentException("Số suất không hợp lệ");

@@ -20,6 +20,7 @@ import com.example.demo.repository.NguoiDungRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Lưu các lần xử lý để tra cứu quyết định của người duyệt và căn cứ cho phép trình lại. */
 @Service
 @RequiredArgsConstructor
 @Transactional

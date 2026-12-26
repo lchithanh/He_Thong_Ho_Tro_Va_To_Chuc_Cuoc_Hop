@@ -1,24 +1,26 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.request.DongHoSoCuocHopRequests.YeuCau;
-import com.example.demo.dto.response.DongHoSoCuocHopResponses.TrangThaiHoSo;
-import com.example.demo.dto.response.DongHoSoCuocHopResponses.Moc;
-import com.example.demo.dto.response.DongHoSoCuocHopResponses.DieuKien;
-
-import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.LichSuPheDuyet;
-import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
-import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
-import com.example.demo.repository.*;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.demo.dto.request.DongHoSoCuocHopRequests.YeuCau;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.DieuKien;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.Moc;
+import com.example.demo.dto.response.DongHoSoCuocHopResponses.TrangThaiHoSo;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.LichSuPheDuyet;
+import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
+import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.repository.*;
+
+import lombok.RequiredArgsConstructor;
 
 /** Đóng hồ sơ tài liệu, không đổi trạng thái kết thúc của phiên họp. */
 @Service
@@ -75,8 +77,8 @@ public class DongHoSoCuocHopService {
         return dat ? "SAN_SANG_DONG" : "DANG_HOAN_THIEN";
     }
 
-    private KiemTra kiemTra(CuocHop hop) {
-        int id = hop.getCuocHopId();
+    private KiemTra kiemTra(CuocHop cuocHop) {
+        int id = cuocHop.getCuocHopId();
         var bb = bienBan
                 .findByCuocHop_CuocHopId(id)
                 .map(
@@ -97,7 +99,7 @@ public class DongHoSoCuocHopService {
                                 k.getNoiDung(),
                                 k.getLichSuSauPhatHanh()))
                 .orElseGet(DongHoSoCuocHopService::chuaCo);
-        boolean ketThuc = "DA_KET_THUC".equals(hop.getTrangThai());
+        boolean ketThuc = "DA_KET_THUC".equals(cuocHop.getTrangThai());
         boolean bqDaDong = bieuQuyet
                 .findByCuocHop_CuocHopIdAndTrangThaiOrderByBieuQuyetIdAsc(id, "DANG_MO")
                 .isEmpty();

@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.util.List;
 import java.util.Objects;
+
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.LichSuPheDuyet;
@@ -21,35 +22,36 @@ final class QuyTacDeNghiHuyCuocHop {
 
     static List<LichSuPheDuyet> lichSu(
             LichSuPheDuyetRepository repo,
-            CuocHop hop,
+            CuocHop cuocHop,
             LichHop lich,
-            YeuCauPheDuyet yc) {
+            YeuCauPheDuyet yeuCauPheDuyet) {
         if (lich == null
-                || yc == null
+                || yeuCauPheDuyet == null
                 || lich.getLichHopId() == null
-                || yc.getYeuCauPheDuyetId() == null) {
+                || yeuCauPheDuyet.getYeuCauPheDuyetId() == null) {
             return List.of();
         }
         return repo
                 .findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
                         lich.getLichHopId(),
-                        yc.getYeuCauPheDuyetId(),
+                        yeuCauPheDuyet.getYeuCauPheDuyetId(),
                         "LICH_HOP",
                         HANH_DONG);
     }
 
     static boolean dangCho(
             LichSuPheDuyetRepository repo,
-            CuocHop hop,
+            CuocHop cuocHop,
             LichHop lich,
-            YeuCauPheDuyet yc) {
-        if (!ThaoTacCuocHop.coTheLapLich(hop)) {
+            YeuCauPheDuyet yeuCauPheDuyet) {
+        if (!ThaoTacCuocHop.coTheLapLich(cuocHop)) {
             return false;
         }
-        var logs = lichSu(repo, hop, lich, yc);
+        var logs = lichSu(repo, cuocHop, lich, yeuCauPheDuyet);
         return !logs.isEmpty() && DE_NGHI.equals(logs.getFirst().getHanhDong());
     }
 
+    /** So khớp mã đề nghị để không xử lý nhầm yêu cầu hủy mới hơn. */
     static boolean dungDeNghi(Integer hienTai, Integer guiLen) {
         return hienTai != null && Objects.equals(hienTai, guiLen);
     }

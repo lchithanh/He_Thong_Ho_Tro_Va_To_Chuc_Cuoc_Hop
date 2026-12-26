@@ -1,7 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.TaiLieuCuocHopResponses.FileDeXuat;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +16,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.TaiLieuCuocHopResponses.FileDeXuat;
 import com.example.demo.dto.response.TaiLieuDeXuatResponse;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
@@ -27,6 +26,7 @@ import com.example.demo.repository.TaiLieuCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Phân biệt tệp của đề xuất với tài liệu sử dụng trong cuộc họp. */
 @Service
 @RequiredArgsConstructor
 public class TaiLieuCuocHopService {
@@ -170,8 +170,7 @@ public class TaiLieuCuocHopService {
 
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
-        phanQuyenCuocHopService
-                .kiemTraQuyenTaoDeXuat(nguoiDungId);
+        phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDungId);
 
         CuocHop cuocHop = timCuocHopVaKhoa(cuocHopId);
 
@@ -370,8 +369,7 @@ public class TaiLieuCuocHopService {
         try {
             Files.deleteIfExists(file);
         } catch (IOException e) {
-            System
-                    .getLogger(TaiLieuCuocHopService.class.getName())
+            System.getLogger(TaiLieuCuocHopService.class.getName())
                     .log(
                             System.Logger.Level.ERROR,
                             "Không thể dọn file: " + file,

@@ -10,11 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.LuuBienBanRequest;
-import com.example.demo.dto.response.BienBanDaPhatHanhResponse;
 import com.example.demo.dto.response.BienBanDaPhatHanhResponse.ThongTinCuocHop;
-import com.example.demo.dto.response.TaiLieuBienBanResponse;
+import com.example.demo.dto.response.BienBanDaPhatHanhResponse;
 import com.example.demo.dto.response.BienBanResponse;
 import com.example.demo.dto.response.PhienBanBienBanResponse;
+import com.example.demo.dto.response.TaiLieuBienBanResponse;
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
@@ -23,12 +23,13 @@ import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.PhienBanBienBanRepository;
 import com.example.demo.repository.PhienBanBienBanRepository.SoPhienBanMoiNhat;
+import com.example.demo.repository.PhienBanBienBanRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Quản lý nội dung biên bản và lịch sử phiên bản. Các bước trình duyệt nằm trong QuyTrinhBienBanService. */
 @Service
 @RequiredArgsConstructor
 public class BienBanService {
@@ -47,6 +48,7 @@ public class BienBanService {
     private final ThongBaoService thongBaoService;
     private final PhanCongXuLyKeHoachService phanCongXuLyKeHoachService;
 
+    /** Tạo bản nháp đầu tiên và lưu phiên bản trong cùng giao dịch với bước kiểm tra trùng. */
     @Transactional
     public BienBanResponse taoBienBan(
             Integer cuocHopId,
@@ -87,6 +89,7 @@ public class BienBanService {
         return cuocHop;
     }
 
+    /** Lưu nội dung và lịch sử sửa đổi, giữ trạng thái phê duyệt hiện hành. */
     @Transactional
     public BienBanResponse capNhatBienBan(
             Integer bienBanId,
@@ -117,7 +120,7 @@ public class BienBanService {
             Integer cuocHopId,
             Integer nguoiDungId) {
 
-        var bienBan = layBienBanDuocXem(cuocHopId, nguoiDungId, true);
+        BienBanCuocHop bienBan = layBienBanDuocXem(cuocHopId, nguoiDungId, true);
         return bienBan == null ? null : chuyenResponse(bienBan);
     }
 
@@ -134,6 +137,7 @@ public class BienBanService {
                 .toList();
     }
 
+    /** Ghép nội dung còn hiệu lực với thông tin cuộc họp, tài liệu và số phiên bản. */
     @Transactional(readOnly = true)
     public List<BienBanDaPhatHanhResponse> layBienBanDaPhatHanhCuaToi(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
@@ -146,7 +150,8 @@ public class BienBanService {
             return List.of();
         }
 
-        var cuocHopIds = bienBanDaPhatHanh
+        // Lấy tài liệu theo lô để tránh truy vấn riêng cho từng biên bản.
+        List<Integer> cuocHopIds = bienBanDaPhatHanh
                 .stream()
                 .map(bienBan -> bienBan.getCuocHop().getCuocHopId())
                 .toList();
@@ -155,14 +160,9 @@ public class BienBanService {
                         cuocHopIds,
                         LOAI_TAI_LIEU_BIEN_BAN)
                 .stream()
-                .collect(
-                        Collectors
-                                .groupingBy(
-                                        tep -> tep.getCuocHop().getCuocHopId(),
-                                        Collectors
-                                                .mapping(
-                                                        TaiLieuBienBanResponse::tuTaiLieu,
-                                                        Collectors.toList())));
+                .collect(Collectors.groupingBy(
+                        tep -> tep.getCuocHop().getCuocHopId(),
+                        Collectors.mapping(TaiLieuBienBanResponse::tuTaiLieu, Collectors.toList())));
 
         var bienBanIds = bienBanDaPhatHanh.stream().map(BienBanCuocHop::getBienBanId).toList();
         var phienBanTheoBienBan = phienBanRepository
@@ -175,9 +175,9 @@ public class BienBanService {
                                         SoPhienBanMoiNhat::getSoPhienBan));
 
         return bienBanDaPhatHanh.stream().map(bienBan -> {
-            var cuocHop = bienBan.getCuocHop();
+            CuocHop cuocHop = bienBan.getCuocHop();
             var chuTri = cuocHop.getNguoiChuTri();
-            var thongTin = new ThongTinCuocHop(
+            ThongTinCuocHop thongTin = new ThongTinCuocHop(
                     cuocHop.getMaCuocHop(),
                     chuTri == null ? null : chuTri.getHoTen(),
                     cuocHop.getLoaiHinh(),
@@ -245,6 +245,7 @@ public class BienBanService {
         return bienBan;
     }
 
+    /** Kiểm tra quyền phát hành và nội dung đã duyệt trước khi công bố. */
     @Transactional
     public BienBanResponse phatHanhBienBan(
             Integer cuocHopId,
@@ -274,8 +275,7 @@ public class BienBanService {
         }
         bienBan.setTrangThai("DA_PHAT_HANH");
         bienBan.setNgayPhatHanh(LocalDateTime.now());
-        bienBan
-                .setLichSuSauPhatHanh(
+        bienBan.setLichSuSauPhatHanh(
                         LichSuVanBanPhatHanh
                                 .ghiPhatHanhLanDau(
                                         bienBan.getLichSuSauPhatHanh(),
@@ -284,8 +284,7 @@ public class BienBanService {
                                         bienBan.getNgayPhatHanh(),
                                         nguoiDungId,
                                         nguoiPhatHanh == null ? null : nguoiPhatHanh.getHoTen()));
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiDungId,
                         "BIEN_BAN_DA_PHAT_HANH",
@@ -301,8 +300,7 @@ public class BienBanService {
             Integer bienBanId,
             Integer nguoiDungId) {
 
-        nguoiDungHienTaiService
-                .layTaiKhoanHoatDong(
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(
                         nguoiDungId);
 
         kiemTraMaHopLe(bienBanId, "biên bản");
@@ -313,8 +311,7 @@ public class BienBanService {
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy biên bản"));
 
-        quyenBienBanService
-                .kiemTraQuyenXem(
+        quyenBienBanService.kiemTraQuyenXem(
                         bienBan.getCuocHop(),
                         nguoiDungId);
 

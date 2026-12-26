@@ -1,9 +1,9 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection.Luot;
-
 import java.util.List;
 import java.util.Objects;
+
+import com.example.demo.repository.projection.QuyTacKetThucCuocHopProjection.Luot;
 
 /** Chỉ rút gọn danh sách hiển thị; không thay đổi trạng thái hay kết quả bỏ phiếu. */
 final class QuyTacKetThucCuocHop {

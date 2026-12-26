@@ -1,18 +1,21 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.BauChonResponses;
-import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
-
 import java.util.ArrayList;
 import java.util.List;
-import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.BienBanCuocHopRepository;
-import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.BauChonResponses;
+import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
+import com.example.demo.repository.BienBanCuocHopRepository;
+import com.example.demo.repository.CuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Tổng hợp kết quả đã ghi nhận làm nguồn cho thư ký và chức năng hỗ trợ soạn biên bản. */
 @Service
 @RequiredArgsConstructor
 public class GoiYKetQuaBienBanService {
@@ -36,8 +39,8 @@ public class GoiYKetQuaBienBanService {
                     HttpStatus.CONFLICT,
                     "Chỉ tổng hợp kết quả sau khi cuộc họp kết thúc");
         }
-        bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).ifPresent(bb -> {
-            if (!List.of("NHAP", "BI_TRA_LAI").contains(bb.getTrangThai())) {
+        bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).ifPresent(bienBan -> {
+            if (!List.of("NHAP", "BI_TRA_LAI").contains(bienBan.getTrangThai())) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "Biên bản hiện không thể chỉnh sửa");
@@ -65,7 +68,7 @@ public class GoiYKetQuaBienBanService {
 
     // Chỉ gọi từ service đã kiểm tra quyền và trạng thái cuộc họp.
     List<GoiY> tongHopKetQua(Integer cuocHopId) {
-        List<GoiY> ds = new ArrayList<>();
+        List<GoiY> danhSach = new ArrayList<>();
         for (var muc : bieuQuyetService.layTongHopDaDong(cuocHopId)) {
             var k = muc.ketQua();
             String thamGia = k.tongSoPhieu() + "/" + k.soNguoiDuocBieuQuyet()
@@ -91,15 +94,13 @@ public class GoiYKetQuaBienBanService {
                                                             "Kết quả biểu quyết: Không có phương án dẫn đầu");
             List<String> canhBao = new ArrayList<>();
             if (!k.datTyLeThamGia()) {
-                canhBao
-                        .add(
+                canhBao.add(
                                 muc.phienLaiDaDongId() != null
                                         ? "Phiên lịch sử không đủ tỷ lệ tham gia; xem kết quả lần biểu quyết lại."
                                         : "Không đủ tỷ lệ cử tri gửi phiếu; cần tổ chức phiên mới nếu muốn thông qua.");
             }
             if (k.tongSoPhieu() == 0) {
-                canhBao
-                        .add(
+                canhBao.add(
                                 "Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
             }
             // Chỉ chặn số liệu nguồn mâu thuẫn; không đủ tỷ lệ hoặc không có phiếu là diễn biến hợp lệ để ghi nhận.
@@ -114,8 +115,7 @@ public class GoiYKetQuaBienBanService {
                             && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k
                                     .tongSoPhieu());
             if (k.soNguoiDuocBieuQuyet() == 0) {
-                canhBao
-                        .add(
+                canhBao.add(
                                 "Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
             }
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) {
@@ -170,8 +170,7 @@ public class GoiYKetQuaBienBanService {
             String ketQuaHienThi = muc.phienLaiDaDongId() != null
                     ? "Lịch sử (đã biểu quyết lại #" + muc.phienLaiDaDongId() + "): " + ketQua
                     : ketQua;
-            ds
-                    .add(
+            danhSach.add(
                             new GoiY(
                                     "BQ-" + k.bieuQuyetId(),
                                     "BIEU_QUYET",
@@ -199,13 +198,11 @@ public class GoiYKetQuaBienBanService {
                 canhBao.add("Không xác minh được chuỗi bầu: " + muc.loiTongHop());
             }
             if (!daDung && t.soDaBoPhieu() == 0) {
-                canhBao
-                        .add(
+                canhBao.add(
                                 "Chưa ghi nhận lượt chọn nào; không được suy diễn người trúng cử hoặc kết quả cuối.");
             }
             if (!daDung && t.soCuTri() == 0) {
-                canhBao
-                        .add(
+                canhBao.add(
                                 "Không có cử tri trong vòng bầu chọn; cần kiểm tra điều kiện và phạm vi bầu chọn.");
             }
             if (t.soDaBoPhieu() > t.soCuTri()) {
@@ -272,8 +269,7 @@ public class GoiYKetQuaBienBanService {
                                         .strip()
                                         .replaceAll("\\s+", " "));
             }
-            ds
-                    .add(
+            danhSach.add(
                             new GoiY(
                                     "BC-" + v.vongBauId(),
                                     "BAU_CHON",
@@ -284,6 +280,6 @@ public class GoiYKetQuaBienBanService {
                                     canhBao,
                                     canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
         }
-        return List.copyOf(ds);
+        return List.copyOf(danhSach);
     }
 }

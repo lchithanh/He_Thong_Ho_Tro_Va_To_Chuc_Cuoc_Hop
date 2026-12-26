@@ -1,9 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.model.LienKetLoiMoiKhachModel.MaMoi;
-import com.example.demo.dto.response.LienKetLoiMoiKhachResponses.CapNhat;
-import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses;
-
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -13,21 +9,24 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
-import com.example.demo.repository.LienKetLoiMoiKhachRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.LienKetLoiMoiKhachResponses.CapNhat;
+import com.example.demo.dto.response.TrangThaiEmailDoiLichResponses;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.LichHop;
+import com.example.demo.model.LienKetLoiMoiKhachModel.MaMoi;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
+import com.example.demo.repository.LienKetLoiMoiKhachRepository;
 
+/** Tạo mã truy cập lời mời và theo dõi thông báo dời lịch cho khách ngoài. */
 @Service
 public class LienKetLoiMoiKhachService {
     private static final SecureRandom NGUON_MA = new SecureRandom();
@@ -110,10 +109,10 @@ public class LienKetLoiMoiKhachService {
         }
     }
 
-    void baoCapNhat(CuocHop hop, Integer lichHopId, String tieuDe, String noiDung) {
+    void baoCapNhat(CuocHop cuocHop, Integer lichHopId, String tieuDe, String noiDung) {
         for (KhachMoiCuocHop loiMoi : loiMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
-                        hop.getCuocHopId())) {
+                        cuocHop.getCuocHopId())) {
             baoCapNhatChoKhach(loiMoi, lichHopId, tieuDe, noiDung);
         }
     }
@@ -151,8 +150,7 @@ public class LienKetLoiMoiKhachService {
             return HexFormat
                     .of()
                     .formatHex(
-                            MessageDigest
-                                    .getInstance("SHA-256")
+                            MessageDigest.getInstance("SHA-256")
                                     .digest(ma.getBytes(StandardCharsets.US_ASCII)));
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);

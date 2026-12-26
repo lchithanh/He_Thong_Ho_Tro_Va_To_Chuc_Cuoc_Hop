@@ -1,25 +1,19 @@
 package com.example.demo.service;
 
 import org.springframework.http.HttpStatus;
-
 import org.springframework.stereotype.Service;
-
 import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
-
 import com.example.demo.entity.NguoiDung;
-
 import com.example.demo.repository.NguoiDungRepository;
-
 import com.example.demo.repository.NguoiDungVaiTroRepository;
-
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
 
+/** Kiểm tra vai trò tài khoản và phạm vi phòng ban khi truy cập nghiệp vụ họp. */
 @Service
 
 @RequiredArgsConstructor
@@ -315,8 +309,7 @@ public class PhanQuyenCuocHopService {
                 .xacDinhCapDuyet(
                         coVaiTro(cuocHop.getNguoiDeXuat().getNguoiDungId(), "LANH_DAO"),
                         cuocHop.getPhamViCuocHop(),
-                        Boolean.TRUE
-                                .equals(
+                        Boolean.TRUE.equals(
                                         cuocHop
                                                 .getCoKhachMoiBenNgoai())) == QuyTacDuyetKeHoach.CapPheDuyet.LANH_DAO;
     }

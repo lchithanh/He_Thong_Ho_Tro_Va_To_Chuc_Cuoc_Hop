@@ -6,6 +6,8 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import jakarta.annotation.PreDestroy;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,9 +18,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import jakarta.annotation.PreDestroy;
-import jakarta.mail.MessagingException;
-
+/** Đưa thư vào hàng đợi sau khi lưu thành công và kiểm tra lại hiệu lực của lần gửi. */
 @Component
 @Profile("gmail")
 class GuiEmailCuocHopSauCommit {

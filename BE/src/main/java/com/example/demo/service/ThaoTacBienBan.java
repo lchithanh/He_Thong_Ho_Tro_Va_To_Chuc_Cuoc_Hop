@@ -10,6 +10,7 @@ import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 
+/** Thực hiện thay đổi trên đối tượng biên bản trước khi Service lưu phiên bản. */
 final class ThaoTacBienBan {
     private ThaoTacBienBan() {
     }

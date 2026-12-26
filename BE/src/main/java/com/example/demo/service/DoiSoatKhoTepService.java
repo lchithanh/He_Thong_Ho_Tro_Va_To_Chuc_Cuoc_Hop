@@ -1,8 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.DoiSoatKhoTepResponses.BaoCaoDoiSoat;
-import com.example.demo.dto.response.DoiSoatKhoTepResponses.MucDoiSoat;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.response.DoiSoatKhoTepResponses.BaoCaoDoiSoat;
+import com.example.demo.dto.response.DoiSoatKhoTepResponses.MucDoiSoat;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
 
@@ -64,8 +63,7 @@ public class DoiSoatKhoTepService {
         do {
             ketQua = taiLieuRepository
                     .findAll(
-                            PageRequest
-                                    .of(
+                            PageRequest.of(
                                             trang++,
                                             KICH_THUOC_TRANG,
                                             Sort.by(Sort.Direction.ASC, "taiLieuId")));
@@ -195,18 +193,18 @@ public class DoiSoatKhoTepService {
     }
 
     private MucDoiSoat vanDe(
-            TaiLieuCuocHop tl,
+            TaiLieuCuocHop taiLieuCuocHop,
             String ten,
             String ma,
             String moTa,
             Long kichThuoc) {
         return new MucDoiSoat(
-                tl.getTaiLieuId(),
-                tl.getCuocHop() == null ? null : tl.getCuocHop().getCuocHopId(),
-                tl.getLoaiTaiLieu(),
+                taiLieuCuocHop.getTaiLieuId(),
+                taiLieuCuocHop.getCuocHop() == null ? null : taiLieuCuocHop.getCuocHop().getCuocHopId(),
+                taiLieuCuocHop.getLoaiTaiLieu(),
                 ten,
-                tl.getDuongDanFile(),
-                tl.getDungLuongByte(),
+                taiLieuCuocHop.getDuongDanFile(),
+                taiLieuCuocHop.getDungLuongByte(),
                 kichThuoc,
                 ma,
                 moTa == null ? "Khong xac dinh duoc nguyen nhan." : moTa);

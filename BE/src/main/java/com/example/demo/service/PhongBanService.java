@@ -9,16 +9,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.demo.dto.request.TaoPhongBanRequest;
 import com.example.demo.dto.request.CapNhatPhongBanRequest;
+import com.example.demo.dto.request.TaoPhongBanRequest;
 import com.example.demo.dto.response.PhongBanResponse;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongBan;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.NguoiDungVaiTroRepository;
-import com.example.demo.repository.PhongBanRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
+import com.example.demo.repository.PhongBanRepository;
 
+/** Quản lý phòng ban và thông tin tổ chức dùng khi phân công người phụ trách. */
 @Service
 public class PhongBanService {
 

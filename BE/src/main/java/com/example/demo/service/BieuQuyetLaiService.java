@@ -1,24 +1,27 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.BieuQuyetLaiResponses.Lan;
-import com.example.demo.dto.request.BieuQuyetLaiRequests.YeuCau;
-
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.HashSet;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.json.JsonMapper;
+
+import com.example.demo.dto.request.BieuQuyetLaiRequests.YeuCau;
 import com.example.demo.dto.request.TaoBieuQuyetRequest;
+import com.example.demo.dto.response.BieuQuyetLaiResponses.Lan;
 import com.example.demo.dto.response.KetQuaBieuQuyetResponse;
 import com.example.demo.entity.*;
 import com.example.demo.repository.*;
-import lombok.RequiredArgsConstructor;
-import tools.jackson.databind.json.JsonMapper;
 
+import lombok.RequiredArgsConstructor;
+
+/** Liên kết lần biểu quyết mới với phiên gốc để tra cứu được kết quả từng lần. */
 @Service
 @RequiredArgsConstructor
 public class BieuQuyetLaiService {
@@ -43,6 +46,7 @@ public class BieuQuyetLaiService {
         return danhSach(hopId);
     }
 
+    /** Kiểm tra phiên gốc trong cùng cuộc họp trước khi tạo lần biểu quyết tiếp theo. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Integer tao(Integer hopId, Integer gocId, Integer actor, YeuCau request) {
         var nd = nguoiDung.layTaiKhoanHoatDong(actor);
@@ -104,8 +108,7 @@ public class BieuQuyetLaiService {
         }
         var chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
         var thanhVienHopLe = new HashSet<>(
-                thanhVien
-                        .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)
+                thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)
                         .stream()
                         .map(tv -> tv.getId().getNguoiDungId())
                         .toList());
@@ -142,8 +145,7 @@ public class BieuQuyetLaiService {
         row.setDoiTuong(DOI_TUONG);
         row.setDoiTuongId(hopId);
         row.setHanhDong("BIEU_QUYET_LAI");
-        row
-                .setChiTiet(
+        row.setChiTiet(
                         JSON
                                 .writeValueAsString(
                                         new Lan(

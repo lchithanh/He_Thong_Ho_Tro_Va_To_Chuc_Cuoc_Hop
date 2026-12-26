@@ -4,13 +4,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.dto.request.NoiDungThuMoi;
 import com.example.demo.dto.response.ChiTietKeHoachPheDuyetResponse;
 import com.example.demo.entity.YeuCauPheDuyet;
 
-import tools.jackson.databind.ObjectMapper;
-
+/** Đọc nội dung thư mời từ bản chụp của lần duyệt tương ứng. */
 @Component
 public class ThongTinThuMoiDaDuyet {
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm dd/MM/uuuu");

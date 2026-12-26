@@ -1,12 +1,15 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.LichSuTroLyResponses.Lan;
-
 import java.util.List;
-import com.example.demo.repository.LichSuTroLyRepository;
+
 import org.springframework.stereotype.Service;
+
+import com.example.demo.dto.response.LichSuTroLyResponses.Lan;
+import com.example.demo.repository.LichSuTroLyRepository;
+
 import lombok.RequiredArgsConstructor;
 
+/** Ghi và tra cứu các lần sử dụng trợ lý trong phạm vi hồ sơ cuộc họp. */
 @Service
 @RequiredArgsConstructor
 public class LichSuTroLyService {
@@ -20,11 +23,11 @@ public class LichSuTroLyService {
         };
     }
 
-    void ghi(int hop, int nd, String loai, String ma, String noiDung) {
-        truyVanLichSuTroLy.ghi(hop, nd, loaiXuLy(loai), ma, noiDung);
+    void ghi(int cuocHopId, int nguoiDungId, String loai, String ma, String noiDung) {
+        truyVanLichSuTroLy.ghi(cuocHopId, nguoiDungId, loaiXuLy(loai), ma, noiDung);
     }
 
-    List<Lan> xem(int hop, int nd, String loai) {
-        return truyVanLichSuTroLy.layLichSu(hop, nd, loaiXuLy(loai));
+    List<Lan> xem(int cuocHopId, int nguoiDungId, String loai) {
+        return truyVanLichSuTroLy.layLichSu(cuocHopId, nguoiDungId, loaiXuLy(loai));
     }
 }

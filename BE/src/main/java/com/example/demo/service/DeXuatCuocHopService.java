@@ -1,36 +1,39 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.response.DeXuatCuocHopResponses.PhongBanChuTriLuaChon;
-
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.dto.ThongTinBoSungDeXuatDto;
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
-import com.example.demo.dto.response.DeXuatCuocHopResponse;
 import com.example.demo.dto.response.DeXuatCuocHopResponse.PhanHoiKeHoach;
-import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
-import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
-import com.example.demo.repository.LichSuPheDuyetRepository;
+import com.example.demo.dto.response.DeXuatCuocHopResponse;
+import com.example.demo.dto.response.DeXuatCuocHopResponses.PhongBanChuTriLuaChon;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.ThanhVienCuocHopId;
+import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
+import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.LichSuPheDuyetRepository;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
 import com.example.demo.repository.PhongBanRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
-import org.springframework.stereotype.Service;
+
 import lombok.RequiredArgsConstructor;
 
+/** Tiếp nhận nhu cầu tổ chức họp, từ lúc soạn bản nháp đến khi thư ký tiếp nhận đề xuất. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -79,8 +82,7 @@ public class DeXuatCuocHopService {
             TaoDeXuatCuocHopRequest request,
             Integer nguoiDangNhapId,
             List<MultipartFile> taiLieu) {
-        phanQuyenCuocHopService
-                .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
+        phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         QuyTacDeXuatCuocHop.kiemTraDuLieuDeXuat(request);
         String lyDoGuiMuon = request.isGuiNgay()
                 ? QuyTacThoiHanHop
@@ -151,8 +153,7 @@ public class DeXuatCuocHopService {
         Integer thuKyCuocHopId = request.getThuKyCuocHopId() != null
                 ? request.getThuKyCuocHopId()
                 : request.getThuKyId();
-        cuocHop
-                .setThuKyCuocHop(
+        cuocHop.setThuKyCuocHop(
                         phanCongXuLyKeHoachService.chonThuKyCuocHop(cuocHop, thuKyCuocHopId));
         NguoiDung thuKy = chonThuKy(
                 null,
@@ -185,8 +186,7 @@ public class DeXuatCuocHopService {
             Integer cuocHopId,
             TaoDeXuatCuocHopRequest request,
             Integer nguoiDangNhapId) {
-        phanQuyenCuocHopService
-                .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
+        phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(
@@ -253,8 +253,7 @@ public class DeXuatCuocHopService {
                 : timNguoiChuTriHoatDong(nguoiChuTriId);
         capNhatDeXuat(cuocHop, request, phongBanChuTri, nguoiChuTri);
         if (request.getThuKyCuocHopId() != null) {
-            cuocHop
-                    .setThuKyCuocHop(
+            cuocHop.setThuKyCuocHop(
                             phanCongXuLyKeHoachService
                                     .chonThuKyCuocHop(cuocHop, request.getThuKyCuocHopId()));
         }
@@ -283,13 +282,13 @@ public class DeXuatCuocHopService {
         huyCuocHopService.huy(cuocHopId, nguoiDangNhapId, "Người đề xuất đã xóa bản nháp");
     }
 
+    /** Chuyển đề xuất đã chuẩn bị sang bước chờ tiếp nhận. */
     public void guiDeXuat(
             Integer cuocHopId,
             Integer thuKyId,
             Integer nguoiDangNhapId,
             String lyDoGuiMuon) {
-        phanQuyenCuocHopService
-                .kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
+        phanQuyenCuocHopService.kiemTraQuyenTaoDeXuat(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(
@@ -325,8 +324,7 @@ public class DeXuatCuocHopService {
                     .coVaiTro(
                             nguoiDangNhapId,
                             "LANH_DAO")) {
-                phanQuyenCuocHopService
-                        .kiemTraCungPhongBan(
+                phanQuyenCuocHopService.kiemTraCungPhongBan(
                                 nguoiDangNhapId,
                                 cuocHop.getPhongBanChuTri().getPhongBanId());
             }
@@ -362,6 +360,7 @@ public class DeXuatCuocHopService {
     }
 
     // TIẾP NHẬN ĐỀ XUẤT
+    /** Tiếp nhận đề xuất để bắt đầu lập kế hoạch tổ chức. */
     public void tiepNhanDeXuat(
             Integer cuocHopId,
             Integer nguoiDangNhapId) {
@@ -392,8 +391,7 @@ public class DeXuatCuocHopService {
         }
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.tiepNhanDeXuat(cuocHop));
         cuocHopRepository.save(cuocHop);
-        thongBaoService
-                .gui(
+        thongBaoService.gui(
                         cuocHop,
                         nguoiDangNhapId,
                         "KE_HOACH_TIEP_NHAN",
@@ -403,34 +401,29 @@ public class DeXuatCuocHopService {
         capNhatRealtime.baoBuocDeXuat(cuocHop, nguoiDangNhapId);
     }
 
-    private void thongBaoDeXuatMoi(CuocHop hop, Integer nguoiGui, NguoiDung thuKy) {
-        thongBaoService
-                .gui(
-                        hop,
+    private void thongBaoDeXuatMoi(CuocHop cuocHop, Integer nguoiGui, NguoiDung thuKy) {
+        thongBaoService.gui(
+                        cuocHop,
                         nguoiGui,
                         "KE_HOACH_DE_XUAT_MOI",
                         "Có đề xuất cuộc họp cần tiếp nhận",
-                        hop.getTieuDe(),
+                        cuocHop.getTieuDe(),
                         thuKy);
-        capNhatRealtime.baoBuocDeXuat(hop, nguoiGui);
+        capNhatRealtime.baoBuocDeXuat(cuocHop, nguoiGui);
     }
 
+    /** Phân biệt danh sách quản trị với hồ sơ thuộc phạm vi người đề xuất hoặc thư ký. */
     @Transactional(readOnly = true)
     public List<DeXuatCuocHopResponse> layDanhSachDeXuat(
             Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")) {
-            return cuocHopRepository
-                    .findAll()
-                    .stream()
-                    .sorted(
-                            Comparator
-                                    .comparing(
-                                            CuocHop::getCuocHopId)
-                                    .reversed())
-                    .map(ch -> chuyenDeXuatResponse(ch, nguoiDungId))
+            return cuocHopRepository.findAll().stream()
+                    .sorted(Comparator.comparing(CuocHop::getCuocHopId).reversed())
+                    .map(cuocHop -> chuyenDeXuatResponse(cuocHop, nguoiDungId))
                     .toList();
         }
+        // Với tài khoản thường, giới hạn phạm vi ngay trong truy vấn thay vì tải toàn bộ hồ sơ.
         return cuocHopRepository
                 .findDeXuatCuaNguoiDeXuatHoacThuKy(
                         nguoiDungId,
@@ -476,7 +469,7 @@ public class DeXuatCuocHopService {
 
     private void ganNhomThamDuNeuChon(
             TaoDeXuatCuocHopRequest request,
-            CuocHop hop,
+            CuocHop cuocHop,
             boolean lanhDao) {
         if (request.getNhomThamDuId() == null) {
             return;
@@ -563,96 +556,96 @@ public class DeXuatCuocHopService {
         thanhVienCuocHopRepository.save(thuKyMoi);
     }
 
-    private DeXuatCuocHopResponse chuyenDeXuatResponse(CuocHop ch, Integer nguoiDungId) {
-        return chuyenDeXuatResponse(ch, nguoiDungId, false);
+    private DeXuatCuocHopResponse chuyenDeXuatResponse(CuocHop cuocHop, Integer nguoiDungId) {
+        return chuyenDeXuatResponse(cuocHop, nguoiDungId, false);
     }
 
     private DeXuatCuocHopResponse chuyenDeXuatResponse(
-            CuocHop ch,
+            CuocHop cuocHop,
             Integer nguoiDungId,
             boolean laChiTiet) {
-        var lanMoiNhat = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(ch.getCuocHopId());
-        var banGiao = phanCongXuLyKeHoachService.layBanGiaoHoSo(ch, lanMoiNhat);
-        NguoiDung nguoiDangXuLy = layNguoiDangXuLy(ch, lanMoiNhat);
+        YeuCauPheDuyet lanMoiNhat = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
+        var banGiao = phanCongXuLyKeHoachService.layBanGiaoHoSo(cuocHop, lanMoiNhat);
+        NguoiDung nguoiDangXuLy = layNguoiDangXuLy(cuocHop, lanMoiNhat);
         boolean nguoiNhan = phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId);
         boolean duocLap = phanQuyenCuocHopService
-                .laThuKyDuocPhanCong(ch.getCuocHopId(), nguoiDungId)
-                && (ThaoTacCuocHop.dangChoTiepNhan(ch) || ThaoTacCuocHop.dangLapKeHoach(ch));
-        var trangThaiVanBan = phanCongXuLyKeHoachService.layTrangThaiVanBan(ch);
+                .laThuKyDuocPhanCong(cuocHop.getCuocHopId(), nguoiDungId)
+                && (ThaoTacCuocHop.dangChoTiepNhan(cuocHop) || ThaoTacCuocHop.dangLapKeHoach(cuocHop));
+        var trangThaiVanBan = phanCongXuLyKeHoachService.layTrangThaiVanBan(cuocHop);
         boolean hoanTat = trangThaiVanBan.daHoanTat();
-        boolean duocToChuc = !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(ch, nguoiDungId);
-        boolean xemTienDoVanBan = duocToChuc || ThaoTacCuocHop.laNguoiChuTri(ch, nguoiDungId);
+        boolean duocToChuc = !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId);
+        boolean xemTienDoVanBan = duocToChuc || ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId);
         Integer choChuyenCap = phanCongXuLyKeHoachService
-                .layYeuCauChoChuyenCap(ch, lanMoiNhat, nguoiDungId);
+                .layYeuCauChoChuyenCap(cuocHop, lanMoiNhat, nguoiDungId);
         return new DeXuatCuocHopResponse(
-                ch.getCuocHopId(),
-                ch.getMaCuocHop(),
-                ch.getTieuDe(),
-                ch.getMucTieu(),
-                ch.getNoiDungDuKien(),
-                ch.getThoiLuongDuKienPhut(),
+                cuocHop.getCuocHopId(),
+                cuocHop.getMaCuocHop(),
+                cuocHop.getTieuDe(),
+                cuocHop.getMucTieu(),
+                cuocHop.getNoiDungDuKien(),
+                cuocHop.getThoiLuongDuKienPhut(),
                 laChiTiet
-                        ? (ch.getDeXuat() == null
-                                ? ThongTinBoSungDeXuatDto.tu(ch.getThongTinDeXuat())
-                                : ThongTinBoSungDeXuatDto.tuDeXuat(ch.getDeXuat()))
+                        ? (cuocHop.getDeXuat() == null
+                                ? ThongTinBoSungDeXuatDto.tu(cuocHop.getThongTinDeXuat())
+                                : ThongTinBoSungDeXuatDto.tuDeXuat(cuocHop.getDeXuat()))
                         : null,
-                ch.getLoaiHinh(),
-                ch.getPhamViCuocHop(),
-                ch.getPhongBanChuTri() != null
-                        ? ch.getPhongBanChuTri().getPhongBanId()
+                cuocHop.getLoaiHinh(),
+                cuocHop.getPhamViCuocHop(),
+                cuocHop.getPhongBanChuTri() != null
+                        ? cuocHop.getPhongBanChuTri().getPhongBanId()
                         : null,
-                ch.getPhongBanChuTri() != null
-                        ? ch.getPhongBanChuTri().getTenPhongBan()
+                cuocHop.getPhongBanChuTri() != null
+                        ? cuocHop.getPhongBanChuTri().getTenPhongBan()
                         : null,
-                ch.getNguoiDeXuat() != null
-                        ? ch.getNguoiDeXuat().getNguoiDungId()
+                cuocHop.getNguoiDeXuat() != null
+                        ? cuocHop.getNguoiDeXuat().getNguoiDungId()
                         : null,
-                ch.getNguoiDeXuat() != null
-                        ? ch.getNguoiDeXuat().getHoTen()
+                cuocHop.getNguoiDeXuat() != null
+                        ? cuocHop.getNguoiDeXuat().getHoTen()
                         : null,
-                ch.getNguoiChuTri() != null
-                        ? ch.getNguoiChuTri().getNguoiDungId()
+                cuocHop.getNguoiChuTri() != null
+                        ? cuocHop.getNguoiChuTri().getNguoiDungId()
                         : null,
-                ch.getTrangThai(),
-                ch.getBuocXuLyHienTai(),
-                ch.getNgayTao(),
-                ch.getCoKhachMoiBenNgoai(),
-                layPhanHoiKeHoach(ch),
-                ch.getThuKyCuocHop() == null
+                cuocHop.getTrangThai(),
+                cuocHop.getBuocXuLyHienTai(),
+                cuocHop.getNgayTao(),
+                cuocHop.getCoKhachMoiBenNgoai(),
+                layPhanHoiKeHoach(cuocHop),
+                cuocHop.getThuKyCuocHop() == null
                         ? null
-                        : ch.getThuKyCuocHop().getNguoiDungId(),
+                        : cuocHop.getThuKyCuocHop().getNguoiDungId(),
                 nguoiNhan ? banGiao.getYeuCauPheDuyetId() : null,
                 duocLap,
                 duocToChuc,
                 hoanTat,
                 xemTienDoVanBan ? trangThaiVanBan.bienBan() : null,
                 xemTienDoVanBan ? trangThaiVanBan.ketLuan() : null,
-                xacDinhVaiTroNguoiDeXuat(ch),
+                xacDinhVaiTroNguoiDeXuat(cuocHop),
                 choChuyenCap,
                 nguoiDangXuLy == null ? null : nguoiDangXuLy.getNguoiDungId(),
                 nguoiDangXuLy == null ? null : nguoiDangXuLy.getHoTen(),
                 layLichHopIdKeHoachDaDuyet(banGiao),
-                ch.getNguoiChuTri() == null ? null : ch.getNguoiChuTri().getHoTen(),
-                ch.getThuKyCuocHop() == null ? null : ch.getThuKyCuocHop().getHoTen(),
-                ch.getThoiGianBatDauThucTe(),
-                ch.getThoiGianKetThucThucTe(),
-                ThaoTacCuocHop.coTheLapLich(ch) && ThaoTacCuocHop.coLichDaXacNhan(ch),
-                ThaoTacCuocHop.coTheLapLich(ch) && ThaoTacCuocHop.choXacNhanDoiLich(ch),
-                laChiTiet && huyCuocHopService.duocHuy(ch, nguoiDungId),
-                laChiTiet ? huyCuocHopService.lyDoDaHuy(ch) : null,
+                cuocHop.getNguoiChuTri() == null ? null : cuocHop.getNguoiChuTri().getHoTen(),
+                cuocHop.getThuKyCuocHop() == null ? null : cuocHop.getThuKyCuocHop().getHoTen(),
+                cuocHop.getThoiGianBatDauThucTe(),
+                cuocHop.getThoiGianKetThucThucTe(),
+                ThaoTacCuocHop.coTheLapLich(cuocHop) && ThaoTacCuocHop.coLichDaXacNhan(cuocHop),
+                ThaoTacCuocHop.coTheLapLich(cuocHop) && ThaoTacCuocHop.choXacNhanDoiLich(cuocHop),
+                laChiTiet && huyCuocHopService.duocHuy(cuocHop, nguoiDungId),
+                laChiTiet ? huyCuocHopService.lyDoDaHuy(cuocHop) : null,
                 choChuyenCap == null
                         ? null
-                        : mocKeHoach(ch.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),
+                        : mocKeHoach(cuocHop.getCuocHopId(), "DONG_Y_TRINH_CAP_TREN"),
                 lanMoiNhat == null || lanMoiNhat.getYeuCauTruoc() == null
                         ? null
-                        : mocKeHoach(ch.getCuocHopId(), "TRINH_CAP_TREN"),
-                ch.getDeXuat() == null ? null : ch.getDeXuat().getLyDoGuiMuon(),
-                ch.getTyLeThamDuToiThieu(),
-                laChiTiet ? ch.getTongMoiKhiBatDau() : null,
-                laChiTiet ? ch.getCoMatKhiBatDau() : null,
-                laChiTiet ? ch.getLyDoBatDauThieu() : null,
-                laChiTiet ? ch.getNguoiBatDauId() : null,
-                laChiTiet && ThaoTacCuocHop.coLichMoiThamDu(ch, lanMoiNhat)
+                        : mocKeHoach(cuocHop.getCuocHopId(), "TRINH_CAP_TREN"),
+                cuocHop.getDeXuat() == null ? null : cuocHop.getDeXuat().getLyDoGuiMuon(),
+                cuocHop.getTyLeThamDuToiThieu(),
+                laChiTiet ? cuocHop.getTongMoiKhiBatDau() : null,
+                laChiTiet ? cuocHop.getCoMatKhiBatDau() : null,
+                laChiTiet ? cuocHop.getLyDoBatDauThieu() : null,
+                laChiTiet ? cuocHop.getNguoiBatDauId() : null,
+                laChiTiet && ThaoTacCuocHop.coLichMoiThamDu(cuocHop, lanMoiNhat)
                         ? thongTinThuMoiDaDuyet.doc(lanMoiNhat)
                         : null);
     }
@@ -697,17 +690,17 @@ public class DeXuatCuocHopService {
                 : lichHienHanh.getLichHopId();
     }
 
-    private PhanHoiKeHoach layPhanHoiKeHoach(CuocHop ch) {
-        if (!ThaoTacCuocHop.dangLapKeHoach(ch) && !"TU_CHOI".equals(ch.getTrangThai())) {
+    private PhanHoiKeHoach layPhanHoiKeHoach(CuocHop cuocHop) {
+        if (!ThaoTacCuocHop.dangLapKeHoach(cuocHop) && !"TU_CHOI".equals(cuocHop.getTrangThai())) {
             return null;
         }
-        var yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(ch.getCuocHopId());
+        YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         if (yeuCau == null
                 || (yeuCau.getTrangThai() != TrangThai.TRA_LAI
                         && yeuCau.getTrangThai() != TrangThai.TU_CHOI)) {
             return null;
         }
-        if (yeuCau.getTrangThai() == TrangThai.TU_CHOI && ThaoTacCuocHop.dangLapKeHoach(ch)) {
+        if (yeuCau.getTrangThai() == TrangThai.TU_CHOI && ThaoTacCuocHop.dangLapKeHoach(cuocHop)) {
             var moLai = lichSuPheDuyetRepository
                     .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
                             yeuCau.getYeuCauPheDuyetId(),

@@ -9,6 +9,7 @@ final class QuyTacCheDoBauChon {
         return "CONG_KHAI".equals(cheDo) || "AN_DANH".equals(cheDo);
     }
 
+    /** Chỉ trả chi tiết phiếu công khai khi vòng đã chốt hoặc đang chờ phân định. */
     static boolean duocXemPhieuCongKhai(String cheDo, String trangThai) {
         return "CONG_KHAI".equals(cheDo)
                 && ("DA_CHOT".equals(trangThai) || "CHO_PHAN_DINH".equals(trangThai));

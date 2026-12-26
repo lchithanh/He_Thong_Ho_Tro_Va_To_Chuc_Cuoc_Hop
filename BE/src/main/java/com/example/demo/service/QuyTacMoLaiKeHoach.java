@@ -36,6 +36,7 @@ final class QuyTacMoLaiKeHoach {
         return hoSoDaDong && laNguoiTuChoi && DE_NGHI.equals(hanhDong);
     }
 
+    /** Đối chiếu mã đề nghị đang hiển thị với yêu cầu hiện hành. */
     static boolean dungDeNghi(Integer deNghiHienTai, Integer deNghiDaXem) {
         return deNghiHienTai != null && Objects.equals(deNghiHienTai, deNghiDaXem);
     }

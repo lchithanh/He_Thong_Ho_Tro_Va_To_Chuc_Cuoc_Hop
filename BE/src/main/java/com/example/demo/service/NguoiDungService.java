@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.dto.request.CapNhatNguoiDungRequest;
+import com.example.demo.dto.request.CapNhatVaiTroRequest;
 import com.example.demo.dto.request.TaoNguoiDungRequest;
 import com.example.demo.dto.response.NguoiDungResponse;
 import com.example.demo.dto.response.VaiTroLuaChonResponse;
@@ -18,12 +20,11 @@ import com.example.demo.entity.PhongBan;
 import com.example.demo.entity.VaiTro;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.NguoiDungVaiTroRepository;
-import com.example.demo.repository.PhongBanRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
+import com.example.demo.repository.PhongBanRepository;
 import com.example.demo.repository.VaiTroRepository;
-import com.example.demo.dto.request.CapNhatNguoiDungRequest;
-import com.example.demo.dto.request.CapNhatVaiTroRequest;
 
+/** Quản lý hồ sơ người dùng và thông tin tài khoản trong cơ cấu tổ chức. */
 @Service
 public class NguoiDungService {
 
@@ -143,8 +144,7 @@ public class NguoiDungService {
         NguoiDung nguoiDung = new NguoiDung();
 
         nguoiDung.setPhongBan(phongBan);
-        nguoiDung
-                .setMaNhanVien(
+        nguoiDung.setMaNhanVien(
                         request.maNhanVien() == null || request.maNhanVien().isBlank()
                                 ? null
                                 : request.maNhanVien().trim());
@@ -154,8 +154,7 @@ public class NguoiDungService {
         nguoiDung.setTenDangNhap(tenDangNhap);
 
         // Mã hóa mật khẩu bằng BCrypt
-        nguoiDung
-                .setMatKhauMaHoa(
+        nguoiDung.setMatKhauMaHoa(
                         passwordEncoder.encode(request.matKhau()));
 
         nguoiDung.setChucVu(request.chucVu());
@@ -219,8 +218,7 @@ public class NguoiDungService {
         String email = request.email().trim();
 
         // Kiểm tra email đã được tài khoản khác sử dụng chưa
-        nguoiDungRepository
-                .findByEmail(email)
+        nguoiDungRepository.findByEmail(email)
                 .filter(user -> !user.getNguoiDungId().equals(id))
                 .ifPresent(user -> {
                     throw new ResponseStatusException(
@@ -232,8 +230,7 @@ public class NguoiDungService {
         if (request.maNhanVien() != null
                 && !request.maNhanVien().isBlank()) {
 
-            nguoiDungRepository
-                    .findByMaNhanVien(
+            nguoiDungRepository.findByMaNhanVien(
                             request.maNhanVien().trim())
                     .filter(user -> !user.getNguoiDungId().equals(id))
                     .ifPresent(user -> {
@@ -262,8 +259,7 @@ public class NguoiDungService {
         }
 
         // Cập nhật thông tin
-        nguoiDung
-                .setMaNhanVien(
+        nguoiDung.setMaNhanVien(
                         request.maNhanVien() == null || request.maNhanVien().isBlank()
                                 ? null
                                 : request.maNhanVien().trim());

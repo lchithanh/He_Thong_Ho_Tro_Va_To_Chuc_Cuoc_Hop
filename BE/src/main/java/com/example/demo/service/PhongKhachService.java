@@ -1,12 +1,8 @@
 package com.example.demo.service;
 
-import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.KhachMoiCuocHop;
-import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.KhachMoiCuocHopRepository;
 import java.time.LocalDateTime;
 import java.util.*;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -14,6 +10,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KhachMoiCuocHop;
+import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.KhachMoiCuocHopRepository;
+
+import lombok.RequiredArgsConstructor;
+
+/** Nhận tương tác từ cổng khách và kiểm tra quyền điều tiết của thư ký hoặc chủ trì. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -142,6 +146,7 @@ public class PhongKhachService {
                         khachMoi.getTrangThaiThamDu());
     }
 
+    /** Chỉ giới thiệu các bản PDF đã chia sẻ còn trùng phiên bản hiện hành. */
     public Phong xem(String ma) {
         KhachMoiCuocHop khachMoi = moi.timLoiMoi(ma);
         CuocHop cuocHop = khachMoi.getCuocHop();
@@ -184,6 +189,7 @@ public class PhongKhachService {
         return tep.taiChoKhach(khachMoi.getCuocHop(), loai, v);
     }
 
+    /** Xác minh lại lời mời sau khi khóa rồi tiếp nhận điểm danh, phát biểu hoặc ý kiến. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void gui(String ma, Lenh lenh) {
         KhachMoiCuocHop khach = khoaVaXacMinhLoiMoi(ma);
@@ -284,6 +290,7 @@ public class PhongKhachService {
         return new Dong(id, hoTen, diemDanh, phatBieu, duLieu.yKien, null);
     }
 
+    /** Phân quyền xử lý theo loại yêu cầu của khách và đối chiếu mốc yêu cầu đang chờ. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void xuLy(int cuocHopId, int id, int nguoiDungId, Lenh lenh) {
         nguoi.layTaiKhoanHoatDong(nguoiDungId);

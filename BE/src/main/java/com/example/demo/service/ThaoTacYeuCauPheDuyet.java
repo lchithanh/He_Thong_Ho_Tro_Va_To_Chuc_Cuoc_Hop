@@ -2,10 +2,11 @@ package com.example.demo.service;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
+import com.example.demo.entity.YeuCauPheDuyet;
 
+/** Áp dụng quyết định của người xử lý lên yêu cầu phê duyệt. */
 final class ThaoTacYeuCauPheDuyet {
 
     private ThaoTacYeuCauPheDuyet() {
@@ -45,15 +46,15 @@ final class ThaoTacYeuCauPheDuyet {
             NguoiDung thuKyTiepNhan,
             String capPheDuyet,
             String ghiChu) {
-        YeuCauPheDuyet yc = new YeuCauPheDuyet();
-        yc.setTrangThai(TrangThai.CHO_DUYET);
-        yc.setCuocHop(cuocHop);
-        yc.setNguoiTrinh(nguoiTrinh);
-        yc.setNguoiDuyet(nguoiDuyet);
-        yc.setThuKyTiepNhan(thuKyTiepNhan);
-        yc.setCapPheDuyet(capPheDuyet);
-        yc.setLoaiYeuCau(LoaiYeuCau.KE_HOACH_CUOC_HOP);
-        yc.setGhiChuTrinh(ghiChu);
-        return yc;
+        YeuCauPheDuyet yeuCauPheDuyet = new YeuCauPheDuyet();
+        yeuCauPheDuyet.setTrangThai(TrangThai.CHO_DUYET);
+        yeuCauPheDuyet.setCuocHop(cuocHop);
+        yeuCauPheDuyet.setNguoiTrinh(nguoiTrinh);
+        yeuCauPheDuyet.setNguoiDuyet(nguoiDuyet);
+        yeuCauPheDuyet.setThuKyTiepNhan(thuKyTiepNhan);
+        yeuCauPheDuyet.setCapPheDuyet(capPheDuyet);
+        yeuCauPheDuyet.setLoaiYeuCau(LoaiYeuCau.KE_HOACH_CUOC_HOP);
+        yeuCauPheDuyet.setGhiChuTrinh(ghiChu);
+        return yeuCauPheDuyet;
     }
 }

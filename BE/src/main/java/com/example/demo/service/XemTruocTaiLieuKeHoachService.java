@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,8 +13,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 import org.springframework.web.server.ResponseStatusException;
+
 import com.example.demo.dto.response.TaiLieuKeHoachResponses.TepTaiXuong;
 
+/** Tạo bản PDF phục vụ xem trước tài liệu kế hoạch. */
 @Service
 public class XemTruocTaiLieuKeHoachService {
     private static final Logger LOG = LoggerFactory.getLogger(XemTruocTaiLieuKeHoachService.class);

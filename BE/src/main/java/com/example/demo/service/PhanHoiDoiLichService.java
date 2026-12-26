@@ -1,13 +1,15 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.projection.PhanHoiDoiLichProjection.NguoiNhanDoiLich;
-
 import java.util.List;
-import com.example.demo.repository.PhanHoiDoiLichRepository;
+
 import org.springframework.stereotype.Service;
-import lombok.RequiredArgsConstructor;
+
 import com.example.demo.dto.response.LichHopResponses.PhanHoiDoiLich;
 import com.example.demo.dto.response.LichHopResponses.TienDoDoiLich;
+import com.example.demo.repository.PhanHoiDoiLichRepository;
+import com.example.demo.repository.projection.PhanHoiDoiLichProjection.NguoiNhanDoiLich;
+
+import lombok.RequiredArgsConstructor;
 
 /** Quản lý phản hồi dời lịch. Nơi gọi chịu trách nhiệm kiểm tra quyền và mở giao dịch. */
 @Service
@@ -45,6 +47,7 @@ public class PhanHoiDoiLichService {
         return truyVanPhanHoiDoiLich.demPhanHoiDoiLich(lichHopId);
     }
 
+    /** Cập nhật lời mời nội bộ và khách ngoài, đồng thời xóa kết quả điểm danh trước lịch mới. */
     void dongBoLoiMoiSauKhiDoiLich(Integer cuocHopId, Integer lichHopId) {
         truyVanPhanHoiDoiLich.dongBoThanhVien(cuocHopId, lichHopId);
         truyVanPhanHoiDoiLich.dongBoKhach(cuocHopId, lichHopId);

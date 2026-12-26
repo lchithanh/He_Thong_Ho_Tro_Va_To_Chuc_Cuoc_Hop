@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.util.Set;
 
+/** Xác định cấp duyệt từ người đề xuất, phạm vi tổ chức và thành phần khách ngoài. */
 public final class QuyTacDuyetKeHoach {
 
     public enum CapPheDuyet {
@@ -19,6 +20,7 @@ public final class QuyTacDuyetKeHoach {
     private QuyTacDuyetKeHoach() {
     }
 
+    /** Chuyển lên lãnh đạo nếu có khách ngoài, họp ngoài phạm vi nội bộ hoặc do lãnh đạo đề xuất. */
     public static CapPheDuyet xacDinhCapDuyet(
             boolean doLanhDaoDeXuat,
             String phamVi,
