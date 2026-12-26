@@ -25,8 +25,9 @@ public class DeXuatLichHopService {
     private final CuocHopRepository cuocHopRepository;
 
     public LichHopResponse taoLichHop(TaoLichHopRequest request, Integer nguoiDeXuatId) {
-        if (request == null)
+        if (request == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu thông tin lịch");
+        }
         CuocHop ch = khoaCuocHop(request.cuocHopId());
         lichHopService.kiemTraQuyenDeXuatLich(ch, nguoiDeXuatId);
         kiemTraDuocLapLich(ch);
@@ -63,8 +64,9 @@ public class DeXuatLichHopService {
             Integer lichHopId,
             CapNhatLichHopRequest request,
             Integer nguoiDungId) {
-        if (request == null)
+        if (request == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu thông tin lịch");
+        }
         LichHop lich = lichHopService.timLichHop(lichHopId);
         CuocHop ch = khoaCuocHop(lich.getCuocHop().getCuocHopId());
         lich = lichHopService.timLichHopVaKhoa(lichHopId);
@@ -180,18 +182,20 @@ public class DeXuatLichHopService {
     }
 
     private CuocHop khoaCuocHop(Integer id) {
-        if (id == null)
+        if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        }
         return cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
     private void kiemTraDuocLapLich(CuocHop ch) {
-        if (!ThaoTacCuocHop.coTheLapLich(ch) && !ThaoTacCuocHop.dangLapKeHoach(ch))
+        if (!ThaoTacCuocHop.coTheLapLich(ch) && !ThaoTacCuocHop.dangLapKeHoach(ch)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Chỉ lập lịch khi đang chuẩn bị hoặc tổ chức cuộc họp");
+        }
     }
 
     private ResponseStatusException loi(HttpStatus status, String message) {

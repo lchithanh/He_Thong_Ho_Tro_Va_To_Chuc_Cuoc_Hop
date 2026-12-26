@@ -52,61 +52,39 @@ public class BienBanService {
             Integer cuocHopId,
             LuuBienBanRequest request,
             Integer nguoiDungId) {
-
-        NguoiDung nguoiSoan = nguoiDungHienTaiService
-                .layTaiKhoanHoatDong(
-                        nguoiDungId);
-
+        NguoiDung nguoiSoan = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         kiemTraDuLieu(request);
-
         kiemTraMaHopLe(cuocHopId, "cuộc họp");
 
-        // Khóa cuộc họp để hai yêu cầu không tạo hai biên bản.
-        CuocHop cuocHop = cuocHopRepository
-                .findByIdForUpdate(cuocHopId)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy cuộc họp"));
+        CuocHop cuocHop = khoaCuocHopDeTaoBienBan(cuocHopId, nguoiDungId);
+        BienBanCuocHop bienBan = ThaoTacBienBan.thucHien(() -> ThaoTacBienBan.taoNhap(
+                cuocHop,
+                nguoiSoan,
+                request.getTieuDe().trim(),
+                request.getNoiDungGoc(),
+                request.getNoiDungChinhThuc(),
+                LocalDateTime.now()));
 
+        bienBanRepository.saveAndFlush(bienBan);
+        luuPhienBan(bienBan, nguoiSoan, request.getGhiChuThayDoi(), "Tạo bản nháp biên bản");
+        capNhatRealtime.baoCho(nguoiDungId);
+        return chuyenResponse(bienBan);
+    }
+
+    private CuocHop khoaCuocHopDeTaoBienBan(Integer cuocHopId, Integer nguoiDungId) {
+        // Giữ khóa đến cuối giao dịch để hai yêu cầu không cùng tạo biên bản.
+        CuocHop cuocHop = cuocHopRepository.findByIdForUpdate(cuocHopId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         quyenBienBanService.kiemTraQuyenSoan(cuocHop, nguoiDungId);
 
         if (!"DA_KET_THUC".equals(cuocHop.getTrangThai())) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Chỉ tạo biên bản sau khi cuộc họp đã kết thúc");
+                    HttpStatus.CONFLICT, "Chỉ tạo biên bản sau khi cuộc họp đã kết thúc");
         }
-
-        if (bienBanRepository
-                .existsByCuocHop_CuocHopId(
-                        cuocHopId)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cuộc họp đã có biên bản");
+        if (bienBanRepository.existsByCuocHop_CuocHopId(cuocHopId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp đã có biên bản");
         }
-
-        BienBanCuocHop bienBan = ThaoTacBienBan
-                .thucHien(
-                        () -> ThaoTacBienBan
-                                .taoNhap(
-                                        cuocHop,
-                                        nguoiSoan,
-                                        request.getTieuDe().trim(),
-                                        request.getNoiDungGoc(),
-                                        request.getNoiDungChinhThuc(),
-                                        LocalDateTime.now()));
-
-        bienBanRepository.saveAndFlush(bienBan);
-
-        luuPhienBan(
-                bienBan,
-                nguoiSoan,
-                request.getGhiChuThayDoi(),
-                "Tạo bản nháp biên bản");
-
-        capNhatRealtime.baoCho(nguoiDungId);
-        return chuyenResponse(bienBan);
+        return cuocHop;
     }
 
     @Transactional
@@ -114,39 +92,22 @@ public class BienBanService {
             Integer bienBanId,
             LuuBienBanRequest request,
             Integer nguoiDungId) {
-
-        NguoiDung nguoiCapNhat = nguoiDungHienTaiService
-                .layTaiKhoanHoatDong(
-                        nguoiDungId);
-
+        NguoiDung nguoiCapNhat = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         kiemTraDuLieu(request);
-
         kiemTraMaHopLe(bienBanId, "biên bản");
-        BienBanCuocHop bienBan = bienBanRepository
-                .findByIdForUpdate(bienBanId)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy biên bản"));
 
+        BienBanCuocHop bienBan = bienBanRepository.findByIdForUpdate(bienBanId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy biên bản"));
         quyenBienBanService.kiemTraQuyenSoan(bienBan.getCuocHop(), nguoiDungId);
-        ThaoTacBienBan
-                .thucHien(
-                        () -> ThaoTacBienBan
-                                .capNhatNoiDung(
-                                        bienBan,
-                                        request.getTieuDe().trim(),
-                                        request.getNoiDungGoc(),
-                                        request.getNoiDungChinhThuc()));
 
-        // Giữ nguyên trạng thái và ý kiến phản hồi khi chỉnh sửa.
-        // Chuyển trạng thái sẽ được xử lý ở chức năng trình duyệt.
-        luuPhienBan(
+        // Chỉ cập nhật nội dung. Trạng thái thay đổi khi trình duyệt.
+        ThaoTacBienBan.thucHien(() -> ThaoTacBienBan.capNhatNoiDung(
                 bienBan,
-                nguoiCapNhat,
-                request.getGhiChuThayDoi(),
-                "Cập nhật nội dung biên bản");
+                request.getTieuDe().trim(),
+                request.getNoiDungGoc(),
+                request.getNoiDungChinhThuc()));
 
+        luuPhienBan(bienBan, nguoiCapNhat, request.getGhiChuThayDoi(), "Cập nhật nội dung biên bản");
         capNhatRealtime.baoCho(nguoiDungId);
         return chuyenResponse(bienBan);
     }
@@ -262,10 +223,12 @@ public class BienBanService {
                                 "Không tìm thấy cuộc họp"));
         BienBanCuocHop bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
         if (bienBan == null) {
-            if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId))
+            if (!phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId)) {
                 quyenBienBanService.kiemTraQuyenXem(cuocHop, nguoiDungId);
-            if (choPhepChuaCo)
+            }
+            if (choPhepChuaCo) {
                 return null;
+            }
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cuộc họp chưa có biên bản");
         }
         boolean duocDocBanPhatHanh = "DA_PHAT_HANH".equals(bienBan.getTrangThai())

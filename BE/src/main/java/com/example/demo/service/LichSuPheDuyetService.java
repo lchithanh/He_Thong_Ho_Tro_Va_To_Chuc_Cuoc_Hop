@@ -164,8 +164,9 @@ public class LichSuPheDuyetService {
             if (!"CUOC_HOP".equals(loaiPheDuyet)
                     || lichHop != null
                     || bienBan != null
-                    || yeuCauPheDuyet != null)
+                    || yeuCauPheDuyet != null) {
                 throw new RuntimeException("Mốc đóng hồ sơ chỉ gắn trực tiếp với cuộc họp");
+            }
         }
         case "DE_NGHI_MO_LAI", "CHO_PHEP_MO_LAI", "KHONG_DONG_Y_MO_LAI" -> {
             if (!"KE_HOACH".equals(loaiPheDuyet) || yeuCauPheDuyet == null) {

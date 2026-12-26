@@ -15,9 +15,16 @@ public final class QuyTacThoiHanHop {
     }
 
     public static boolean hopLe(List<LocalDateTime> gio, LocalDateTime now) {
-        return gio != null
-                && !gio.isEmpty()
-                && gio.stream().allMatch(g -> g != null && !g.isBefore(now.plusDays(3)));
+        if (gio == null || gio.isEmpty()) {
+            return false;
+        }
+        // Mốc đúng 72 giờ được chấp nhận. Chỉ một phương án sớm hơn cũng cần lý do.
+        for (LocalDateTime thoiDiem : gio) {
+            if (thoiDiem == null || thoiDiem.isBefore(now.plusDays(3))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static String kiemTraGui(List<LocalDateTime> gio, String lyDo) {
@@ -27,16 +34,19 @@ public final class QuyTacThoiHanHop {
     static String kiemTraGui(List<LocalDateTime> gio, String lyDo, LocalDateTime now) {
         if (gio == null
                 || gio.isEmpty()
-                || gio.stream().anyMatch(g -> g == null || !g.isAfter(now)))
+                || gio.stream().anyMatch(g -> g == null || !g.isAfter(now))) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chọn thời gian họp trong tương lai.");
-        if (hopLe(gio, now))
+        }
+        if (hopLe(gio, now)) {
             return null;
-        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000)
+        }
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 1000) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Đề xuất dưới 72 giờ: nhập lý do (1–1000 ký tự).");
+        }
         return lyDo.strip();
     }
 }

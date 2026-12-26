@@ -78,6 +78,7 @@ public class HuyCuocHopService {
         CuocHop hop = khoaCuocHop(cuocHopId);
         kiemTraQuyenDeNghi(hop, actor);
         var tt = trangThaiDeNghi(hop, actor);
+        // Yêu cầu hủy phải gắn với đúng lịch mà người dùng đang xem.
         if (!tt.duocDeNghi() || !java.util.Objects.equals(tt.lichHopId(), lichHopId)) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -247,8 +248,9 @@ public class HuyCuocHopService {
     }
 
     private static String chuanHoaLyDo(String lyDo) {
-        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500)
+        if (lyDo == null || lyDo.isBlank() || lyDo.strip().length() > 500) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do từ 1 đến 500 ký tự.");
+        }
         return lyDo.strip();
     }
 
@@ -257,8 +259,9 @@ public class HuyCuocHopService {
     }
 
     String lyDoDaHuy(CuocHop cuocHop) {
-        if (!"DA_HUY".equals(cuocHop.getTrangThai()))
+        if (!"DA_HUY".equals(cuocHop.getTrangThai())) {
             return null;
+        }
         return lichSuRepository
                 .findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
                         cuocHop.getCuocHopId(),

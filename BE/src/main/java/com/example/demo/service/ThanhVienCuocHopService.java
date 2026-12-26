@@ -158,8 +158,9 @@ public class ThanhVienCuocHopService {
         CuocHop hop = khoaCuocHop(cuocHopId);
         kiemTraThuKy(cuocHopId, thuKyId);
         YeuCauPheDuyet keHoach = layKeHoachCoTheMoi(hop);
-        if (idsDieuHanh(hop, keHoach).contains(nguoiDuocMoiId))
+        if (idsDieuHanh(hop, keHoach).contains(nguoiDuocMoiId)) {
             throw loi(HttpStatus.CONFLICT, "Người này hiện đã được phân công điều hành");
+        }
         ThanhVienCuocHop tv = thanhVienCuocHopRepository
                 .findByIdForUpdate(taoId(cuocHopId, nguoiDuocMoiId))
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời cũ"));
@@ -211,8 +212,9 @@ public class ThanhVienCuocHopService {
                     HttpStatus.CONFLICT,
                     "Chỉ bổ sung loại cho lời mời cũ còn hiệu lực, chưa phân loại và chưa điểm danh");
         }
-        if (!QuyTacLoiMoiHop.loaiHopLe(loai))
+        if (!QuyTacLoiMoiHop.loaiHopLe(loai)) {
             throw loi(HttpStatus.BAD_REQUEST, "Loại tham dự không hợp lệ");
+        }
         tv.setLoaiThamDu(loai);
         tv.setPhienBanLoiMoi(tv.getPhienBanLoiMoi() + 1);
         thongBaoService
@@ -267,8 +269,9 @@ public class ThanhVienCuocHopService {
         if (!"THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())) {
             throw loi(HttpStatus.CONFLICT, "Chỉ thu hồi lời mời của người tham dự");
         }
-        if ("DA_HUY".equals(thanhVien.getTrangThaiMoi()))
+        if ("DA_HUY".equals(thanhVien.getTrangThaiMoi())) {
             return;
+        }
         if (!ThaoTacCuocHop.coTheThuHoiLoiMoi(cuocHop)
                 || !coLoiMoiHopLe(thanhVien)
                 || !QuyTacLoiMoiHop.chuaDiemDanh(thanhVien)) {
@@ -308,11 +311,13 @@ public class ThanhVienCuocHopService {
         NguoiDung nd = nguoiDungRepository
                 .findById(nguoiDuocMoiId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy người được mời"));
-        if (!NguoiDungHienTaiService.dangHoatDong(nd))
+        if (!NguoiDungHienTaiService.dangHoatDong(nd)) {
             throw loi(HttpStatus.CONFLICT, "Tài khoản được mời không hoạt động");
+        }
         ThanhVienCuocHopId id = taoId(ch.getCuocHopId(), nguoiDuocMoiId);
-        if (thanhVienCuocHopRepository.existsById(id))
+        if (thanhVienCuocHopRepository.existsById(id)) {
             throw loi(HttpStatus.CONFLICT, "Người dùng đã có trong cuộc họp");
+        }
         ThanhVienCuocHop tv = new ThanhVienCuocHop();
         tv.setId(id);
         tv.setCuocHop(ch);
@@ -339,8 +344,9 @@ public class ThanhVienCuocHopService {
     }
 
     private String loaiDeXuat(CuocHop hop, NguoiDung nd) {
-        if (hop == null || hop.getDeXuat() == null || nd == null)
+        if (hop == null || hop.getDeXuat() == null || nd == null) {
             return null;
+        }
         String banChup = QuyTacLoiMoiHop.banChupNguoiDung(nd);
         return hop.getDeXuat().loaiThamDuDeXuat(nd.getNguoiDungId(), banChup);
     }
@@ -373,8 +379,9 @@ public class ThanhVienCuocHopService {
     @Transactional(readOnly = true)
     public List<ThanhVienCuocHopResponse> layDanhSachThanhVien(Integer cuocHopId, Integer thuKyId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
-        if (cuocHopId == null)
+        if (cuocHopId == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        }
         CuocHop ch = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -468,8 +475,9 @@ public class ThanhVienCuocHopService {
 
     private Set<Integer> nguoiTrungLich(CuocHop hop) {
         var lich = ThaoTacCuocHop.lichHienHanh(hop);
-        if (lich == null || lich.getThoiGianBatDau() == null || lich.getThoiGianKetThuc() == null)
+        if (lich == null || lich.getThoiGianBatDau() == null || lich.getThoiGianKetThuc() == null) {
             return Set.of();
+        }
         return new java.util.HashSet<>(
                 thanhVienCuocHopRepository
                         .timNguoiTrungLich(
@@ -503,57 +511,65 @@ public class ThanhVienCuocHopService {
             String lyDo,
             Integer phienBan) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        CuocHop ch = khoaCuocHop(cuocHopId);
-        if (!coLichKeHoachDaDuyet(ch)) {
+        CuocHop cuocHop = khoaCuocHop(cuocHopId);
+        if (!coLichKeHoachDaDuyet(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn nhận phản hồi lời mời");
         }
-        ThanhVienCuocHop tv = thanhVienCuocHopRepository
+        ThanhVienCuocHop thanhVien = thanhVienCuocHopRepository
                 .findByIdForUpdate(taoId(cuocHopId, nguoiDungId))
                 .orElse(null);
-        if (tv == null || !"THAM_DU".equals(tv.getVaiTroTaiCuocHop())) {
+        if (thanhVien == null || !"THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())) {
             throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy lời mời của bạn");
         }
-        kiemTraPhienBan(tv, phienBan);
-        if (!QuyTacLoiMoiHop.coThePhanHoi(tv)) {
+        kiemTraPhienBan(thanhVien, phienBan);
+        if (!QuyTacLoiMoiHop.coThePhanHoi(thanhVien)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Lời mời đã thu hồi hoặc đã điểm danh, không thể thay đổi phản hồi");
         }
-        String truoc = tv.getTrangThaiMoi();
-        String sau = thamDu ? "DA_XAC_NHAN" : "TU_CHOI";
-        if (sau.equals(truoc))
+        String trangThaiCu = thanhVien.getTrangThaiMoi();
+        String trangThaiMoi = thamDu ? "DA_XAC_NHAN" : "TU_CHOI";
+        // Gửi lại cùng phản hồi không làm tăng phiên bản hoặc phát thêm thông báo.
+        if (trangThaiMoi.equals(trangThaiCu)) {
             return;
+        }
         String lyDoSach = lyDo == null ? "" : lyDo.strip();
         if (!thamDu && (lyDoSach.isBlank() || lyDoSach.length() > 500)) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
                     "Vui lòng nhập lý do từ chối/xin vắng (tối đa 500 ký tự)");
         }
-        String cachPhanHoi = QuyTacLoiMoiHop.loaiPhanHoi(truoc, thamDu);
-        tv.setTrangThaiMoi(sau);
-        tv.setLoaiPhanHoi(cachPhanHoi);
-        tv.setLyDoPhanHoi(thamDu ? null : lyDoSach);
-        tv.setThoiGianPhanHoi(LocalDateTime.now());
-        tv.setPhienBanLoiMoi(tv.getPhienBanLoiMoi() + 1);
+        String cachPhanHoi = QuyTacLoiMoiHop.loaiPhanHoi(trangThaiCu, thamDu);
+        thanhVien.setTrangThaiMoi(trangThaiMoi);
+        thanhVien.setLoaiPhanHoi(cachPhanHoi);
+        thanhVien.setLyDoPhanHoi(thamDu ? null : lyDoSach);
+        thanhVien.setThoiGianPhanHoi(LocalDateTime.now());
+        thanhVien.setPhienBanLoiMoi(thanhVien.getPhienBanLoiMoi() + 1);
         var lanTrinh = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
-        String hanhDong = thamDu
-                ? ("TU_CHOI".equals(truoc) ? " xác nhận tham dự lại " : " xác nhận tham dự ")
-                : "XIN_VANG".equals(cachPhanHoi)
-                        ? " báo xin vắng sau khi đã xác nhận "
-                        : " từ chối tham dự ";
+        String hanhDong = moTaPhanHoi(thamDu, trangThaiCu, cachPhanHoi);
         thongBaoService
                 .gui(
-                        ch,
+                        cuocHop,
                         nguoiDungId,
                         "PHAN_HOI_LOI_MOI",
                         "Có phản hồi lời mời họp",
-                        tv.getNguoiDung().getHoTen() + hanhDong + ch.getTieuDe() + " · "
-                                + QuyTacLoiMoiHop.nhan(loaiThamDu(tv))
+                        thanhVien.getNguoiDung().getHoTen() + hanhDong + cuocHop.getTieuDe() + " · "
+                                + QuyTacLoiMoiHop.nhan(loaiThamDu(thanhVien))
                                 + (thamDu ? "" : ". Lý do: " + lyDoSach),
-                        ch.getThuKyCuocHop(),
-                        ch.getNguoiChuTri(),
+                        cuocHop.getThuKyCuocHop(),
+                        cuocHop.getNguoiChuTri(),
                         lanTrinh == null ? null : lanTrinh.getThuKyBanGiao());
-        capNhatRealtime.baoCuocHop(ch, nguoiDungId);
+        capNhatRealtime.baoCuocHop(cuocHop, nguoiDungId);
+    }
+
+    private String moTaPhanHoi(boolean thamDu, String trangThaiCu, String cachPhanHoi) {
+        if (thamDu) {
+            return "TU_CHOI".equals(trangThaiCu) ? " xác nhận tham dự lại " : " xác nhận tham dự ";
+        }
+        if ("XIN_VANG".equals(cachPhanHoi)) {
+            return " báo xin vắng sau khi đã xác nhận ";
+        }
+        return " từ chối tham dự ";
     }
 
     @Transactional(readOnly = true)
@@ -644,8 +660,9 @@ public class ThanhVienCuocHopService {
     }
 
     private void themNguoiDieuHanhNeuThieu(CuocHop cuocHop, NguoiDung nguoiDung, String vaiTro) {
-        if (nguoiDung == null || !NguoiDungHienTaiService.dangHoatDong(nguoiDung))
+        if (nguoiDung == null || !NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
             return;
+        }
         ThanhVienCuocHopId id = taoId(cuocHop.getCuocHopId(), nguoiDung.getNguoiDungId());
         if (!thanhVienCuocHopRepository.existsById(id)) {
             thanhVienCuocHopRepository
@@ -686,8 +703,9 @@ public class ThanhVienCuocHopService {
                 .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         CuocHopDangDienRaResponse phongHop = taoPhongHop(cuocHop, nguoiDungId);
-        if (phongHop == null)
+        if (phongHop == null) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không thuộc cuộc họp này");
+        }
         if (!ThaoTacCuocHop.daBatDau(cuocHop)) {
             throw loi(HttpStatus.CONFLICT, "Cuộc họp chưa bắt đầu");
         }
@@ -704,8 +722,9 @@ public class ThanhVienCuocHopService {
         // nhưng không lấy lại quyền điều hành hoặc chỉnh sửa dữ liệu.
         boolean thuKyLuuTru = "DA_KET_THUC".equals(cuocHop.getTrangThai())
                 && phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId);
-        if (!laChuTri && !laThuKy && !thuKyLuuTru && !coLoiMoiHopLe(tv))
+        if (!laChuTri && !laThuKy && !thuKyLuuTru && !coLoiMoiHopLe(tv)) {
             return null;
+        }
 
         NguoiDung chuTri = cuocHop.getNguoiChuTri();
         return new CuocHopDangDienRaResponse(
@@ -781,16 +800,18 @@ public class ThanhVienCuocHopService {
     }
 
     private CuocHop khoaCuocHop(Integer id) {
-        if (id == null)
+        if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        }
         return cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
     private ThanhVienCuocHopId taoId(Integer cuocHopId, Integer nguoiDungId) {
-        if (cuocHopId == null || nguoiDungId == null)
+        if (cuocHopId == null || nguoiDungId == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp hoặc người dùng");
+        }
         ThanhVienCuocHopId id = new ThanhVienCuocHopId();
         id.setCuocHopId(cuocHopId);
         id.setNguoiDungId(nguoiDungId);

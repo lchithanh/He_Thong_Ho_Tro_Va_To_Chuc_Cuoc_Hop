@@ -31,16 +31,18 @@ public class TrangThaiEmailDoiLich {
             boolean guiLai) {
         if (diaChi == null
                 || diaChi.isBlank()
-                || diaChi.strip().toLowerCase(Locale.ROOT).endsWith(".invalid"))
+                || diaChi.strip().toLowerCase(Locale.ROOT).endsWith(".invalid")) {
             return;
+        }
 
         LocalDateTime hienTai = LocalDateTime.now();
         int soDong = guiLai
                 ? truyVanTrangThaiEmailDoiLich
                         .xepGuiLai(lichHopId, loai, nguoiNhanId, hienTai, hienTai.minusMinutes(5))
                 : truyVanTrangThaiEmailDoiLich.xepGui(lichHopId, loai, nguoiNhanId, hienTai);
-        if (soDong == 0)
+        if (soDong == 0) {
             return;
+        }
 
         int lanGui = truyVanTrangThaiEmailDoiLich.layLanGui(lichHopId, loai, nguoiNhanId);
         suKien
@@ -60,8 +62,9 @@ public class TrangThaiEmailDoiLich {
     }
 
     void ghiKetQua(LanGui muc, boolean thanhCong) {
-        if (muc == null)
+        if (muc == null) {
             return;
+        }
         truyVanTrangThaiEmailDoiLich
                 .ghiKetQua(
                         thanhCong ? "DA_GUI" : "LOI",

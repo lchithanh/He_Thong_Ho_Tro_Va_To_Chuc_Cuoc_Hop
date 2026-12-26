@@ -56,8 +56,9 @@ public class ThongTinThuMoiDaDuyet {
             LocalDateTime thoiGianKetThuc,
             String diaDiem) {
         String chuDe(NoiDungThuMoi thuMoi) {
-            if (thuMoi.tieuDe() != null && !thuMoi.tieuDe().isBlank())
+            if (thuMoi.tieuDe() != null && !thuMoi.tieuDe().isBlank()) {
                 return thuMoi.tieuDe().strip();
+            }
             return "Thư mời họp – " + tieuDe.replaceAll("[\\p{Cntrl}]+", " ").strip();
         }
 

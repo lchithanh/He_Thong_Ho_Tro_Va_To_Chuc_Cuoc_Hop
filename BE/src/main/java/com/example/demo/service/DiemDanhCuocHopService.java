@@ -67,11 +67,13 @@ public class DiemDanhCuocHopService {
         if (thanhVien.getThoiGianDoiChieuDiemDanh() == null
                 && !"VANG_MAT".equals(thanhVien.getTrangThaiThamDu())) {
             thanhVien.setTrangThaiThamDu("CO_MAT");
-            if (thanhVien.getThoiGianDiemDanh() == null)
+            if (thanhVien.getThoiGianDiemDanh() == null) {
                 thanhVien.setThoiGianDiemDanh(bayGio);
+            }
         }
-        if (themMoi)
+        if (themMoi) {
             thanhVienCuocHopRepository.themMoi(thanhVien);
+        }
         nhatKyThamDu
                 .ghi(
                         cuocHopId,
@@ -92,78 +94,82 @@ public class DiemDanhCuocHopService {
             Integer nguoiDuocDiemDanhId,
             Integer thuKyId,
             boolean coMat) {
-        NguoiDung actor = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
-        CuocHop ch = khoaCuocHop(cuocHopId);
+        NguoiDung thuKy = nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
+        CuocHop cuocHop = khoaCuocHop(cuocHopId);
         kiemTraThuKy(cuocHopId, thuKyId);
-        boolean truocHop = !ThaoTacCuocHop.dangDienRa(ch);
+        boolean truocHop = !ThaoTacCuocHop.dangDienRa(cuocHop);
         LocalDateTime bayGio = LocalDateTime.now();
         if (truocHop
-                && (!ThaoTacCuocHop.coTheLapLich(ch)
-                        || !ThaoTacCuocHop.coLichDaXacNhan(ch)
+                && (!ThaoTacCuocHop.coTheLapLich(cuocHop)
+                        || !ThaoTacCuocHop.coLichDaXacNhan(cuocHop)
                         || !DieuKienBatDauService
-                                .trongGioDiemDanhTruocHop(ThaoTacCuocHop.lichHienHanh(ch), bayGio)
-                        || !phanCongXuLyKeHoachService.laThuKyToChuc(ch, thuKyId))) {
+                                .trongGioDiemDanhTruocHop(ThaoTacCuocHop.lichHienHanh(cuocHop), bayGio)
+                        || !phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, thuKyId))) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Chỉ điểm danh trước họp từ 30 phút trước giờ họp đã xác nhận");
         }
         var id = taoId(cuocHopId, nguoiDuocDiemDanhId);
-        ThanhVienCuocHop tv = thanhVienCuocHopRepository.findByIdForUpdate(id).orElse(null);
-        boolean themMoi = tv == null;
-        if (!dieuKienBatDau.laNguoiDieuHanh(ch, nguoiDuocDiemDanhId)
-                && !coLoiMoiHopLe(tv)) {
+        ThanhVienCuocHop thanhVien = thanhVienCuocHopRepository.findByIdForUpdate(id).orElse(null);
+        boolean themMoi = thanhVien == null;
+        if (!dieuKienBatDau.laNguoiDieuHanh(cuocHop, nguoiDuocDiemDanhId)
+                && !coLoiMoiHopLe(thanhVien)) {
             throw loi(HttpStatus.FORBIDDEN, "Người này không có lời mời còn hiệu lực");
         }
         if (themMoi) {
-            NguoiDung nd = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);
-            tv = taoThanhVienDieuHanh(
-                    ch,
-                    nd,
+            NguoiDung nguoiDuocDiemDanh = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);
+            thanhVien = taoThanhVienDieuHanh(
+                    cuocHop,
+                    nguoiDuocDiemDanh,
                     id,
-                    ThaoTacCuocHop.laNguoiChuTri(ch, nguoiDuocDiemDanhId)
+                    ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDuocDiemDanhId)
                             ? "CHU_TRI"
                             : "THU_KY_CUOC_HOP");
         } else {
             nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDuocDiemDanhId);
         }
 
-        var truoc = dieuKienBatDau.truocThayDoiThamDu(ch, thuKyId);
-        if (coMat && tv.getThoiGianRoiCuocHop() != null) {
+        var thamDuTruocKhiSua = dieuKienBatDau.truocThayDoiThamDu(cuocHop, thuKyId);
+        if (coMat && thanhVien.getThoiGianRoiCuocHop() != null) {
             throw loi(HttpStatus.CONFLICT, "Thành viên đã rời cuộc họp; không ghi đè lượt tham dự");
         }
         boolean canGhiNhatKy = truocHop
-                || tv.getThoiGianDoiChieuDiemDanh() == null
-                || !Objects.equals(tv.getTrangThaiThamDu(), coMat ? "CO_MAT" : "VANG_MAT");
-        if (coMat)
-            xacNhanKhiCoMat(tv, bayGio);
+                || thanhVien.getThoiGianDoiChieuDiemDanh() == null
+                || !Objects.equals(thanhVien.getTrangThaiThamDu(), coMat ? "CO_MAT" : "VANG_MAT");
+        if (coMat) {
+            xacNhanKhiCoMat(thanhVien, bayGio);
+        }
         String trangThai = coMat ? "CO_MAT" : "VANG_MAT";
-        if (!coMat && tv.getThoiGianRoiCuocHop() != null) {
+        // Người rời sớm vẫn có lịch sử tham dự nên không thể chuyển thành vắng mặt.
+        if (!coMat && thanhVien.getThoiGianRoiCuocHop() != null) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Thành viên đã được ghi nhận rời sớm và vẫn được tính là đã tham dự");
         }
         if (truocHop
-                || !trangThai.equals(tv.getTrangThaiThamDu())
-                || tv.getThoiGianDiemDanh() == null) {
-            tv.setTrangThaiThamDu(trangThai);
-            tv.setThoiGianDiemDanh(bayGio);
+                || !trangThai.equals(thanhVien.getTrangThaiThamDu())
+                || thanhVien.getThoiGianDiemDanh() == null) {
+            thanhVien.setTrangThaiThamDu(trangThai);
+            thanhVien.setThoiGianDiemDanh(bayGio);
         }
-        tv.setThoiGianDoiChieuDiemDanh(bayGio);
-        if (themMoi)
-            thanhVienCuocHopRepository.themMoi(tv);
-        if (canGhiNhatKy)
+        thanhVien.setThoiGianDoiChieuDiemDanh(bayGio);
+        if (themMoi) {
+            thanhVienCuocHopRepository.themMoi(thanhVien);
+        }
+        if (canGhiNhatKy) {
             nhatKyThamDu
                     .ghi(
                             cuocHopId,
                             nguoiDuocDiemDanhId,
                             thuKyId,
-                            actor,
-                            tv,
+                            thuKy,
+                            thanhVien,
                             coMat ? "XAC_NHAN_CO_MAT" : "GHI_VANG",
                             bayGio,
                             null);
-        dieuKienBatDau.ghiNhanGiamTyLe(ch, truoc, thuKyId);
-        capNhatRealtime.baoNguoiPhuTrach(ch, nguoiDuocDiemDanhId);
+        }
+        dieuKienBatDau.ghiNhanGiamTyLe(cuocHop, thamDuTruocKhiSua, thuKyId);
+        capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDuocDiemDanhId);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -300,16 +306,18 @@ public class DiemDanhCuocHopService {
     }
 
     private CuocHop khoaCuocHop(Integer id) {
-        if (id == null)
+        if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        }
         return cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
     private ThanhVienCuocHopId taoId(Integer cuocHopId, Integer nguoiDungId) {
-        if (cuocHopId == null || nguoiDungId == null)
+        if (cuocHopId == null || nguoiDungId == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp hoặc người dùng");
+        }
         ThanhVienCuocHopId id = new ThanhVienCuocHopId();
         id.setCuocHopId(cuocHopId);
         id.setNguoiDungId(nguoiDungId);

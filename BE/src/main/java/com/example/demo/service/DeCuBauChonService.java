@@ -51,8 +51,9 @@ public class DeCuBauChonService {
 
     String sach(String value, boolean required) {
         String s = value == null ? "" : value.strip().replaceAll("\\s+", " ");
-        if ((required && s.isBlank()) || s.length() > 255)
+        if ((required && s.isBlank()) || s.length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Kiểm tra họ tên, đơn vị và chức vụ");
+        }
         return s;
     }
 
@@ -68,8 +69,9 @@ public class DeCuBauChonService {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn danh sách ứng viên không trùng");
         }
         var daChon = danhSachUngVien().stream().filter(n -> ids.contains(n.nguoiDungId())).toList();
-        if (daChon.size() != ids.size())
+        if (daChon.size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Ứng viên phải là tài khoản hoạt động");
+        }
         return daChon;
     }
 

@@ -12,12 +12,15 @@ final class QuyTacMoLaiKeHoach {
     }
 
     static String trangThai(String hanhDong) {
-        if (DE_NGHI.equals(hanhDong))
+        if (DE_NGHI.equals(hanhDong)) {
             return "CHO_XU_LY";
-        if (DONG_Y.equals(hanhDong))
+        }
+        if (DONG_Y.equals(hanhDong)) {
             return "DA_MO_LAI";
-        if (TU_CHOI.equals(hanhDong))
+        }
+        if (TU_CHOI.equals(hanhDong)) {
             return "KHONG_DONG_Y";
+        }
         return "CHUA_DE_NGHI";
     }
 

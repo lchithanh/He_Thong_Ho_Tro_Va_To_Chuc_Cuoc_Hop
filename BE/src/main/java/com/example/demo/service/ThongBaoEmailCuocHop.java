@@ -79,8 +79,9 @@ class ThongBaoEmailCuocHop {
                 + "\n" + huongDanLichCu(lich);
         String noiDung = noiDungLich(lich, tieuDe, huongDan);
         lienKet.baoDeXuatDoiLich(lich, tieuDe, noiDung, guiLai);
-        if (!batGuiEmail)
+        if (!batGuiEmail) {
             return;
+        }
         for (NguoiDung nd : batBuoc) {
             trangThaiDoiLich
                     .xepGui(
@@ -234,8 +235,9 @@ class ThongBaoEmailCuocHop {
             String chuDe,
             String noiDung,
             TepThuMoi tep) {
-        if (!batGuiEmail)
+        if (!batGuiEmail) {
             return false;
+        }
         List<String> diaChi = nguoiNhan
                 .stream()
                 .map(NguoiDung::getEmail)
@@ -244,8 +246,9 @@ class ThongBaoEmailCuocHop {
                 .filter(email -> !email.toLowerCase(Locale.ROOT).endsWith(".invalid"))
                 .distinct()
                 .toList();
-        if (diaChi.isEmpty())
+        if (diaChi.isEmpty()) {
             return false;
+        }
 
         suKien.publishEvent(new EmailCanGui(lichHopId, diaChi, chuDe, noiDung, tep));
         return true;

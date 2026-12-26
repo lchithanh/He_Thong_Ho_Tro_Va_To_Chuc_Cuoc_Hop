@@ -5,7 +5,7 @@ import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.DeXuatCuocHop;
 import org.springframework.stereotype.Service;
 
-/** Updates the proposal snapshot and normalized time/participant collections. */
+/** Đồng bộ nội dung đề xuất với danh sách thời gian và thành phần tham dự. */
 @Service
 @lombok.RequiredArgsConstructor
 public class NoiDungDeXuatService {
@@ -68,8 +68,9 @@ public class NoiDungDeXuatService {
             String text,
             java.util.Set<Integer> daChon,
             boolean giuBanChupCu) {
-        if (ids == null)
+        if (ids == null) {
             return;
+        }
         var dong = text == null
                 ? java.util.List.<String>of()
                 : java.util.Arrays
@@ -77,14 +78,16 @@ public class NoiDungDeXuatService {
                         .filter(s -> !s.isBlank())
                         .map(String::strip)
                         .toList();
-        if (dong.size() != ids.size())
+        if (dong.size() != ids.size()) {
             throw new IllegalArgumentException("Danh sách thành phần không khớp");
+        }
         for (int i = 0; i < ids.size(); i++) {
             Integer id = ids.get(i);
             if (id == null)
                 continue; // Dòng chọn phòng ban, không phải định danh cá nhân.
-            if (!daChon.add(id))
+            if (!daChon.add(id)) {
                 throw new IllegalArgumentException("Một người không thể thuộc hai loại thành phần");
+            }
             if (giuBanChupCu)
                 continue; // Không thay đổi thành phần khi chỉ sửa thời gian/nội dung.
             var nd = nguoiDungRepository

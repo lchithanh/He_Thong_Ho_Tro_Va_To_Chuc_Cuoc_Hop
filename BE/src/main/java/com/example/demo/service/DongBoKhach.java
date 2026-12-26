@@ -55,8 +55,9 @@ public class DongBoKhach {
         } catch (org.springframework.messaging.MessagingException ignored) {
             /* Client tự đồng bộ định kỳ. */ }
         kenh.forEach((s, id) -> {
-            if (id.equals(e.khachId()))
+            if (id.equals(e.khachId())) {
                 gui(s, "refresh");
+            }
         });
     }
 

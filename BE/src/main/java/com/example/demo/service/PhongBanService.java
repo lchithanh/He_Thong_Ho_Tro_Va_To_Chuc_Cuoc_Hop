@@ -179,8 +179,9 @@ public class PhongBanService {
 
     private void ganTruongPhong(PhongBan phongBan, Integer nguoiDungId) {
         Integer nguoiCu = phongBan.getTruongPhongId();
-        if (Objects.equals(nguoiCu, nguoiDungId))
+        if (Objects.equals(nguoiCu, nguoiDungId)) {
             return;
+        }
         if (nguoiCu != null && phanCongThuKyRepository.existsById(nguoiCu)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

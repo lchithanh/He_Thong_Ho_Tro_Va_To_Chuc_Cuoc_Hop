@@ -80,9 +80,9 @@ public class DoiChieuBienBanService {
             while (dong.find())
                 dem++;
             String trangThai;
-            if (muc.batThuong())
+            if (muc.batThuong()) {
                 trangThai = "NGUON_BAT_THUONG";
-            else if (dem == 0)
+            } else if (dem == 0)
                 trangThai = "THIEU";
             else if (dem != 1)
                 trangThai = "TRUNG";
@@ -150,13 +150,15 @@ public class DoiChieuBienBanService {
     // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.
     private static boolean coDuDuLieuCoCauTruc(String vanBan, String chuan, String tienTo) {
         var dauKhoi = Pattern.compile("(?m)^" + Pattern.quote(tienTo) + ".*$").matcher(vanBan);
-        if (!dauKhoi.find())
+        if (!dauKhoi.find()) {
             return false;
+        }
         int batDau = dauKhoi.start();
         int ketThuc = vanBan.length();
         var dauKhoiKeTiep = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #[0-9]+:").matcher(vanBan);
-        if (dauKhoiKeTiep.find(batDau + 1))
+        if (dauKhoiKeTiep.find(batDau + 1)) {
             ketThuc = dauKhoiKeTiep.start();
+        }
 
         List<String> duLieuNguon = layDuLieuCoCauTruc(chuan);
         List<String> duLieuThucTe = layDuLieuCoCauTruc(vanBan.substring(batDau, ketThuc));
@@ -174,20 +176,23 @@ public class DoiChieuBienBanService {
 
     private static String chuanHoaDongDuLieu(String dong) {
         String s = dong == null ? "" : dong.strip().replaceFirst("^[-+•*]\\s*", "").strip();
-        if (s.isEmpty())
+        if (s.isEmpty()) {
             return null;
+        }
 
         Matcher thamGia = SO_NGUOI_BO_PHIEU.matcher(s);
-        if (thamGia.matches())
+        if (thamGia.matches()) {
             return "THAM_GIA:" + thamGia.group(1) + "/" + thamGia.group(2);
+        }
 
         Matcher phuongAn = PHUONG_AN_CO_DAU_HAI_CHAM.matcher(s);
-        if (phuongAn.matches())
+        if (phuongAn.matches()) {
             return duLieuPhuongAn(
                     phuongAn.group(1),
                     phuongAn.group(2),
                     phuongAn.group(3),
                     phuongAn.group(4));
+        }
 
         phuongAn = PHUONG_AN_DIEN_GIAI.matcher(s);
         if (phuongAn.matches()) {
@@ -200,50 +205,66 @@ public class DoiChieuBienBanService {
         }
 
         phuongAn = PHUONG_AN_DAO_CAU.matcher(s);
-        if (phuongAn.matches())
+        if (phuongAn.matches()) {
             return duLieuPhuongAn(
                     phuongAn.group(1),
                     phuongAn.group(2),
                     phuongAn.group(3),
                     phuongAn.group(4));
+        }
 
         String ketQua = chuanHoaChu(s);
-        if (ketQua.startsWith("hình thức bỏ phiếu:"))
+        if (ketQua.startsWith("hình thức bỏ phiếu:")) {
             return "HINH_THUC:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("lý do dừng:"))
+        }
+        if (ketQua.startsWith("lý do dừng:")) {
             return "LY_DO_DUNG:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.equals("dừng khi chưa hoàn tất; không công bố kết quả vòng"))
+        }
+        if (ketQua.equals("dừng khi chưa hoàn tất; không công bố kết quả vòng")) {
             return "BAU_DA_DUNG";
+        }
         if (ketQua.startsWith("kết quả chung cuộc:")
-                || ketQua.startsWith("kết quả vòng sau phân định:"))
+                || ketQua.startsWith("kết quả vòng sau phân định:")) {
             return ketQua;
-        if (ketQua.startsWith("phương án dẫn đầu:"))
+        }
+        if (ketQua.startsWith("phương án dẫn đầu:")) {
             return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("kết quả nghị quyết:"))
+        }
+        if (ketQua.startsWith("kết quả nghị quyết:")) {
             return "NGHI_QUYET:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("kết quả biểu quyết:"))
+        }
+        if (ketQua.startsWith("kết quả biểu quyết:")) {
             return "KET_QUA_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("hiệu lực phiên:"))
+        }
+        if (ketQua.startsWith("hiệu lực phiên:")) {
             return "HIEU_LUC_BQ:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("biểu quyết lại từ phiên #"))
+        }
+        if (ketQua.startsWith("biểu quyết lại từ phiên #")) {
             return ketQua;
-        if (ketQua.startsWith("phương án được chọn:"))
+        }
+        if (ketQua.startsWith("phương án được chọn:")) {
             return "DAN_DAU:" + khoaPhuongAn(s.substring(s.indexOf(':') + 1));
-        if (ketQua.startsWith("đồng phiếu"))
+        }
+        if (ketQua.startsWith("đồng phiếu")) {
             return "DONG_PHIEU";
-        if (ketQua.equals("kết quả cuối đã chốt"))
+        }
+        if (ketQua.equals("kết quả cuối đã chốt")) {
             return "KET_QUA_CUOI_DA_CHOT";
-        if (ketQua.startsWith("kết quả vòng đã chốt"))
+        }
+        if (ketQua.startsWith("kết quả vòng đã chốt")) {
             return "KET_QUA_VONG_DA_CHOT";
-        if (ketQua.equals("vòng phân định đã chốt"))
+        }
+        if (ketQua.equals("vòng phân định đã chốt")) {
             return "VONG_PHAN_DINH_DA_CHOT";
+        }
         return null;
     }
 
     private static String duLieuPhuongAn(String ten, String so, String dv, String hauTo) {
         String kq = khoaPhuongAn(ten) + ":" + so + ":" + donVi(dv);
-        if (!"LUOT_CHON".equals(donVi(dv)))
+        if (!"LUOT_CHON".equals(donVi(dv))) {
             return kq;
+        }
         // Giữ nhãn kết quả, kể cả nhãn lạ; số phiếu đúng không đủ chứng minh người trúng vòng.
         String nhan = chuanHoaChu(hauTo)
                 .replaceFirst("^[-—–]\\s*", "")

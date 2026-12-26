@@ -184,6 +184,7 @@ public class PheDuyetKeHoachService {
                     HttpStatus.CONFLICT,
                     "Yêu cầu chưa ở trạng thái đã duyệt");
         }
+        // Phân biệt bước duyệt trung gian với quyết định phê duyệt cuối cùng.
         if (laDuyetCapTrungGian(yeuCau)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -318,10 +319,11 @@ public class PheDuyetKeHoachService {
         boolean duocXem = phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")
                 || ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
                 || cacLanTrinh.stream().anyMatch(yc -> coQuyenXemYeuCau(yc, nguoiDungId));
-        if (!duocXem)
+        if (!duocXem) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem lịch sử kế hoạch này");
+        }
 
         if (cacLanTrinh.isEmpty()) {
             return List.of();
@@ -375,8 +377,9 @@ public class PheDuyetKeHoachService {
     @Transactional(readOnly = true)
     public List<KeHoachPheDuyetResponse> layHoSoCuaThuKyLanhDao(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        if (!phanQuyenCuocHopService.coVaiTro(nguoiDungId, "THU_KY"))
+        if (!phanQuyenCuocHopService.coVaiTro(nguoiDungId, "THU_KY")) {
             return List.of();
+        }
         return yeuCauPheDuyetRepository
                 .timTheoThuKyTiepNhan(
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
@@ -416,8 +419,9 @@ public class PheDuyetKeHoachService {
             lanSua = truoc;
             truoc = truoc.getYeuCauTruoc();
         }
-        if (truoc == null)
+        if (truoc == null) {
             return new DoiChieuLanTrinh("CHUA_TRA_LAI", null, null, null, null, null);
+        }
         if (!Objects.equals(cuocHopId, truoc.getCuocHop().getCuocHopId())
                 || truoc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP
                 || !coQuyenXemYeuCau(truoc, nguoiId)) {
@@ -480,8 +484,9 @@ public class PheDuyetKeHoachService {
     }
 
     private YeuCauPheDuyet layYeuCauKeHoach(Integer id) {
-        if (id == null)
+        if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu");
+        }
         return yeuCauPheDuyetRepository
                 .findById(id)
                 .filter(yc -> yc.getLoaiYeuCau() == LoaiYeuCau.KE_HOACH_CUOC_HOP)
@@ -502,10 +507,11 @@ public class PheDuyetKeHoachService {
     }
 
     private void kiemTraQuyenXemYeuCau(YeuCauPheDuyet yc, Integer id) {
-        if (!coQuyenXemYeuCau(yc, id))
+        if (!coQuyenXemYeuCau(yc, id)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem hồ sơ này");
+        }
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

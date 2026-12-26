@@ -42,8 +42,9 @@ public class TaiKhoanKhachService {
     // Caller holds the invitation transaction. Never rotate a permanent password on re-invite.
     String capTam(String email) {
         var c = repo.lock(email).orElseThrow();
-        if (c.password() != null && c.temporary() == null)
+        if (c.password() != null && c.temporary() == null) {
             return null;
+        }
         String pass = random(15);
         repo.capTam(encoder.encode(pass), c.id());
         return pass;
@@ -64,28 +65,32 @@ public class TaiKhoanKhachService {
                 || email.length() > 190
                 || pass == null
                 || pass.isBlank()
-                || pass.getBytes(StandardCharsets.UTF_8).length > 72)
+                || pass.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw tuChoi();
+        }
         var c = repo.lock(email).orElseThrow(TaiKhoanKhachService::tuChoi);
         var now = LocalDateTime.now();
         if (c.password() == null
                 || c.locked() != null && c.locked().isAfter(now)
-                || c.temporary() != null && !c.temporary().isAfter(now))
+                || c.temporary() != null && !c.temporary().isAfter(now)) {
             throw tuChoi();
+        }
         if (!encoder.matches(pass, c.password())) {
             repo.sai(c.id());
             throw tuChoi();
         }
         if (c.temporary() != null) {
-            if (moi == null)
+            if (moi == null) {
                 return new KetQua(null, true);
+            }
             if (moi.isBlank()
                     || moi.length() < 12
                     || moi.getBytes(StandardCharsets.UTF_8).length > 72
-                    || moi.equals(pass))
+                    || moi.equals(pass)) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Chọn mật khẩu khác, tối thiểu 12 ký tự và tối đa 72 byte.");
+            }
             repo.doi(encoder.encode(moi), c.id());
         }
         String key = random(32);
@@ -99,8 +104,9 @@ public class TaiKhoanKhachService {
     }
 
     public int chuPhien(String token) {
-        if (token == null || !token.matches("[A-Za-z0-9_-]{43}"))
+        if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) {
             throw tuChoi();
+        }
         return repo.chuPhien(hash(token)).orElseThrow(TaiKhoanKhachService::tuChoi);
     }
 

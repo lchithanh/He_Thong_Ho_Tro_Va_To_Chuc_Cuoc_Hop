@@ -17,8 +17,9 @@ final class ThaoTacLichHop {
     }
 
     static LocalDateTime hanPhanHoiDoiLich(LichHop lich) {
-        if (lich.getHanPhanHoiDoiLich() != null)
+        if (lich.getHanPhanHoiDoiLich() != null) {
             return lich.getHanPhanHoiDoiLich();
+        }
         LocalDateTime batDau = lich.getThoiGianBatDau();
         LichHop lichCu = lich.getLichThayThe();
         return lichCu != null && lichCu.getThoiGianBatDau().isBefore(batDau)
@@ -41,6 +42,7 @@ final class ThaoTacLichHop {
                     .plus(java.time.Duration.between(hienTai, gioSomNhat).dividedBy(2))
                     .withNano(0);
         }
+        // Hạn phản hồi phải nằm sau thời điểm hiện tại và trước giờ họp sớm nhất.
         if (!han.isAfter(hienTai) || !han.isBefore(gioSomNhat)) {
             throw new IllegalArgumentException(
                     "Hạn phản hồi phải sau hiện tại và trước giờ bắt đầu của lịch còn hiệu lực.");
@@ -53,11 +55,13 @@ final class ThaoTacLichHop {
     }
 
     static boolean phongSanSang(CuocHop hop, LichHop lich) {
-        if (lich == null)
+        if (lich == null) {
             return false;
+        }
         PhongHop phong = lich.getPhongHop();
-        if (phong == null)
+        if (phong == null) {
             return hop == null || !"TRUC_TIEP".equals(hop.getLoaiHinh());
+        }
         return "SAN_SANG".equals(phong.getTrangThai());
     }
 
@@ -160,8 +164,9 @@ final class ThaoTacLichHop {
     }
 
     static void dongLichThuocKeHoachBiTuChoi(LichHop lich) {
-        if (dangDeXuat(lich))
+        if (dangDeXuat(lich)) {
             lich.setTrangThai("TU_CHOI");
+        }
     }
 
     static void boLichBiTuChoi(LichHop lich, String lyDo) {

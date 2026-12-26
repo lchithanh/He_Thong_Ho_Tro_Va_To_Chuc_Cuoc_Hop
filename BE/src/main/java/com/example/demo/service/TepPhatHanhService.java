@@ -53,10 +53,11 @@ public class TepPhatHanhService {
                         hopId,
                         nd,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        TrangThai.DA_DUYET))
+                        TrangThai.DA_DUYET)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền đọc văn bản");
+        }
         return banDaPhatHanh(hop, loai, nguoi);
     }
 
@@ -109,25 +110,29 @@ public class TepPhatHanhService {
                                 hop.getCuocHopId(),
                                 nguoiChiaSe,
                                 LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                                TrangThai.DA_DUYET))
+                                TrangThai.DA_DUYET)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền đọc văn bản");
+        }
         var ban = banDaPhatHanh(hop, loai, null);
         int v = ban.hl().phienBan();
-        if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe))
+        if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
+        }
         if (!"HIEN_HANH".equals(ban.hl().trangThai())
                 || ban
                         .hl()
                         .lichSu()
                         .stream()
-                        .noneMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null))
+                        .noneMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null)) {
             throw khongTimThay();
+        }
         return v;
     }
 
     byte[] taiChoKhach(CuocHop hop, String loai, int v) {
-        if (banPdfHienHanh(hop, loai, null) != v)
+        if (banPdfHienHanh(hop, loai, null) != v) {
             throw khongTimThay();
+        }
         var pdf = banDaPhatHanh(hop, loai, null)
                 .hl()
                 .lichSu()
@@ -197,16 +202,19 @@ public class TepPhatHanhService {
     @Transactional(rollbackFor = IOException.class)
     public void luu(int hopId, String loai, int nd, int v, MultipartFile tep) throws IOException {
         var ban = doc(hopId, loai, nd, true);
-        if (!duocGhi(ban, nd))
+        if (!duocGhi(ban, nd)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền tải lên");
-        if (v != ban.hl().phienBan() || !"HIEN_HANH".equals(ban.hl().trangThai()))
+        }
+        if (v != ban.hl().phienBan() || !"HIEN_HANH".equals(ban.hl().trangThai())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Phiên bản đã thay đổi hoặc bị thu hồi");
-        if (ban.hl().lichSu().stream().anyMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null))
+        }
+        if (ban.hl().lichSu().stream().anyMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Phiên bản đã có PDF chính thức");
+        }
         kiemTraPdf(tep);
         var meta = kho.luu(ban.hop(), ban.nguoi(), loai, tep);
         var pdf = new LichSuVanBanPhatHanh.PdfChinhThuc(
@@ -228,8 +236,9 @@ public class TepPhatHanhService {
     }
 
     static byte[] kiemTraPdf(MultipartFile tep) throws IOException {
-        if (tep == null)
+        if (tep == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn tệp PDF");
+        }
         var ten = tep.getOriginalFilename();
         if (ten == null
                 || ten.length() > 180
@@ -238,20 +247,22 @@ public class TepPhatHanhService {
                 || ten.chars().anyMatch(Character::isISOControl)
                 || !ten.toLowerCase(Locale.ROOT).endsWith(".pdf")
                 || tep.isEmpty()
-                || tep.getSize() > 10 * 1024 * 1024)
+                || tep.getSize() > 10 * 1024 * 1024) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chọn PDF tối đa 10 MB, tên tối đa 180 ký tự");
+        }
         var data = tep.getBytes();
         int start = Math.max(0, data.length - 1024);
         if (data.length < 12
                 || !new String(data, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-")
                 || !new String(data, start, data.length - start, StandardCharsets.US_ASCII)
                         .stripTrailing()
-                        .endsWith("%%EOF"))
+                        .endsWith("%%EOF")) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Tệp không có định dạng PDF hợp lệ");
+        }
         return data;
     }
 }

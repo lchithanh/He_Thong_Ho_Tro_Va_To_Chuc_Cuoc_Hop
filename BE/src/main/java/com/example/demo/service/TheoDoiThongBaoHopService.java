@@ -31,10 +31,11 @@ public class TheoDoiThongBaoHopService {
                                 "Không tìm thấy cuộc họp"));
         var thuKy = dieuKien.thuKyToChuc(hop);
         if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)
-                && (thuKy == null || !Objects.equals(thuKy.getNguoiDungId(), actor)))
+                && (thuKy == null || !Objects.equals(thuKy.getNguoiDungId(), actor))) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Chỉ chủ trì và thư ký tổ chức được theo dõi thông báo");
+        }
         return repository
                 .findByCuocHop_CuocHopId(id)
                 .stream()

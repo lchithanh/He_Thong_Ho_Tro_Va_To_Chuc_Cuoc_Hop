@@ -78,38 +78,44 @@ public class TepDieuChinhVanBanService {
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy tệp phiên bản"));
         var tep = luuTaiLieu.docTep(tl, thuMuc(loai));
-        if (!sha256(tep.noiDung()).equals(meta.sha256()))
+        if (!sha256(tep.noiDung()).equals(meta.sha256())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Tệp không khớp mã kiểm tra của phiên bản");
+        }
         return tep;
     }
 
     static byte[] kiemTra(MultipartFile file) {
-        if (file == null || file.isEmpty() || file.getSize() > 10L * 1024 * 1024)
+        if (file == null || file.isEmpty() || file.getSize() > 10L * 1024 * 1024) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Chọn 1 tệp PDF hoặc DOCX tối đa 10 MB");
+        }
         String ten = file.getOriginalFilename();
         if (ten == null
                 || ten.length() > 180
                 || ten.contains("/")
                 || ten.contains("\\")
-                || ten.chars().anyMatch(Character::isISOControl))
+                || ten.chars().anyMatch(Character::isISOControl)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Tên tệp không hợp lệ (tối đa 180 ký tự)");
+        }
         String lower = ten.toLowerCase(Locale.ROOT);
         try {
-            if (lower.endsWith(".pdf"))
+            if (lower.endsWith(".pdf")) {
                 return TepPhatHanhService.kiemTraPdf(file);
-            if (!lower.endsWith(".docx"))
+            }
+            if (!lower.endsWith(".docx")) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Chỉ hỗ trợ PDF hoặc Word (.docx)");
+            }
             byte[] data = file.getBytes();
-            if (data.length > 10L * 1024 * 1024)
+            if (data.length > 10L * 1024 * 1024) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tệp vượt quá 10 MB");
+            }
             // Kiểm tra cấu trúc gói Word, không phân tích XML hoặc chạy macro.
             boolean contentTypes = false, document = false;
             int entries = 0;
@@ -118,27 +124,30 @@ public class TepDieuChinhVanBanService {
             try (var zip = new ZipInputStream(new ByteArrayInputStream(data))) {
                 for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
                     if (++entries > 2048
-                            || entry.getName().toLowerCase(Locale.ROOT).endsWith("vbaproject.bin"))
+                            || entry.getName().toLowerCase(Locale.ROOT).endsWith("vbaproject.bin")) {
                         throw new ResponseStatusException(
                                 HttpStatus.BAD_REQUEST,
                                 "Gói DOCX không được hỗ trợ");
+                    }
                     contentTypes |= "[Content_Types].xml".equals(entry.getName())
                             && !entry.isDirectory();
                     document |= "word/document.xml".equals(entry.getName()) && !entry.isDirectory();
                     int n;
                     while ((n = zip.read(buffer)) != -1) {
                         expanded += n;
-                        if (expanded > 50L * 1024 * 1024)
+                        if (expanded > 50L * 1024 * 1024) {
                             throw new ResponseStatusException(
                                     HttpStatus.BAD_REQUEST,
                                     "Gói DOCX giải nén quá lớn");
+                        }
                     }
                 }
             }
-            if (!contentTypes || !document)
+            if (!contentTypes || !document) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Tệp không có cấu trúc Word DOCX hợp lệ");
+            }
             return data;
         } catch (IOException e) {
             throw new ResponseStatusException(

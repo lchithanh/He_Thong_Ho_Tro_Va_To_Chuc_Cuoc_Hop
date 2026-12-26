@@ -129,8 +129,9 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public TrangThaiVanBan layTrangThaiVanBan(CuocHop cuocHop) {
-        if (!ThaoTacCuocHop.daKetThuc(cuocHop))
+        if (!ThaoTacCuocHop.daKetThuc(cuocHop)) {
             return new TrangThaiVanBan(null, null);
+        }
         Integer cuocHopId = cuocHop.getCuocHopId();
         return new TrangThaiVanBan(
                 bienBanCuocHopRepository
@@ -152,8 +153,9 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public boolean laThuKyDuocBanGiaoHoSo(CuocHop cuocHop, Integer nguoiDungId) {
-        if (!daDenGiaiDoanToChuc(cuocHop))
+        if (!daDenGiaiDoanToChuc(cuocHop)) {
             return false;
+        }
 
         YeuCauPheDuyet yeuCau = layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         if (yeuCau == null || yeuCau.getTrangThai() != TrangThai.DA_DUYET) {
@@ -196,8 +198,9 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public boolean laThuKyThamGia(Integer cuocHopId, Integer nguoiDungId) {
-        if (cuocHopId == null || nguoiDungId == null)
+        if (cuocHopId == null || nguoiDungId == null) {
             return false;
+        }
 
         return laThuKyBanDau(cuocHopId, nguoiDungId)
                 || coVaiTro(cuocHopId, nguoiDungId, "THU_KY_LANH_DAO")

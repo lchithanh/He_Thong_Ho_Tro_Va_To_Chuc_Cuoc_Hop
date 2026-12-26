@@ -69,15 +69,17 @@ public class DuyetSauPhatHanhService {
     }
 
     private static void daPhatHanh(String state) {
-        if (!"DA_PHAT_HANH".equals(state))
+        if (!"DA_PHAT_HANH".equals(state)) {
             throw new ResponseStatusException(CONFLICT, "Văn bản chưa phát hành");
+        }
     }
 
     @Transactional(readOnly = true)
     public List<Moc> xem(Integer id, String loai, Integer user) {
         var q = vanBan.quyen(id, user);
-        if (!q.dieuChinh() && !q.deNghi())
+        if (!q.dieuChinh() && !q.deNghi()) {
             throw new ResponseStatusException(FORBIDDEN);
+        }
         return mo(id, loai).doc();
     }
 
@@ -92,97 +94,108 @@ public class DuyetSauPhatHanhService {
     }
 
     private static String batBuoc(String s, int max) {
-        if (s == null || s.isBlank() || s.length() > max)
+        if (s == null || s.isBlank() || s.length() > max) {
             throw new ResponseStatusException(
                     BAD_REQUEST,
                     "Thiếu nội dung hoặc vượt giới hạn " + max + " ký tự");
+        }
         return s.strip();
     }
 
     @Transactional
-    public KetQua gui(Integer id, String loai, Integer user, Lenh l, MultipartFile tep) {
+    public KetQua gui(Integer id, String loai, Integer nguoiDungId, Lenh lenh, MultipartFile tep) {
         var hop = meetings
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
-        var nguoi = users.layTaiKhoanHoatDong(user);
-        boolean chuTri = ThaoTacCuocHop.laNguoiChuTri(hop, user);
-        if (!chuTri && !phanCong.laThuKyDuocBanGiaoHoSo(hop, user))
+        var nguoi = users.layTaiKhoanHoatDong(nguoiDungId);
+        boolean chuTri = ThaoTacCuocHop.laNguoiChuTri(hop, nguoiDungId);
+        if (!chuTri && !phanCong.laThuKyDuocBanGiaoHoSo(hop, nguoiDungId)) {
             throw new ResponseStatusException(FORBIDDEN);
-        var hs = mo(id, loai);
-        var ds = new ArrayList<>(hs.doc());
-        var cu = ds.isEmpty() ? null : ds.getLast();
-        if (!Objects.equals(l.phienBan(), hs.hl().phienBan())
-                || !Objects.equals(l.maMoc(), cu == null ? null : cu.maMoc()))
+        }
+        var hoSo = mo(id, loai);
+        var lichSu = new ArrayList<>(hoSo.doc());
+        var mocCuoi = lichSu.isEmpty() ? null : lichSu.getLast();
+        // Cả phiên bản văn bản và mốc xử lý phải khớp với lúc người dùng mở hồ sơ.
+        if (!Objects.equals(lenh.phienBan(), hoSo.hl().phienBan())
+                || !Objects.equals(lenh.maMoc(), mocCuoi == null ? null : mocCuoi.maMoc())) {
             throw new ResponseStatusException(
                     CONFLICT,
                     "Hồ sơ đã thay đổi. Hãy tải lại trước khi xử lý.");
-        String state;
+        }
+        String trangThaiMoi;
         try {
-            state = QuyTrinhSauPhatHanh
-                    .chuyen(cu == null ? null : cu.trangThai(), chuTri, l.hanhDong());
+            trangThaiMoi = QuyTrinhSauPhatHanh
+                    .chuyen(mocCuoi == null ? null : mocCuoi.trangThai(), chuTri, lenh.hanhDong());
         } catch (IllegalStateException ex) {
             throw new ResponseStatusException(CONFLICT, ex.getMessage());
         }
-        boolean moi = cu == null || QuyTrinhSauPhatHanh.daXong(cu.trangThai());
-        String tacVu = moi ? batBuoc(l.thaoTac(), 30) : cu.thaoTac();
-        if (!Set.of("THU_HOI", "DINH_CHINH", "THAY_THE").contains(tacVu))
+        boolean taoYeuCauMoi = mocCuoi == null || QuyTrinhSauPhatHanh.daXong(mocCuoi.trangThai());
+        String tacVu = taoYeuCauMoi ? batBuoc(lenh.thaoTac(), 30) : mocCuoi.thaoTac();
+        if (!Set.of("THU_HOI", "DINH_CHINH", "THAY_THE").contains(tacVu)) {
             throw new ResponseStatusException(BAD_REQUEST, "Thao tác không hợp lệ");
-        if (!moi && (cu.phienBan() != hs.hl().phienBan() || !tacVu.equals(l.thaoTac())))
+        }
+        if (!taoYeuCauMoi && (mocCuoi.phienBan() != hoSo.hl().phienBan() || !tacVu.equals(lenh.thaoTac()))) {
             throw new ResponseStatusException(
                     CONFLICT,
                     "Yêu cầu khác phiên bản hoặc loại điều chỉnh");
-        if ("DA_THU_HOI".equals(hs.hl().trangThai()) && !"THAY_THE".equals(tacVu))
+        }
+        if ("DA_THU_HOI".equals(hoSo.hl().trangThai()) && !"THAY_THE".equals(tacVu)) {
             throw new ResponseStatusException(CONFLICT, "Văn bản đã thu hồi chỉ được thay thế");
-        boolean trinh = "TRINH".equals(l.hanhDong());
-        if (tep != null && !trinh)
+        }
+        boolean trinh = "TRINH".equals(lenh.hanhDong());
+        if (tep != null && !trinh) {
             throw new ResponseStatusException(BAD_REQUEST, "Chỉ thư ký trình tệp");
-        var lyDo = moi || trinh ? batBuoc(l.lyDo(), 1000) : cu.lyDo();
-        String ten = moi ? null : cu.tieuDe();
-        String body = moi ? null : cu.noiDung();
-        var meta = moi ? null : cu.tep();
+        }
+        var lyDo = taoYeuCauMoi || trinh ? batBuoc(lenh.lyDo(), 1000) : mocCuoi.lyDo();
+        String ten = taoYeuCauMoi ? null : mocCuoi.tieuDe();
+        String noiDung = taoYeuCauMoi ? null : mocCuoi.noiDung();
+        var meta = taoYeuCauMoi ? null : mocCuoi.tep();
         if (trinh) {
             if (!"THU_HOI".equals(tacVu)) {
-                ten = batBuoc(l.tieuDe(), 255);
-                body = batBuoc(l.noiDung(), 200000);
+                ten = batBuoc(lenh.tieuDe(), 255);
+                noiDung = batBuoc(lenh.noiDung(), 200000);
             }
             meta = tep == null ? null : files.luu(hop, nguoi, loai, tep);
         }
-        String yKien = Set.of("TRA_LAI", "TU_CHOI", "HUY").contains(l.hanhDong())
-                ? batBuoc(l.lyDo(), 1000)
+        String yKien = Set.of("TRA_LAI", "TU_CHOI", "HUY").contains(lenh.hanhDong())
+                ? batBuoc(lenh.lyDo(), 1000)
                 : null;
         LichSuVanBanPhatHanh.HieuLuc ketQua = null;
-        if ("DA_DUYET".equals(state)) {
-            if (user.equals(cu.nguoiId()) || !phanCong.laThuKyDuocBanGiaoHoSo(hop, cu.nguoiId()))
+        // Kiểm tra lại người trình và tệp đã lưu trước khi đổi hiệu lực văn bản.
+        if ("DA_DUYET".equals(trangThaiMoi)) {
+            if (nguoiDungId.equals(mocCuoi.nguoiId()) || !phanCong.laThuKyDuocBanGiaoHoSo(hop, mocCuoi.nguoiId())) {
                 throw new ResponseStatusException(CONFLICT, "Cần thư ký phụ trách trình lại");
-            if (meta != null)
+            }
+            if (meta != null) {
                 files.tai(id, loai, meta);
+            }
             ketQua = vanBan
                     .apDung(
                             id,
                             loai,
-                            user,
-                            new YeuCau(tacVu, lyDo, ten, body, l.phienBan()),
+                            nguoiDungId,
+                            new YeuCau(tacVu, lyDo, ten, noiDung, lenh.phienBan()),
                             null,
                             meta);
         } else {
-            bao(hop, user, chuTri, loai, state, yKien == null ? lyDo : yKien);
-            realtime.baoCuocHop(hop, user);
+            bao(hop, nguoiDungId, chuTri, loai, trangThaiMoi, yKien == null ? lyDo : yKien);
+            realtime.baoCuocHop(hop, nguoiDungId);
         }
         var moc = new Moc(
                 UUID.randomUUID().toString(),
-                state,
-                l.phienBan(),
+                trangThaiMoi,
+                lenh.phienBan(),
                 tacVu,
                 lyDo,
                 ten,
-                body,
+                noiDung,
                 yKien,
-                user,
+                nguoiDungId,
                 nguoi.getHoTen(),
                 LocalDateTime.now().toString(),
                 meta);
-        ds.add(moc);
-        hs.luu().accept(JSON.writeValueAsString(ds));
+        lichSu.add(moc);
+        hoSo.luu().accept(JSON.writeValueAsString(lichSu));
         return new KetQua(moc, ketQua);
     }
 
@@ -199,11 +212,13 @@ public class DuyetSauPhatHanhService {
             nhan = lan != null && lan.getThuKyBanGiao() != null
                     ? lan.getThuKyBanGiao()
                     : phanCong.layThuKyBanDau(hop.getCuocHopId());
-            if (nhan == null || !phanCong.laThuKyDuocBanGiaoHoSo(hop, nhan.getNguoiDungId()))
+            if (nhan == null || !phanCong.laThuKyDuocBanGiaoHoSo(hop, nhan.getNguoiDungId())) {
                 throw new ResponseStatusException(CONFLICT, "Chưa có thư ký phụ trách hồ sơ");
+            }
         }
-        if (nhan == null || user.equals(nhan.getNguoiDungId()))
+        if (nhan == null || user.equals(nhan.getNguoiDungId())) {
             throw new ResponseStatusException(CONFLICT, "Thiếu người nhận phù hợp");
+        }
         users.layTaiKhoanHoatDong(nhan.getNguoiDungId());
         String title = switch (state) {
         case "CHO_TIEP_NHAN" -> "Chủ trì yêu cầu xử lý";

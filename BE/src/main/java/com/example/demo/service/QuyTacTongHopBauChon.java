@@ -24,8 +24,9 @@ final class QuyTacTongHopBauChon {
                 .stream()
                 .anyMatch(
                         u -> u.ungVienId() == null || u.soLuotChon() == null || u.soLuotChon() < 0)
-                || ids(luot).size() != luot.ungVien().size())
+                || ids(luot).size() != luot.ungVien().size()) {
             throw new IllegalArgumentException("Dữ liệu ứng viên/lượt chọn không hợp lệ");
+        }
         return QuyTacKiemPhieuBau.tinh(luot.ungVien(), luot.vong().soNguoiDuocChon());
     }
 
@@ -38,35 +39,40 @@ final class QuyTacTongHopBauChon {
     }
 
     static KetQuaVong tongHopVong(List<Luot> cacLuot) {
-        if (cacLuot.isEmpty())
+        if (cacLuot.isEmpty()) {
             throw new IllegalArgumentException("Thiếu lượt bầu");
+        }
         int soVong = cacLuot.get(0).vong().soVong();
         var theoId = new HashMap<Integer, Luot>();
         for (Luot l : cacLuot) {
-            if (l.vong().soVong() != soVong || theoId.put(l.vong().vongBauId(), l) != null)
+            if (l.vong().soVong() != soVong || theoId.put(l.vong().vongBauId(), l) != null) {
                 return loi(soVong, null, List.of(), "Có lượt trùng hoặc khác vòng");
+            }
         }
         var roots = cacLuot
                 .stream()
                 .filter(l -> !theoId.containsKey(l.vong().vongTruocId()))
                 .toList();
-        if (roots.size() != 1)
+        if (roots.size() != 1) {
             return loi(soVong, null, List.of(), "Không xác định được một vòng gốc");
+        }
         Luot goc = roots.get(0), hienTai = goc;
         Integer gocId = goc.vong().vongBauId();
         List<Integer> daDuyet = new ArrayList<>();
         Map<Integer, NguoiTrungVong> daChon = new LinkedHashMap<>();
         while (true) {
             Vong v = hienTai.vong();
-            if (daDuyet.contains(v.vongBauId()))
+            if (daDuyet.contains(v.vongBauId())) {
                 return loi(soVong, gocId, List.copyOf(daDuyet), "Chuỗi phân định bị lặp");
+            }
             daDuyet.add(v.vongBauId());
             var con = cacLuot
                     .stream()
                     .filter(l -> Objects.equals(l.vong().vongTruocId(), v.vongBauId()))
                     .toList();
-            if (con.size() > 1)
+            if (con.size() > 1) {
                 return loi(soVong, gocId, List.copyOf(daDuyet), "Một lượt có nhiều lượt phân định");
+            }
             String tt = v.trangThai();
             if ("DA_HUY".equals(tt)) {
                 // Việc dừng cả cuộc bầu có thể làm nhiều lượt trong cùng chuỗi chuyển DA_HUY.
@@ -79,12 +85,13 @@ final class QuyTacTongHopBauChon {
                         null);
             }
             if ("NHAP".equals(tt) || "DANG_MO".equals(tt)) {
-                if (!con.isEmpty() || daDuyet.size() != cacLuot.size())
+                if (!con.isEmpty() || daDuyet.size() != cacLuot.size()) {
                     return loi(
                             soVong,
                             gocId,
                             List.copyOf(daDuyet),
                             "Có lượt sau khi lượt trước chưa đóng");
+                }
                 return new KetQuaVong(
                         soVong,
                         gocId,
@@ -93,8 +100,9 @@ final class QuyTacTongHopBauChon {
                         List.copyOf(daDuyet),
                         null);
             }
-            if (!List.of("DA_CHOT", "CHO_PHAN_DINH").contains(tt))
+            if (!List.of("DA_CHOT", "CHO_PHAN_DINH").contains(tt)) {
                 return loi(soVong, gocId, List.copyOf(daDuyet), "Trạng thái lượt không hợp lệ");
+            }
             QuyTacKiemPhieuBau.KetQua k;
             try {
                 k = ketQuaLuot(hienTai);
@@ -109,24 +117,26 @@ final class QuyTacTongHopBauChon {
                                     new NguoiTrungVong(
                                             u.ungVienId(),
                                             u.hoTen(),
-                                            v.vongBauId())) != null)
+                                            v.vongBauId())) != null) {
                         return loi(
                                 soVong,
                                 gocId,
                                 List.copyOf(daDuyet),
                                 "Ứng viên đã chọn không được phân định lại");
+                    }
                 }
             }
             if (k.soSuatConLai() == 0) {
                 if (!"DA_CHOT".equals(tt)
                         || !con.isEmpty()
                         || daDuyet.size() != cacLuot.size()
-                        || daChon.size() != goc.vong().soNguoiDuocChon())
+                        || daChon.size() != goc.vong().soNguoiDuocChon()) {
                     return loi(
                             soVong,
                             gocId,
                             List.copyOf(daDuyet),
                             "Số suất hoặc chuỗi phân định không khớp");
+                }
                 return new KetQuaVong(
                         soVong,
                         gocId,
@@ -135,12 +145,13 @@ final class QuyTacTongHopBauChon {
                         List.copyOf(daDuyet),
                         null);
             }
-            if (con.isEmpty())
+            if (con.isEmpty()) {
                 return loi(
                         soVong,
                         gocId,
                         List.copyOf(daDuyet),
                         "Thiếu lượt bầu phụ cho ứng viên đồng phiếu");
+            }
             var tie = k
                     .ungVien()
                     .stream()
@@ -150,12 +161,13 @@ final class QuyTacTongHopBauChon {
             Luot phu = con.get(0);
             if (phu.vong().soNguoiDuocChon() != k.soSuatConLai()
                     || !ids(phu).equals(tie)
-                    || ids(phu).size() != phu.ungVien().size())
+                    || ids(phu).size() != phu.ungVien().size()) {
                 return loi(
                         soVong,
                         gocId,
                         List.copyOf(daDuyet),
                         "Danh sách ứng viên hoặc số suất bầu phụ không khớp");
+            }
             hienTai = phu;
         }
     }
@@ -174,14 +186,17 @@ final class QuyTacTongHopBauChon {
                 .stream()
                 .map(QuyTacTongHopBauChon::tongHopVong)
                 .toList();
-        if (ds.isEmpty())
+        if (ds.isEmpty()) {
             return new KetQuaCuocBau(ds, false, List.of(), null);
+        }
         KetQuaVong truoc = null;
         for (KetQuaVong k : ds) {
-            if (k.loi() != null)
+            if (k.loi() != null) {
                 return new KetQuaCuocBau(ds, false, List.of(), k.loi());
-            if (k.soVong() != (truoc == null ? 1 : truoc.soVong() + 1))
+            }
+            if (k.soVong() != (truoc == null ? 1 : truoc.soVong() + 1)) {
                 return new KetQuaCuocBau(ds, false, List.of(), "Thiếu vòng chính theo cấu hình");
+            }
             Luot goc = nhom
                     .get(k.soVong())
                     .stream()
@@ -199,19 +214,22 @@ final class QuyTacTongHopBauChon {
                                                             .nguoiDuocChon()
                                                             .stream()
                                                             .map(NguoiTrungVong::ungVienId)
-                                                            .collect(Collectors.toSet())))))
+                                                            .collect(Collectors.toSet()))))) {
                 return new KetQuaCuocBau(
                         ds,
                         false,
                         List.of(),
                         "Ứng viên hoặc liên kết vòng kế tiếp không khớp");
+            }
             truoc = k;
         }
-        if (soVongCauHinh < ds.size())
+        if (soVongCauHinh < ds.size()) {
             return new KetQuaCuocBau(ds, false, List.of(), "Số vòng vượt cấu hình");
+        }
         boolean tatCaChot = ds.stream().allMatch(k -> "DA_CHOT".equals(k.trangThai()));
-        if (tatCaChot && ds.size() != soVongCauHinh)
+        if (tatCaChot && ds.size() != soVongCauHinh) {
             return new KetQuaCuocBau(ds, false, List.of(), "Thiếu vòng tiếp theo theo cấu hình");
+        }
         return new KetQuaCuocBau(
                 ds,
                 tatCaChot,

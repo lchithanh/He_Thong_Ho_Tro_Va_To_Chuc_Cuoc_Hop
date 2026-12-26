@@ -478,8 +478,9 @@ public class DeXuatCuocHopService {
             TaoDeXuatCuocHopRequest request,
             CuocHop hop,
             boolean lanhDao) {
-        if (request.getNhomThamDuId() == null)
+        if (request.getNhomThamDuId() == null) {
             return;
+        }
         throw new ResponseStatusException(
                 HttpStatus.GONE,
                 "Không còn hỗ trợ chỉ định nhóm cho cuộc họp mới");

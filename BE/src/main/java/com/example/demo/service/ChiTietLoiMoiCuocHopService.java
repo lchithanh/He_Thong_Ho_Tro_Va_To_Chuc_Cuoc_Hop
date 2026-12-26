@@ -122,8 +122,9 @@ public class ChiTietLoiMoiCuocHopService {
     private TomTat tomTat(ThanhVienCuocHop thanhVien, boolean coTheXem) {
         var cuocHop = thanhVien.getCuocHop();
         LichHop lich = ThaoTacCuocHop.lichHienHanh(cuocHop);
-        if (lich == null)
+        if (lich == null) {
             lich = lichDaCongBoBiHuy(thanhVien);
+        }
         boolean hopDaHuy = "DA_HUY".equals(cuocHop.getTrangThai());
         boolean coThePhanHoi = !hopDaHuy
                 && QuyTacLoiMoiHop.coThePhanHoi(thanhVien)

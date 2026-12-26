@@ -67,15 +67,17 @@ public final class LichSuVanBanPhatHanh {
     }
 
     public static List<Lan> doc(String duLieu) {
-        if (duLieu == null || duLieu.isBlank())
+        if (duLieu == null || duLieu.isBlank()) {
             return List.of();
+        }
         return List.copyOf(Arrays.asList(JSON.readValue(duLieu, Lan[].class)));
     }
 
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {
         var ds = doc(duLieu);
-        if (ds.isEmpty())
+        if (ds.isEmpty()) {
             return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, ds);
+        }
         var moi = ds.getLast();
         boolean thuHoi = "THU_HOI".equals(moi.thaoTac());
         return new HieuLuc(
@@ -93,8 +95,9 @@ public final class LichSuVanBanPhatHanh {
             LocalDateTime ngay,
             Integer nguoiId,
             String hoTen) {
-        if (!doc(duLieu).isEmpty())
+        if (!doc(duLieu).isEmpty()) {
             return duLieu;
+        }
         return JSON
                 .writeValueAsString(
                         List
@@ -123,9 +126,10 @@ public final class LichSuVanBanPhatHanh {
         var moc = ds.getLast();
         if (moc.phienBan() != phienBan
                 || "THU_HOI".equals(moc.thaoTac())
-                || moc.pdfChinhThuc() != null)
+                || moc.pdfChinhThuc() != null) {
             throw new IllegalStateException(
                     "Không thể ghi đè PDF hoặc gắn PDF vào phiên bản không hiện hành");
+        }
         ds
                 .set(
                         ds.size() - 1,
@@ -152,7 +156,7 @@ public final class LichSuVanBanPhatHanh {
             String tenNguoiPhatHanh,
             Lan moi) {
         List<Lan> ds = new ArrayList<>(doc(duLieu));
-        if (ds.isEmpty())
+        if (ds.isEmpty()) {
             ds
                     .add(
                             new Lan(
@@ -164,6 +168,7 @@ public final class LichSuVanBanPhatHanh {
                                     nguoiPhatHanhId,
                                     tenNguoiPhatHanh,
                                     ngayPhatHanh == null ? null : ngayPhatHanh.toString()));
+        }
         ds.add(moi);
         return JSON.writeValueAsString(ds);
     }

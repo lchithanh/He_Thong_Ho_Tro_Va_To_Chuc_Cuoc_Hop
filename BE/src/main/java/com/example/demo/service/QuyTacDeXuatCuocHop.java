@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
 
-/** Validation shared by creating, editing and submitting a proposal. */
+/** Dùng chung quy tắc kiểm tra khi tạo, sửa và trình đề xuất. */
 final class QuyTacDeXuatCuocHop {
     private QuyTacDeXuatCuocHop() {
     }

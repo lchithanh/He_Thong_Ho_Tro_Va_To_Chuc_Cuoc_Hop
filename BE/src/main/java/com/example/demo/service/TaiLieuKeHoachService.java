@@ -68,16 +68,19 @@ public class TaiLieuKeHoachService {
         NguoiDung nguoi = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
         CuocHop ch = timCuocHop(cuocHopId, true);
         kiemTraQuyenSua(ch, nguoiId);
-        if (file == null || file.isEmpty())
+        if (file == null || file.isEmpty()) {
             throw loi(HttpStatus.BAD_REQUEST, "Vui lòng chọn tệp");
-        if (file.getSize() > TOI_DA)
+        }
+        if (file.getSize() > TOI_DA) {
             throw loi(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp không được vượt quá 10 MB");
+        }
         String ten = tenAnToan(file.getOriginalFilename());
         String duoi = ten.contains(".")
                 ? ten.substring(ten.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)
                 : "";
-        if (!DINH_DANG.contains(duoi))
+        if (!DINH_DANG.contains(duoi)) {
             throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ PDF, Word và Excel");
+        }
         Path daTao = null;
         try {
             Path root = thuMuc();
@@ -89,16 +92,18 @@ public class TaiLieuKeHoachService {
                     .registerSynchronization(new TransactionSynchronization() {
                         @Override
                         public void afterCompletion(int status) {
-                            if (status == STATUS_ROLLED_BACK)
+                            if (status == STATUS_ROLLED_BACK) {
                                 donTep(fileMoi);
+                            }
                         }
                     });
             try (InputStream in = file.getInputStream()) {
                 // Chỉ ghi đè tệp rỗng vừa được tạo riêng bởi thao tác này.
                 Files.copy(in, fileMoi, StandardCopyOption.REPLACE_EXISTING);
             }
-            if (Files.size(fileMoi) > TOI_DA)
+            if (Files.size(fileMoi) > TOI_DA) {
                 throw loi(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp vượt quá 10 MB");
+            }
             kiemTraDinhDangThucTe(fileMoi, duoi);
             TaiLieuCuocHop tl = new TaiLieuCuocHop();
             tl.setCuocHop(ch);
@@ -233,8 +238,9 @@ public class TaiLieuKeHoachService {
             List<Integer> ids) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
         kiemTraQuyenSua(ch, nguoiId);
-        if (ids == null || ids.isEmpty())
+        if (ids == null || ids.isEmpty()) {
             return List.of();
+        }
         if (ids.size() > SO_TEP_TOI_DA_MOI_LAN_TRINH) {
             throw loi(HttpStatus.BAD_REQUEST, "Mỗi lần trình tối đa 20 tài liệu");
         }
@@ -249,8 +255,9 @@ public class TaiLieuKeHoachService {
             TaiLieuCuocHop tl = timTaiLieu(ch.getCuocHopId(), id);
             Path path = duongDanTrongThuMuc(tl, true);
             try {
-                if (Files.size(path) > TOI_DA)
+                if (Files.size(path) > TOI_DA) {
                     throw loi(HttpStatus.PAYLOAD_TOO_LARGE, "Tài liệu đính kèm vượt quá 10 MB");
+                }
             } catch (IOException ex) {
                 throw new ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR,
@@ -352,8 +359,9 @@ public class TaiLieuKeHoachService {
                         && nguoiId.equals(yc.getNguoiDuyet().getNguoiDungId()))
                 || (yc.getThuKyTiepNhan() != null
                         && nguoiId.equals(yc.getThuKyTiepNhan().getNguoiDungId()));
-        if (!duocXem)
+        if (!duocXem) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền xem tài liệu của lần trình này");
+        }
     }
 
     private CuocHop timCuocHop(Integer id, boolean khoa) {
@@ -378,8 +386,9 @@ public class TaiLieuKeHoachService {
     }
 
     private TaiLieuCuocHop timTaiLieu(Integer cuocHopId, Integer id) {
-        if (id == null || id <= 0)
+        if (id == null || id <= 0) {
             throw loi(HttpStatus.BAD_REQUEST, "ID tài liệu không hợp lệ");
+        }
         TaiLieuCuocHop tl = taiLieuCuocHopRepository
                 .findById(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy tài liệu"));
@@ -412,8 +421,9 @@ public class TaiLieuKeHoachService {
     private TepTaiXuong docTep(TaiLieuCuocHop tl) {
         Path path = duongDanTrongThuMuc(tl, true);
         try {
-            if (Files.size(path) > TOI_DA)
+            if (Files.size(path) > TOI_DA) {
                 throw loi(HttpStatus.PAYLOAD_TOO_LARGE, "Tệp vượt quá 10 MB");
+            }
             return new TepTaiXuong(
                     Files.readAllBytes(path),
                     tenAnToan(tl.getTenFileGoc()),
@@ -427,12 +437,14 @@ public class TaiLieuKeHoachService {
     }
 
     private String tenAnToan(String ten) {
-        if (ten == null)
+        if (ten == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu tên tệp");
+        }
         ten = ten.replace('\\', '/');
         ten = ten.substring(ten.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}]", "").trim();
-        if (ten.isBlank() || ten.length() > 255)
+        if (ten.isBlank() || ten.length() > 255) {
             throw loi(HttpStatus.BAD_REQUEST, "Tên tệp phải dài từ 1 đến 255 ký tự");
+        }
         return ten;
     }
 
@@ -454,10 +466,11 @@ public class TaiLieuKeHoachService {
                             new byte[] {
                                     (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1,
                                     (byte) 0xB1, 0x1A, (byte) 0xE1 });
-            if (!ole)
+            if (!ole) {
                 throw loi(
                         HttpStatus.BAD_REQUEST,
                         "Tệp DOC/XLS phải dùng định dạng Office nhị phân");
+            }
         } else {
             try (ZipFile zip = new ZipFile(path.toFile())) {
                 String entry = "docx".equals(duoi) ? "word/document.xml" : "xl/workbook.xml";
@@ -483,8 +496,9 @@ public class TaiLieuKeHoachService {
     }
 
     private void donTep(Path path) {
-        if (path == null)
+        if (path == null) {
             return;
+        }
         try {
             Files.deleteIfExists(path);
         } catch (IOException ex) {

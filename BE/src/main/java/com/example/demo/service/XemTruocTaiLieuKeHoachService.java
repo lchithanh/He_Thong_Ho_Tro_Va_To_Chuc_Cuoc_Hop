@@ -28,8 +28,9 @@ public class XemTruocTaiLieuKeHoachService {
 
     public byte[] taoPdf(TepTaiXuong tep) {
         String dinhDang = tep.dinhDangFile();
-        if ("pdf".equals(dinhDang))
+        if ("pdf".equals(dinhDang)) {
             return tep.noiDung();
+        }
         if (!"doc".equals(dinhDang) && !"docx".equals(dinhDang)) {
             throw new ResponseStatusException(
                     HttpStatus.UNSUPPORTED_MEDIA_TYPE,
@@ -95,8 +96,9 @@ public class XemTruocTaiLieuKeHoachService {
                 tienTrinh.destroyForcibly();
             }
             try {
-                if (thuMuc != null)
+                if (thuMuc != null) {
                     FileSystemUtils.deleteRecursively(thuMuc);
+                }
             } catch (IOException ex) {
                 LOG.warn("Không thể xóa thư mục chuyển đổi tài liệu", ex);
             } finally {

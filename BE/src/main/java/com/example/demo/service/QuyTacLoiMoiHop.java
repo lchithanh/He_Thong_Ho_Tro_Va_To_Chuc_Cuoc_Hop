@@ -55,10 +55,12 @@ final class QuyTacLoiMoiHop {
     }
 
     static String loaiThamDu(com.example.demo.entity.CuocHop hop, ThanhVienCuocHop tv) {
-        if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop()))
+        if (!"THAM_DU".equals(tv.getVaiTroTaiCuocHop())) {
             return null;
-        if (loaiHopLe(tv.getLoaiThamDu()))
+        }
+        if (loaiHopLe(tv.getLoaiThamDu())) {
             return tv.getLoaiThamDu();
+        }
         var nd = tv.getNguoiDung();
         String loai = hop == null || hop.getDeXuat() == null || nd == null
                 ? null

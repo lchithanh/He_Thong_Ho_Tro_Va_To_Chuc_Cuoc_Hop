@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import com.example.demo.dto.response.LichHopResponses.PhanHoiDoiLich;
 import com.example.demo.dto.response.LichHopResponses.TienDoDoiLich;
 
-/** Data operations for rescheduling; the caller owns permission checks and the transaction. */
+/** Quản lý phản hồi dời lịch. Nơi gọi chịu trách nhiệm kiểm tra quyền và mở giao dịch. */
 @Service
 @RequiredArgsConstructor
 public class PhanHoiDoiLichService {

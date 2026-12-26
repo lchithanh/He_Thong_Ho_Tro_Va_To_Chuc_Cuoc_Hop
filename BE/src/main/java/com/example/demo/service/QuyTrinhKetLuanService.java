@@ -70,10 +70,11 @@ public class QuyTrinhKetLuanService {
                                 "Cuộc họp chưa có kết luận"));
         if (kiemTraBanGoc
                 && (!Objects.equals(tieuDeGoc, ketLuan.getTieuDe())
-                        || !Objects.equals(noiDungGoc, ketLuan.getNoiDung())))
+                        || !Objects.equals(noiDungGoc, ketLuan.getNoiDung()))) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Kết luận đã thay đổi sau khi lưu. Hãy xem lại bản mới nhất trước khi trình.");
+        }
         if (!"NHAP".equals(ketLuan.getTrangThai())
                 && !"BI_TRA_LAI".equals(ketLuan.getTrangThai())) {
             throw new ResponseStatusException(

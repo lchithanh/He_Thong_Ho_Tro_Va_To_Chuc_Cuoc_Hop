@@ -11,31 +11,32 @@ final class QuyTacKetThucCuocHop {
     }
 
     static List<Luot> luotCanXuLy(List<Luot> cacLuot) {
-        var ds = cacLuot
-                .stream()
-                .filter(
-                        l -> List
-                                .of("NHAP", "DANG_MO", "CHO_PHAN_DINH")
-                                .contains(l.trangThai()))
+        List<String> trangThaiCanXuLy = List.of("NHAP", "DANG_MO", "CHO_PHAN_DINH");
+        List<Luot> dangCho = cacLuot.stream()
+                .filter(luot -> trangThaiCanXuLy.contains(luot.trangThai()))
                 .toList();
-        var rutGon = ds
-                .stream()
-                .filter(
-                        l -> !"CHO_PHAN_DINH".equals(l.trangThai())
-                                || ds
-                                        .stream()
-                                        .noneMatch(
-                                                con -> Objects
-                                                        .equals(con.vongTruocId(), l.vongBauId())
-                                                        && Objects
-                                                                .equals(
-                                                                        con.cuocBauId(),
-                                                                        l.cuocBauId())
-                                                        && Objects
-                                                                .equals(con.soVong(), l.soVong())))
+
+        // Nếu đã có lượt phân định tiếp theo, chỉ hiển thị lượt mà chủ trì cần xử lý.
+        List<Luot> hienThi = dangCho.stream()
+                .filter(luot -> !daCoLuotPhanDinh(luot, dangCho))
                 .toList();
-        // Nếu dữ liệu bất thường tạo chuỗi vòng lặp, không cho qua vì danh sách rỗng.
-        return rutGon.isEmpty() ? ds : rutGon;
+
+        // Chuỗi tham chiếu vòng có thể làm mất hết các lượt. Khi đó vẫn phải chặn kết thúc họp.
+        return hienThi.isEmpty() ? dangCho : hienThi;
+    }
+
+    private static boolean daCoLuotPhanDinh(Luot luot, List<Luot> dangCho) {
+        if (!"CHO_PHAN_DINH".equals(luot.trangThai())) {
+            return false;
+        }
+        for (Luot keTiep : dangCho) {
+            if (Objects.equals(keTiep.vongTruocId(), luot.vongBauId())
+                    && Objects.equals(keTiep.cuocBauId(), luot.cuocBauId())
+                    && Objects.equals(keTiep.soVong(), luot.soVong())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static String hanhDong(String trangThai) {

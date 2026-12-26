@@ -101,16 +101,18 @@ public class DoiChieuKetLuanService {
                         bienBanDaDuyet ? hieuLuc.noiDung() : null);
         var cacMuc = soSanh(noiDung, goiYKetQuaBienBanService.tongHopKetQua(hop.getCuocHopId()));
         List<String> canhBao = new ArrayList<>();
-        if (!bienBanDaDuyet)
+        if (!bienBanDaDuyet) {
             canhBao.add("Biên bản chưa được duyệt; vẫn có thể lưu nháp kết luận.");
+        }
         canhBao
                 .add(
                         "Nội dung tự do và tệp đính kèm chưa được phân tích tự động. Chủ trì cần kiểm tra ngữ nghĩa trước khi phát hành.");
         boolean noiDungLapBatThuong = NOI_DUNG_LAP_BAT_THUONG.matcher(chuanHoa(noiDung)).find();
-        if (noiDungLapBatThuong)
+        if (noiDungLapBatThuong) {
             canhBao
                     .add(
                             "Nội dung kết luận chứa chuỗi ký tự lặp bất thường; hãy kiểm tra hoặc sửa ghi chú trước khi trình.");
+        }
         return new BaoCao(
                 "DOI_CHIEU_KET_LUAN_V3",
                 bienBanDaDuyet
@@ -138,8 +140,9 @@ public class DoiChieuKetLuanService {
             }
             // Trình soạn thảo có thể tạo dòng trống giữa các dòng/đoạn.
             // Không kết thúc khối nguồn chỉ vì xuống đoạn; khối tiếp theo bắt đầu bằng mã BQ/BC mới.
-            if (hienTai != null && !dong.isBlank())
+            if (hienTai != null && !dong.isBlank()) {
                 hienTai.add(dong);
+            }
         }
         List<Muc> ds = new ArrayList<>();
         Set<String> maNguon = new HashSet<>();
@@ -149,9 +152,9 @@ public class DoiChieuKetLuanService {
             List<String> canhBao = new ArrayList<>(muc.canhBao());
             String trangThai;
             boolean chan = muc.batThuong();
-            if (chan)
+            if (chan) {
                 trangThai = "NGUON_BAT_THUONG";
-            else if (cacKhoi.isEmpty()) {
+            } else if (cacKhoi.isEmpty()) {
                 trangThai = "CAN_XAC_MINH";
                 chan = true;
                 canhBao
@@ -261,28 +264,32 @@ public class DoiChieuKetLuanService {
                 if (thamGia.matches()
                         && thamGiaGoc.matches()
                         && (!thamGia.group(1).equals(thamGiaGoc.group(1))
-                                || !thamGia.group(2).equals(thamGiaGoc.group(2))))
+                                || !thamGia.group(2).equals(thamGiaGoc.group(2)))) {
                     return true;
+                }
                 if (phieu.matches()
                         && phieuGoc.matches()
                         && phieu.group(1).equals(phieuGoc.group(1))
                         && phieu.group(3).equals(phieuGoc.group(3))
                         && (!phieu.group(2).equals(phieuGoc.group(2))
                                 || phieu.group(4).contains("được chọn")
-                                        && !phieuGoc.group(4).contains("được chọn")))
+                                        && !phieuGoc.group(4).contains("được chọn"))) {
                     return true;
+                }
                 if ("Kết quả cuối đã chốt".equals(dong)
                         && (goc.startsWith("Kết quả vòng đã chốt")
-                                || "Vòng phân định đã chốt".equals(goc)))
+                                || "Vòng phân định đã chốt".equals(goc))) {
                     return true;
+                }
                 for (String tienTo : List
                         .of(
                                 "Kết quả nghị quyết: ",
                                 "Phương án dẫn đầu: ",
                                 "Kết quả chung cuộc: ",
                                 "Kết quả vòng sau phân định: ")) {
-                    if (dong.startsWith(tienTo) && goc.startsWith(tienTo) && !dong.equals(goc))
+                    if (dong.startsWith(tienTo) && goc.startsWith(tienTo) && !dong.equals(goc)) {
                         return true;
+                    }
                 }
             }
         }

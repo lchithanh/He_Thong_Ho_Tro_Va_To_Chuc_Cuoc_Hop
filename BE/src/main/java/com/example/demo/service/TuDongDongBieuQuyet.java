@@ -22,12 +22,11 @@ public class TuDongDongBieuQuyet {
 
     @Scheduled(fixedDelayString = "${app.bieu-quyet.tu-dong-dong-delay-ms:5000}")
     public void dongCacPhienHetHan() {
-        for (var phien : bieuQuyetRepository.timPhienDangMoDaHetHan(LocalDateTime.now())) {
+        LocalDateTime thoiDiemQuet = LocalDateTime.now();
+        // Cô lập lỗi từng phiên để các phiên hết hạn khác vẫn được đóng trong lần quét này.
+        for (BieuQuyetRepository.PhienHetHan phien : bieuQuyetRepository.timPhienDangMoDaHetHan(thoiDiemQuet)) {
             try {
-                bieuQuyetService
-                        .dongBieuQuyetHetHan(
-                                phien.getCuocHopId(),
-                                phien.getBieuQuyetId());
+                bieuQuyetService.dongBieuQuyetHetHan(phien.getCuocHopId(), phien.getBieuQuyetId());
             } catch (RuntimeException ex) {
                 LOGGER.warn("Không thể tự đóng biểu quyết {}", phien.getBieuQuyetId(), ex);
             }

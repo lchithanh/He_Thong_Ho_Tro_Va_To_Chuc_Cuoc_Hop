@@ -436,8 +436,9 @@ public class PhanQuyenCuocHopService {
     }
 
     public boolean coQuyenXemChiTietDeXuat(CuocHop cuocHop, Integer nguoiDungId) {
-        if (nguoiDungId == null)
+        if (nguoiDungId == null) {
             return false;
+        }
         return ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
                 || coVaiTro(nguoiDungId, "ADMIN")
                 || (!"NHAP".equals(cuocHop.getTrangThai())

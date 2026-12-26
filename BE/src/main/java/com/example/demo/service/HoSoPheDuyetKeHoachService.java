@@ -37,16 +37,18 @@ public class HoSoPheDuyetKeHoachService {
     }
 
     CuocHop timVaKhoaCuocHop(Integer id) {
-        if (id == null)
+        if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã cuộc họp");
+        }
         return cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
     }
 
     YeuCauPheDuyet timVaKhoaYeuCau(CuocHop ch, Integer id) {
-        if (id == null)
+        if (id == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu phê duyệt");
+        }
         YeuCauPheDuyet yc = yeuCauPheDuyetRepository.findByIdForUpdate(id).orElse(null);
         if (yc == null
                 || yc.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP

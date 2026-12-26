@@ -49,26 +49,30 @@ public class GiaHanCuocHopService {
         CuocHop hop = cuocHopRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor))
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được gia hạn cuộc họp");
-        if (!ThaoTacCuocHop.dangDienRa(hop))
+        }
+        if (!ThaoTacCuocHop.dangDienRa(hop)) {
             throw loi(HttpStatus.CONFLICT, "Chỉ gia hạn cuộc họp đang diễn ra");
+        }
         if (request == null
                 || request.soPhut() == null
                 || request.soPhut() < 1
                 || request.soPhut() > 120
                 || request.lyDo() == null
                 || request.lyDo().isBlank()
-                || request.lyDo().strip().length() > 500)
+                || request.lyDo().strip().length() > 500) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
                     "Chọn từ 1 đến 120 phút và nhập lý do tối đa 500 ký tự");
+        }
         var lich = lichRepository
                 .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(id, "DA_XAC_NHAN")
                 .orElseThrow(() -> loi(HttpStatus.CONFLICT, "Chưa có lịch đã xác nhận"));
         LocalDateTime cu = lich.getThoiGianKetThuc();
-        if (!Objects.equals(cu, request.ketThucDangHieuLuc()))
+        if (!Objects.equals(cu, request.ketThucDangHieuLuc())) {
             throw loi(HttpStatus.CONFLICT, "Giờ kết thúc đã thay đổi. Tải lại rồi thử lại.");
+        }
         LocalDateTime now = LocalDateTime.now().withNano(0);
         LocalDateTime moi = mocKetThucMoi(cu, now, request.soPhut());
         if (lich.getPhongHop() != null) {
@@ -80,8 +84,9 @@ public class GiaHanCuocHopService {
                             lich.getLichHopId(),
                             cu,
                             moi)
-                    .isEmpty())
+                    .isEmpty()) {
                 throw loi(HttpStatus.CONFLICT, "Phòng họp đã có lịch khác trong thời gian gia hạn");
+            }
         }
         Set<String> trung = new LinkedHashSet<>(
                 lichRepository.timNguoiDieuHanhTrungLich(id, cu, moi));
@@ -96,8 +101,9 @@ public class GiaHanCuocHopService {
                                 && idsTrung.contains(tv.getId().getNguoiDungId()))
                 .map(tv -> tv.getNguoiDung().getHoTen())
                 .forEach(trung::add);
-        if (!trung.isEmpty())
+        if (!trung.isEmpty()) {
             throw loi(HttpStatus.CONFLICT, "Trùng lịch của: " + String.join(", ", trung));
+        }
         lich.setThoiGianKetThuc(moi);
         lichRepository.save(lich);
         var lan = new Lan(

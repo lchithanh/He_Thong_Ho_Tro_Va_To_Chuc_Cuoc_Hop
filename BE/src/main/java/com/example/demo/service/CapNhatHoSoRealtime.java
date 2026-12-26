@@ -164,6 +164,7 @@ public class CapNhatHoSoRealtime {
     public record DuLieuThayDoi(Set<Integer> nguoiNhanIds, boolean laKeHoach) {
     }
 
+    // Chỉ báo cho giao diện tải lại dữ liệu khi giao dịch đã lưu thành công.
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void guiTinHieu(DuLieuThayDoi thayDoi) {
         String tinHieu = thayDoi.laKeHoach() ? "KE_HOACH_CAP_NHAT" : "DU_LIEU_CAP_NHAT";

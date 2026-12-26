@@ -48,8 +48,10 @@ class GuiEmailCuocHopSauCommit {
     public void nhanSauKhiLuu(EmailCanGui email) {
         try {
             hangDoi.execute(() -> {
-                if (email.lanGui() != null && !trangThaiDoiLich.conHieuLuc(email.lanGui()))
+                // Lịch có thể đổi lần nữa trong lúc chờ gửi. Bỏ qua email của lần gửi đã hết hiệu lực.
+                if (email.lanGui() != null && !trangThaiDoiLich.conHieuLuc(email.lanGui())) {
                     return;
+                }
                 email.diaChi().forEach(diaChi -> {
                     boolean thanhCong = gui(email, diaChi);
                     trangThaiDoiLich.ghiKetQua(email.lanGui(), thanhCong);
@@ -71,8 +73,9 @@ class GuiEmailCuocHopSauCommit {
             message.setTo(diaChi);
             message.setSubject(email.chuDe());
             message.setText(email.noiDung());
-            if (email.tep() != null)
+            if (email.tep() != null) {
                 email.tep().dinhKem(message);
+            }
             mailSender.send(message.getMimeMessage());
             return true;
         } catch (MailException | MessagingException ex) {

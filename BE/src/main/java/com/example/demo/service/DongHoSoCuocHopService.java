@@ -57,8 +57,9 @@ public class DongHoSoCuocHopService {
             String tieuDe,
             String noiDung,
             String ls) {
-        if (!"DA_PHAT_HANH".equals(trangThai))
+        if (!"DA_PHAT_HANH".equals(trangThai)) {
             return new VanBan(id, 0, trangThai, false);
+        }
         var hl = LichSuVanBanPhatHanh.xem(tieuDe, noiDung, ls);
         return new VanBan(id, hl.phienBan(), hl.trangThai(), "HIEN_HANH".equals(hl.trangThai()));
     }
@@ -168,8 +169,9 @@ public class DongHoSoCuocHopService {
                                 id,
                                 nd,
                                 LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                                TrangThai.DA_DUYET))
+                                TrangThai.DA_DUYET)) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền xem hồ sơ");
+        }
         var k = kiemTra(hop);
         // Người chỉ có quyền đọc không nhận trạng thái bản nháp hoặc ghi chú nội bộ.
         var moc = chuTri || thuKy
@@ -202,23 +204,29 @@ public class DongHoSoCuocHopService {
         var hop = hops
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!ThaoTacCuocHop.laNguoiChuTri(hop, nd))
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, nd)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được đóng hoặc mở lại hồ sơ");
+        }
         var k = kiemTra(hop);
-        if (yc == null || !Objects.equals(yc.phienKiemTra(), k.phien()))
+        if (yc == null || !Objects.equals(yc.phienKiemTra(), k.phien())) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Hồ sơ đã thay đổi. Hãy tải lại và kiểm tra các điều kiện.");
+        }
         boolean dong = "dong".equals(thaoTac);
-        if (!dong && !"mo-lai".equals(thaoTac))
+        if (!dong && !"mo-lai".equals(thaoTac)) {
             throw loi(HttpStatus.BAD_REQUEST, "Thao tác không hợp lệ");
-        if (dong && (!k.duDieuKien() || "DA_DONG".equals(k.trangThai())))
+        }
+        if (dong && (!k.duDieuKien() || "DA_DONG".equals(k.trangThai()))) {
             throw loi(HttpStatus.CONFLICT, "Hồ sơ chưa đủ điều kiện hoặc đã đóng");
-        if (!dong && !"DA_DONG".equals(k.trangThai()))
+        }
+        if (!dong && !"DA_DONG".equals(k.trangThai())) {
             throw loi(HttpStatus.CONFLICT, "Hồ sơ không ở trạng thái đã đóng");
+        }
         String lyDo = yc.lyDo() == null ? "" : yc.lyDo().strip();
-        if (!dong && (lyDo.isBlank() || lyDo.length() > 1000))
+        if (!dong && (lyDo.isBlank() || lyDo.length() > 1000)) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập lý do mở lại (tối đa 1000 ký tự)");
+        }
         ghiLichSu
                 .ghiNhan(
                         id,

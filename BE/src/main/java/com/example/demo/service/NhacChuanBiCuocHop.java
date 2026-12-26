@@ -31,8 +31,9 @@ public class NhacChuanBiCuocHop {
             int ngay = tre ? 0 : n.mocHop().isAfter(now.plusDays(1)) ? 2 : 1;
             int inserted = truyVanNhacChuanBiCuocHop
                     .ghiNhanGui(n.cuocHopId(), n.nguoiDungId(), n.mocHop(), ngay, n.loai());
-            if (inserted == 0)
+            if (inserted == 0) {
                 continue;
+            }
             var hop = cuocHopRepository.getReferenceById(n.cuocHopId());
             String title = switch (n.loai()) {
             case "NHAC_QUA_HAN_DUYET" -> "Hồ sơ đã quá giờ dự kiến họp, chưa duyệt";

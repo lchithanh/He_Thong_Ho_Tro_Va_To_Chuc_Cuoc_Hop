@@ -4,7 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import com.example.demo.dto.response.BauChonResponses.UngVien;
 
-/** Pure ranking policy; no database access or transaction boundary. */
+/** Xếp hạng theo số phiếu của một lượt bầu, độc lập với việc lưu kết quả. */
 final class QuyTacKiemPhieuBau {
     private QuyTacKiemPhieuBau() {
     }
@@ -27,32 +27,31 @@ final class QuyTacKiemPhieuBau {
         if (!duSoUngVienCoPhieu(ungVien, soSuat)) {
             throw new IllegalArgumentException("Không đủ ứng viên có lượt chọn");
         }
-        var xepHang = ungVien
-                .stream()
-                .sorted(
-                        Comparator
-                                .comparingInt((UngVien u) -> u.soLuotChon())
-                                .reversed()
-                                .thenComparing(UngVien::ungVienId))
+        List<UngVien> xepHang = ungVien.stream()
+                .sorted(Comparator.comparingInt((UngVien u) -> u.soLuotChon())
+                        .reversed()
+                        .thenComparing(UngVien::ungVienId))
                 .toList();
+
+        // Mã ứng viên chỉ dùng để sắp xếp hiển thị. Đồng phiếu ở ranh giới cuối có thể cần bầu phụ.
         int diemChot = xepHang.get(soSuat - 1).soLuotChon();
         int soHon = (int) xepHang.stream().filter(u -> u.soLuotChon() > diemChot).count();
         long soBang = xepHang.stream().filter(u -> u.soLuotChon() == diemChot).count();
         boolean canBauPhu = soHon + soBang > soSuat;
-        return new KetQua(
-                xepHang
-                        .stream()
-                        .map(
-                                u -> new UngVien(
-                                        u.ungVienId(),
-                                        u.hoTen(),
-                                        u.soLuotChon(),
-                                        u.soLuotChon() > diemChot
-                                                ? "DUOC_CHON"
-                                                : u.soLuotChon() < diemChot
-                                                        ? "LOAI"
-                                                        : canBauPhu ? "DONG_PHIEU" : "DUOC_CHON"))
-                        .toList(),
-                canBauPhu ? soSuat - soHon : 0);
+        List<UngVien> ketQua = xepHang.stream()
+                .map(u -> new UngVien(u.ungVienId(), u.hoTen(), u.soLuotChon(),
+                        trangThaiUngVien(u.soLuotChon(), diemChot, canBauPhu)))
+                .toList();
+        return new KetQua(ketQua, canBauPhu ? soSuat - soHon : 0);
+    }
+
+    private static String trangThaiUngVien(int soPhieu, int diemChot, boolean canBauPhu) {
+        if (soPhieu > diemChot) {
+            return "DUOC_CHON";
+        }
+        if (soPhieu < diemChot) {
+            return "LOAI";
+        }
+        return canBauPhu ? "DONG_PHIEU" : "DUOC_CHON";
     }
 }

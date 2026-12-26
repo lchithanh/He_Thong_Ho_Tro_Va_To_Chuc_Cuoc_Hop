@@ -30,13 +30,15 @@ public class VongBauChonService {
                 .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId())))
                 .toList();
         var kq = QuyTacTongHopBauChon.tongHopVong(luot);
-        if (!"DA_CHOT".equals(kq.trangThai()))
+        if (!"DA_CHOT".equals(kq.trangThai())) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Chưa thể chốt vòng: " + Objects.toString(kq.loi(), kq.trangThai()));
+        }
         for (var l : luot) {
-            if ("CHO_PHAN_DINH".equals(l.vong().trangThai()))
+            if ("CHO_PHAN_DINH".equals(l.vong().trangThai())) {
                 capNhatTrangThai(l.vong().vongBauId(), "DA_CHOT");
+            }
         }
         int soVongKe = kq.soVong() + 1;
         var cauHinh = vongBauRepository.layCauHinh(vongDaChot.cuocBauId(), soVongKe);

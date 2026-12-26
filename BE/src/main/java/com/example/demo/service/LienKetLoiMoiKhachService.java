@@ -72,8 +72,9 @@ public class LienKetLoiMoiKhachService {
     }
 
     void baoDeXuatDoiLich(LichHop lich, String tieuDe, String noiDung, boolean guiLai) {
-        if (guiLai && !batGuiEmail)
+        if (guiLai && !batGuiEmail) {
             return;
+        }
         var loiMoi = loiMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
                         lich.getCuocHop().getCuocHopId());
@@ -90,8 +91,9 @@ public class LienKetLoiMoiKhachService {
                     && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
                     || !"HOAT_DONG".equals(khach.getKhachMoi().getTrangThai())
                     || khach.getHanTruyCap() == null
-                    || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId())))
+                    || (guiLai && !canGuiLai.contains(khach.getKhachMoiCuocHopId()))) {
                 continue;
+            }
             var ma = taoMa();
             ghiNhan(khach, ma, tieuDe);
             if (batGuiEmail) {
@@ -123,8 +125,9 @@ public class LienKetLoiMoiKhachService {
             String noiDung) {
         if (loiMoi.getHanTruyCap() == null
                 || "DA_HUY".equals(loiMoi.getTrangThaiMoi())
-                || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai()))
+                || !"HOAT_DONG".equals(loiMoi.getKhachMoi().getTrangThai())) {
             return;
+        }
         var ma = taoMa();
         ghiNhan(loiMoi, ma, tieuDe);
         String email = loiMoi.getKhachMoi().getEmail();

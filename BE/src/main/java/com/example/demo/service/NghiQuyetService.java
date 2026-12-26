@@ -94,8 +94,9 @@ public class NghiQuyetService {
     }
 
     LuuTaiLieuCuocHopResponses.TepTaiLieu docTep(Integer cuocHopId, Integer taiLieuId) {
-        if (taiLieuId == null)
+        if (taiLieuId == null) {
             throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
+        }
         var taiLieu = taiLieuRepository
                 .findById(taiLieuId)
                 .filter(
@@ -132,8 +133,9 @@ public class NghiQuyetService {
         kiemTraNoiDung(request);
         Integer chaId = request.nghiQuyetChaId();
         int cap = chaId == null ? 1 : tim(cuocHopId, chaId).cap() + 1;
-        if (cap > 4)
+        if (cap > 4) {
             throw loi(HttpStatus.BAD_REQUEST, "Chỉ hỗ trợ đến cấp nghị quyết chắt");
+        }
         Integer taiLieuId = luuTep(hop, nguoiDungId, tep);
         var khoa = new GeneratedKeyHolder();
         truyVanNghiQuyet.tao(cuocHopId, chaId, cap, request.tieuDe().strip(), taiLieuId, khoa);
@@ -161,8 +163,9 @@ public class NghiQuyetService {
         Integer taiLieuId = tep == null || tep.isEmpty()
                 ? muc.taiLieuId()
                 : luuTep(hop, nguoiDungId, tep);
-        if (taiLieuId == null)
+        if (taiLieuId == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn tệp nghị quyết PDF");
+        }
         xuLyNghiQuyetRepository.capNhat(request.tieuDe().strip(), taiLieuId, id);
         realtime.baoCuocHop(hop, nguoiDungId);
     }
@@ -197,19 +200,22 @@ public class NghiQuyetService {
         if (muc.ngayCongBo() == null
                 || !Objects.equals(muc.taiLieuId(), goc.getTaiLieuNghiQuyetId())
                 || !Objects.equals(muc.tieuDe(), goc.getTieuDe())
-                || !Objects.equals(muc.noiDung(), goc.getNoiDung()))
+                || !Objects.equals(muc.noiDung(), goc.getNoiDung())) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Nghị quyết đã thay đổi; cần tạo biểu quyết cho nội dung mới");
+        }
         String can = "KHONG_DU_DIEU_KIEN".equals(goc.getKetQuaNghiQuyet())
                 ? "NHAP"
                 : "CHUA_DAT_DA_SO";
-        if (!can.equals(muc.trangThai()))
+        if (!can.equals(muc.trangThai())) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Nghị quyết không còn ở trạng thái cho phép biểu quyết lại");
-        if ("CHUA_DAT_DA_SO".equals(can))
+        }
+        if ("CHUA_DAT_DA_SO".equals(can)) {
             capNhatTrangThai(muc.nghiQuyetId(), "NHAP");
+        }
     }
 
     String chotBieuQuyetPhuongAn(Integer id, boolean datDaSo) {

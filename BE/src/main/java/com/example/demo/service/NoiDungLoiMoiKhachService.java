@@ -10,7 +10,7 @@ import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.ThuMoiCongBo;
 import com.example.demo.dto.response.KhachNgoaiCuocHopResponses.TepCongBo;
 import lombok.RequiredArgsConstructor;
 
-/** Persistence of invitation content and attachments within the guest invitation. */
+/** Lưu nội dung và tệp đính kèm theo từng lời mời khách ngoài. */
 @Service
 @RequiredArgsConstructor
 public class NoiDungLoiMoiKhachService {

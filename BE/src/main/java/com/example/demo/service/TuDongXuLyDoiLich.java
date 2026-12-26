@@ -19,20 +19,24 @@ class TuDongXuLyDoiLich {
     public void xuLyCacLichHetHan() {
         for (Integer lichHopId : lichHopService.layDoiLichHetHan()) {
             try {
-                boolean daXuLy;
-                try {
-                    daXuLy = lichHopService.tuChotDoiLichHetHan(lichHopId);
-                } catch (ResponseStatusException ex) {
-                    if (ex.getStatusCode() != HttpStatus.CONFLICT)
-                        throw ex;
-                    // Giao dịch chốt đã rollback. Quyết định giữ lịch cũ trong giao dịch mới.
-                    daXuLy = false;
-                }
-                if (!daXuLy)
+                if (!thuChotLich(lichHopId)) {
                     lichHopService.xuLyKhiKhongChotDuocDoiLich(lichHopId);
+                }
             } catch (RuntimeException ex) {
                 LOGGER.warn("Không thể xử lý tự động yêu cầu dời lịch {}", lichHopId, ex);
             }
+        }
+    }
+
+    private boolean thuChotLich(Integer lichHopId) {
+        try {
+            return lichHopService.tuChotDoiLichHetHan(lichHopId);
+        } catch (ResponseStatusException ex) {
+            // Chỉ xung đột nghiệp vụ mới cho phép xét giữ lịch cũ sau khi giao dịch chốt đã rollback.
+            if (ex.getStatusCode() == HttpStatus.CONFLICT) {
+                return false;
+            }
+            throw ex;
         }
     }
 }

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import com.example.demo.dto.response.LichHopResponses.NhatKyDoiLich;
 
-/** Read model for rescheduling history, scoped to the requesting user. */
+/** Tra cứu lịch sử dời lịch trong phạm vi mà người yêu cầu được phép xem. */
 @Service
 @RequiredArgsConstructor
 public class NhatKyDoiLichService {

@@ -21,8 +21,9 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
     private static final int TOI_DA = 2 * 1024 * 1024;
 
     static TepThuMoi doc(TepDinhKem tep, Integer lichHopId) {
-        if (tep == null)
+        if (tep == null) {
             return null;
+        }
         if (tep.lichHopId() != null && !Objects.equals(tep.lichHopId(), lichHopId)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -70,8 +71,9 @@ record TepThuMoi(String tenTep, byte[] noiDung, String kieuTep) {
                 coVanBan |= "word/document.xml".equals(tenMuc);
                 for (int soByte = zip.read(boDem); soByte != -1; soByte = zip.read(boDem)) {
                     tongKichThuoc += soByte;
-                    if (tongKichThuoc > 16 * TOI_DA)
+                    if (tongKichThuoc > 16 * TOI_DA) {
                         return false;
+                    }
                 }
             }
         } catch (IOException | IllegalArgumentException ex) {

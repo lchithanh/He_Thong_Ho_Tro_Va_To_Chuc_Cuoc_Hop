@@ -210,8 +210,9 @@ public class MoLaiKeHoachService {
         if (tuChoi == null
                 || tuChoi.getNguoiPheDuyet() == null
                 || !Objects.equals(nguoiId, tuChoi.getNguoiPheDuyet().getNguoiDungId())
-                || !NguoiDungHienTaiService.dangHoatDong(tuChoi.getNguoiPheDuyet()))
+                || !NguoiDungHienTaiService.dangHoatDong(tuChoi.getNguoiPheDuyet())) {
             return false;
+        }
         try {
             if (yc.getThuKyTiepNhan() != null
                     && Objects.equals(nguoiId, yc.getThuKyTiepNhan().getNguoiDungId())) {

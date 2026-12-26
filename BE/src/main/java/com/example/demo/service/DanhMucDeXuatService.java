@@ -41,8 +41,9 @@ public class DanhMucDeXuatService {
                     "Bạn không có quyền xem đề xuất");
         }
         var deXuat = ch.getDeXuat();
-        if (deXuat == null)
+        if (deXuat == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hồ sơ chưa có đề xuất gốc");
+        }
         return new NoiDungDeXuatGoc(
                 deXuat.getTieuDe(),
                 deXuat.getMucTieu(),

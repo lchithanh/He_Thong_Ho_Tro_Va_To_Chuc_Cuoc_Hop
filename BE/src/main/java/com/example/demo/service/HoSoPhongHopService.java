@@ -268,8 +268,9 @@ public class HoSoPhongHopService {
     private void kiemTraPdf(MultipartFile file) {
         if (file == null
                 || file.getOriginalFilename() == null
-                || !file.getOriginalFilename().toLowerCase(Locale.ROOT).endsWith(".pdf"))
+                || !file.getOriginalFilename().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             return;
+        }
         try (var stream = file.getInputStream()) {
             if (!"%PDF-".equals(new String(stream.readNBytes(5), StandardCharsets.US_ASCII))) {
                 throw loi(HttpStatus.BAD_REQUEST, "Tệp xem trước phải là PDF hợp lệ");

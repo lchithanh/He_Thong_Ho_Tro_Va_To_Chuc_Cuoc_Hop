@@ -84,15 +84,17 @@ class XacNhanLichHopService {
             NguoiDung nguoiThucHien,
             String lyDo) {
         String lyDoLich = lyDo.strip();
-        if (lyDoLich.length() > 500)
+        if (lyDoLich.length() > 500) {
             lyDoLich = lyDoLich.substring(0, 500);
+        }
         LichHop lichTrinh = yeuCau.getLichHop();
         if (lichTrinh != null && ThaoTacLichHop.dangDeXuat(lichTrinh)) {
             ThaoTacLichHop.tuChoi(lichTrinh, nguoiThucHien, lyDoLich);
         }
         for (LichHop lich : hop.getDanhSachLichHop()) {
-            if (!ThaoTacLichHop.daXacNhan(lich))
+            if (!ThaoTacLichHop.daXacNhan(lich)) {
                 continue;
+            }
             ThaoTacLichHop.huyLich(lich, lyDoLich);
             lichSuPheDuyetService
                     .ghiNhan(
@@ -124,8 +126,9 @@ class XacNhanLichHopService {
                     status,
                     "Lịch đã xác nhận không còn phù hợp. Chọn lịch đề xuất còn hiệu lực.");
         }
-        if (lich.getPhongHop() != null)
+        if (lich.getPhongHop() != null) {
             lichHopRepository.khoaPhongHop(lich.getPhongHop());
+        }
         if (!ThaoTacLichHop.phongSanSang(cuocHop, lich)) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -161,19 +164,21 @@ class XacNhanLichHopService {
                         hop.getCuocHopId(),
                         lich.getThoiGianBatDau(),
                         lich.getThoiGianKetThuc());
-        if (!trung.isEmpty())
+        if (!trung.isEmpty()) {
             throw loi(
                     status,
                     "Chủ trì hoặc thư ký trùng lịch: " + String.join(", ", trung)
                             + ". Chọn thời gian khác.");
+        }
         if (lich.getPhongHop() != null) {
             int soNguoi = lichHopRepository.demNguoiDuKien(hop.getCuocHopId());
             Integer sucChua = lich.getPhongHop().getSucChua();
-            if (sucChua == null || soNguoi > sucChua)
+            if (sucChua == null || soNguoi > sucChua) {
                 throw loi(
                         status,
                         "Phòng họp không đủ sức chứa (" + soNguoi + " người dự kiến / " + sucChua
                                 + " chỗ).");
+            }
         }
     }
 

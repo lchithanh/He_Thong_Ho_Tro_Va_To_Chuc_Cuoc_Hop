@@ -142,8 +142,9 @@ public class PhongHopService {
 
         // Dùng cùng khóa với thao tác xác nhận lịch để không bỏ sót lịch vừa được chốt.
         lichHopRepository.khoaPhongHop(phongHop);
-        if (trangThai.equals(phongHop.getTrangThai()))
+        if (trangThai.equals(phongHop.getTrangThai())) {
             return toResponse(phongHop);
+        }
 
         phongHop.setTrangThai(trangThai);
         PhongHop daLuu = phongHopRepository.save(phongHop);

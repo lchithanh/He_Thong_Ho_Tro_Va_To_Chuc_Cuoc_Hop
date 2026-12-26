@@ -42,8 +42,9 @@ final class BoXepHangLichHop {
             List<Phong> phong,
             List<BanPhong> banPhong,
             List<BanNguoi> banNguoi) {
-        if (phut < 15 || phut > 480)
+        if (phut < 15 || phut > 480) {
             throw new IllegalArgumentException("Thời lượng không hợp lệ");
+        }
         var ketQua = new ArrayList<GoiY>();
         var phongTheoSucChua = phong
                 .stream()
@@ -56,8 +57,9 @@ final class BoXepHangLichHop {
                     .plusMinutes(phut)
                     .isAfter(n.atTime(17, 0)); b = b.plusMinutes(30)) {
                 final LocalDateTime dau = b, cuoi = b.plusMinutes(phut);
-                if (!dau.isAfter(bayGio))
+                if (!dau.isAfter(bayGio)) {
                     continue;
+                }
                 int ban = (int) banNguoi
                         .stream()
                         .filter(l -> giaoNhau(dau, cuoi, l.batDau(), l.ketThuc()))

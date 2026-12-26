@@ -50,38 +50,44 @@ public class BieuQuyetLaiService {
                 .findByIdForUpdate(hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         kiemTraChuTri(hop, actor);
-        if (!ThaoTacCuocHop.dangDienRa(hop))
+        // Chỉ cho phép biểu quyết lại trong cuộc họp đang diễn ra.
+        if (!ThaoTacCuocHop.dangDienRa(hop)) {
             throw loi(HttpStatus.CONFLICT, "Cuộc họp không còn đang diễn ra");
+        }
         if (request == null
                 || request.thoiLuongPhut() == null
                 || request.thoiLuongPhut() < 1
                 || request.thoiLuongPhut() > 120
                 || request.lyDo() == null
                 || request.lyDo().isBlank()
-                || request.lyDo().strip().length() > 500)
+                || request.lyDo().strip().length() > 500) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
                     "Nhập thời lượng 1–120 phút và lý do tối đa 500 ký tự");
+        }
         var goc = repository
                 .findByIdAndCuocHopIdForUpdate(gocId, hopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy biểu quyết gốc"));
         if (!List
                 .of("TAN_THANH", "CHON_MOT")
-                .contains(Objects.toString(goc.getPhuongThuc(), "TAN_THANH")))
+                .contains(Objects.toString(goc.getPhuongThuc(), "TAN_THANH"))) {
             throw loi(HttpStatus.CONFLICT, "Kiểu biểu quyết cũ không được hỗ trợ khi tạo lại");
+        }
         var ketQua = bieuQuyet.layKetQuaBieuQuyet(hopId, gocId, actor);
-        if (!coTheBieuQuyetLai(ketQua, goc.getNghiQuyetId() != null))
+        if (!coTheBieuQuyetLai(ketQua, goc.getNghiQuyetId() != null)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Phiên đã có kết quả hợp lệ; không được biểu quyết lại nội dung cũ");
+        }
         if (danhSach(hopId)
                 .stream()
                 .anyMatch(
                         lan -> gocId.equals(lan.phienGocId())
-                                && repository.existsById(lan.phienMoiId())))
+                                && repository.existsById(lan.phienMoiId()))) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Phiên này đã có lần biểu quyết lại. Hãy xử lý phiên mới.");
+        }
         if (goc.getNghiQuyetId() != null) {
             if (repository
                     .findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(hopId)
@@ -89,10 +95,11 @@ public class BieuQuyetLaiService {
                     .filter(bq -> Objects.equals(bq.getNghiQuyetId(), goc.getNghiQuyetId()))
                     .findFirst()
                     .map(bq -> !gocId.equals(bq.getBieuQuyetId()))
-                    .orElse(true))
+                    .orElse(true)) {
                 throw loi(
                         HttpStatus.CONFLICT,
                         "Chỉ biểu quyết lại từ phiên mới nhất của nghị quyết");
+            }
             nghiQuyet.chuanBiBieuQuyetLai(hopId, goc);
         }
         var chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
@@ -107,10 +114,11 @@ public class BieuQuyetLaiService {
                 .stream()
                 .filter(thanhVienHopLe::contains)
                 .toList();
-        if (ids.isEmpty())
+        if (ids.isEmpty()) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
+        }
         Integer moi = bieuQuyet
                 .taoBieuQuyetLai(
                         hopId,
@@ -148,11 +156,13 @@ public class BieuQuyetLaiService {
     }
 
     static boolean coTheBieuQuyetLai(KetQuaBieuQuyetResponse k, boolean ganNghiQuyet) {
-        if (!"DA_DONG".equals(k.trangThai()))
+        if (!"DA_DONG".equals(k.trangThai())) {
             return false;
-        if (ganNghiQuyet)
+        }
+        if (ganNghiQuyet) {
             return "KHONG_DU_DIEU_KIEN".equals(k.ketQuaNghiQuyet())
                     || "CHUA_DAT_DA_SO".equals(k.ketQuaNghiQuyet());
+        }
         return !k.datTyLeThamGia()
                 || k.hoaPhieu()
                 || k.tongSoPhieu() == 0
@@ -172,8 +182,9 @@ public class BieuQuyetLaiService {
     }
 
     private void kiemTraChuTri(CuocHop hop, Integer actor) {
-        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor))
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, actor)) {
             throw loi(HttpStatus.FORBIDDEN, "Chỉ chủ trì được quản lý biểu quyết lại");
+        }
     }
 
     private static ResponseStatusException loi(HttpStatus status, String message) {

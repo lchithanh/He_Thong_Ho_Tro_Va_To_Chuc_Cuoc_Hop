@@ -27,8 +27,9 @@ final class QuyTacDeNghiHuyCuocHop {
         if (lich == null
                 || yc == null
                 || lich.getLichHopId() == null
-                || yc.getYeuCauPheDuyetId() == null)
+                || yc.getYeuCauPheDuyetId() == null) {
             return List.of();
+        }
         return repo
                 .findByLichHop_LichHopIdAndYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongInOrderByLichSuPheDuyetIdDesc(
                         lich.getLichHopId(),
@@ -42,8 +43,9 @@ final class QuyTacDeNghiHuyCuocHop {
             CuocHop hop,
             LichHop lich,
             YeuCauPheDuyet yc) {
-        if (!ThaoTacCuocHop.coTheLapLich(hop))
+        if (!ThaoTacCuocHop.coTheLapLich(hop)) {
             return false;
+        }
         var logs = lichSu(repo, hop, lich, yc);
         return !logs.isEmpty() && DE_NGHI.equals(logs.getFirst().getHanhDong());
     }

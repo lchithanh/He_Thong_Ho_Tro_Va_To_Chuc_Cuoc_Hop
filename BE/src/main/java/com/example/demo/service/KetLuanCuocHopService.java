@@ -117,10 +117,11 @@ public class KetLuanCuocHopService {
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
                                 "Cuộc họp chưa có kết luận"));
-        if (!"DA_KET_THUC".equals(cuocHop.getTrangThai()))
+        if (!"DA_KET_THUC".equals(cuocHop.getTrangThai())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Chỉ sửa kết luận sau khi cuộc họp kết thúc");
+        }
         if (!"NHAP".equals(ketLuan.getTrangThai())
                 && !"BI_TRA_LAI".equals(ketLuan.getTrangThai())) {
             throw new ResponseStatusException(
@@ -130,10 +131,11 @@ public class KetLuanCuocHopService {
         kiemTraNoiDungKetLuan(request);
         if (Boolean.TRUE.equals(request.kiemTraBanGoc())
                 && (!java.util.Objects.equals(request.tieuDeGoc(), ketLuan.getTieuDe())
-                        || !java.util.Objects.equals(request.noiDungGoc(), ketLuan.getNoiDung())))
+                        || !java.util.Objects.equals(request.noiDungGoc(), ketLuan.getNoiDung()))) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Kết luận đã được cập nhật ở phiên khác. Hãy đối chiếu bản đang lưu trước khi sửa.");
+        }
         // Lưu bản cũ nếu dữ liệu có trước migration chưa có lịch sử.
         if (phienBanKetLuanRepository.demPhienBan(ketLuan.getKetLuanId()) == 0) {
             luuPhienBan(ketLuan, ketLuan.getNguoiSoan().getNguoiDungId());
@@ -147,8 +149,9 @@ public class KetLuanCuocHopService {
                                 ? null
                                 : request.noiDung().strip());
         if (!java.util.Objects.equals(tieuDeCu, ketLuan.getTieuDe())
-                || !java.util.Objects.equals(noiDungCu, ketLuan.getNoiDung()))
+                || !java.util.Objects.equals(noiDungCu, ketLuan.getNoiDung())) {
             luuPhienBan(ketLuan, nguoiDangNhapId);
+        }
         capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDangNhapId);
         return toResponse(ketLuan);
     }

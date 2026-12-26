@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
 
@@ -306,6 +307,16 @@ public class BieuQuyetService {
             Integer bieuQuyetId,
             Integer nguoiDangNhapId) {
 
+        kiemTraDauVaoMoBieuQuyet(cuocHopId, bieuQuyetId, nguoiDangNhapId);
+        // Khóa cuộc họp trước phiên để các yêu cầu mở đồng thời đi theo cùng thứ tự.
+        khoaVaKiemTraCuocHopKhiMo(cuocHopId, nguoiDangNhapId);
+
+        BieuQuyet banNhap = khoaBanNhap(cuocHopId, bieuQuyetId);
+        moBanNhap(cuocHopId, banNhap, nguoiDangNhapId);
+    }
+
+    private void kiemTraDauVaoMoBieuQuyet(
+            Integer cuocHopId, Integer bieuQuyetId, Integer nguoiDangNhapId) {
         if (nguoiDangNhapId == null) {
             throw loi(HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập");
         }
@@ -315,8 +326,10 @@ public class BieuQuyetService {
         if (bieuQuyetId == null || bieuQuyetId <= 0) {
             throw loi(HttpStatus.BAD_REQUEST, "Mã biểu quyết không hợp lệ");
         }
+    }
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+    private void khoaVaKiemTraCuocHopKhiMo(Integer cuocHopId, Integer nguoiDangNhapId) {
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -329,17 +342,39 @@ public class BieuQuyetService {
                     HttpStatus.CONFLICT,
                     "Chỉ được mở biểu quyết khi cuộc họp đang diễn ra");
         }
-
-        moBanNhap(cuocHopId, khoaBanNhap(cuocHopId, bieuQuyetId), nguoiDangNhapId);
     }
 
     private void moBanNhap(Integer cuocHopId, BieuQuyet bieuQuyet, Integer nguoiDangNhapId) {
+        kiemTraCauHinhMoPhien(bieuQuyet);
+        Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
+        chotNguoiCoMatDuocBieuQuyet(cuocHopId, bieuQuyetId);
+
+        if (bieuQuyet.getThoiLuongPhut() != null) {
+            capNhatKhoangGio(bieuQuyet, LocalDateTime.now());
+        }
+        bieuQuyet.setTrangThai("DANG_MO");
+        guiThongBaoMoBieuQuyet(bieuQuyet, bieuQuyetId, nguoiDangNhapId);
+    }
+
+    private void guiThongBaoMoBieuQuyet(BieuQuyet bieuQuyet, Integer bieuQuyetId, Integer nguoiDangNhapId) {
+        Set<Integer> nguoiNhan = new HashSet<>(
+                thanhVienBieuQuyetRepository.timNguoiDuocBieuQuyet(bieuQuyetId));
+        thongBao
+                .guiTheoId(
+                        bieuQuyet.getCuocHop(),
+                        nguoiDangNhapId,
+                        "BIEU_QUYET_MO",
+                        "Đã mở phiên biểu quyết",
+                        bieuQuyet.getTieuDe(),
+                        nguoiNhan);
+    }
+
+    private void kiemTraCauHinhMoPhien(BieuQuyet bieuQuyet) {
         if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh; liên hệ quản trị trước khi mở phiên");
         }
-        Integer bieuQuyetId = bieuQuyet.getBieuQuyetId();
         LocalDateTime hienTai = LocalDateTime.now();
         if (bieuQuyet.getThoiLuongPhut() == null
                 && (hienTai.isBefore(bieuQuyet.getThoiGianBatDau())
@@ -348,7 +383,10 @@ public class BieuQuyetService {
                     HttpStatus.CONFLICT,
                     "Chỉ được mở biểu quyết trong khung thời gian đã thiết lập");
         }
+    }
 
+    private void chotNguoiCoMatDuocBieuQuyet(Integer cuocHopId, Integer bieuQuyetId) {
+        // Nếu đã chọn trước danh sách, chỉ loại người vắng để tránh cấp thêm quyền bỏ phiếu.
         long soThanhVienDaChon = thanhVienBieuQuyetRepository
                 .demDanhSachBieuQuyet(bieuQuyetId);
         if (soThanhVienDaChon == 0) {
@@ -367,21 +405,6 @@ public class BieuQuyetService {
                     HttpStatus.CONFLICT,
                     "Chưa có thành viên được điểm danh có mặt và còn ở cuộc họp");
         }
-
-        if (bieuQuyet.getThoiLuongPhut() != null) {
-            capNhatKhoangGio(bieuQuyet, LocalDateTime.now());
-        }
-        bieuQuyet.setTrangThai("DANG_MO");
-        var nguoiNhan = new HashSet<>(
-                thanhVienBieuQuyetRepository.timNguoiDuocBieuQuyet(bieuQuyetId));
-        thongBao
-                .guiTheoId(
-                        bieuQuyet.getCuocHop(),
-                        nguoiDangNhapId,
-                        "BIEU_QUYET_MO",
-                        "Đã mở phiên biểu quyết",
-                        bieuQuyet.getTieuDe(),
-                        nguoiNhan);
     }
 
     @Transactional
@@ -405,7 +428,7 @@ public class BieuQuyetService {
                     "Mã cuộc họp, biểu quyết hoặc lựa chọn không hợp lệ");
         }
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         NguoiDung nguoiBoPhieu = nguoiDungHienTaiService
                 .layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
@@ -530,7 +553,7 @@ public class BieuQuyetService {
             throw loi(HttpStatus.BAD_REQUEST, "Mã cuộc họp hoặc mã biểu quyết không hợp lệ");
         }
 
-        var cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
+        Optional<CuocHop> cuocHopDaKhoa = cuocHopRepository.findByIdForUpdate(cuocHopId);
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
         CuocHop cuocHop = cuocHopDaKhoa
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -794,8 +817,9 @@ public class BieuQuyetService {
     // Historical results remain readable even when the anonymous-vote key is unavailable.
     // Null means unknown, not that the user did not vote. Voting still requires the key.
     private Boolean trangThaiPhieuCuaToi(BieuQuyet bieuQuyet, Integer nguoiDungId) {
-        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe())
+        if ("AN_DANH".equals(bieuQuyet.getCheDoBieuQuyet()) && !khoaPhieuHopLe()) {
             return null;
+        }
         return daBoPhieuCuaToi(bieuQuyet, nguoiDungId);
     }
 
@@ -920,8 +944,9 @@ public class BieuQuyetService {
     }
 
     private String taoMaPhieuAnDanh(Integer bieuQuyetId, Integer nguoiDungId) {
-        if (!khoaPhieuHopLe())
+        if (!khoaPhieuHopLe()) {
             throw loi(HttpStatus.CONFLICT, "Chưa cấu hình khóa hợp lệ cho phiếu ẩn danh");
+        }
         byte[] khoa;
 
         try {

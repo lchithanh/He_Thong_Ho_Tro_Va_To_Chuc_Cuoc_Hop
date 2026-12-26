@@ -293,8 +293,9 @@ public class ChuyenCapPheDuyetService {
         if (!"CHO_THU_KY_LANH_DAO".equals(ch.getBuocXuLyHienTai())) {
             throw loi(HttpStatus.CONFLICT, "Hồ sơ không còn chờ tiếp nhận");
         }
-        if (lyDo == null || lyDo.isBlank())
+        if (lyDo == null || lyDo.isBlank()) {
             throw loi(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do");
+        }
         ThaoTacYeuCauPheDuyet.tuChoi(yc);
         ch.setTrangThai("TU_CHOI");
         ch.setBuocXuLyHienTai("KET_THUC");

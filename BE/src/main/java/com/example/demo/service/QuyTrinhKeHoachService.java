@@ -67,6 +67,7 @@ public class QuyTrinhKeHoachService {
 
     // Trạng thái lịch sử của yêu cầu bị từ chối không bị sửa khi có quyết định mở lại.
     private String trangThaiChuanBiTrinh(YeuCauPheDuyet truoc) {
+        // Kế hoạch bị từ chối chỉ được trình lại sau khi đã có quyết định cho phép mở lại.
         if (truoc.getTrangThai() == TrangThai.TU_CHOI) {
             if (!lichSuPheDuyetService.daChoPhepMoLai(truoc.getYeuCauPheDuyetId())) {
                 throw loi(HttpStatus.CONFLICT, "Hồ sơ bị từ chối chưa được cho phép mở lại");
@@ -207,8 +208,9 @@ public class QuyTrinhKeHoachService {
             throw loi(HttpStatus.CONFLICT, "Đã có kế hoạch đang chờ xử lý");
         }
         NguoiDung nguoiDeXuat = ch.getNguoiDeXuat();
-        if (nguoiDeXuat == null)
+        if (nguoiDeXuat == null) {
             throw loi(HttpStatus.CONFLICT, "Thiếu người đề xuất");
+        }
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDeXuat.getNguoiDungId());
         Integer nguoiDeXuatId = nguoiDeXuat.getNguoiDungId();
         NguoiDung nguoiDuyet = nguoiDeXuat;
@@ -260,8 +262,9 @@ public class QuyTrinhKeHoachService {
                                         ghiChuTrinh));
         yc.setYeuCauTruoc(lanTrinhTruoc);
         NguoiDung thuKyCuocHop = phanCongXuLyKeHoachService.layThuKyCuocHop(ch);
-        if (thuKyCuocHop == null)
+        if (thuKyCuocHop == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Chưa chọn thư ký cuộc họp");
+        }
         yc
                 .setThuKyBanGiao(
                         phanCongXuLyKeHoachService
@@ -513,8 +516,9 @@ public class QuyTrinhKeHoachService {
             String lyDo,
             boolean traLai) {
         NguoiDung nguoiThucHien = nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
-        if (lyDo == null || lyDo.isBlank())
+        if (lyDo == null || lyDo.isBlank()) {
             throw loi(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do");
+        }
         CuocHop ch = hoSoPheDuyet.timVaKhoaCuocHop(cuocHopId);
         YeuCauPheDuyet yc = hoSoPheDuyet.timVaKhoaYeuCau(ch, yeuCauId);
         boolean thuKyDuocTraLai = traLai
@@ -522,10 +526,11 @@ public class QuyTrinhKeHoachService {
                 && nguoiId.equals(yc.getThuKyTiepNhan().getNguoiDungId())
                 && ("CHO_THU_KY_LANH_DAO".equals(ch.getBuocXuLyHienTai())
                         || "THU_KY_LANH_DAO_XU_LY".equals(ch.getBuocXuLyHienTai()));
-        if (thuKyDuocTraLai)
+        if (thuKyDuocTraLai) {
             phanQuyenPheDuyet.kiemTraThuKyNhan(yc, nguoiId);
-        else
+        } else {
             phanQuyenPheDuyet.kiemTraNguoiDuyet(yc, nguoiId);
+        }
         ThaoTacCuocHop.thucHien(() -> {
             if (traLai) {
                 ThaoTacCuocHop.traLaiKeHoach(ch);
@@ -591,8 +596,9 @@ public class QuyTrinhKeHoachService {
             return true;
         } catch (ResponseStatusException ex) {
             int status = ex.getStatusCode().value();
-            if (status == 403 || status == 409)
+            if (status == 403 || status == 409) {
                 return false;
+            }
             throw ex;
         }
     }
@@ -604,8 +610,9 @@ public class QuyTrinhKeHoachService {
             return true;
         } catch (ResponseStatusException ex) {
             int status = ex.getStatusCode().value();
-            if (status == 403 || status == 409)
+            if (status == 403 || status == 409) {
                 return false;
+            }
             throw ex;
         }
     }
@@ -646,10 +653,11 @@ public class QuyTrinhKeHoachService {
                 .existsByCuocHop_CuocHopIdAndTrangThaiIn(
                         cuocHopId,
                         List.of("DE_XUAT", "DA_XAC_NHAN"));
-        if (coLichConHieuLuc)
+        if (coLichConHieuLuc) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Phải xử lý hủy lịch và thông báo người đã được mời trước khi mở lại kế hoạch");
+        }
         ThaoTacCuocHop.thucHien(() -> ThaoTacCuocHop.moLaiDeBoSungKhachNgoai(ch));
         lichSuPheDuyetService
                 .ghiNhan(
@@ -665,15 +673,17 @@ public class QuyTrinhKeHoachService {
 
     @Transactional(readOnly = true)
     public boolean coQuyenXuLyQuyetDinh(YeuCauPheDuyet yeuCau, Integer nguoiDungId) {
-        if (yeuCau == null || nguoiDungId == null)
+        if (yeuCau == null || nguoiDungId == null) {
             return false;
+        }
         try {
             phanQuyenPheDuyet.kiemTraDanhTinhVaCapDuyet(yeuCau, nguoiDungId);
             return true;
         } catch (ResponseStatusException ex) {
             int trangThai = ex.getStatusCode().value();
-            if (trangThai == 403 || trangThai == 409)
+            if (trangThai == 403 || trangThai == 409) {
                 return false;
+            }
             throw ex;
         }
     }

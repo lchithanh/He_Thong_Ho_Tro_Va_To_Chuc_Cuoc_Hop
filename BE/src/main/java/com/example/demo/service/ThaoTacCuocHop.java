@@ -412,8 +412,9 @@ final class ThaoTacCuocHop {
         }
         cuocHop.setTrangThai("DANG_CHUAN_BI");
         cuocHop.setBuocXuLyHienTai("LAP_KE_HOACH");
-        if (cuocHop.getDeXuat() != null)
+        if (cuocHop.getDeXuat() != null) {
             cuocHop.getDeXuat().ghiNhanBuocXuLy(cuocHop);
+        }
     }
 
     static void moLaiDeBoSungKhachNgoai(CuocHop cuocHop) {

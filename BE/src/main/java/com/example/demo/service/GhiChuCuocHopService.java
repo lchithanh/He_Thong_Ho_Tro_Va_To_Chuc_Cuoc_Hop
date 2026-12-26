@@ -60,6 +60,7 @@ public class GhiChuCuocHopService {
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(this::khongTimThayCuocHop);
         kiemTraQuyenGhiChu(hop, nguoiDungId);
+        // Khi sửa ghi chú, cần phiên bản mà người dùng đã đọc để phát hiện thay đổi đồng thời.
         if (ghiChuId != null && (request.phienBan() == null || request.phienBan() < 1)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -134,13 +135,15 @@ public class GhiChuCuocHopService {
                     "Cuộc họp chưa có ghi chú đã lưu");
         }
         StringBuilder ghiChu = new StringBuilder("GHI CHÚ CUỘC HỌP");
-        if (cacGhiChu.isEmpty())
+        if (cacGhiChu.isEmpty()) {
             ghiChu.append("\nChưa có ghi chú đã lưu.");
+        }
         for (GhiChu muc : cacGhiChu) {
             ghiChu.append("\n\n");
             ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
-            if (muc.chuDe() != null && !muc.chuDe().isBlank())
+            if (muc.chuDe() != null && !muc.chuDe().isBlank()) {
                 ghiChu.append(muc.chuDe());
+            }
             themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
             themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
             themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
@@ -149,17 +152,21 @@ public class GhiChuCuocHopService {
         themDong(noiDung, "Tên cuộc họp", hop.getTieuDe());
         themDong(noiDung, "Mã cuộc họp", hop.getMaCuocHop());
         var dinhDangGio = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-        if (hop.getThoiGianBatDauThucTe() != null)
+        if (hop.getThoiGianBatDauThucTe() != null) {
             themDong(noiDung, "Bắt đầu thực tế", hop.getThoiGianBatDauThucTe().format(dinhDangGio));
-        if (hop.getThoiGianKetThucThucTe() != null)
+        }
+        if (hop.getThoiGianKetThucThucTe() != null) {
             themDong(
                     noiDung,
                     "Kết thúc thực tế",
                     hop.getThoiGianKetThucThucTe().format(dinhDangGio));
-        if (hop.getNguoiChuTri() != null)
+        }
+        if (hop.getNguoiChuTri() != null) {
             themDong(noiDung, "Chủ trì", hop.getNguoiChuTri().getHoTen());
-        if (hop.getThuKyCuocHop() != null)
+        }
+        if (hop.getThuKyCuocHop() != null) {
             themDong(noiDung, "Thư ký", hop.getThuKyCuocHop().getHoTen());
+        }
         noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository
                 .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
@@ -240,12 +247,14 @@ public class GhiChuCuocHopService {
             case "VANG_MAT" -> "Vắng mặt";
             default -> "Chưa điểm danh";
             };
-            if (k.getKhachMoi() == null)
+            if (k.getKhachMoi() == null) {
                 continue;
+            }
             noiDung.append("\n- ").append(k.getKhachMoi().getHoTen());
             if (k.getKhachMoi().getDonViCongTac() != null
-                    && !k.getKhachMoi().getDonViCongTac().isBlank())
+                    && !k.getKhachMoi().getDonViCongTac().isBlank()) {
                 noiDung.append(" (").append(k.getKhachMoi().getDonViCongTac()).append(")");
+            }
             noiDung.append(" — ").append(tt);
         }
         return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
@@ -259,46 +268,54 @@ public class GhiChuCuocHopService {
     }
 
     private List<NguonAi> docNguon(String raw) {
-        if (raw == null)
+        if (raw == null) {
             return List.of();
+        }
         return List.of(JSON.readValue(raw, NguonAi[].class));
     }
 
     private List<NguonAi> kiemTraNguon(Integer hop, List<NguonAi> sources) {
-        if (sources == null || sources.isEmpty())
+        if (sources == null || sources.isEmpty()) {
             return List.of();
-        if (sources.size() > 20)
+        }
+        if (sources.size() > 20) {
             throw nguonSai();
+        }
         for (NguonAi n : sources) {
             if (n == null
                     || n.phienAmId() == null
                     || n.phienBan() == null
                     || n.phienBan() < 1
-                    || n.loai() == null)
+                    || n.loai() == null) {
                 throw nguonSai();
+            }
             if (n.ketQuaAiId() == null) {
-                if (!List.of("BAN_GOC", "PHIEN_AM").contains(n.loai()))
+                if (!List.of("BAN_GOC", "PHIEN_AM").contains(n.loai())) {
                     throw nguonSai();
+                }
                 int count = ghiChuRepository
                         .demPhienAm(
                                 hop,
                                 n.phienAmId(),
                                 n.phienBan(),
                                 "BAN_GOC".equals(n.loai()) && n.phienBan() == 1 ? 1 : 0);
-                if (count != 1 || ("BAN_GOC".equals(n.loai()) && n.phienBan() != 1))
+                if (count != 1 || ("BAN_GOC".equals(n.loai()) && n.phienBan() != 1)) {
                     throw nguonSai();
+                }
             } else {
                 if (!List
                         .of("TOM_TAT", "THAO_LUAN", "KET_LUAN_DU_KIEN", "NHIEM_VU")
-                        .contains(n.loai()))
+                        .contains(n.loai())) {
                     throw nguonSai();
+                }
                 String raw = ketQuaAiRepository
                         .layDuLieuAi(hop, n.ketQuaAiId())
                         .orElseThrow(this::nguonSai);
                 JsonNode json = JSON.readTree(raw);
                 if (json.path("phienAmId").asInt() != n.phienAmId()
-                        || json.path("phienBan").asInt() != n.phienBan())
+                        || json.path("phienBan").asInt() != n.phienBan()) {
                     throw nguonSai();
+                }
             }
         }
         return sources.stream().distinct().toList();

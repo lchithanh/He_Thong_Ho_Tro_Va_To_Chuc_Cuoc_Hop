@@ -123,8 +123,9 @@ public class CuocHopService {
             CapNhatKeHoachCuocHopRequest request,
             Integer nguoiDangNhapId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
-        if (cuocHopId == null || request == null)
+        if (cuocHopId == null || request == null) {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu thông tin kế hoạch");
+        }
         CuocHop ch = cuocHopRepository
                 .findByIdForUpdate(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
@@ -174,8 +175,9 @@ public class CuocHopService {
             nguoiChuTri = nguoiDungRepository
                     .findById(request.getNguoiChuTriId())
                     .orElseThrow(() -> loi(HttpStatus.BAD_REQUEST, "Không tìm thấy người chủ trì"));
-            if (!NguoiDungHienTaiService.dangHoatDong(nguoiChuTri))
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiChuTri)) {
                 throw loi(HttpStatus.BAD_REQUEST, "Người chủ trì không hoạt động");
+            }
             boolean doLanhDao = phanQuyenCuocHopService
                     .coVaiTro(
                             ch.getNguoiDeXuat().getNguoiDungId(),
@@ -196,8 +198,9 @@ public class CuocHopService {
         if (tyLe != null && (tyLe < 0 || tyLe > 100)) {
             throw loi(HttpStatus.BAD_REQUEST, "Tỷ lệ tham dự tối thiểu phải từ 0 đến 100%");
         }
-        if (tyLe != null)
+        if (tyLe != null) {
             ch.setTyLeThamDuToiThieu(tyLe);
+        }
         NguoiDung chuTriDaChon = nguoiChuTri;
         ThaoTacCuocHop
                 .thucHien(
@@ -300,8 +303,9 @@ public class CuocHopService {
                     "Khách đã từ chối; cần xác nhận lại lời mời trước khi điểm danh.");
         }
         var truoc = dieuKienBatDau.truocThayDoiThamDu(hop, nguoiDungId);
-        if (coMat && "CHO_PHAN_HOI".equals(khach.getTrangThaiMoi()))
+        if (coMat && "CHO_PHAN_HOI".equals(khach.getTrangThaiMoi())) {
             khach.setTrangThaiMoi("DONG_Y");
+        }
         khach.setTrangThaiThamDu(coMat ? "CO_MAT" : "VANG_MAT");
         khach.setThoiGianDiemDanh(now);
         dieuKienBatDau.ghiNhanGiamTyLe(hop, truoc, nguoiDungId);
@@ -336,8 +340,9 @@ public class CuocHopService {
                 nguoiDangNhapId);
 
         // Lặp lại sau khi một người điều hành khác vừa kết thúc: không ghi đè giờ, không gửi lại thông báo.
-        if ("DA_KET_THUC".equals(cuocHop.getTrangThai()) && ThaoTacCuocHop.daKetThuc(cuocHop))
+        if ("DA_KET_THUC".equals(cuocHop.getTrangThai()) && ThaoTacCuocHop.daKetThuc(cuocHop)) {
             return;
+        }
         if (!ThaoTacCuocHop.dangDienRa(cuocHop) || !"DANG_DIEN_RA".equals(cuocHop.getTrangThai())) {
             throw loi(
                     HttpStatus.CONFLICT,
@@ -418,30 +423,35 @@ public class CuocHopService {
         long nhap = bieuQuyet.stream().filter(p -> "NHAP".equals(p.getTrangThai())).count();
         var hoSo = tomTatHoSoKetThuc.lay(cuocHopId);
         var canhBao = new java.util.ArrayList<String>();
-        if (hoSo.soNghiQuyetChuaXuLy() > 0)
+        if (hoSo.soNghiQuyetChuaXuLy() > 0) {
             canhBao
                     .add(
                             "Còn " + hoSo.soNghiQuyetChuaXuLy()
                                     + " nghị quyết chưa xử lý xong. Không tự xem là đã thông qua khi kết thúc.");
-        if (!thamDu.datTyLe())
+        }
+        if (!thamDu.datTyLe()) {
             canhBao.add("Tỷ lệ hiện tại dưới ngưỡng; vẫn được kết thúc.");
-        if (nhap > 0)
+        }
+        if (nhap > 0) {
             canhBao
                     .add(
                             "Còn " + nhap
                                     + " phiên biểu quyết nháp chưa mở; sẽ không được mở sau khi kết thúc và không tính vào kết quả.");
-        if (hop.getNoiDungDuKien() != null && !hop.getNoiDungDuKien().isBlank())
+        }
+        if (hop.getNoiDungDuKien() != null && !hop.getNoiDungDuKien().isBlank()) {
             canhBao
                     .add(
                             "Đối chiếu nội dung dự kiến với nội dung đã thảo luận. Hệ thống chưa theo dõi trạng thái hoàn thành từng mục; người điều hành tự xác nhận.");
+        }
         canhBao
                 .add(
                         "Điểm danh và điều hành sẽ chuyển sang chế độ chỉ xem; lịch sử phiếu đã chốt được giữ nguyên.");
         var lich = ThaoTacCuocHop.lichHienHanh(hop);
         if (lich != null
                 && lich.getThoiGianKetThuc() != null
-                && now.isAfter(lich.getThoiGianKetThuc()))
+                && now.isAfter(lich.getThoiGianKetThuc())) {
             canhBao.add("Cuộc họp đã quá giờ dự kiến; vẫn được kết thúc bình thường.");
+        }
         return new BaoCaoKetThuc(
                 dangHop && phien.isEmpty(),
                 thamDu.tongMoi(),
