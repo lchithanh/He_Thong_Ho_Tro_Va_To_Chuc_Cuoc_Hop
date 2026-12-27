@@ -1,47 +1,33 @@
+import { LOP_KHUNG, LOP_NHAN } from './hienThiThanhVien.js'
+import { TrangThaiThanhVien } from './TrangThaiThanhVien.jsx'
+import { useThongKePhong } from './useThongKePhong.js'
+import { useKiemTraKetThuc } from './useKiemTraKetThuc.js'
 import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
 import DauTrangPhongHop from './DauTrangPhongHop.jsx'
 import DieuHuongPhongHop from './DieuHuongPhongHop.jsx'
 import DieuHanhPhongHop from './DieuHanhPhongHop.jsx'
 import NoiDungPhongHop from './NoiDungPhongHop.jsx'
 import DieuHanhKhach from '../../components/DieuHanhKhach.jsx'
-
 import { docNhap, khoaNhap } from '../../features/ghi-chu/nhapSoTay.js'
 import TheoDoiThongBaoHop from './TheoDoiThongBaoHop.jsx'
 import GiaHanCuocHop from './GiaHanCuocHop.jsx'
-import { useTyLeHop } from '../thamdu/useTyLeHop.js'
-import { danhSachDiemDanh, tongHopDiemDanh } from '../thamdu/dieuHanh.js'
 import { TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
-
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
 import Award from 'lucide-react/dist/esm/icons/award.mjs'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
 import NotebookPen from 'lucide-react/dist/esm/icons/notebook-pen.mjs'
-
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
-import { ketThucCuocHop, layDieuKienKetThuc } from '../../api/cuocHopApi.js'
-import { layPhongHop, layThanhVienCuocHop, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
+import { ketThucCuocHop } from '../../api/dieuHanhApi.js'
+import { layPhongHop, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-
 import TheoDoiTyLeThamDu from '../loi-moi/TheoDoiTyLeThamDu.jsx'
 
 const LOP_NUT =
   'rounded-lg bg-blue-800 phong-toi:bg-phong-nut px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 phong-toi:enabled:hover:bg-phong-nut-hover disabled:opacity-60'
-const LOP_KHUNG =
-  'min-w-0 overflow-hidden rounded-2xl border border-slate-200 phong-toi:border-phong-vien bg-white phong-toi:bg-phong-mat shadow-sm'
-const LOP_FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 phong-toi:focus-visible:outline-phong-focus'
-const LOP_NHAN =
-  'inline-flex w-fit items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold'
-const MAU_DIEM_DANH = {
-  tot: 'bg-green-100 text-green-800',
-  loi: 'bg-rose-100 text-rose-800',
-  'chu-y': 'bg-amber-100 text-amber-900',
-  thuong: 'bg-slate-100 text-slate-700',
-}
+
 const CAC_MUC = [
   { id: 'noi-dung', ten: 'Tổng quan', Icon: CalendarDays },
   { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
@@ -51,84 +37,6 @@ const CAC_MUC = [
   { id: 'nghi-quyet', ten: 'Nghị quyết', tacVuChuTri: 'Quản lý nghị quyết', Icon: FileSignature },
   { id: 'tai-lieu', ten: 'Hồ sơ và tài liệu', Icon: FileSignature },
 ]
-
-const TRANG_THAI_DIEM_DANH = {
-  CO_MAT: { ten: 'Có mặt', mau: 'tot' },
-  VANG_MAT: { ten: 'Vắng mặt', mau: 'loi' },
-  DA_ROI: { ten: 'Đã rời họp', mau: 'chu-y' },
-}
-const VAI_TRO_TAI_HOP = { CHU_TRI: 'Chủ trì', THU_KY: 'Thư ký', THAM_DU: 'Thành viên' }
-
-function TrangThaiThanhVien({ thongKe, moDanhSach }) {
-  return (
-    <aside
-      className={LOP_KHUNG + ' min-[1050px]:sticky min-[1050px]:top-30'}
-      aria-labelledby="trang-thai-thanh-vien"
-    >
-      <div className="flex items-start gap-3 border-b border-slate-200 phong-toi:border-phong-vien p-4">
-        <Users
-          size={21}
-          className="mt-0.5 shrink-0 text-blue-800 phong-toi:text-phong-xanh"
-          aria-hidden="true"
-        />
-        <div className="grow">
-          <h3 id="trang-thai-thanh-vien" className="font-bold">
-            Thành viên nội bộ
-          </h3>
-          <p className="mt-1 text-xs text-slate-600 phong-toi:text-phong-chu-phu">
-            {thongKe.coMat}/{thongKe.tong} đang có mặt
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={moDanhSach}
-          className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold text-blue-800 phong-toi:text-phong-xanh hover:underline ${LOP_FOCUS}`}
-        >
-          Điểm danh
-        </button>
-      </div>
-      {thongKe.danhSach.length === 0 && (
-        <p className="p-4 text-sm text-slate-600 phong-toi:text-phong-chu-phu">
-          Chưa có thành viên tham dự.
-        </p>
-      )}
-      <ul
-        className="max-h-[29rem] divide-y overflow-y-auto [scrollbar-gutter:stable] divide-slate-200 phong-toi:divide-phong-vien"
-        tabIndex={thongKe.danhSach.length > 7 ? 0 : undefined}
-        aria-label="Danh sách điểm danh"
-      >
-        {thongKe.danhSach.map((thanhVien) => {
-          const trangThai = TRANG_THAI_DIEM_DANH[thanhVien.trangThaiHienDien] ?? {
-            ten: 'Chưa điểm danh',
-            mau: 'thuong',
-          }
-          return (
-            <li
-              key={thanhVien.nguoiDungId}
-              className="flex items-center justify-between gap-3 px-4 py-3"
-            >
-              <div className="min-w-0">
-                <p className="wrap-anywhere text-sm font-semibold">{thanhVien.hoTen}</p>
-                <p className="mt-0.5 wrap-anywhere text-xs text-slate-600 phong-toi:text-phong-chu-phu">
-                  {[
-                    thanhVien.vaiTroHienHanh || VAI_TRO_TAI_HOP[thanhVien.vaiTroTaiCuocHop],
-                    thanhVien.tenPhongBan,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-              <span className={`${LOP_NHAN} shrink-0 ${MAU_DIEM_DANH[trangThai.mau]}`}>
-                {trangThai.ten}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </aside>
-  )
-}
-
 /** Màn hình bao quanh các khu vực điều hành và tài liệu của một phòng họp. */
 export default function PhongCuocHop({
   cuocHopId,
@@ -149,21 +57,18 @@ export default function PhongCuocHop({
   const [hienDieuHanh, setHienDieuHanh] = useState(false)
   const [loiTai, setLoiTai] = useState('')
   const [loiLuu, setLoiLuu] = useState('')
-  const [baoCaoKetThuc, setBaoCaoKetThuc] = useState(null)
-  const [loiTaiPhien, setLoiTaiPhien] = useState('')
+
   const [phienDangMo, setPhienDangMo] = useState(null)
   const [thaoTac, setThaoTac] = useState(null)
-  const [xacNhanKetThuc, setXacNhanKetThuc] = useState(false)
+
   const [ghiChuChuaLuu, setGhiChuChuaLuu] = useState(
     () => !!docNhap(khoaNhap(nguoiDung.nguoiDungId, cuocHopId)),
   )
-  const [lanKiemTra, setLanKiemTra] = useState(0)
+
   const khoaThaoTac = useRef(false)
   const [mucNoiBo, setMucNoiBo] = useState(mucBanDau ?? '')
   const muc = onChonMuc ? (mucBanDau ?? '') : mucNoiBo
   const [lanTai, setLanTai] = useState(0)
-  const [thongKePhong, setThongKePhong] = useState(null)
-  const [loiThanhVien, setLoiThanhVien] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -222,43 +127,15 @@ export default function PhongCuocHop({
   const choThamGia = dangHop && !chiXemHoSo && !daRoi && !daTuDiemDanh
   const coMat = hop?.trangThaiThamDu === 'CO_MAT' && !daRoi
   const vaiTro = laChuTri ? 'Chủ trì' : laThuKy ? 'Thư ký tổ chức' : 'Thành viên'
-  const theoDoi = dangHop && laNguoiDieuHanh && !chiXemHoSo
-  const tyLe = useTyLeHop(cuocHopId, token, theoDoi, phienDongBo, lanTai)
-  const danhSachGoc = thongKePhong?.cuocHopId === cuocHopId ? thongKePhong.danhSach : null
-  const ketQuaDiemDanh = danhSachGoc && danhSachDiemDanh(tyLe, danhSachGoc)
-  const thongKe =
-    laNguoiDieuHanh && ketQuaDiemDanh
-      ? { ...tongHopDiemDanh(ketQuaDiemDanh.hienHanh), danhSach: ketQuaDiemDanh.hienHanh }
-      : null
-
-  useEffect(() => {
-    if (!laNguoiDieuHanh || chiXemHoSo) return undefined
-    let controller
-    function tai() {
-      controller?.abort()
-      const req = new AbortController()
-      controller = req
-      layThanhVienCuocHop(cuocHopId, token, req.signal)
-        .then((danhSach) => {
-          if (!req.signal.aborted) {
-            setThongKePhong({ cuocHopId, danhSach })
-            setLoiThanhVien('')
-          }
-        })
-        .catch((loi) => {
-          if (!req.signal.aborted) {
-            setThongKePhong(null)
-            setLoiThanhVien(loi.message)
-          }
-        })
-    }
-    tai()
-    const timer = setInterval(tai, 15000)
-    return () => {
-      controller?.abort()
-      clearInterval(timer)
-    }
-  }, [cuocHopId, token, laNguoiDieuHanh, phienDongBo, lanTai, chiXemHoSo])
+  const { theoDoi, tyLe, danhSachGoc, thongKe, loiThanhVien } = useThongKePhong({
+    dangHop,
+    laNguoiDieuHanh,
+    chiXemHoSo,
+    cuocHopId,
+    token,
+    phienDongBo,
+    lanTai,
+  })
 
   const cacMuc = hop
     ? CAC_MUC.filter(({ id }) => {
@@ -329,65 +206,25 @@ export default function PhongCuocHop({
     else setMucNoiBo(tab)
   }
 
-  useEffect(() => {
-    if (!xacNhanKetThuc || !laNguoiDieuHanh || !dangHop) return undefined
-    const controller = new AbortController()
-    setBaoCaoKetThuc(null)
-    setLoiTaiPhien('')
-    layDieuKienKetThuc(cuocHopId, token, controller.signal)
-      .then((duLieu) => {
-        if (!controller.signal.aborted) {
-          setBaoCaoKetThuc(duLieu)
-          setLoiTaiPhien('')
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          setLoiTaiPhien(error.message)
-          setBaoCaoKetThuc(null)
-        }
-      })
-    return () => controller.abort()
-  }, [xacNhanKetThuc, laNguoiDieuHanh, dangHop, cuocHopId, token, phienDongBo, lanTai, lanKiemTra])
-
-  useEffect(() => {
-    if (!phienDangMo) return undefined
-    let frame = null
-    let frame2 = null
-    const timPhien = () =>
-      document.querySelector(`[data-muc-phong]:not([hidden]) [id="${phienDangMo}"]`)
-    const duaDenPhien = () => {
-      if (frame !== null || frame2 !== null || !timPhien()) return
-      // Cho bộ lọc và phân trang hoàn tất render trước khi cuộn đến phiên.
-      frame = requestAnimationFrame(() => {
-        frame = null
-        frame2 = requestAnimationFrame(() => {
-          frame2 = null
-          const el = timPhien()
-          if (!el) return
-          theoDoi.disconnect()
-          el.scrollIntoView({ block: 'start' })
-          el.focus({ preventScroll: true })
-          setPhienDangMo(null)
-        })
-      })
-    }
-    const theoDoi = new MutationObserver(duaDenPhien)
-    const khung = document.getElementById('noi-dung-muc-phong-hop')
-    if (khung)
-      theoDoi.observe(khung, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['hidden'],
-      })
-    duaDenPhien()
-    return () => {
-      theoDoi.disconnect()
-      if (frame !== null) cancelAnimationFrame(frame)
-      if (frame2 !== null) cancelAnimationFrame(frame2)
-    }
-  }, [phienDangMo, mucHienTai.id])
+  const {
+    baoCaoKetThuc,
+    setBaoCaoKetThuc,
+    loiTaiPhien,
+    setLoiTaiPhien,
+    xacNhanKetThuc,
+    setXacNhanKetThuc,
+    setLanKiemTra,
+  } = useKiemTraKetThuc({
+    laNguoiDieuHanh,
+    dangHop,
+    cuocHopId,
+    token,
+    phienDongBo,
+    lanTai,
+    phienDangMo,
+    setPhienDangMo,
+    mucHienTai,
+  })
 
   function moPhien(phien) {
     setXacNhanKetThuc(false)

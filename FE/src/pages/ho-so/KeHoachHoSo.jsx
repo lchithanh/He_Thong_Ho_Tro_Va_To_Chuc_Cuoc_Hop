@@ -1,5 +1,5 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { layChiTietDeXuat } from '../../api/cuocHopApi.js'
+import { layChiTietDeXuat } from '../../api/deXuatApi.js'
 import TaiLieuKeHoachThuKy from '../ke-hoach/TaiLieuKeHoach.jsx'
 import DeXuatGoc from './DeXuatGoc.jsx'
 import FormKeHoachThuKy from '../ke-hoach/BieuMauKeHoach.jsx'

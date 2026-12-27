@@ -1,4 +1,5 @@
-import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
+import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
+import { nhanHieuLuc } from '../../components/nhanHieuLuc.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {

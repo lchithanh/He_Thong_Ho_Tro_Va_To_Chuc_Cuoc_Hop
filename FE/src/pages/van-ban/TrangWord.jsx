@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { layTepKeHoach } from '../../api/cuocHopApi.js'
+import { layTepKeHoach } from '../../api/taiLieuKeHoachApi.js'
 
 const KHUNG_WORD = `<!doctype html>
 <html lang="vi">

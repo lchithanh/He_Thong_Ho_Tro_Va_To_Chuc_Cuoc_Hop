@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { buttons, field } from './styles.js'
 import { dongNhatKy, phimGhi } from './soTay.js'
-import { chuanHoaTimKiem } from '../../lichhop/lichHopHienThi.js'
+import { chuanHoaTimKiem } from '../../lich-hop/lichHopHienThi.js'
 
 export default function NhatKyGhiChu({
   danhSach,

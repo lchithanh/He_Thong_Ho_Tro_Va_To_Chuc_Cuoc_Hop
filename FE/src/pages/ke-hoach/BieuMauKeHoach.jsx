@@ -4,7 +4,7 @@ import { useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 
-import { capNhatKeHoach } from '../../api/cuocHopApi.js'
+import { capNhatKeHoach } from '../../api/keHoachApi.js'
 
 export default function FormKeHoachThuKy({
   chiTiet,

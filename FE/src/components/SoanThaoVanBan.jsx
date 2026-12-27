@@ -127,7 +127,8 @@ export function NoiDungSoanThao({ noiDung, className = '' }) {
 
 export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaProps }) {
   const id = useId()
-  const textarea = useRef(null)
+  const oNhapNoiBo = useRef(null)
+  const textarea = oNhap ?? oNhapNoiBo
   const [xemTruoc, setXemTruoc] = useState(null)
 
   function dinhDang({ bao, tienTo, nhan: goiY }) {
@@ -194,10 +195,7 @@ export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaPro
           {...textareaProps}
           id={id}
           autoComplete="off"
-          ref={(o) => {
-            textarea.current = o
-            if (oNhap) oNhap.current = o
-          }}
+          ref={textarea}
           className="block w-full resize-y bg-white p-3 text-sm leading-relaxed phong-toi:truong-phong-hop"
           onInput={(event) => {
             if (xemTruoc !== null) setXemTruoc(event.target.value)

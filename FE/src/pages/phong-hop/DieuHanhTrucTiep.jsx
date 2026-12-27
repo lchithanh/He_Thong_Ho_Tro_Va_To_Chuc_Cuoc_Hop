@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { layNhatKyThamDu } from '../../api/thanhVienCuocHopApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { dongHo, mocThamDu, tyLeHop, duLieuTyLeYeuCau } from '../thamdu/dieuHanh.js'
+import { dongHo, mocThamDu, tyLeHop, duLieuTyLeYeuCau } from '../tham-du/dieuHanh.js'
 
 export function ThoiLuong({ batDau, han }) {
   const [now, setNow] = useState(Date.now)

@@ -8,19 +8,19 @@ import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
 import { useEffect, useRef, useState } from 'react'
 import {
   layChiTietLichCalendar,
-  huyCuocHop,
   huyLichHop,
-  layDanhSachDeXuat,
   layDanhSachLichHop,
-  layTaiLieuLanTrinh,
   layPhongHopDeXuat,
   taoLichHop,
   xacNhanLichHop,
   xuLyLichKhongDuyet,
-} from '../../api/cuocHopApi.js'
+} from '../../api/lichHopApi.js'
+import { huyCuocHop } from '../../api/huyCuocHopApi.js'
+import { layDanhSachDeXuat } from '../../api/deXuatApi.js'
+import { layTaiLieuLanTrinh } from '../../api/taiLieuKeHoachApi.js'
 
-import LichCuocHop from '../../lichhop/LichCuocHop.jsx'
-import { maNgay } from '../../lichhop/lichHopHienThi.js'
+import LichCuocHop from '../../lich-hop/LichCuocHop.jsx'
+import { maNgay } from '../../lich-hop/lichHopHienThi.js'
 
 const TRANG_THAI_PHONG = {
   SAN_SANG: 'Sẵn sàng',

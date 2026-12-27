@@ -1,6 +1,6 @@
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
 import NoiDungPhanHoi from './NoiDungPhanHoi.jsx'
-import { canChinhSuaKeHoach } from '../thuky/hienThiDeXuat.js'
+import { canChinhSuaKeHoach } from '../thu-ky/hienThiDeXuat.js'
 
 export default function DanhSachPhanHoi({
   tuViecChoXuLy,

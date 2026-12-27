@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {
-  const { default: Lich } = await vite.ssrLoadModule('/src/lichhop/LichCuocHop.jsx')
+  const { default: Lich } = await vite.ssrLoadModule('/src/lich-hop/LichCuocHop.jsx')
   const { default: BoCuc } = await vite.ssrLoadModule('/src/layouts/BoCucChung.jsx')
   const { default: TieuDe } = await vite.ssrLoadModule('/src/pages/TieuDeTongQuanCuocHop.jsx')
   const hop = {

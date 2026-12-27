@@ -2,7 +2,7 @@ import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { HopThoaiHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { guiKeHoachLenCapTren, layLuaChonKeHoach, xuLyYeuCauKeHoach } from '../../api/cuocHopApi.js'
+import { guiKeHoachLenCapTren, layLuaChonKeHoach, xuLyYeuCauKeHoach } from '../../api/keHoachApi.js'
 
 export default function ChuyenKeHoachCapTren({ cuocHopId, yeuCauId, token, onDaGui }) {
   const phienDongBo = useDongBoDuLieu()

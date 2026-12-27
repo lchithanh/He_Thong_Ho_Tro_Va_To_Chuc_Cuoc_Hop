@@ -2,7 +2,7 @@ import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { LocKhoangNgay } from '../../components/GiaoDienPhongHop.jsx'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
-import { layNhanTrangThaiHoSo, TEN_PHAM_VI, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { layNhanTrangThaiHoSo, TEN_PHAM_VI, TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 
 export default function BangDeXuatDuocGiao({
   danhSach,

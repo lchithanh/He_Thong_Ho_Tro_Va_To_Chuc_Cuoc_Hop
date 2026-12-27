@@ -1,3 +1,5 @@
+import { DanhSachChon } from './DanhSachChon.jsx'
+import { NUT } from './hangSoBauChon.js'
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { LOP_CHU_PHU } from '../../components/giaoDienPhongHop.js'
 
@@ -13,9 +15,7 @@ export default function PhieuBauChon({
   vong,
   setDaChon,
   ungVien,
-  DanhSachChon,
   gioiHan,
-  NUT,
 }) {
   return (
     <form

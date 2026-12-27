@@ -9,8 +9,7 @@ export default function BieuMauKetLuan({
   coSua,
   ketLuan,
   banGoc,
-  setBanNhapXemTruoc,
-  setLanBieuMau,
+  nhanBanGoc,
   setLoiLuu,
   tieuDeCuocHop,
   LOP_TRUONG,
@@ -45,10 +44,7 @@ export default function BieuMauKetLuan({
               className="ml-2 underline font-semibold"
               onClick={() => {
                 if (window.confirm('Bỏ nội dung chưa lưu và tải bản mới?')) {
-                  coSua.current = false
-                  banGoc.current = ketLuan
-                  setBanNhapXemTruoc(null)
-                  setLanBieuMau((n) => n + 1)
+                  nhanBanGoc(ketLuan)
                   setLoiLuu('')
                 }
               }}

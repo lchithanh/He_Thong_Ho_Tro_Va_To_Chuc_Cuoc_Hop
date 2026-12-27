@@ -15,7 +15,7 @@ export default function XemTruocBienBan({
   cuocHopId,
   token,
 }) {
-  const [mode, M] = useState('goc')
+  const [cheDo, setCheDo] = useState('goc')
   const nhom = nhomXemTruoc(danhSach ?? [])
   const soYKien = nhom.reduce((sum, n) => sum + n.yKien.length, 0)
   const soChot = nhom.reduce((sum, n) => sum + n.chot.length, 0)
@@ -55,16 +55,16 @@ export default function XemTruocBienBan({
             <button
               key={id}
               type="button"
-              aria-pressed={mode === id}
-              className={mode === id ? buttons.primary : buttons.secondary}
-              onClick={() => M(id)}
+              aria-pressed={cheDo === id}
+              className={cheDo === id ? buttons.primary : buttons.secondary}
+              onClick={() => setCheDo(id)}
             >
               {label}
             </button>
           ))}
         </div>
       )}
-      {mode === 'ai' && cuocHopId && token ? (
+      {cheDo === 'ai' && cuocHopId && token ? (
         <TongHopGemini key={cuocHopId} danhSach={danhSach} cuocHopId={cuocHopId} token={token} />
       ) : (
         <div className="space-y-4 border border-slate-200 phong-toi:border-phong-vien bg-slate-50 p-3 text-sm phong-toi:bg-phong-mat-noi sm:p-4">

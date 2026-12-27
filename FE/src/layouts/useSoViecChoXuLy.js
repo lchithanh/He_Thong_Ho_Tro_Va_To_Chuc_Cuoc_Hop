@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react'
 import { canPhanHoiDoiLich, trangThaiHienThi } from '../utils/trangThaiLichMoi.js'
-import {
-  layDanhSachDeXuat,
-  layHoSoThuKyLanhDao,
-  layKeHoachChoToiDuyet,
-  layDeNghiMoLaiChoToi,
-  layDeNghiHuyChoToi,
-} from '../api/cuocHopApi.js'
+import { layDanhSachDeXuat } from '../api/deXuatApi.js'
+import { layHoSoThuKyLanhDao } from '../api/phanCongThuKyApi.js'
+import { layKeHoachChoToiDuyet, layDeNghiMoLaiChoToi } from '../api/keHoachApi.js'
+import { layDeNghiHuyChoToi } from '../api/huyCuocHopApi.js'
 import { layBienBanChoToiDuyet, layBienBanChoToiPhatHanh } from '../api/bienBanApi.js'
 import { layKetLuanChoToiPhatHanh } from '../api/ketLuanCuocHopApi.js'
 import { layDanhSachLoiMoi } from '../api/thanhVienCuocHopApi.js'
 import { layDanhSachBieuQuyetThamDu } from '../api/bieuQuyetApi.js'
 import { layDoiLichCanXuLy, layLoiMoiDoiLich, layLuotCanBau } from '../api/nghiepVuCuocHopApi.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
-import { canChinhSuaKeHoach, canChuanBiCuocHopDuocGiao } from '../pages/thuky/hienThiDeXuat.js'
+import { canChinhSuaKeHoach, canChuanBiCuocHopDuocGiao } from '../pages/thu-ky/hienThiDeXuat.js'
 
 const NGUON = [
   [

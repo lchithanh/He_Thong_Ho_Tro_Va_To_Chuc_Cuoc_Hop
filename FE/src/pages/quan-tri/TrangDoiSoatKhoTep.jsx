@@ -67,7 +67,7 @@ export default function DoiSoatKhoTep({ token }) {
     return () => controller.abort()
   }, [taiBaoCao, lanTai])
 
-  const chiTiet = baoCao?.chiTiet ?? []
+  const chiTiet = useMemo(() => baoCao?.chiTiet ?? [], [baoCao?.chiTiet])
   const danhSachLoc = useMemo(() => {
     const q = tuKhoa.trim().toLocaleLowerCase('vi')
     return chiTiet.filter((item) => {

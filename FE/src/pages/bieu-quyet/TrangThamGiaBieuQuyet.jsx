@@ -1,3 +1,5 @@
+import { PhieuDangMo } from './PhieuDangMo.jsx'
+import { ChiTietPhienDaDong } from './ChiTietPhienDaDong.jsx'
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { useEffect, useState } from 'react'
@@ -5,7 +7,6 @@ import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop
 import {
   khopTuKhoa,
   LOP_CHU_PHU,
-  LOP_NOI,
   LOP_NUT_CHINH,
   LOP_NUT_PHU,
   LOP_THE,
@@ -13,11 +14,9 @@ import {
 } from '../../components/giaoDienPhongHop.js'
 import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import FormBoPhieu from '../../components/FormBoPhieu.jsx'
 import { khopKhoangNgay, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
-  layChiTietBieuQuyet,
   layDanhSachBieuQuyetDaDongCuaToi,
   layDanhSachBieuQuyetThamDu,
 } from '../../api/bieuQuyetApi.js'
@@ -29,156 +28,19 @@ const LOC_PHIEN = [
   ['DANG_MO', 'Đang mở', 'vang'],
   ['DA_DONG', 'Đã đóng', 'luc'],
 ]
+
 const canBoPhieu = (muc) => muc.trangThai === 'DANG_MO' && muc.daBoPhieu === false
+
 const daXacMinhPhieu = (muc) => typeof muc.daBoPhieu === 'boolean'
+
 const khopLocPhien = (muc, loc) =>
   !loc || (loc === 'CAN_BO_PHIEU' ? canBoPhieu(muc) : muc.trangThai === loc)
+
 const MAU_THE = {
   xanh: 'border-blue-200 bg-blue-50 text-blue-950 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh',
   vang: 'border-amber-200 bg-amber-50 text-amber-950 phong-toi:border-phong-vien-vang phong-toi:bg-phong-nhan-vang phong-toi:text-phong-vang',
   luc: 'border-emerald-200 bg-emerald-50 text-emerald-950 phong-toi:border-phong-vien phong-toi:bg-phong-nhan-luc phong-toi:text-phong-luc',
 }
-
-function DongHo({ ketThuc, onHetHan }) {
-  const [moc, setMoc] = useState(Date.now)
-  useEffect(() => {
-    const timer = setInterval(() => setMoc(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-  const conLai = Math.max(0, Math.ceil((Date.parse(ketThuc) - moc) / 1000))
-  useEffect(() => {
-    if (conLai === 0) onHetHan()
-  }, [conLai, onHetHan])
-  if (!Number.isFinite(conLai)) return null
-  const phut = String(Math.floor(conLai / 60)).padStart(2, '0')
-  const giay = String(conLai % 60).padStart(2, '0')
-  return (
-    <p className="my-2 text-3xl font-bold tabular-nums text-blue-950 phong-toi:text-phong-xanh">
-      {phut}:{giay}
-    </p>
-  )
-}
-
-function PhieuDangMo({ token, muc, onDaGui }) {
-  const [chiTiet, setChiTiet] = useState(null)
-  const [loi, setLoi] = useState('')
-  const [lanTai, setLanTai] = useState(0)
-  const [hetHan, setHetHan] = useState(false)
-  useEffect(() => {
-    const controller = new AbortController()
-    layChiTietBieuQuyet(muc.cuocHopId, muc.bieuQuyetId, token, controller.signal)
-      .then((duLieu) => {
-        if (!controller.signal.aborted) {
-          setChiTiet(duLieu)
-          setLoi('')
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setLoi(error.message)
-      })
-    return () => controller.abort()
-  }, [muc.cuocHopId, muc.bieuQuyetId, token, lanTai])
-
-  const luaChon = chiTiet?.luaChon ?? chiTiet?.danhSachLuaChon
-  const daBoPhieu = muc.daBoPhieu
-  const tongCuTri = muc.soCuTri > 0 ? muc.soCuTri : null
-  return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(14rem,1fr)]">
-      <section aria-label="Phiếu biểu quyết" className="min-w-0 space-y-2">
-        <h5 className="font-bold">Phiếu biểu quyết</h5>
-        {daBoPhieu && !muc.choPhepSuaPhieu ? (
-          <p role="status">
-            <NhanHoSo mau="luc">Phiếu của bạn: Đã gửi</NhanHoSo>
-          </p>
-        ) : hetHan ? (
-          <p role="status">Đã hết thời gian nhận phiếu.</p>
-        ) : loi ? (
-          <div role="alert" className="space-y-2 text-sm text-rose-800 phong-toi:text-phong-do">
-            <p>{loi}</p>
-            <NutBam type="button" kieu="phu" onClick={() => setLanTai((lan) => lan + 1)}>
-              Tải lại phương án
-            </NutBam>
-          </div>
-        ) : chiTiet ? (
-          luaChon?.length > 0 ? (
-            <FormBoPhieu
-              cuocHopId={muc.cuocHopId}
-              chiTiet={chiTiet}
-              luaChon={luaChon}
-              token={token}
-              hienTieuDe={false}
-              onDaGui={onDaGui}
-              suaPhieu={daBoPhieu}
-            />
-          ) : (
-            <p role="alert">Không tải được các phương án bỏ phiếu.</p>
-          )
-        ) : (
-          <p role="status">Đang tải phương án…</p>
-        )}
-      </section>
-      <aside className={LOP_NOI + ' self-start'}>
-        <h5 className="font-bold">Tiến độ biểu quyết</h5>
-        <p className={LOP_CHU_PHU + ' mt-2'}>Thời gian còn lại</p>
-        <DongHo ketThuc={muc.thoiGianKetThuc} onHetHan={() => setHetHan(true)} />
-        {muc.soPhieuDaGui != null && (
-          <>
-            <p className="mt-2 font-semibold tabular-nums">
-              Toàn phiên: {muc.soPhieuDaGui}
-              {tongCuTri ? `/${tongCuTri}` : ''} cử tri đã gửi phiếu
-            </p>
-            {tongCuTri && (
-              <progress
-                aria-label="Tiến độ gửi phiếu"
-                value={muc.soPhieuDaGui}
-                max={tongCuTri}
-                className="w-full accent-blue-700"
-              />
-            )}
-          </>
-        )}
-        <p className={LOP_CHU_PHU + ' mt-2'}>Kết quả từng phương án hiển thị sau khi phiên đóng.</p>
-      </aside>
-    </div>
-  )
-}
-
-function ChiTietPhienDaDong({ token, muc }) {
-  const [chiTiet, setChiTiet] = useState(null)
-  const [loi, setLoi] = useState('')
-  useEffect(() => {
-    const controller = new AbortController()
-    layChiTietBieuQuyet(muc.cuocHopId, muc.bieuQuyetId, token, controller.signal)
-      .then((duLieu) => {
-        if (!controller.signal.aborted) setChiTiet(duLieu)
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setLoi(error.message)
-      })
-    return () => controller.abort()
-  }, [muc.cuocHopId, muc.bieuQuyetId, token])
-
-  return (
-    <div className={LOP_NOI + ' space-y-2 text-sm'}>
-      <h5 className="font-bold">Nội dung phiên</h5>
-      {loi ? (
-        <p role="alert">{loi}</p>
-      ) : !chiTiet ? (
-        <p role="status">Đang tải nội dung…</p>
-      ) : (
-        <>
-          <p className="whitespace-pre-wrap wrap-anywhere">
-            {chiTiet.noiDung || 'Phiên này không có nội dung bổ sung.'}
-          </p>
-          <NhanHoSo mau="xanh">
-            {chiTiet.cheDoBieuQuyet === 'AN_DANH' ? 'Ẩn danh' : 'Công khai'}
-          </NhanHoSo>
-        </>
-      )}
-    </div>
-  )
-}
-
 // Reset personal ballot state when the authenticated session or meeting changes,
 // not when switching tabs inside the same meeting.
 export default function BieuQuyetThamDu(props) {

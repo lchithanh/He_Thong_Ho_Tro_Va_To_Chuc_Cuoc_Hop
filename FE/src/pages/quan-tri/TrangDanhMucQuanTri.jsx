@@ -1,25 +1,12 @@
+import { NganSuaDanhMuc } from './NganSuaDanhMuc.jsx'
 import BangDanhMuc from './BangDanhMuc.jsx'
-import BieuMauDanhMuc from './BieuMauDanhMuc.jsx'
-import { useEffect, useId, useState } from 'react'
-
+import { useEffect, useState } from 'react'
 import Plus from 'lucide-react/dist/esm/icons/plus.mjs'
 import { goiApiQuanTri } from '../../api/quanTriApi.js'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  TINH_TRANG_THIET_BI,
-  TRANG_THAI_PHONG,
-  TRANG_THAI_TAI_KHOAN,
-} from '../quantri/danhMucQuanTri.js'
-import { NganChinhSua, PhanHoi, TieuDeTrang, TrangThai } from './GiaoDienQuanTri.jsx'
-
-const TRANG_THAI_PHONG_CO_THE_LUU = ['SAN_SANG', 'BAO_TRI', 'NGUNG_SU_DUNG']
-const TEN_VAI_TRO = {
-  ADMIN: 'Quản trị viên',
-  LANH_DAO: 'Lãnh đạo',
-  THU_KY: 'Thư ký',
-  CAN_BO: 'Cán bộ',
-}
+import { TINH_TRANG_THIET_BI, TRANG_THAI_PHONG, TRANG_THAI_TAI_KHOAN } from './danhMucQuanTri.js'
+import { PhanHoi, TieuDeTrang } from './GiaoDienQuanTri.jsx'
 
 const CAU_HINH = {
   users: {
@@ -284,192 +271,27 @@ export default function DanhMucQuanTri({ token, loai, nguoiDungId, phongHopLoc, 
       )}
 
       {mucChon && (
-        <NganChinhSua
-          tieuDe={id ? `Chỉnh sửa ${danhTu}` : `Thêm ${danhTu}`}
-          moTa={id ? mucChon[tenChinh] : undefined}
+        <NganSuaDanhMuc
+          id={id}
+          danhTu={danhTu}
+          mucChon={mucChon}
+          tenChinh={tenChinh}
           dangLuu={dangLuu}
-          onDong={() => moForm(null)}
-        >
-          <PhanHoi loi={loi} />
-          <BieuMauDanhMuc
-            luuThongTin={luuThongTin}
-            dangLuu={dangLuu}
-            loai={loai}
-            Truong={Truong}
-            mucChon={mucChon}
-            LuaChon={LuaChon}
-            phongBan={phongBan}
-            lienQuan={lienQuan}
-            id={id}
-            vaiTro={vaiTro}
-            TEN_VAI_TRO={TEN_VAI_TRO}
-            tenChinh={tenChinh}
-            danhTu={danhTu}
-            moForm={moForm}
-            chuaCoLuaChon={chuaCoLuaChon}
-          />
-
-          {id && loai === 'departments' && (
-            <form
-              className="adm-subform"
-              onSubmit={(event) =>
-                luuThaoTac(event, 'leader', 'truongPhongId', true, 'Đã phân công trưởng phòng.')
-              }
-            >
-              <LuaChon
-                ten="truongPhongId"
-                nhan="Trưởng phòng"
-                giaTri={mucChon.truongPhongId}
-                trong={
-                  truongPhong.length ? 'Chọn cán bộ trong phòng ban' : 'Chưa có cán bộ đủ điều kiện'
-                }
-                tuyChon={truongPhong.map((muc) => [muc.nguoiDungId, muc.hoTen])}
-                disabled={dangLuu || !truongPhong.length}
-                required
-              />
-              <div className="adm-form-actions flex flex-wrap justify-end gap-[7px]">
-                <button
-                  type="submit"
-                  className="adm-btn adm-secondary"
-                  disabled={dangLuu || !truongPhong.length}
-                >
-                  Phân công
-                </button>
-                {mucChon.truongPhongId && (
-                  <button
-                    type="button"
-                    className="adm-btn adm-secondary adm-danger-text"
-                    disabled={dangLuu}
-                    onClick={() =>
-                      luu(
-                        `departments/${id}/leader`,
-                        'PATCH',
-                        { truongPhongId: null },
-                        'Đã bỏ phân công trưởng phòng.',
-                      )
-                    }
-                  >
-                    Bỏ phân công
-                  </button>
-                )}
-              </div>
-            </form>
-          )}
-          {id && loai === 'meeting-rooms' && (
-            <form
-              className="adm-subform"
-              onSubmit={(event) =>
-                luuThaoTac(event, 'status', 'trangThai', false, 'Đã cập nhật trạng thái phòng.')
-              }
-            >
-              <p className="text-sm">
-                Khi phòng không sẵn sàng, hệ thống cảnh báo người phụ trách và người được mời của
-                các lịch đã công bố. Lịch đã xác nhận vẫn được lưu để xử lý đổi phòng hoặc dời lịch.
-              </p>
-              <LuaChon
-                ten="trangThai"
-                nhan="Trạng thái phòng"
-                giaTri={mucChon.trangThai}
-                trong={
-                  TRANG_THAI_PHONG_CO_THE_LUU.includes(mucChon.trangThai)
-                    ? undefined
-                    : 'Chọn trạng thái mới'
-                }
-                tuyChon={TRANG_THAI_PHONG_CO_THE_LUU.map((ma) => [ma, TRANG_THAI_PHONG[ma][0]])}
-                disabled={dangLuu}
-                required
-              />
-              <button type="submit" className="adm-btn adm-secondary" disabled={dangLuu}>
-                Lưu trạng thái
-              </button>
-            </form>
-          )}
-          {id && loai === 'users' && !laTaiKhoanHienTai && (
-            <form
-              className="adm-subform"
-              onSubmit={(event) =>
-                luuThaoTac(event, 'vai-tro', 'vaiTroId', true, 'Đã cập nhật vai trò.')
-              }
-            >
-              <LuaChon
-                ten="vaiTroId"
-                nhan="Vai trò"
-                giaTri={mucChon.vaiTroId}
-                trong={vaiTro?.length ? 'Chọn vai trò' : 'Chưa có vai trò khả dụng'}
-                tuyChon={(vaiTro ?? []).map((muc) => [
-                  muc.vaiTroId,
-                  muc.tenVaiTro || TEN_VAI_TRO[muc.maVaiTro],
-                ])}
-                disabled={dangLuu || !vaiTro?.length}
-                required
-              />
-              <button
-                type="submit"
-                className="adm-btn adm-secondary"
-                disabled={dangLuu || !vaiTro?.length}
-              >
-                Lưu vai trò
-              </button>
-            </form>
-          )}
-          {id && loai === 'users' && !laTaiKhoanHienTai && (
-            <form
-              className="adm-subform"
-              onSubmit={(event) =>
-                luuThaoTac(event, 'status', 'trangThai', false, 'Đã cập nhật trạng thái tài khoản.')
-              }
-            >
-              <span>
-                Trạng thái tài khoản{' '}
-                <TrangThai
-                  ten={TRANG_THAI_TAI_KHOAN[mucChon.trangThai]?.[0] ?? mucChon.trangThai}
-                  mau={TRANG_THAI_TAI_KHOAN[mucChon.trangThai]?.[1]}
-                />
-              </span>
-              <button
-                name="trangThai"
-                value={trangThaiTaiKhoanMoi}
-                type="submit"
-                className={`adm-btn adm-secondary ${trangThaiTaiKhoanMoi === 'BI_KHOA' ? 'adm-danger-text' : ''}`}
-                disabled={dangLuu}
-              >
-                {trangThaiTaiKhoanMoi === 'BI_KHOA' ? 'Khóa tài khoản' : 'Kích hoạt tài khoản'}
-              </button>
-            </form>
-          )}
-        </NganChinhSua>
+          moForm={moForm}
+          loi={loi}
+          luuThongTin={luuThongTin}
+          loai={loai}
+          phongBan={phongBan}
+          lienQuan={lienQuan}
+          vaiTro={vaiTro}
+          chuaCoLuaChon={chuaCoLuaChon}
+          luuThaoTac={luuThaoTac}
+          truongPhong={truongPhong}
+          luu={luu}
+          laTaiKhoanHienTai={laTaiKhoanHienTai}
+          trangThaiTaiKhoanMoi={trangThaiTaiKhoanMoi}
+        />
       )}
     </div>
-  )
-}
-
-function Truong({ ten, nhan, muc, rong, nhieuDong, macDinh = '', ...props }) {
-  const giaTri = muc[ten] ?? macDinh
-  return (
-    <label className={`adm-field ${rong ? 'adm-field-wide' : ''}`}>
-      {nhan}
-      {nhieuDong ? (
-        <textarea className="adm-input" name={ten} defaultValue={giaTri} rows={3} {...props} />
-      ) : (
-        <input className="adm-input" name={ten} defaultValue={giaTri} {...props} />
-      )}
-    </label>
-  )
-}
-
-function LuaChon({ ten, nhan, giaTri, tuyChon, trong, ...props }) {
-  const id = useId()
-  return (
-    <label className="adm-field" htmlFor={id}>
-      {nhan}
-      <select id={id} className="adm-input" name={ten} defaultValue={giaTri ?? ''} {...props}>
-        {trong && <option value="">{trong}</option>}
-        {tuyChon.map(([ma, nhanLuaChon]) => (
-          <option key={ma} value={ma}>
-            {nhanLuaChon}
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }

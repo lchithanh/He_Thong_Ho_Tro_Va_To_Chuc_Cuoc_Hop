@@ -1,21 +1,14 @@
+import { useLuuKetLuan } from './useLuuKetLuan.js'
 import { LOP_TRUONG_BIEU_MAU as LOP_TRUONG } from '../../components/giao-dien/quyChuanGiaoDien.js'
 import BieuMauKetLuan from './BieuMauKetLuan.jsx'
-import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { daCoKetQua } from '../../utils/chenNguonVanBan.js'
-
 import LichSuKetLuan from '../../components/LichSuKetLuan.jsx'
-import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
-
+import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
+import { nhanHieuLuc } from '../../components/nhanHieuLuc.js'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  doiChieuKetLuan,
-  capNhatKetLuanNhap,
-  layKetLuanTheoCuocHop,
-  trinhDuyetKetLuan,
-  taoKetLuanNhap,
-} from '../../api/ketLuanCuocHopApi.js'
+import { layKetLuanTheoCuocHop } from '../../api/ketLuanCuocHopApi.js'
 import TaiLieuKetLuan from './TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from '../van-ban/BanXemTruocVanBan.jsx'
 import DoiChieuKetLuan from './DoiChieuKetLuan.jsx'
@@ -28,7 +21,6 @@ const TEN_TRANG_THAI = {
   DA_DUYET: 'Đã duyệt · chờ chủ trì phát hành',
   DA_PHAT_HANH: 'Đã phát hành',
 }
-
 /** Màn hình soạn thảo, đối chiếu và phát hành kết luận cuộc họp. */
 export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTri }) {
   const oNoiDung = useRef(null)
@@ -43,7 +35,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const [nutDangLuu, setNutDangLuu] = useState(null)
   const dangLuu = Boolean(nutDangLuu)
   const [lanTai, setLanTai] = useState(0)
-  const [lanDoiChieu, setLanDoiChieu] = useState(0)
+
   const [coTepChuaLuu, setCoTepChuaLuu] = useState(false)
   const coTheSua = ketLuan === null || ['NHAP', 'BI_TRA_LAI'].includes(ketLuan?.trangThai)
 
@@ -115,79 +107,27 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
     o.focus()
   }
 
-  async function xuLyLuu(event) {
-    event.preventDefault()
-    if (dangLuu) return
-
-    const form = new FormData(event.currentTarget)
-    const tieuDe = form.get('tieuDe').trim()
-    const noiDung = form.get('noiDung').trim()
-    const ghiChuTrinh = form.get('ghiChuTrinh')?.trim() || null
-    const thaoTac = event.nativeEvent.submitter?.value
-    if (coTepChuaLuu) return
-
-    setLoiLuu('')
-
-    if (!tieuDe) {
-      setLoiLuu('Vui lòng nhập tiêu đề kết luận.')
-      return
-    }
-
-    setNutDangLuu(thaoTac === 'trinh' ? 'trinh' : 'luu')
-
-    try {
-      const duLieu = {
-        tieuDe,
-        noiDung: noiDung || null,
-        ...(ketLuan?.ketLuanId
-          ? {
-              kiemTraBanGoc: true,
-              tieuDeGoc: banGoc.current?.tieuDe ?? null,
-              noiDungGoc: banGoc.current?.noiDung ?? null,
-            }
-          : {}),
-      }
-      const ketLuanMoi = ketLuan?.ketLuanId
-        ? await capNhatKetLuanNhap(cuocHopId, duLieu, token)
-        : await taoKetLuanNhap(cuocHopId, duLieu, token)
-      banGoc.current = ketLuanMoi
-      coSua.current = false
-      setKetLuan(ketLuanMoi)
-      setLanBieuMau((n) => n + 1)
-      setLanDoiChieu((lan) => lan + 1)
-      setBanNhapXemTruoc(null)
-      if (thaoTac === 'trinh') {
-        const baoCao = await doiChieuKetLuan(cuocHopId, token, ketLuanMoi.noiDung ?? noiDung)
-        if (!baoCao.duocTrinh) {
-          const maLoi = baoCao.cacMuc.filter((m) => m.chan).map((m) => m.ma)
-          baoKetQua('Đã lưu nháp. Kiểm tra đối chiếu trước khi trình.', false)
-          setLoiLuu(
-            'Đã lưu nháp. Chưa thể trình. ' +
-              (maLoi.length
-                ? 'Kiểm tra lại kết quả ' + maLoi.join(', ')
-                : 'Cần biên bản đã duyệt và còn hiệu lực.'),
-          )
-          return
-        }
-        const ketQuaTrinh = await trinhDuyetKetLuan(cuocHopId, ghiChuTrinh, token, ketLuanMoi)
-        setKetLuan((hienTai) => ({
-          ...hienTai,
-          trangThai: ketQuaTrinh.trangThai,
-          yeuCauPheDuyetId: ketQuaTrinh.yeuCauPheDuyetId,
-          capPheDuyet: 'CHU_TRI',
-        }))
-        baoKetQua(ketQuaTrinh.message)
-        setLanTai((lan) => lan + 1)
-      } else {
-        baoKetQua('Đã lưu kết luận.')
-      }
-    } catch (loi) {
-      baoKetQua('Chưa hoàn tất thao tác. Kiểm tra lại trạng thái văn bản.', false)
-      setLoiLuu(loi.message)
-    } finally {
-      setNutDangLuu(null)
-    }
+  // Lấy bản vừa lưu hoặc bản mới nhất từ máy chủ làm mốc đối chiếu.
+  function nhanBanGoc(vanBan) {
+    banGoc.current = vanBan
+    coSua.current = false
+    setBanNhapXemTruoc(null)
+    setLanBieuMau((lan) => lan + 1)
   }
+
+  const { xuLyLuu, lanDoiChieu } = useLuuKetLuan({
+    dangLuu,
+    coTepChuaLuu,
+    setLoiLuu,
+    setNutDangLuu,
+    ketLuan,
+    banGoc,
+    cuocHopId,
+    token,
+    nhanBanGoc,
+    setKetLuan,
+    setLanTai,
+  })
 
   return (
     <section className="min-w-0 space-y-2">
@@ -289,8 +229,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             coSua={coSua}
             ketLuan={ketLuan}
             banGoc={banGoc}
-            setBanNhapXemTruoc={setBanNhapXemTruoc}
-            setLanBieuMau={setLanBieuMau}
+            nhanBanGoc={nhanBanGoc}
             setLoiLuu={setLoiLuu}
             tieuDeCuocHop={tieuDeCuocHop}
             LOP_TRUONG={LOP_TRUONG}
@@ -305,7 +244,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           />
         ) : (
           <div data-vb-muc="noi-dung" className="space-y-3">
-            {banNhapXemTruoc && coSua.current && (
+            {banNhapXemTruoc && (
               <details className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
                 <summary className="font-semibold">
                   Kết luận đã chuyển trạng thái, vẫn giữ nội dung chưa lưu để sao chép

@@ -10,53 +10,53 @@ const cell = (v) =>
     .trim() || 'Chưa xác định'
 const source = (n) => ' (Nguồn: ' + n.nguon.map((id) => 'GC-' + id).join(', ') + ')'
 export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen }) {
-  const [history, H] = useState([]),
-    [selected, S] = useState(null),
-    [notes, N] = useState(null),
-    [error, E] = useState(''),
-    [busy, B] = useState(false),
-    [parts, P] = useState([]),
-    [tasks, T] = useState([])
-  const [notice, A] = useState('')
+  const [lichSu, setLichSu] = useState([])
+  const [mucDaChon, setMucDaChon] = useState(null)
+  const [ghiChu, setGhiChu] = useState(null)
+  const [loi, setLoi] = useState('')
+  const [dangXuLy, setDangXuLy] = useState(false)
+  const [cacPhan, setCacPhan] = useState([])
+  const [nhiemVu, setNhiemVu] = useState([])
+  const [thongBao, setThongBao] = useState('')
   useEffect(() => {
-    H([])
-    S(null)
-    N(null)
-    P([])
-    T([])
-    E('')
-    A('')
+    setLichSu([])
+    setMucDaChon(null)
+    setGhiChu(null)
+    setCacPhan([])
+    setNhiemVu([])
+    setLoi('')
+    setThongBao('')
   }, [cuocHopId, token])
   function choose(r) {
-    S(r)
-    P([])
-    T((r?.hoSo?.ketQua?.nhiemVu || []).map((n) => ({ ...n })))
-    A('')
+    setMucDaChon(r)
+    setCacPhan([])
+    setNhiemVu((r?.hoSo?.ketQua?.nhiemVu || []).map((n) => ({ ...n })))
+    setThongBao('')
   }
   async function load() {
-    B(true)
-    E('')
-    N(null)
-    A('')
+    setDangXuLy(true)
+    setLoi('')
+    setGhiChu(null)
+    setThongBao('')
     try {
       const [h, n] = await Promise.all([
         aiApi.summaryHistory(cuocHopId, token),
         layGhiChuCuocHop(cuocHopId, token),
       ])
-      H(h)
-      N(n)
+      setLichSu(h)
+      setGhiChu(n)
       choose(h[0] || null)
     } catch (e) {
-      E(e.message)
+      setLoi(e.message)
     } finally {
-      B(false)
+      setDangXuLy(false)
     }
   }
-  const k = selected?.hoSo?.ketQua
+  const k = mucDaChon?.hoSo?.ketQua
   const stale =
-    !notes ||
-    selected?.hoSo?.nguon?.some(
-      (s) => !notes.some((n) => n.ghiChuId === s.ghiChuId && n.phienBan === s.phienBan),
+    !ghiChu ||
+    mucDaChon?.hoSo?.nguon?.some(
+      (s) => !ghiChu.some((n) => n.ghiChuId === s.ghiChuId && n.phienBan === s.phienBan),
     )
   const sections = [
     ['thaoLuan', 'Nội dung thảo luận'],
@@ -65,13 +65,13 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
   ]
   const blocks = []
   for (const [id, label] of sections) {
-    if (!parts.includes(id)) continue
-    if (id === 'nhiemVu' && tasks.length)
+    if (!cacPhan.includes(id)) continue
+    if (id === 'nhiemVu' && nhiemVu.length)
       blocks.push(
         '## ' +
           label +
           '\n| Phụ trách | Nội dung thực hiện | Thời hạn |\n| --- | --- | --- |\n' +
-          tasks
+          nhiemVu
             .map(
               (n) =>
                 '| ' + cell(n.phuTrach) + ' | ' + cell(n.noiDung) + ' | ' + cell(n.thoiHan) + ' |',
@@ -89,27 +89,27 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
   const preview = blocks.join('\n\n')
   async function insert(e) {
     const form = e.currentTarget.form
-    if (!form || !preview || stale || disabled || busy) return
-    B(true)
-    E('')
-    A('')
+    if (!form || !preview || stale || disabled || dangXuLy) return
+    setDangXuLy(true)
+    setLoi('')
+    setThongBao('')
     try {
       const current = await layGhiChuCuocHop(cuocHopId, token)
-      N(current)
+      setGhiChu(current)
       if (
-        selected.hoSo.nguon.some(
+        mucDaChon.hoSo.nguon.some(
           (s) => !current.some((n) => n.ghiChuId === s.ghiChuId && n.phienBan === s.phienBan),
         )
       ) {
-        E('Nguồn đã thay đổi. Hãy tổng hợp lại trong Sổ thư ký.')
+        setLoi('Nguồn đã thay đổi. Hãy tổng hợp lại trong Sổ thư ký.')
         return
       }
-      if (form.isConnected && onChen(form, preview, selected.ketQuaAiId))
-        A('Đã chèn vào bản nháp. Kiểm tra và lưu biên bản.')
+      if (form.isConnected && onChen(form, preview, mucDaChon.ketQuaAiId))
+        setThongBao('Đã chèn vào bản nháp. Kiểm tra và lưu biên bản.')
     } catch (err) {
-      E(err.message)
+      setLoi(err.message)
     } finally {
-      B(false)
+      setDangXuLy(false)
     }
   }
   return (
@@ -117,27 +117,27 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
       <p className="text-xs">
         Dùng bản tổng hợp đã lưu, không gọi lại Gemini. Nội dung phân công chỉ là văn bản tham khảo.
       </p>
-      <button type="button" className="em-action" disabled={busy || disabled} onClick={load}>
-        {busy ? 'Đang kiểm tra…' : 'Tải bản tổng hợp từ Sổ thư ký'}
+      <button type="button" className="em-action" disabled={dangXuLy || disabled} onClick={load}>
+        {dangXuLy ? 'Đang kiểm tra…' : 'Tải bản tổng hợp từ Sổ thư ký'}
       </button>
-      {error && (
+      {loi && (
         <p role="alert" className="text-rose-700">
-          {error}
+          {loi}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {notes && history.length === 0 && <p>Chưa có bản tổng hợp Gemini.</p>}
+      {thongBao && <p role="status">{thongBao}</p>}
+      {ghiChu && lichSu.length === 0 && <p>Chưa có bản tổng hợp Gemini.</p>}
       {k && (
         <>
           <label className="block">
             Bản tổng hợp
             <select
               className="block w-full border rounded p-2 bg-transparent"
-              value={selected.ketQuaAiId}
-              disabled={busy}
-              onChange={(e) => choose(history.find((h) => String(h.ketQuaAiId) === e.target.value))}
+              value={mucDaChon.ketQuaAiId}
+              disabled={dangXuLy}
+              onChange={(e) => choose(lichSu.find((h) => String(h.ketQuaAiId) === e.target.value))}
             >
-              {history.map((h) => (
+              {lichSu.map((h) => (
                 <option key={h.ketQuaAiId} value={h.ketQuaAiId}>
                   #{h.ketQuaAiId} · {h.hoSo.model}
                 </option>
@@ -153,17 +153,19 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
             <label key={id} className="flex gap-2 items-center">
               <input
                 type="checkbox"
-                disabled={busy || !(id === 'nhiemVu' ? tasks.length : k[id]?.length)}
-                checked={parts.includes(id)}
+                disabled={dangXuLy || !(id === 'nhiemVu' ? nhiemVu.length : k[id]?.length)}
+                checked={cacPhan.includes(id)}
                 onChange={(e) =>
-                  P((old) => (e.target.checked ? [...old, id] : old.filter((x) => x !== id)))
+                  setCacPhan((old) =>
+                    e.target.checked ? [...old, id] : old.filter((x) => x !== id),
+                  )
                 }
               />
               {label}
             </label>
           ))}
-          {parts.includes('nhiemVu') &&
-            tasks.map((n, i) => (
+          {cacPhan.includes('nhiemVu') &&
+            nhiemVu.map((n, i) => (
               <fieldset key={i} className="border rounded p-2 space-y-2">
                 <legend>Phân công {i + 1}</legend>
                 {[
@@ -174,12 +176,14 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
                   <label key={f} className="block text-xs">
                     {label}
                     <textarea
-                      disabled={busy}
+                      disabled={dangXuLy}
                       rows={f === 'noiDung' ? 3 : 1}
                       className="block w-full border rounded p-1 bg-transparent"
                       value={n[f] ?? ''}
                       onChange={(e) =>
-                        T((old) => old.map((x, j) => (j === i ? { ...x, [f]: e.target.value } : x)))
+                        setNhiemVu((old) =>
+                          old.map((x, j) => (j === i ? { ...x, [f]: e.target.value } : x)),
+                        )
                       }
                     />
                   </label>
@@ -202,7 +206,7 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
           )}
           <p className="text-xs">
             Nguồn bản tổng hợp:{' '}
-            {selected.hoSo.nguon.map((n) => 'GC-' + n.ghiChuId + ' V' + n.phienBan).join(', ')}
+            {mucDaChon.hoSo.nguon.map((n) => 'GC-' + n.ghiChuId + ' V' + n.phienBan).join(', ')}
           </p>
           {preview && (
             <div className="border rounded p-2">
@@ -213,7 +217,7 @@ export default function NguonTongHopGemini({ cuocHopId, token, disabled, onChen 
           <button
             type="button"
             className="em-action"
-            disabled={disabled || busy || stale || !preview}
+            disabled={disabled || dangXuLy || stale || !preview}
             onClick={insert}
           >
             Chèn vào cuối bản nháp

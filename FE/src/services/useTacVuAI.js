@@ -1,20 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { aiApi } from '../api/aiApi.js'
 
 import { dangXuLyTacVu, loiTacVu } from './tacVuAI.js'
+
 export function useTacVuAI(cuocHopId, token, loai, onKetQua, onLoi, enabled = true) {
   const current = useRef(null),
     callbacks = useRef({ onKetQua, onLoi })
-  callbacks.current = { onKetQua, onLoi }
-  const [job, J] = useState(null),
-    [sending, S] = useState(false),
-    [loiKetNoi, E] = useState('')
+  useLayoutEffect(() => {
+    callbacks.current = { onKetQua, onLoi }
+  }, [onKetQua, onLoi])
+  const [tacVu, setTacVu] = useState(null)
+  const [dangGui, setDangGui] = useState(false)
+  const [loiKetNoi, setLoiKetNoi] = useState('')
   useEffect(() => {
-    J(null)
-    S(false)
-    E('')
+    setTacVu(null)
+    setDangGui(false)
+    setLoiKetNoi('')
     if (!enabled || !token || !cuocHopId) return
-    const scope = {
+    // Bỏ qua phản hồi cũ khi đổi cuộc họp hoặc bắt đầu tác vụ mới.
+    const phienTheoDoi = {
       version: 0,
       sending: false,
       reading: false,
@@ -22,82 +26,92 @@ export function useTacVuAI(cuocHopId, token, loai, onKetQua, onLoi, enabled = tr
       job: null,
       abort: new AbortController(),
     }
-    current.current = scope
-    const apply = (j) => {
-      if (current.current !== scope) return
-      scope.job = j
-      J(j)
-      E('')
-      const signature = j && j.id + ':' + j.trangThai
-      if (signature && signature !== scope.seen) {
-        scope.seen = signature
-        if (j.trangThai === 'HOAN_THANH') callbacks.current.onKetQua?.(j.ketQua)
-        if (j.trangThai === 'LOI') callbacks.current.onLoi?.(loiTacVu(j.loi))
+    current.current = phienTheoDoi
+    const capNhatTacVu = (ketQuaTacVu) => {
+      if (current.current !== phienTheoDoi) return
+      phienTheoDoi.job = ketQuaTacVu
+      setTacVu(ketQuaTacVu)
+      setLoiKetNoi('')
+      const maTrangThai = ketQuaTacVu && ketQuaTacVu.id + ':' + ketQuaTacVu.trangThai
+      if (maTrangThai && maTrangThai !== phienTheoDoi.seen) {
+        phienTheoDoi.seen = maTrangThai
+        if (ketQuaTacVu.trangThai === 'HOAN_THANH') callbacks.current.onKetQua?.(ketQuaTacVu.ketQua)
+        if (ketQuaTacVu.trangThai === 'LOI') callbacks.current.onLoi?.(loiTacVu(ketQuaTacVu.loi))
       }
     }
-    scope.apply = apply
-    const read = async () => {
-      if (scope.reading || scope.sending || current.current !== scope) return
-      const v = scope.version
-      scope.reading = true
+    phienTheoDoi.capNhatTacVu = capNhatTacVu
+    const taiTrangThai = async () => {
+      if (phienTheoDoi.reading || phienTheoDoi.sending || current.current !== phienTheoDoi) return
+      const phienBan = phienTheoDoi.version
+      phienTheoDoi.reading = true
       try {
-        const j = await (loai === 'BIEN_BAN' ? aiApi.minutesJob : aiApi.summaryJob)(
+        const ketQuaTacVu = await (loai === 'BIEN_BAN' ? aiApi.minutesJob : aiApi.summaryJob)(
           cuocHopId,
           token,
-          scope.abort.signal,
+          phienTheoDoi.abort.signal,
         )
-        if (current.current !== scope || v !== scope.version || scope.sending) return
-        if (!j && dangXuLyTacVu(scope.job))
+        if (
+          current.current !== phienTheoDoi ||
+          phienBan !== phienTheoDoi.version ||
+          phienTheoDoi.sending
+        )
+          return
+        if (!ketQuaTacVu && dangXuLyTacVu(phienTheoDoi.job))
           callbacks.current.onLoi?.(
             'Không còn tác vụ đang chạy. Backend có thể đã khởi động lại; hãy kiểm tra lịch sử và gửi lại nếu cần.',
           )
-        apply(j)
+        capNhatTacVu(ketQuaTacVu)
       } catch (e) {
-        if (current.current === scope && v === scope.version && e.name !== 'AbortError')
-          E(e.message)
+        if (
+          current.current === phienTheoDoi &&
+          phienBan === phienTheoDoi.version &&
+          e.name !== 'AbortError'
+        )
+          setLoiKetNoi(e.message)
       } finally {
-        scope.reading = false
+        phienTheoDoi.reading = false
       }
     }
-    scope.read = read
-    read()
-    let ticks = 0
+    phienTheoDoi.taiTrangThai = taiTrangThai
+    taiTrangThai()
+    let soNhipCho = 0
+    // Đọc mỗi 5 giây khi đang xử lý, mỗi 15 giây khi rảnh.
     const timer = setInterval(() => {
-      if (dangXuLyTacVu(scope.job) || ++ticks % 3 === 0) read()
+      if (dangXuLyTacVu(phienTheoDoi.job) || ++soNhipCho % 3 === 0) taiTrangThai()
     }, 5000)
-    window.addEventListener('emeeting:ai-job', read)
-    window.addEventListener('focus', read)
+    window.addEventListener('emeeting:ai-job', taiTrangThai)
+    window.addEventListener('focus', taiTrangThai)
     return () => {
       current.current = null
-      scope.abort.abort()
+      phienTheoDoi.abort.abort()
       clearInterval(timer)
-      window.removeEventListener('emeeting:ai-job', read)
-      window.removeEventListener('focus', read)
+      window.removeEventListener('emeeting:ai-job', taiTrangThai)
+      window.removeEventListener('focus', taiTrangThai)
     }
   }, [cuocHopId, token, loai, enabled])
   const start = async (...args) => {
-    const scope = current.current
-    if (!scope || scope.sending || dangXuLyTacVu(scope.job)) return
-    scope.sending = true
-    scope.version++
-    S(true)
-    E('')
+    const phienTheoDoi = current.current
+    if (!phienTheoDoi || phienTheoDoi.sending || dangXuLyTacVu(phienTheoDoi.job)) return
+    phienTheoDoi.sending = true
+    phienTheoDoi.version++
+    setDangGui(true)
+    setLoiKetNoi('')
     try {
-      const j = await (loai === 'BIEN_BAN' ? aiApi.startMinutes : aiApi.startSummary)(
+      const ketQuaTacVu = await (loai === 'BIEN_BAN' ? aiApi.startMinutes : aiApi.startSummary)(
         cuocHopId,
         token,
         ...args,
       )
-      if (current.current === scope) scope.apply(j)
+      if (current.current === phienTheoDoi) phienTheoDoi.capNhatTacVu(ketQuaTacVu)
     } catch (e) {
-      if (current.current === scope) callbacks.current.onLoi?.(e.message)
+      if (current.current === phienTheoDoi) callbacks.current.onLoi?.(e.message)
     } finally {
-      if (current.current === scope) {
-        scope.sending = false
-        S(false)
-        scope.read()
+      if (current.current === phienTheoDoi) {
+        phienTheoDoi.sending = false
+        setDangGui(false)
+        phienTheoDoi.taiTrangThai()
       }
     }
   }
-  return { job, busy: sending || dangXuLyTacVu(job), start, loiKetNoi }
+  return { job: tacVu, busy: dangGui || dangXuLyTacVu(tacVu), start, loiKetNoi }
 }

@@ -1,6 +1,6 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import GoiYLich from '../../components/GoiYLich.jsx'
-import { maNgay } from '../../lichhop/lichHopHienThi.js'
+import { maNgay } from '../../lich-hop/lichHopHienThi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { LOP_NUT_PHU } from '../../components/giaoDienPhongHop.js'
 

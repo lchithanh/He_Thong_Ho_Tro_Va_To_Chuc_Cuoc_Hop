@@ -1,4 +1,4 @@
-import { layNhanTrangThaiHoSo, TEN_PHAM_VI, TEN_TRANG_THAI } from './thuky/hienThiDeXuat.js'
+import { layNhanTrangThaiHoSo, TEN_PHAM_VI, TEN_TRANG_THAI } from './thu-ky/hienThiDeXuat.js'
 
 export function khoang(ngay, ky) {
   if (ky === 'tat') return ['', '']

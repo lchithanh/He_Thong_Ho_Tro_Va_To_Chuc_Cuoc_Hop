@@ -11,7 +11,8 @@ import {
   LOP_NUT_XOA,
 } from '../../components/giaoDienPhongHop.js'
 import BangKetQuaBieuQuyet from '../../components/BangKetQuaBieuQuyet.jsx'
-import ThePhienBieuQuyet, { TRANG_THAI_BIEU_QUYET } from '../../components/ThePhienBieuQuyet.jsx'
+import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
+import { TRANG_THAI_BIEU_QUYET } from '../../components/trangThaiBieuQuyet.js'
 import { khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -24,6 +25,7 @@ import {
   moBieuQuyet,
   xoaBieuQuyet,
 } from '../../api/bieuQuyetApi.js'
+
 const BO_LOC = [['', 'Tất cả'], ...Object.entries(TRANG_THAI_BIEU_QUYET)]
 
 export default function DanhSachBieuQuyetChuTri({

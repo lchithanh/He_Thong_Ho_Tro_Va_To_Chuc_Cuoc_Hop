@@ -1,110 +1,18 @@
+import { URL_HOP_THU, NHOM } from './hopThu.js'
+import { NhanLoaiThongBao } from './NhanLoaiThongBao.jsx'
+import { nhomThongBao } from './hopThu.js'
+import { useTaiThongBao } from './useTaiThongBao.js'
+import { DanhSachThongBao } from './DanhSachThongBao.jsx'
 import NutBam from './giao-dien/NutBam.jsx'
-import { ChoDuLieu } from './TrangThaiCho.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Bell from 'lucide-react/dist/esm/icons/bell.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
-import Search from 'lucide-react/dist/esm/icons/search.mjs'
 import X from 'lucide-react/dist/esm/icons/x.mjs'
 import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'
-import { HopThoaiHoSo, NhanHoSo } from './GiaoDienPhongHop.jsx'
-import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU, LOP_TRUONG } from './giaoDienPhongHop.js'
-
-const URL_HOP_THU = '/api/hop-thu'
-const NHOM = [
-  ['tat-ca', 'Tất cả'],
-  ['chua-doc', 'Chưa đọc'],
-  ['cuoc-hop', 'Cuộc họp'],
-  ['phe-duyet', 'Phê duyệt'],
-  ['he-thong', 'Hệ thống'],
-]
-
-function NhanLoaiThongBao({ muc }) {
-  if (muc.loai === 'HO_SO_DA_DONG') return <NhanHoSo mau="xanh">Đã đóng hồ sơ</NhanHoSo>
-  if (muc.loai === 'HO_SO_MO_LAI') return <NhanHoSo mau="vang">Mở lại hồ sơ</NhanHoSo>
-  if (['CUOC_HOP_HUY', 'LICH_HOP_HUY', 'LICH_DE_XUAT_HUY'].includes(muc.loai))
-    return <NhanHoSo mau="do">Đã hủy</NhanHoSo>
-  if (muc.loai === 'BAU_CHON_DE_CU_MO') return <NhanHoSo mau="vang">Mở đề cử</NhanHoSo>
-  if (muc.loai === 'LICH_HOP_GIA_HAN') return <NhanHoSo mau="vang">Gia hạn</NhanHoSo>
-  if (muc.loai === 'PHONG_HOP_SU_CO') return <NhanHoSo mau="do">Sự cố phòng họp</NhanHoSo>
-  if (muc.loai === 'PHONG_HOP_SAN_SANG') return <NhanHoSo mau="xanh">Phòng sẵn sàng</NhanHoSo>
-  if (muc.loai === 'DOI_LICH_CAN_XU_LY') return <NhanHoSo mau="vang">Cần xử lý lịch</NhanHoSo>
-  if (muc.loai === 'DOI_LICH') return <NhanHoSo mau="vang">Bắt buộc phản hồi</NhanHoSo>
-  if (muc.loai === 'DOI_LICH_NAM_THONG_TIN')
-    return <NhanHoSo mau="xanh">Chỉ nắm bắt thông tin</NhanHoSo>
-  return null
-}
-
-function nhomThongBao(muc) {
-  if (/^(KE_HOACH|PHE_DUYET|BIEN_BAN|KET_LUAN)/.test(muc.loai)) return 'phe-duyet'
-  return muc.cuocHopId != null || muc.nhomId != null ? 'cuoc-hop' : 'he-thong'
-}
-
-async function taiTrangHopThu(token, nhomId, trang, signal, coTrang = 50) {
-  const query = new URLSearchParams({ trang, coTrang })
-  if (nhomId != null) query.set('nhomId', nhomId)
-  return (
-    await apiClient.get(URL_HOP_THU + '?' + query, {
-      token,
-      signal,
-      thongBaoLoi: 'Không tải được thông báo.',
-    })
-  ).data
-}
-
-function PhanTrangThongBao({ tong, trang, coTrang, onTrang, onCoTrang }) {
-  const soTrang = Math.max(1, Math.ceil(tong / coTrang))
-  const chiSo = [...new Set([0, trang - 1, trang, trang + 1, soTrang - 1])]
-    .filter((muc) => muc >= 0 && muc < soTrang)
-    .sort((a, b) => a - b)
-  return (
-    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 phong-toi:border-phong-vien">
-      <span className={LOP_CHU_PHU}>
-        Hiển thị {tong ? trang * coTrang + 1 : 0}–{Math.min((trang + 1) * coTrang, tong)} / {tong}
-      </span>
-      <nav aria-label="Phân trang thông báo" className="flex flex-wrap items-center gap-1">
-        <NutBam type="button" kieu="phu" disabled={trang === 0} onClick={() => onTrang(trang - 1)}>
-          Trước
-        </NutBam>
-        {chiSo.map((muc, index) => (
-          <span key={muc} className="inline-flex items-center gap-1">
-            {index > 0 && muc - chiSo[index - 1] > 1 && <span aria-hidden="true">…</span>}
-            <button
-              type="button"
-              aria-label={`Trang ${muc + 1}`}
-              aria-current={muc === trang ? 'page' : undefined}
-              className={`min-h-10 min-w-10 rounded-lg text-sm font-semibold ${muc === trang ? 'bg-blue-800 text-white' : 'hover:bg-blue-50 phong-toi:hover:bg-phong-mat-noi'}`}
-              onClick={() => onTrang(muc)}
-            >
-              {muc + 1}
-            </button>
-          </span>
-        ))}
-        <NutBam
-          type="button"
-          kieu="phu"
-          disabled={trang + 1 >= soTrang}
-          onClick={() => onTrang(trang + 1)}
-        >
-          Sau
-        </NutBam>
-      </nav>
-      <label className="flex items-center gap-2">
-        Số mục mỗi trang
-        <select
-          className={LOP_TRUONG + ' w-auto'}
-          value={coTrang}
-          onChange={(event) => onCoTrang(Number(event.target.value))}
-        >
-          <option>10</option>
-          <option>20</option>
-          <option>50</option>
-        </select>
-      </label>
-    </footer>
-  )
-}
+import { HopThoaiHoSo } from './GiaoDienPhongHop.jsx'
+import { khopTuKhoa, LOP_CHU_PHU, LOP_NUT_PHU } from './giaoDienPhongHop.js'
 
 export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoBauChon = false }) {
   const phien = useDongBoDuLieu()
@@ -118,7 +26,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
   const [soChuaDoc, setSoChuaDoc] = useState(null)
   const chuong = useRef(null)
   const mocThongBao = useRef(null)
-  const [tinBauChon, setTinBauChon] = useState(null)
+
   const truoc = useRef(null)
   useEffect(() => {
     const cu = truoc.current
@@ -137,70 +45,26 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
       )
     }
   }, [soChuaDoc, token, nhomId])
-  const [loiTai, setLoiTai] = useState('')
+
   const [loi, setLoi] = useState('')
   const [dangLuu, setDangLuu] = useState(false)
   const [dangXem, setDangXem] = useState(null)
-  const [lanTai, setLanTai] = useState(0)
-  const [dangTai, setDangTai] = useState(false)
+
   const tieuDe = nhomId == null ? 'Thông báo' : 'Thông báo nhóm'
   const danhSach = hopThu?.token === token && hopThu.nhomId === nhomId ? hopThu.danhSach : null
 
-  useEffect(() => {
-    if (mo || !token) return
-    const controller = new AbortController()
-    taiTrangHopThu(token, nhomId, 0, controller.signal, 10)
-      .then((muc) => {
-        if (controller.signal.aborted) return
-        setSoChuaDoc(muc.chuaDoc)
-        const ds = muc.danhSach ?? []
-        const idMoi = Math.max(0, ...ds.map((tin) => Number(tin.id)))
-        const moc = mocThongBao.current
-        mocThongBao.current = {
-          token,
-          nhomId,
-          id: Math.max(idMoi, moc?.token === token && moc.nhomId === nhomId ? moc.id : 0),
-        }
-        if (hienThongBaoBauChon && moc?.token === token && moc.nhomId === nhomId) {
-          const tin = ds.find(
-            (t) =>
-              !t.daDoc &&
-              Number(t.id) > moc.id &&
-              ['BAU_CHON_DE_CU_MO', 'BAU_CHON_DE_CU_MOI', 'BAU_CHON_MO'].includes(t.loai),
-          )
-          if (tin) setTinBauChon(tin)
-        }
-      })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [mo, token, nhomId, phien, hienThongBaoBauChon])
-
-  useEffect(() => {
-    if (!mo || !token || dangLuu) return
-    const controller = new AbortController()
-    async function taiHopThu() {
-      try {
-        const mucTheoId = new Map()
-        let trang = 0
-        let duLieu
-        do {
-          duLieu = await taiTrangHopThu(token, nhomId, trang, controller.signal)
-          if (controller.signal.aborted) return
-          duLieu.danhSach.forEach((muc) => mucTheoId.set(muc.id, muc))
-          trang++
-        } while (duLieu.conTrang && duLieu.danhSach.length > 0)
-        setHopThu({ token, nhomId, danhSach: [...mucTheoId.values()] })
-        setSoChuaDoc(duLieu.chuaDoc)
-        setLoiTai('')
-      } catch (error) {
-        if (!controller.signal.aborted) setLoiTai(error.message)
-      } finally {
-        if (!controller.signal.aborted) setDangTai(false)
-      }
-    }
-    taiHopThu()
-    return () => controller.abort()
-  }, [mo, token, nhomId, lanTai, phien, dangLuu])
+  const { tinBauChon, setTinBauChon, loiTai, setLoiTai, setLanTai, dangTai, setDangTai } =
+    useTaiThongBao({
+      mo,
+      token,
+      nhomId,
+      setSoChuaDoc,
+      mocThongBao,
+      hienThongBaoBauChon,
+      phien,
+      dangLuu,
+      setHopThu,
+    })
 
   const { soLuong, ketQua } = useMemo(() => {
     const dem = Object.fromEntries(NHOM.map(([ma]) => [ma, 0]))
@@ -415,124 +279,26 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
                 )}
               </article>
             ) : (
-              <>
-                <nav
-                  aria-label="Lọc hộp thông báo"
-                  className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 phong-toi:border-phong-vien"
-                >
-                  {NHOM.map(([ma, ten]) => (
-                    <button
-                      type="button"
-                      key={ma}
-                      aria-pressed={ma === loc}
-                      className={`rounded-lg px-3 py-2 font-semibold ${ma === loc ? 'bg-blue-800 text-white' : 'hover:bg-blue-50 phong-toi:hover:bg-phong-mat-noi'}`}
-                      onClick={() => {
-                        setLoc(ma)
-                        setTrang(0)
-                      }}
-                    >
-                      {ten}{' '}
-                      <span
-                        className={`ms-1 rounded-full px-2 py-0.5 tabular-nums ${ma === 'chua-doc' ? 'em-unread-count' : 'bg-slate-100 text-slate-800'}`}
-                      >
-                        {danhSach ? soLuong[ma] : '…'}
-                      </span>
-                    </button>
-                  ))}
-                </nav>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="relative min-w-52 flex-1">
-                    <span className="sr-only">Tìm kiếm thông báo</span>
-                    <Search
-                      size={17}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500"
-                    />
-                    <input
-                      type="search"
-                      className={LOP_TRUONG + ' pl-10'}
-                      placeholder="Tìm kiếm thông báo…"
-                      value={tuKhoa}
-                      maxLength={150}
-                      onChange={(event) => {
-                        setTuKhoa(event.target.value)
-                        setTrang(0)
-                      }}
-                    />
-                  </label>
-                  <select
-                    className={LOP_TRUONG + ' w-auto'}
-                    aria-label="Sắp xếp thông báo"
-                    value={sapXep}
-                    onChange={(event) => {
-                      setSapXep(event.target.value)
-                      setTrang(0)
-                    }}
-                  >
-                    <option value="moi">Mới nhất trước</option>
-                    <option value="cu">Cũ nhất trước</option>
-                  </select>
-                </div>
-                {!danhSach && !loiTai && <ChoDuLieu>Đang tải thông báo…</ChoDuLieu>}
-                {danhSach && danhSachHienThi.length === 0 && (
-                  <p className={LOP_CHU_PHU}>Không có thông báo phù hợp.</p>
-                )}
-                {danhSach && (
-                  <>
-                    <ul className="space-y-2">
-                      {danhSachHienThi.map((muc) => (
-                        <li
-                          key={muc.id}
-                          className={`grid gap-2 rounded-xl border px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] ${
-                            muc.daDoc
-                              ? 'border-slate-200 phong-toi:border-phong-vien'
-                              : 'border-blue-200 bg-blue-50 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-start gap-2">
-                              {!muc.daDoc && (
-                                <span
-                                  className="mt-1.5 size-2 shrink-0 rounded-full em-unread-dot"
-                                  aria-label="Chưa đọc"
-                                  role="img"
-                                />
-                              )}
-                              <div className="flex flex-1 flex-wrap gap-2 items-center">
-                                <h3 className="wrap-anywhere font-bold">{muc.tieuDe}</h3>
-                                <NhanLoaiThongBao muc={muc} />
-                              </div>
-                            </div>
-                            <p className="mt-1 line-clamp-2 wrap-anywhere">{muc.noiDung}</p>
-                            <button
-                              type="button"
-                              className="mt-1 inline-flex min-h-8 items-center gap-1 font-semibold text-blue-800 hover:underline phong-toi:text-phong-xanh"
-                              disabled={dangLuu || (dangTai && !muc.daDoc)}
-                              onClick={() => xem(muc)}
-                            >
-                              Xem chi tiết
-                              <ChevronRight size={15} aria-hidden="true" />
-                            </button>
-                          </div>
-                          <time className={LOP_CHU_PHU + ' whitespace-nowrap tabular-nums'}>
-                            {dinhDangNgayGio(muc.ngayTao)}
-                          </time>
-                        </li>
-                      ))}
-                    </ul>
-                    <PhanTrangThongBao
-                      tong={ketQua.length}
-                      trang={trangHienTai}
-                      coTrang={coTrang}
-                      onTrang={setTrang}
-                      onCoTrang={(muc) => {
-                        setCoTrang(muc)
-                        setTrang(0)
-                      }}
-                    />
-                  </>
-                )}
-              </>
+              <DanhSachThongBao
+                loc={loc}
+                setLoc={setLoc}
+                setTrang={setTrang}
+                danhSach={danhSach}
+                soLuong={soLuong}
+                tuKhoa={tuKhoa}
+                setTuKhoa={setTuKhoa}
+                sapXep={sapXep}
+                setSapXep={setSapXep}
+                loiTai={loiTai}
+                danhSachHienThi={danhSachHienThi}
+                dangLuu={dangLuu}
+                dangTai={dangTai}
+                xem={xem}
+                ketQua={ketQua}
+                trangHienTai={trangHienTai}
+                coTrang={coTrang}
+                setCoTrang={setCoTrang}
+              />
             )}
           </div>
         </HopThoaiHoSo>

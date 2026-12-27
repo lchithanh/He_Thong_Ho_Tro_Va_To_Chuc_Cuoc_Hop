@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import TepHoSo from '../../components/TepHoSo.jsx'
-import { duongDanTepKeHoach, layTaiLieuKeHoach } from '../../api/cuocHopApi.js'
+import { duongDanTepKeHoach, layTaiLieuKeHoach } from '../../api/taiLieuKeHoachApi.js'
 import { layTaiLieuDeXuat } from '../../api/taiLieuDeXuatApi.js'
 
 export default function TaiLieuTongQuanCuocHop({ cuocHopId, token, loai }) {

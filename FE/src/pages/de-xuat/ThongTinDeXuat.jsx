@@ -1,6 +1,6 @@
 import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
+import { TEN_PHAM_VI } from '../thu-ky/hienThiDeXuat.js'
 import { LOP_TRUONG } from '../../components/lopBieuMau.js'
 
 export default function ThongTinDeXuat({

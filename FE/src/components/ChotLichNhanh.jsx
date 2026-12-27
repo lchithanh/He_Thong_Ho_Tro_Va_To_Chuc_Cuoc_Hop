@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
-import { xacNhanLichHop } from '../api/cuocHopApi.js'
+import { xacNhanLichHop } from '../api/lichHopApi.js'
 import { thongBaoDaThayDoiDuLieu } from '../services/dongBoDuLieu.js'
 import { choChot, conDungDeXuat } from '../utils/uuTienDoiLich.js'
 import { dinhDangNgayGio } from '../utils/thoiGianCuocHop.js'

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import TrangExcel from '../van-ban/TrangExcel.jsx'
 import TrangWord from '../van-ban/TrangWord.jsx'
 import KhongGianVanBan from '../van-ban/KhongGianVanBan.jsx'
-import { layTepKeHoach, taiXuongTepKeHoach } from '../../api/cuocHopApi.js'
+import { layTepKeHoach, taiXuongTepKeHoach } from '../../api/taiLieuKeHoachApi.js'
 
 const DINH_DANG_XEM = new Set(['pdf', 'docx', 'xlsx'])
 

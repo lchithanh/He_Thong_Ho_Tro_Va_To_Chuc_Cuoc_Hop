@@ -2,17 +2,18 @@ import SongGhiAm from './SongGhiAm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons } from './styles.js'
 import { tuyChonChiaSe, kiemTraNguonChiaSe, tenNguonGhiAm } from './nguonGhiAm.js'
+
 const LIMIT = 10 * 1024 * 1024
 const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop())
 export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
-  const [status, S] = useState('idle'),
-    [consent, C] = useState(false),
-    [error, E] = useState('')
-  const [source, setSource] = useState('mic'),
-    [mic, setMic] = useState(null)
+  const [trangThai, setTrangThai] = useState('idle')
+  const [dongYGuiAI, setDongYGuiAI] = useState(false)
+  const [loi, setLoi] = useState('')
+  const [source, setSource] = useState('mic')
+  const [mic, setMic] = useState(null)
   const [themMicro, setThemMicro] = useState(false)
-  const [signal, setSignal] = useState(''),
-    [review, setReview] = useState('')
+  const [signal, setSignal] = useState('')
+  const [review, setReview] = useState('')
   const rec = useRef(null),
     alive = useRef(true),
     starting = useRef(false)
@@ -21,8 +22,8 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
     timer = useRef(null),
     meter = useRef(null)
   useEffect(() => {
-    onStatusChange?.(status)
-  }, [status, onStatusChange])
+    onStatusChange?.(trangThai)
+  }, [trangThai, onStatusChange])
   const release = () => {
     clearTimeout(timer.current)
     clearInterval(meter.current)
@@ -45,22 +46,22 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'idle') return
+    if (trangThai === 'idle') return
     const warn = (e) => {
       e.preventDefault()
       e.returnValue = ''
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [status])
+  }, [trangThai])
 
   async function start() {
-    if (disabled || !consent || status !== 'idle' || starting.current) return
+    if (disabled || !dongYGuiAI || trangThai !== 'idle' || starting.current) return
     starting.current = true
-    E('')
+    setLoi('')
     setReview('')
     setSignal('')
-    S('requesting')
+    setTrangThai('requesting')
     try {
       if (!window.MediaRecorder) throw Error('Trình duyệt không hỗ trợ ghi âm.')
       const media = navigator.mediaDevices
@@ -182,9 +183,9 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
         else {
           release()
           if (alive.current) {
-            S('idle')
+            setTrangThai('idle')
             setMic(null)
-            E('Ghi âm bị gián đoạn.')
+            setLoi('Ghi âm bị gián đoạn.')
           }
         }
       }
@@ -204,9 +205,9 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
         rec.current = null
         if (!alive.current) return
         setMic(null)
-        S('idle')
+        setTrangThai('idle')
         if (failed || !size || size > LIMIT) {
-          E('Bản ghi lỗi hoặc vượt 10 MB. Hãy ghi đoạn ngắn hơn.')
+          setLoi('Bản ghi lỗi hoặc vượt 10 MB. Hãy ghi đoạn ngắn hơn.')
           return
         }
         const type = r.mimeType.split(';')[0],
@@ -226,17 +227,17 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
       }
       r.start(1000)
       setMic(audio)
-      S('recording')
+      setTrangThai('recording')
       timer.current = setTimeout(stop, 600000)
     } catch (e) {
       release()
       if (alive.current) {
-        E(
+        setLoi(
           e.name === 'NotAllowedError'
             ? 'Bạn chưa cấp quyền ghi âm hoặc chia sẻ nguồn âm thanh. Hãy thử lại và cho phép nguồn âm thanh.'
             : e.message,
         )
-        S('idle')
+        setTrangThai('idle')
       }
     } finally {
       starting.current = false
@@ -250,11 +251,11 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
         Nguồn âm thanh
         <select
           className="mt-1 block w-full rounded-lg border p-2"
-          disabled={disabled || status !== 'idle'}
+          disabled={disabled || trangThai !== 'idle'}
           value={source}
           onChange={(e) => {
             setSource(e.target.value)
-            E('')
+            setLoi('')
           }}
         >
           <option value="mic">Microphone · họp trực tiếp</option>
@@ -279,7 +280,7 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
             <input
               type="checkbox"
               checked={themMicro}
-              disabled={disabled || status !== 'idle'}
+              disabled={disabled || trangThai !== 'idle'}
               onChange={(e) => setThemMicro(e.target.checked)}
             />{' '}
             Ghi thêm microphone của tôi
@@ -295,29 +296,29 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
       <label className="flex gap-2">
         <input
           type="checkbox"
-          checked={consent}
-          disabled={status !== 'idle'}
-          onChange={(e) => C(e.target.checked)}
+          checked={dongYGuiAI}
+          disabled={trangThai !== 'idle'}
+          onChange={(e) => setDongYGuiAI(e.target.checked)}
         />{' '}
         Tôi có quyền ghi âm và đã thông báo cho người tham dự.
       </label>
       <div className="flex flex-wrap gap-2">
-        {status === 'idle' ? (
+        {trangThai === 'idle' ? (
           <button
             type="button"
             className={buttons.primary}
-            disabled={disabled || !consent}
+            disabled={disabled || !dongYGuiAI}
             onClick={start}
           >
             Bắt đầu ghi âm
           </button>
-        ) : status === 'requesting' ? (
+        ) : trangThai === 'requesting' ? (
           <span role="status">Đang chờ quyền truy cập nguồn âm thanh…</span>
         ) : (
           <>
-            <SongGhiAm stream={mic} tamDung={status === 'paused'} />
+            <SongGhiAm stream={mic} tamDung={trangThai === 'paused'} />
             <span role="status">
-              {status === 'paused'
+              {trangThai === 'paused'
                 ? 'Tạm dừng'
                 : '● Đang ghi âm · ' + (signal || 'Đang kiểm tra tín hiệu')}
             </span>
@@ -328,14 +329,14 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
                 const r = rec.current
                 if (r?.state === 'recording') {
                   r.pause()
-                  S('paused')
+                  setTrangThai('paused')
                 } else if (r?.state === 'paused') {
                   r.resume()
-                  S('recording')
+                  setTrangThai('recording')
                 }
               }}
             >
-              {status === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
+              {trangThai === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
             </button>
             <button
               type="button"
@@ -358,9 +359,9 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
           {review}
         </p>
       )}
-      {error && (
+      {loi && (
         <p role="alert" className="text-rose-700">
-          {error}
+          {loi}
         </p>
       )}
     </div>

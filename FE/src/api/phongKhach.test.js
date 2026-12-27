@@ -2,7 +2,7 @@ import { giaLapAxios } from './giaLapAxios.test-helper.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { phongKhach, thoiLuong, dangCho } from './phongKhach.js'
-import { taoKenhKhach } from '../pages/thamdu/useDongBoKhach.js'
+import { taoKenhKhach } from '../pages/tham-du/useDongBoKhach.js'
 
 test('WebSocket dùng phiên riêng trong CONNECT, không để phiên trong URL', () => {
   const c = taoKenhKhach(

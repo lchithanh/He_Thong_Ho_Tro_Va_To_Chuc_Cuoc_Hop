@@ -1,4 +1,4 @@
-import { TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 
 const MAU_TRANG_THAI = {
   CHO_TIEP_NHAN: 'bg-amber-50 text-amber-900',

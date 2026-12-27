@@ -3,7 +3,11 @@ import ThietLapThuKy from './ThietLapThuKy.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { PhanHoi, TieuDeTrang } from './GiaoDienQuanTri.jsx'
-import { huyPhanCongThuKy, layDuLieuPhanCongThuKy, luuPhanCongThuKy } from '../../api/cuocHopApi.js'
+import {
+  huyPhanCongThuKy,
+  layDuLieuPhanCongThuKy,
+  luuPhanCongThuKy,
+} from '../../api/phanCongThuKyApi.js'
 
 export default function PhanCongThuKy({ token }) {
   const phienDongBo = useDongBoDuLieu()

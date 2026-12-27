@@ -1,10 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { KichHoatMuc } from './useKichHoatMucPhong.js'
+import { useEffect, useState } from 'react'
 
 // Khởi tạo khi mở lần đầu; giữ bộ lọc, phiếu đang chọn và dữ liệu khi chuyển mục.
-const KichHoatMuc = createContext(true)
-export function useKichHoatMucPhong() {
-  return useContext(KichHoatMuc)
-}
 export function MucPhongDaMo({ id, kichHoat, children }) {
   const [daMo, setDaMo] = useState(kichHoat)
   useEffect(() => {

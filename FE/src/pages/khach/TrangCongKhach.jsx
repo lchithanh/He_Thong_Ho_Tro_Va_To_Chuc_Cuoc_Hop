@@ -1,6 +1,6 @@
 import DauTrangKhach from './DauTrangKhach.jsx'
 import DangNhapKhach from './DangNhapKhach.jsx'
-import { useDongBoKhach } from '../thamdu/useDongBoKhach.js'
+import { useDongBoKhach } from '../tham-du/useDongBoKhach.js'
 import { phanHoiLoiMoiKhach } from '../../api/nghiepVuCuocHopApi.js'
 import { xepDoiLich } from '../../utils/uuTienDoiLich.js'
 import DeXuatDoiLich from '../../components/DeXuatDoiLich.jsx'

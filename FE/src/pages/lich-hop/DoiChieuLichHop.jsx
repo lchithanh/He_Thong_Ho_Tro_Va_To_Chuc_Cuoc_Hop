@@ -1,6 +1,6 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { useEffect, useState } from 'react'
-import { layDanhSachLichHop, layLichBanPhong } from '../../api/cuocHopApi.js'
+import { layDanhSachLichHop, layLichBanPhong } from '../../api/lichHopApi.js'
 import { NhanHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'

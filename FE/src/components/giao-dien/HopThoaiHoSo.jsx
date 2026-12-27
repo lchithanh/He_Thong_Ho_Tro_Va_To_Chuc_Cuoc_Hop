@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { useKichHoatMucPhong } from '../MucPhongDaMo.jsx'
+import { useKichHoatMucPhong } from '../useKichHoatMucPhong.js'
 import { LOP_HOP_THOAI } from './quyChuanGiaoDien.js'
 import TieuDeHoSo from './TieuDeHoSo.jsx'
 

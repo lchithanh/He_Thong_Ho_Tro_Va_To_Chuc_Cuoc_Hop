@@ -1,6 +1,6 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { useEffect, useState } from 'react'
-import { layDeNghiHuyChoToi } from '../../api/cuocHopApi.js'
+import { layDeNghiHuyChoToi } from '../../api/huyCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 
 import ChiTietDeXuat from '../ho-so/TrangChiTietHoSo.jsx'

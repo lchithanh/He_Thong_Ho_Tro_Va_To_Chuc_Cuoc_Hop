@@ -1,78 +1,34 @@
+import { TEN_TRANG_THAI_MOI, TEN_VAI_TRO } from './hienThiThanhVien.js'
+import { LOAI_THAM_DU } from './hienThiThanhVien.js'
+import { NhanLoai } from './NhanLoai.jsx'
+import { useTaiThanhVien } from './useTaiThanhVien.js'
+import { useGuiLaiLoiMoi } from './useGuiLaiLoiMoi.js'
+import { DanhSachThanhVien } from './DanhSachThanhVien.jsx'
 import BieuMauMoiThanhVien from './BieuMauMoiThanhVien.jsx'
 import BieuMauGuiLaiLoiMoi from './BieuMauGuiLaiLoiMoi.jsx'
-import { coTheMoiLaiLoiMoi } from '../../utils/trangThaiLichMoi.js'
 import BoLocThanhPhan from './BoLocThanhPhan.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { xemTienDoDoiLich } from '../../api/nghiepVuCuocHopApi.js'
-import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
-import UserPlus from 'lucide-react/dist/esm/icons/user-plus.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import {
-  guiLaiEmailLoiMoi,
-  layNguoiCoTheMoi,
-  layThanhVienCuocHop,
   moiDanhSachThanhVienCuocHop,
-  moiLaiThanhVienCuocHop,
   phanLoaiLoiMoiCu,
   thuHoiLoiMoiNoiBo,
 } from '../../api/thanhVienCuocHopApi.js'
-
-import { tenNguoiNhanGiayMoi, themTepVaoThuMoi, thongTinGiayMoi } from '../thuky/taoGiayMoi.js'
-import { layLichTheoCuocHop } from '../../api/cuocHopApi.js'
-
-const TEN_TRANG_THAI_MOI = {
-  CHO_PHAN_HOI: 'Chờ phản hồi',
-  DA_XAC_NHAN: 'Đã xác nhận',
-  TU_CHOI: 'Từ chối',
-  DA_HUY: 'Đã thu hồi',
-}
-
-const TEN_VAI_TRO = {
-  THAM_DU: 'Người tham dự',
-  THU_KY: 'Thư ký',
-  THU_KY_CUOC_HOP: 'Thư ký tổ chức',
-  THU_KY_LANH_DAO: 'Thư ký lãnh đạo',
-  CHU_TRI: 'Chủ trì',
-}
-
-const LOAI_THAM_DU = {
-  BAT_BUOC: 'Bắt buộc tham dự',
-  NAM_THONG_TIN: 'Tham dự để nắm thông tin',
-  CHUA_PHAN_LOAI: 'Chưa phân loại',
-}
-function nhanLoaiThamDu(loai) {
-  return LOAI_THAM_DU[loai] ?? LOAI_THAM_DU.CHUA_PHAN_LOAI
-}
-
-function NhanLoai({ loai }) {
-  return (
-    <span
-      className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${loai === 'BAT_BUOC' ? 'bg-amber-50 text-amber-900' : loai === 'NAM_THONG_TIN' ? 'bg-blue-50 text-blue-900' : 'bg-slate-100 text-slate-700'}`}
-    >
-      {nhanLoaiThamDu(loai)}
-    </span>
-  )
-}
+import { themTepVaoThuMoi } from '../thu-ky/taoGiayMoi.js'
 
 const TRUONG_LOC_NOI_BO = [
   ['tenPhongBan', 'Phòng ban'],
   ['chucVu', 'Chức vụ'],
 ]
+
 const TRUONG_LOC_THANH_VIEN = [
   ...TRUONG_LOC_NOI_BO,
   ['vaiTroTaiCuocHop', 'Vai trò cuộc họp', TEN_VAI_TRO],
   ['loaiThamDu', 'Loại tham dự', LOAI_THAM_DU],
   ['trangThaiMoi', 'Trạng thái lời mời', TEN_TRANG_THAI_MOI],
 ]
-
-function mauTrangThaiMoi(trangThai) {
-  if (trangThai === 'DA_XAC_NHAN') return 'bg-emerald-50 text-emerald-800'
-  if (trangThai === 'TU_CHOI' || trangThai === 'DA_HUY') return 'bg-rose-50 text-rose-800'
-  return 'bg-amber-50 text-amber-900'
-}
 
 export default function ThanhVienCuocHopThuKy({
   cuocHopId,
@@ -83,12 +39,10 @@ export default function ThanhVienCuocHopThuKy({
   thongTinCuocHop,
 }) {
   const phienDongBo = useDongBoDuLieu()
-  const [danhSach, setDanhSach] = useState(null)
-  const [lanTai, setLanTai] = useState(0)
-  const [phanHoiDoiLich, setPhanHoiDoiLich] = useState(null)
+
   const [nguoiChonIds, setNguoiChonIds] = useState([])
   const [phanLoaiMoi, setPhanLoaiMoi] = useState({})
-  const [loaiMoiLai, setLoaiMoiLai] = useState('NAM_THONG_TIN')
+
   const [locLoaiMoi, setLocLoaiMoi] = useState('')
   const [dangPhanLoai, setDangPhanLoai] = useState(null)
   const [tuKhoa, setTuKhoa] = useState('')
@@ -97,94 +51,31 @@ export default function ThanhVienCuocHopThuKy({
   const [xacNhanMoi, setXacNhanMoi] = useState(false)
   const [dangMoi, setDangMoi] = useState(false)
   const [nguoiGuiLai, setNguoiGuiLai] = useState(null)
-  const [dangGuiLai, setDangGuiLai] = useState(null)
+
   const [dangThuHoi, setDangThuHoi] = useState(null)
-  const [loiTai, setLoiTai] = useState('')
+
   const [loiMoi, setLoiMoi] = useState('')
   const [thongBao, setThongBao] = useState('')
-  const [nguoiCoTheMoi, setNguoiCoTheMoi] = useState(null)
-  const [coLichDaXacNhan, setCoLichDaXacNhan] = useState(null)
-  const [lichKeHoachDaDuyet, setLichKeHoachDaDuyet] = useState(null)
-  const [lichKeHoachQuaHan, setLichKeHoachQuaHan] = useState(false)
-  const [loiNguoiCoTheMoi, setLoiNguoiCoTheMoi] = useState('')
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    layThanhVienCuocHop(cuocHopId, token, controller.signal)
-      .then((duLieu) => {
-        if (controller.signal.aborted) return
-        setDanhSach(duLieu)
-        setLoiTai('')
-      })
-      .catch((loi) => {
-        if (!controller.signal.aborted) setLoiTai(loi.message)
-      })
-
-    if (choPhepMoi) {
-      const duLieuLich = thongTinCuocHop
-        ? Promise.resolve([{ ...thongTinCuocHop, trangThai: 'DA_XAC_NHAN' }])
-        : layLichTheoCuocHop(cuocHopId, token, controller.signal)
-      duLieuLich
-        .then((lich) => {
-          if (controller.signal.aborted) return
-          const lichDuocDuyet =
-            lich.find((muc) => muc.lichHopId === lichHopIdKeHoachDaDuyet) ?? null
-          const daXacNhan = lichDuocDuyet?.trangThai === 'DA_XAC_NHAN'
-          const thoiGianBatDau = lichDuocDuyet?.thoiGianBatDau
-          const lichChuaBatDau = Boolean(
-            thoiGianBatDau && new Date(thoiGianBatDau).getTime() > new Date().getTime(),
-          )
-          setLichKeHoachDaDuyet(lichDuocDuyet)
-          setLichKeHoachQuaHan(Boolean(thoiGianBatDau && !lichChuaBatDau))
-          const coLichHopLe =
-            daXacNhan &&
-            lichChuaBatDau &&
-            (!thongTinCuocHop || thongTinCuocHop.lichHopId === lichDuocDuyet?.lichHopId)
-          setCoLichDaXacNhan(coLichHopLe)
-          if (coLichHopLe) return layNguoiCoTheMoi(cuocHopId, token, controller.signal)
-        })
-        .then((duLieu) => {
-          if (controller.signal.aborted) return
-          setNguoiCoTheMoi(duLieu ?? null)
-          setLoiNguoiCoTheMoi('')
-        })
-        .catch((loi) => {
-          if (controller.signal.aborted) return
-          setNguoiCoTheMoi(null)
-          setLoiNguoiCoTheMoi(loi.message)
-        })
-    }
-
-    return () => controller.abort()
-  }, [cuocHopId, token, lanTai, choPhepMoi, lichHopIdKeHoachDaDuyet, thongTinCuocHop, phienDongBo])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    layLichTheoCuocHop(cuocHopId, token, controller.signal)
-      .then((ds) => {
-        const lich = ds.find((muc) => muc.laLichDoi && muc.trangThai === 'DE_XUAT')
-        return lich ? xemTienDoDoiLich(lich.lichHopId, token, controller.signal) : null
-      })
-      .then((tienDo) => {
-        if (!controller.signal.aborted)
-          setPhanHoiDoiLich({
-            cuocHopId,
-            theoNguoi: new Map([
-              ...(tienDo?.phanHoiBatBuoc ?? tienDo?.phanHoiNoiBo ?? [])
-                .filter((muc) => muc.nguoiDungId != null)
-                .map((muc) => [muc.nguoiDungId, { batBuoc: true, dongY: muc.dongY }]),
-              ...(tienDo?.chiThongBao ?? [])
-                .filter((muc) => muc.nguoiDungId != null)
-                .map((muc) => [muc.nguoiDungId, { batBuoc: false, dongY: null }]),
-            ]),
-          })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setPhanHoiDoiLich(null)
-      })
-    return () => controller.abort()
-  }, [cuocHopId, token, lanTai, phienDongBo])
+  const {
+    danhSach,
+    setDanhSach,
+    setLanTai,
+    phanHoiDoiLich,
+    loiTai,
+    nguoiCoTheMoi,
+    coLichDaXacNhan,
+    lichKeHoachDaDuyet,
+    lichKeHoachQuaHan,
+    loiNguoiCoTheMoi,
+  } = useTaiThanhVien({
+    cuocHopId,
+    token,
+    choPhepMoi,
+    thongTinCuocHop,
+    lichHopIdKeHoachDaDuyet,
+    phienDongBo,
+  })
 
   const phanHoiTheoNguoi = phanHoiDoiLich?.cuocHopId === cuocHopId ? phanHoiDoiLich.theoNguoi : null
   const nguoiChon = (nguoiCoTheMoi ?? []).filter((nguoi) =>
@@ -259,43 +150,18 @@ export default function ThanhVienCuocHopThuKy({
     setNguoiChonIds((hienTai) => (daChon ? [...hienTai, id] : hienTai.filter((muc) => muc !== id)))
   }
 
-  function giayMoiCho(nguoiNhan) {
-    return thongTinGiayMoi(thongTinCuocHop, nguoiNhan.map(tenNguoiNhanGiayMoi).join('; '))
-  }
-
-  async function guiLaiLoiMoi(event) {
-    event.preventDefault()
-    if (dangGuiLai !== null || !nguoiGuiLai || !choPhepMoi || !coLichDaXacNhan) return
-    const nguoi = nguoiGuiLai
-    const duLieu = new FormData(event.currentTarget)
-    setDangGuiLai(nguoi.nguoiDungId)
-    setLoiMoi('')
-    setThongBao('')
-    try {
-      const email = await themTepVaoThuMoi({}, duLieu, giayMoiCho([nguoi]))
-      const laMoiLai = ['DA_HUY', 'TU_CHOI'].includes(nguoi.trangThaiMoi)
-      if (laMoiLai) {
-        await moiLaiThanhVienCuocHop(
-          cuocHopId,
-          nguoi.nguoiDungId,
-          email,
-          loaiMoiLai,
-          nguoi.phienBanLoiMoi,
-          token,
-        )
-        setThongBao(`Đã mời lại ${nguoi.hoTen}. Người này cần phản hồi lời mời mới.`)
-        setLanTai((lan) => lan + 1)
-      } else {
-        await guiLaiEmailLoiMoi(cuocHopId, nguoi.nguoiDungId, email, token)
-        setThongBao(`Đã yêu cầu gửi lại email lời mời cho ${nguoi.hoTen}.`)
-      }
-      setNguoiGuiLai(null)
-    } catch (loi) {
-      setLoiMoi(loi.message)
-    } finally {
-      setDangGuiLai(null)
-    }
-  }
+  const { giayMoiCho, guiLaiLoiMoi, loaiMoiLai, setLoaiMoiLai, dangGuiLai } = useGuiLaiLoiMoi({
+    thongTinCuocHop,
+    nguoiGuiLai,
+    choPhepMoi,
+    coLichDaXacNhan,
+    setLoiMoi,
+    setThongBao,
+    cuocHopId,
+    token,
+    setLanTai,
+    setNguoiGuiLai,
+  })
 
   async function xuLyMoi(event) {
     event.preventDefault()
@@ -510,160 +376,20 @@ export default function ThanhVienCuocHopThuKy({
               soKetQua={thanhVienHienThi.length}
             />
             {!thanhVienHienThi.length && <p className="text-sm">Không có thành viên phù hợp.</p>}
-            <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
-              {thanhVienHienThi.map((thanhVien) => (
-                <li
-                  key={thanhVien.nguoiDungId}
-                  className="flex flex-wrap items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 phong-toi:border-phong-vien phong-toi:bg-phong-mat"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-800">
-                    <Building2 size={15} />
-                  </span>
-                  <span className="min-w-36 flex-1">
-                    <span className="block break-words text-sm font-semibold text-slate-900">
-                      {thanhVien.hoTen}
-                    </span>
-                    {thanhVien.trungLich && (
-                      <span className="text-xs font-medium text-amber-700">Trùng lịch cá nhân</span>
-                    )}
-                    {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && (
-                      <div className="mt-1 space-y-1">
-                        <NhanLoai loai={thanhVien.loaiThamDu} />
-                        <span className="block text-xs text-slate-600">
-                          Đã mời · {dinhDangNgayGio(thanhVien.ngayMoi)}
-                        </span>
-                        {thanhVien.thoiGianPhanHoi && (
-                          <p className="text-xs text-slate-600">
-                            Phản hồi lúc {dinhDangNgayGio(thanhVien.thoiGianPhanHoi)}
-                          </p>
-                        )}
-                        {thanhVien.lyDoPhanHoi && (
-                          <p className="whitespace-pre-wrap wrap-anywhere rounded-lg bg-slate-50 p-2 text-xs phong-toi:bg-phong-mat-noi">
-                            Lý do {thanhVien.loaiPhanHoi === 'XIN_VANG' ? 'xin vắng' : 'từ chối'}:{' '}
-                            {thanhVien.lyDoPhanHoi}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                    <span className="mt-1 grid gap-x-3 gap-y-1 text-xs text-slate-600 sm:grid-cols-2">
-                      <span>
-                        <strong>Phòng ban:</strong> {thanhVien.tenPhongBan || 'Chưa phân công'}
-                      </span>
-                      <span>
-                        <strong>Chức vụ:</strong> {thanhVien.chucVu || 'Chưa cập nhật'}
-                      </span>
-                      <span>
-                        <strong>Vai trò:</strong>{' '}
-                        {TEN_VAI_TRO[thanhVien.vaiTroTaiCuocHop] ||
-                          thanhVien.vaiTroTaiCuocHop ||
-                          'Chưa xác định'}
-                      </span>
-                    </span>
-                  </span>
-                  {(thanhVien.vaiTroTaiCuocHop === 'THAM_DU' ||
-                    phanHoiTheoNguoi?.has(thanhVien.nguoiDungId)) && (
-                    <div className="flex shrink-0 flex-col items-end gap-2">
-                      {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' && (
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${mauTrangThaiMoi(thanhVien.trangThaiMoi)}`}
-                        >
-                          {thanhVien.trangThaiMoi === 'TU_CHOI' &&
-                          thanhVien.loaiPhanHoi === 'XIN_VANG'
-                            ? 'Đã báo xin vắng'
-                            : (TEN_TRANG_THAI_MOI[thanhVien.trangThaiMoi] ??
-                              thanhVien.trangThaiMoi)}
-                        </span>
-                      )}
-                      {phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && (
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-900">
-                          {phanHoiTheoNguoi.get(thanhVien.nguoiDungId).batBuoc === false
-                            ? 'Chỉ nắm bắt thông tin'
-                            : phanHoiTheoNguoi.get(thanhVien.nguoiDungId).dongY === true
-                              ? 'Bắt buộc · Đã đồng ý'
-                              : phanHoiTheoNguoi.get(thanhVien.nguoiDungId).dongY === false
-                                ? 'Bắt buộc · Không đồng ý'
-                                : 'Bắt buộc · Chờ phản hồi'}
-                        </span>
-                      )}
-                      {choPhepMoi &&
-                        coLichDaXacNhan &&
-                        thanhVien.loaiThamDu === 'CHUA_PHAN_LOAI' &&
-                        thanhVien.trangThaiThamDu === 'CHUA_DIEM_DANH' &&
-                        ['CHO_PHAN_HOI', 'DA_XAC_NHAN'].includes(thanhVien.trangThaiMoi) && (
-                          <select
-                            aria-label={`Bổ sung loại tham dự cho ${thanhVien.hoTen}`}
-                            value=""
-                            disabled={
-                              dangPhanLoai != null || dangGuiLai != null || dangThuHoi != null
-                            }
-                            className="rounded-lg border border-slate-200 bg-white p-2 text-xs"
-                            onChange={(e) => phanLoaiCu(thanhVien, e.target.value)}
-                          >
-                            <option value="">Bổ sung loại tham dự</option>
-                            <option value="BAT_BUOC">Bắt buộc tham dự</option>
-                            <option value="NAM_THONG_TIN">Nắm thông tin</option>
-                          </select>
-                        )}
-                      {choPhepMoi &&
-                        coLichDaXacNhan &&
-                        coTheMoiLaiLoiMoi(thanhVien) &&
-                        !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && (
-                          <button
-                            type="button"
-                            disabled={dangGuiLai !== null || dangMoi || dangThuHoi !== null}
-                            className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800 disabled:opacity-50"
-                            onClick={() => {
-                              setNguoiGuiLai(thanhVien)
-                              setLoaiMoiLai(
-                                ['BAT_BUOC', 'NAM_THONG_TIN'].includes(thanhVien.loaiThamDu)
-                                  ? thanhVien.loaiThamDu
-                                  : 'NAM_THONG_TIN',
-                              )
-                            }}
-                          >
-                            <UserPlus size={13} className="mr-1 inline" /> Mời lại
-                          </button>
-                        )}
-                      {choPhepMoi &&
-                        coLichDaXacNhan &&
-                        thanhVien.vaiTroTaiCuocHop === 'THAM_DU' &&
-                        ['CHO_PHAN_HOI', 'DA_XAC_NHAN'].includes(thanhVien.trangThaiMoi) &&
-                        thanhVien.trangThaiThamDu === 'CHUA_DIEM_DANH' &&
-                        !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) && (
-                          <button
-                            type="button"
-                            disabled={dangThuHoi != null || dangGuiLai != null || dangMoi}
-                            aria-label={`Thu hồi lời mời của ${thanhVien.hoTen}`}
-                            className="text-xs font-semibold text-rose-800 underline disabled:opacity-50"
-                            onClick={() => thuHoi(thanhVien)}
-                          >
-                            {dangThuHoi === thanhVien.nguoiDungId
-                              ? 'Đang thu hồi…'
-                              : 'Thu hồi lời mời'}
-                          </button>
-                        )}
-                      {thanhVien.vaiTroTaiCuocHop === 'THAM_DU' &&
-                        !phanHoiTheoNguoi?.has(thanhVien.nguoiDungId) &&
-                        choPhepMoi &&
-                        coLichDaXacNhan &&
-                        thanhVien.trangThaiMoi === 'CHO_PHAN_HOI' && (
-                          <button
-                            type="button"
-                            disabled={dangGuiLai !== null}
-                            aria-label={`Gửi lại email cho ${thanhVien.hoTen}`}
-                            className="text-xs font-semibold text-blue-800 underline disabled:opacity-50"
-                            onClick={() => setNguoiGuiLai(thanhVien)}
-                          >
-                            {dangGuiLai === thanhVien.nguoiDungId
-                              ? 'Đang yêu cầu…'
-                              : 'Gửi lại email'}
-                          </button>
-                        )}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <DanhSachThanhVien
+              thanhVienHienThi={thanhVienHienThi}
+              phanHoiTheoNguoi={phanHoiTheoNguoi}
+              choPhepMoi={choPhepMoi}
+              coLichDaXacNhan={coLichDaXacNhan}
+              dangPhanLoai={dangPhanLoai}
+              dangGuiLai={dangGuiLai}
+              dangThuHoi={dangThuHoi}
+              phanLoaiCu={phanLoaiCu}
+              dangMoi={dangMoi}
+              setNguoiGuiLai={setNguoiGuiLai}
+              setLoaiMoiLai={setLoaiMoiLai}
+              thuHoi={thuHoi}
+            />
           </>
         )}
       </div>

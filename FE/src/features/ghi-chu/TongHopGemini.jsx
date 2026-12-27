@@ -3,16 +3,17 @@ import { aiApi } from '../../api/aiApi.js'
 import { useTacVuAI } from '../../services/useTacVuAI.js'
 import { buttons } from './styles.js'
 import { nguoiPhatBieuTheoNguon } from './nguoiPhatBieuTongHop.js'
+
 export default function TongHopGemini({ danhSach, cuocHopId, token }) {
-  const [chosen, S] = useState(null),
-    [history, H] = useState([]),
-    [result, R] = useState(null),
-    [error, E] = useState(''),
-    [consent, C] = useState(false),
-    [tasks, T] = useState([])
-  const [force, Force] = useState(false),
-    [draft, Draft] = useState(null),
-    [saving, Saving] = useState(false)
+  const [ghiChuDaChon, setGhiChuDaChon] = useState(null)
+  const [lichSu, setLichSu] = useState([])
+  const [ketQuaAI, setKetQuaAI] = useState(null)
+  const [loi, setLoi] = useState('')
+  const [dongYGuiAI, setDongYGuiAI] = useState(false)
+  const [nhiemVu, setNhiemVu] = useState([])
+  const [taoLai, setTaoLai] = useState(false)
+  const [banNhap, setBanNhap] = useState(null)
+  const [dangLuu, setDangLuu] = useState(false)
   const draftLock = useRef(false)
   const receivedJob = useRef(false)
   const task = useTacVuAI(
@@ -22,30 +23,30 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
     (r) => {
       if (!r) return
       receivedJob.current = true
-      E('')
-      load(r)
-      Force(false)
-      H((old) => [r, ...old.filter((x) => x.ketQuaAiId !== r.ketQuaAiId)].slice(0, 10))
+      setLoi('')
+      napKetQua(r)
+      setTaoLai(false)
+      setLichSu((old) => [r, ...old.filter((x) => x.ketQuaAiId !== r.ketQuaAiId)].slice(0, 10))
     },
-    E,
+    setLoi,
   )
   const busy = task.busy
-  const [elapsed, Elapsed] = useState(0)
+  const [soGiayDaQua, setSoGiayDaQua] = useState(0)
   useEffect(() => {
     if (!busy) {
-      Elapsed(0)
+      setSoGiayDaQua(0)
       return
     }
     const start = Date.now()
-    const timer = setInterval(() => Elapsed(Math.floor((Date.now() - start) / 1000)), 1000)
+    const timer = setInterval(() => setSoGiayDaQua(Math.floor((Date.now() - start) / 1000)), 1000)
     return () => clearInterval(timer)
   }, [busy])
   const notes = danhSach || [],
-    ids = chosen ?? notes.map((n) => n.ghiChuId)
+    ids = ghiChuDaChon ?? notes.map((n) => n.ghiChuId)
   const selected = notes.filter((n) => ids.includes(n.ghiChuId))
-  const load = (r) => {
-    R(r)
-    T(r?.hoSo?.ketQua?.nhiemVu || [])
+  function napKetQua(r) {
+    setKetQuaAI(r)
+    setNhiemVu(r?.hoSo?.ketQua?.nhiemVu || [])
   }
   useEffect(() => {
     receivedJob.current = false
@@ -54,49 +55,49 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
       .summaryHistory(cuocHopId, token)
       .then((h) => {
         if (live) {
-          H(h)
-          if (!receivedJob.current) load(h[0] || null)
+          setLichSu(h)
+          if (!receivedJob.current) napKetQua(h[0] || null)
         }
       })
       .catch((e) => {
-        if (live) E(e.message)
+        if (live) setLoi(e.message)
       })
     aiApi
       .summaryDraft(cuocHopId, token)
       .then((h) => {
-        if (live) Draft(h[0] || null)
+        if (live) setBanNhap(h[0] || null)
       })
       .catch((e) => {
-        if (live) E(e.message)
+        if (live) setLoi(e.message)
       })
     return () => {
       live = false
     }
   }, [cuocHopId, token])
   const run = () => {
-    if (busy || !consent) return
-    E('')
+    if (busy || !dongYGuiAI) return
+    setLoi('')
     void task.start(
       selected.map((n) => ({ ghiChuId: n.ghiChuId, phienBan: n.phienBan })),
-      force,
+      taoLai,
     )
   }
   const saveDraft = async () => {
-    if (draftLock.current || !result) return
+    if (draftLock.current || !ketQuaAI) return
     draftLock.current = true
-    Saving(true)
-    E('')
+    setDangLuu(true)
+    setLoi('')
     try {
-      Draft(await aiApi.saveSummaryDraft(cuocHopId, token, result.ketQuaAiId))
+      setBanNhap(await aiApi.saveSummaryDraft(cuocHopId, token, ketQuaAI.ketQuaAiId))
     } catch (e) {
-      E(e.message)
+      setLoi(e.message)
     } finally {
-      Saving(false)
+      setDangLuu(false)
       draftLock.current = false
     }
   }
-  const k = result?.hoSo?.ketQua
-  const stale = result?.hoSo?.nguon?.some(
+  const k = ketQuaAI?.hoSo?.ketQua
+  const stale = ketQuaAI?.hoSo?.nguon?.some(
     (s) => !notes.some((n) => n.ghiChuId === s.ghiChuId && n.phienBan === s.phienBan),
   )
   const source = (n) => (
@@ -108,7 +109,7 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
     const { ten, thieuNguon, khongChiDinh, coNguonAi } = nguoiPhatBieuTheoNguon(
       n,
       notes,
-      result?.hoSo?.nguon,
+      ketQuaAI?.hoSo?.nguon,
     )
     return (
       <div className="space-y-1">
@@ -156,10 +157,10 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
           Chọn nguồn ({selected.length}/{notes.length})
         </summary>
         <div className="flex gap-2 py-2">
-          <button type="button" onClick={() => S(null)} className={buttons.secondary}>
+          <button type="button" onClick={() => setGhiChuDaChon(null)} className={buttons.secondary}>
             Tất cả
           </button>
-          <button type="button" onClick={() => S([])} className={buttons.secondary}>
+          <button type="button" onClick={() => setGhiChuDaChon([])} className={buttons.secondary}>
             Bỏ chọn
           </button>
         </div>
@@ -170,7 +171,9 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
                 type="checkbox"
                 checked={ids.includes(n.ghiChuId)}
                 onChange={(e) =>
-                  S(e.target.checked ? [...ids, n.ghiChuId] : ids.filter((id) => id !== n.ghiChuId))
+                  setGhiChuDaChon(
+                    e.target.checked ? [...ids, n.ghiChuId] : ids.filter((id) => id !== n.ghiChuId),
+                  )
                 }
               />
               <span className="min-w-0 break-words">
@@ -182,29 +185,33 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
         </div>
       </details>
       <label className="flex gap-2 text-xs">
-        <input type="checkbox" checked={consent} onChange={(e) => C(e.target.checked)} /> Đồng ý gửi
-        các ghi chú đã chọn đến Gemini.
+        <input
+          type="checkbox"
+          checked={dongYGuiAI}
+          onChange={(e) => setDongYGuiAI(e.target.checked)}
+        />{' '}
+        Đồng ý gửi các ghi chú đã chọn đến Gemini.
       </label>
       <label className="flex gap-2 text-xs">
         <input
           type="checkbox"
-          checked={force}
+          checked={taoLai}
           disabled={busy}
-          onChange={(e) => Force(e.target.checked)}
+          onChange={(e) => setTaoLai(e.target.checked)}
         />{' '}
         Tổng hợp lại bằng Gemini (bỏ qua bản đã lưu).
       </label>
       <button
         type="button"
         className={buttons.primary + ' w-full'}
-        disabled={busy || saving || !consent || !selected.length || selected.length > 100}
+        disabled={busy || dangLuu || !dongYGuiAI || !selected.length || selected.length > 100}
         onClick={run}
       >
         {busy ? 'Đang tổng hợp…' : '✦ Tổng hợp Gemini'}
       </button>
       {busy && (
         <div role="status" className="rounded border border-teal-300 p-2 text-xs space-y-2">
-          <p>Đang tổng hợp ghi chú · {elapsed}s</p>
+          <p>Đang tổng hợp ghi chú · {soGiayDaQua}s</p>
           <div className="em-wait-track" aria-hidden="true" />
           <p>
             Nếu nguồn không đổi, hệ thống dùng lại kết quả đã lưu. Bạn có thể chuyển tab; tác vụ vẫn
@@ -218,10 +225,10 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
           {task.loiKetNoi} · Hệ thống sẽ kiểm tra lại.
         </p>
       )}
-      {error && (
+      {loi && (
         <div role="alert" className="rounded-lg border border-rose-300 p-3 text-rose-700 space-y-1">
           <strong>Lỗi tổng hợp AI</strong>
-          <p>{error}</p>
+          <p>{loi}</p>
           <p className="text-xs">
             Ghi chú gốc và nháp đã lưu không bị thay đổi. Có thể chuyển về Tổng hợp gốc để tiếp tục.
           </p>
@@ -230,12 +237,12 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
       {k && (
         <>
           <p className="text-xs text-slate-500 phong-toi:text-phong-chu-phu">
-            Bản tham khảo #{result.ketQuaAiId} · {result.hoSo.model}. Không thay thế kết luận chính
-            thức.
+            Bản tham khảo #{ketQuaAI.ketQuaAiId} · {ketQuaAI.hoSo.model}. Không thay thế kết luận
+            chính thức.
           </p>
-          {result.hoSo.canhBao && (
+          {ketQuaAI.hoSo.canhBao && (
             <p role="alert" className="rounded border border-amber-300 p-2 text-xs text-amber-700">
-              {result.hoSo.canhBao}
+              {ketQuaAI.hoSo.canhBao}
             </p>
           )}
           {stale && (
@@ -250,7 +257,7 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
             <p className="text-xs">
               Nội dung tham khảo, không tạo nhiệm vụ hệ thống. Hiệu chỉnh chỉ áp dụng cho bản sao.
             </p>
-            {tasks.length ? (
+            {nhiemVu.length ? (
               <table className="w-full table-fixed border-collapse text-xs">
                 <thead>
                   <tr>
@@ -262,7 +269,7 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {tasks.map((n, i) => (
+                  {nhiemVu.map((n, i) => (
                     <tr key={i}>
                       {['phuTrach', 'noiDung', 'thoiHan'].map((f) => (
                         <td key={f} className="border border-slate-200 align-top p-1">
@@ -272,7 +279,7 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
                             className="w-full resize-y bg-transparent"
                             value={n[f]}
                             onChange={(e) =>
-                              T((old) =>
+                              setNhiemVu((old) =>
                                 old.map((x, j) => (j === i ? { ...x, [f]: e.target.value } : x)),
                               )
                             }
@@ -295,12 +302,12 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
             <button
               type="button"
               className={buttons.secondary}
-              disabled={!tasks.length || stale}
+              disabled={!nhiemVu.length || stale}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(
                     'NỘI DUNG CÔNG VIỆC ĐƯỢC GHI NHẬN\n' +
-                      tasks
+                      nhiemVu
                         .map(
                           (n, i) =>
                             i +
@@ -314,9 +321,9 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
                         )
                         .join('\n'),
                   )
-                  E('')
+                  setLoi('')
                 } catch {
-                  E('Không thể sao chép')
+                  setLoi('Không thể sao chép')
                 }
               }}
             >
@@ -327,12 +334,12 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
           <button
             type="button"
             className={buttons.primary + ' w-full'}
-            disabled={busy || saving || stale}
+            disabled={busy || dangLuu || stale}
             onClick={saveDraft}
           >
-            {saving
+            {dangLuu
               ? 'Đang lưu…'
-              : draft?.tongHopId === result.ketQuaAiId
+              : banNhap?.tongHopId === ketQuaAI.ketQuaAiId
                 ? 'Đã đưa vào nháp AI · Lưu lại'
                 : 'Đưa vào nháp AI'}
           </button>
@@ -342,33 +349,33 @@ export default function TongHopGemini({ danhSach, cuocHopId, token }) {
           </p>
         </>
       )}
-      {draft && (
+      {banNhap && (
         <details open className="rounded-lg border border-teal-200 p-3 space-y-2">
           <summary className="font-semibold cursor-pointer">
-            Nháp AI đã lưu · Bản #{draft.tongHopId}
+            Nháp AI đã lưu · Bản #{banNhap.tongHopId}
           </summary>
           <p className="text-xs">
             Dùng lại khi lập biên bản sau họp; không phải biên bản chính thức.
           </p>
-          {draft.canTongHopLai && (
+          {banNhap.canTongHopLai && (
             <p className="text-xs text-amber-700">
               Nháp chưa bao phủ toàn bộ ghi chú hiện tại hoặc nguồn đã thay đổi. Cần tổng hợp lại
               trước khi lập biên bản.
             </p>
           )}
-          <p className="whitespace-pre-wrap text-xs max-h-80 overflow-auto">{draft.noiDung}</p>
+          <p className="whitespace-pre-wrap text-xs max-h-80 overflow-auto">{banNhap.noiDung}</p>
         </details>
       )}
       <details>
         <summary className="cursor-pointer font-semibold">
-          Lịch sử tổng hợp ({history.length})
+          Lịch sử tổng hợp ({lichSu.length})
         </summary>
-        {history.map((h) => (
+        {lichSu.map((h) => (
           <button
             type="button"
             key={h.ketQuaAiId}
             className={buttons.secondary + ' w-full mt-1'}
-            onClick={() => load(h)}
+            onClick={() => napKetQua(h)}
           >
             Bản #{h.ketQuaAiId}
           </button>

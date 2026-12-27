@@ -1,66 +1,51 @@
+import { useState } from 'react'
+import { DanhSachChon } from './DanhSachChon.jsx'
+import { NUT } from './hangSoBauChon.js'
+import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
+import { locUngVienTheoNguon, taoCauHinhVong } from './dieuKienBauChon.js'
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { LOP_CHU_PHU, LOP_NOI, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauBauChon({
-  gui,
-  cheDoBauChon,
-  ungVienDaChon,
-  choDeCu,
-  gioiHanDeCu,
-  kieuDeCu,
-  cuTriDeCu,
-  cacVong,
-  setBoLoc,
-  setTuKhoa,
-  dongForm,
+  duLieu,
   dangGui,
-  setCheDoBauChon,
-  danhSachUngVien,
+  loi,
   nguonUngVien,
   setNguonUngVien,
   timUngVien,
   setTimUngVien,
-  ungVienHienThi,
-  setUngVienIds,
-  DanhSachChon,
-  setChoDeCu,
-  setKieuDeCu,
-  setGioiHanDeCu,
-  setCuTriDeCu,
-  duLieu,
-  setCacVong,
-  loi,
-  NUT,
+  onDong,
+  onGui,
+  onThanhCong,
 }) {
+  const [ungVienIds, setUngVienIds] = useState([])
+  const [cacVong, setCacVong] = useState([{}])
+  const [choDeCu, setChoDeCu] = useState(false)
+  const [cheDoBauChon, setCheDoBauChon] = useState('AN_DANH')
+  const [gioiHanDeCu, setGioiHanDeCu] = useState(1)
+  const [kieuDeCu, setKieuDeCu] = useState('BOTH')
+  const [cuTriDeCu, setCuTriDeCu] = useState([])
+
+  const danhSachUngVien = locUngVienTheoNguon(duLieu, nguonUngVien)
+  const ungVienHienThi = danhSachUngVien.filter((nguoi) => khopTuKhoa(nguoi.hoTen, timUngVien))
+  // Kiểm tra lại theo danh sách đủ điều kiện mới nhất khi có cập nhật realtime.
+  const ungVienDaChon = ungVienIds.filter((id) =>
+    (duLieu.ungVienCoTheChon ?? []).some((nguoi) => nguoi.nguoiDungId === id),
+  )
+  async function taoCuocBau(event) {
+    event.preventDefault()
+    const tieuDe = new FormData(event.currentTarget).get('tieuDe')
+    const thanhCong = await onGui('', {
+      tieuDe,
+      cheDoBauChon,
+      ungVienIds: ungVienDaChon,
+      cauHinhDeCu: { choDeCu, gioiHanDeCu, kieuDeCu, cuTriIds: cuTriDeCu },
+      cacVong: taoCauHinhVong(cacVong, ungVienDaChon.length),
+    })
+    if (thanhCong) onThanhCong()
+  }
   return (
-    <form
-      className="space-y-3 text-sm"
-      onSubmit={async (event) => {
-        event.preventDefault()
-        const form = event.currentTarget
-        if (
-          await gui('', {
-            tieuDe: new FormData(form).get('tieuDe'),
-            cheDoBauChon,
-            ungVienIds: ungVienDaChon,
-            cauHinhDeCu: { choDeCu, gioiHanDeCu, kieuDeCu, cuTriIds: cuTriDeCu },
-            cacVong: cacVong.map((v, i) => ({
-              ...v,
-              soLuaChonMoiPhieu:
-                v.kieuLuaChon === 'FREE'
-                  ? i === 0
-                    ? Math.max(1, ungVienDaChon.length)
-                    : cacVong[i - 1].soNguoiDuocChon
-                  : v.soLuaChonMoiPhieu,
-            })),
-          })
-        ) {
-          setBoLoc('')
-          setTuKhoa('')
-          dongForm()
-        }
-      }}
-    >
+    <form className="space-y-3 text-sm" onSubmit={taoCuocBau}>
       <fieldset className="space-y-2" disabled={dangGui}>
         <label className="block">
           Tiêu đề
@@ -266,7 +251,7 @@ export default function BieuMauBauChon({
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2 pt-2">
-          <NutBam type="button" kieu="phu" onClick={dongForm}>
+          <NutBam type="button" kieu="phu" onClick={onDong}>
             Hủy
           </NutBam>
           <button

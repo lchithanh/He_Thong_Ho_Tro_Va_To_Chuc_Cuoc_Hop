@@ -9,7 +9,7 @@ import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop
 import { khopTuKhoa, LOP_NUT_CHINH, LOP_THE } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layKeHoachChoToiDuyet } from '../../api/cuocHopApi.js'
+import { layKeHoachChoToiDuyet } from '../../api/keHoachApi.js'
 import ChiTietKeHoachChoDuyet from './ChiTietKeHoachChoDuyet.jsx'
 
 const TEN_CAP = { TRUONG_PHONG: 'Trưởng phòng', TRUONG_NHOM: 'Tổ trưởng', LANH_DAO: 'Lãnh đạo' }

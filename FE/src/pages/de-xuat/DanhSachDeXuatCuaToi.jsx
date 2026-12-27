@@ -6,9 +6,9 @@ import FileText from 'lucide-react/dist/esm/icons/file-text.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import { LocHoSo, NhanHoSo, NutTaoHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa, LOP_CHU_PHU, LOP_THE } from '../../components/giaoDienPhongHop.js'
-import { layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../api/dieuHanhApi.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
-import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 
 const CAC_LOC = [
   ['tat-ca', 'Tất cả'],

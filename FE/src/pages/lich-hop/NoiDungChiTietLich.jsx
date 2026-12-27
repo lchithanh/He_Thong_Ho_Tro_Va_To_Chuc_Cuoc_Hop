@@ -1,9 +1,9 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import TepHoSo from '../../components/TepHoSo.jsx'
 import { FormDoiLich } from './LichCuaHoSo.jsx'
-import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
+import { canhBaoPhongLich } from '../../lich-hop/lichHopHienThi.js'
 import DeXuatGoc from '../ho-so/DeXuatGoc.jsx'
-import { duongDanTepKeHoach } from '../../api/cuocHopApi.js'
+import { duongDanTepKeHoach } from '../../api/taiLieuKeHoachApi.js'
 import ThanhVienCuocHopThuKy from '../loi-moi/ThanhVienCuocHop.jsx'
 
 export default function NoiDungChiTietLich({

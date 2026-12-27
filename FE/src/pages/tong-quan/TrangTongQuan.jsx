@@ -10,8 +10,9 @@ import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import CircleDot from 'lucide-react/dist/esm/icons/circle-dot.mjs'
 import ViecChoXuLy from './ViecChoXuLy.jsx'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layDanhSachDeXuat, layTrangThaiHienThiCuocHop } from '../../api/cuocHopApi.js'
-import { khopTrangThaiHoSo, layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { layDanhSachDeXuat } from '../../api/deXuatApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../api/dieuHanhApi.js'
+import { khopTrangThaiHoSo, layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 
 const THE_THONG_KE = [
   {

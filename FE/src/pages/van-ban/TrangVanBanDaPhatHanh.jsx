@@ -3,7 +3,8 @@ import DieuHuongVanBan from './DieuHuongVanBan.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { Fragment } from 'react'
-import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
+import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
+import { nhanHieuLuc } from '../../components/nhanHieuLuc.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
@@ -15,7 +16,7 @@ import TaiLieuKetLuan from '../ket-luan/TaiLieuKetLuan.jsx'
 import BanXemTruocVanBan from './BanXemTruocVanBan.jsx'
 import ChiaKhungVanBan from './ChiaKhungVanBan.jsx'
 import LichCuaHoSo from '../lich-hop/LichCuaHoSo.jsx'
-import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
+import { TEN_PHAM_VI } from '../thu-ky/hienThiDeXuat.js'
 
 const LOAI_VAN_BAN = {
   'bien-ban': {

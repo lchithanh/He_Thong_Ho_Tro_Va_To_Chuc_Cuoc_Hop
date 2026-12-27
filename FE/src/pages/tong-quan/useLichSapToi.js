@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { layDanhSachLichHop } from '../../api/cuocHopApi.js'
+import { layDanhSachLichHop } from '../../api/lichHopApi.js'
 
 export default function useLichSapToi(token, phienDongBo, coLichHop) {
   const [lich, setLich] = useState(null)

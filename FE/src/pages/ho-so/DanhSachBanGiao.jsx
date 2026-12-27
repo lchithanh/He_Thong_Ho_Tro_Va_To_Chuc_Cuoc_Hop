@@ -1,5 +1,5 @@
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import { layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { layNhanTrangThaiHoSo, TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 
 export default function DanhSachBanGiao({
   tuViecChoXuLy,

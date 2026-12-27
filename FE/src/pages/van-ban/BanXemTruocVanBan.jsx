@@ -20,7 +20,7 @@ export default function BanXemTruocVanBan({
     setDangXuat(true)
     setLoiXuat(false)
     try {
-      const { taoBanSao } = await import('../thuky/xuatVanBan.js')
+      const { taoBanSao } = await import('../thu-ky/xuatVanBan.js')
       const blob = await taoBanSao(
         { tenLoai, tieuDe, noiDung, trangThai, tenCoQuan, tenNguoiKy, ngayPhatHanh, thongTin },
         kieu,

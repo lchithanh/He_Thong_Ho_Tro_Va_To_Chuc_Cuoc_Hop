@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { coTheXacNhanKetThuc, thongKePhienKetThuc } from '../thamdu/ketThucCuocHop.js'
+import { coTheXacNhanKetThuc, thongKePhienKetThuc } from '../tham-du/ketThucCuocHop.js'
 
 const nutPhu =
   'rounded-lg border border-slate-200 phong-toi:border-phong-vien px-3 py-2 text-sm font-semibold disabled:opacity-50'

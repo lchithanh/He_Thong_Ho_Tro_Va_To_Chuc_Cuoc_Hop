@@ -9,12 +9,9 @@ import DoiChieuKeHoach from '../ke-hoach/DoiChieuKeHoach.jsx'
 import XemTruocTepKeHoach from '../ke-hoach/XemTruocTepKeHoach.jsx'
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import {
-  layChiTietKeHoachChoDuyet,
-  layChiTietKeHoachHienTai,
-  layTaiLieuLanTrinh,
-} from '../../api/cuocHopApi.js'
-import { TEN_PHAM_VI, TEN_TRANG_THAI as TEN_TRANG_THAI_DE_XUAT } from '../thuky/hienThiDeXuat.js'
+import { layChiTietKeHoachChoDuyet, layChiTietKeHoachHienTai } from '../../api/keHoachApi.js'
+import { layTaiLieuLanTrinh } from '../../api/taiLieuKeHoachApi.js'
+import { TEN_PHAM_VI, TEN_TRANG_THAI as TEN_TRANG_THAI_DE_XUAT } from '../thu-ky/hienThiDeXuat.js'
 
 const TEN_TRANG_THAI = {
   CHO_DUYET: 'Đang chờ duyệt',

@@ -1,3 +1,4 @@
+import { nhanHieuLuc } from './nhanHieuLuc.js'
 import TepChinhThuc from './TepChinhThuc.jsx'
 import TepHoSo from './TepHoSo.jsx'
 import DeNghiSauPhatHanh from './DeNghiSauPhatHanh.jsx'
@@ -13,12 +14,6 @@ const TEN = {
   DINH_CHINH: 'Đính chính',
   THAY_THE: 'Thay thế',
   THU_HOI: 'Thu hồi',
-}
-
-export function nhanHieuLuc(vanBan, macDinh = 'Đã phát hành') {
-  const hl = vanBan?.hieuLuc
-  if (!hl) return macDinh
-  return hl.trangThai === 'DA_THU_HOI' ? 'Đã thu hồi' : `Hiện hành · Bản ${hl.phienBan}`
 }
 
 export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy }) {
@@ -54,7 +49,7 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
         }
       })
     return () => c.abort()
-  }, [url, token, coHieuLuc, lanQuyen, phienDongBo])
+  }, [url, token, coHieuLuc, lanQuyen, phienDongBo, cuocHopId, loai])
   if (!hl) return null
   const loc = tuKhoa.trim().toLocaleLowerCase('vi')
   const lichSu = (hl.lichSu ?? []).filter(

@@ -13,7 +13,7 @@ import {
   TINH_TRANG_THIET_BI,
   TRANG_THAI_PHONG,
   TRANG_THAI_TAI_KHOAN,
-} from '../quantri/danhMucQuanTri.js'
+} from './danhMucQuanTri.js'
 import { PhanHoi, TrangThai } from './GiaoDienQuanTri.jsx'
 
 const DANH_MUC = [

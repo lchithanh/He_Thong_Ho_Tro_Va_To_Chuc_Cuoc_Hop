@@ -1,3 +1,4 @@
+import { TRANG_THAI_BIEU_QUYET } from './trangThaiBieuQuyet.js'
 import LockKeyhole from 'lucide-react/dist/esm/icons/lock-keyhole.mjs'
 import Users from 'lucide-react/dist/esm/icons/users.mjs'
 import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
@@ -5,7 +6,6 @@ import { NhanHoSo, TieuDeHoSo } from './GiaoDienPhongHop.jsx'
 import { LOP_THE } from './giaoDienPhongHop.js'
 import KhungGioBieuQuyet from './KhungGioBieuQuyet.jsx'
 
-export const TRANG_THAI_BIEU_QUYET = { NHAP: 'Bản nháp', DANG_MO: 'Đang mở', DA_DONG: 'Đã đóng' }
 const MAU_TRANG_THAI = { DANG_MO: 'luc', DA_DONG: 'xanh' }
 const PHUONG_THUC = {
   TAN_THANH: 'Đồng ý / Không đồng ý / Phiếu trắng',

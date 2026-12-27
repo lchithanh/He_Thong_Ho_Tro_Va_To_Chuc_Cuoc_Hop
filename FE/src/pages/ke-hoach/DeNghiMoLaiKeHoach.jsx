@@ -4,7 +4,7 @@ import {
   deNghiMoLaiKeHoach,
   layTrangThaiMoLaiKeHoach,
   xuLyMoLaiKeHoach,
-} from '../../api/cuocHopApi.js'
+} from '../../api/keHoachApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 

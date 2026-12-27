@@ -1,5 +1,5 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
-import { canhBaoPhongLich } from '../../lichhop/lichHopHienThi.js'
+import { canhBaoPhongLich } from '../../lich-hop/lichHopHienThi.js'
 import { LOP_CHU_PHU, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function BieuMauDoiLich({

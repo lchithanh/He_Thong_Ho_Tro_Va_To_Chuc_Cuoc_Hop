@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NoiDungXemTruoc } from '../ke-hoach/XemTruocTepKeHoach.jsx'
-import { layTepGiayMoi } from '../thuky/taoGiayMoi.js'
+import { layTepGiayMoi } from '../thu-ky/taoGiayMoi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 
 const LOP_NHAP =

@@ -4,7 +4,7 @@ import {
   huyCuocHop,
   layDeNghiHuyCuocHop,
   xuLyDeNghiHuyCuocHop,
-} from '../../api/cuocHopApi.js'
+} from '../../api/huyCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 
 const NHAN = {

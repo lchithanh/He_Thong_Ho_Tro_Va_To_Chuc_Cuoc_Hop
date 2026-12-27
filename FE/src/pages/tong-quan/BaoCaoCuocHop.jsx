@@ -2,7 +2,7 @@ import { useState } from 'react'
 import FileSpreadsheet from 'lucide-react/dist/esm/icons/file-spreadsheet.mjs'
 import FileDown from 'lucide-react/dist/esm/icons/file-down.mjs'
 import { khoang, phong, tongHop } from '../baoCao.js'
-import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thuky/hienThiDeXuat.js'
+import { TEN_PHAM_VI, TEN_TRANG_THAI } from '../thu-ky/hienThiDeXuat.js'
 import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 
 const lop = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm max-w-full'

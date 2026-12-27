@@ -1,22 +1,16 @@
+import { useLichTrinhKeHoach } from './useLichTrinhKeHoach.js'
+import { useTaiLieuKeHoach } from './useTaiLieuKeHoach.js'
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import TaiLenTaiLieuKeHoach from './TaiLenTaiLieuKeHoach.jsx'
-
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { useEffect, useState } from 'react'
 import Paperclip from 'lucide-react/dist/esm/icons/paperclip.mjs'
 import Send from 'lucide-react/dist/esm/icons/send.mjs'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
-
 import XemTruocTepKeHoach from './XemTruocTepKeHoach.jsx'
-import {
-  layChiTietDeXuat,
-  layChuanBiTrinhKeHoach,
-  layLichTheoCuocHop,
-  layTaiLieuKeHoach,
-  taiLenTaiLieuKeHoach,
-  trinhKeHoach,
-} from '../../api/cuocHopApi.js'
+import { layChiTietDeXuat } from '../../api/deXuatApi.js'
+import { layChuanBiTrinhKeHoach, trinhKeHoach } from '../../api/keHoachApi.js'
 
 export default function TaiLieuKeHoachThuKy({
   cuocHopId,
@@ -34,12 +28,7 @@ export default function TaiLieuKeHoachThuKy({
   phanHoiKeHoach,
 }) {
   const phienDongBo = useDongBoDuLieu()
-  const [danhSach, setDanhSach] = useState(null)
-  const [lanTai, setLanTai] = useState(0)
-  const [dangTaiLen, setDangTaiLen] = useState(false)
-  const [tepDaChon, setTepDaChon] = useState(null)
-  const [loiDanhSach, setLoiDanhSach] = useState('')
-  const [loiTaiLen, setLoiTaiLen] = useState('')
+
   const [duLieuChuanBi, setDuLieuChuanBi] = useState(null)
   const [loiChuanBi, setLoiChuanBi] = useState('')
   const [lanTaiChuanBi, setLanTaiChuanBi] = useState(0)
@@ -72,67 +61,32 @@ export default function TaiLieuKeHoachThuKy({
     return () => controller.abort()
   }, [cuocHopId, token, choPhepThaoTac, lanTaiChuanBi, phienDongBo])
 
-  const [danhSachLich, setDanhSachLich] = useState(null)
-  const [loiLich, setLoiLich] = useState('')
-  const [dangTaiLich, setDangTaiLich] = useState(true)
-  const [lichDaChon, setLichDaChon] = useState(null)
-  const [thoiDiemTaiLich, setThoiDiemTaiLich] = useState(0)
-  const [lanTaiLich, setLanTaiLich] = useState(0)
-
-  const choPhanHoiDoiLich = danhSachLich?.some(
-    (lich) => lich.laLichDoi && lich.trangThai === 'DE_XUAT',
-  )
-  const lichCoTheTrinh = danhSachLich?.filter(
-    (lich) =>
-      ((lich.trangThai === 'DE_XUAT' && !lich.laLichDoi) ||
-        (lich.trangThai === 'DA_XAC_NHAN' && lich.lichHopId === lichHopIdKeHoachDaDuyet)) &&
-      new Date(lich.thoiGianBatDau).getTime() > thoiDiemTaiLich &&
-      (loaiHinh !== 'TRUC_TIEP' || lich.phongHopId != null) &&
-      (loaiHinh !== 'TRUC_TUYEN' || lich.phongHopId == null),
-  )
-  useEffect(() => {
-    const controller = new AbortController()
-    layLichTheoCuocHop(cuocHopId, token, controller.signal)
-      .then((lich) => {
-        if (!controller.signal.aborted) {
-          setDanhSachLich(lich)
-          setThoiDiemTaiLich(Date.now())
-          setLoiLich('')
-        }
-      })
-      .catch((loi) => {
-        if (!controller.signal.aborted) setLoiLich(loi.message)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setDangTaiLich(false)
-      })
-    return () => controller.abort()
-  }, [cuocHopId, token, lanTaiLich, lichMoiTaoId, phienDongBo])
-
-  const lichDaXacNhan = lichCoTheTrinh?.find((lich) => lich.trangThai === 'DA_XAC_NHAN')
-  const lichLanTruoc = lichCoTheTrinh?.find((lich) => lich.lichHopId === chuanBi?.lichHopId)
-  const lichMoiHopLe = lichCoTheTrinh?.find((lich) => lich.lichHopId === lichMoiTaoId)
-  const lichHopIdDangChon =
-    lichDaChon &&
-    lichDaChon.lichMoiTaoId === lichMoiTaoId &&
-    lichDaChon.idLanTruoc === idLanTruoc &&
-    lichDaChon.cuocHopId === cuocHopId
-      ? lichDaChon.giaTri
-      : String(lichMoiHopLe?.lichHopId ?? lichLanTruoc?.lichHopId ?? lichDaXacNhan?.lichHopId ?? '')
-  const lichDangChon = lichCoTheTrinh?.find((lich) => String(lich.lichHopId) === lichHopIdDangChon)
-  const dangDoiLich =
-    lichHopIdKeHoachDaDuyet != null &&
-    lichDangChon != null &&
-    lichDangChon.lichHopId !== lichHopIdKeHoachDaDuyet
-  const dangGiuLich = lichDangChon?.trangThai === 'DA_XAC_NHAN'
-  const canNhapLyDo = biTraLai || dangGiuLich || (dangDoiLich && !lichDangChon.lyDoThayDoi?.trim())
-  const nhanGhiChu = biTraLai
-    ? 'Nội dung đã chỉnh sửa hoặc giải trình (bắt buộc)'
-    : dangGiuLich
-      ? 'Lý do cập nhật kế hoạch (bắt buộc)'
-      : canNhapLyDo
-        ? 'Lý do đề xuất lịch thay thế (bắt buộc)'
-        : 'Ghi chú trình'
+  const {
+    loiLich,
+    setLoiLich,
+    dangTaiLich,
+    setDangTaiLich,
+    setLichDaChon,
+    setLanTaiLich,
+    choPhanHoiDoiLich,
+    lichCoTheTrinh,
+    lichDaXacNhan,
+    lichHopIdDangChon,
+    lichDangChon,
+    dangGiuLich,
+    canNhapLyDo,
+    nhanGhiChu,
+  } = useLichTrinhKeHoach({
+    lichHopIdKeHoachDaDuyet,
+    loaiHinh,
+    cuocHopId,
+    token,
+    lichMoiTaoId,
+    phienDongBo,
+    chuanBi,
+    idLanTruoc,
+    biTraLai,
+  })
   const [dangTrinh, setDangTrinh] = useState(false)
   const [daTrinh, setDaTrinh] = useState(false)
   const [loiTrinh, setLoiTrinh] = useState('')
@@ -140,51 +94,8 @@ export default function TaiLieuKeHoachThuKy({
     (nguoi) => nguoi.nguoiDungId === nguoiChuTriId,
   )
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function taiDanhSach() {
-      try {
-        const duLieu = await layTaiLieuKeHoach(cuocHopId, token, controller.signal)
-        if (controller.signal.aborted) return
-
-        setDanhSach(duLieu)
-        setLoiDanhSach('')
-      } catch (loi) {
-        if (!controller.signal.aborted) setLoiDanhSach(loi.message)
-      }
-    }
-
-    taiDanhSach()
-    return () => controller.abort()
-  }, [cuocHopId, token, lanTai, phienDongBo])
-
-  async function xuLyTaiLen(event) {
-    event.preventDefault()
-    if (dangTaiLen || !choPhepThaoTac) return
-
-    const form = event.currentTarget
-    const file = new FormData(form).get('file')
-
-    if (!file?.name) {
-      setLoiTaiLen('Vui lòng chọn tài liệu.')
-      return
-    }
-
-    setDangTaiLen(true)
-    setLoiTaiLen('')
-
-    try {
-      await taiLenTaiLieuKeHoach(cuocHopId, file, token)
-      form.reset()
-      setTepDaChon(null)
-      setLanTai((lanHienTai) => lanHienTai + 1)
-    } catch (loi) {
-      setLoiTaiLen(loi.message)
-    } finally {
-      setDangTaiLen(false)
-    }
-  }
+  const { xuLyTaiLen, danhSach, dangTaiLen, tepDaChon, setTepDaChon, loiDanhSach, loiTaiLen } =
+    useTaiLieuKeHoach({ cuocHopId, token, phienDongBo, choPhepThaoTac })
 
   async function xuLyTrinh(event) {
     event.preventDefault()

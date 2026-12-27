@@ -6,7 +6,7 @@ import TepHoSo from '../../components/TepHoSo.jsx'
 import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { danhSachTep, vanBanHienHanh } from '../thamdu/khoTaiLieu.js'
+import { danhSachTep, vanBanHienHanh } from '../tham-du/khoTaiLieu.js'
 
 async function doc(url, token, signal) {
   return (await apiClient.get(url, { token, signal, thongBaoLoi: 'Không tải được dữ liệu.' })).data

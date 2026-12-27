@@ -5,7 +5,7 @@ import {
   tyLeTuPhim,
   TY_LE_MIN,
   TY_LE_MAX,
-} from '../thuky/tyLeChiaVanBan.js'
+} from '../thu-ky/tyLeChiaVanBan.js'
 import '../../style/VanBanWorkspace.css'
 
 /** Không unmount vùng soạn hoặc xem trước khi thay đổi kích thước. */

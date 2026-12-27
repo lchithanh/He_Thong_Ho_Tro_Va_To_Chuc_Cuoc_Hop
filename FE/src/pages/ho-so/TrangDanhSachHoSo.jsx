@@ -15,21 +15,20 @@ import { khopTuKhoa } from '../../components/giaoDienPhongHop.js'
 import Clock3 from 'lucide-react/dist/esm/icons/clock-3.mjs'
 import FileClock from 'lucide-react/dist/esm/icons/file-clock.mjs'
 import Inbox from 'lucide-react/dist/esm/icons/inbox.mjs'
-import {
-  layDanhSachDeXuat,
-  layHoSoThuKyLanhDao,
-  layTrangThaiHienThiCuocHop,
-} from '../../api/cuocHopApi.js'
+import { layDanhSachDeXuat } from '../../api/deXuatApi.js'
+import { layHoSoThuKyLanhDao } from '../../api/phanCongThuKyApi.js'
+import { layTrangThaiHienThiCuocHop } from '../../api/dieuHanhApi.js'
 
 import {
   canChinhSuaKeHoach,
   canChuanBiCuocHopDuocGiao,
   khopTrangThaiHoSo,
-} from '../thuky/hienThiDeXuat.js'
+} from '../thu-ky/hienThiDeXuat.js'
 import ChiTietDeXuat from './TrangChiTietHoSo.jsx'
 
 export { ChiTietDeXuat }
 export { default as LichCuaHoSo } from '../lich-hop/LichCuaHoSo.jsx'
+
 export { default as HoSoDaTrinh } from './HoSoDaTrinh.jsx'
 
 export default function DanhSachDeXuatThuKy({

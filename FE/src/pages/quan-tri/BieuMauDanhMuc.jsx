@@ -1,4 +1,4 @@
-import { TINH_TRANG_THIET_BI } from '../quantri/danhMucQuanTri.js'
+import { TINH_TRANG_THIET_BI } from './danhMucQuanTri.js'
 
 export default function BieuMauDanhMuc({
   luuThongTin,

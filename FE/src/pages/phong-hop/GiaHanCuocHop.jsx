@@ -1,12 +1,12 @@
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import { useEffect, useState } from 'react'
-import { giaHanCuocHop, layGiaHanCuocHop } from '../../api/cuocHopApi.js'
+import { giaHanCuocHop, layGiaHanCuocHop } from '../../api/giaHanCuocHopApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import { LOP_NUT_CHINH, LOP_THE, LOP_TRUONG } from '../../components/giaoDienPhongHop.js'
 
 export default function GiaHanCuocHop({ cuocHopId, token, phienDongBo, onCapNhat }) {
   const [data, setData] = useState(null)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   const [offset, setOffset] = useState(0)
   const [mo, setMo] = useState(false)
   const [phut, setPhut] = useState(15)

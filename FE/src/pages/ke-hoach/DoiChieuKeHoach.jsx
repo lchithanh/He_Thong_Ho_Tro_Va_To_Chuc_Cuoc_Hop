@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { layDoiChieuLanTrinh, layTaiLieuLanTrinh } from '../../api/cuocHopApi.js'
+import { layDoiChieuLanTrinh } from '../../api/keHoachApi.js'
+import { layTaiLieuLanTrinh } from '../../api/taiLieuKeHoachApi.js'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
-import { TEN_PHAM_VI } from '../thuky/hienThiDeXuat.js'
-import { layThayDoiKeHoach, layThayDoiTep } from '../thuky/doiChieuKeHoach.js'
+import { TEN_PHAM_VI } from '../thu-ky/hienThiDeXuat.js'
+import { layThayDoiKeHoach, layThayDoiTep } from '../thu-ky/doiChieuKeHoach.js'
 
 function hienThi(giaTri, khoa) {
   if (giaTri == null || giaTri === '') return 'Chưa ghi nhận'

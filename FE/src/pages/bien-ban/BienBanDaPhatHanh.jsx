@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import HieuLucVanBan, { nhanHieuLuc } from '../../components/HieuLucVanBan.jsx'
+import HieuLucVanBan from '../../components/HieuLucVanBan.jsx'
+import { nhanHieuLuc } from '../../components/nhanHieuLuc.js'
 import BanXemTruocVanBan from '../van-ban/BanXemTruocVanBan.jsx'
 import ChiaKhungVanBan from '../van-ban/ChiaKhungVanBan.jsx'
 import TaiLieuKetLuan from '../ket-luan/TaiLieuKetLuan.jsx'
@@ -26,12 +27,12 @@ export default function BienBanDaPhatHanh({
   onTaiLai,
   onTaiGhiChu,
 }) {
-  const [tab, T] = useState('tep'),
-    [toanManHinh, F] = useState(false),
-    [loi, E] = useState('')
+  const [tab, setTab] = useState('tep')
+  const [toanManHinh, setToanManHinh] = useState(false)
+  const [loi, setLoi] = useState('')
   const root = useRef(null)
   useEffect(() => {
-    const change = () => F(document.fullscreenElement === root.current)
+    const change = () => setToanManHinh(document.fullscreenElement === root.current)
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
   }, [])
@@ -68,7 +69,7 @@ export default function BienBanDaPhatHanh({
                   if (document.fullscreenElement === root.current) await document.exitFullscreen()
                   else await root.current?.requestFullscreen()
                 } catch {
-                  E('Không thể mở toàn màn hình.')
+                  setLoi('Không thể mở toàn màn hình.')
                 }
               }}
             >
@@ -104,7 +105,7 @@ export default function BienBanDaPhatHanh({
         <aside className="em-published-side">
           <nav aria-label="Hồ sơ văn bản phát hành" className="em-bb-tabs">
             {tabs.map(([id, label]) => (
-              <button type="button" key={id} aria-pressed={tab === id} onClick={() => T(id)}>
+              <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
                 {label}
               </button>
             ))}

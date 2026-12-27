@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as moi from './quyChuanGiaoDien.js'
 import * as cu from '../giaoDienPhongHop.js'
 import { chuanHoaTimKiem, khopTuKhoa } from '../../utils/timKiem.js'
-import { chuanHoaTimKiem as chuanHoaLich } from '../../lichhop/lichHopHienThi.js'
+import { chuanHoaTimKiem as chuanHoaLich } from '../../lich-hop/lichHopHienThi.js'
 import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
 
 test('Giữ các export và class Tailwind tương thích với phân hệ cũ', () => {

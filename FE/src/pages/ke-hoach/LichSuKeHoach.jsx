@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { layLichSuKeHoach } from '../../api/cuocHopApi.js'
+import { layLichSuKeHoach } from '../../api/keHoachApi.js'
 
 const TEN_CAP = {
   TRUONG_PHONG: 'Cấp 1 · Trưởng phòng',

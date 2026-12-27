@@ -63,7 +63,7 @@ export function soSanhNoiDungVanBan(cu, moi) {
 }
 
 export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
-  const { taoBanSao } = await import('../pages/thuky/xuatVanBan.js')
+  const { taoBanSao } = await import('../pages/thu-ky/xuatVanBan.js')
   const blob = await taoBanSao(
     {
       tenLoai: 'Biên bản cuộc họp',
