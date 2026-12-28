@@ -421,10 +421,15 @@ public class DeXuatCuocHopService {
             Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")) {
-            return cuocHopRepository.findAll().stream()
-                    .sorted(Comparator.comparing(CuocHop::getCuocHopId).reversed())
-                    .map(cuocHop -> chuyenDeXuatResponse(cuocHop, nguoiDungId))
-                    .toList();
+            List<CuocHop> daSapXep = new ArrayList<>(cuocHopRepository.findAll());
+            daSapXep.sort(Comparator.comparing(CuocHop::getCuocHopId).reversed());
+            List<DeXuatCuocHopResponse> ketQua = new ArrayList<>();
+            for (CuocHop cuocHop : daSapXep) {
+                DeXuatCuocHopResponse deXuatCuocHopResponse =
+                        chuyenDeXuatResponse(cuocHop, nguoiDungId);
+                ketQua.add(deXuatCuocHopResponse);
+            }
+            return Collections.unmodifiableList(ketQua);
         }
         // Với tài khoản thường, giới hạn phạm vi ngay trong truy vấn thay vì tải toàn bộ hồ sơ.
         List<DeXuatCuocHopResponse> ketQua = new ArrayList<>();
@@ -650,12 +655,19 @@ public class DeXuatCuocHopService {
     }
 
     private LocalDateTime mocKeHoach(Integer cuocHopId, String hanhDong) {
-        return lichSuPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(cuocHopId,
-                        "KE_HOACH",
-                        hanhDong)
-                .map(lichSu -> lichSu.getThoiGianPheDuyet())
-                .orElse(null);
+        LichSuPheDuyet lichSuPheDuyet =
+                lichSuPheDuyetRepository
+                        .findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
+                                cuocHopId, "KE_HOACH", hanhDong)
+                        .orElse(null);
+        if (lichSuPheDuyet == null) {
+            return null;
+        }
+        LocalDateTime localDateTime = lichSuPheDuyet.getThoiGianPheDuyet();
+        if (localDateTime == null) {
+            return null;
+        }
+        return localDateTime;
     }
 
     private NguoiDung layNguoiDangXuLy(CuocHop cuocHop, YeuCauPheDuyet yeuCau) {

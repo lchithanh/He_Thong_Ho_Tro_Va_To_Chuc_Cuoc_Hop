@@ -85,14 +85,17 @@ public class TaiLieuBienBanService {
     @Transactional(readOnly = true)
     public TepTaiLieu taiXuong(Integer cuocHopId, Integer taiLieuId, Integer nguoiDungId) {
         bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
-        TaiLieuCuocHop taiLieu = taiLieuRepository
-                .findById(taiLieuId)
-                .filter(tep -> cuocHopId.equals(tep.getCuocHop().getCuocHopId()))
-                .filter(tep -> LOAI_TAI_LIEU_BIEN_BAN.equals(tep.getLoaiTaiLieu()))
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy tệp biên bản"));
+        TaiLieuCuocHop taiLieu = timTepBienBan(taiLieuId, cuocHopId);
         return luuTaiLieuService.docTep(taiLieu, Path.of(thuMucTaiLieu));
+    }
+
+    private TaiLieuCuocHop timTepBienBan(Integer taiLieuId, Integer cuocHopId) {
+        TaiLieuCuocHop taiLieu = taiLieuRepository.findById(taiLieuId).orElse(null);
+        if (taiLieu == null
+                || !cuocHopId.equals(taiLieu.getCuocHop().getCuocHopId())
+                || !LOAI_TAI_LIEU_BIEN_BAN.equals(taiLieu.getLoaiTaiLieu())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tệp biên bản");
+        }
+        return taiLieu;
     }
 }

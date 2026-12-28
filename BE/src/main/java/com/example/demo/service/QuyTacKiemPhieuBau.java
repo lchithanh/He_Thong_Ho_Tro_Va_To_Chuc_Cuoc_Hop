@@ -16,11 +16,7 @@ final class QuyTacKiemPhieuBau {
     }
 
     static boolean duSoUngVienCoPhieu(List<UngVien> ungVien, int soSuat) {
-        return soSuat > 0
-                && ungVien
-                        .stream()
-                        .filter(u -> u.soLuotChon() != null && u.soLuotChon() > 0)
-                        .count() >= soSuat;
+        return soSuat > 0 && demUngVienCoPhieu(ungVien) >= soSuat;
     }
 
     /** Dùng điểm của suất cuối để tách người trúng, người bị loại và nhóm phải bầu phụ. */
@@ -31,16 +27,12 @@ final class QuyTacKiemPhieuBau {
         if (!duSoUngVienCoPhieu(ungVien, soSuat)) {
             throw new IllegalArgumentException("Không đủ ứng viên có lượt chọn");
         }
-        List<UngVien> xepHang = ungVien.stream()
-                .sorted(Comparator.comparingInt((UngVien u) -> u.soLuotChon())
-                        .reversed()
-                        .thenComparing(UngVien::ungVienId))
-                .toList();
+        List<UngVien> xepHang = xepHangTheoPhieu(ungVien);
 
         // Mã ứng viên chỉ dùng để sắp xếp hiển thị. Đồng phiếu ở ranh giới cuối có thể cần bầu phụ.
         int diemChot = xepHang.get(soSuat - 1).soLuotChon();
-        int soHon = (int) xepHang.stream().filter(u -> u.soLuotChon() > diemChot).count();
-        long soBang = xepHang.stream().filter(u -> u.soLuotChon() == diemChot).count();
+        int soHon = (int) demUngVienNhieuPhieuHon(xepHang, diemChot);
+        long soBang = demUngVienBangPhieu(xepHang, diemChot);
         boolean canBauPhu = soHon + soBang > soSuat;
         List<UngVien> ketQuaTam = new ArrayList<>();
         for (UngVien ungVienHienTai : xepHang) {
@@ -64,5 +56,47 @@ final class QuyTacKiemPhieuBau {
             return "LOAI";
         }
         return canBauPhu ? "DONG_PHIEU" : "DUOC_CHON";
+    }
+
+    private static long demUngVienCoPhieu(List<UngVien> ungVien) {
+        long soLuong = 0;
+        for (UngVien mucUngVien : ungVien) {
+            if (mucUngVien.soLuotChon() == null || mucUngVien.soLuotChon() <= 0) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
+    }
+
+    private static List<UngVien> xepHangTheoPhieu(List<UngVien> ungVien) {
+        List<UngVien> daSapXep = new ArrayList<>(ungVien);
+        daSapXep.sort(
+                Comparator.comparingInt((UngVien u) -> u.soLuotChon())
+                        .reversed()
+                        .thenComparing(UngVien::ungVienId));
+        return Collections.unmodifiableList(daSapXep);
+    }
+
+    private static long demUngVienNhieuPhieuHon(List<UngVien> xepHang, int diemChot) {
+        long soLuong = 0;
+        for (UngVien ungVien : xepHang) {
+            if (ungVien.soLuotChon() <= diemChot) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
+    }
+
+    private static long demUngVienBangPhieu(List<UngVien> xepHang, int diemChot) {
+        long soLuong = 0;
+        for (UngVien ungVien : xepHang) {
+            if (ungVien.soLuotChon() != diemChot) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
     }
 }

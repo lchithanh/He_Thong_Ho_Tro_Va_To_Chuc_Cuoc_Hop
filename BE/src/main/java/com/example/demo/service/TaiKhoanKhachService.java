@@ -102,7 +102,7 @@ public class TaiKhoanKhachService {
 
     public java.util.function.BooleanSupplier kiemTraKenh(String token, int id) {
         String digest = hash(token);
-        return () -> repo.chuPhien(digest).filter(i -> i == id).isPresent();
+        return () -> dungChuPhien(digest, id);
     }
 
     public int chuPhien(String token) {
@@ -114,5 +114,10 @@ public class TaiKhoanKhachService {
 
     public void dangXuat(String token) {
         repo.xoa(hash(token));
+    }
+
+    private boolean dungChuPhien(String digest, int id) {
+        Integer ma = repo.chuPhien(digest).orElse(null);
+        return ma != null && (ma == id);
     }
 }

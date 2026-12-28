@@ -160,38 +160,36 @@ public class TaiLieuKeHoachService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiId);
         YeuCauPheDuyet yeuCauPheDuyet = timYeuCau(yeuCauId);
         kiemTraQuyenXemLanTrinh(yeuCauPheDuyet, nguoiId);
-        return yeuCauPheDuyetTaiLieuRepository
-                .timIdTaiLieuTheoLanTrinh(yeuCauId)
-                .stream()
-                .map(id -> timTaiLieu(yeuCauPheDuyet.getCuocHop().getCuocHopId(), id))
-                .map(taiLieu -> response(taiLieu, true))
-                .toList();
+        return layTepTheoLanTrinh(yeuCauId, yeuCauPheDuyet);
     }
 
     // Hồ sơ phòng họp đã kiểm tra quyền tham dự trước khi đọc bản được duyệt.
     List<TaiLieuCuocHop> taiLieuDaDuyetCuaPhongHop(Integer cuocHopId) {
-        return yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(cuocHopId,
-                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        YeuCauPheDuyet.TrangThai.DA_DUYET)
-                .map(
-                        yeuCau -> layIdTepLanTrinh(yeuCau)
-                                .stream()
-                                .map(id -> timTaiLieu(cuocHopId, id))
-                                .toList())
-                .orElseGet(List::of);
+        YeuCauPheDuyet yeuCauPheDuyet =
+                yeuCauPheDuyetRepository
+                        .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
+                                cuocHopId,
+                                LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                                YeuCauPheDuyet.TrangThai.DA_DUYET)
+                        .orElse(null);
+        if (yeuCauPheDuyet == null) {
+            return List.of();
+        }
+        return timTaiLieuTheoId(yeuCauPheDuyet, cuocHopId);
     }
 
     TepTaiXuong docTepDaDuyetCuaPhongHop(Integer cuocHopId, Integer taiLieuId) {
-        return taiLieuDaDuyetCuaPhongHop(cuocHopId)
-                .stream()
-                .filter(tep -> taiLieuId.equals(tep.getTaiLieuId()))
-                .findFirst()
-                .map(this::docTep)
-                .orElseThrow(
-                        () -> loi(
-                                HttpStatus.NOT_FOUND,
-                                "Tệp không thuộc kế hoạch đã duyệt của cuộc họp"));
+        for (TaiLieuCuocHop taiLieu : taiLieuDaDuyetCuaPhongHop(cuocHopId)) {
+            if (!taiLieuId.equals(taiLieu.getTaiLieuId())) {
+                continue;
+            }
+            TepTaiXuong tepTaiXuong = this.docTep(taiLieu);
+            if (tepTaiXuong == null) {
+                throw loi(HttpStatus.NOT_FOUND, "Tệp không thuộc kế hoạch đã duyệt của cuộc họp");
+            }
+            return tepTaiXuong;
+        }
+        throw loi(HttpStatus.NOT_FOUND, "Tệp không thuộc kế hoạch đã duyệt của cuộc họp");
     }
 
     @Transactional(readOnly = true)
@@ -386,11 +384,7 @@ public class TaiLieuKeHoachService {
             throw loi(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu");
         }
 
-        return yeuCauPheDuyetRepository
-                .findById(id)
-                .filter(yeuCau -> yeuCau.getLoaiYeuCau() == LoaiYeuCau.KE_HOACH_CUOC_HOP)
-                .orElseThrow(
-                        () -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu duyệt kế hoạch"));
+        return timYeuCauKeHoach(id);
     }
 
     private TaiLieuCuocHop timTaiLieu(Integer cuocHopId, Integer id) {
@@ -516,5 +510,34 @@ public class TaiLieuKeHoachService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private List<TaiLieuKeHoachResponse> layTepTheoLanTrinh(
+            Integer yeuCauId, YeuCauPheDuyet yeuCauPheDuyet) {
+        List<TaiLieuKeHoachResponse> ketQua = new ArrayList<>();
+        for (Integer ma : yeuCauPheDuyetTaiLieuRepository.timIdTaiLieuTheoLanTrinh(yeuCauId)) {
+            TaiLieuCuocHop taiLieu = timTaiLieu(yeuCauPheDuyet.getCuocHop().getCuocHopId(), ma);
+            TaiLieuKeHoachResponse taiLieuKeHoachResponse = response(taiLieu, true);
+            ketQua.add(taiLieuKeHoachResponse);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<TaiLieuCuocHop> timTaiLieuTheoId(YeuCauPheDuyet yeuCau, Integer cuocHopId) {
+        List<TaiLieuCuocHop> ketQua = new ArrayList<>();
+        for (Integer ma : layIdTepLanTrinh(yeuCau)) {
+            TaiLieuCuocHop taiLieu = timTaiLieu(cuocHopId, ma);
+            ketQua.add(taiLieu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private YeuCauPheDuyet timYeuCauKeHoach(Integer id) {
+        YeuCauPheDuyet yeuCauPheDuyet = yeuCauPheDuyetRepository.findById(id).orElse(null);
+        if (yeuCauPheDuyet == null
+                || yeuCauPheDuyet.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP) {
+            throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu duyệt kế hoạch");
+        }
+        return yeuCauPheDuyet;
     }
 }

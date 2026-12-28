@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -157,17 +158,7 @@ public class PhongKhachService {
         DuLieu duLieu = thamGia(khachMoi) ? doc(khachMoi) : new DuLieu();
         Map<String, Integer> pdf = new HashMap<>();
         if (ThaoTacCuocHop.daKetThuc(cuocHop)) {
-            duLieu.pdf.forEach((loai, v) -> {
-                try {
-                    if (tep.banPdfHienHanh(cuocHop, loai, null) == v) {
-                        pdf.put(loai, v);
-                    }
-                } catch (ResponseStatusException ex) {
-                    if (ex.getStatusCode().value() != 404) {
-                        throw ex;
-                    }
-                }
-            });
+            layPdfConHieuLuc(duLieu, cuocHop, pdf);
         }
         return new Phong(
                 giaiDoan(cuocHop),
@@ -302,10 +293,7 @@ public class PhongKhachService {
     public void xuLy(int cuocHopId, int id, int nguoiDungId, Lenh lenh) {
         nguoi.layTaiKhoanHoatDong(nguoiDungId);
         CuocHop cuocHop = hops.findByIdForUpdate(cuocHopId).orElseThrow(PhongKhachService::loi);
-        KhachMoiCuocHop khachMoi = guests
-                .findById(id)
-                .filter(x -> x.getCuocHop().getCuocHopId() == cuocHopId && thamGia(x))
-                .orElseThrow(PhongKhachService::cam);
+        KhachMoiCuocHop khachMoi = timKhachDuocThamGia(id, cuocHopId);
         DuLieu duLieu = doc(khachMoi);
         if (lenh.ma() == null) {
             throw loi();
@@ -352,5 +340,29 @@ public class PhongKhachService {
         default -> throw loi();
         }
         luu(khachMoi, duLieu);
+    }
+
+    private void layPdfConHieuLuc(DuLieu duLieu, CuocHop cuocHop, Map<String, Integer> pdf) {
+        for (Map.Entry<String, Integer> muc : duLieu.pdf.entrySet()) {
+            String loai = muc.getKey();
+            Integer v = muc.getValue();
+            try {
+                if (tep.banPdfHienHanh(cuocHop, loai, null) == v) {
+                    pdf.put(loai, v);
+                }
+            } catch (ResponseStatusException ex) {
+                if (ex.getStatusCode().value() != 404) {
+                    throw ex;
+                }
+            }
+        }
+    }
+
+    private KhachMoiCuocHop timKhachDuocThamGia(int id, int cuocHopId) {
+        KhachMoiCuocHop khach = guests.findById(id).orElse(null);
+        if (khach == null || khach.getCuocHop().getCuocHopId() != cuocHopId || !thamGia(khach)) {
+            throw PhongKhachService.cam();
+        }
+        return khach;
     }
 }

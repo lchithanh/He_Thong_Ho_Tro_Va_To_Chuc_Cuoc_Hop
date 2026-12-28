@@ -1,7 +1,12 @@
 package com.example.demo.service;
 
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
 
 import com.example.demo.dto.response.BauChonResponses.KetQuaCuocBau;
 import com.example.demo.dto.response.BauChonResponses.KetQuaVong;
@@ -19,12 +24,7 @@ final class QuyTacTongHopBauChon {
     }
 
     static QuyTacKiemPhieuBau.KetQua ketQuaLuot(Luot luot) {
-        if (luot
-                .ungVien()
-                .stream()
-                .anyMatch(
-                        u -> u.ungVienId() == null || u.soLuotChon() == null || u.soLuotChon() < 0)
-                || ids(luot).size() != luot.ungVien().size()) {
+        if (coUngVienBatThuong(luot) || ids(luot).size() != luot.ungVien().size()) {
             throw new IllegalArgumentException("Dữ liệu ứng viên/lượt chọn không hợp lệ");
         }
         return QuyTacKiemPhieuBau.tinh(luot.ungVien(), luot.vong().soNguoiDuocChon());
@@ -160,12 +160,7 @@ final class QuyTacTongHopBauChon {
                         List.copyOf(daDuyet),
                         "Thiếu lượt bầu phụ cho ứng viên đồng phiếu");
             }
-            Set<Integer> nhomDongPhieu = k
-                    .ungVien()
-                    .stream()
-                    .filter(u -> "DONG_PHIEU".equals(u.ketQua()))
-                    .map(UngVien::ungVienId)
-                    .collect(Collectors.toSet());
+            Set<Integer> nhomDongPhieu = layIdDongPhieu(k);
             Luot phu = con.get(0);
             if (phu.vong().soNguoiDuocChon() != k.soSuatConLai()
                     || !ids(phu).equals(nhomDongPhieu)
@@ -200,13 +195,8 @@ final class QuyTacTongHopBauChon {
 
     /** Gom các lượt phụ về cùng số vòng trước khi kiểm tra thứ tự các vòng chính. */
     static KetQuaCuocBau tongHop(List<Luot> cacLuot, int soVongCauHinh) {
-        TreeMap<Integer, List<Luot>> nhom = cacLuot.stream().collect(Collectors.groupingBy(
-                luot -> luot.vong().soVong(), TreeMap::new, Collectors.toList()));
-        List<KetQuaVong> ketQuaCacVong = nhom
-                .values()
-                .stream()
-                .map(QuyTacTongHopBauChon::tongHopVong)
-                .toList();
+        TreeMap<Integer, List<Luot>> nhom = nhomTheoSoVong(cacLuot);
+        List<KetQuaVong> ketQuaCacVong = tongHopTungVong(nhom);
         if (ketQuaCacVong.isEmpty()) {
             return new KetQuaCuocBau(ketQuaCacVong, false, List.of(), null);
         }
@@ -218,12 +208,7 @@ final class QuyTacTongHopBauChon {
             if (ketQuaVong.soVong() != (vongTruoc == null ? 1 : vongTruoc.soVong() + 1)) {
                 return new KetQuaCuocBau(ketQuaCacVong, false, List.of(), "Thiếu vòng chính theo cấu hình");
             }
-            Luot goc = nhom
-                    .get(ketQuaVong.soVong())
-                    .stream()
-                    .filter(l -> Objects.equals(l.vong().vongBauId(), ketQuaVong.vongGocId()))
-                    .findFirst()
-                    .orElse(null);
+            Luot goc = timLuotGoc(nhom, ketQuaVong);
             if (!noiDungVongHopLe(goc, vongTruoc)) {
                 return new KetQuaCuocBau(
                         ketQuaCacVong,
@@ -236,7 +221,7 @@ final class QuyTacTongHopBauChon {
         if (soVongCauHinh < ketQuaCacVong.size()) {
             return new KetQuaCuocBau(ketQuaCacVong, false, List.of(), "Số vòng vượt cấu hình");
         }
-        boolean tatCaChot = ketQuaCacVong.stream().allMatch(ketQuaVong -> "DA_CHOT".equals(ketQuaVong.trangThai()));
+        boolean tatCaChot = tatCaDaChot(ketQuaCacVong);
         if (tatCaChot && ketQuaCacVong.size() != soVongCauHinh) {
             return new KetQuaCuocBau(ketQuaCacVong, false, List.of(), "Thiếu vòng tiếp theo theo cấu hình");
         }
@@ -245,5 +230,68 @@ final class QuyTacTongHopBauChon {
                 tatCaChot,
                 tatCaChot ? vongTruoc.nguoiDuocChon() : List.of(),
                 null);
+    }
+
+    private static boolean coUngVienBatThuong(Luot luot) {
+        for (UngVien ungVien : luot.ungVien()) {
+            if (ungVien.ungVienId() == null
+                    || ungVien.soLuotChon() == null
+                    || ungVien.soLuotChon() < 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Set<Integer> layIdDongPhieu(QuyTacKiemPhieuBau.KetQua k) {
+        Set<Integer> ketQua = new HashSet<>();
+        for (UngVien ungVien : k.ungVien()) {
+            if (!"DONG_PHIEU".equals(ungVien.ketQua())) {
+                continue;
+            }
+            Integer ma = ungVien.ungVienId();
+            ketQua.add(ma);
+        }
+        return ketQua;
+    }
+
+    private static TreeMap<Integer, List<Luot>> nhomTheoSoVong(List<Luot> cacLuot) {
+        TreeMap<Integer, List<Luot>> nhom = new TreeMap<>();
+        for (Luot luot : cacLuot) {
+            Integer maNhom = luot.vong().soVong();
+            if (!nhom.containsKey(maNhom)) {
+                nhom.put(maNhom, new ArrayList<>());
+            }
+            nhom.get(maNhom).add(luot);
+        }
+        return nhom;
+    }
+
+    private static List<KetQuaVong> tongHopTungVong(TreeMap<Integer, List<Luot>> nhom) {
+        List<KetQuaVong> ketQua = new ArrayList<>();
+        for (List<Luot> phanTu : nhom.values()) {
+            KetQuaVong ketQuaVong = QuyTacTongHopBauChon.tongHopVong(phanTu);
+            ketQua.add(ketQuaVong);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private static Luot timLuotGoc(TreeMap<Integer, List<Luot>> nhom, KetQuaVong ketQuaVong) {
+        for (Luot luot : nhom.get(ketQuaVong.soVong())) {
+            if (!Objects.equals(luot.vong().vongBauId(), ketQuaVong.vongGocId())) {
+                continue;
+            }
+            return luot;
+        }
+        return null;
+    }
+
+    private static boolean tatCaDaChot(List<KetQuaVong> ketQuaCacVong) {
+        for (KetQuaVong ketQuaVong : ketQuaCacVong) {
+            if (!"DA_CHOT".equals(ketQuaVong.trangThai())) {
+                return false;
+            }
+        }
+        return true;
     }
 }

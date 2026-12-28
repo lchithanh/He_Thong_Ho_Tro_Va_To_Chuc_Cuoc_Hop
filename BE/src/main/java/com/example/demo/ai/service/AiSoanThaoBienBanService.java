@@ -1,6 +1,12 @@
 package com.example.demo.ai.service;
 
 import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.Semaphore;
 
 import org.springframework.http.HttpStatus;
@@ -361,11 +367,16 @@ public class AiSoanThaoBienBanService {
     private static Object onDinh(Object value) {
         if (value instanceof Map<?, ?> map) {
             TreeMap<String, Object> ordered = new TreeMap<String, Object>();
-            map.forEach((key, v) -> ordered.put(key.toString(), onDinh(v)));
+            sapXepKhoa(map, ordered);
             return ordered;
         }
         if (value instanceof List<?> list) {
-            return list.stream().map(AiSoanThaoBienBanService::onDinh).toList();
+            List<Object> ketQua = new ArrayList<>();
+            for (Object giaTri : list) {
+                Object giaTriChuan = AiSoanThaoBienBanService.onDinh(giaTri);
+                ketQua.add(giaTriChuan);
+            }
+            return Collections.unmodifiableList(ketQua);
         }
         return value;
     }
@@ -388,23 +399,31 @@ public class AiSoanThaoBienBanService {
             String fingerprint,
             Nguon nguon,
             String mode) {
-        return truyVanAiSoanThaoBienBan
-                .timBanCu(hopId,
-                        userId,
-                        fingerprint,
-                        (rs, row) -> {
-                            JsonNode meta = json.readTree(rs.getString("noi_dung_dau_vao"));
-                            return new DuThao(
-                                    rs.getInt("ket_qua_ai_id"),
-                                    meta.path("modelThucTe").asText("Dự thảo đã lưu"),
-                                    rs.getString("ket_qua_dau_ra"),
-                                    nguon,
-                                    HE_THONG.equals(mode) ? "DU_THAO_HE_THONG" : "DU_THAO_AI",
-                                    mode,
-                                    true,
-                                    meta.path("canhBao").asText(null));
-                        })
-                .filter(d -> d.noiDung() != null && !d.noiDung().isBlank());
+        DuThao duThao =
+                truyVanAiSoanThaoBienBan
+                        .timBanCu(
+                                hopId,
+                                userId,
+                                fingerprint,
+                                (rs, row) -> {
+                                    JsonNode meta = json.readTree(rs.getString("noi_dung_dau_vao"));
+                                    return new DuThao(
+                                            rs.getInt("ket_qua_ai_id"),
+                                            meta.path("modelThucTe").asText("Dự thảo đã lưu"),
+                                            rs.getString("ket_qua_dau_ra"),
+                                            nguon,
+                                            HE_THONG.equals(mode)
+                                                    ? "DU_THAO_HE_THONG"
+                                                    : "DU_THAO_AI",
+                                            mode,
+                                            true,
+                                            meta.path("canhBao").asText(null));
+                                })
+                        .orElse(null);
+        if (duThao == null || duThao.noiDung() == null || duThao.noiDung().isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(duThao);
     }
 
     /** A deterministic compilation: preserve recorded speech and confirmed-note categories, never invent a conclusion. */
@@ -512,5 +531,11 @@ public class AiSoanThaoBienBanService {
                                         e);
                             }
                         });
+    }
+
+    private static void sapXepKhoa(Map<?, ?> map, TreeMap<String, Object> ordered) {
+        for (Map.Entry<?, ?> muc : map.entrySet()) {
+            ordered.put(muc.getKey().toString(), onDinh(muc.getValue()));
+        }
     }
 }

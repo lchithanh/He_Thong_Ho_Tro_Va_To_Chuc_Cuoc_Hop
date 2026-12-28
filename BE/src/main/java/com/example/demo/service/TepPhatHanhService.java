@@ -3,6 +3,8 @@ package com.example.demo.service;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -16,7 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
 import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
@@ -65,39 +69,9 @@ public class TepPhatHanhService {
     private Ban banDaPhatHanh(CuocHop cuocHop, String loai, NguoiDung nguoi) {
         int hopId = cuocHop.getCuocHopId();
         return switch (loai) {
-        case "bien-ban" -> bienBan
-                .findByCuocHop_CuocHopId(hopId)
-                .filter(b -> "DA_PHAT_HANH".equals(b.getTrangThai()))
-                .map(
-                        b -> new Ban(
-                                cuocHop,
-                                loai,
-                                nguoi,
-                                b.getLichSuSauPhatHanh(),
-                                b.getNgayPhatHanh(),
-                                LichSuVanBanPhatHanh
-                                        .xem(b.getTieuDe(),
-                                                b.getNoiDungChinhThuc(),
-                                                b.getLichSuSauPhatHanh()),
-                                b::setLichSuSauPhatHanh))
-                .orElseThrow(TepPhatHanhService::khongTimThay);
-        case "ket-luan" -> ketLuan
-                .findByCuocHop_CuocHopId(hopId)
-                .filter(k -> "DA_PHAT_HANH".equals(k.getTrangThai()))
-                .map(
-                        k -> new Ban(
-                                cuocHop,
-                                loai,
-                                nguoi,
-                                k.getLichSuSauPhatHanh(),
-                                k.getNgayPhatHanh(),
-                                LichSuVanBanPhatHanh
-                                        .xem(k.getTieuDe(),
-                                                k.getNoiDung(),
-                                                k.getLichSuSauPhatHanh()),
-                                k::setLichSuSauPhatHanh))
-                .orElseThrow(TepPhatHanhService::khongTimThay);
-        default -> throw khongTimThay();
+            case "bien-ban" -> layBienBanDaPhatHanh(hopId, cuocHop, loai, nguoi);
+            case "ket-luan" -> layKetLuanDaPhatHanh(hopId, cuocHop, loai, nguoi);
+            default -> throw khongTimThay();
         };
     }
 
@@ -116,12 +90,7 @@ public class TepPhatHanhService {
         if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
         }
-        if (!"HIEN_HANH".equals(ban.hl().trangThai())
-                || ban
-                        .hl()
-                        .lichSu()
-                        .stream()
-                        .noneMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null)) {
+        if (!"HIEN_HANH".equals(ban.hl().trangThai()) || !daCoPdf(ban, v)) {
             throw khongTimThay();
         }
         return v;
@@ -132,14 +101,8 @@ public class TepPhatHanhService {
         if (banPdfHienHanh(cuocHop, loai, null) != v) {
             throw khongTimThay();
         }
-        LichSuVanBanPhatHanh.PdfChinhThuc pdf = banDaPhatHanh(cuocHop, loai, null)
-                .hl()
-                .lichSu()
-                .stream()
-                .filter(m -> m.phienBan() == v && m.pdfChinhThuc() != null)
-                .findFirst()
-                .orElseThrow(TepPhatHanhService::khongTimThay)
-                .pdfChinhThuc();
+        LichSuVanBanPhatHanh.PdfChinhThuc pdf =
+                timPdfTheoPhienBan(banDaPhatHanh(cuocHop, loai, null), v);
         return kho.tai(cuocHop.getCuocHopId(), loai, pdf.tep()).noiDung();
     }
 
@@ -158,27 +121,12 @@ public class TepPhatHanhService {
     @Transactional(readOnly = true)
     public DanhSach danhSach(int hopId, String loai, int nd) {
         Ban ban = doc(hopId, loai, nd, false);
-        List<Tep> ds = ban
-                .hl()
-                .lichSu()
-                .stream()
-                .filter(m -> m.pdfChinhThuc() != null)
-                .map(m -> {
-                    LichSuVanBanPhatHanh.PdfChinhThuc pdf = m.pdfChinhThuc();
-                    return new Tep(
-                            m.phienBan(),
-                            pdf.tep().tenTep(),
-                            pdf.tep().sha256(),
-                            pdf.nguoiTai(),
-                            LocalDateTime.parse(pdf.ngayTai()));
-                })
-                .sorted(Comparator.comparingInt(Tep::phienBan).reversed())
-                .toList();
+        List<Tep> ds = layDanhSachPdf(ban);
         int v = ban.hl().phienBan();
         return new DanhSach(
                 v,
                 "HIEN_HANH".equals(ban.hl().trangThai())
-                        && ds.stream().noneMatch(t -> t.phienBan() == v)
+                        && chuaCoTepPhienBan(ds, v)
                         && duocGhi(ban, nd),
                 ds,
                 true);
@@ -187,14 +135,7 @@ public class TepPhatHanhService {
     @Transactional(readOnly = true)
     public byte[] tai(int hopId, String loai, int nd, int v) {
         Ban ban = doc(hopId, loai, nd, false);
-        LichSuVanBanPhatHanh.PdfChinhThuc pdf = ban
-                .hl()
-                .lichSu()
-                .stream()
-                .filter(m -> m.phienBan() == v && m.pdfChinhThuc() != null)
-                .map(LichSuVanBanPhatHanh.Lan::pdfChinhThuc)
-                .findFirst()
-                .orElseThrow(TepPhatHanhService::khongTimThay);
+        LichSuVanBanPhatHanh.PdfChinhThuc pdf = timPdfTheoPhienBan(ban, v);
         return kho.tai(hopId, loai, pdf.tep()).noiDung();
     }
 
@@ -209,7 +150,7 @@ public class TepPhatHanhService {
                     HttpStatus.CONFLICT,
                     "Phiên bản đã thay đổi hoặc bị thu hồi");
         }
-        if (ban.hl().lichSu().stream().anyMatch(m -> m.phienBan() == v && m.pdfChinhThuc() != null)) {
+        if (daCoPdf(ban, v)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Phiên bản đã có PDF chính thức");
@@ -260,5 +201,89 @@ public class TepPhatHanhService {
                     "Tệp không có định dạng PDF hợp lệ");
         }
         return data;
+    }
+
+    private Ban layBienBanDaPhatHanh(int hopId, CuocHop cuocHop, String loai, NguoiDung nguoi) {
+        BienBanCuocHop bienBanCuocHop = bienBan.findByCuocHop_CuocHopId(hopId).orElse(null);
+        if (bienBanCuocHop == null || !"DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())) {
+            throw TepPhatHanhService.khongTimThay();
+        }
+        return new Ban(
+                cuocHop,
+                loai,
+                nguoi,
+                bienBanCuocHop.getLichSuSauPhatHanh(),
+                bienBanCuocHop.getNgayPhatHanh(),
+                LichSuVanBanPhatHanh.xem(
+                        bienBanCuocHop.getTieuDe(),
+                        bienBanCuocHop.getNoiDungChinhThuc(),
+                        bienBanCuocHop.getLichSuSauPhatHanh()),
+                bienBanCuocHop::setLichSuSauPhatHanh);
+    }
+
+    private Ban layKetLuanDaPhatHanh(int hopId, CuocHop cuocHop, String loai, NguoiDung nguoi) {
+        KetLuanCuocHop ketLuanCuocHop = ketLuan.findByCuocHop_CuocHopId(hopId).orElse(null);
+        if (ketLuanCuocHop == null || !"DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())) {
+            throw TepPhatHanhService.khongTimThay();
+        }
+        return new Ban(
+                cuocHop,
+                loai,
+                nguoi,
+                ketLuanCuocHop.getLichSuSauPhatHanh(),
+                ketLuanCuocHop.getNgayPhatHanh(),
+                LichSuVanBanPhatHanh.xem(
+                        ketLuanCuocHop.getTieuDe(),
+                        ketLuanCuocHop.getNoiDung(),
+                        ketLuanCuocHop.getLichSuSauPhatHanh()),
+                ketLuanCuocHop::setLichSuSauPhatHanh);
+    }
+
+    private List<Tep> layDanhSachPdf(Ban ban) {
+        List<Tep> daSapXep = new ArrayList<>();
+        for (LichSuVanBanPhatHanh.Lan lan : ban.hl().lichSu()) {
+            if (lan.pdfChinhThuc() == null) {
+                continue;
+            }
+            LichSuVanBanPhatHanh.PdfChinhThuc pdf = lan.pdfChinhThuc();
+            Tep tep =
+                    new Tep(
+                            lan.phienBan(),
+                            pdf.tep().tenTep(),
+                            pdf.tep().sha256(),
+                            pdf.nguoiTai(),
+                            LocalDateTime.parse(pdf.ngayTai()));
+            daSapXep.add(tep);
+        }
+        daSapXep.sort(Comparator.comparingInt(Tep::phienBan).reversed());
+        return Collections.unmodifiableList(daSapXep);
+    }
+
+    private boolean chuaCoTepPhienBan(List<Tep> ds, int v) {
+        for (Tep tep : ds) {
+            if (tep.phienBan() == v) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private LichSuVanBanPhatHanh.PdfChinhThuc timPdfTheoPhienBan(Ban ban, int v) {
+        for (LichSuVanBanPhatHanh.Lan lan : ban.hl().lichSu()) {
+            if (lan.phienBan() != v || lan.pdfChinhThuc() == null) {
+                continue;
+            }
+            return lan.pdfChinhThuc();
+        }
+        throw TepPhatHanhService.khongTimThay();
+    }
+
+    private boolean daCoPdf(Ban ban, int v) {
+        for (LichSuVanBanPhatHanh.Lan lan : ban.hl().lichSu()) {
+            if (lan.phienBan() == v && lan.pdfChinhThuc() != null) {
+                return true;
+            }
+        }
+        return false;
     }
 }

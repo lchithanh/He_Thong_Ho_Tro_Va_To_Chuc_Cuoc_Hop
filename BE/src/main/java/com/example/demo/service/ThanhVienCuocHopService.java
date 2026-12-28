@@ -7,9 +7,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,6 +24,7 @@ import com.example.demo.dto.response.ThanhVienCuocHopResponse;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.PhongHop;
 import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.ThanhVienCuocHopId;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
@@ -69,8 +68,9 @@ public class ThanhVienCuocHopService {
             Integer thuKyId,
             NoiDungThuMoi thuMoi,
             String loaiThamDu) {
-        moiDanhSachThanhVien(cuocHopId,
-                java.util.Collections.singletonList(nguoiDuocMoiId),
+        moiDanhSachThanhVien(
+                cuocHopId,
+                Collections.singletonList(nguoiDuocMoiId),
                 thuKyId,
                 thuMoi,
                 loaiThamDu == null || nguoiDuocMoiId == null
@@ -97,7 +97,7 @@ public class ThanhVienCuocHopService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
         if (nguoiDuocMoiIds == null
                 || nguoiDuocMoiIds.isEmpty()
-                || nguoiDuocMoiIds.stream().anyMatch(id -> id == null || id <= 0)) {
+                || coMaNguoiDungSai(nguoiDuocMoiIds)) {
             throw loi(HttpStatus.BAD_REQUEST, "Vui lòng chọn người tham dự hợp lệ");
         }
         CuocHop cuocHop = khoaCuocHop(cuocHopId);
@@ -106,18 +106,13 @@ public class ThanhVienCuocHopService {
         Map<Integer, String> phanLoai = loaiThamDuTheoNguoi == null
                 ? Map.of()
                 : loaiThamDuTheoNguoi;
-        if (phanLoai
-                .entrySet()
-                .stream()
-                .anyMatch(
-                        muc -> !nguoiDuocMoiIds.contains(muc.getKey())
-                                || !QuyTacLoiMoiHop.loaiHopLe(muc.getValue()))) {
+        if (coPhanLoaiKhongHopLe(phanLoai, nguoiDuocMoiIds)) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
                     "Loại tham dự không hợp lệ hoặc không thuộc danh sách được mời");
         }
         Set<Integer> dieuHanh = idsDieuHanh(cuocHop, keHoachMoi);
-        if (nguoiDuocMoiIds.stream().anyMatch(dieuHanh::contains)) {
+        if (coNguoiDieuHanh(nguoiDuocMoiIds, dieuHanh)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Chủ trì hoặc thư ký tổ chức đã được phân công, không cần mời với vai trò thành viên");
@@ -443,25 +438,7 @@ public class ThanhVienCuocHopService {
         }
 
         Set<Integer> trungLich = nguoiTrungLich(cuocHop);
-        return nguoiDungRepository.findAll()
-                .stream()
-                .filter(NguoiDungHienTaiService::dangHoatDong)
-                .filter(
-                        nguoiDung -> !idsDaThamGia.contains(nguoiDung.getNguoiDungId())
-                                && !dieuHanh.contains(nguoiDung.getNguoiDungId()))
-                .map(
-                        nguoiDung -> new NguoiCoTheMoiResponse(
-                                nguoiDung.getNguoiDungId(),
-                                nguoiDung.getHoTen(),
-                                nguoiDung.getPhongBan() == null
-                                        ? null
-                                        : nguoiDung.getPhongBan().getTenPhongBan(),
-                                nguoiDung.getChucVu(),
-                                false,
-                                trungLich.contains(nguoiDung.getNguoiDungId()),
-                                loaiDeXuat(cuocHop, nguoiDung)))
-                .sorted(Comparator.comparing(NguoiCoTheMoiResponse::hoTen))
-                .toList();
+        return layNguoiCoTheMoi(idsDaThamGia, dieuHanh, trungLich, cuocHop);
     }
 
     private Set<Integer> nguoiTrungLich(CuocHop cuocHop) {
@@ -469,22 +446,30 @@ public class ThanhVienCuocHopService {
         if (lich == null || lich.getThoiGianBatDau() == null || lich.getThoiGianKetThuc() == null) {
             return Set.of();
         }
-        return new java.util.HashSet<>(
-                thanhVienCuocHopRepository
-                        .timNguoiTrungLich(cuocHop.getCuocHopId(),
-                                lich.getThoiGianBatDau(),
-                                lich.getThoiGianKetThuc()));
+        return new HashSet<>(
+                thanhVienCuocHopRepository.timNguoiTrungLich(
+                        cuocHop.getCuocHopId(),
+                        lich.getThoiGianBatDau(),
+                        lich.getThoiGianKetThuc()));
     }
 
     private Set<Integer> idsDieuHanh(CuocHop cuocHop, YeuCauPheDuyet keHoach) {
-        return java.util.stream.Stream
-                .of(cuocHop.getNguoiChuTri(),
+        Set<Integer> ketQua = new HashSet<>();
+        for (NguoiDung nguoiDung :
+                java.util.Arrays.asList(
+                        cuocHop.getNguoiChuTri(),
                         cuocHop.getThuKyCuocHop(),
-                        keHoach == null ? null : keHoach.getThuKyBanGiao())
-                .filter(Objects::nonNull)
-                .map(NguoiDung::getNguoiDungId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
+                        keHoach == null ? null : keHoach.getThuKyBanGiao())) {
+            if (nguoiDung == null) {
+                continue;
+            }
+            Integer ma = nguoiDung.getNguoiDungId();
+            if (ma == null) {
+                continue;
+            }
+            ketQua.add(ma);
+        }
+        return ketQua;
     }
 
     @Transactional
@@ -630,20 +615,14 @@ public class ThanhVienCuocHopService {
         List<NguoiDung> nguoiNhan = new ArrayList<>();
         nguoiNhan.add(cuocHop.getNguoiChuTri());
         nguoiNhan.add(thuKy);
-        thanhVienCuocHopRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
-                .stream()
-                .filter(ThanhVienCuocHopService::coLoiMoiHopLe)
-                .map(ThanhVienCuocHop::getNguoiDung)
-                .forEach(nguoiNhan::add);
-        thongBaoService.gui(cuocHop,
-                        nguoiBatDauId,
-                        "CUOC_HOP_BAT_DAU",
-                        "Cuộc họp đã bắt đầu",
-                        cuocHop.getTieuDe(),
-                        nguoiNhan.stream()
-                                .filter(Objects::nonNull)
-                                .filter(NguoiDungHienTaiService::dangHoatDong)
-                                .toArray(NguoiDung[]::new));
+        themNguoiDuocMoi(cuocHop, nguoiNhan);
+        thongBaoService.gui(
+                cuocHop,
+                nguoiBatDauId,
+                "CUOC_HOP_BAT_DAU",
+                "Cuộc họp đã bắt đầu",
+                cuocHop.getTieuDe(),
+                layNguoiNhanHoatDong(nguoiNhan));
     }
 
     private void themNguoiDieuHanhNeuThieu(CuocHop cuocHop, NguoiDung nguoiDung, String vaiTro) {
@@ -674,13 +653,7 @@ public class ThanhVienCuocHopService {
     @Transactional(readOnly = true)
     public List<CuocHopDangDienRaResponse> layCuocHopDangDienRaCuaToi(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        return cuocHopRepository
-                .findCuocHopDangDienRaGanVoiNguoiDung(nguoiDungId)
-                .stream()
-                .filter(ThaoTacCuocHop::dangDienRa)
-                .map(cuocHop -> taoPhongHop(cuocHop, nguoiDungId))
-                .filter(Objects::nonNull)
-                .toList();
+        return layPhongDangDienRa(nguoiDungId);
     }
 
     @Transactional(readOnly = true)
@@ -731,14 +704,7 @@ public class ThanhVienCuocHopService {
                 cuocHop.getTrangThai(),
                 thanhVien == null ? null : thanhVien.getTrangThaiMoi(),
                 laThuKy,
-                cuocHop.getDanhSachLichHop()
-                        .stream()
-                        .filter(ThaoTacLichHop::daXacNhan)
-                        .map(LichHop::getPhongHop)
-                        .filter(Objects::nonNull)
-                        .map(phong -> phong.getTenPhongHop())
-                        .findFirst()
-                        .orElse(null),
+                timTenPhong(cuocHop),
                 cuocHop.getThoiGianKetThucThucTe());
     }
 
@@ -771,9 +737,7 @@ public class ThanhVienCuocHopService {
         diemDanhCuocHopService.ghiNhanQuayLai(cuocHopId, nguoiDungId, thuKyId);
     }
 
-    public java.util.List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(
-            Integer cuocHopId,
-            Integer actorId) {
+    public List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(Integer cuocHopId, Integer actorId) {
         return diemDanhCuocHopService.layNhatKyThamDu(cuocHopId, actorId);
     }
 
@@ -806,5 +770,122 @@ public class ThanhVienCuocHopService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private boolean coMaNguoiDungSai(List<Integer> nguoiDuocMoiIds) {
+        for (Integer ma : nguoiDuocMoiIds) {
+            if (ma == null || ma <= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean coPhanLoaiKhongHopLe(
+            Map<Integer, String> phanLoai, List<Integer> nguoiDuocMoiIds) {
+        for (Map.Entry<Integer, String> phanTu : phanLoai.entrySet()) {
+            if (!nguoiDuocMoiIds.contains(phanTu.getKey())
+                    || !QuyTacLoiMoiHop.loaiHopLe(phanTu.getValue())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean coNguoiDieuHanh(List<Integer> nguoiDuocMoiIds, Set<Integer> dieuHanh) {
+        for (Integer ma : nguoiDuocMoiIds) {
+            if (dieuHanh.contains(ma)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<NguoiCoTheMoiResponse> layNguoiCoTheMoi(
+            Set<Integer> idsDaThamGia,
+            Set<Integer> dieuHanh,
+            Set<Integer> trungLich,
+            CuocHop cuocHop) {
+        List<NguoiCoTheMoiResponse> daSapXep = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiDungRepository.findAll()) {
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                continue;
+            }
+            if (idsDaThamGia.contains(nguoiDung.getNguoiDungId())
+                    || dieuHanh.contains(nguoiDung.getNguoiDungId())) {
+                continue;
+            }
+            NguoiCoTheMoiResponse nguoiCoTheMoiResponse =
+                    new NguoiCoTheMoiResponse(
+                            nguoiDung.getNguoiDungId(),
+                            nguoiDung.getHoTen(),
+                            nguoiDung.getPhongBan() == null
+                                    ? null
+                                    : nguoiDung.getPhongBan().getTenPhongBan(),
+                            nguoiDung.getChucVu(),
+                            false,
+                            trungLich.contains(nguoiDung.getNguoiDungId()),
+                            loaiDeXuat(cuocHop, nguoiDung));
+            daSapXep.add(nguoiCoTheMoiResponse);
+        }
+        daSapXep.sort(Comparator.comparing(NguoiCoTheMoiResponse::hoTen));
+        return Collections.unmodifiableList(daSapXep);
+    }
+
+    private void themNguoiDuocMoi(CuocHop cuocHop, List<NguoiDung> nguoiNhan) {
+        for (ThanhVienCuocHop thanhVien :
+                thanhVienCuocHopRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(
+                        cuocHop.getCuocHopId())) {
+            if (!ThanhVienCuocHopService.coLoiMoiHopLe(thanhVien)) {
+                continue;
+            }
+            NguoiDung nguoiDung = thanhVien.getNguoiDung();
+            nguoiNhan.add(nguoiDung);
+        }
+    }
+
+    private NguoiDung[] layNguoiNhanHoatDong(List<NguoiDung> nguoiNhan) {
+        List<NguoiDung> ketQua = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiNhan) {
+            if (nguoiDung == null) {
+                continue;
+            }
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                continue;
+            }
+            ketQua.add(nguoiDung);
+        }
+        return ketQua.toArray(NguoiDung[]::new);
+    }
+
+    private List<CuocHopDangDienRaResponse> layPhongDangDienRa(Integer nguoiDungId) {
+        List<CuocHopDangDienRaResponse> ketQua = new ArrayList<>();
+        for (CuocHop cuocHop :
+                cuocHopRepository.findCuocHopDangDienRaGanVoiNguoiDung(nguoiDungId)) {
+            if (!ThaoTacCuocHop.dangDienRa(cuocHop)) {
+                continue;
+            }
+            CuocHopDangDienRaResponse phanTu = taoPhongHop(cuocHop, nguoiDungId);
+            if (phanTu == null) {
+                continue;
+            }
+            ketQua.add(phanTu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private String timTenPhong(CuocHop cuocHop) {
+        for (LichHop lich : cuocHop.getDanhSachLichHop()) {
+            if (!ThaoTacLichHop.daXacNhan(lich)) {
+                continue;
+            }
+            PhongHop phongHop = lich.getPhongHop();
+            if (phongHop == null) {
+                continue;
+            }
+            String giaTri = phongHop.getTenPhongHop();
+            return giaTri;
+        }
+        return null;
     }
 }

@@ -10,6 +10,7 @@ import com.example.demo.dto.request.LoginRequest;
 import com.example.demo.dto.response.LoginResponse;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.NguoiDungVaiTro;
+import com.example.demo.entity.PhanCongThuKy;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.NguoiDungVaiTroRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
@@ -148,9 +149,19 @@ public class AuthService {
                 && NguoiDungHienTaiService.laTruongPhongCuaPhongBanMinh(nguoiDung);
         response.setTruongPhong(laTruongPhong);
         if (laTruongPhong || "LANH_DAO".equals(response.getMaVaiTro())) {
-            phanCongThuKyRepository.findById(nguoiDung.getNguoiDungId())
-                    .map(phanCong -> phanCong.getThuKy().getHoTen())
-                    .ifPresent(response::setTenThuKyMacDinh);
+            ganTenThuKyMacDinh(nguoiDung, response);
+        }
+    }
+
+    private void ganTenThuKyMacDinh(NguoiDung nguoiDung, LoginResponse response) {
+        PhanCongThuKy phanCongThuKy =
+                phanCongThuKyRepository.findById(nguoiDung.getNguoiDungId()).orElse(null);
+        if (phanCongThuKy == null) {
+            return;
+        }
+        String giaTri = phanCongThuKy.getThuKy().getHoTen();
+        if (giaTri != null) {
+            response.setTenThuKyMacDinh(giaTri);
         }
     }
 }

@@ -132,16 +132,20 @@ public class TaiLieuKetLuanService {
                     "Mã tài liệu không hợp lệ");
         }
 
-        TaiLieuCuocHop taiLieu = taiLieuCuocHopRepository
-                .findById(taiLieuId)
-                .filter(tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId()))
-                .filter(tl -> LOAI_KET_LUAN.equals(tl.getLoaiTaiLieu()))
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy tài liệu kết luận"));
+        TaiLieuCuocHop taiLieu = timTepKetLuan(taiLieuId, cuocHopId);
 
         LuuTaiLieuCuocHopResponses.TepTaiLieu tep = luuTaiLieuCuocHopService.docTep(taiLieu, Path.of(thuMucTaiLieuKetLuan));
         return new TepKetLuanTaiXuong(tep.tenFile(), tep.noiDung());
+    }
+
+    private TaiLieuCuocHop timTepKetLuan(Integer taiLieuId, Integer cuocHopId) {
+        TaiLieuCuocHop taiLieu = taiLieuCuocHopRepository.findById(taiLieuId).orElse(null);
+        if (taiLieu == null
+                || !cuocHopId.equals(taiLieu.getCuocHop().getCuocHopId())
+                || !LOAI_KET_LUAN.equals(taiLieu.getLoaiTaiLieu())) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Không tìm thấy tài liệu kết luận");
+        }
+        return taiLieu;
     }
 }

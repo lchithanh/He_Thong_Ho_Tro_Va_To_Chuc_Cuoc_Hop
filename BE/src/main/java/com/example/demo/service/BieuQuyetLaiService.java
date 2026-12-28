@@ -24,7 +24,9 @@ import com.example.demo.entity.BieuQuyet;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.NhatKyHeThong;
+import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.*;
+import com.example.demo.repository.NhatKyHeThongRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -90,23 +92,13 @@ public class BieuQuyetLaiService {
                     HttpStatus.CONFLICT,
                     "Phiên đã có kết quả hợp lệ; không được biểu quyết lại nội dung cũ");
         }
-        if (danhSach(hopId)
-                .stream()
-                .anyMatch(
-                        lan -> gocId.equals(lan.phienGocId())
-                                && repository.existsById(lan.phienMoiId()))) {
+        if (daCoPhienThayThe(hopId, gocId)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Phiên này đã có lần biểu quyết lại. Hãy xử lý phiên mới.");
         }
         if (goc.getNghiQuyetId() != null) {
-            if (repository
-                    .findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(hopId)
-                    .stream()
-                    .filter(bq -> Objects.equals(bq.getNghiQuyetId(), goc.getNghiQuyetId()))
-                    .findFirst()
-                    .map(bq -> !gocId.equals(bq.getBieuQuyetId()))
-                    .orElse(true)) {
+            if (khongPhaiPhienMoiNhat(hopId, goc, gocId)) {
                 throw loi(
                         HttpStatus.CONFLICT,
                         "Chỉ biểu quyết lại từ phiên mới nhất của nghị quyết");
@@ -114,11 +106,7 @@ public class BieuQuyetLaiService {
             nghiQuyet.chuanBiBieuQuyetLai(hopId, goc);
         }
         ChiTietBieuQuyetResponse chiTiet = bieuQuyet.layChiTietBieuQuyet(hopId, gocId, actor);
-        HashSet<Integer> thanhVienHopLe = new HashSet<>(
-                thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)
-                        .stream()
-                        .map(tv -> tv.getId().getNguoiDungId())
-                        .toList());
+        HashSet<Integer> thanhVienHopLe = new HashSet<>(layIdThanhVien(hopId));
         List<Integer> idsTam = new ArrayList<>();
         for (Integer ma : cuTri.timNguoiDuocBieuQuyet(gocId)) {
             if (!thanhVienHopLe.contains(ma)) {
@@ -132,8 +120,9 @@ public class BieuQuyetLaiService {
                     HttpStatus.CONFLICT,
                     "Không còn cử tri của phiên gốc; cần xem lại thành phần tham dự");
         }
-        Integer moi = bieuQuyet
-                .taoBieuQuyetLai(hopId,
+        Integer moi =
+                bieuQuyet.taoBieuQuyetLai(
+                        hopId,
                         new TaoBieuQuyetRequest(
                                 goc.getTieuDe(),
                                 goc.getNoiDung(),
@@ -144,7 +133,7 @@ public class BieuQuyetLaiService {
                                 ids,
                                 goc.getNghiQuyetId(),
                                 goc.getPhuongThuc(),
-                                chiTiet.luaChon().stream().map(lc -> lc.noiDung()).toList(),
+                                layNoiDungLuaChon(chiTiet),
                                 request.thoiLuongPhut(),
                                 false,
                                 goc.isChoPhepSuaPhieu()),
@@ -184,11 +173,13 @@ public class BieuQuyetLaiService {
     }
 
     static List<Lan> docLichSu(NhatKyHeThongRepository nhatKy, Integer hopId) {
-        return nhatKy
-                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hopId)
-                .stream()
-                .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))
-                .toList();
+        List<Lan> ketQua = new ArrayList<>();
+        for (NhatKyHeThong nhatKyHeThong :
+                nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, hopId)) {
+            Lan lan = JSON.readValue(nhatKyHeThong.getChiTiet(), Lan.class);
+            ketQua.add(lan);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     private void kiemTraChuTri(CuocHop hop, Integer actor) {
@@ -199,5 +190,44 @@ public class BieuQuyetLaiService {
 
     private static ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private boolean daCoPhienThayThe(Integer hopId, Integer gocId) {
+        for (Lan lan : danhSach(hopId)) {
+            if (gocId.equals(lan.phienGocId()) && repository.existsById(lan.phienMoiId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean khongPhaiPhienMoiNhat(Integer hopId, BieuQuyet goc, Integer gocId) {
+        for (BieuQuyet bieuQuyet :
+                repository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(hopId)) {
+            if (!Objects.equals(bieuQuyet.getNghiQuyetId(), goc.getNghiQuyetId())) {
+                continue;
+            }
+            return !gocId.equals(bieuQuyet.getBieuQuyetId());
+        }
+        return true;
+    }
+
+    private List<Integer> layIdThanhVien(Integer hopId) {
+        List<Integer> ketQua = new ArrayList<>();
+        for (ThanhVienCuocHop thanhVien :
+                thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)) {
+            Integer ma = thanhVien.getId().getNguoiDungId();
+            ketQua.add(ma);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<String> layNoiDungLuaChon(ChiTietBieuQuyetResponse chiTiet) {
+        List<String> ketQua = new ArrayList<>();
+        for (ChiTietBieuQuyetResponse.LuaChonResponse luaChonResponse : chiTiet.luaChon()) {
+            String giaTri = luaChonResponse.noiDung();
+            ketQua.add(giaTri);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

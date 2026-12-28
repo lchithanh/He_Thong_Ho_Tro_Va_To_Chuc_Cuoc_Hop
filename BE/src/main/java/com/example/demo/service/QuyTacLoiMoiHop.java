@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.util.Set;
+import java.util.StringJoiner;
 
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
@@ -54,12 +55,20 @@ final class QuyTacLoiMoiHop {
     }
 
     static String banChupNguoiDung(com.example.demo.entity.NguoiDung nguoiDung) {
-        return java.util.stream.Stream
-                .of(nguoiDung.getHoTen(),
-                        nguoiDung.getPhongBan() == null ? null : nguoiDung.getPhongBan().getTenPhongBan(),
-                        nguoiDung.getChucVu())
-                .filter(v -> v != null && !v.isBlank())
-                .collect(java.util.stream.Collectors.joining(" · "));
+        StringJoiner ketQua = new StringJoiner(" · ");
+        for (String giaTri :
+                java.util.Arrays.asList(
+                        nguoiDung.getHoTen(),
+                        nguoiDung.getPhongBan() == null
+                                ? null
+                                : nguoiDung.getPhongBan().getTenPhongBan(),
+                        nguoiDung.getChucVu())) {
+            if (giaTri == null || giaTri.isBlank()) {
+                continue;
+            }
+            ketQua.add(giaTri);
+        }
+        return ketQua.toString();
     }
 
     static String loaiThamDu(com.example.demo.entity.CuocHop cuocHop, ThanhVienCuocHop thanhVien) {

@@ -13,6 +13,7 @@ import com.example.demo.dto.request.PhanCongThuKyRequest;
 import com.example.demo.dto.response.PhanCongThuKyResponse;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.PhanCongThuKy;
+import com.example.demo.entity.PhongBan;
 import com.example.demo.repository.NguoiDungRepository;
 import com.example.demo.repository.PhanCongThuKyRepository;
 import com.example.demo.repository.PhongBanRepository;
@@ -64,13 +65,11 @@ public class PhanCongThuKyService {
         NguoiDung thuKy = nguoiDuocHoTroKhoaTruoc ? taiKhoanLon : taiKhoanNho;
 
         boolean laLanhDao = phanQuyenCuocHopService.coVaiTro(nguoiDuocHoTroId, "LANH_DAO");
-        boolean laTruongPhong = !laLanhDao
-                && phanQuyenCuocHopService.coVaiTro(nguoiDuocHoTroId, "CAN_BO")
-                && nguoiDuocHoTro.getPhongBan() != null
-                && phongBanRepository
-                        .khoaTheoId(nguoiDuocHoTro.getPhongBan().getPhongBanId())
-                        .filter(phong -> nguoiDuocHoTroId.equals(phong.getTruongPhongId()))
-                        .isPresent();
+        boolean laTruongPhong =
+                !laLanhDao
+                        && phanQuyenCuocHopService.coVaiTro(nguoiDuocHoTroId, "CAN_BO")
+                        && nguoiDuocHoTro.getPhongBan() != null
+                        && laTruongPhongHienTai(nguoiDuocHoTro, nguoiDuocHoTroId);
 
         if (!laLanhDao && !laTruongPhong) {
             throw new ResponseStatusException(
@@ -263,5 +262,13 @@ public class PhanCongThuKyService {
 
                 phanCong.getNgayPhanCong(),
                 phanCong.getNgayCapNhat());
+    }
+
+    private boolean laTruongPhongHienTai(NguoiDung nguoiDuocHoTro, Integer nguoiDuocHoTroId) {
+        PhongBan phongBan =
+                phongBanRepository
+                        .khoaTheoId(nguoiDuocHoTro.getPhongBan().getPhongBanId())
+                        .orElse(null);
+        return phongBan != null && nguoiDuocHoTroId.equals(phongBan.getTruongPhongId());
     }
 }

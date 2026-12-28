@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -17,6 +19,7 @@ import com.example.demo.dto.request.GiaHanCuocHopRequests.YeuCau;
 import com.example.demo.dto.response.GiaHanCuocHopResponses.DuLieu;
 import com.example.demo.dto.response.GiaHanCuocHopResponses.Lan;
 import com.example.demo.entity.*;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.NhatKyHeThong;
@@ -100,13 +103,7 @@ public class GiaHanCuocHopService {
         List<ThanhVienCuocHop> thanhVien = thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id);
         Set<Integer> idsTrung = new LinkedHashSet<>(
                 thanhVienRepository.timNguoiTrungLich(id, cu, moi));
-        thanhVien.stream()
-                .filter(
-                        tv -> "DA_XAC_NHAN".equals(tv.getTrangThaiMoi())
-                                && !"NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(cuocHop, tv))
-                                && idsTrung.contains(tv.getId().getNguoiDungId()))
-                .map(tv -> tv.getNguoiDung().getHoTen())
-                .forEach(trung::add);
+        themTenNguoiTrungLich(thanhVien, cuocHop, idsTrung, trung);
         if (!trung.isEmpty()) {
             throw loi(HttpStatus.CONFLICT, "Trùng lịch của: " + String.join(", ", trung));
         }
@@ -151,11 +148,7 @@ public class GiaHanCuocHopService {
                 .findFirstByCuocHop_CuocHopIdAndTrangThaiOrderByLichHopIdDesc(cuocHop.getCuocHopId(),
                         "DA_XAC_NHAN")
                 .orElse(null);
-        List<Lan> lichSu = nhatKy
-                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHop.getCuocHopId())
-                .stream()
-                .map(row -> JSON.readValue(row.getChiTiet(), Lan.class))
-                .toList();
+        List<Lan> lichSu = docCacLanGiaHan(cuocHop);
         String cu = lich == null ? null : lich.getThoiGianKetThuc().toString();
         return new DuLieu(
                 lichSu.isEmpty() ? cu : lichSu.getLast().ketThucCu(),
@@ -169,5 +162,32 @@ public class GiaHanCuocHopService {
 
     private static ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private void themTenNguoiTrungLich(
+            List<ThanhVienCuocHop> thanhVien,
+            CuocHop cuocHop,
+            Set<Integer> idsTrung,
+            Set<String> trung) {
+        for (ThanhVienCuocHop mucThanhVien : thanhVien) {
+            if (!"DA_XAC_NHAN".equals(mucThanhVien.getTrangThaiMoi())
+                    || "NAM_THONG_TIN".equals(QuyTacLoiMoiHop.loaiThamDu(cuocHop, mucThanhVien))
+                    || !idsTrung.contains(mucThanhVien.getId().getNguoiDungId())) {
+                continue;
+            }
+            String giaTri = mucThanhVien.getNguoiDung().getHoTen();
+            trung.add(giaTri);
+        }
+    }
+
+    private List<Lan> docCacLanGiaHan(CuocHop cuocHop) {
+        List<Lan> ketQua = new ArrayList<>();
+        for (NhatKyHeThong nhatKyHeThong :
+                nhatKy.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(
+                        DOI_TUONG, cuocHop.getCuocHopId())) {
+            Lan lan = JSON.readValue(nhatKyHeThong.getChiTiet(), Lan.class);
+            ketQua.add(lan);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

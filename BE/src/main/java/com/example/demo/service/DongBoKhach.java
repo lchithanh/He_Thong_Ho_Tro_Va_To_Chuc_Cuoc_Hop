@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Service;
@@ -21,13 +22,7 @@ public class DongBoKhach {
 
     @TransactionalEventListener(fallbackExecution = true)
     public void capNhatHop(Hop e) {
-        db
-                .sql(
-                        "SELECT DISTINCT khach_moi_id FROM khach_moi_cuoc_hop WHERE cuoc_hop_id=? AND trang_thai_moi <> 'DA_HUY'")
-                .param(e.id())
-                .query(Integer.class)
-                .list()
-                .forEach(id -> sauKhiLuu(new ThayDoi(id)));
+        thongBaoKhach(e);
     }
 
     private final TaiKhoanKhachService taiKhoan;
@@ -57,11 +52,7 @@ public class DongBoKhach {
             stomp.convertAndSendToUser("khach-" + e.khachId(), "/queue/cap-nhat", "KHACH_CAP_NHAT");
         } catch (org.springframework.messaging.MessagingException ignored) {
             /* Client tự đồng bộ định kỳ. */ }
-        kenh.forEach((s, id) -> {
-            if (id.equals(e.khachId())) {
-                gui(s, "refresh");
-            }
-        });
+        lamMoiKenhKhach(e);
     }
 
     private void gui(SseEmitter s, String signal) {
@@ -69,6 +60,25 @@ public class DongBoKhach {
             s.send(SseEmitter.event().data(signal));
         } catch (IOException | IllegalStateException ex) {
             kenh.remove(s);
+        }
+    }
+
+    private void thongBaoKhach(Hop e) {
+        for (Integer id :
+                db.sql(
+                                "SELECT DISTINCT khach_moi_id FROM khach_moi_cuoc_hop WHERE cuoc_hop_id=? AND trang_thai_moi <> 'DA_HUY'")
+                        .param(e.id())
+                        .query(Integer.class)
+                        .list()) {
+            sauKhiLuu(new ThayDoi(id));
+        }
+    }
+
+    private void lamMoiKenhKhach(ThayDoi e) {
+        for (Map.Entry<SseEmitter, Integer> muc : kenh.entrySet()) {
+            if (muc.getValue().equals(e.khachId())) {
+                gui(muc.getKey(), "refresh");
+            }
         }
     }
 }

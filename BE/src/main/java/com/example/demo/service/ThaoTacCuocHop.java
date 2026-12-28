@@ -1,7 +1,9 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import org.springframework.http.HttpStatus;
@@ -195,11 +197,17 @@ final class ThaoTacCuocHop {
     }
 
     static LichHop lichHienHanh(CuocHop cuocHop) {
-        return cuocHop.getDanhSachLichHop()
-                .stream()
-                .filter(ThaoTacLichHop::daXacNhan)
-                .max(java.util.Comparator.comparing(LichHop::getLichHopId))
-                .orElse(null);
+        Comparator<LichHop> soSanh = Comparator.comparing(LichHop::getLichHopId);
+        LichHop moiNhat = null;
+        for (LichHop lich : cuocHop.getDanhSachLichHop()) {
+            if (!ThaoTacLichHop.daXacNhan(lich)) {
+                continue;
+            }
+            if (moiNhat == null || soSanh.compare(lich, moiNhat) > 0) {
+                moiNhat = lich;
+            }
+        }
+        return moiNhat;
     }
 
     static boolean choXacNhanDoiLich(CuocHop cuocHop) {
@@ -332,8 +340,7 @@ final class ThaoTacCuocHop {
     static void trinhKeHoach(CuocHop cuocHop, String buocChoDuyet) {
         kiemTraDangLapKeHoach(cuocHop);
         if (buocChoDuyet == null
-                || !java.util.Set
-                        .of(
+                || !Set.of(
                                 "CHO_TRUONG_PHONG",
                                 "CHO_TRUONG_NHOM",
                                 "CHO_LANH_DAO",
@@ -369,7 +376,7 @@ final class ThaoTacCuocHop {
 
     static void trinhNguoiDuyetSauRaSoat(CuocHop cuocHop, String buocChoDuyet) {
         kiemTraBuocKeHoach(cuocHop, "THU_KY_LANH_DAO_XU_LY");
-        if (!java.util.Set.of("CHO_LANH_DAO", "CHO_TRUONG_NHOM").contains(buocChoDuyet)) {
+        if (!Set.of("CHO_LANH_DAO", "CHO_TRUONG_NHOM").contains(buocChoDuyet)) {
             throw new IllegalStateException("Cấp duyệt sau rà soát không hợp lệ");
         }
         cuocHop.setBuocXuLyHienTai(buocChoDuyet);
@@ -383,8 +390,7 @@ final class ThaoTacCuocHop {
 
     static void traLaiKeHoach(CuocHop cuocHop) {
         kiemTraKeHoachChuaDienRa(cuocHop);
-        if (!java.util.Set
-                .of(
+        if (!Set.of(
                         "CHO_TRUONG_PHONG",
                         "CHO_TRUONG_NHOM",
                         "CHO_LANH_DAO",

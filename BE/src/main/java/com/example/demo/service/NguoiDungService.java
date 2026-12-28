@@ -238,26 +238,13 @@ public class NguoiDungService {
         String email = request.email().trim();
 
         // Kiểm tra email đã được tài khoản khác sử dụng chưa
-        nguoiDungRepository.findByEmail(email)
-                .filter(user -> !user.getNguoiDungId().equals(id))
-                .ifPresent(user -> {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Email da ton tai");
-                });
+        kiemTraEmailTrung(email, id);
 
         // Kiểm tra mã nhân viên trùng
         if (request.maNhanVien() != null
                 && !request.maNhanVien().isBlank()) {
 
-            nguoiDungRepository.findByMaNhanVien(
-                            request.maNhanVien().trim())
-                    .filter(user -> !user.getNguoiDungId().equals(id))
-                    .ifPresent(user -> {
-                        throw new ResponseStatusException(
-                                HttpStatus.CONFLICT,
-                                "Ma nhan vien da ton tai");
-                    });
+            kiemTraMaNhanVienTrung(request, id);
         }
 
         // Cập nhật phòng ban
@@ -435,5 +422,20 @@ public class NguoiDungService {
                     vaiTro.getTenVaiTro()));
         }
         return Collections.unmodifiableList(ketQua);
+    }
+
+    private void kiemTraEmailTrung(String email, Integer id) {
+        NguoiDung nguoiDung = nguoiDungRepository.findByEmail(email).orElse(null);
+        if (nguoiDung != null && !nguoiDung.getNguoiDungId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email da ton tai");
+        }
+    }
+
+    private void kiemTraMaNhanVienTrung(CapNhatNguoiDungRequest request, Integer id) {
+        NguoiDung nguoiDung =
+                nguoiDungRepository.findByMaNhanVien(request.maNhanVien().trim()).orElse(null);
+        if (nguoiDung != null && !nguoiDung.getNguoiDungId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ma nhan vien da ton tai");
+        }
     }
 }

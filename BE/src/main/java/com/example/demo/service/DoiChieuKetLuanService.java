@@ -21,6 +21,7 @@ import com.example.demo.dto.response.DoiChieuKetLuanResponses.NguonBienBan;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses;
 import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KetLuanCuocHopRepository;
@@ -63,13 +64,7 @@ public class DoiChieuKetLuanService {
                     "Chỉ đối chiếu sau khi cuộc họp kết thúc");
         }
         if (dungBanDaLuu) {
-            noiDung = ketLuanRepository
-                    .findByCuocHop_CuocHopId(cuocHopId)
-                    .map(
-                            ketLuan -> LichSuVanBanPhatHanh
-                                    .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh())
-                                    .noiDung())
-                    .orElse(null);
+            noiDung = layNoiDungKetLuan(cuocHopId);
         }
         return taoBaoCao(hop, noiDung);
     }
@@ -116,9 +111,7 @@ public class DoiChieuKetLuanService {
         }
         return new BaoCao(
                 "DOI_CHIEU_KET_LUAN_V3",
-                bienBanDaDuyet
-                        && !noiDungLapBatThuong
-                        && cacMuc.stream().allMatch(m -> "KHOP".equals(m.trangThai()) && !m.chan()),
+                bienBanDaDuyet && !noiDungLapBatThuong && tatCaKhoiHopLe(cacMuc),
                 nguon,
                 cacMuc,
                 List.copyOf(canhBao));
@@ -161,40 +154,16 @@ public class DoiChieuKetLuanService {
                 canhBao.add(
                                 "Chưa có khối tham chiếu chuẩn. Cần bổ sung hoặc đối chiếu chính xác với nguồn đã chốt trước khi trình.");
             } else {
-                List<String> chuan = chuanHoa(muc.noiDung()).lines().map(String::strip).toList();
-                List<String> dongCauTrucChuanTam = new ArrayList<>();
-                for (String chuoi : chuan) {
-                    if (!DoiChieuKetLuanService.laDongDuLieuCoCauTruc(chuoi)) {
-                        continue;
-                    }
-                    dongCauTrucChuanTam.add(chuoi);
-                }
-                List<String> dongCauTrucChuan = Collections.unmodifiableList(dongCauTrucChuanTam);
-                chan = cacKhoi
-                        .stream()
-                        .anyMatch(
-                                k -> saiDuLieu(k, chuan)
-                                        || !dongCauTrucChuan
-                                                .equals(k.stream()
-                                                                .map(String::strip)
-                                                                .filter(
-                                                                        DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
-                                                                .toList()));
+                List<String> chuan = tachDongChuan(muc);
+                List<String> dongCauTrucChuan = layDongCauTruc(chuan);
+                chan = coKhoiSaiDuLieu(cacKhoi, chuan, dongCauTrucChuan);
                 if (chan) {
                     trangThai = "KHONG_KHOP";
                     canhBao.add(
                                     "Số liệu hoặc kết quả ghi trong khối tham chiếu khác dữ liệu đã chốt.");
                 } else if (cacKhoi.size() == 1
                         && !dongCauTrucChuan.isEmpty()
-                        && dongCauTrucChuan
-                                .equals(
-                                        khoi.get(muc.ma())
-                                                .getFirst()
-                                                .stream()
-                                                .map(String::strip)
-                                                .filter(
-                                                        DoiChieuKetLuanService::laDongDuLieuCoCauTruc)
-                                                .toList())) {
+                        && dongCauTrucChuan.equals(layDongCauTruc(cacKhoi.getFirst()))) {
                     trangThai = "KHOP";
                 } else {
                     trangThai = "CAN_XAC_MINH";
@@ -213,22 +182,7 @@ public class DoiChieuKetLuanService {
                                     chan,
                                     List.copyOf(canhBao)));
         }
-        khoi.keySet()
-                .stream()
-                .filter(ma -> !maNguon.contains(ma))
-                .sorted()
-                .forEach(
-                        ma -> danhSach
-                                .add(
-                                        new Muc(
-                                                ma,
-                                                ma.startsWith("BQ-") ? "BIEU_QUYET" : "BAU_CHON",
-                                                ma,
-                                                "",
-                                                "KHONG_CO_NGUON",
-                                                true,
-                                                List.of(
-                                                                "Không có kết quả đã chốt mang mã này trong cuộc họp."))));
+        themMaKhongCoNguon(khoi, maNguon, danhSach);
         return List.copyOf(danhSach);
     }
 
@@ -294,5 +248,81 @@ public class DoiChieuKetLuanService {
 
     private static String chuanHoa(String s) {
         return s == null ? "" : s.replace("\r\n", "\n").replace('\r', '\n').strip();
+    }
+
+    private String layNoiDungKetLuan(Integer cuocHopId) {
+        KetLuanCuocHop ketLuanCuocHop =
+                ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (ketLuanCuocHop == null) {
+            return null;
+        }
+        return LichSuVanBanPhatHanh.xem(
+                        ketLuanCuocHop.getTieuDe(),
+                        ketLuanCuocHop.getNoiDung(),
+                        ketLuanCuocHop.getLichSuSauPhatHanh())
+                .noiDung();
+    }
+
+    private boolean tatCaKhoiHopLe(List<Muc> cacMuc) {
+        for (Muc muc : cacMuc) {
+            if (!"KHOP".equals(muc.trangThai()) || muc.chan()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<String> tachDongChuan(GoiYKetQuaBienBanResponses.GoiY muc) {
+        List<String> ketQua = new ArrayList<>();
+        for (String giaTri : chuanHoa(muc.noiDung()).split("\\r\\n|\\r|\\n")) {
+            String giaTriChuan = giaTri.strip();
+            ketQua.add(giaTriChuan);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private static boolean coKhoiSaiDuLieu(
+            List<List<String>> cacKhoi, List<String> chuan, List<String> dongCauTrucChuan) {
+        for (List<String> phanTu : cacKhoi) {
+            if (saiDuLieu(phanTu, chuan) || !dongCauTrucChuan.equals(layDongCauTruc(phanTu))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<String> layDongCauTruc(List<String> cacDong) {
+        List<String> ketQua = new ArrayList<>();
+        for (String giaTri : cacDong) {
+            String giaTriChuan = giaTri.strip();
+            if (!DoiChieuKetLuanService.laDongDuLieuCoCauTruc(giaTriChuan)) {
+                continue;
+            }
+            ketQua.add(giaTriChuan);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private static void themMaKhongCoNguon(
+            Map<String, List<List<String>>> khoi, Set<String> maNguon, List<Muc> danhSach) {
+        List<String> daSapXep = new ArrayList<>();
+        for (String giaTri : khoi.keySet()) {
+            if (maNguon.contains(giaTri)) {
+                continue;
+            }
+            daSapXep.add(giaTri);
+        }
+        daSapXep.sort(null);
+        for (String giaTri : daSapXep) {
+            danhSach.add(
+                    new Muc(
+                            giaTri,
+                            giaTri.startsWith("BQ-") ? "BIEU_QUYET" : "BAU_CHON",
+                            giaTri,
+                            "",
+                            "KHONG_CO_NGUON",
+                            true,
+                            List.of("Không có kết quả đã chốt mang mã này trong cuộc họp.")));
+        }
     }
 }

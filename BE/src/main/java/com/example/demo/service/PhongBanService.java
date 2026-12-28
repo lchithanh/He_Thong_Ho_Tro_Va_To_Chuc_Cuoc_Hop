@@ -169,10 +169,7 @@ public class PhongBanService {
                     HttpStatus.BAD_REQUEST,
                     "Trưởng phòng phải là cán bộ đang hoạt động trong phòng ban này.");
         }
-        if (phongBanRepository
-                .findByTruongPhongId(nguoiDungId)
-                .stream()
-                .anyMatch(phong -> !phongBanId.equals(phong.getPhongBanId()))) {
+        if (daQuanLyPhongKhac(nguoiDungId, phongBanId)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Cán bộ vẫn đang được phân công làm trưởng phòng ở phòng ban khác.");
@@ -217,10 +214,7 @@ public class PhongBanService {
         String tenTruongPhong = null;
 
         if (phongBan.getTruongPhongId() != null) {
-            tenTruongPhong = nguoiDungRepository
-                    .findById(phongBan.getTruongPhongId())
-                    .map(NguoiDung::getHoTen)
-                    .orElse(null);
+            tenTruongPhong = layTenTruongPhong(phongBan);
         }
 
         return new PhongBanResponse(
@@ -231,5 +225,27 @@ public class PhongBanService {
                 phongBan.getMoTa(),
                 phongBan.getTrangThai(),
                 phongBan.getNgayTao());
+    }
+
+    private boolean daQuanLyPhongKhac(Integer nguoiDungId, Integer phongBanId) {
+        for (PhongBan phongBan : phongBanRepository.findByTruongPhongId(nguoiDungId)) {
+            if (!phongBanId.equals(phongBan.getPhongBanId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String layTenTruongPhong(PhongBan phongBan) {
+        NguoiDung nguoiDung =
+                nguoiDungRepository.findById(phongBan.getTruongPhongId()).orElse(null);
+        if (nguoiDung == null) {
+            return null;
+        }
+        String giaTri = nguoiDung.getHoTen();
+        if (giaTri == null) {
+            return null;
+        }
+        return giaTri;
     }
 }

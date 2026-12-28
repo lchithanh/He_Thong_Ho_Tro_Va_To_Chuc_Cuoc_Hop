@@ -83,4 +83,26 @@ class BoXepHangLichHopTest {
                                 List.of())
                         .isEmpty());
     }
+
+    @Test
+    void trungLichNhieuLanVanChiDemMotNguoiVaUuTienPhongCoMaNho() {
+        List<BoXepHangLichHop.Phong> phong = List.of(
+                new BoXepHangLichHop.Phong(8, "B", 12),
+                new BoXepHangLichHop.Phong(3, "A", 12));
+        List<BoXepHangLichHop.BanNguoi> lichBan = List.of(
+                new BoXepHangLichHop.BanNguoi(7, gio(8), ngay.plusDays(6).atStartOfDay()),
+                new BoXepHangLichHop.BanNguoi(7, gio(8), gio(10)));
+
+        List<BoXepHangLichHop.GoiY> goiY =
+                BoXepHangLichHop.xep(ngay, 60, gio(7), false, 12, phong, List.of(), lichBan);
+
+        assertEquals(10, goiY.size());
+        assertEquals(gio(8), goiY.getFirst().batDau());
+        for (BoXepHangLichHop.GoiY muc : goiY) {
+            assertEquals(1, muc.soNguoiBan());
+            assertEquals(3, muc.phongId());
+        }
+        assertEquals(8, phong.getFirst().id());
+        assertThrows(UnsupportedOperationException.class, goiY::clear);
+    }
 }

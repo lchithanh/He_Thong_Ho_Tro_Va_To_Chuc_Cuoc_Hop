@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -110,7 +111,7 @@ public class DoiChieuBienBanService {
         }
         Set<String> maNguon = maNguonTam;
         Matcher thamChieu = Pattern.compile("(?m)^(Biểu quyết|Bầu chọn) #([0-9]+):").matcher(vanBan);
-        HashSet<String> daBao = new java.util.HashSet<String>();
+        HashSet<String> daBao = new HashSet<String>();
         while (thamChieu.find()) {
             String loai = "Biểu quyết".equals(thamChieu.group(1)) ? "BIEU_QUYET" : "BAU_CHON";
             String ma = ("BIEU_QUYET".equals(loai) ? "BQ-" : "BC-") + thamChieu.group(2);
@@ -143,9 +144,7 @@ public class DoiChieuBienBanService {
                                                     "Mã nguồn không khớp loại hoặc ID của tiêu đề kết quả.")));
         }
         return new BaoCao(
-                "DOI_CHIEU_KHOI_KET_QUA_V3",
-                danhSach.stream().allMatch(m -> "KHOP".equals(m.trangThai())),
-                List.copyOf(danhSach));
+                "DOI_CHIEU_KHOI_KET_QUA_V3", tatCaDeuKhop(danhSach), List.copyOf(danhSach));
     }
 
     // So sánh dữ kiện đã chuẩn hóa, không bắt thư ký phải giữ nguyên câu chữ của nguồn.
@@ -167,11 +166,16 @@ public class DoiChieuBienBanService {
     }
 
     private static List<String> layDuLieuCoCauTruc(String noiDung) {
-        return noiDung.lines()
-                .map(DoiChieuBienBanService::chuanHoaDongDuLieu)
-                .filter(java.util.Objects::nonNull)
-                .sorted()
-                .toList();
+        List<String> daSapXep = new ArrayList<>();
+        for (String giaTri : noiDung.split("\\r\\n|\\r|\\n")) {
+            String giaTriChuan = DoiChieuBienBanService.chuanHoaDongDuLieu(giaTri);
+            if (giaTriChuan == null) {
+                continue;
+            }
+            daSapXep.add(giaTriChuan);
+        }
+        daSapXep.sort(null);
+        return Collections.unmodifiableList(daSapXep);
     }
 
     private static String chuanHoaDongDuLieu(String dong) {
@@ -298,5 +302,14 @@ public class DoiChieuBienBanService {
 
     private static String chuanHoa(String s) {
         return s == null ? "" : s.replace("\r\n", "\n").replace('\r', '\n').strip();
+    }
+
+    private static boolean tatCaDeuKhop(List<Muc> danhSach) {
+        for (Muc muc : danhSach) {
+            if (!"KHOP".equals(muc.trangThai())) {
+                return false;
+            }
+        }
+        return true;
     }
 }

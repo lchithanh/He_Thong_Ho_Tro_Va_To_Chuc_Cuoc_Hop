@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -46,16 +48,7 @@ public class HuyCuocHopService {
     @Transactional(readOnly = true)
     public List<HoSoDeNghiHuy> layDeNghiHuyChoToi(Integer actor) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actor);
-        return lichSuRepository
-                .timCuocHopCoDeNghiHuy(actor)
-                .stream()
-                .map(
-                        hop -> new HoSoDeNghiHuy(
-                                hop.getCuocHopId(),
-                                hop.getTieuDe(),
-                                trangThaiDeNghi(hop, actor)))
-                .filter(muc -> muc.deNghi().duocQuyetDinh())
-                .toList();
+        return layDeNghiDuocQuyetDinh(actor);
     }
 
     @Transactional(readOnly = true)
@@ -171,11 +164,7 @@ public class HuyCuocHopService {
         YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         List<LichSuPheDuyet> logs = QuyTacDeNghiHuyCuocHop.lichSu(lichSuRepository, cuocHop, lich, yeuCau);
         LichSuPheDuyet moiNhat = logs.isEmpty() ? null : logs.getFirst();
-        LichSuPheDuyet deNghi = logs
-                .stream()
-                .filter(l -> QuyTacDeNghiHuyCuocHop.DE_NGHI.equals(l.getHanhDong()))
-                .findFirst()
-                .orElse(null);
+        LichSuPheDuyet deNghi = timDeNghiHuy(logs);
         boolean conHieuLuc = ThaoTacCuocHop.coTheLapLich(cuocHop)
                 && lich != null
                 && yeuCau != null
@@ -260,13 +249,7 @@ public class HuyCuocHopService {
         if (!"DA_HUY".equals(cuocHop.getTrangThai())) {
             return null;
         }
-        return lichSuRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
-                        cuocHop.getCuocHopId(),
-                        "CUOC_HOP",
-                        "HUY")
-                .map(LichSuPheDuyet::getYKien)
-                .orElse(null);
+        return layYKienHuy(cuocHop);
     }
 
     @Transactional
@@ -310,19 +293,7 @@ public class HuyCuocHopService {
         }
         List<LichHop> cacLich = lichHopRepository
                 .findByCuocHop_CuocHopIdOrderByThoiGianBatDauAsc(cuocHopId);
-        LichHop lichDaCongBo = cacLich
-                .stream()
-                .filter(ThaoTacLichHop::daXacNhan)
-                .findFirst()
-                .orElseGet(
-                        () -> cacLich
-                                .stream()
-                                .filter(
-                                        lich -> lich.getThoiGianXacNhan() != null
-                                                && (ThaoTacLichHop.daHuy(lich)
-                                                        || ThaoTacLichHop.daBiThayThe(lich)))
-                                .max(Comparator.comparing(LichHop::getThoiGianXacNhan))
-                                .orElse(null));
+        LichHop lichDaCongBo = timLichDaCongBo(cacLich);
         for (LichHop lich : cacLich) {
             if (ThaoTacLichHop.coTheHuy(lich)) {
                 ThaoTacLichHop.huyLich(lich, lyDoHuy);
@@ -400,5 +371,72 @@ public class HuyCuocHopService {
         return yeuCauRepository
                 .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
+    }
+
+    private List<HoSoDeNghiHuy> layDeNghiDuocQuyetDinh(Integer actor) {
+        List<HoSoDeNghiHuy> ketQua = new ArrayList<>();
+        for (CuocHop cuocHop : lichSuRepository.timCuocHopCoDeNghiHuy(actor)) {
+            HoSoDeNghiHuy hoSoDeNghiHuy =
+                    new HoSoDeNghiHuy(
+                            cuocHop.getCuocHopId(),
+                            cuocHop.getTieuDe(),
+                            trangThaiDeNghi(cuocHop, actor));
+            if (!hoSoDeNghiHuy.deNghi().duocQuyetDinh()) {
+                continue;
+            }
+            ketQua.add(hoSoDeNghiHuy);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private LichSuPheDuyet timDeNghiHuy(List<LichSuPheDuyet> logs) {
+        for (LichSuPheDuyet lichSuPheDuyet : logs) {
+            if (!QuyTacDeNghiHuyCuocHop.DE_NGHI.equals(lichSuPheDuyet.getHanhDong())) {
+                continue;
+            }
+            return lichSuPheDuyet;
+        }
+        return null;
+    }
+
+    private String layYKienHuy(CuocHop cuocHop) {
+        LichSuPheDuyet lichSuPheDuyet =
+                lichSuRepository
+                        .findFirstByCuocHop_CuocHopIdAndLoaiPheDuyetAndHanhDongOrderByLichSuPheDuyetIdDesc(
+                                cuocHop.getCuocHopId(), "CUOC_HOP", "HUY")
+                        .orElse(null);
+        if (lichSuPheDuyet == null) {
+            return null;
+        }
+        String giaTri = lichSuPheDuyet.getYKien();
+        if (giaTri == null) {
+            return null;
+        }
+        return giaTri;
+    }
+
+    private LichHop timLichDaCongBo(List<LichHop> cacLich) {
+        for (LichHop lich : cacLich) {
+            if (!ThaoTacLichHop.daXacNhan(lich)) {
+                continue;
+            }
+            return lich;
+        }
+        return timLichCuGanNhat(cacLich);
+    }
+
+    private LichHop timLichCuGanNhat(List<LichHop> cacLich) {
+        Comparator<LichHop> soSanh = Comparator.comparing(LichHop::getThoiGianXacNhan);
+        LichHop moiNhat = null;
+        for (LichHop lich : cacLich) {
+            if (lich.getThoiGianXacNhan() == null
+                    || !ThaoTacLichHop.daHuy(lich) && !ThaoTacLichHop.daBiThayThe(lich)) {
+                continue;
+            }
+            if (moiNhat == null || soSanh.compare(lich, moiNhat) > 0) {
+                moiNhat = lich;
+            }
+        }
+        return moiNhat;
     }
 }

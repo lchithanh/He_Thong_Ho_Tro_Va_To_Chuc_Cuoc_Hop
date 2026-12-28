@@ -48,16 +48,16 @@ class GuiEmailCuocHopSauCommit {
     @TransactionalEventListener
     public void nhanSauKhiLuu(EmailCanGui email) {
         try {
-            hangDoi.execute(() -> {
-                // Lịch có thể đổi lần nữa trong lúc chờ gửi. Bỏ qua email của lần gửi đã hết hiệu lực.
-                if (email.lanGui() != null && !trangThaiDoiLich.conHieuLuc(email.lanGui())) {
-                    return;
-                }
-                email.diaChi().forEach(diaChi -> {
-                    boolean thanhCong = gui(email, diaChi);
-                    trangThaiDoiLich.ghiKetQua(email.lanGui(), thanhCong);
-                });
-            });
+            hangDoi.execute(
+                    () -> {
+                        // Lịch có thể đổi lần nữa trong lúc chờ gửi. Bỏ qua email của lần gửi đã
+                        // hết hiệu lực.
+                        if (email.lanGui() != null
+                                && !trangThaiDoiLich.conHieuLuc(email.lanGui())) {
+                            return;
+                        }
+                        guiTungDiaChi(email);
+                    });
         } catch (RejectedExecutionException ex) {
             log.warn("Chưa thể xếp email vào hàng đợi cho lịch họp {}", email.lichHopId());
         }
@@ -92,5 +92,12 @@ class GuiEmailCuocHopSauCommit {
     @PreDestroy
     void dongHangDoi() {
         hangDoi.shutdownNow();
+    }
+
+    private void guiTungDiaChi(EmailCanGui email) {
+        for (String diaChi : email.diaChi()) {
+            boolean thanhCong = gui(email, diaChi);
+            trangThaiDoiLich.ghiKetQua(email.lanGui(), thanhCong);
+        }
     }
 }

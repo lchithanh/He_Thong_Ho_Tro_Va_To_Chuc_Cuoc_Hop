@@ -2,6 +2,9 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -171,16 +174,22 @@ class ThongBaoEmailCuocHop {
     }
 
     private List<NguoiDung> nguoiDuocMoi(LichHop lich) {
-        return thanhVienRepository
-                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(lich.getCuocHop().getCuocHopId())
-                .stream()
-                .filter(
-                        thanhVien -> "THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
-                                && thanhVien.getTrangThaiMoi() != null
-                                && LOI_MOI_CON_HIEU_LUC.contains(thanhVien.getTrangThaiMoi()))
-                .map(ThanhVienCuocHop::getNguoiDung)
-                .filter(NguoiDungHienTaiService::dangHoatDong)
-                .toList();
+        List<NguoiDung> ketQua = new ArrayList<>();
+        for (ThanhVienCuocHop thanhVien :
+                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(
+                        lich.getCuocHop().getCuocHopId())) {
+            if (!"THAM_DU".equals(thanhVien.getVaiTroTaiCuocHop())
+                    || thanhVien.getTrangThaiMoi() == null
+                    || !LOI_MOI_CON_HIEU_LUC.contains(thanhVien.getTrangThaiMoi())) {
+                continue;
+            }
+            NguoiDung nguoiDung = thanhVien.getNguoiDung();
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                continue;
+            }
+            ketQua.add(nguoiDung);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 
     private void bao(LichHop lich, List<NguoiDung> nguoiNhan, String suKienLich, String huongDan) {
@@ -230,14 +239,7 @@ class ThongBaoEmailCuocHop {
         if (!batGuiEmail) {
             return false;
         }
-        List<String> diaChi = nguoiNhan
-                .stream()
-                .map(NguoiDung::getEmail)
-                .filter(email -> email != null && !email.isBlank())
-                .map(String::strip)
-                .filter(email -> !email.toLowerCase(Locale.ROOT).endsWith(".invalid"))
-                .distinct()
-                .toList();
+        List<String> diaChi = layDiaChiKhongTrung(nguoiNhan);
         if (diaChi.isEmpty()) {
             return false;
         }
@@ -250,4 +252,23 @@ class ThongBaoEmailCuocHop {
         return moc == null ? "Chưa xác định" : DINH_DANG_GIO.format(moc);
     }
 
+    private List<String> layDiaChiKhongTrung(List<NguoiDung> nguoiNhan) {
+        Set<String> daGap = new HashSet<>();
+        List<String> ketQua = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiNhan) {
+            String emailGoc = nguoiDung.getEmail();
+            if (emailGoc == null || emailGoc.isBlank()) {
+                continue;
+            }
+            String emailChuan = emailGoc.strip();
+            if (emailChuan.toLowerCase(Locale.ROOT).endsWith(".invalid")) {
+                continue;
+            }
+            if (!daGap.add(emailChuan)) {
+                continue;
+            }
+            ketQua.add(emailChuan);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
 }

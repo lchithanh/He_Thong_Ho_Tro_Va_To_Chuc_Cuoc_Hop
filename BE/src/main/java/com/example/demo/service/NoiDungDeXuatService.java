@@ -1,7 +1,10 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
@@ -53,7 +56,7 @@ public class NoiDungDeXuatService {
                 idsNamThongTin = thongTin.idsNamThongTin();
             }
             try {
-                HashSet<Integer> daChon = new java.util.HashSet<Integer>();
+                HashSet<Integer> daChon = new HashSet<Integer>();
                 kiemTraDinhDanh(idsBatBuoc,
                         moi.getThanhPhanBatBuoc(),
                         daChon,
@@ -75,20 +78,11 @@ public class NoiDungDeXuatService {
     }
 
     private void kiemTraDinhDanh(
-            java.util.List<Integer> ids,
-            String text,
-            java.util.Set<Integer> daChon,
-            boolean giuBanChupCu) {
+            List<Integer> ids, String text, Set<Integer> daChon, boolean giuBanChupCu) {
         if (ids == null) {
             return;
         }
-        List<String> dong = text == null
-                ? java.util.List.<String>of()
-                : java.util.Arrays
-                        .stream(text.split("\\R"))
-                        .filter(s -> !s.isBlank())
-                        .map(String::strip)
-                        .toList();
+        List<String> dong = text == null ? List.<String>of() : tachDongCoNoiDung(text);
         if (dong.size() != ids.size()) {
             throw new IllegalArgumentException("Danh sách thành phần không khớp");
         }
@@ -111,5 +105,17 @@ public class NoiDungDeXuatService {
                         "Thông tin thành viên đã thay đổi. Vui lòng tải lại danh mục và chọn lại");
             }
         }
+    }
+
+    private List<String> tachDongCoNoiDung(String text) {
+        List<String> ketQua = new ArrayList<>();
+        for (String giaTri : text.split("\\R")) {
+            if (giaTri.isBlank()) {
+                continue;
+            }
+            String giaTriChuan = giaTri.strip();
+            ketQua.add(giaTriChuan);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

@@ -97,11 +97,7 @@ public class DuyetSauPhatHanhService {
 
     @Transactional(readOnly = true)
     public TepTaiLieu tai(Integer id, String loai, Integer user, String ma) {
-        Moc m = xem(id, loai, user)
-                .stream()
-                .filter(x -> x.maMoc().equals(ma) && x.tep() != null)
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+        Moc m = timMocTheoMa(id, loai, user, ma);
         return files.tai(id, loai, m.tep());
     }
 
@@ -250,5 +246,15 @@ public class DuyetSauPhatHanhService {
                         title + (bb ? " biên bản" : " kết luận"),
                         reason,
                         nhan);
+    }
+
+    private Moc timMocTheoMa(Integer id, String loai, Integer user, String ma) {
+        for (Moc moc : xem(id, loai, user)) {
+            if (!moc.maMoc().equals(ma) || moc.tep() == null) {
+                continue;
+            }
+            return moc;
+        }
+        throw new ResponseStatusException(NOT_FOUND);
     }
 }

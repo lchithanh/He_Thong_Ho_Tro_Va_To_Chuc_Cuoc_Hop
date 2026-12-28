@@ -51,4 +51,17 @@ class QuyTacKiemPhieuBauTest {
                 IllegalArgumentException.class,
                 () -> QuyTacKiemPhieuBau.tinh(List.of(ungVien(1, 1)), 2));
     }
+
+    @Test
+    void dongPhieuKhongTuChonTheoMaVaKhongSapXepLaiDauVao() {
+        List<UngVien> dauVao = List.of(ungVien(3, 1), ungVien(2, 2), ungVien(1, 2));
+        QuyTacKiemPhieuBau.KetQua ketQua = QuyTacKiemPhieuBau.tinh(dauVao, 1);
+
+        assertEquals(3, dauVao.getFirst().ungVienId());
+        assertEquals(1, ketQua.soSuatConLai());
+        assertEquals(1, ketQua.ungVien().getFirst().ungVienId());
+        assertEquals("DONG_PHIEU", ketQua.ungVien().getFirst().ketQua());
+        assertEquals("DONG_PHIEU", ketQua.ungVien().get(1).ketQua());
+        assertEquals("LOAI", ketQua.ungVien().getLast().ketQua());
+    }
 }

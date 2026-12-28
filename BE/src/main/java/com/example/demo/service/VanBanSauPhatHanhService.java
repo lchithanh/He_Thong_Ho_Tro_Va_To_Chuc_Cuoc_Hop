@@ -303,13 +303,7 @@ public class VanBanSauPhatHanhService {
                     .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
         } else
             throw loi(HttpStatus.BAD_REQUEST, "Loại văn bản không hợp lệ");
-        LichSuVanBanPhatHanh.Tep meta = hl
-                .lichSu()
-                .stream()
-                .filter(m -> m.phienBan() == phienBan && m.tep() != null)
-                .map(LichSuVanBanPhatHanh.Lan::tep)
-                .findFirst()
-                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Phiên bản chưa có tệp đính kèm"));
+        LichSuVanBanPhatHanh.Tep meta = timTepTheoPhienBan(hl, phienBan);
         return tepDieuChinh.tai(cuocHopId, loai, meta);
     }
 
@@ -330,5 +324,17 @@ public class VanBanSauPhatHanhService {
 
     private static ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private LichSuVanBanPhatHanh.Tep timTepTheoPhienBan(
+            LichSuVanBanPhatHanh.HieuLuc hl, int phienBan) {
+        for (LichSuVanBanPhatHanh.Lan lan : hl.lichSu()) {
+            if (lan.phienBan() != phienBan || lan.tep() == null) {
+                continue;
+            }
+            LichSuVanBanPhatHanh.Tep tep = lan.tep();
+            return tep;
+        }
+        throw loi(HttpStatus.NOT_FOUND, "Phiên bản chưa có tệp đính kèm");
     }
 }

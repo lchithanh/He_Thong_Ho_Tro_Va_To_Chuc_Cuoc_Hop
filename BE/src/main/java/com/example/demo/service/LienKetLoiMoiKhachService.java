@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -77,14 +78,7 @@ public class LienKetLoiMoiKhachService {
         List<KhachMoiCuocHop> loiMoi = loiMoiRepository
                 .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
                         lich.getCuocHop().getCuocHopId());
-        Set<Integer> canGuiLai = guiLai
-                ? trangThaiDoiLich
-                        .layKetQua(lich.getLichHopId())
-                        .stream()
-                        .filter(muc -> "KHACH".equals(muc.loai()) && "LOI".equals(muc.trangThai()))
-                        .map(TrangThaiEmailDoiLichResponses.KetQua::nguoiNhanId)
-                        .collect(java.util.stream.Collectors.toSet())
-                : Set.<Integer>of();
+        Set<Integer> canGuiLai = guiLai ? layIdKhachCanGuiLai(lich) : Set.<Integer>of();
         for (KhachMoiCuocHop khach : loiMoi) {
             if ((!TRANG_THAI_NHAN_CAP_NHAT.contains(khach.getTrangThaiMoi())
                     && !("TU_CHOI".equals(khach.getTrangThaiMoi()) && khach.isNhanDoiLich()))
@@ -174,5 +168,18 @@ public class LienKetLoiMoiKhachService {
         throw new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE,
                 "Chưa cấu hình URL trang khách hợp lệ");
+    }
+
+    private Set<Integer> layIdKhachCanGuiLai(LichHop lich) {
+        Set<Integer> danhSachKetQua = new HashSet<>();
+        for (TrangThaiEmailDoiLichResponses.KetQua ketQua :
+                trangThaiDoiLich.layKetQua(lich.getLichHopId())) {
+            if (!"KHACH".equals(ketQua.loai()) || !"LOI".equals(ketQua.trangThai())) {
+                continue;
+            }
+            Integer ma = ketQua.nguoiNhanId();
+            danhSachKetQua.add(ma);
+        }
+        return danhSachKetQua;
     }
 }

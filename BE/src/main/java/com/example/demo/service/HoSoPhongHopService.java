@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -19,9 +21,13 @@ import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
 import com.example.demo.dto.response.HoSoPhongHopResponses.TaiLieu;
 import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
 import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses.TepTaiLieu;
+import com.example.demo.dto.response.TaiLieuBienBanResponse;
 import com.example.demo.dto.response.TaiLieuKeHoachResponses;
+import com.example.demo.dto.response.TaiLieuKetLuanResponse;
 import com.example.demo.dto.response.TaiLieuKetLuanResponses;
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.TaiLieuCuocHop;
 import com.example.demo.repository.BienBanCuocHopRepository;
@@ -55,18 +61,8 @@ public class HoSoPhongHopService {
     public HoSo xem(Integer cuocHopId, Integer nguoiDungId) {
         CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
         boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
-        List<TaiLieu> keHoach = taiLieuKeHoachService
-                .taiLieuDaDuyetCuaPhongHop(cuocHopId)
-                .stream()
-                .map(taiLieu -> taiLieu(cuocHopId, "ke-hoach", taiLieu))
-                .toList();
-        List<TaiLieu> chiaSe = taiLieuRepository
-                .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId,
-                        LOAI_TAI_LIEU_CHIA_SE)
-                .stream()
-                .sorted(Comparator.comparing(TaiLieuCuocHop::getTaiLieuId).reversed())
-                .map(taiLieu -> taiLieu(cuocHopId, "chia-se", taiLieu))
-                .toList();
+        List<TaiLieu> keHoach = layTaiLieuKeHoach(cuocHopId);
+        List<TaiLieu> chiaSe = layTaiLieuChiaSe(cuocHopId);
         return new HoSo(
                 phongHop.noiDungDuKien(),
                 keHoach,
@@ -120,100 +116,81 @@ public class HoSoPhongHopService {
         CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
         boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
         return switch (nhom) {
-        case "ke-hoach" -> {
-            TaiLieuKeHoachResponses.TepTaiXuong tep = taiLieuKeHoachService.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
-            yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
-        }
-        case "chia-se" -> luuTaiLieuService
-                .docTep(
-                        taiLieuRepository.findById(taiLieuId)
-                                .filter(
-                                        tep -> LOAI_TAI_LIEU_CHIA_SE.equals(tep.getLoaiTaiLieu())
-                                                && cuocHopId
-                                                        .equals(tep.getCuocHop().getCuocHopId()))
-                                .orElseThrow(
-                                        () -> loi(
-                                                HttpStatus.NOT_FOUND,
-                                                "Không tìm thấy tệp chia sẻ của cuộc họp")),
-                        THU_MUC_CHIA_SE);
-        case "bien-ban" -> {
-            kiemTraDuocDoc(xemBienBan(cuocHopId, nguoiDungId, dieuHanh));
-            yield taiLieuBienBanService.taiXuong(cuocHopId, taiLieuId, nguoiDungId);
-        }
-        case "ket-luan" -> {
-            kiemTraDuocDoc(xemKetLuan(cuocHopId, nguoiDungId, dieuHanh));
-            TaiLieuKetLuanResponses.TepKetLuanTaiXuong tep = taiLieuKetLuanService
-                    .taiXuongTaiLieuKetLuan(cuocHopId, taiLieuId, nguoiDungId);
-            yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
-        }
-        default -> throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy nhóm tài liệu");
+            case "ke-hoach" -> {
+                TaiLieuKeHoachResponses.TepTaiXuong tep =
+                        taiLieuKeHoachService.docTepDaDuyetCuaPhongHop(cuocHopId, taiLieuId);
+                yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
+            }
+            case "chia-se" ->
+                    luuTaiLieuService.docTep(timTepChiaSe(taiLieuId, cuocHopId), THU_MUC_CHIA_SE);
+            case "bien-ban" -> {
+                kiemTraDuocDoc(xemBienBan(cuocHopId, nguoiDungId, dieuHanh));
+                yield taiLieuBienBanService.taiXuong(cuocHopId, taiLieuId, nguoiDungId);
+            }
+            case "ket-luan" -> {
+                kiemTraDuocDoc(xemKetLuan(cuocHopId, nguoiDungId, dieuHanh));
+                TaiLieuKetLuanResponses.TepKetLuanTaiXuong tep =
+                        taiLieuKetLuanService.taiXuongTaiLieuKetLuan(
+                                cuocHopId, taiLieuId, nguoiDungId);
+                yield new TepTaiLieu(tep.tenFile(), tep.noiDung());
+            }
+            default -> throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy nhóm tài liệu");
         };
     }
 
     private VanBan xemBienBan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
-        return bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).map(bienBan -> {
-            if (!dieuHanh && !"DA_PHAT_HANH".equals(bienBan.getTrangThai())) {
-                return new VanBan(null, null, bienBan.getTrangThai(), false, List.of(), null);
-            }
-            List<TaiLieu> tep = taiLieuBienBanService
-                    .layDanhSach(cuocHopId, nguoiDungId)
-                    .stream()
-                    .map(
-                            muc -> taiLieuVanBan(
-                                    cuocHopId,
-                                    "bien-ban",
-                                    muc.taiLieuId(),
-                                    muc.tenFileGoc(),
-                                    muc.dinhDangFile(),
-                                    muc.dungLuongByte()))
-                    .toList();
-            LichSuVanBanPhatHanh.HieuLuc hl = "DA_PHAT_HANH".equals(bienBan.getTrangThai())
-                    ? LichSuVanBanPhatHanh
-                            .xem(bienBan.getTieuDe(),
-                                    bienBan.getNoiDungChinhThuc(),
-                                    bienBan.getLichSuSauPhatHanh())
-                    : null;
-            return new VanBan(
-                    hl == null ? bienBan.getTieuDe() : hl.tieuDe(),
-                    hl == null ? bienBan.getNoiDungChinhThuc() : hl.noiDung(),
-                    bienBan.getTrangThai(),
-                    true,
-                    tep,
-                    hl);
-        }).orElse(null);
+        BienBanCuocHop bienBanCuocHop =
+                bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (bienBanCuocHop == null) {
+            return null;
+        }
+        if (!dieuHanh && !"DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())) {
+            return new VanBan(null, null, bienBanCuocHop.getTrangThai(), false, List.of(), null);
+        }
+        List<TaiLieu> tep = layTepBienBan(cuocHopId, nguoiDungId);
+        LichSuVanBanPhatHanh.HieuLuc hl =
+                "DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())
+                        ? LichSuVanBanPhatHanh.xem(
+                                bienBanCuocHop.getTieuDe(),
+                                bienBanCuocHop.getNoiDungChinhThuc(),
+                                bienBanCuocHop.getLichSuSauPhatHanh())
+                        : null;
+        return new VanBan(
+                hl == null ? bienBanCuocHop.getTieuDe() : hl.tieuDe(),
+                hl == null ? bienBanCuocHop.getNoiDungChinhThuc() : hl.noiDung(),
+                bienBanCuocHop.getTrangThai(),
+                true,
+                tep,
+                hl);
     }
 
     private VanBan xemKetLuan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
-        return ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId).map(ketLuan -> {
-            if (!dieuHanh && !"DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
-                return new VanBan(null, null, ketLuan.getTrangThai(), false, List.of(), null);
-            }
-            List<TaiLieu> tep = taiLieuKetLuanService
-                    .layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDungId)
-                    .stream()
-                    .map(
-                            muc -> taiLieuVanBan(
-                                    cuocHopId,
-                                    "ket-luan",
-                                    muc.taiLieuId(),
-                                    muc.tenFileGoc(),
-                                    muc.dinhDangFile(),
-                                    muc.dungLuongByte()))
-                    .toList();
-            LichSuVanBanPhatHanh.HieuLuc hl;
-            if ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())) {
-                hl = LichSuVanBanPhatHanh.xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
-            } else {
-                hl = null;
-            }
-            return new VanBan(
-                    hl == null ? ketLuan.getTieuDe() : hl.tieuDe(),
-                    hl == null ? ketLuan.getNoiDung() : hl.noiDung(),
-                    ketLuan.getTrangThai(),
-                    true,
-                    tep,
-                    hl);
-        }).orElse(null);
+        KetLuanCuocHop ketLuanCuocHop =
+                ketLuanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (ketLuanCuocHop == null) {
+            return null;
+        }
+        if (!dieuHanh && !"DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())) {
+            return new VanBan(null, null, ketLuanCuocHop.getTrangThai(), false, List.of(), null);
+        }
+        List<TaiLieu> tep = layTepKetLuan(cuocHopId, nguoiDungId);
+        LichSuVanBanPhatHanh.HieuLuc hl;
+        if ("DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())) {
+            hl =
+                    LichSuVanBanPhatHanh.xem(
+                            ketLuanCuocHop.getTieuDe(),
+                            ketLuanCuocHop.getNoiDung(),
+                            ketLuanCuocHop.getLichSuSauPhatHanh());
+        } else {
+            hl = null;
+        }
+        return new VanBan(
+                hl == null ? ketLuanCuocHop.getTieuDe() : hl.tieuDe(),
+                hl == null ? ketLuanCuocHop.getNoiDung() : hl.noiDung(),
+                ketLuanCuocHop.getTrangThai(),
+                true,
+                tep,
+                hl);
     }
 
     private void kiemTraDuocDoc(VanBan vanBan) {
@@ -281,5 +258,74 @@ public class HoSoPhongHopService {
 
     private ResponseStatusException loi(HttpStatus status, String thongBao) {
         return new ResponseStatusException(status, thongBao);
+    }
+
+    private List<TaiLieu> layTaiLieuKeHoach(Integer cuocHopId) {
+        List<TaiLieu> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieu : taiLieuKeHoachService.taiLieuDaDuyetCuaPhongHop(cuocHopId)) {
+            TaiLieu mucTaiLieu = taiLieu(cuocHopId, "ke-hoach", taiLieu);
+            ketQua.add(mucTaiLieu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<TaiLieu> layTaiLieuChiaSe(Integer cuocHopId) {
+        List<TaiLieuCuocHop> daSapXep = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieu :
+                taiLieuRepository.findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(
+                        cuocHopId, LOAI_TAI_LIEU_CHIA_SE)) {
+            daSapXep.add(taiLieu);
+        }
+        daSapXep.sort(Comparator.comparing(TaiLieuCuocHop::getTaiLieuId).reversed());
+        List<TaiLieu> ketQua = new ArrayList<>();
+        for (TaiLieuCuocHop taiLieu : daSapXep) {
+            TaiLieu mucTaiLieu = taiLieu(cuocHopId, "chia-se", taiLieu);
+            ketQua.add(mucTaiLieu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private TaiLieuCuocHop timTepChiaSe(Integer taiLieuId, Integer cuocHopId) {
+        TaiLieuCuocHop taiLieu = taiLieuRepository.findById(taiLieuId).orElse(null);
+        if (taiLieu == null
+                || !LOAI_TAI_LIEU_CHIA_SE.equals(taiLieu.getLoaiTaiLieu())
+                || !cuocHopId.equals(taiLieu.getCuocHop().getCuocHopId())) {
+            throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy tệp chia sẻ của cuộc họp");
+        }
+        return taiLieu;
+    }
+
+    private List<TaiLieu> layTepBienBan(Integer cuocHopId, Integer nguoiDungId) {
+        List<TaiLieu> ketQua = new ArrayList<>();
+        for (TaiLieuBienBanResponse taiLieuBienBanResponse :
+                taiLieuBienBanService.layDanhSach(cuocHopId, nguoiDungId)) {
+            TaiLieu taiLieu =
+                    taiLieuVanBan(
+                            cuocHopId,
+                            "bien-ban",
+                            taiLieuBienBanResponse.taiLieuId(),
+                            taiLieuBienBanResponse.tenFileGoc(),
+                            taiLieuBienBanResponse.dinhDangFile(),
+                            taiLieuBienBanResponse.dungLuongByte());
+            ketQua.add(taiLieu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<TaiLieu> layTepKetLuan(Integer cuocHopId, Integer nguoiDungId) {
+        List<TaiLieu> ketQua = new ArrayList<>();
+        for (TaiLieuKetLuanResponse taiLieuKetLuanResponse :
+                taiLieuKetLuanService.layDanhSachTaiLieuKetLuan(cuocHopId, nguoiDungId)) {
+            TaiLieu taiLieu =
+                    taiLieuVanBan(
+                            cuocHopId,
+                            "ket-luan",
+                            taiLieuKetLuanResponse.taiLieuId(),
+                            taiLieuKetLuanResponse.tenFileGoc(),
+                            taiLieuKetLuanResponse.dinhDangFile(),
+                            taiLieuKetLuanResponse.dungLuongByte());
+            ketQua.add(taiLieu);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

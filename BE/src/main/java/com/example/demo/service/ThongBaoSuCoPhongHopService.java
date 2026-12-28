@@ -2,10 +2,13 @@ package com.example.demo.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.StringJoiner;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -37,20 +40,11 @@ public class ThongBaoSuCoPhongHopService {
     @TransactionalEventListener
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
     public void xuLy(TrangThaiPhongHopThayDoi suKien) {
-        phongHopRepository.findById(suKien.phongHopId())
-                .filter(p -> suKien.trangThai().equals(p.getTrangThai()))
-                .ifPresent(this::baoLichBiAnhHuong);
+        baoNeuTrangThaiConDung(suKien);
     }
 
     private void baoLichBiAnhHuong(PhongHop phong) {
-        LinkedHashMap<Integer, List<LichHop>> theoCuocHop = lichHopRepository
-                .timLichBiAnhHuongBoiPhong(phong.getPhongHopId(), LocalDateTime.now())
-                .stream()
-                .collect(Collectors
-                                .groupingBy(
-                                        l -> l.getCuocHop().getCuocHopId(),
-                                        LinkedHashMap::new,
-                                        Collectors.toList()));
+        LinkedHashMap<Integer, List<LichHop>> theoCuocHop = nhomLichTheoCuocHop(phong);
         boolean sanSang = "SAN_SANG".equals(phong.getTrangThai());
         String tinhTrang;
         if (sanSang) {
@@ -71,13 +65,7 @@ public class ThongBaoSuCoPhongHopService {
                                                 lich,
                                                 ThaoTacLichHop.daXacNhan(lich)));
             }
-            String khungGio = lichCuaHop
-                    .stream()
-                    .map(
-                            l -> l.getThoiGianBatDau().format(fmt)
-                                    + " – " + l.getThoiGianKetThuc().format(fmt))
-                    .distinct()
-                    .collect(Collectors.joining(", "));
+            String khungGio = ghepKhungGio(lichCuaHop, fmt);
             String huongDan = sanSang
                     ? "Kiểm tra lịch còn hiệu lực và các điều kiện tổ chức. Lịch đã hủy hoặc hết giờ không được khôi phục."
                     : "Không tổ chức tại phòng này khi chưa sẵn sàng. Người phụ trách cần kiểm tra, đổi phòng hoặc dời lịch.";
@@ -91,12 +79,61 @@ public class ThongBaoSuCoPhongHopService {
                                     + ". " + huongDan,
                             ids);
             // Chỉ thông báo email/khách ngoài về lịch đã công bố, không phát tán lịch nháp.
-            lichCuaHop.stream()
-                    .filter(ThaoTacLichHop::daXacNhan)
-                    .max(java.util.Comparator.comparing(LichHop::getLichHopId))
-                    .ifPresent(
-                            l -> thongBaoEmail.baoTrangThaiPhong(l, tinhTrang, huongDan, sanSang));
+            baoLichMoiNhat(lichCuaHop, tinhTrang, huongDan, sanSang);
         }
     }
 
+    private void baoNeuTrangThaiConDung(TrangThaiPhongHopThayDoi suKien) {
+        PhongHop phongHop = phongHopRepository.findById(suKien.phongHopId()).orElse(null);
+        if (phongHop != null && suKien.trangThai().equals(phongHop.getTrangThai())) {
+            this.baoLichBiAnhHuong(phongHop);
+        }
+    }
+
+    private LinkedHashMap<Integer, List<LichHop>> nhomLichTheoCuocHop(PhongHop phong) {
+        LinkedHashMap<Integer, List<LichHop>> nhom = new LinkedHashMap<>();
+        for (LichHop lich :
+                lichHopRepository.timLichBiAnhHuongBoiPhong(
+                        phong.getPhongHopId(), LocalDateTime.now())) {
+            Integer maNhom = lich.getCuocHop().getCuocHopId();
+            if (!nhom.containsKey(maNhom)) {
+                nhom.put(maNhom, new ArrayList<>());
+            }
+            nhom.get(maNhom).add(lich);
+        }
+        return nhom;
+    }
+
+    private String ghepKhungGio(List<LichHop> lichCuaHop, DateTimeFormatter fmt) {
+        Set<String> daGap = new HashSet<>();
+        StringJoiner ketQua = new StringJoiner(", ");
+        for (LichHop lich : lichCuaHop) {
+            String giaTri =
+                    lich.getThoiGianBatDau().format(fmt)
+                            + " – "
+                            + lich.getThoiGianKetThuc().format(fmt);
+            if (!daGap.add(giaTri)) {
+                continue;
+            }
+            ketQua.add(giaTri);
+        }
+        return ketQua.toString();
+    }
+
+    private void baoLichMoiNhat(
+            List<LichHop> lichCuaHop, String tinhTrang, String huongDan, boolean sanSang) {
+        Comparator<LichHop> soSanh = Comparator.comparing(LichHop::getLichHopId);
+        LichHop moiNhat = null;
+        for (LichHop lich : lichCuaHop) {
+            if (!ThaoTacLichHop.daXacNhan(lich)) {
+                continue;
+            }
+            if (moiNhat == null || soSanh.compare(lich, moiNhat) > 0) {
+                moiNhat = lich;
+            }
+        }
+        if (moiNhat != null) {
+            thongBaoEmail.baoTrangThaiPhong(moiNhat, tinhTrang, huongDan, sanSang);
+        }
+    }
 }

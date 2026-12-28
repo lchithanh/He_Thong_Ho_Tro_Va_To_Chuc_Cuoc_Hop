@@ -9,8 +9,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.NguoiDungVaiTro;
+import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.entity.YeuCauPheDuyet;
@@ -42,13 +46,7 @@ public class PhanCongXuLyKeHoachService {
         if (nguoiDung == null || !NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
             return false;
         }
-        return nguoiDungVaiTroRepository
-                .findByNguoiDungId(nguoiDung.getNguoiDungId())
-                .map(
-                        vaiTro -> Set
-                                .of("CAN_BO", "THU_KY")
-                                .contains(vaiTro.getVaiTro().getMaVaiTro()))
-                .orElse(false);
+        return coVaiTroPhuHop(nguoiDung);
     }
 
     public NguoiDung chonThuKyCuocHop(CuocHop cuocHop, Integer nguoiDungId) {
@@ -76,12 +74,13 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public NguoiDung layThuKyBanDau(Integer cuocHopId) {
-        return thanhVienCuocHopRepository
-                .findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(cuocHopId, "THU_KY")
-                .stream()
-                .map(thanhVien -> thanhVien.getNguoiDung())
-                .findFirst()
-                .orElse(null);
+        for (ThanhVienCuocHop thanhVien :
+                thanhVienCuocHopRepository.findByCuocHop_CuocHopIdAndVaiTroTaiCuocHop(
+                        cuocHopId, "THU_KY")) {
+            NguoiDung nguoiDung = thanhVien.getNguoiDung();
+            return nguoiDung;
+        }
+        return null;
     }
 
     /** Dùng lần trình gần nhất làm căn cứ xác định người đang phụ trách. */
@@ -97,14 +96,15 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public YeuCauPheDuyet layLanDuyetCoLichDaXacNhan(Integer cuocHopId) {
-        return yeuCauPheDuyetRepository
-                .timLanDuyetCoLichDaXacNhan(cuocHopId,
+        for (YeuCauPheDuyet yeuCauPheDuyet :
+                yeuCauPheDuyetRepository.timLanDuyetCoLichDaXacNhan(
+                        cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET,
-                        PageRequest.of(0, 1))
-                .stream()
-                .findFirst()
-                .orElse(null);
+                        PageRequest.of(0, 1))) {
+            return yeuCauPheDuyet;
+        }
+        return null;
     }
 
     public YeuCauPheDuyet layBanGiaoHoSo(CuocHop cuocHop, YeuCauPheDuyet lanMoiNhat) {
@@ -134,13 +134,7 @@ public class PhanCongXuLyKeHoachService {
             return new TrangThaiVanBan(null, null);
         }
         Integer cuocHopId = cuocHop.getCuocHopId();
-        return new TrangThaiVanBan(
-                bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                        .map(bienBan -> bienBan.getTrangThai())
-                        .orElse("CHUA_SOAN"),
-                ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId)
-                        .map(ketLuan -> ketLuan.getTrangThai())
-                        .orElse("CHUA_SOAN"));
+        return new TrangThaiVanBan(trangThaiBienBan(cuocHopId), trangThaiKetLuan(cuocHopId));
     }
 
     public boolean daHoanTatHoSo(CuocHop cuocHop) {
@@ -203,13 +197,7 @@ public class PhanCongXuLyKeHoachService {
 
         return laThuKyBanDau(cuocHopId, nguoiDungId)
                 || coVaiTro(cuocHopId, nguoiDungId, "THU_KY_LANH_DAO")
-                || cuocHopRepository
-                        .findById(cuocHopId)
-                        .map(
-                                cuocHop -> laThuKyDaNhanBanGiao(
-                                        layBanGiaoHoSo(cuocHop, layLanTrinhMoiNhat(cuocHopId)),
-                                        nguoiDungId))
-                        .orElse(false);
+                || laThuKyCuaCuocHop(cuocHopId, nguoiDungId);
     }
 
     public boolean laThuKyDangXuLy(Integer cuocHopId, Integer nguoiDungId) {
@@ -268,5 +256,51 @@ public class PhanCongXuLyKeHoachService {
                         .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(cuocHopId,
                                 nguoiDungId,
                                 vaiTro);
+    }
+
+    private boolean coVaiTroPhuHop(NguoiDung nguoiDung) {
+        NguoiDungVaiTro nguoiDungVaiTro =
+                nguoiDungVaiTroRepository
+                        .findByNguoiDungId(nguoiDung.getNguoiDungId())
+                        .orElse(null);
+        if (nguoiDungVaiTro == null) {
+            return false;
+        }
+        return Set.of("CAN_BO", "THU_KY").contains(nguoiDungVaiTro.getVaiTro().getMaVaiTro());
+    }
+
+    private String trangThaiBienBan(Integer cuocHopId) {
+        BienBanCuocHop bienBanCuocHop =
+                bienBanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (bienBanCuocHop == null) {
+            return "CHUA_SOAN";
+        }
+        String giaTri = bienBanCuocHop.getTrangThai();
+        if (giaTri == null) {
+            return "CHUA_SOAN";
+        }
+        return giaTri;
+    }
+
+    private String trangThaiKetLuan(Integer cuocHopId) {
+        KetLuanCuocHop ketLuanCuocHop =
+                ketLuanCuocHopRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (ketLuanCuocHop == null) {
+            return "CHUA_SOAN";
+        }
+        String giaTri = ketLuanCuocHop.getTrangThai();
+        if (giaTri == null) {
+            return "CHUA_SOAN";
+        }
+        return giaTri;
+    }
+
+    private boolean laThuKyCuaCuocHop(Integer cuocHopId, Integer nguoiDungId) {
+        CuocHop cuocHop = cuocHopRepository.findById(cuocHopId).orElse(null);
+        if (cuocHop == null) {
+            return false;
+        }
+        return laThuKyDaNhanBanGiao(
+                layBanGiaoHoSo(cuocHop, layLanTrinhMoiNhat(cuocHopId)), nguoiDungId);
     }
 }

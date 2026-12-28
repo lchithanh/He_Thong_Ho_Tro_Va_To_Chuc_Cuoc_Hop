@@ -3,8 +3,11 @@ package com.example.demo.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Tính gợi ý từ ảnh chụp dữ liệu lịch. Không thay thế bước kiểm tra/trình lịch chính thức. */
 final class BoXepHangLichHop {
@@ -49,11 +52,7 @@ final class BoXepHangLichHop {
             throw new IllegalArgumentException("Thời lượng không hợp lệ");
         }
         List<GoiY> ketQua = new ArrayList<>();
-        List<Phong> phongTheoSucChua = phong
-                .stream()
-                .filter(p -> p.sucChua() >= soNguoiDuKien)
-                .sorted(Comparator.comparingInt(Phong::sucChua).thenComparingInt(Phong::id))
-                .toList();
+        List<Phong> phongTheoSucChua = locPhongDuSucChua(phong, soNguoiDuKien);
         for (int d = 0; d < 5; d++) {
             LocalDate n = ngay.plusDays(d);
             for (LocalDateTime b = n.atTime(8, 0); !b
@@ -63,43 +62,77 @@ final class BoXepHangLichHop {
                 if (!dau.isAfter(bayGio)) {
                     continue;
                 }
-                int ban = (int) banNguoi
-                        .stream()
-                        .filter(l -> giaoNhau(dau, cuoi, l.batDau(), l.ketThuc()))
-                        .map(BanNguoi::id)
-                        .distinct()
-                        .count();
+                int ban = (int) demNguoiBan(banNguoi, dau, cuoi);
                 if (trucTuyen) {
                     ketQua.add(new GoiY(dau, cuoi, null, "Trực tuyến", ban, 0));
                 } else {
-                    phongTheoSucChua.stream()
-                            .filter(
-                                    p -> banPhong
-                                            .stream()
-                                            .noneMatch(
-                                                    l -> l.id() == p.id()
-                                                            && giaoNhau(
-                                                                    dau,
-                                                                    cuoi,
-                                                                    l.batDau(),
-                                                                    l.ketThuc())))
-                            .findFirst()
-                            .ifPresent(
-                                    p -> ketQua
-                                            .add(
-                                                    new GoiY(
-                                                            dau,
-                                                            cuoi,
-                                                            p.id(),
-                                                            p.ten(),
-                                                            ban,
-                                                            p.sucChua())));
+                    themPhongTrongDauTien(phongTheoSucChua, banPhong, dau, cuoi, ketQua, ban);
                 }
             }
         }
-        return ketQua.stream()
-                .sorted(Comparator.comparingInt(GoiY::soNguoiBan).thenComparing(GoiY::batDau))
-                .limit(10)
-                .toList();
+        return layMuoiGoiYTotNhat(ketQua);
+    }
+
+    private static List<Phong> locPhongDuSucChua(List<Phong> phong, int soNguoiDuKien) {
+        List<Phong> daSapXep = new ArrayList<>();
+        for (Phong mucPhong : phong) {
+            if (mucPhong.sucChua() < soNguoiDuKien) {
+                continue;
+            }
+            daSapXep.add(mucPhong);
+        }
+        daSapXep.sort(Comparator.comparingInt(Phong::sucChua).thenComparingInt(Phong::id));
+        return Collections.unmodifiableList(daSapXep);
+    }
+
+    private static long demNguoiBan(
+            List<BanNguoi> banNguoi, LocalDateTime dau, LocalDateTime cuoi) {
+        Set<Integer> daGap = new HashSet<>();
+        long soLuong = 0;
+        for (BanNguoi lichBan : banNguoi) {
+            if (!giaoNhau(dau, cuoi, lichBan.batDau(), lichBan.ketThuc())) {
+                continue;
+            }
+            Integer ma = lichBan.id();
+            if (!daGap.add(ma)) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
+    }
+
+    private static void themPhongTrongDauTien(
+            List<Phong> phongTheoSucChua,
+            List<BanPhong> banPhong,
+            LocalDateTime dau,
+            LocalDateTime cuoi,
+            List<GoiY> ketQua,
+            int ban) {
+        for (Phong phong : phongTheoSucChua) {
+            if (!phongConTrong(banPhong, phong, dau, cuoi)) {
+                continue;
+            }
+            ketQua.add(new GoiY(dau, cuoi, phong.id(), phong.ten(), ban, phong.sucChua()));
+            break;
+        }
+    }
+
+    private static boolean phongConTrong(
+            List<BanPhong> banPhong, Phong phong, LocalDateTime dau, LocalDateTime cuoi) {
+        for (BanPhong lichPhong : banPhong) {
+            if (lichPhong.id() == phong.id()
+                    && giaoNhau(dau, cuoi, lichPhong.batDau(), lichPhong.ketThuc())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<GoiY> layMuoiGoiYTotNhat(List<GoiY> ketQua) {
+        List<GoiY> daSapXep = new ArrayList<>(ketQua);
+        daSapXep.sort(Comparator.comparingInt(GoiY::soNguoiBan).thenComparing(GoiY::batDau));
+        int gioiHan = Math.min(10, daSapXep.size());
+        return Collections.unmodifiableList(daSapXep.subList(0, gioiHan));
     }
 }

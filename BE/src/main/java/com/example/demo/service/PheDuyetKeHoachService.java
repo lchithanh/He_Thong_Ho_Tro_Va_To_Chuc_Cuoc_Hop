@@ -142,20 +142,8 @@ public class PheDuyetKeHoachService {
                     "Hồ sơ chưa có lần trình kế hoạch");
         }
         kiemTraQuyenXemYeuCau(yeuCau, nguoiDungId);
-        QuyetDinh quyetDinh = yeuCau.getTrangThai() == TrangThai.DA_DUYET
-                ? lichSuPheDuyetRepository
-                        .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
-                                yeuCau.getYeuCauPheDuyetId(),
-                                "KE_HOACH",
-                                laDuyetCapTrungGian(yeuCau) ? "DONG_Y_TRINH_CAP_TREN" : "PHE_DUYET")
-                        .map(
-                                muc -> new QuyetDinh(
-                                        muc.getNguoiPheDuyet().getNguoiDungId(),
-                                        muc.getNguoiPheDuyet().getHoTen(),
-                                        muc.getThoiGianPheDuyet(),
-                                        muc.getYKien()))
-                        .orElse(null)
-                : null;
+        QuyetDinh quyetDinh =
+                yeuCau.getTrangThai() == TrangThai.DA_DUYET ? layThoiGianDuyet(yeuCau) : null;
         return taoChiTietKeHoachResponse(yeuCau, quyetDinh);
     }
 
@@ -319,9 +307,10 @@ public class PheDuyetKeHoachService {
         List<YeuCauPheDuyet> cacLanTrinh = yeuCauPheDuyetRepository
                 .findByCuocHop_CuocHopIdAndLoaiYeuCauOrderByThoiGianTrinhDescYeuCauPheDuyetIdDesc(cuocHopId,
                         LoaiYeuCau.KE_HOACH_CUOC_HOP);
-        boolean duocXem = phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")
-                || ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
-                || cacLanTrinh.stream().anyMatch(yc -> coQuyenXemYeuCau(yc, nguoiDungId));
+        boolean duocXem =
+                phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")
+                        || ThaoTacCuocHop.laNguoiDeXuat(cuocHop, nguoiDungId)
+                        || duocXemLanTrinh(cacLanTrinh, nguoiDungId);
         if (!duocXem) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -380,14 +369,7 @@ public class PheDuyetKeHoachService {
         if (!phanQuyenCuocHopService.coVaiTro(nguoiDungId, "THU_KY")) {
             return List.of();
         }
-        return yeuCauPheDuyetRepository
-                .timTheoThuKyTiepNhan(LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        TrangThai.CHO_DUYET,
-                        nguoiDungId,
-                        List.of("CHO_THU_KY_LANH_DAO", "THU_KY_LANH_DAO_XU_LY"))
-                .stream()
-                .map(this::chuyenDanhSachResponse)
-                .toList();
+        return layDanhSachTheoThuKy(nguoiDungId);
     }
 
     @Transactional(readOnly = true)
@@ -485,13 +467,7 @@ public class PheDuyetKeHoachService {
         if (id == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu mã yêu cầu");
         }
-        return yeuCauPheDuyetRepository
-                .findById(id)
-                .filter(yeuCau -> yeuCau.getLoaiYeuCau() == LoaiYeuCau.KE_HOACH_CUOC_HOP)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy kế hoạch"));
+        return timYeuCauKeHoach(id);
     }
 
     private boolean coQuyenXemYeuCau(YeuCauPheDuyet yeuCauPheDuyet, Integer id) {
@@ -527,5 +503,55 @@ public class PheDuyetKeHoachService {
                         ghiChuTrinh,
                         lanhDaoDuyetId,
                         taiLieuIds);
+    }
+
+    private QuyetDinh layThoiGianDuyet(YeuCauPheDuyet yeuCau) {
+        LichSuPheDuyet lichSuPheDuyet =
+                lichSuPheDuyetRepository
+                        .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                                yeuCau.getYeuCauPheDuyetId(),
+                                "KE_HOACH",
+                                laDuyetCapTrungGian(yeuCau) ? "DONG_Y_TRINH_CAP_TREN" : "PHE_DUYET")
+                        .orElse(null);
+        if (lichSuPheDuyet == null) {
+            return null;
+        }
+        return new QuyetDinh(
+                lichSuPheDuyet.getNguoiPheDuyet().getNguoiDungId(),
+                lichSuPheDuyet.getNguoiPheDuyet().getHoTen(),
+                lichSuPheDuyet.getThoiGianPheDuyet(),
+                lichSuPheDuyet.getYKien());
+    }
+
+    private boolean duocXemLanTrinh(List<YeuCauPheDuyet> cacLanTrinh, Integer nguoiDungId) {
+        for (YeuCauPheDuyet yeuCauPheDuyet : cacLanTrinh) {
+            if (coQuyenXemYeuCau(yeuCauPheDuyet, nguoiDungId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<KeHoachPheDuyetResponse> layDanhSachTheoThuKy(Integer nguoiDungId) {
+        List<KeHoachPheDuyetResponse> ketQua = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCauPheDuyet :
+                yeuCauPheDuyetRepository.timTheoThuKyTiepNhan(
+                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
+                        TrangThai.CHO_DUYET,
+                        nguoiDungId,
+                        List.of("CHO_THU_KY_LANH_DAO", "THU_KY_LANH_DAO_XU_LY"))) {
+            KeHoachPheDuyetResponse phanTu = this.chuyenDanhSachResponse(yeuCauPheDuyet);
+            ketQua.add(phanTu);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private YeuCauPheDuyet timYeuCauKeHoach(Integer id) {
+        YeuCauPheDuyet yeuCauPheDuyet = yeuCauPheDuyetRepository.findById(id).orElse(null);
+        if (yeuCauPheDuyet == null
+                || yeuCauPheDuyet.getLoaiYeuCau() != LoaiYeuCau.KE_HOACH_CUOC_HOP) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy kế hoạch");
+        }
+        return yeuCauPheDuyet;
     }
 }

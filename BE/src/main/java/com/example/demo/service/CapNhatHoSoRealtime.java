@@ -3,6 +3,7 @@ package com.example.demo.service;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,6 +11,7 @@ import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.user.SimpUser;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -90,12 +92,7 @@ public class CapNhatHoSoRealtime {
     }
 
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
-        ArrayList<NguoiDung> nguoiNhan = new ArrayList<>(
-                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHop.getCuocHopId())
-                        .stream()
-                        .filter(thanhVien -> !"DA_HUY".equals(thanhVien.getTrangThaiMoi()))
-                        .map(thanhVien -> thanhVien.getNguoiDung())
-                        .toList());
+        ArrayList<NguoiDung> nguoiNhan = new ArrayList<>(layNguoiNhanConHieuLuc(cuocHop));
         nguoiNhan.add(cuocHop.getThuKyCuocHop());
         nguoiNhan.add(cuocHop.getNguoiChuTri());
         yeuCauRepository.findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
@@ -186,10 +183,28 @@ public class CapNhatHoSoRealtime {
     }
 
     private List<Integer> layIdDangKetNoi() {
-        return nguoiDungDangKetNoi.getUsers()
-                .stream()
-                .filter(u -> u.getName().matches("[0-9]+"))
-                .map(nguoiDung -> Integer.valueOf(nguoiDung.getName()))
-                .toList();
+        List<Integer> ketQua = new ArrayList<>();
+        for (SimpUser simpUser : nguoiDungDangKetNoi.getUsers()) {
+            if (!simpUser.getName().matches("[0-9]+")) {
+                continue;
+            }
+            Integer ma = Integer.valueOf(simpUser.getName());
+            ketQua.add(ma);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<NguoiDung> layNguoiNhanConHieuLuc(CuocHop cuocHop) {
+        List<NguoiDung> ketQua = new ArrayList<>();
+        for (ThanhVienCuocHop thanhVien :
+                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(
+                        cuocHop.getCuocHopId())) {
+            if ("DA_HUY".equals(thanhVien.getTrangThaiMoi())) {
+                continue;
+            }
+            NguoiDung nguoiDung = thanhVien.getNguoiDung();
+            ketQua.add(nguoiDung);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

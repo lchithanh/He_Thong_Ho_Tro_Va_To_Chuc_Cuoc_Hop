@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -49,10 +51,12 @@ public class NhatKyThamDuService {
     }
 
     List<Moc> lay(Integer cuocHopId) {
-        return repository
-                .findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHopId)
-                .stream()
-                .map(row -> JSON.readValue(row.getChiTiet(), Moc.class))
-                .toList();
+        List<Moc> ketQua = new ArrayList<>();
+        for (NhatKyHeThong nhatKyHeThong :
+                repository.findByDoiTuongAndDoiTuongIdOrderByNhatKyIdDesc(DOI_TUONG, cuocHopId)) {
+            Moc moc = JSON.readValue(nhatKyHeThong.getChiTiet(), Moc.class);
+            ketQua.add(moc);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

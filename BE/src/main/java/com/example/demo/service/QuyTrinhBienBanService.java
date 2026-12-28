@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -372,29 +374,34 @@ public class QuyTrinhBienBanService {
     public List<BienBanChoDuyetResponse> layBienBanChoToiDuyet(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
-        return yeuCauPheDuyetRepository
-                .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
-                        nguoiDungId,
-                        LoaiYeuCau.BIEN_BAN,
-                        TrangThai.CHO_DUYET)
-                .stream()
-                .filter(yeuCau -> yeuCau.getPhienBanBienBan() != null)
-                .map(yeuCau -> {
-                    PhienBanBienBan phienBan = yeuCau.getPhienBanBienBan();
-                    BienBanCuocHop bienBan = phienBan.getBienBan();
+        return layBienBanChoDuyet(nguoiDungId);
+    }
 
-                    return new BienBanChoDuyetResponse(
-                            yeuCau.getYeuCauPheDuyetId(),
+    private List<BienBanChoDuyetResponse> layBienBanChoDuyet(Integer nguoiDungId) {
+        List<BienBanChoDuyetResponse> ketQua = new ArrayList<>();
+        for (YeuCauPheDuyet yeuCauPheDuyet :
+                yeuCauPheDuyetRepository
+                        .findByCuocHop_NguoiChuTri_NguoiDungIdAndLoaiYeuCauAndTrangThaiOrderByThoiGianTrinhDesc(
+                                nguoiDungId, LoaiYeuCau.BIEN_BAN, TrangThai.CHO_DUYET)) {
+            if (yeuCauPheDuyet.getPhienBanBienBan() == null) {
+                continue;
+            }
+            PhienBanBienBan phienBan = yeuCauPheDuyet.getPhienBanBienBan();
+            BienBanCuocHop bienBan = phienBan.getBienBan();
+            BienBanChoDuyetResponse phanTu =
+                    new BienBanChoDuyetResponse(
+                            yeuCauPheDuyet.getYeuCauPheDuyetId(),
                             bienBan.getBienBanId(),
                             bienBan.getCuocHop().getCuocHopId(),
                             bienBan.getCuocHop().getTieuDe(),
                             bienBan.getTieuDe(),
                             phienBan.getSoPhienBan(),
                             phienBan.getNoiDung(),
-                            yeuCau.getGhiChuTrinh(),
+                            yeuCauPheDuyet.getGhiChuTrinh(),
                             "CHU_TRI",
-                            yeuCau.getThoiGianTrinh());
-                })
-                .toList();
+                            yeuCauPheDuyet.getThoiGianTrinh());
+            ketQua.add(phanTu);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

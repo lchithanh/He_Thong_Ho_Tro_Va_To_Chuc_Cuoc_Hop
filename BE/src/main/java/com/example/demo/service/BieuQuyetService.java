@@ -111,18 +111,8 @@ public class BieuQuyetService {
         CuocHop cuocHop = khoaCuocHopDeLuu(cuocHopId, nguoiDangNhapId);
         kiemTraCuocHopChoPhepLuu(cuocHop);
         BieuQuyet bieuQuyet = khoaBanNhap(cuocHopId, id);
-        BieuQuyetLaiResponses.Lan lanLai = BieuQuyetLaiService
-                .docLichSu(nhatKy, cuocHopId)
-                .stream()
-                .filter(lan -> id.equals(lan.phienMoiId()))
-                .findFirst()
-                .orElse(null);
-        String ketQuaGoc = lanLai == null
-                ? null
-                : bieuQuyetRepository
-                        .findByIdAndCuocHopIdForUpdate(lanLai.phienGocId(), cuocHopId)
-                        .map(BieuQuyet::getKetQuaNghiQuyet)
-                        .orElse(null);
+        BieuQuyetLaiResponses.Lan lanLai = timLanBieuQuyetLai(cuocHopId, id);
+        String ketQuaGoc = lanLai == null ? null : layKetQuaNghiQuyetGoc(lanLai, cuocHopId);
         xoaCauHinh(id);
         bieuQuyetRepository.delete(bieuQuyet);
         if (bieuQuyet.getNghiQuyetId() != null) {
@@ -189,11 +179,7 @@ public class BieuQuyetService {
         List<String> phuongAn = chuanHoaPhuongAn(request, phuongThuc);
         List<Integer> nguoiDuocBieuQuyetIds = request.nguoiDuocBieuQuyetIds();
         kiemTraDanhSachCuTri(cuocHopId, nguoiDuocBieuQuyetIds);
-        if (id != null
-                && BieuQuyetLaiService
-                        .docLichSu(nhatKy, cuocHopId)
-                        .stream()
-                        .anyMatch(lan -> id.equals(lan.phienMoiId()))) {
+        if (id != null && laPhienBieuQuyetLai(cuocHopId, id)) {
             throw loi(
                     HttpStatus.CONFLICT,
                     "Phiên biểu quyết lại phải giữ nguyên cấu hình. Xóa bản nháp và tạo lại nếu cần đổi thời lượng hoặc lý do.");
@@ -227,9 +213,7 @@ public class BieuQuyetService {
     private void kiemTraDanhSachCuTri(Integer cuocHopId, List<Integer> nguoiDuocBieuQuyetIds) {
         if (nguoiDuocBieuQuyetIds == null
                 || nguoiDuocBieuQuyetIds.isEmpty()
-                || nguoiDuocBieuQuyetIds
-                        .stream()
-                        .anyMatch(nguoiId -> nguoiId == null || nguoiId <= 0)
+                || coIdKhongHopLe(nguoiDuocBieuQuyetIds)
                 || new HashSet<>(nguoiDuocBieuQuyetIds).size() != nguoiDuocBieuQuyetIds.size()) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
@@ -260,12 +244,7 @@ public class BieuQuyetService {
         } else if (id == null) {
             NghiQuyetResponses.Muc nghiQuyet = nghiQuyetService.ganVaoBieuQuyet(cuocHopId, request.nghiQuyetId());
             if (!laBieuQuyetLai) {
-                BieuQuyet ganNhat = bieuQuyetRepository
-                        .findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId)
-                        .stream()
-                        .filter(bq -> Objects.equals(bq.getNghiQuyetId(), nghiQuyet.nghiQuyetId()))
-                        .findFirst()
-                        .orElse(null);
+                BieuQuyet ganNhat = timPhienGanNhat(cuocHopId, nghiQuyet);
                 if (ganNhat != null
                         && "DA_DONG".equals(ganNhat.getTrangThai())
                         && "KHONG_DU_DIEU_KIEN".equals(ganNhat.getKetQuaNghiQuyet())
@@ -668,13 +647,7 @@ public class BieuQuyetService {
                                                 ketQua.luaChon().get(1).soPhieu(),
                                                 soThanhVienCoMat));
             } else {
-                long soPhieuDanDau = ketQua
-                        .luaChon()
-                        .stream()
-                        .filter(pa -> pa.luaChonId().equals(ketQua.luaChonThangId()))
-                        .mapToLong(KetQuaLuaChon::soPhieu)
-                        .findFirst()
-                        .orElse(0);
+                long soPhieuDanDau = demPhieuDanDau(ketQua);
                 bieuQuyet.setKetQuaNghiQuyet(nghiQuyetService
                                         .chotBieuQuyetPhuongAn(bieuQuyet.getNghiQuyetId(),
                                                 soPhieuDanDau > soThanhVienCoMat / 2));
@@ -922,7 +895,7 @@ public class BieuQuyetService {
         if (danhSach == null
                 || danhSach.size() < 2
                 || danhSach.size() > 20
-                || danhSach.stream().anyMatch(Objects::isNull)) {
+                || coPhuongAnNull(danhSach)) {
             throw loi(HttpStatus.BAD_REQUEST, "Nhập từ 2 đến 20 phương án");
         }
         List<String> phuongAnTam = new ArrayList<>();
@@ -930,19 +903,12 @@ public class BieuQuyetService {
             phuongAnTam.add(Normalizer.normalize(chuoi.strip(), Normalizer.Form.NFC));
         }
         List<String> phuongAn = Collections.unmodifiableList(phuongAnTam);
-        if (phuongAn
-                .stream()
-                .anyMatch(
-                        pa -> pa.isBlank()
-                                || pa.length() > 255
-                                || pa.indexOf('\n') >= 0
-                                || pa.indexOf('\r') >= 0)) {
+        if (coPhuongAnKhongHopLe(phuongAn)) {
             throw loi(
                     HttpStatus.BAD_REQUEST,
                     "Mỗi phương án phải có nội dung trên một dòng, tối đa 255 ký tự");
         }
-        if (phuongAn.stream().map(pa -> pa.toLowerCase(Locale.ROOT)).distinct().count() != phuongAn
-                .size()) {
+        if (demPhuongAnPhanBiet(phuongAn) != phuongAn.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Các phương án phải khác nhau");
         }
         return phuongAn;
@@ -1049,13 +1015,7 @@ public class BieuQuyetService {
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem biểu quyết của cuộc họp này");
         }
-        BieuQuyet bieuQuyet = bieuQuyetRepository
-                .findById(bieuQuyetId)
-                .filter(bq -> cuocHopId.equals(bq.getCuocHop().getCuocHopId()))
-                .orElseThrow(
-                        () -> loi(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy biểu quyết thuộc cuộc họp này"));
+        BieuQuyet bieuQuyet = timBieuQuyetThuocCuocHop(bieuQuyetId, cuocHopId);
 
         if ("NHAP".equals(bieuQuyet.getTrangThai()) && !laChuTri) {
             throw loi(
@@ -1077,11 +1037,7 @@ public class BieuQuyetService {
 
     // Chỉ dùng khi bên gọi đã kiểm tra quyền soạn biên bản.
     List<TongHopDaDong> layTongHopDaDong(Integer cuocHopId) {
-        List<BieuQuyet> daDong = bieuQuyetRepository
-                .findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId)
-                .stream()
-                .filter(bq -> "DA_DONG".equals(bq.getTrangThai()))
-                .toList();
+        List<BieuQuyet> daDong = layPhienDaDong(cuocHopId);
         Set<Integer> idsDaDong = new HashSet<>();
         for (BieuQuyet bieuQuyet : daDong) {
             idsDaDong.add(bieuQuyet.getBieuQuyetId());
@@ -1183,10 +1139,7 @@ public class BieuQuyetService {
         List<KetQuaBieuQuyetResponse.PhieuCongKhai> phieuCongKhai = null;
         if (congKhai && xemPhieuCongKhai && "DA_DONG".equals(bieuQuyet.getTrangThai())
                 && !"CHON_NHIEU".equals(bieuQuyet.getPhuongThuc())) {
-            phieuCongKhai = phieuBieuQuyetRepository.layPhieuCongKhai(bieuQuyetId).stream()
-                    .map(phieu -> new KetQuaBieuQuyetResponse.PhieuCongKhai(
-                            phieu.getHoTen(), phieu.getLuaChonId()))
-                    .toList();
+            phieuCongKhai = layPhieuCongKhai(bieuQuyetId);
         }
         return new KetQuaBieuQuyetResponse(
                 bieuQuyetId,
@@ -1212,5 +1165,136 @@ public class BieuQuyetService {
                                 tongSoPhieu,
                                 soNguoiDuocBieuQuyet,
                                 bieuQuyet.getTyLeThamGiaToiThieu()));
+    }
+
+    private BieuQuyetLaiResponses.Lan timLanBieuQuyetLai(Integer cuocHopId, Integer id) {
+        for (BieuQuyetLaiResponses.Lan lan : BieuQuyetLaiService.docLichSu(nhatKy, cuocHopId)) {
+            if (!id.equals(lan.phienMoiId())) {
+                continue;
+            }
+            return lan;
+        }
+        return null;
+    }
+
+    private String layKetQuaNghiQuyetGoc(BieuQuyetLaiResponses.Lan lanLai, Integer cuocHopId) {
+        BieuQuyet bieuQuyet =
+                bieuQuyetRepository
+                        .findByIdAndCuocHopIdForUpdate(lanLai.phienGocId(), cuocHopId)
+                        .orElse(null);
+        if (bieuQuyet == null) {
+            return null;
+        }
+        String giaTri = bieuQuyet.getKetQuaNghiQuyet();
+        if (giaTri == null) {
+            return null;
+        }
+        return giaTri;
+    }
+
+    private boolean laPhienBieuQuyetLai(Integer cuocHopId, Integer id) {
+        for (BieuQuyetLaiResponses.Lan lan : BieuQuyetLaiService.docLichSu(nhatKy, cuocHopId)) {
+            if (id.equals(lan.phienMoiId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean coIdKhongHopLe(List<Integer> nguoiDuocBieuQuyetIds) {
+        for (Integer ma : nguoiDuocBieuQuyetIds) {
+            if (ma == null || ma <= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private BieuQuyet timPhienGanNhat(Integer cuocHopId, NghiQuyetResponses.Muc nghiQuyet) {
+        for (BieuQuyet bieuQuyet :
+                bieuQuyetRepository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId)) {
+            if (!Objects.equals(bieuQuyet.getNghiQuyetId(), nghiQuyet.nghiQuyetId())) {
+                continue;
+            }
+            return bieuQuyet;
+        }
+        return null;
+    }
+
+    private long demPhieuDanDau(KetQuaBieuQuyetResponse ketQua) {
+        for (KetQuaLuaChon ketQuaLuaChon : ketQua.luaChon()) {
+            if (!ketQuaLuaChon.luaChonId().equals(ketQua.luaChonThangId())) {
+                continue;
+            }
+            long soPhieu = ketQuaLuaChon.soPhieu();
+            return soPhieu;
+        }
+        return 0;
+    }
+
+    private boolean coPhuongAnNull(List<String> danhSach) {
+        for (String giaTri : danhSach) {
+            if (giaTri == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean coPhuongAnKhongHopLe(List<String> phuongAn) {
+        for (String giaTri : phuongAn) {
+            if (giaTri.isBlank()
+                    || giaTri.length() > 255
+                    || giaTri.indexOf('\n') >= 0
+                    || giaTri.indexOf('\r') >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private long demPhuongAnPhanBiet(List<String> phuongAn) {
+        Set<String> daGap = new HashSet<>();
+        long soLuong = 0;
+        for (String giaTri : phuongAn) {
+            String giaTriChuan = giaTri.toLowerCase(Locale.ROOT);
+            if (!daGap.add(giaTriChuan)) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
+    }
+
+    private BieuQuyet timBieuQuyetThuocCuocHop(Integer bieuQuyetId, Integer cuocHopId) {
+        BieuQuyet bieuQuyet = bieuQuyetRepository.findById(bieuQuyetId).orElse(null);
+        if (bieuQuyet == null || !cuocHopId.equals(bieuQuyet.getCuocHop().getCuocHopId())) {
+            throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy biểu quyết thuộc cuộc họp này");
+        }
+        return bieuQuyet;
+    }
+
+    private List<BieuQuyet> layPhienDaDong(Integer cuocHopId) {
+        List<BieuQuyet> ketQua = new ArrayList<>();
+        for (BieuQuyet bieuQuyet :
+                bieuQuyetRepository.findByCuocHop_CuocHopIdOrderByBieuQuyetIdDesc(cuocHopId)) {
+            if (!"DA_DONG".equals(bieuQuyet.getTrangThai())) {
+                continue;
+            }
+            ketQua.add(bieuQuyet);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<KetQuaBieuQuyetResponse.PhieuCongKhai> layPhieuCongKhai(Integer bieuQuyetId) {
+        List<KetQuaBieuQuyetResponse.PhieuCongKhai> ketQua = new ArrayList<>();
+        for (PhieuBieuQuyetRepository.PhieuCongKhai phieu :
+                phieuBieuQuyetRepository.layPhieuCongKhai(bieuQuyetId)) {
+            KetQuaBieuQuyetResponse.PhieuCongKhai mucPhieu =
+                    new KetQuaBieuQuyetResponse.PhieuCongKhai(
+                            phieu.getHoTen(), phieu.getLuaChonId());
+            ketQua.add(mucPhieu);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

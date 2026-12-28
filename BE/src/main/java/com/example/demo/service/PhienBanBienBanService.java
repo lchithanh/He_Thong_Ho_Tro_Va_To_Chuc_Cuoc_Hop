@@ -77,13 +77,7 @@ public class PhienBanBienBanService {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         BienBanCuocHop bienBan = layBienBan(bienBanId);
         quyenBienBanService.kiemTraQuyenXem(bienBan.getCuocHop(), nguoiDungId);
-        return phienBanBienBanRepository
-                .findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)
-                .map(this::chuyenDoiDTO)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Biên bản chưa có phiên bản"));
+        return timPhienBanMoiNhat(bienBanId);
     }
 
     private PhienBanBienBanResponse chuyenDoiDTO(PhienBanBienBan phienBan) {
@@ -95,5 +89,18 @@ public class PhienBanBienBanService {
                 phienBan.getNoiDung(),
                 phienBan.getGhiChuThayDoi(),
                 phienBan.getNgayTao());
+    }
+
+    private PhienBanBienBanResponse timPhienBanMoiNhat(Integer bienBanId) {
+        PhienBanBienBan phienBanBienBan =
+                phienBanBienBanRepository
+                        .findFirstByBienBan_BienBanIdOrderBySoPhienBanDesc(bienBanId)
+                        .orElse(null);
+        PhienBanBienBanResponse phanTu =
+                phienBanBienBan == null ? null : chuyenDoiDTO(phienBanBienBan);
+        if (phanTu == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Biên bản chưa có phiên bản");
+        }
+        return phanTu;
     }
 }

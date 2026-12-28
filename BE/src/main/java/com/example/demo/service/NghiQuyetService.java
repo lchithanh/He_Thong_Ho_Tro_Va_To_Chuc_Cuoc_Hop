@@ -21,6 +21,7 @@ import com.example.demo.dto.response.NghiQuyetResponses.CuocHopCoNghiQuyet;
 import com.example.demo.dto.response.NghiQuyetResponses.Muc;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.TaiLieuCuocHop;
+import com.example.demo.entity.ThanhVienCuocHop;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.NghiQuyetRepository;
 import com.example.demo.repository.TaiLieuCuocHopRepository;
@@ -63,15 +64,7 @@ public class NghiQuyetService {
         CuocHop hop = cuocHopRepository
                 .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
-        if (!duocQuanLy(hop, nguoiDungId)
-                && thanhVienRepository
-                        .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)
-                        .stream()
-                        .noneMatch(
-                                thanhVien -> nguoiDungId.equals(thanhVien.getId().getNguoiDungId())
-                                        && ("CO_MAT".equals(thanhVien.getTrangThaiThamDu())
-                                                || "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
-                                                || "DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())))) {
+        if (!duocQuanLy(hop, nguoiDungId) && khongCoQuyenThanhVien(cuocHopId, nguoiDungId)) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn chưa có quyền xem nghị quyết của cuộc họp");
         }
         return hop;
@@ -99,12 +92,7 @@ public class NghiQuyetService {
         if (taiLieuId == null) {
             throw loi(HttpStatus.NOT_FOUND, "Nghị quyết chưa có tệp");
         }
-        TaiLieuCuocHop taiLieu = taiLieuRepository
-                .findById(taiLieuId)
-                .filter(
-                        tl -> cuocHopId.equals(tl.getCuocHop().getCuocHopId())
-                                && "NGHI_QUYET".equals(tl.getLoaiTaiLieu()))
-                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy tệp nghị quyết"));
+        TaiLieuCuocHop taiLieu = timTepNghiQuyet(taiLieuId, cuocHopId);
         return luuTaiLieu.docTep(taiLieu, Path.of(thuMucNghiQuyet).toAbsolutePath().normalize());
     }
 
@@ -329,5 +317,28 @@ public class NghiQuyetService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private boolean khongCoQuyenThanhVien(Integer cuocHopId, Integer nguoiDungId) {
+        for (ThanhVienCuocHop thanhVien :
+                thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)) {
+            if (nguoiDungId.equals(thanhVien.getId().getNguoiDungId())
+                    && ("CO_MAT".equals(thanhVien.getTrangThaiThamDu())
+                            || "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi())
+                            || "DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private TaiLieuCuocHop timTepNghiQuyet(Integer taiLieuId, Integer cuocHopId) {
+        TaiLieuCuocHop taiLieu = taiLieuRepository.findById(taiLieuId).orElse(null);
+        if (taiLieu == null
+                || !cuocHopId.equals(taiLieu.getCuocHop().getCuocHopId())
+                || !"NGHI_QUYET".equals(taiLieu.getLoaiTaiLieu())) {
+            throw loi(HttpStatus.NOT_FOUND, "Không tìm thấy tệp nghị quyết");
+        }
+        return taiLieu;
     }
 }

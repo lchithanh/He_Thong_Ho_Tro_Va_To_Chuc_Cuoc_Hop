@@ -67,7 +67,7 @@ public class DeCuBauChonService {
     List<Nguoi> chonUngVien(List<Integer> ids) {
         if (ids == null
                 || ids.isEmpty()
-                || ids.stream().anyMatch(Objects::isNull)
+                || coMaRong(ids)
                 || new HashSet<>(ids).size() != ids.size()) {
             throw loi(HttpStatus.BAD_REQUEST, "Chọn danh sách ứng viên không trùng");
         }
@@ -87,5 +87,14 @@ public class DeCuBauChonService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private boolean coMaRong(List<Integer> ids) {
+        for (Integer ma : ids) {
+            if (ma == null) {
+                return true;
+            }
+        }
+        return false;
     }
 }

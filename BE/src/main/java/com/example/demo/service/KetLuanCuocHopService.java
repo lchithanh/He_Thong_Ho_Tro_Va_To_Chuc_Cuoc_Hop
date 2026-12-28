@@ -3,6 +3,7 @@ package com.example.demo.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -260,13 +261,7 @@ public class KetLuanCuocHopService {
 
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
 
-        return ketLuanCuocHopRepository
-                .timKetLuanDaPhatHanhDuocXem(nguoiDungId,
-                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                        TrangThai.DA_DUYET)
-                .stream()
-                .map(this::toResponse)
-                .toList();
+        return layKetLuanDaPhatHanh(nguoiDungId);
     }
 
     @Transactional(readOnly = true)
@@ -335,13 +330,7 @@ public class KetLuanCuocHopService {
                 nguoiDuyet == null ? null : nguoiDuyet.getHoTen(),
                 yeuCau == null || yeuCau.getTrangThai() != TrangThai.TRA_LAI
                         ? null
-                        : lichSuPheDuyetRepository
-                                .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
-                                        yeuCau.getYeuCauPheDuyetId(),
-                                        "KET_LUAN",
-                                        "YEU_CAU_CHINH_SUA")
-                                .map(LichSuPheDuyet::getYKien)
-                                .orElse(yeuCau.getGhiChuTrinh()),
+                        : layLyDoTraLai(yeuCau),
                 ketLuan.getNguoiSoan().getHoTen(),
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
@@ -360,4 +349,30 @@ public class KetLuanCuocHopService {
         }
     }
 
+    private List<KetLuanCuocHopResponse> layKetLuanDaPhatHanh(Integer nguoiDungId) {
+        List<KetLuanCuocHopResponse> ketQua = new ArrayList<>();
+        for (KetLuanCuocHop ketLuanCuocHop :
+                ketLuanCuocHopRepository.timKetLuanDaPhatHanhDuocXem(
+                        nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)) {
+            KetLuanCuocHopResponse ketLuanCuocHopResponse = this.toResponse(ketLuanCuocHop);
+            ketQua.add(ketLuanCuocHopResponse);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private String layLyDoTraLai(YeuCauPheDuyet yeuCau) {
+        LichSuPheDuyet lichSuPheDuyet =
+                lichSuPheDuyetRepository
+                        .findFirstByYeuCauPheDuyet_YeuCauPheDuyetIdAndLoaiPheDuyetAndHanhDongOrderByThoiGianPheDuyetDescLichSuPheDuyetIdDesc(
+                                yeuCau.getYeuCauPheDuyetId(), "KET_LUAN", "YEU_CAU_CHINH_SUA")
+                        .orElse(null);
+        if (lichSuPheDuyet == null) {
+            return yeuCau.getGhiChuTrinh();
+        }
+        String giaTri = lichSuPheDuyet.getYKien();
+        if (giaTri == null) {
+            return yeuCau.getGhiChuTrinh();
+        }
+        return giaTri;
+    }
 }

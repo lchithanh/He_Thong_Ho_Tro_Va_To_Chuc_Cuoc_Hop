@@ -160,26 +160,14 @@ public class LichHopService {
         }
         List<BoXepHangLichHop.BanNguoi> lichNguoi = Collections.unmodifiableList(lichNguoiTam);
 
-        List<BoXepHangLichHop.Phong> phong = trucTuyen
-                ? List.<BoXepHangLichHop.Phong>of()
-                : phongHopRepository
-                        .findByTrangThaiAndSucChuaIsNotNull("SAN_SANG")
-                        .stream()
-                        .map(
-                                p -> new BoXepHangLichHop.Phong(
-                                        p.getPhongHopId(),
-                                        p.getTenPhongHop(),
-                                        p.getSucChua()))
-                        .toList();
+        List<BoXepHangLichHop.Phong> phong =
+                trucTuyen ? List.<BoXepHangLichHop.Phong>of() : layPhongSanSang();
         LichHop lichDangDung = trucTuyen ? null : xacNhanLichHopService.layLichDaXacNhan(hop);
         int lichDangDungId = lichDangDung == null ? -1 : lichDangDung.getLichHopId();
-        List<BoXepHangLichHop.BanPhong> lichPhong = trucTuyen
-                ? List.<BoXepHangLichHop.BanPhong>of()
-                : goiYLichHopRepository
-                        .layLichBanPhong(lichDangDungId, dau, cuoi)
-                        .stream()
-                        .map(l -> new BoXepHangLichHop.BanPhong(l.getId(), l.getBatDau(), l.getKetThuc()))
-                        .toList();
+        List<BoXepHangLichHop.BanPhong> lichPhong =
+                trucTuyen
+                        ? List.<BoXepHangLichHop.BanPhong>of()
+                        : layLichBanPhong(lichDangDungId, dau, cuoi);
         List<GoiYLich> ketQua = new ArrayList<>();
         for (BoXepHangLichHop.GoiY goiY : BoXepHangLichHop
                 .xep(ngay, phut, bayGio, trucTuyen, thanhVien.size() + soKhach, phong, lichPhong, lichNguoi)) {
@@ -399,14 +387,7 @@ public class LichHopService {
                     HttpStatus.BAD_REQUEST,
                     "Chọn khung giờ hoặc phòng khác lịch hiện tại");
         }
-        YeuCauPheDuyet keHoach = yeuCauPheDuyetRepository
-                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(cuocHop.getCuocHopId(),
-                        LoaiYeuCau.KE_HOACH_CUOC_HOP)
-                .filter(yeuCau -> yeuCau.getTrangThai() == TrangThai.DA_DUYET)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.CONFLICT,
-                                "Cần kế hoạch đã duyệt"));
+        YeuCauPheDuyet keHoach = timKeHoachHopLe(cuocHop);
         LichHop lichMoi = ThaoTacLichHop
                 .taoDeXuat(cuocHop,
                         phongMoi,
@@ -566,22 +547,8 @@ public class LichHopService {
                     "Lịch mới đã ngừng nhận phản hồi.");
         }
         List<NguoiNhanDoiLich> nguoiNhan = phanHoiService.layNguoiNhanEmail(lichHopId);
-        List<NguoiDung> batBuoc = nguoiDungRepository
-                .findAllById(nguoiNhan.stream()
-                                .filter(NguoiNhanDoiLich::batBuoc)
-                                .map(NguoiNhanDoiLich::nguoiDungId)
-                                .toList())
-                .stream()
-                .filter(NguoiDungHienTaiService::dangHoatDong)
-                .toList();
-        List<NguoiDung> chiThongBao = nguoiDungRepository
-                .findAllById(nguoiNhan.stream()
-                                .filter(muc -> !muc.batBuoc())
-                                .map(NguoiNhanDoiLich::nguoiDungId)
-                                .toList())
-                .stream()
-                .filter(NguoiDungHienTaiService::dangHoatDong)
-                .toList();
+        List<NguoiDung> batBuoc = layNguoiNhanBatBuoc(nguoiNhan);
+        List<NguoiDung> chiThongBao = layNguoiChiThongBao(nguoiNhan);
         thongBaoEmail.deXuatDoiLich(lich, batBuoc, chiThongBao, true);
         return new TrangThaiGuiEmailDoiLich(trangThaiEmailDoiLich.layKetQua(lichHopId), true);
     }
@@ -637,11 +604,8 @@ public class LichHopService {
                     "Bạn không có quyền xem phản hồi dời lịch");
         }
         List<LichHopResponses.PhanHoiDoiLich> phanHoi = phanHoiService.layPhanHoiBatBuoc(lichHopId);
-        int dongY = (int) phanHoi.stream().filter(muc -> Boolean.TRUE.equals(muc.dongY())).count();
-        int tuChoi = (int) phanHoi
-                .stream()
-                .filter(muc -> Boolean.FALSE.equals(muc.dongY()))
-                .count();
+        int dongY = (int) demDongY(phanHoi);
+        int tuChoi = (int) demTuChoi(phanHoi);
         TienDoDoiLich tongHop = new TienDoDoiLich(phanHoi.size(), dongY, tuChoi);
         LocalDateTime hanPhanHoi = ThaoTacLichHop.hanPhanHoiDoiLich(lich);
         LocalDateTime hienTai = LocalDateTime.now();
@@ -726,7 +690,7 @@ public class LichHopService {
     @Transactional(readOnly = true)
     public List<DoiLichCanXuLy> layDoiLichCanXuLy(Integer nguoiDungId) {
         kiemTraTaiKhoanHoatDong(nguoiDungId);
-        ArrayList<DoiLichCanXuLy> ketQua = new java.util.ArrayList<DoiLichCanXuLy>();
+        ArrayList<DoiLichCanXuLy> ketQua = new ArrayList<DoiLichCanXuLy>();
         for (Integer id : lichHopRepository.layIdDoiLichCanXuLy()) {
             LichHop lich = timLichHop(id);
             CuocHop hop = lich.getCuocHop();
@@ -1493,5 +1457,112 @@ public class LichHopService {
         if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản không hoạt động");
         }
+    }
+
+    private List<BoXepHangLichHop.Phong> layPhongSanSang() {
+        List<BoXepHangLichHop.Phong> ketQua = new ArrayList<>();
+        for (PhongHop phongHop :
+                phongHopRepository.findByTrangThaiAndSucChuaIsNotNull("SAN_SANG")) {
+            BoXepHangLichHop.Phong phong =
+                    new BoXepHangLichHop.Phong(
+                            phongHop.getPhongHopId(),
+                            phongHop.getTenPhongHop(),
+                            phongHop.getSucChua());
+            ketQua.add(phong);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<BoXepHangLichHop.BanPhong> layLichBanPhong(
+            int lichDangDungId, LocalDateTime dau, LocalDateTime cuoi) {
+        List<BoXepHangLichHop.BanPhong> ketQua = new ArrayList<>();
+        for (GoiYLichHopRepository.LichBan lichBan :
+                goiYLichHopRepository.layLichBanPhong(lichDangDungId, dau, cuoi)) {
+            BoXepHangLichHop.BanPhong lichPhong =
+                    new BoXepHangLichHop.BanPhong(
+                            lichBan.getId(), lichBan.getBatDau(), lichBan.getKetThuc());
+            ketQua.add(lichPhong);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private YeuCauPheDuyet timKeHoachHopLe(CuocHop cuocHop) {
+        YeuCauPheDuyet yeuCauPheDuyet =
+                yeuCauPheDuyetRepository
+                        .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
+                                cuocHop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP)
+                        .orElse(null);
+        if (yeuCauPheDuyet == null || yeuCauPheDuyet.getTrangThai() != TrangThai.DA_DUYET) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cần kế hoạch đã duyệt");
+        }
+        return yeuCauPheDuyet;
+    }
+
+    private List<NguoiDung> layNguoiNhanBatBuoc(List<NguoiNhanDoiLich> nguoiNhan) {
+        List<NguoiDung> ketQua = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiDungRepository.findAllById(layIdBatBuoc(nguoiNhan))) {
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                continue;
+            }
+            ketQua.add(nguoiDung);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<Integer> layIdBatBuoc(List<NguoiNhanDoiLich> nguoiNhan) {
+        List<Integer> ketQua = new ArrayList<>();
+        for (NguoiNhanDoiLich nguoiNhanDoiLich : nguoiNhan) {
+            if (!nguoiNhanDoiLich.batBuoc()) {
+                continue;
+            }
+            Integer ma = nguoiNhanDoiLich.nguoiDungId();
+            ketQua.add(ma);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<NguoiDung> layNguoiChiThongBao(List<NguoiNhanDoiLich> nguoiNhan) {
+        List<NguoiDung> ketQua = new ArrayList<>();
+        for (NguoiDung nguoiDung : nguoiDungRepository.findAllById(layIdChiThongBao(nguoiNhan))) {
+            if (!NguoiDungHienTaiService.dangHoatDong(nguoiDung)) {
+                continue;
+            }
+            ketQua.add(nguoiDung);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private List<Integer> layIdChiThongBao(List<NguoiNhanDoiLich> nguoiNhan) {
+        List<Integer> ketQua = new ArrayList<>();
+        for (NguoiNhanDoiLich nguoiNhanDoiLich : nguoiNhan) {
+            if (nguoiNhanDoiLich.batBuoc()) {
+                continue;
+            }
+            Integer ma = nguoiNhanDoiLich.nguoiDungId();
+            ketQua.add(ma);
+        }
+        return Collections.unmodifiableList(ketQua);
+    }
+
+    private long demDongY(List<LichHopResponses.PhanHoiDoiLich> phanHoi) {
+        long soLuong = 0;
+        for (LichHopResponses.PhanHoiDoiLich phanHoiDoiLich : phanHoi) {
+            if (!Boolean.TRUE.equals(phanHoiDoiLich.dongY())) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
+    }
+
+    private long demTuChoi(List<LichHopResponses.PhanHoiDoiLich> phanHoi) {
+        long soLuong = 0;
+        for (LichHopResponses.PhanHoiDoiLich phanHoiDoiLich : phanHoi) {
+            if (!Boolean.FALSE.equals(phanHoiDoiLich.dongY())) {
+                continue;
+            }
+            soLuong++;
+        }
+        return soLuong;
     }
 }

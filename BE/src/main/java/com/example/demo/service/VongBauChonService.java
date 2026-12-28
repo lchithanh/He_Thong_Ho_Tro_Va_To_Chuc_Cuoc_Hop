@@ -65,11 +65,7 @@ public class VongBauChonService {
 
     KetQuaCuocBau tongHopCuocBau(Integer cuocBauId, List<Vong> danhSachVong) {
         int soVong = vongBauRepository.demSoVong(cuocBauId);
-        return QuyTacTongHopBauChon
-                .tongHop(danhSachVong.stream()
-                                .map(v -> new QuyTacTongHopBauChon.Luot(v, ungVien(v.vongBauId())))
-                                .toList(),
-                        soVong);
+        return QuyTacTongHopBauChon.tongHop(layLuotTheoVong(danhSachVong), soVong);
     }
 
     void kiemTraCauHinhVong(List<CauHinhVong> cacVong, int soUngVien) {
@@ -138,5 +134,15 @@ public class VongBauChonService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private List<QuyTacTongHopBauChon.Luot> layLuotTheoVong(List<Vong> danhSachVong) {
+        List<QuyTacTongHopBauChon.Luot> ketQua = new ArrayList<>();
+        for (Vong vong : danhSachVong) {
+            QuyTacTongHopBauChon.Luot luot =
+                    new QuyTacTongHopBauChon.Luot(vong, ungVien(vong.vongBauId()));
+            ketQua.add(luot);
+        }
+        return Collections.unmodifiableList(ketQua);
     }
 }

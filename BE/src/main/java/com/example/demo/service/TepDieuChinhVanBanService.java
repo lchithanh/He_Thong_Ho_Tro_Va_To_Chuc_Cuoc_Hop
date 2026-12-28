@@ -72,16 +72,7 @@ public class TepDieuChinhVanBanService {
             Integer hopId,
             String loai,
             LichSuVanBanPhatHanh.Tep meta) {
-        TaiLieuCuocHop taiLieu = taiLieuRepository
-                .findById(meta.taiLieuId())
-                .filter(
-                        t -> loaiTep(loai).equals(t.getLoaiTaiLieu())
-                                && t.getCuocHop() != null
-                                && hopId.equals(t.getCuocHop().getCuocHopId()))
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Không tìm thấy tệp phiên bản"));
+        TaiLieuCuocHop taiLieu = timTepPhienBan(meta, loai, hopId);
         LuuTaiLieuCuocHopResponses.TepTaiLieu tep = luuTaiLieu.docTep(taiLieu, thuMuc(loai));
         if (!sha256(tep.noiDung()).equals(meta.sha256())) {
             throw new ResponseStatusException(
@@ -168,5 +159,17 @@ public class TepDieuChinhVanBanService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private TaiLieuCuocHop timTepPhienBan(
+            LichSuVanBanPhatHanh.Tep meta, String loai, Integer hopId) {
+        TaiLieuCuocHop taiLieu = taiLieuRepository.findById(meta.taiLieuId()).orElse(null);
+        if (taiLieu == null
+                || !loaiTep(loai).equals(taiLieu.getLoaiTaiLieu())
+                || taiLieu.getCuocHop() == null
+                || !hopId.equals(taiLieu.getCuocHop().getCuocHopId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tệp phiên bản");
+        }
+        return taiLieu;
     }
 }

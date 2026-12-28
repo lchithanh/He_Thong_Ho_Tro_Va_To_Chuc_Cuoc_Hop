@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -14,6 +15,8 @@ import com.example.demo.dto.request.TrinhKeHoachRequest;
 import com.example.demo.dto.response.QuyTrinhKeHoachResponses.ChuanBiTrinh;
 import com.example.demo.dto.response.TrinhKeHoachResponse;
 import com.example.demo.entity.*;
+import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.LichHop;
 import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
 import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.entity.YeuCauPheDuyet;
@@ -335,13 +338,7 @@ public class QuyTrinhKeHoachService {
         CuocHop cuocHop = hoSoPheDuyet.timVaKhoaCuocHop(cuocHopId);
         YeuCauPheDuyet lanDaDuyet = phanCongXuLyKeHoachService
                 .layLanDuyetCoLichDaXacNhan(cuocHopId);
-        boolean lichDaHuy = cuocHop
-                .getDanhSachLichHop()
-                .stream()
-                .filter(lich -> lich.getThoiGianXacNhan() != null && !ThaoTacLichHop.daTuChoi(lich))
-                .max(java.util.Comparator.comparing(com.example.demo.entity.LichHop::getLichHopId))
-                .map(ThaoTacLichHop::daHuy)
-                .orElse(false);
+        boolean lichDaHuy = lichGanNhatDaHuy(cuocHop);
         if (lanDaDuyet == null
                 || !lichDaHuy
                 || (!ThaoTacCuocHop.coTheLapLich(cuocHop)
@@ -701,5 +698,19 @@ public class QuyTrinhKeHoachService {
 
     private ResponseStatusException loi(HttpStatus status, String message) {
         return new ResponseStatusException(status, message);
+    }
+
+    private boolean lichGanNhatDaHuy(CuocHop cuocHop) {
+        Comparator<LichHop> soSanh = Comparator.comparing(LichHop::getLichHopId);
+        LichHop moiNhat = null;
+        for (LichHop lich : cuocHop.getDanhSachLichHop()) {
+            if (lich.getThoiGianXacNhan() == null || ThaoTacLichHop.daTuChoi(lich)) {
+                continue;
+            }
+            if (moiNhat == null || soSanh.compare(lich, moiNhat) > 0) {
+                moiNhat = lich;
+            }
+        }
+        return moiNhat != null && ThaoTacLichHop.daHuy(moiNhat);
     }
 }

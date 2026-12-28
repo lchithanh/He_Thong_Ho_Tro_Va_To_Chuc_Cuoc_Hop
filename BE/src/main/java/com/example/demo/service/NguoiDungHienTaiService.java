@@ -52,13 +52,7 @@ public class NguoiDungHienTaiService {
                     "Bạn cần đăng nhập");
         }
 
-        return nguoiDungRepository
-                .findByTenDangNhap(authentication.getName())
-                .map(NguoiDung::getNguoiDungId)
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED,
-                                "Không tìm thấy tài khoản"));
+        return layIdDangNhap(authentication);
     }
 
     static boolean dangHoatDong(NguoiDung nguoiDung) {
@@ -76,5 +70,15 @@ public class NguoiDungHienTaiService {
         return nguoiDung.getNguoiDungId() != null
                 && nguoiDung.getPhongBan() != null
                 && nguoiDung.getNguoiDungId().equals(nguoiDung.getPhongBan().getTruongPhongId());
+    }
+
+    private Integer layIdDangNhap(Authentication authentication) {
+        NguoiDung nguoiDung =
+                nguoiDungRepository.findByTenDangNhap(authentication.getName()).orElse(null);
+        Integer ma = nguoiDung == null ? null : nguoiDung.getNguoiDungId();
+        if (ma == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy tài khoản");
+        }
+        return ma;
     }
 }

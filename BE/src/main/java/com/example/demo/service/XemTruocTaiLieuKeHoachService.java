@@ -96,7 +96,7 @@ public class XemTruocTaiLieuKeHoachService {
                     ex);
         } finally {
             if (tienTrinh != null && tienTrinh.isAlive()) {
-                tienTrinh.descendants().forEach(ProcessHandle::destroyForcibly);
+                dungTienTrinhCon(tienTrinh);
                 tienTrinh.destroyForcibly();
             }
             try {
@@ -107,6 +107,15 @@ public class XemTruocTaiLieuKeHoachService {
                 LOG.warn("Không thể xóa thư mục chuyển đổi tài liệu", ex);
             } finally {
                 luotChuyenDoi.release();
+            }
+        }
+    }
+
+    private void dungTienTrinhCon(Process tienTrinh) {
+        try (java.util.stream.Stream<ProcessHandle> tienTrinhCon = tienTrinh.descendants()) {
+            java.util.Iterator<ProcessHandle> danhSach = tienTrinhCon.iterator();
+            while (danhSach.hasNext()) {
+                danhSach.next().destroyForcibly();
             }
         }
     }

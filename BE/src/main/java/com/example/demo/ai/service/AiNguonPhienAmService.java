@@ -29,15 +29,7 @@ public class AiNguonPhienAmService {
     @Transactional(readOnly = true)
     public AiYeuCauPhanTich lay(int hopId, int userId, int phienAmId, int phienBan) {
         permissions.kiemTra(hopId, userId);
-        AiPhienAmRepository.PhienAm phienAm = transcripts
-                .danhSach(hopId)
-                .stream()
-                .filter(p -> java.util.Objects.equals(p.phienAmId(), phienAmId))
-                .findFirst()
-                .orElseThrow(
-                        () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Khong tim thay phien am"));
+        AiPhienAmRepository.PhienAm phienAm = timPhienAm(hopId, phienAmId);
         if (phienAm.phienBan() != phienBan) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -61,5 +53,15 @@ public class AiNguonPhienAmService {
                 phienBan,
                 edited,
                 edited ? phienAm.noiDungHieuChinh() : phienAm.noiDungGoc());
+    }
+
+    private AiPhienAmRepository.PhienAm timPhienAm(int hopId, int phienAmId) {
+        for (AiPhienAmRepository.PhienAm phienAm : transcripts.danhSach(hopId)) {
+            if (!java.util.Objects.equals(phienAm.phienAmId(), phienAmId)) {
+                continue;
+            }
+            return phienAm;
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Khong tim thay phien am");
     }
 }
