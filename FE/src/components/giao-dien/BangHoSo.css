@@ -1,0 +1,41 @@
+/* Trên điện thoại, xếp từng hồ sơ theo chiều dọc để luôn thấy nút thao tác. */
+@media (max-width: 700px) {
+  table.bang-ho-so,
+  .bang-ho-so tbody {
+    display: block;
+    min-width: 0 !important;
+    width: 100%;
+  }
+  .bang-ho-so thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bang-ho-so tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px;
+    border-bottom: 1px solid #94a3b83d;
+  }
+  .bang-ho-so tbody tr:last-child {
+    border-bottom: 0;
+  }
+  table.bang-ho-so tbody tr td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+  }
+  .bang-ho-so td[data-nhan]::before {
+    content: attr(data-nhan) ' · ';
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .bang-ho-so td > span {
+    white-space: normal !important;
+  }
+}

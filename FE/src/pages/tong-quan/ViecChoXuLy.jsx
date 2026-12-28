@@ -7,7 +7,7 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
   const [xemTatCa, setXemTatCa] = useState(false)
   const coDoiLich = cacMucXuLy.includes('phan-hoi-doi-lich')
   const doiLich = coDoiLich ? duLieuViec['doi-lich-can-xu-ly'] : null
-  const mucXuLy = [
+  const cacViec = [
     { id: 'loi-moi', ten: 'Lời mời họp cần phản hồi', ketQua: duLieuViec['loi-moi'] },
     { id: 'tham-gia-bieu-quyet', ten: 'Biểu quyết cần bỏ phiếu', ketQua: duLieuViec['bieu-quyet'] },
     { id: 'bau-chon', ten: 'Bầu chọn cần tham gia', ketQua: duLieuViec['bau-chon'] },
@@ -67,9 +67,15 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
       ten: 'Cuộc họp cần chuẩn bị',
       ketQua: duLieuViec['cuoc-hop-duoc-giao'],
     },
-  ].filter((muc) => cacMucXuLy.includes(muc.id))
-
-  const dangCho = mucXuLy.filter(({ ketQua }) => ketQua?.hoSo?.length || !ketQua || ketQua.loi)
+  ]
+  const mucXuLy = []
+  const dangCho = []
+  for (const viec of cacViec) {
+    if (!cacMucXuLy.includes(viec.id)) continue
+    mucXuLy.push(viec)
+    const ketQua = viec.ketQua
+    if (!ketQua || ketQua.loi || ketQua.hoSo?.length) dangCho.push(viec)
+  }
   const hienThi = xemTatCa ? mucXuLy : dangCho
 
   if (!mucXuLy.length) return null

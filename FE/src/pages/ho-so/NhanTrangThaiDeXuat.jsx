@@ -4,6 +4,7 @@ const MAU_TRANG_THAI = {
   CHO_TIEP_NHAN: 'bg-amber-50 text-amber-900',
   DANG_CHUAN_BI: 'bg-amber-50 text-amber-900',
   CHO_GUI_CAP_TREN: 'bg-blue-50 text-blue-800',
+  CHO_DUYET: 'bg-amber-50 text-amber-900',
   DA_DUYET: 'bg-green-50 text-green-800',
   DANG_DIEN_RA: 'bg-green-50 text-green-800',
   TRA_LAI: 'bg-amber-50 text-amber-900',

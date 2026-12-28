@@ -14,12 +14,7 @@ import GiaHanCuocHop from './GiaHanCuocHop.jsx'
 import { TrinhChieu, TyLeTrucTiep } from './DieuHanhTrucTiep.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left.mjs'
-import Award from 'lucide-react/dist/esm/icons/award.mjs'
-import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
-import FileSignature from 'lucide-react/dist/esm/icons/file-signature.mjs'
-import NotebookPen from 'lucide-react/dist/esm/icons/notebook-pen.mjs'
-import Users from 'lucide-react/dist/esm/icons/users.mjs'
-import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
+import { taoDieuHuong } from './mucPhongHop.js'
 import { ketThucCuocHop } from '../../api/dieuHanhApi.js'
 import { layPhongHop, thamGiaCuocHop } from '../../api/thanhVienCuocHopApi.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
@@ -28,15 +23,6 @@ import TheoDoiTyLeThamDu from '../loi-moi/TheoDoiTyLeThamDu.jsx'
 const LOP_NUT =
   'rounded-lg bg-blue-800 phong-toi:bg-phong-nut px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 phong-toi:enabled:hover:bg-phong-nut-hover disabled:opacity-60'
 
-const CAC_MUC = [
-  { id: 'noi-dung', ten: 'Tổng quan', Icon: CalendarDays },
-  { id: 'ghi-chu', ten: 'Sổ thư ký', Icon: NotebookPen },
-  { id: 'diem-danh', ten: 'Điểm danh', tacVuChuTri: 'Xem điểm danh', Icon: Users },
-  { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
-  { id: 'bau-chon', ten: 'Bầu chọn', tacVuChuTri: 'Quản lý bầu chọn', Icon: Award },
-  { id: 'nghi-quyet', ten: 'Nghị quyết', tacVuChuTri: 'Quản lý nghị quyết', Icon: FileSignature },
-  { id: 'tai-lieu', ten: 'Hồ sơ và tài liệu', Icon: FileSignature },
-]
 /** Màn hình bao quanh các khu vực điều hành và tài liệu của một phòng họp. */
 export default function PhongCuocHop({
   cuocHopId,
@@ -137,45 +123,22 @@ export default function PhongCuocHop({
     lanTai,
   })
 
-  const cacMuc = hop
-    ? CAC_MUC.filter(({ id }) => {
-        if (chiXemHoSo) return id === 'tai-lieu'
-        if (id === 'ghi-chu') return laThuKy && dangHop
-        if (id === 'diem-danh') return laNguoiDieuHanh
-        if (id === 'bieu-quyet') return laChuTri || coMat
-        if (id === 'bau-chon') return laNguoiDieuHanh || coMat
-        if (id === 'nghi-quyet') return laNguoiDieuHanh || coMat
-        return true
-      })
-    : []
-  const mucHienTai =
-    cacMuc.find(({ id }) => id === muc) ??
-    CAC_MUC.find(
-      ({ id }) => id === (chiXemHoSo ? 'tai-lieu' : laThuKy && dangHop ? 'diem-danh' : 'noi-dung'),
-    )
+  const { cacMuc, cacNhom, mucQuyetDinh, mucHienTai, nhomHienTai } = taoDieuHuong(muc, {
+    daTai: Boolean(hop),
+    chiXemHoSo,
+    laThuKy,
+    laChuTri,
+    dangHop,
+    coMat,
+  })
   const IconMuc = mucHienTai.Icon
   const cheDoSoTay = mucHienTai.id === 'ghi-chu' && laThuKy && dangHop && !chiXemHoSo
   const hienThanhVien = thongKe && ['noi-dung', 'bieu-quyet', 'bau-chon'].includes(mucHienTai.id)
 
-  const mucQuyetDinh = cacMuc.filter((m) => ['bieu-quyet', 'bau-chon', 'nghi-quyet'].includes(m.id))
-  const cacNhom = cacMuc.filter((m) => !mucQuyetDinh.includes(m))
-  if (mucQuyetDinh.length)
-    cacNhom.splice(
-      cacNhom.findIndex((m) => m.id === 'tai-lieu'),
-      0,
-      { id: 'quyet-dinh', ten: 'Biểu quyết & bầu chọn', Icon: Vote },
-    )
-  const nhomHienTai = mucQuyetDinh.some((m) => m.id === mucHienTai.id)
-    ? 'quyet-dinh'
-    : mucHienTai.id
   function chonNhom(id) {
-    chonMuc(
-      id === 'quyet-dinh'
-        ? nhomHienTai === 'quyet-dinh'
-          ? mucHienTai.id
-          : mucQuyetDinh[0].id
-        : id,
-    )
+    if (id !== 'quyet-dinh') return chonMuc(id)
+    if (nhomHienTai === 'quyet-dinh') return chonMuc(mucHienTai.id)
+    chonMuc(mucQuyetDinh[0].id)
   }
 
   // Lưu tọa độ cuộn khi đổi mục; quay lại mục dài không phải cuộn lại từ đầu.

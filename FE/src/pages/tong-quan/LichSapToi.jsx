@@ -5,10 +5,14 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 export default function LichSapToi({ duLieu, onXemLich }) {
   const { loi, hienTai } = duLieu
   const lich = useMemo(() => {
-    return duLieu.lich
-      ?.filter((m) => m.trangThai === 'DA_XAC_NHAN' && Date.parse(m.thoiGianBatDau) >= hienTai)
-      .sort((a, b) => Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau))
-      .slice(0, 3)
+    if (!duLieu.lich) return null
+    const sapToi = []
+    for (const muc of duLieu.lich) {
+      if (muc.trangThai === 'DA_XAC_NHAN' && Date.parse(muc.thoiGianBatDau) >= hienTai)
+        sapToi.push(muc)
+    }
+    sapToi.sort((a, b) => Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau))
+    return sapToi.slice(0, 3)
   }, [duLieu.lich, hienTai])
 
   return (

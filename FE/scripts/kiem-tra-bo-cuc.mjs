@@ -59,7 +59,24 @@ try {
   const title = renderToStaticMarkup(React.createElement(TieuDe, { nguoiDung, coLichHop: true }))
   assert.match(title, /Xin chào, Nguyễn Thị Minh/)
   assert.match(title, /Mở lịch họp/)
-  console.log('4 kiểm tra render thành công: lịch, quyền, điều hướng, lời chào.')
+  const { default: XemThu } = await vite.ssrLoadModule('/xem-thu/XemThu.jsx')
+  const mau = renderToStaticMarkup(React.createElement(XemThu))
+  assert.match(mau, /Hồ sơ gần đây/)
+  assert.match(mau, /Chờ lãnh đạo duyệt/)
+  assert.match(mau, /Mở kết luận/)
+  assert.doesNotMatch(mau, /data-jsx=/)
+  const { default: DanhSach } = await vite.ssrLoadModule('/src/pages/ho-so/DanhSachHoSo.jsx')
+  const trong = renderToStaticMarkup(
+    React.createElement(DanhSach, {
+      danhSach: [],
+      boLoc: { tuKhoa: '', trangThai: '', khoangNgay: {} },
+    }),
+  )
+  assert.match(trong, /Chưa có đề xuất cuộc họp/)
+  assert.doesNotMatch(trong, /Xóa bộ lọc/)
+  console.log(
+    '6 kiểm tra render thành công gồm lịch, quyền, điều hướng, lời chào, tổng quan và hồ sơ trống.',
+  )
 } finally {
   await vite.close()
 }

@@ -15,7 +15,8 @@ const luaChon = {
 }
 
 function BangThongKe({ tieuDe, duLieu }) {
-  const tong = duLieu.reduce((sum, [, so]) => sum + so, 0)
+  let tong = 0
+  for (const [, so] of duLieu) tong += so
   return (
     <section className="em-report-breakdown min-w-0">
       <h3 className="mb-2 font-semibold text-slate-800">{tieuDe}</h3>
