@@ -109,10 +109,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
   const [locHieuLuc, setLocHieuLuc] = useState('')
   const daLoc = danhSach?.filter(
     (muc) =>
-      khopTuKhoa(
-        [muc.hieuLuc?.tieuDe ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '),
-        tuKhoa,
-      ) &&
+      khopTuKhoa([muc.hieuLuc?.tieuDe ?? muc.tieuDe, muc.tieuDeCuocHop], tuKhoa) &&
       khopKhoangNgay(muc.ngayPhatHanh, khoangNgay) &&
       (!locHieuLuc || muc.hieuLuc?.trangThai === locHieuLuc),
   )

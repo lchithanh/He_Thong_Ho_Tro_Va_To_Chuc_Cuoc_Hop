@@ -4,12 +4,14 @@ const bang = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 
 function xml(x) {
   // XML 1.0 không cho phép các ký tự điều khiển này.
-  return String(x ?? '')
-    // oxlint-disable-next-line no-control-regex
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
+  return (
+    String(x ?? '')
+      // oxlint-disable-next-line no-control-regex
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  )
 }
 
 // Dùng inlineStr để Excel không diễn giải nội dung người dùng nhập thành công thức.
@@ -79,16 +81,12 @@ export async function excel(bc, nhan) {
     <Relationship Id="r1" Type="${ns}/worksheet" Target="worksheets/sheet1.xml"/>
     <Relationship Id="r2" Type="${ns}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
   )
-  const tongHop = [
-    [tieuDe],
-    [nhan],
-    [bc.ghiChu],
-    [],
-    ['Chỉ tiêu', 'Giá trị'],
-    ...bc.so,
-    [],
-    ...cacBang(bc).flatMap(([ten, duLieu]) => [[ten, 'Số hồ sơ'], ...duLieu, []]),
-  ]
+  const tongHop = [[tieuDe], [nhan], [bc.ghiChu], [], ['Chỉ tiêu', 'Giá trị'], ...bc.so, []]
+  for (const [ten, duLieu] of cacBang(bc)) {
+    tongHop.push([ten, 'Số hồ sơ'])
+    for (const dong of duLieu) tongHop.push(dong)
+    tongHop.push([])
+  }
   file.file('xl/worksheets/sheet1.xml', trang(tongHop, [42, 22]))
   file.file(
     'xl/worksheets/sheet2.xml',

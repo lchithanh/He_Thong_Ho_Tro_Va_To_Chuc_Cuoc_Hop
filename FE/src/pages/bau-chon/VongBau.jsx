@@ -23,6 +23,14 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
     : cuTriIds.filter((id) => thanhVien.some((nguoi) => nguoi.nguoiDungId === id))
   const { vong, ungVien, duocBoPhieu, daBoPhieu } = muc
   const { vongBauId, soVong, soNguoiDuocChon, soLuaChonMoiPhieu, trangThai } = vong
+  const dongPhieu = []
+  let soDaChon = 0
+  let nhieuLuotNhat = 0
+  for (const nguoi of ungVien) {
+    nhieuLuotNhat = Math.max(nhieuLuotNhat, nguoi.soLuotChon ?? 0)
+    if (nguoi.ketQua === 'DUOC_CHON') soDaChon++
+    if (nguoi.ketQua === 'DONG_PHIEU') dongPhieu.push(nguoi.hoTen)
+  }
   const gioiHan = vong.kieuLuaChon === 'FREE' ? ungVien.length : soLuaChonMoiPhieu
   const phieuHopLe = kiemTraPhieuHopLe(daChon.length, gioiHan, vong.kieuLuaChon)
   const coTheBoPhieu =
@@ -42,7 +50,7 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
   }
   const soCuTri = muc.thongKe?.soCuTri
   const soDaBoPhieu = muc.thongKe?.soDaBoPhieu
-  const soPhieu = soDaBoPhieu ?? Math.max(0, ...ungVien.map((muc) => muc.soLuotChon ?? 0))
+  const soPhieu = soDaBoPhieu ?? nhieuLuotNhat
   return (
     <section
       id={`bau-chon-${vongBauId}`}
@@ -70,18 +78,8 @@ function VongBau({ muc, thanhVien, laChuTri, lanBauPhu, vongPhuId, dangGui, gui,
       )}
       {trangThai === 'CHO_PHAN_DINH' && (
         <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>
-            Cần bầu phụ ·{' '}
-            {Math.max(0, soNguoiDuocChon - ungVien.filter((u) => u.ketQua === 'DUOC_CHON').length)}{' '}
-            suất còn lại
-          </strong>
-          <p>
-            Chỉ các ứng viên đồng phiếu ở vị trí quyết định:{' '}
-            {ungVien
-              .filter((u) => u.ketQua === 'DONG_PHIEU')
-              .map((u) => u.hoTen)
-              .join(', ')}
-          </p>
+          <strong>Cần bầu phụ · {Math.max(0, soNguoiDuocChon - soDaChon)} suất còn lại</strong>
+          <p>Chỉ các ứng viên đồng phiếu ở vị trí quyết định: {dongPhieu.join(', ')}</p>
           {vongPhuId && (
             <button
               type="button"

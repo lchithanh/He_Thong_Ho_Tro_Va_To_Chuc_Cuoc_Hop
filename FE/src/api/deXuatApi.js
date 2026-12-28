@@ -62,7 +62,7 @@ export async function taoDeXuatCuocHop(duLieu, token, tep = []) {
   if (tep.length) {
     const body = new FormData()
     body.append('duLieu', new Blob([JSON.stringify(duLieu)], { type: 'application/json' }))
-    tep.forEach((file) => body.append('tep', file))
+    for (const file of tep) body.append('tep', file)
     tuyChon = { token, method: 'POST', data: body }
   }
 

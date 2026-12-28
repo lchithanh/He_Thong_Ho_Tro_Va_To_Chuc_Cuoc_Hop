@@ -113,9 +113,11 @@ export function LichThang({
 }
 
 export function LichDanhSach({ ngayHienThi, lichTungNgay, bayGio, onXemLich, onMoDeXuat }) {
-  const ngayCoLich = ngayHienThi
-    .map((ngay, i) => ({ ngay, ds: lichTungNgay[i] }))
-    .filter((m) => m.ds.length)
+  const ngayCoLich = []
+  for (let i = 0; i < ngayHienThi.length; i++) {
+    const ds = lichTungNgay[i]
+    if (ds.length) ngayCoLich.push({ ngay: ngayHienThi[i], ds })
+  }
   if (!ngayCoLich.length)
     return (
       <div className="p-8 text-center text-sm text-slate-500">

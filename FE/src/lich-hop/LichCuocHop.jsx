@@ -47,28 +47,21 @@ export default function LichCuocHop({
   const vungChiTiet = useRef(null)
   const ngayHienThi = danhSachNgayLich(ngayChon, cheDo)
   const tuKhoaChuan = chuanHoaTimKiem(tuKhoa)
-  const cacPhong = [...new Set((danhSach ?? []).map((l) => l.tenPhongHop).filter(Boolean))].sort(
-    (a, b) => a.localeCompare(b, 'vi'),
-  )
-  const cacTrangThai = [
-    ...new Set([
-      'DE_XUAT',
-      'DA_XAC_NHAN',
-      'TU_CHOI',
-      'DA_HUY',
-      'THAY_THE',
-      ...(danhSach ?? []).map((lich) => lich.trangThai).filter(Boolean),
-    ]),
-  ]
-  const danhSachLoc = (danhSach ?? []).filter(
-    (lich) =>
-      (!khoangNgay || khopKhoangNgay(lich.thoiGianBatDau, khoangNgay)) &&
-      (!phongLoc || lich.tenPhongHop === phongLoc) &&
-      (!trangThaiLoc || lich.trangThai === trangThaiLoc) &&
-      chuanHoaTimKiem(
-        [lich.tieuDeCuocHop, lich.tenPhongHop, lich.tenNguoiDeXuat].join(' '),
-      ).includes(tuKhoaChuan),
-  )
+  const tenPhong = new Set()
+  const trangThai = new Set(['DE_XUAT', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_HUY', 'THAY_THE'])
+  const danhSachLoc = []
+  for (const lich of danhSach ?? []) {
+    // Lấy lựa chọn từ toàn bộ lịch để luôn có thể chuyển sang phòng khác.
+    if (lich.tenPhongHop) tenPhong.add(lich.tenPhongHop)
+    if (lich.trangThai) trangThai.add(lich.trangThai)
+    if (khoangNgay && !khopKhoangNgay(lich.thoiGianBatDau, khoangNgay)) continue
+    if (phongLoc && lich.tenPhongHop !== phongLoc) continue
+    if (trangThaiLoc && lich.trangThai !== trangThaiLoc) continue
+    const thongTin = [lich.tieuDeCuocHop, lich.tenPhongHop, lich.tenNguoiDeXuat].join(' ')
+    if (chuanHoaTimKiem(thongTin).includes(tuKhoaChuan)) danhSachLoc.push(lich)
+  }
+  const cacPhong = [...tenPhong].sort((a, b) => a.localeCompare(b, 'vi'))
+  const cacTrangThai = [...trangThai]
   const ngayCanHienThi =
     cheDo === 'thang' && boCuc === 'danh-sach'
       ? ngayHienThi.filter((n) => n.getMonth() === ngayChon.getMonth())
@@ -83,21 +76,22 @@ export default function LichCuocHop({
       : cheDo === 'ngay'
         ? ngayChon.toLocaleDateString('vi-VN')
         : NGAY_THANG.format(ngayHienThi[0]) + ' – ' + ngayHienThi.at(-1).toLocaleDateString('vi-VN')
-  const lichTrongKhoang = [
-    ...new Map(
-      lichTungNgay.flatMap((ds, i) =>
-        cheDo === 'thang' && ngayCanHienThi[i].getMonth() !== ngayChon.getMonth()
-          ? []
-          : ds.map(({ lich }) => [lich.lichHopId, lich]),
-      ),
-    ).values(),
-  ]
-  const soCuocHop = lichTrongKhoang.length
+  // Một lịch kéo dài qua nhiều ngày chỉ được tính một lần.
+  const lichTheoId = new Map()
+  for (const [i, trongNgay] of lichTungNgay.entries()) {
+    if (cheDo === 'thang' && ngayCanHienThi[i].getMonth() !== ngayChon.getMonth()) continue
+    for (const { lich } of trongNgay) lichTheoId.set(lich.lichHopId, lich)
+  }
+  const soCuocHop = lichTheoId.size
   const coBoLoc = Boolean(
     tuKhoa || phongLoc || trangThaiLoc || khoangNgay?.tuNgay || khoangNgay?.denNgay,
   )
-  const soDaXacNhan = lichTrongKhoang.filter((lich) => lich.trangThai === 'DA_XAC_NHAN').length
-  const soDeXuat = lichTrongKhoang.filter((lich) => lich.trangThai === 'DE_XUAT').length
+  let soDaXacNhan = 0
+  let soDeXuat = 0
+  for (const lich of lichTheoId.values()) {
+    if (lich.trangThai === 'DA_XAC_NHAN') soDaXacNhan++
+    if (lich.trangThai === 'DE_XUAT') soDeXuat++
+  }
 
   function doiKhoangNgay(moc) {
     setLichDangXemId(null)

@@ -56,7 +56,7 @@ export function useTaiThongBao({
         do {
           duLieu = await taiTrangHopThu(token, nhomId, trang, controller.signal)
           if (controller.signal.aborted) return
-          duLieu.danhSach.forEach((muc) => mucTheoId.set(muc.id, muc))
+          for (const muc of duLieu.danhSach) mucTheoId.set(muc.id, muc)
           trang++
         } while (duLieu.conTrang && duLieu.danhSach.length > 0)
         setHopThu({ token, nhomId, danhSach: [...mucTheoId.values()] })

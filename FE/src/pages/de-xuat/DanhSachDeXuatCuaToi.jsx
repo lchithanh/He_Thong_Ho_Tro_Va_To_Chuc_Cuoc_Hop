@@ -67,7 +67,7 @@ export default function DanhSachDeXuatCuaToi({
     ({ muc, trangThai }) =>
       khopTrangThai(boLoc, trangThai) &&
       khopKhoangNgay(muc.ngayTao, khoangNgay) &&
-      khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri].filter(Boolean).join(' '), tuKhoa),
+      khopTuKhoa([muc.tieuDe, muc.tenPhongBanChuTri], tuKhoa),
   )
 
   return (

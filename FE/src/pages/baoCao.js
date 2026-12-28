@@ -7,14 +7,17 @@ export function khoang(ngay, ky) {
   const thang = Number(ngay.slice(5, 7))
   const buoc = { thang: 1, quy: 3, nam: 12 }[ky]
   const dau = Math.floor((thang - 1) / buoc) * buoc
-  return [new Date(Date.UTC(nam, dau, 1)), new Date(Date.UTC(nam, dau + buoc, 0))].map((d) =>
-    d.toISOString().slice(0, 10),
-  )
+  const ngayDau = new Date(Date.UTC(nam, dau, 1))
+  const ngayCuoi = new Date(Date.UTC(nam, dau + buoc, 0))
+  return [ngayDau.toISOString().slice(0, 10), ngayCuoi.toISOString().slice(0, 10)]
 }
 
-function dem(ds) {
-  const bang = new Map()
-  for (const k of ds) bang.set(k || 'Chưa xác định', (bang.get(k || 'Chưa xác định') ?? 0) + 1)
+function tangSoLuong(bang, ten) {
+  const nhan = ten || 'Chưa xác định'
+  bang.set(nhan, (bang.get(nhan) ?? 0) + 1)
+}
+
+function xepTheoSoLuong(bang) {
   return [...bang].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi'))
 }
 
@@ -29,35 +32,51 @@ const truongVaiTro = {
 }
 
 export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {}) {
-  const doi = new Set(
-    lich?.filter((l) => l.laLichDoi && l.trangThai === 'DA_XAC_NHAN').map((l) => l.cuocHopId),
-  )
+  const doi = new Set()
   const theoLich = boLoc.mocNgay === 'lich'
   const lichTheoHop = new Map()
   for (const l of lich ?? []) {
-    if (l.trangThai !== 'DA_XAC_NHAN' || !l.thoiGianBatDau) continue
+    if (l.trangThai !== 'DA_XAC_NHAN') continue
+    if (l.laLichDoi) doi.add(l.cuocHopId)
+    if (!l.thoiGianBatDau) continue
     const cu = lichTheoHop.get(l.cuocHopId)
     if (!cu || (l.lichHopId ?? 0) > (cu.lichHopId ?? 0)) lichTheoHop.set(l.cuocHopId, l)
   }
   const ngayBaoCao = (h) =>
     (theoLich ? lichTheoHop.get(h.cuocHopId)?.thoiGianBatDau : h.ngayTao)?.slice(0, 10)
-  const chon = (ds || []).filter((h) => {
-    const ngay = ngayBaoCao(h)
-    if (theoLich && !ngay) return false
-    const trangThai = layNhanTrangThaiHoSo(h)
-    return (
-      (!tu || (ngay >= tu && ngay <= den)) &&
-      (!pb || phong(h) === pb) &&
-      (!truong || (id != null && h[truong] === id)) &&
-      (!boLoc.trangThai || trangThai === boLoc.trangThai) &&
-      (!boLoc.phamVi || h.phamViCuocHop === boLoc.phamVi) &&
-      (!boLoc.loaiHinh || h.loaiHinh === boLoc.loaiHinh)
-    )
-  })
+  const dong = []
+  const theoTrangThai = new Map()
+  const theoPhong = new Map()
+  const theoPhamVi = new Map()
+  const theoLoaiHinh = new Map()
   let moi = 0,
     co = 0,
     mau = 0
-  const dong = chon.map((h) => {
+  let daHuy = 0,
+    daKetThuc = 0,
+    dangDienRa = 0,
+    daDoiLich = 0
+
+  for (const h of ds || []) {
+    const ngay = ngayBaoCao(h)
+    if (theoLich && !ngay) continue
+    if (tu && !(ngay >= tu && ngay <= den)) continue
+    if (pb && phong(h) !== pb) continue
+    if (truong && (id == null || h[truong] !== id)) continue
+    if (boLoc.phamVi && h.phamViCuocHop !== boLoc.phamVi) continue
+    if (boLoc.loaiHinh && h.loaiHinh !== boLoc.loaiHinh) continue
+    const ma = layNhanTrangThaiHoSo(h)
+    if (boLoc.trangThai && ma !== boLoc.trangThai) continue
+
+    if (ma === 'DA_KET_THUC') daKetThuc++
+    if (ma === 'DANG_DIEN_RA') dangDienRa++
+    if (ma === 'DA_HUY') daHuy++
+    if (doi.has(h.cuocHopId)) daDoiLich++
+    tangSoLuong(theoTrangThai, TEN_TRANG_THAI[ma] || ma)
+    tangSoLuong(theoPhong, phong(h))
+    tangSoLuong(theoPhamVi, tenPhamVi(h.phamViCuocHop))
+    tangSoLuong(theoLoaiHinh, tenLoaiHinh(h.loaiHinh))
+
     const n = h.tongMoiKhiBatDau,
       c = h.coMatKhiBatDau
     const du = Number.isInteger(n) && n > 0 && Number.isInteger(c) && c >= 0 && c <= n
@@ -66,11 +85,10 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
       co += c
       mau++
     }
-    const ma = layNhanTrangThaiHoSo(h)
-    return [
+    dong.push([
       h.maCuocHop || '#' + h.cuocHopId,
       h.tieuDe || 'Chưa có tiêu đề',
-      ngayBaoCao(h) || '—',
+      ngay || '—',
       phong(h),
       tenPhamVi(h.phamViCuocHop),
       tenLoaiHinh(h.loaiHinh),
@@ -78,33 +96,31 @@ export function tongHop(ds, lich, [tu, den], pb, truong, id, vaiTro, boLoc = {})
       du ? c : '—',
       du ? n : '—',
       !lich ? '—' : doi.has(h.cuocHopId) ? 'Có' : 'Không',
-    ]
-  })
+    ])
+  }
   const tyLe = moi
     ? (co / moi).toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 })
     : '—'
   const so = [
     ['Tổng hồ sơ', dong.length],
-    ['Đã kết thúc', chon.filter((h) => layNhanTrangThaiHoSo(h) === 'DA_KET_THUC').length],
-    ['Đang diễn ra', chon.filter((h) => layNhanTrangThaiHoSo(h) === 'DANG_DIEN_RA').length],
-    ['Đã hủy', chon.filter((h) => layNhanTrangThaiHoSo(h) === 'DA_HUY').length],
-    ['Đã dời lịch', lich ? dong.filter((d) => d[9] === 'Có').length : '—'],
+    ['Đã kết thúc', daKetThuc],
+    ['Đang diễn ra', dangDienRa],
+    ['Đã hủy', daHuy],
+    ['Đã dời lịch', lich ? daDoiLich : '—'],
     ['Lượt có mặt', moi ? co : '—'],
     ['Lượt được mời khi bắt đầu', moi || '—'],
     ['Tỷ lệ tham dự', tyLe],
   ]
   if (truong && id != null) {
-    so.push([truongVaiTro[truong] || 'Theo vai trò đã chọn', chon.length])
+    so.push([truongVaiTro[truong] || 'Theo vai trò đã chọn', dong.length])
   }
   return {
     so,
     dong,
-    trangThai: dem(
-      chon.map((h) => TEN_TRANG_THAI[layNhanTrangThaiHoSo(h)] || layNhanTrangThaiHoSo(h)),
-    ),
-    phongBan: dem(chon.map(phong)),
-    phamVi: dem(chon.map((h) => tenPhamVi(h.phamViCuocHop))),
-    loaiHinh: dem(chon.map((h) => tenLoaiHinh(h.loaiHinh))),
+    trangThai: xepTheoSoLuong(theoTrangThai),
+    phongBan: xepTheoSoLuong(theoPhong),
+    phamVi: xepTheoSoLuong(theoPhamVi),
+    loaiHinh: xepTheoSoLuong(theoLoaiHinh),
     cot: [
       'Mã hồ sơ',
       'Cuộc họp',

@@ -49,10 +49,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
   }, [dichThongBao?.cuocHopId, dichThongBao?.id])
   const daLoc = ketQua?.danhSach.filter(
     (hop) =>
-      khopTuKhoa(
-        [hop.tieuDe, hop.ma, hop.chuTri, hop.tenVanBan].filter(Boolean).join(' '),
-        tuKhoa,
-      ) &&
+      khopTuKhoa([hop.tieuDe, hop.ma, hop.chuTri, hop.tenVanBan], tuKhoa) &&
       khopKhoangNgay(hop.ketThuc, khoangNgay) &&
       (!boLoc ||
         (boLoc === 'thuHoi'

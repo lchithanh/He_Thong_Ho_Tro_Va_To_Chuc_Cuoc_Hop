@@ -81,8 +81,15 @@ export function useSoViecChoXuLy(token, cacMuc) {
     'ket-luan-phat-hanh': loc('ket-luan', (muc) => muc.trangThai === 'DA_DUYET'),
   }
   const dem = (muc) => duLieu[muc]?.hoSo?.length
-  const tong = (...muc) =>
-    muc.some((id) => dem(id) == null) ? undefined : muc.reduce((so, id) => so + dem(id), 0)
+  function tong(...cacMuc) {
+    let soViec = 0
+    for (const id of cacMuc) {
+      const soLuong = dem(id)
+      if (soLuong == null) return undefined
+      soViec += soLuong
+    }
+    return soViec
+  }
   return {
     hoSoDuocXem: nguon['de-xuat']?.hoSo ?? [],
     duLieu,

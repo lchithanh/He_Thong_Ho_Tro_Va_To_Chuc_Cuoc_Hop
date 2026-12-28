@@ -33,8 +33,12 @@ export default function SoSanhPhienBan({ phienBan }) {
       </select>
     </label>
   )
-  const them = dong.filter((d) => d.loai === 'them').length,
-    xoa = dong.filter((d) => d.loai === 'xoa').length
+  let them = 0
+  let xoa = 0
+  for (const muc of dong) {
+    if (muc.loai === 'them') them++
+    if (muc.loai === 'xoa') xoa++
+  }
   return (
     <div className="rounded-lg border border-slate-200 p-3 space-y-3">
       <h5 className="font-semibold">So sánh nội dung</h5>

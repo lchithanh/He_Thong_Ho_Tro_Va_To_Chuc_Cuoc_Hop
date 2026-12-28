@@ -112,14 +112,14 @@ export default function TongQuanQuanTri({ token, onChonMuc }) {
       const moi = {}
       const loiTai = []
       const loiIds = []
-      ketQua.forEach((muc, index) => {
+      for (const [index, muc] of ketQua.entries()) {
         const { id, ten } = DANH_MUC[index]
         if (muc.status === 'fulfilled') moi[id] = muc.value
         else {
           loiTai.push(ten.toLocaleLowerCase('vi'))
           loiIds.push(id)
         }
-      })
+      }
       setDuLieu((cu) => ({ ...cu, ...moi }))
       setLoi(
         loiTai.length ? `Chưa tải được ${loiTai.join(', ')}. Số liệu cũ được giữ lại nếu có.` : '',

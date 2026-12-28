@@ -42,7 +42,7 @@ export default function SongGhiAm({ stream, tamDung }) {
         pen.strokeStyle = '#0d9488'
         pen.lineWidth = 2
         pen.beginPath()
-        data.forEach((n, i) => pen.lineTo(i, 32 + (n - 128) * 0.65))
+        for (let i = 0; i < data.length; i++) pen.lineTo(i, 32 + (data[i] - 128) * 0.65)
         pen.stroke()
         frame = requestAnimationFrame(draw)
       }

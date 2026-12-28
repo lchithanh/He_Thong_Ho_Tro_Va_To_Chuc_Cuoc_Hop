@@ -15,7 +15,7 @@ export default function BienBanChoPhatHanh({ dichThongBao, token }) {
   const [khoangNgay, setKhoangNgay] = useState({})
   const daLoc = uuTienCuocHop(danhSach, dichThongBao?.cuocHopId)?.filter(
     (muc) =>
-      khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa) &&
+      khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop], tuKhoa) &&
       khopKhoangNgay(muc.ngayDuyet, khoangNgay),
   )
   const [dangMo, setDangMo] = useState({})

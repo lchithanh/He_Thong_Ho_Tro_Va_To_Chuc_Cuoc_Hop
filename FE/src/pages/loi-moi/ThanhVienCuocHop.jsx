@@ -83,10 +83,7 @@ export default function ThanhVienCuocHopThuKy({
   )
   const ketQuaTim = nguoiCoTheMoi?.filter(
     (nguoi) =>
-      khopTuKhoa(
-        [nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan].filter(Boolean).join(' '),
-        tuKhoa,
-      ) &&
+      khopTuKhoa([nguoi.hoTen, nguoi.chucVu, nguoi.tenPhongBan], tuKhoa) &&
       (!locLoaiMoi || (nguoi.loaiThamDuDeXuat ?? 'BO_SUNG') === locLoaiMoi) &&
       Object.entries(locNguoiMoi).every(([khoa, giaTri]) => !giaTri || nguoi[khoa] === giaTri),
   )

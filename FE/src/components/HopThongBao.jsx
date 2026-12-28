@@ -69,7 +69,7 @@ export default function HopThongBao({ token, nhomId, onMoLienQuan, hienThongBaoB
   const { soLuong, ketQua } = useMemo(() => {
     const dem = Object.fromEntries(NHOM.map(([ma]) => [ma, 0]))
     const ketQua = (danhSach ?? []).filter((muc) => {
-      if (!khopTuKhoa([muc.tieuDe, muc.noiDung].filter(Boolean).join(' '), tuKhoa)) return false
+      if (!khopTuKhoa([muc.tieuDe, muc.noiDung], tuKhoa)) return false
       const nhom = nhomThongBao(muc)
       dem['tat-ca']++
       dem[nhom]++

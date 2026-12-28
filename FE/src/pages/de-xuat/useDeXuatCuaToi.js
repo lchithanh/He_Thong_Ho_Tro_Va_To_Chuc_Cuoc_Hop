@@ -200,7 +200,9 @@ export function useDeXuatCuaToi({ token, nguoiDung }) {
         ds.push(tep)
       }
     }
-    if (ds.reduce((tong, tep) => tong + tep.size, 0) >= DUNG_LUONG_TOI_DA_GOI_GUI) {
+    let tongDungLuong = 0
+    for (const tep of ds) tongDungLuong += tep.size
+    if (tongDungLuong >= DUNG_LUONG_TOI_DA_GOI_GUI) {
       setLoi('Tổng dung lượng các tệp phải dưới 12 MB vì yêu cầu gửi kèm thông tin đề xuất.')
       return
     }

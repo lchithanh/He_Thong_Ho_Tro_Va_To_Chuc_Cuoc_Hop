@@ -1,23 +1,26 @@
 export function dongHo(ms) {
   if (!Number.isFinite(ms)) return '—'
   const s = Math.max(0, Math.floor(ms / 1000))
-  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
-    .map((v) => String(v).padStart(2, '0'))
-    .join(':')
+  const gio = Math.floor(s / 3600)
+  const phut = Math.floor(s / 60) % 60
+  const giay = s % 60
+  const haiSo = (so) => String(so).padStart(2, '0')
+  return haiSo(gio) + ':' + haiSo(phut) + ':' + haiSo(giay)
 }
 
 export function mocThamDu(ds = []) {
-  return ds
-    .flatMap((tv) =>
-      [
-        [tv.thoiGianTuDiemDanh, 'Tự điểm danh'],
-        [tv.thoiGianDiemDanh !== tv.thoiGianTuDiemDanh && tv.thoiGianDiemDanh, 'Điểm danh'],
-        [tv.thoiGianRoiCuocHop, 'Rời họp'],
-      ]
-        .filter(([luc]) => luc && Number.isFinite(Date.parse(luc)))
-        .map(([luc, ten]) => ({ luc, ten, hoTen: tv.hoTen })),
-    )
-    .sort((a, b) => Date.parse(b.luc) - Date.parse(a.luc))
+  const lichSu = []
+  function themMoc(luc, ten, hoTen) {
+    if (luc && Number.isFinite(Date.parse(luc))) lichSu.push({ luc, ten, hoTen })
+  }
+  for (const tv of ds) {
+    themMoc(tv.thoiGianTuDiemDanh, 'Tự điểm danh', tv.hoTen)
+    if (tv.thoiGianDiemDanh !== tv.thoiGianTuDiemDanh) {
+      themMoc(tv.thoiGianDiemDanh, 'Điểm danh', tv.hoTen)
+    }
+    themMoc(tv.thoiGianRoiCuocHop, 'Rời họp', tv.hoTen)
+  }
+  return lichSu.sort((a, b) => Date.parse(b.luc) - Date.parse(a.luc))
 }
 
 export function tyLeHop(bc) {
@@ -51,57 +54,75 @@ export function duLieuTyLeYeuCau(bc) {
 }
 
 /** Thành phần theo báo cáo máy chủ; bản ghi lời mời cũ không được dùng làm mẫu số. */
+function trangThaiHienDien(muc, thanhVien) {
+  if (muc.daCoMat) return 'CO_MAT'
+  if (thanhVien.thoiGianRoiCuocHop) return 'DA_ROI'
+  if (muc.trangThaiMoi === 'TU_CHOI' || thanhVien.trangThaiThamDu === 'VANG_MAT') return 'VANG_MAT'
+  return 'CHUA_DIEM_DANH'
+}
+
 export function danhSachDiemDanh(baoCao, danhSach = []) {
   if (!Array.isArray(baoCao?.danhSachThamDu)) return null
   const ds = Array.isArray(danhSach) ? danhSach : []
-  const byId = new Map(ds.map((tv) => [tv.nguoiDungId, tv]))
-  const dsNoiBo = baoCao.danhSachThamDu.filter((tv) => !tv.khachNgoai)
-  const ids = new Set(dsNoiBo.map((tv) => tv.id))
-  const hienHanh = dsNoiBo.map((muc) => {
-    const tv = byId.get(muc.id) || {}
-    const trangThai = muc.daCoMat
-      ? 'CO_MAT'
-      : tv.thoiGianRoiCuocHop
-        ? 'DA_ROI'
-        : muc.trangThaiMoi === 'TU_CHOI' || tv.trangThaiThamDu === 'VANG_MAT'
-          ? 'VANG_MAT'
-          : 'CHUA_DIEM_DANH'
-    return {
+  const theoId = new Map()
+  for (const thanhVien of ds) theoId.set(thanhVien.nguoiDungId, thanhVien)
+
+  const hienHanh = []
+  const ids = new Set()
+  for (const muc of baoCao.danhSachThamDu) {
+    if (muc.khachNgoai) continue
+    ids.add(muc.id)
+    const tv = theoId.get(muc.id) || {}
+    hienHanh.push({
       ...tv,
       nguoiDungId: muc.id,
       hoTen: muc.hoTen || tv.hoTen,
       vaiTroHienHanh: muc.vaiTro,
       loaiThamDu: muc.loaiThamDu,
       trangThaiMoi: muc.trangThaiMoi,
-      trangThaiHienDien: trangThai,
+      trangThaiHienDien: trangThaiHienDien(muc, tv),
       coTheDiemDanh: muc.coTheDiemDanh === true,
       hoatDong: muc.hoatDong === true,
       daCoMat: muc.daCoMat === true,
-    }
-  })
-  return { hienHanh, ngoaiThanhPhan: ds.filter((tv) => !ids.has(tv.nguoiDungId)) }
+    })
+  }
+  const ngoaiThanhPhan = []
+  for (const tv of ds) {
+    if (!ids.has(tv.nguoiDungId)) ngoaiThanhPhan.push(tv)
+  }
+  return { hienHanh, ngoaiThanhPhan }
 }
 
 export function tongHopDiemDanh(ds = []) {
-  const dem = (trangThai) => ds.filter((tv) => tv.trangThaiHienDien === trangThai).length
-  return {
-    tong: ds.length,
-    coMat: dem('CO_MAT'),
-    vangMat: dem('VANG_MAT'),
-    roiSom: dem('DA_ROI'),
-    chuaThamGia: dem('CHUA_DIEM_DANH'),
-    canDoiChieu: ds.filter(
-      (tv) => tv.coTheDiemDanh && tv.thoiGianTuDiemDanh && !tv.thoiGianDoiChieuDiemDanh,
-    ).length,
+  const dem = { tong: ds.length, coMat: 0, vangMat: 0, roiSom: 0, chuaThamGia: 0, canDoiChieu: 0 }
+  for (const tv of ds) {
+    switch (tv.trangThaiHienDien) {
+      case 'CO_MAT':
+        dem.coMat++
+        break
+      case 'VANG_MAT':
+        dem.vangMat++
+        break
+      case 'DA_ROI':
+        dem.roiSom++
+        break
+      case 'CHUA_DIEM_DANH':
+        dem.chuaThamGia++
+        break
+    }
+    if (tv.coTheDiemDanh && tv.thoiGianTuDiemDanh && !tv.thoiGianDoiChieuDiemDanh) dem.canDoiChieu++
   }
+  return dem
 }
 
 export function mocDenMuon(duKien, thucTe) {
-  const ds = [duKien, thucTe]
-    .filter(Boolean)
-    .map((v) => Date.parse(v))
-    .filter(Number.isFinite)
-  return ds.length ? Math.max(...ds) : null
+  let moc = null
+  for (const giaTri of [duKien, thucTe]) {
+    if (!giaTri) continue
+    const luc = Date.parse(giaTri)
+    if (Number.isFinite(luc) && (moc === null || luc > moc)) moc = luc
+  }
+  return moc
 }
 
 export function daDenMuon(tv, moc) {

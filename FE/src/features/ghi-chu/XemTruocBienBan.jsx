@@ -17,9 +17,16 @@ export default function XemTruocBienBan({
 }) {
   const [cheDo, setCheDo] = useState('goc')
   const nhom = nhomXemTruoc(danhSach ?? [])
-  const soYKien = nhom.reduce((sum, n) => sum + n.yKien.length, 0)
-  const soChot = nhom.reduce((sum, n) => sum + n.chot.length, 0)
-  const coMat = (thanhVien ?? []).filter((n) => n.trangThaiThamDu === 'CO_MAT').length
+  let soYKien = 0
+  let soChot = 0
+  for (const muc of nhom) {
+    soYKien += muc.yKien.length
+    soChot += muc.chot.length
+  }
+  let coMat = 0
+  for (const nguoi of thanhVien ?? []) {
+    if (nguoi.trangThaiThamDu === 'CO_MAT') coMat++
+  }
   const congCu = [
     ['bieu-quyet', 'Biểu quyết'],
     ['bau-chon', 'Bầu chọn'],

@@ -83,7 +83,8 @@ export default function TrangExcel({
     return <p className="p-4 text-sm text-slate-600">Tệp không có trang tính.</p>
   const trang = cacTrang[trangId] ?? cacTrang[0]
   const hang = trang.data.slice(0, SO_HANG_XEM)
-  const soCot = hang.reduce((lonNhat, dong) => Math.max(lonNhat, dong.length), 0)
+  let soCot = 0
+  for (const dong of hang) soCot = Math.max(soCot, dong.length)
   const cot = Array.from({ length: Math.min(soCot, SO_COT_XEM) }, (_, viTri) => viTri)
 
   return (

@@ -5,7 +5,6 @@ import Vote from 'lucide-react/dist/esm/icons/vote.mjs'
 import { useEffect, useState } from 'react'
 import { LocHoSo, NhanHoSo, TieuDeHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import {
-  khopTuKhoa,
   LOP_CHU_PHU,
   LOP_NUT_CHINH,
   LOP_NUT_PHU,
@@ -14,7 +13,7 @@ import {
 } from '../../components/giaoDienPhongHop.js'
 import ThePhienBieuQuyet from '../../components/ThePhienBieuQuyet.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import { khopKhoangNgay, soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
+import { soPhutGiuaHaiMoc } from '../../utils/thoiGianCuocHop.js'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
   layDanhSachBieuQuyetDaDongCuaToi,
@@ -22,19 +21,9 @@ import {
 } from '../../api/bieuQuyetApi.js'
 import KetQuaBieuQuyetThamDu from './KetQuaBieuQuyetThamDu.jsx'
 
-const LOC_PHIEN = [
-  ['', 'Tất cả', 'xanh'],
-  ['CAN_BO_PHIEU', 'Cần bỏ phiếu', 'vang'],
-  ['DANG_MO', 'Đang mở', 'vang'],
-  ['DA_DONG', 'Đã đóng', 'luc'],
-]
-
-const canBoPhieu = (muc) => muc.trangThai === 'DANG_MO' && muc.daBoPhieu === false
+import { danhSachPhien } from './danhSachPhien.js'
 
 const daXacMinhPhieu = (muc) => typeof muc.daBoPhieu === 'boolean'
-
-const khopLocPhien = (muc, loc) =>
-  !loc || (loc === 'CAN_BO_PHIEU' ? canBoPhieu(muc) : muc.trangThai === loc)
 
 const MAU_THE = {
   xanh: 'border-blue-200 bg-blue-50 text-blue-950 phong-toi:border-phong-vien-xanh phong-toi:bg-phong-nhan-xanh phong-toi:text-phong-xanh',
@@ -108,39 +97,18 @@ function DanhSachPhieuCaNhan({
       },
     }))
   }
-  const canLoc = (id) =>
-    (duLieu[id]?.ds ?? [])
-      .filter(
-        (phien) =>
-          (cuocHopId == null || phien.cuocHopId === cuocHopId) &&
-          (nghiQuyetId == null || phien.nghiQuyetId === nghiQuyetId),
-      )
-      .map((phien) => ({ ...phien, trangThai: id }))
-  // Hai API có thể trả cùng phiên khi trạng thái vừa chuyển sang đã đóng.
-  const duyNhat = (ds) => [...new Map(ds.map((m) => [m.bieuQuyetId, m])).values()]
-  const dong = chiPhienDangMo ? [] : duyNhat(canLoc('DA_DONG'))
-  const idDaDong = new Set(dong.map((m) => m.bieuQuyetId))
-  const mo = duyNhat(canLoc('DANG_MO')).filter((m) => !idDaDong.has(m.bieuQuyetId))
-  const danhSach = [...mo, ...dong]
-  const locNen = danhSach.filter(
-    (muc) =>
-      khopTuKhoa(
-        [muc.tieuDeBieuQuyet ?? muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '),
-        tuKhoa,
-      ) && khopKhoangNgay(muc.thoiGianBatDau, khoangNgay),
-  )
-  const daLoc = locNen
-    .filter((muc) => khopLocPhien(muc, boLoc))
-    .sort(
-      (a, b) =>
-        Number(canBoPhieu(b)) - Number(canBoPhieu(a)) ||
-        (sapXep === 'cu' ? 1 : -1) *
-          (Date.parse(a.thoiGianBatDau) - Date.parse(b.thoiGianBatDau) ||
-            a.bieuQuyetId - b.bieuQuyetId),
-    )
+  const { daLoc, cacMuc, soCanBoPhieu, soMo, soDong } = danhSachPhien(duLieu, {
+    cuocHopId,
+    nghiQuyetId,
+    chiPhienDangMo,
+    tuKhoa,
+    khoangNgay,
+    boLoc,
+    sapXep,
+  })
   const loi = [duLieu.DANG_MO?.loi, !chiPhienDangMo && duLieu.DA_DONG?.loi].filter(Boolean)
   const dangTai = !duLieu.DANG_MO || (!chiPhienDangMo && !duLieu.DA_DONG)
-  if (chiPhienDangMo && !hienKhiTrong && !loi.length && !mo.length) return null
+  if (chiPhienDangMo && !hienKhiTrong && !loi.length && !soMo) return null
 
   return (
     <section className={LOP_THE + ' space-y-4'} aria-label="Biểu quyết và kết quả">
@@ -151,15 +119,10 @@ function DanhSachPhieuCaNhan({
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              ['', 'Tổng số phiên', dangTai || loi.length ? null : danhSach.length, 'xanh'],
-              [
-                'CAN_BO_PHIEU',
-                'Cần bỏ phiếu',
-                duLieu.DANG_MO?.ds ? mo.filter(canBoPhieu).length : null,
-                'vang',
-              ],
-              ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? mo.length : null, 'vang'],
-              ['DA_DONG', 'Đã đóng', duLieu.DA_DONG?.ds ? dong.length : null, 'luc'],
+              ['', 'Tổng số phiên', dangTai || loi.length ? null : soMo + soDong, 'xanh'],
+              ['CAN_BO_PHIEU', 'Cần bỏ phiếu', duLieu.DANG_MO?.ds ? soCanBoPhieu : null, 'vang'],
+              ['DANG_MO', 'Đang mở', duLieu.DANG_MO?.ds ? soMo : null, 'vang'],
+              ['DA_DONG', 'Đã đóng', duLieu.DA_DONG?.ds ? soDong : null, 'luc'],
             ].map(([ma, ten, so, mau]) => (
               <button
                 type="button"
@@ -179,11 +142,7 @@ function DanhSachPhieuCaNhan({
             nhanTim="Tìm phiên hoặc cuộc họp"
             boLoc={boLoc}
             onBoLoc={setBoLoc}
-            cacMuc={LOC_PHIEN.map(([ma, ten]) => [
-              ma,
-              ten,
-              locNen.filter((muc) => khopLocPhien(muc, ma)).length,
-            ])}
+            cacMuc={cacMuc}
             khoangNgay={khoangNgay}
             onKhoangNgay={setKhoangNgay}
             tenKhoangNgay="Ngày mở biểu quyết"

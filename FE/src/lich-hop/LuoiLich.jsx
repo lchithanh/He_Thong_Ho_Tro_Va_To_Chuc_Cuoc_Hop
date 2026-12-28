@@ -21,10 +21,10 @@ function LuoiLich({
   const vungGio = useRef(null)
   const ngayHienTai = maNgay(bayGio)
   const ngayDangChon = maNgay(ngayChon)
-  const gioDau = Math.min(
-    7,
-    ...lichTungNgay.flatMap((lich) => lich.map(({ batDau }) => Math.floor(batDau / 60))),
-  )
+  let gioDau = 7
+  for (const trongNgay of lichTungNgay) {
+    for (const { batDau } of trongNgay) gioDau = Math.min(gioDau, Math.floor(batDau / 60))
+  }
   const mauCot = { gridTemplateColumns: '48px repeat(' + ngayHienThi.length + ', minmax(0, 1fr))' }
 
   useEffect(() => {

@@ -136,7 +136,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
       {danhSachHienThi
         ?.filter(
           (muc) =>
-            khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop].filter(Boolean).join(' '), tuKhoa) &&
+            khopTuKhoa([muc.tieuDe, muc.tieuDeCuocHop], tuKhoa) &&
             khopKhoangNgay(cheDo === 'duyet' ? muc.ngayTrinhDuyet : muc.ngayDuyet, khoangNgay),
         )
         .map((ketLuan) => (

@@ -32,9 +32,9 @@ export function soSanhVanBan(cu, moi) {
       else them('them', b[dau + j++])
     }
   } else {
-    a.slice(dau, ac).forEach((s) => them('xoa', s))
-    b.slice(dau, bc).forEach((s) => them('them', s))
+    for (const dong of a.slice(dau, ac)) them('xoa', dong)
+    for (const dong of b.slice(dau, bc)) them('them', dong)
   }
-  a.slice(ac).forEach((s) => them('giong', s))
+  for (const dong of a.slice(ac)) them('giong', dong)
   return rows
 }

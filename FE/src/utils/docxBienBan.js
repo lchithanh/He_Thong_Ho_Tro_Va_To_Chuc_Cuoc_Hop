@@ -41,12 +41,14 @@ export async function docNoiDungDocx(file) {
 export function soSanhNoiDungVanBan(cu, moi) {
   const oldLines = (cu || '').replace(/\r\n?/g, '\n').split('\n')
   const newLines = (moi || '').replace(/\r\n?/g, '\n').split('\n')
-  const dem = (lines) =>
-    lines.reduce((map, line) => {
+  function dem(lines) {
+    const soLan = new Map()
+    for (const line of lines) {
       const key = line.trim()
-      if (key) map.set(key, (map.get(key) || 0) + 1)
-      return map
-    }, new Map())
+      if (key) soLan.set(key, (soLan.get(key) || 0) + 1)
+    }
+    return soLan
+  }
   const oldCount = dem(oldLines)
   const newCount = dem(newLines)
   const them = []

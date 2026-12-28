@@ -17,10 +17,14 @@ export default function ChotLichNhanh({ token, danhSach = [], onMo }) {
   const [loi, setLoi] = useState('')
   const [xong, setXong] = useState(null)
   const [tatCa, setTatCa] = useState(false)
-  const ds = danhSach.filter((m) => m.lichHopId !== xong?.lichHopId)
   const now = Date.now()
-  const sanSang = ds.filter((m) => choChot(m, now))
-  const khac = ds.filter((m) => !choChot(m, now))
+  const sanSang = []
+  const khac = []
+  for (const lich of danhSach) {
+    if (lich.lichHopId === xong?.lichHopId) continue
+    if (choChot(lich, now)) sanSang.push(lich)
+    else khac.push(lich)
+  }
   const hopLe = chon && sanSang.some((m) => conDungDeXuat(chon, m))
   async function chot() {
     if (ban || !hopLe || !choChot(chon)) return
@@ -37,7 +41,7 @@ export default function ChotLichNhanh({ token, danhSach = [], onMo }) {
       setBan(false)
     }
   }
-  if (!ds.length && !xong && !chon) return null
+  if (!sanSang.length && !khac.length && !xong && !chon) return null
   return (
     <section aria-label="Chốt lịch mới" className="space-y-3">
       {xong && (

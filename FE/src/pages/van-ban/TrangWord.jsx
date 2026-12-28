@@ -53,7 +53,7 @@ export default function TrangWord({
       if (controller.signal.aborted) return
 
       // Giữ bố cục của tài liệu và vô hiệu điều hướng từ các liên kết nhúng.
-      banVe.querySelectorAll('a[href]').forEach((lienKet) => lienKet.removeAttribute('href'))
+      for (const lienKet of banVe.querySelectorAll('a[href]')) lienKet.removeAttribute('href')
       noiDung.replaceChildren(banVe)
       const trang = banVe.querySelectorAll('section.docx')
       function vuaKhung() {

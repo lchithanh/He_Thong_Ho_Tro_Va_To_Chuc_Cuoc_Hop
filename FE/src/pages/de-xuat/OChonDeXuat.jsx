@@ -25,8 +25,7 @@ export default function ComboboxDeXuat({
   const [viTri, setViTri] = useState(-1)
   const daChonIds = useMemo(() => new Set(daChon.map((muc) => muc.id)), [daChon])
   const ketQua = danhSach.filter(
-    (muc) =>
-      !daChonIds.has(muc.id) && khopTuKhoa([muc.ten, muc.moTa].filter(Boolean).join(' '), tuKhoa),
+    (muc) => !daChonIds.has(muc.id) && khopTuKhoa([muc.ten, muc.moTa], tuKhoa),
   )
   const hienThi = ketQua.slice(0, GIOI_HAN_HIEN_THI)
   const dangTro = mo ? hienThi[viTri] : null

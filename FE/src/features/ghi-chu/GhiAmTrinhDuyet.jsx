@@ -4,7 +4,10 @@ import { buttons } from './styles.js'
 import { tuyChonChiaSe, kiemTraNguonChiaSe, tenNguonGhiAm } from './nguonGhiAm.js'
 
 const LIMIT = 10 * 1024 * 1024
-const stopTracks = (s) => s?.getTracks().forEach((t) => t.stop())
+function stopTracks(stream) {
+  if (!stream) return
+  for (const track of stream.getTracks()) track.stop()
+}
 export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
   const [trangThai, setTrangThai] = useState('idle')
   const [dongYGuiAI, setDongYGuiAI] = useState(false)
@@ -27,7 +30,7 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
   const release = () => {
     clearTimeout(timer.current)
     clearInterval(meter.current)
-    resources.current.forEach(stopTracks)
+    for (const stream of resources.current) stopTracks(stream)
     resources.current = []
     const ctx = context.current
     context.current = null
@@ -161,7 +164,9 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
           if (r.state !== 'recording') return
           analyser.getFloatTimeDomainData(values)
           samples++
-          const rms = Math.sqrt(values.reduce((sum, v) => sum + v * v, 0) / values.length)
+          let tongBinhPhuong = 0
+          for (const mau of values) tongBinhPhuong += mau * mau
+          const rms = Math.sqrt(tongBinhPhuong / values.length)
           if (rms > 0.003) {
             hasSignal = true
             setSignal('Có tín hiệu âm thanh')
@@ -199,7 +204,8 @@ export default function GhiAmTrinhDuyet({ disabled, onFile, onStatusChange }) {
       }
       // Ending sharing or losing either selected source ends this recording instead of silently dropping it.
       for (const s of [tab, micStream].filter(Boolean))
-        s.getTracks().forEach((t) => t.addEventListener('ended', stopOnEnded, { once: true }))
+        for (const track of s.getTracks())
+          track.addEventListener('ended', stopOnEnded, { once: true })
       r.onstop = () => {
         release()
         rec.current = null

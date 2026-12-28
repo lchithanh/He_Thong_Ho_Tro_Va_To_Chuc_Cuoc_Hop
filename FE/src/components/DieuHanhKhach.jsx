@@ -72,12 +72,14 @@ export default function DieuHanhKhach({ hop, token, loai, ban }) {
       </button>
     )
   }
-  const cho = q.ds.filter(
-    (k) => dangCho(k.diemDanh) || dangCho(k.phatBieu) || k.phatBieu === 'MOI_NOI',
-  )
-  const yKien = q.ds
-    .flatMap((k) => k.yKien.map((y) => ({ ...y, ten: k.ten, id: k.id })))
-    .sort((a, b) => b.luc.localeCompare(a.luc))
+  const cho = []
+  const yKien = []
+  for (const khach of q.ds) {
+    if (dangCho(khach.diemDanh) || dangCho(khach.phatBieu) || khach.phatBieu === 'MOI_NOI')
+      cho.push(khach)
+    for (const y of khach.yKien) yKien.push({ ...y, ten: khach.ten, id: khach.id })
+  }
+  yKien.sort((a, b) => b.luc.localeCompare(a.luc))
   if (loai ? !q.ds.length : !cho.length && !yKien.length && !loi) return null
   return (
     <section className="space-y-3 rounded-xl border border-teal-200 bg-white p-4 text-sm text-slate-900">

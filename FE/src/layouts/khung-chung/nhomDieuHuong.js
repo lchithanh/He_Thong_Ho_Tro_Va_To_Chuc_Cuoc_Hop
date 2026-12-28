@@ -44,12 +44,23 @@ const NHOM_DIEU_HUONG = [
 ]
 
 export function taoNhomDieuHuong(dieuHuong) {
-  const nhomMenu = NHOM_DIEU_HUONG.map(({ id, ten, ids }) => ({
-    id,
-    ten,
-    muc: ids.map((idMuc) => dieuHuong.find((muc) => muc.id === idMuc)).filter(Boolean),
-  })).filter(({ muc }) => muc.length > 0)
-  const mucKhac = dieuHuong.filter(({ id }) => !NHOM_DIEU_HUONG.some(({ ids }) => ids.includes(id)))
+  const nhomMenu = []
+  const daXep = new Set()
+  for (const nhom of NHOM_DIEU_HUONG) {
+    const muc = []
+    for (const id of nhom.ids) {
+      const luaChon = dieuHuong.find((item) => item.id === id)
+      if (!luaChon) continue
+      muc.push(luaChon)
+      daXep.add(id)
+    }
+    if (muc.length) nhomMenu.push({ id: nhom.id, ten: nhom.ten, muc })
+  }
+
+  const mucKhac = []
+  for (const muc of dieuHuong) {
+    if (!daXep.has(muc.id)) mucKhac.push(muc)
+  }
   if (mucKhac.length > 0) nhomMenu.push({ id: 'khac', ten: 'Khác', muc: mucKhac })
   return nhomMenu
 }
