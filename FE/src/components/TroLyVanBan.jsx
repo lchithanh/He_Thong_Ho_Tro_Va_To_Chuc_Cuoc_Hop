@@ -25,17 +25,15 @@ export default function TroLyVanBan({
       dungAi &&
       (!banNguon?.aiSanSang ||
         !window.confirm(
-          `Gửi dữ liệu đã xem${banNguon.bienBanThamChieu ? ' gồm toàn văn biên bản hiện hành' : ''} tới ${banNguon.dichVu}? Chỉ tiếp tục nếu bạn có quyền chia sẻ các nội dung này.`,
+          `Gửi dữ liệu đã xem${banNguon.bienBanThamChieu ? ' gồm biên bản hiện hành (các khối kết quả trùng nhau chỉ gửi một lần)' : ''} tới ${banNguon.dichVu}? Chỉ tiếp tục nếu bạn có quyền chia sẻ các nội dung này.`,
         ))
     )
       return
     setSoSanh(false)
     setDangTai(true)
     setLoi('')
-    if (!dungAi) {
-      setNguon(null)
-      setGoiY(null)
-    }
+    setGoiY(null)
+    if (!dungAi) setNguon(null)
     try {
       const k = await (
         await apiClient.post(
@@ -161,6 +159,12 @@ export default function TroLyVanBan({
       {banGoiY && (
         <div className="space-y-2">
           <strong>Dự thảo AI — cần kiểm tra lại</strong>
+          {banGoiY.canhBao && (
+            <p role="status" className="whitespace-pre-wrap rounded bg-amber-50 p-3 text-sm text-amber-900">
+              <strong>Lưu ý cho thư ký</strong>{'\n'}
+              {banGoiY.canhBao}
+            </p>
+          )}
           {noiDungDangSoan && (
             <details onToggle={(e) => setSoSanh(e.currentTarget.open)}>
               <summary className="cursor-pointer text-sm font-semibold">

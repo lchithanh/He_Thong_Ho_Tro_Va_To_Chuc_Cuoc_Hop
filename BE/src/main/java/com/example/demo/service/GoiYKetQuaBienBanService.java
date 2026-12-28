@@ -12,6 +12,7 @@ import com.example.demo.dto.response.BauChonResponses;
 import com.example.demo.dto.response.GoiYKetQuaBienBanResponses.GoiY;
 import com.example.demo.dto.response.KetQuaBieuQuyetResponse;
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.model.BauChonModel;
 import com.example.demo.model.BieuQuyetModel;
 import com.example.demo.repository.BienBanCuocHopRepository;
@@ -43,13 +44,14 @@ public class GoiYKetQuaBienBanService {
                     HttpStatus.CONFLICT,
                     "Chỉ tổng hợp kết quả sau khi cuộc họp kết thúc");
         }
-        bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).ifPresent(bienBan -> {
+        BienBanCuocHop bienBan = bienBanRepository.findByCuocHop_CuocHopId(cuocHopId).orElse(null);
+        if (bienBan != null) {
             if (!List.of("NHAP", "BI_TRA_LAI").contains(bienBan.getTrangThai())) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "Biên bản hiện không thể chỉnh sửa");
             }
-        });
+        }
         return tongHopKetQua(cuocHopId);
     }
 
@@ -131,16 +133,20 @@ public class GoiYKetQuaBienBanService {
                                 "Chưa ghi nhận phiếu nào; không được suy diễn kết quả hoặc quyết định.");
             }
             // Chỉ chặn số liệu nguồn mâu thuẫn; không đủ tỷ lệ hoặc không có phiếu là diễn biến hợp lệ để ghi nhận.
+            long tongTheoLuaChon = 0;
+            boolean saiSoPhieu = false;
+            for (KetQuaBieuQuyetResponse.KetQuaLuaChon luaChon : k.luaChon()) {
+                tongTheoLuaChon += luaChon.soPhieu();
+                if (luaChon.soPhieu() < 0 || luaChon.soPhieu() > k.tongSoPhieu()) {
+                    saiSoPhieu = true;
+                }
+            }
+            boolean saiTongPhieu = !"CHON_NHIEU".equals(muc.phuongThuc())
+                    && tongTheoLuaChon != k.tongSoPhieu();
             boolean batThuong = k.soNguoiDuocBieuQuyet() <= 0
                     || k.tongSoPhieu() < 0
                     || k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()
-                    || k
-                            .luaChon()
-                            .stream()
-                            .anyMatch(l -> l.soPhieu() < 0 || l.soPhieu() > k.tongSoPhieu())
-                    || (!"CHON_NHIEU".equals(muc.phuongThuc())
-                            && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k
-                                    .tongSoPhieu());
+                    || saiSoPhieu || saiTongPhieu;
             if (k.soNguoiDuocBieuQuyet() == 0) {
                 canhBao.add(
                                 "Không có người được quyền biểu quyết; cần kiểm tra điều kiện và phạm vi biểu quyết.");
@@ -148,8 +154,7 @@ public class GoiYKetQuaBienBanService {
             if (k.tongSoPhieu() > k.soNguoiDuocBieuQuyet()) {
                 canhBao.add("Số người bỏ phiếu vượt số người có quyền.");
             }
-            if (!"CHON_NHIEU".equals(muc.phuongThuc())
-                    && k.luaChon().stream().mapToLong(l -> l.soPhieu()).sum() != k.tongSoPhieu()) {
+            if (saiTongPhieu) {
                 canhBao.add("Tổng số phiếu theo phương án không khớp số phiếu đã ghi nhận.");
             }
             if (k.hoaPhieu()) {
@@ -168,14 +173,10 @@ public class GoiYKetQuaBienBanService {
                         .append("\nHình thức bỏ phiếu: ")
                         .append(QuyTacCheDoBauChon.ten(k.cheDoBieuQuyet()));
             }
-            k.luaChon()
-                    .forEach(
-                            l -> noiDung
-                                    .append("\n- ")
-                                    .append(l.noiDung())
-                                    .append(": ")
-                                    .append(l.soPhieu())
-                                    .append(" phiếu"));
+            for (KetQuaBieuQuyetResponse.KetQuaLuaChon luaChon : k.luaChon()) {
+                noiDung.append("\n- ").append(luaChon.noiDung())
+                        .append(": ").append(luaChon.soPhieu()).append(" phiếu");
+            }
             noiDung.append("\n").append(ketQua);
             if (muc.phienGocId() != null) {
                 noiDung.append("\nBiểu quyết lại từ phiên #").append(muc.phienGocId());
@@ -233,14 +234,12 @@ public class GoiYKetQuaBienBanService {
             if (t.soDaBoPhieu() > t.soCuTri()) {
                 canhBao.add("Số người bỏ phiếu vượt số cử tri.");
             }
-            if (muc
-                    .ungVien()
-                    .stream()
-                    .anyMatch(
-                            u -> u.soLuotChon() == null
-                                    || u.soLuotChon() < 0
-                                    || u.soLuotChon() > t.soDaBoPhieu())) {
-                canhBao.add("Có số lượt chọn ứng viên bất thường.");
+            for (BauChonResponses.UngVien ungVien : muc.ungVien()) {
+                Integer soLuot = ungVien.soLuotChon();
+                if (soLuot == null || soLuot < 0 || soLuot > t.soDaBoPhieu()) {
+                    canhBao.add("Có số lượt chọn ứng viên bất thường.");
+                    break;
+                }
             }
             String tieuDe = muc.tieuDe() + " — vòng " + v.soVong()
                     + (muc.phanDinh() ? " (phân định)" : "");
@@ -255,32 +254,28 @@ public class GoiYKetQuaBienBanService {
                         .append("\nHình thức bỏ phiếu: ")
                         .append(QuyTacCheDoBauChon.ten(muc.cheDoBauChon()));
             }
-            muc.ungVien()
-                    .forEach(
-                            u -> noiDung
-                                    .append("\n- ")
-                                    .append(u.hoTen())
-                                    .append(": ")
-                                    .append(u.soLuotChon())
-                                    .append(" lượt chọn")
-                                    .append(
-                                            "DUOC_CHON".equals(u.ketQua())
-                                                    ? " — được chọn"
-                                                    : "DONG_PHIEU".equals(u.ketQua())
-                                                            ? " — đồng phiếu"
-                                                            : ""));
+            for (BauChonResponses.UngVien ungVien : muc.ungVien()) {
+                noiDung.append("\n- ").append(ungVien.hoTen())
+                        .append(": ").append(ungVien.soLuotChon()).append(" lượt chọn");
+                if ("DUOC_CHON".equals(ungVien.ketQua())) {
+                    noiDung.append(" — được chọn");
+                } else if ("DONG_PHIEU".equals(ungVien.ketQua())) {
+                    noiDung.append(" — đồng phiếu");
+                }
+            }
             noiDung.append("\n").append(ketQua);
             if (!muc.ketQuaHopNhat().isEmpty()) {
+                List<String> tenNguoiDuocChon = new ArrayList<>();
+                for (BauChonResponses.NguoiTrungVong nguoi : muc.ketQuaHopNhat()) {
+                    tenNguoiDuocChon.add(nguoi.hoTen());
+                }
                 noiDung
                         .append("\n")
-                        .append(muc.ketQuaCuoi()
+                        .append(
+                                muc.ketQuaCuoi()
                                         ? "Kết quả chung cuộc: "
                                         : "Kết quả vòng sau phân định: ")
-                        .append(muc
-                                        .ketQuaHopNhat()
-                                        .stream()
-                                        .map(BauChonResponses.NguoiTrungVong::hoTen)
-                                        .collect(java.util.stream.Collectors.joining("; ")));
+                        .append(String.join("; ", tenNguoiDuocChon));
             }
             if (daDung) {
                 noiDung
@@ -299,7 +294,7 @@ public class GoiYKetQuaBienBanService {
                                     ketQua,
                                     noiDung.toString(),
                                     canhBao,
-                                    canhBao.stream().anyMatch(c -> !c.startsWith("Đồng phiếu"))));
+                                    !canhBao.isEmpty()));
         }
     }
 }

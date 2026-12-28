@@ -146,8 +146,10 @@ class TroLyVanBanServiceTest {
         assertTrue(xem.noiDung().isEmpty());
         verifyNoInteractions(gemini);
         when(gemini.generate(eq("model"), anyList()))
-                .thenReturn(new AiGeminiResult("model", "Gợi ý", 1, 1, 2));
-        assertEquals("Gợi ý", service.tao(1, 6, "ket-luan", true, xem.maNguon()).noiDung());
+                .thenReturn(new AiGeminiResult("model", "{\"noiDung\":\"Gợi ý\",\"canhBao\":[\"Kiểm tra thời hạn\"]}", 1, 1, 2));
+        var banThao = service.tao(1, 6, "ket-luan", true, xem.maNguon());
+        assertEquals("Gợi ý", banThao.noiDung());
+        assertEquals("Kiểm tra thời hạn", banThao.canhBao());
         when(bb.getLichSuSauPhatHanh()).thenReturn(null);
         assertThrows(
                 ResponseStatusException.class,
