@@ -2,16 +2,14 @@
 
 Ứng dụng dùng React, Vite, Tailwind và Axios. Các đường dẫn bên dưới tính từ thư mục `FE/src`. Trong VS Code, nhấn **Ctrl + P** để tìm tên tệp, **Ctrl + Shift + F** để tìm tên hàm và **F12** để đi tới khai báo.
 
-## Tìm đúng chỗ sửa giao diện bằng F12
+## Tìm component bằng React Developer Tools
 
-1. Chạy `npm run dev` trong thư mục `FE`. Mở ứng dụng hoặc thêm `/xem-thu/` vào địa chỉ Vite để xem dữ liệu mẫu. Ví dụ [http://localhost:5173/xem-thu/](http://localhost:5173/xem-thu/).
-2. Mở **F12 → Elements**, bấm **Ctrl + Shift + C** rồi chọn nút, ô nhập hoặc dòng cần chỉnh. Tìm thuộc tính `data-jsx` trên thẻ đang chọn.
-3. Sao chép giá trị, ví dụ `FE/src/pages/ho-so/DanhSachHoSo.jsx:25:9`. Trong VS Code đang mở cả dự án, bấm **Ctrl + P**, dán rồi Enter. Hai số cuối là dòng và cột tính từ 1. Nếu chỉ mở thư mục FE, bỏ tiền tố `FE/`.
-4. Sửa JSX, lưu và kiểm tra lại trên trình duyệt. Để tìm quy tắc CSS đang áp dụng, xem **Styles**. Chọn **Network → Fetch/XHR** khi cần xem dữ liệu API.
+1. Cài tiện ích React Developer Tools cho trình duyệt bạn dùng để phát triển. Chạy `npm run dev` trong thư mục `FE`, rồi mở ứng dụng hoặc [trang xem thử](http://localhost:5173/xem-thu/) nếu Vite chạy ở cổng 5173.
+2. Mở **F12 → Components**. Dùng công cụ chọn phần tử của React Developer Tools để chọn vùng cần sửa. Nếu gặp một component dùng chung, xem các component cha để tìm màn hình đang sử dụng nó.
+3. Trong VS Code, dùng **Ctrl + P** để mở tệp khi biết tên. Nếu một tệp chứa nhiều component, dùng **Ctrl + Shift + F** để tìm tên hàm hoặc chữ trên nút trong `FE/src`.
+4. Chỉnh các lớp Tailwind trong `className` rồi lưu. Kiểm tra kiểu hiển thị thực tế ở **Elements → Styles**. Nếu cần theo dõi thao tác, xem hàm gắn với `onClick` và các yêu cầu trong **Network → Fetch/XHR**.
 
-Thẻ do thư viện tạo như biểu tượng SVG có thể không có nhãn. Chọn phần tử cha gần nhất có `data-jsx`. Với nút dùng chung, nhãn trỏ đến nơi tạo nút. Xem tiếp phần tử cha để tìm trang sử dụng nút. Các hàng lặp trong cùng một bảng có thể trỏ đến cùng một dòng JSX.
-
-Vite thêm nhãn vào thẻ HTML trong chế độ phát triển qua `scripts/vi-tri-jsx.mjs`. Không cần tự ghi số dòng khi sửa code. Bản build triển khai không kèm nhãn hoặc trang xem thử. Đường dẫn JSX không xác định nơi tải dữ liệu, kiểm tra quyền hay xử lý nghiệp vụ.
+Ví dụ, trên trang xem thử, mở **Hồ sơ** rồi chọn nút **Xóa bộ lọc**. Component `BoLoc` nằm trong `pages/ho-so/DanhSachHoSo.jsx`. Sửa `className` của nút để đổi giao diện. Hàm `xoaBoLoc` nằm trong `pages/ho-so/useBoLocHoSo.js`.
 
 ### Các phần có thể chỉnh độc lập
 
