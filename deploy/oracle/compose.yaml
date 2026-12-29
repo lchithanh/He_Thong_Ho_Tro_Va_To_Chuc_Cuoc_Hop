@@ -1,0 +1,69 @@
+name: emeeting
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file:
+      - path: ${EM_PRIVATE:?}/mysql.env
+        format: raw
+    environment:
+      MYSQL_DATABASE: quan_ly_cuoc_hop_v2
+      MYSQL_USER: emeeting_app
+      MYSQL_ROOT_HOST: localhost
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u emeeting_app -D quan_ly_cuoc_hop_v2 -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+    networks: [data]
+  api:
+    build:
+      context: ../../BE
+      dockerfile: ../deploy/oracle/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ${EM_PRIVATE:?}/api.env
+        format: raw
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      JAVA_TOOL_OPTIONS: "-Xmx1536m -Duser.timezone=Asia/Ho_Chi_Minh"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/quan_ly_cuoc_hop_v2?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&sslMode=REQUIRED"
+      SPRING_DATASOURCE_USERNAME: emeeting_app
+      SPRING_JPA_SHOW_SQL: "false"
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
+      APP_UPLOAD_ROOT: /app/uploads
+      AI_STORAGE_DIR: /app/uploads/ai/ghi-am
+      EMEETING_DEMO_ENABLED: "false"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      APP_URL_CONG_KHAI: https://${EM_HOST:?}
+    command: ["--app.websocket.allowed-origins=https://${EM_HOST:?}"]
+    volumes:
+      - uploads:/app/uploads
+    networks: [data, webnet]
+  web:
+    build:
+      context: ../../FE
+      dockerfile: ../deploy/oracle/Dockerfile.web
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      EM_HOST: ${EM_HOST:?}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [webnet]
+networks:
+  data:
+    internal: true
+  webnet: {}
+volumes:
+  mysql_data: {}
+  uploads: {}
+  certificates: {}
