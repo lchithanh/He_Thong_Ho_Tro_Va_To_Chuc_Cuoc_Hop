@@ -85,9 +85,9 @@ SQL
   logs) dc logs --tail 80 ;;
   status) dc ps ;;
   update)
-    [[ $(git branch --show-current) == feature/deploy-oracle-free ]] || die 'Sai nhánh'
+    [[ $(git branch --show-current) == feature/deploy-azure-students ]] || die 'Sai nhánh'
     [[ -z $(git status --porcelain) ]] || die 'Có thay đổi cục bộ trên máy chủ'
-    git pull --ff-only origin feature/deploy-oracle-free
+    git pull --ff-only origin feature/deploy-azure-students
     if [[ -s $EM_PRIVATE/deployed && $(cat "$EM_PRIVATE/deployed") == $(git rev-parse HEAD) ]]; then exit 0; fi
     exec bash ./run.sh deploy
     ;;
