@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { VAN_BAN, phienBan, chonNhom } from './phanPhoi.js'
 
-const trangThai = {
-  KHONG_GUI: 'Không gửi email', DANG_GUI: 'Đang gửi', DA_GUI: 'Đã gửi email', LOI: 'Gửi email lỗi',
-}
+import { trangThaiEmail } from './quanLyPhanPhoi.js'
 
 export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
   const [chon, setChon] = useState([])
@@ -45,7 +43,7 @@ export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
                 <span>
                   <strong>{n.ten}</strong> · {n.khach ? 'Khách' : 'Nội bộ'} · {n.ma}
                   <span className={'block text-xs ' + (cap?.email === 'LOI' ? 'text-red-700' : 'text-slate-600')}>
-                    {cap ? (cap.ngayCap ? new Date(cap.ngayCap).toLocaleString('vi-VN') : 'Chưa có ngày cấp') + ' · ' + trangThai[cap.email]
+                    {cap ? (cap.ngayCap ? new Date(cap.ngayCap).toLocaleString('vi-VN') : 'Chưa có ngày cấp') + ' · ' + trangThaiEmail[cap.email]
                       : 'Ngày cấp và email chưa có dữ liệu'}
                   </span>
                 </span>

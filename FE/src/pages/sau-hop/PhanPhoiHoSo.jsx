@@ -5,12 +5,12 @@ import { VAN_BAN, phienBan, goiY, loiChon, tepChung } from './phanPhoi.js'
 import ChonNguoiNhan from './ChonNguoiNhan.jsx'
 import QuyenDaCap from './QuyenDaCap.jsx'
 
-export default function PhanPhoiHoSo({ hop, token, onDong, loai, daCap = false }) {
+export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
   const dialog = useRef(null)
   const [mau, setMau] = useState(null)
   const [vanBan, setVanBan] = useState([])
   const [chon, setChon] = useState([])
-  const [xem, setXem] = useState(daCap)
+  const [xem, setXem] = useState(false)
   const [bao, setBao] = useState(true)
   const [email, setEmail] = useState(false)
   const [zip, setZip] = useState(false)
@@ -26,19 +26,26 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, daCap = false }
       if (c.signal.aborted) return
       const ds = Object.keys(VAN_BAN).filter((ma) => phienBan(data, ma))
       if (loai && !ds.includes(loai)) throw new Error('Văn bản đã thay đổi. Hãy mở lại hồ sơ.')
-      const chonBan = loai ? [loai] : daCap ? ds.slice(0, 1) : ds
+      const chonBan = loai ? [loai] : ds
+      if (nguoi && !data.danhSach.some((n) => n.ma === nguoi)) {
+        throw new Error('Danh sách người nhận đã thay đổi. Hãy mở lại bảng phân phối.')
+      }
       setMau(data)
       setVanBan(chonBan)
+      if (nguoi) {
+        setChon([nguoi])
+        return
+      }
       const lanTruoc = hop.sauDieuChinh ? goiY(data, chonBan, true) : []
       if (lanTruoc.length) setTin('Đã chọn lại thành viên nhận bản trước. Hãy kiểm tra và chọn khách ngoài nếu cần.')
       setChon(lanTruoc.length ? lanTruoc : goiY(data, chonBan))
     }).catch((e) => { if (!c.signal.aborted) setLoi(e.message) })
     return () => { c.abort(); d.close() }
-  }, [hop.id, hop.sauDieuChinh, token, loai, daCap])
+  }, [hop.id, hop.sauDieuChinh, token, loai, nguoi])
 
   function doiVanBan(ds) {
     setVanBan(ds)
-    setChon(goiY(mau, ds))
+    setChon(nguoi ? [nguoi] : goiY(mau, ds))
     setZip(false)
   }
 

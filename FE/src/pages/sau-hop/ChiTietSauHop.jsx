@@ -3,6 +3,7 @@ import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import VanBanCuaHoSo from '../van-ban/VanBanCuaHoSo.jsx'
 import CongCuHoSo from './CongCuHoSo.jsx'
 import KhoTaiLieuSauHop from './KhoTaiLieuSauHop.jsx'
+import BangPhanPhoi from './BangPhanPhoi.jsx'
 import PhanPhoiHoSo from './PhanPhoiHoSo.jsx'
 import { VAN_BAN } from './phanPhoi.js'
 import { chuaPhanPhoi, moTa } from './tienDoHoSo.js'
@@ -10,12 +11,20 @@ import TepHoSo from '../../components/TepHoSo.jsx'
 
 const nut = 'rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-slate-50'
 const chinh = 'rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white'
-const cacTab = ['Văn bản', 'Người nhận', 'Tài liệu họp', 'Lịch sử']
+const cacTab = ['Văn bản', 'Phân phối', 'Tài liệu họp', 'Lịch sử']
 
 export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
   const [tab, setTab] = useState(() => {
-    try { return dich ? 'Văn bản' : sessionStorage.getItem(khoa) || 'Văn bản' } catch { return 'Văn bản' }
+    if (dich) return 'Văn bản'
+    try {
+      const cu = sessionStorage.getItem(khoa)
+      if (cu === 'Tài liệu họp') return cu
+      if (hop.dieuHanh && cu === 'Người nhận') return 'Phân phối'
+      if (hop.dieuHanh && cacTab.includes(cu)) return cu
+    } catch { /* Không lưu trạng thái khi trình duyệt chặn lưu trữ */ }
+    return 'Văn bản'
   })
+  const [locBanDau, setLocBanDau] = useState('')
   const [xem, setXem] = useState(VAN_BAN[dich] ? dich : '')
   const [cap, setCap] = useState(dich?.startsWith('phan-phoi-') ? { loai: dich.slice(10) } : null)
   const ds = hop.vanBan
@@ -51,14 +60,14 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
               ? 'border-teal-600 font-semibold text-teal-800' : 'border-slate-200 text-slate-500')}>{i + 1}. {ten}</li>
           ))}
         </ol>}
-        {viec && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-teal-50 p-3">
+        {viec && tab !== 'Phân phối' && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-teal-50 p-3">
           <div><p className="text-xs font-bold uppercase text-teal-800">Việc tiếp theo</p>{viec.noiDung}</div>
           <button type="button" className={chinh} onClick={xuLy}>{viec.nut}</button>
         </div>}
       </header>
       <nav className="flex flex-wrap gap-2 border-b" aria-label="Nội dung hồ sơ">
         {cacTab.filter((ten) => hop.dieuHanh || ['Văn bản', 'Tài liệu họp'].includes(ten)).map((ten) => (
-          <button key={ten} type="button" aria-pressed={tab === ten} onClick={() => setTab(ten)}
+          <button key={ten} type="button" aria-pressed={tab === ten} onClick={() => { setLocBanDau(''); setTab(ten) }}
             className="border-b-2 border-transparent px-3 py-3 font-semibold aria-pressed:border-teal-700 aria-pressed:text-teal-800">{ten}</button>
         ))}
       </nav>
@@ -71,7 +80,10 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
               </button>
               <span>{moTa(v)}</span>
               {v.trangThai === 'DA_PHAT_HANH' && hop.dieuHanh && (
-                <button type="button" className="text-teal-800 underline" onClick={() => setCap({ loai: v.loai, daCap: true })}>
+                <button type="button" className="text-teal-800 underline" onClick={() => {
+                  setLocBanDau(v.loai)
+                  setTab('Phân phối')
+                }}>
                   Đã cấp {v.daCap}/{v.tong}
                 </button>
               )}
@@ -94,16 +106,10 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
               tenThuKy={hop.thuKy} choPhepXuLy={!!hop.laChuTri} choPhepDieuChinh={hop.dieuHanh} />
           : <p>Văn bản chưa có hoặc bạn chưa được cấp quyền xem.</p>)}
       </>}
-      {tab === 'Người nhận' && hop.dieuHanh && <div className="space-y-3 rounded-xl border bg-white p-4">
-        {!coBan && <p>Chưa có văn bản còn hiệu lực.</p>}
-        {ds.filter((v) => v.trangThai === 'DA_PHAT_HANH').map((v) => (
-          <div key={v.loai} className="flex flex-wrap items-center gap-3">
-            <strong className="mr-auto">{VAN_BAN[v.loai]} v{v.ban} · Đã cấp {v.daCap}/{v.tong}</strong>
-            <button type="button" className={nut} onClick={() => setCap({ loai: v.loai, daCap: true })}>Xem người nhận</button>
-            <button type="button" className={chinh} onClick={() => setCap({ loai: v.loai })}>Phân phối</button>
-          </div>
-        ))}
-      </div>}
+      {tab === 'Phân phối' && hop.dieuHanh && (
+        coBan ? <BangPhanPhoi hop={hop} token={token} locBanDau={locBanDau} />
+          : <p className="rounded-xl border bg-white p-4">Chưa có văn bản đã phát hành còn hiệu lực để phân phối.</p>
+      )}
       {tab === 'Tài liệu họp' && <KhoTaiLieuSauHop hop={hop.id} token={token} />}
       {tab === 'Lịch sử' && hop.dieuHanh && <DongHoSoCuocHop cuocHopId={hop.id} token={token}
         chuaPhanPhoi={ds.some(chuaPhanPhoi)} />}

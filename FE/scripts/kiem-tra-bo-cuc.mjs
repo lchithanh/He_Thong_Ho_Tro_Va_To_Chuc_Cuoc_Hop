@@ -92,8 +92,34 @@ try {
   const dangHop = taiLieuPhong('DANG_DIEN_RA')
   assert.match(dangHop, /Tài liệu trong cuộc họp/)
   assert.doesNotMatch(dangHop, /Chỉ đọc/)
+  const { BangQuyen } = await vite.ssrLoadModule('/src/pages/sau-hop/BangPhanPhoi.jsx')
+  const mauQuyen = {
+    banBienBan: 1, banKetLuan: 2,
+    danhSach: [
+      { ma: 'tv-1', ten: 'An', coEmail: true, daCap: ['bien-ban', 'ket-luan'] },
+      { ma: 'kh-2', ten: 'Bình', khach: true, tep: ['bien-ban'], daCap: [] },
+    ],
+    theoDoi: {
+      'bien-ban': { daCap: { 'tv-1': { email: 'DA_GUI' } } },
+      'ket-luan': { daCap: { 'tv-1': { email: 'LOI' } } },
+    },
+  }
+  const bang = renderToStaticMarkup(React.createElement(BangQuyen, { mau: mauQuyen }))
+  assert.match(bang, /Biên bản v1/)
+  assert.match(bang, /Kết luận v2/)
+  assert.match(bang, /Biên bản · Đã gửi email/)
+  assert.match(bang, /Kết luận · Gửi email lỗi/)
+  assert.match(bang, /Thiếu PDF/)
+  assert.match(bang, /Chưa cấp/)
+
+  const { default: ChiTiet } = await vite.ssrLoadModule('/src/pages/sau-hop/ChiTietSauHop.jsx')
+  for (const dieuHanh of [true, false]) {
+    const hoSo = { id: 17, tieuDe: 'Giao ban', vanBan: [], viec: [], dieuHanh }
+    const trang = renderToStaticMarkup(React.createElement(ChiTiet, { hop: hoSo }))
+    assert.equal(trang.includes('>Phân phối</button>'), dieuHanh)
+  }
   console.log(
-    '8 kiểm tra render thành công, gồm tài liệu khi đang họp và sau khi kết thúc.',
+    '10 kiểm tra render thành công, gồm kho chỉ đọc, bảng phân phối và quyền hiển thị.',
   )
 } finally {
   await vite.close()
