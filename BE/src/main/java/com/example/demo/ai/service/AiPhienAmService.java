@@ -43,7 +43,17 @@ public class AiPhienAmService {
         }
         String duLieuMaHoa = Base64.getEncoder().encodeToString(audio);
         Map<String, String> amThanh = Map.of("mimeType", mimeType, "data", duLieuMaHoa);
-        String huongDan = "Transcribe this audio in Vietnamese. Preserve the original spoken content. Do not summarize, translate or invent missing information.";
+        // Dùng khi cấu hình model đa phương thức nhận cả audio và prompt.
+        // Với model phiên âm chuyên dụng, client giữ yêu cầu audio-only.
+        String huongDan = """
+                Phiên âm bản ghi cuộc họp bằng tiếng Việt.
+                Bản ghi có thể có nhiều người phát biểu.
+                Giữ nguyên lời nói và thứ tự phát biểu khi nghe được.
+                Nếu phân biệt được lượt nói, ghi Người nói 1, Người nói 2...
+                Không suy đoán tên hoặc danh tính người phát biểu.
+                Đánh dấu [Không nghe rõ] cho đoạn không thể nhận diện.
+                Không tóm tắt, dịch hoặc tự tạo nội dung.
+                """;
         List<Map<String, Object>> noiDung = List.of(
                 Map.of("text", huongDan),
                 Map.of("inlineData", amThanh));

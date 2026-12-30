@@ -93,6 +93,7 @@ public class AiGeminiClient {
             List<Map<String, Object>> parts) {
 
         validateRequest(model, parts);
+        boolean phienAm = model.equals(config.transcriptionModel());
 
         // ----------------------------------------------
         // LAN 1: MODEL CHINH
@@ -104,9 +105,7 @@ public class AiGeminiClient {
 
         } catch (AiGeminiException firstError) {
 
-            if (!AiGeminiRetryPolicy
-                    .isRetryable(
-                            firstError.providerStatus())) {
+            if (!AiGeminiRetryPolicy.isRetryable(firstError, phienAm)) {
 
                 throw firstError;
             }
@@ -114,9 +113,10 @@ public class AiGeminiClient {
             log
                     .warn(
                             "Gemini temporary failure: "
-                                    + "model={}, HTTP={}, retry=1",
+                                    + "model={}, HTTP={}, code={}, retry=1",
                             model,
-                            firstError.providerStatus());
+                            firstError.providerStatus(),
+                            firstError.code());
 
             AiGeminiRetryPolicy.pauseBeforeRetry();
         }
@@ -131,9 +131,7 @@ public class AiGeminiClient {
 
         } catch (AiGeminiException retryError) {
 
-            if (!AiGeminiRetryPolicy
-                    .isRetryable(
-                            retryError.providerStatus())) {
+            if (!AiGeminiRetryPolicy.isRetryable(retryError, phienAm)) {
 
                 throw retryError;
             }
@@ -156,10 +154,11 @@ public class AiGeminiClient {
             log
                     .warn(
                             "Gemini switching model: "
-                                    + "primary={}, fallback={}, HTTP={}",
+                                    + "primary={}, fallback={}, HTTP={}, code={}",
                             model,
                             fallbackModel,
-                            retryError.providerStatus());
+                            retryError.providerStatus(),
+                            retryError.code());
 
             AiGeminiRetryPolicy.pauseBeforeFallback();
 
@@ -696,7 +695,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "AI không trả về nội dung hợp lệ. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0,
+                    200,
                     "AI_RESPONSE_INVALID");
         }
 
@@ -709,7 +708,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "Không tìm thấy nội dung phản hồi AI. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0,
+                    200,
                     "AI_RESPONSE_INVALID");
         }
 
@@ -759,7 +758,7 @@ public class AiGeminiClient {
 
             throw new AiGeminiException(
                     "AI trả về nội dung rỗng. Vui lòng thử lại hoặc kiểm tra bản ghi âm.",
-                    0,
+                    200,
                     "AI_RESPONSE_INVALID");
         }
 

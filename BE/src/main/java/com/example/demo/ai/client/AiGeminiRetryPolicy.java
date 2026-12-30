@@ -24,6 +24,20 @@ public final class AiGeminiRetryPolicy {
         };
     }
 
+    /**
+     * Khi phiên âm, HTTP 200 nhưng STOP không có nội dung cũng được thử lại.
+     * Không áp dụng cho soạn thảo, lỗi bị chặn hoặc lỗi cấu hình.
+     */
+    public static boolean isRetryable(AiGeminiException error, boolean phienAm) {
+        if (isRetryable(error.providerStatus())) {
+            return true;
+        }
+
+        return phienAm
+                && error.providerStatus() == 200
+                && "AI_RESPONSE_INVALID".equals(error.code());
+    }
+
     // ==================================================
     // 2. KIEM TRA MODEL DU PHONG
     // ==================================================

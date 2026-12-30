@@ -49,6 +49,10 @@ class AiGeminiClientTest {
         }
         """;
 
+    private static final String EMPTY_TRANSCRIPT_JSON = """
+            {"candidates":[{"finishReason":"STOP"}]}
+            """;
+
     private AiGeminiConfig config;
     private HttpClient http;
     private AiGeminiClient client;
@@ -397,6 +401,95 @@ class AiGeminiClientTest {
         var general = AiGeminiClient.requestBody("gemini-3.8-flash", parts);
         assertEquals(List.of(Map.of("parts", parts)), general.get("contents"));
         assertFalse(general.containsKey("generationConfig"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"candidates\":[{\"finishReason\":\"STOP\"}]}",
+            "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{}}]}",
+            "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\" \"}]}}]}"
+    })
+    void retriesEmptyTranscriptAndReturnsPrimaryResult(String json) throws Exception {
+        var empty = response(200, json);
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(empty, success);
+
+        try (MockedStatic<AiGeminiRetryPolicy> policy =
+                mockStatic(AiGeminiRetryPolicy.class, CALLS_REAL_METHODS)) {
+            policy.when(AiGeminiRetryPolicy::pauseBeforeRetry).thenAnswer(invocation -> null);
+
+            var result = client.generate(PRIMARY, PARTS);
+            assertEquals(PRIMARY, result.model());
+            assertEquals("Nội dung kiểm thử", result.text());
+            verify(http, times(2)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+            policy.verify(AiGeminiRetryPolicy::pauseBeforeFallback, never());
+        }
+    }
+
+    @Test
+    void emptyTranscriptUsesConfiguredFallbackAfterOneRetry() throws Exception {
+        var empty = response(200, EMPTY_TRANSCRIPT_JSON);
+        var success = response(200, SUCCESS_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(empty, empty, success);
+
+        try (MockedStatic<AiGeminiRetryPolicy> policy =
+                mockStatic(AiGeminiRetryPolicy.class, CALLS_REAL_METHODS)) {
+            policy.when(AiGeminiRetryPolicy::pauseBeforeRetry).thenAnswer(invocation -> null);
+            policy.when(AiGeminiRetryPolicy::pauseBeforeFallback).thenAnswer(invocation -> null);
+
+            var result = client.generate(PRIMARY, PARTS);
+            assertEquals(FALLBACK, result.model());
+
+            ArgumentCaptor<HttpRequest> requests = ArgumentCaptor.forClass(HttpRequest.class);
+            verify(http, times(3)).send(requests.capture(), any(HttpResponse.BodyHandler.class));
+            assertTrue(requests.getAllValues().get(0).uri().toString().contains(PRIMARY + ":generateContent"));
+            assertTrue(requests.getAllValues().get(1).uri().toString().contains(PRIMARY + ":generateContent"));
+            assertTrue(requests.getAllValues().get(2).uri().toString().contains(FALLBACK + ":generateContent"));
+        }
+    }
+
+    @Test
+    void persistentEmptyTranscriptStopsAfterThreeCalls() throws Exception {
+        var empty = response(200, EMPTY_TRANSCRIPT_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(empty);
+
+        try (MockedStatic<AiGeminiRetryPolicy> policy =
+                mockStatic(AiGeminiRetryPolicy.class, CALLS_REAL_METHODS)) {
+            policy.when(AiGeminiRetryPolicy::pauseBeforeRetry).thenAnswer(invocation -> null);
+            policy.when(AiGeminiRetryPolicy::pauseBeforeFallback).thenAnswer(invocation -> null);
+
+            var error = assertThrows(AiGeminiException.class, () -> client.generate(PRIMARY, PARTS));
+            assertEquals("AI_RESPONSE_INVALID", error.code());
+            assertEquals(200, error.providerStatus());
+            assertEquals(502, error.httpStatus());
+            verify(http, times(3)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+        }
+    }
+
+    @Test
+    void emptyAnalysisResponseDoesNotRetry() throws Exception {
+        var empty = response(200, EMPTY_TRANSCRIPT_JSON);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(empty);
+
+        assertThrows(AiGeminiException.class, () -> client.generate("gemini-3.8-flash", PARTS));
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+    }
+
+    @Test
+    void blockedTranscriptDoesNotRetry() throws Exception {
+        var blocked = response(200, """
+                {"candidates":[{"finishReason":"STOP","safetyRatings":[{"blocked":true}]}]}
+                """);
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(blocked);
+
+        var error = assertThrows(AiGeminiException.class, () -> client.generate(PRIMARY, PARTS));
+        assertEquals("AI_CONTENT_BLOCKED", error.code());
+        verify(http, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
 
     @Test
