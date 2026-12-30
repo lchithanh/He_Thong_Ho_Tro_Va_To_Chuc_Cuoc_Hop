@@ -1,12 +1,8 @@
 import TaiZipPhanPhoi from './TaiZipPhanPhoi.jsx'
 import PhanPhoiHoSo from './PhanPhoiHoSo.jsx'
 import { useEffect, useRef, useState } from 'react'
-import apiClient from '../../api/apiClient.js'
-import { layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
-import { layThanhVienCuocHop } from '../../api/thanhVienCuocHopApi.js'
-import { layKhachNgoaiCuocHop } from '../../api/khachNgoaiCuocHopApi.js'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
-import { dongGoi, excelDiemDanh } from './xuatHoSo.js'
+import { taiHoSo } from './xuatHoSo.js'
 
 const nut = 'block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100 disabled:opacity-50'
 
@@ -38,23 +34,9 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
     setDangTai(kieu)
     setTin('')
     try {
-      let bang = null
-      if (kieu !== 'van-ban') {
-        if (!hop.dieuHanh) return
-        const [tv, khach] = await Promise.all([
-          layThanhVienCuocHop(hop.id, token, signal),
-          layKhachNgoaiCuocHop(hop.id, token, signal),
-        ])
-        bang = await excelDiemDanh(hop, tv, khach)
-      }
+      if (kieu !== 'van-ban' && !hop.dieuHanh) return
       const zip = kieu !== 'xlsx'
-      const file = zip ? await dongGoi(hop, bang,
-        () => layHoSoPhongHop(hop.id, token, signal),
-        async (url, pdf) => (await apiClient.get(url, {
-          token, signal, responseType: pdf ? 'blob' : 'json',
-          thongBaoLoi: 'Không tải được văn bản phát hành.',
-        })).data,
-      ) : bang
+      const file = await taiHoSo(hop.id, kieu, token, signal)
       if (signal.aborted) return
       const a = document.createElement('a')
       a.href = URL.createObjectURL(file)

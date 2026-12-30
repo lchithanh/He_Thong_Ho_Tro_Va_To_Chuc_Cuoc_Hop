@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { taiZipKhach, taiTepPhanPhoi, taiBangDiemDanh } from '../../api/taiHoSoPhanPhoi.js'
-import { layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
-import { dongGoi } from './xuatHoSo.js'
-
-function taiZipThanhVien(id, token, signal) {
-  return dongGoi(
-    { id }, null,
-    () => layHoSoPhongHop(id, token, signal),
-    (url, laTep) => taiTepPhanPhoi(url, laTep, token, signal),
-    () => taiBangDiemDanh(id, token, signal),
-  )
-}
+import { taiZipKhach } from '../../api/taiHoSoPhanPhoi.js'
+import { taiHoSo } from './xuatHoSo.js'
 
 export default function TaiZipPhanPhoi({ id, token, maKhach }) {
   const [dangTai, setDangTai] = useState(false)
@@ -25,7 +15,7 @@ export default function TaiZipPhanPhoi({ id, token, maKhach }) {
     setDangTai(true)
     setLoi('')
     try {
-      const file = maKhach ? await taiZipKhach(maKhach, c.signal) : await taiZipThanhVien(id, token, c.signal)
+      const file = maKhach ? await taiZipKhach(maKhach, c.signal) : await taiHoSo(id, 'van-ban', token, c.signal)
       if (await file.slice(0, 2).text() !== 'PK') throw new Error('Tệp ZIP không hợp lệ. Hãy tải lại hồ sơ.')
       if (c.signal.aborted) return
       const a = document.createElement('a')

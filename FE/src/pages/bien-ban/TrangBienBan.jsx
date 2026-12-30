@@ -45,6 +45,7 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
   const dangSoanBB = soan.bienBan === null || (soan.dangSua && soan.coTheSua)
   const banXemBB = soan.bienBan !== undefined && (
     <BanXemTruocVanBan
+      token={token}
       cheDoDoc
       tenLoai="Biên bản cuộc họp"
       tenNguoiKy={tenChuTri}

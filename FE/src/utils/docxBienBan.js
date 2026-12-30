@@ -64,7 +64,7 @@ export function soSanhNoiDungVanBan(cu, moi) {
   return { them, xoa, khongDoi: them.length === 0 && xoa.length === 0 }
 }
 
-export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
+export async function taiXuongDocx(tieuDe, noiDung, tenFile, token) {
   const { taoBanSao } = await import('../pages/thu-ky/xuatVanBan.js')
   const blob = await taoBanSao(
     {
@@ -75,6 +75,7 @@ export async function taiXuongDocx(tieuDe, noiDung, tenFile) {
       tenCoQuan: import.meta.env?.VITE_TEN_CO_QUAN,
     },
     'docx',
+    token,
   )
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

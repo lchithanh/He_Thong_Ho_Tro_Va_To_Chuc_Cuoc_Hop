@@ -169,6 +169,7 @@ export default function KetLuanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
           ketLuan !== undefined && (
             <div className="min-w-0 space-y-3">
               <BanXemTruocVanBan
+                token={token}
                 cheDoDoc
                 vanBanDaPhatHanh={ketLuan?.trangThai === 'DA_PHAT_HANH'}
                 tenLoai="Kết luận cuộc họp"

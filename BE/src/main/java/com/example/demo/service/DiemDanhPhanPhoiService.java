@@ -61,17 +61,28 @@ public class DiemDanhPhanPhoiService {
 
     // Bản dành cho người nhận không kèm email, số điện thoại, ghi chú hoặc thời gian ra vào.
     byte[] taoExcel(int hopId, String tieuDe) {
+        return XuatExcelService.taoTep(tieuDe, layDanhSach(hopId), false);
+    }
+
+    byte[] taoExcelQuanLy(int hopId, String tieuDe) {
+        return XuatExcelService.taoTep(tieuDe, layDanhSach(hopId), true);
+    }
+
+    private List<TepPhanPhoi.Dong> layDanhSach(int hopId) {
         List<TepPhanPhoi.Dong> ds = new ArrayList<>();
         for (ThanhVienCuocHop tv : thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)) {
             if (!ThanhVienCuocHopService.coLoiMoiHopLe(tv) || tv.getNguoiDung() == null) continue;
-            ds.add(new TepPhanPhoi.Dong(tv.getNguoiDung().getHoTen(), "Nội bộ", tv.getTrangThaiThamDu()));
+            String donVi = tv.getNguoiDung().getPhongBan() == null ? "" : tv.getNguoiDung().getPhongBan().getTenPhongBan();
+            ds.add(new TepPhanPhoi.Dong(tv.getNguoiDung().getHoTen(), "Nội bộ",
+                    tv.getTrangThaiThamDu(), donVi, tv.getNguoiDung().getChucVu()));
         }
         for (KhachMoiCuocHop khach : khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hopId)) {
             if (khach.getKhachMoi() == null) continue;
             if ("TU_CHOI".equals(khach.getTrangThaiMoi()) || "DA_HUY".equals(khach.getTrangThaiMoi())) continue;
-            ds.add(new TepPhanPhoi.Dong(khach.getKhachMoi().getHoTen(), "Khách mời", khach.getTrangThaiThamDu()));
+            ds.add(new TepPhanPhoi.Dong(khach.getKhachMoi().getHoTen(), "Khách mời",
+                    khach.getTrangThaiThamDu(), khach.getKhachMoi().getDonViCongTac(), khach.getKhachMoi().getChucVu()));
         }
-        return TepPhanPhoi.excel(tieuDe, ds);
+        return ds;
     }
 
     private ResponseStatusException chuaDuocCap() {

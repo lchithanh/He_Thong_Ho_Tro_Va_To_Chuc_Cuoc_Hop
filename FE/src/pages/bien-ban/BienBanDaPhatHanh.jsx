@@ -91,6 +91,7 @@ export default function BienBanDaPhatHanh({
       <ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
         <div className="min-w-0">
           <BanXemTruocVanBan
+            token={token}
             key={hl?.phienBan ?? bienBan.bienBanId}
             cheDoDoc
             vanBanDaPhatHanh

@@ -165,6 +165,7 @@ export default function KetLuanChoPhatHanh({ dichThongBao, token, cheDo }) {
                 dangMo[ketLuan.ketLuanId] && (
                   <div className="min-w-0 space-y-3">
                     <BanXemTruocVanBan
+                      token={token}
                       cheDoDoc
                       tenLoai="Kết luận cuộc họp"
                       tieuDe={ketLuan.tieuDe}

@@ -124,6 +124,7 @@ export default function BienBanChoDuyet({ dichThongBao, token }) {
             banXem={
               dangMo[bienBan.yeuCauPheDuyetId] && (
                 <BanXemTruocVanBan
+                  token={token}
                   cheDoDoc
                   tenLoai="Biên bản cuộc họp"
                   tieuDe={bienBan.tieuDe}

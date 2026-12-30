@@ -2,6 +2,7 @@ import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useState } from 'react'
 
 export default function BanXemTruocVanBan({
+  token,
   tenLoai,
   tieuDe,
   noiDung,
@@ -24,6 +25,7 @@ export default function BanXemTruocVanBan({
       const blob = await taoBanSao(
         { tenLoai, tieuDe, noiDung, trangThai, tenCoQuan, tenNguoiKy, ngayPhatHanh, thongTin },
         kieu,
+        token,
       )
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)

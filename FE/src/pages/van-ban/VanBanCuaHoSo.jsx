@@ -201,6 +201,7 @@ export default function VanBanCuaHoSo({
       trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai])}
       banXem={
         <BanXemTruocVanBan
+          token={token}
           cheDoDoc
           tenLoai={laKetLuan ? 'Kết luận cuộc họp' : 'Biên bản cuộc họp'}
           vanBanDaPhatHanh={vanBan.trangThai === 'DA_PHAT_HANH'}

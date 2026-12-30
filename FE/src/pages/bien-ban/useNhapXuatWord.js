@@ -95,7 +95,7 @@ export function useNhapXuatWord({
       return
     }
     try {
-      await taiXuongDocx(tieuDe, noiDung, 'Bien-ban-' + cuocHopId)
+      await taiXuongDocx(tieuDe, noiDung, 'Bien-ban-' + cuocHopId, token)
       setLoiDocx('')
     } catch (loi) {
       setLoiDocx('Không thể xuất DOCX: ' + loi.message)

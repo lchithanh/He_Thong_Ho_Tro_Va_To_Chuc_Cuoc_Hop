@@ -54,6 +54,7 @@ function ChiTietBienBanDaPhatHanh({ bienBan, token, onDaXuLy }) {
     <div className="em-published-minutes">
       <ChiaKhungVanBan className="em-published-grid" tyLeMacDinh={69} khoaLuu="bien-ban-phat-hanh">
         <BanXemTruocVanBan
+          token={token}
           cheDoDoc
           vanBanDaPhatHanh
           tenLoai="Biên bản cuộc họp"
@@ -239,6 +240,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                                   khoaLuu="ket-luan-phat-hanh"
                                 >
                                   <BanXemTruocVanBan
+                                    token={token}
                                     cheDoDoc
                                     vanBanDaPhatHanh
                                     tenLoai="Kết luận cuộc họp"
