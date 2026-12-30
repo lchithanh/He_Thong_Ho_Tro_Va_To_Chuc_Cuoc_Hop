@@ -7,7 +7,7 @@ import AiHoSoPanel from '../../features/ghi-chu/AiHoSoPanel.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { buttons, field } from '../../features/ghi-chu/styles.js'
 import { useGhiChuCuocHop } from '../../features/ghi-chu/useGhiChuCuocHop.js'
-import { dsChuDe, dsNguoiHop, phimGhi, taoDuLieuGhiNhan } from '../../features/ghi-chu/soTay.js'
+import { dsChuDe, dsNguoiHop, phanBienBan, phimGhi, taoDuLieuGhiNhan } from '../../features/ghi-chu/soTay.js'
 import ThanhChuDe from '../../features/ghi-chu/ThanhChuDe.jsx'
 import NhatKyGhiChu from '../../features/ghi-chu/NhatKyGhiChu.jsx'
 import CongCuGhiChu from '../../features/ghi-chu/CongCuGhiChu.jsx'
@@ -121,6 +121,7 @@ export default function GhiChuCuocHop({
     try {
       if (await luu(null, duLieu)) {
         luuNhap(keyNhap, { noiDung: '' })
+        setChuDe(duLieu.chuDe)
         setNoiDung('')
         setNguonAi([])
         setChot(false)
@@ -264,8 +265,10 @@ export default function GhiChuCuocHop({
                 </p>
               </div>
               <ThanhChuDe
+                key={cuonLan}
                 chuDe={chuDe}
                 cacChuDe={cacChuDe}
+                cacPhan={phanBienBan(danhSach ?? [])}
                 onChange={setChuDe}
                 onDaChon={focusNhap}
                 disabled={!sanSang}

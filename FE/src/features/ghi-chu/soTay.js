@@ -81,3 +81,13 @@ export function taoDuLieuGhiNhan(chuDe, nguoi, noiDung, chot) {
     noiDungChot: chot ? text : '',
   }
 }
+
+
+// Đánh số trước khi lọc ý kiến hoặc kết luận để hai mục dùng cùng số phần.
+export function phanBienBan(notes = []) {
+  let soPhan = 0
+  return nhomXemTruoc(notes).map((nhom) => ({
+    ...nhom,
+    tieuDe: nhom.chuDe ? `Phần ${++soPhan} – ${nhom.chuDe}` : 'Nội dung chung',
+  }))
+}

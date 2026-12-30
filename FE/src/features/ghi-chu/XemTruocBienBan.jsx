@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import TongHopGemini from './TongHopGemini.jsx'
-import { nhomXemTruoc } from './soTay.js'
+import { phanBienBan } from './soTay.js'
 import { buttons } from './styles.js'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 
@@ -16,7 +16,7 @@ export default function XemTruocBienBan({
   token,
 }) {
   const [cheDo, setCheDo] = useState('goc')
-  const nhom = nhomXemTruoc(danhSach ?? [])
+  const nhom = phanBienBan(danhSach ?? [])
   let soYKien = 0
   let soChot = 0
   for (const muc of nhom) {
@@ -113,7 +113,7 @@ export default function XemTruocBienBan({
               .filter((n) => n.yKien.length)
               .map((n) => (
                 <div key={n.chuDe} className="space-y-1">
-                  <h5 className="font-semibold">{n.chuDe || 'Nội dung chung'}</h5>
+                  <h5 className="font-semibold">{n.tieuDe}</h5>
                   <ul className="list-disc space-y-2 pl-4">
                     {n.yKien.map((m) => (
                       <li key={m.ghiChuId} className="break-words">
@@ -145,11 +145,12 @@ export default function XemTruocBienBan({
                   className="space-y-1 border-l-2 border-emerald-500 bg-emerald-50 p-2 phong-toi:bg-phong-nhan-luc"
                 >
                   <h5 className="font-semibold text-emerald-800 phong-toi:text-phong-luc">
-                    {n.chuDe || 'Nội dung chung'}
+                    {n.tieuDe}
                   </h5>
                   <ul className="list-disc space-y-1 pl-4">
                     {n.chot.map((m) => (
-                      <li key={m.ghiChuId}>
+                      <li key={m.ghiChuId} className="break-words">
+                        {m.nguoiPhatBieu && <strong>{m.nguoiPhatBieu}: </strong>}
                         <NoiDungSoanThao noiDung={m.noiDungChot} />
                       </li>
                     ))}

@@ -6,6 +6,7 @@ import {
   dsNguoiHop,
   dongNhatKy,
   nhomXemTruoc,
+  phanBienBan,
   phimGhi,
   taoDuLieuGhiNhan,
 } from './soTay.js'
@@ -74,4 +75,18 @@ test('Enter lưu, Shift+Enter xuống dòng và không lưu khi bộ gõ đang g
   assert.equal(phimGhi({ key: 'Enter', nativeEvent: { isComposing: true } }), false)
   assert.equal(phimGhi({ key: 'Enter', keyCode: 229 }), false)
   assert.equal(phimGhi({ key: 'Enter', altKey: true }), false)
+})
+
+
+test('Phần theo lần ghi đầu, ghi chú chung không chiếm số và phần chỉ có chốt giữ đúng số', () => {
+  const a = { chuDe: ' Kinh phí ', yKienChinh: 'A' }
+  const b = { chuDe: 'Nhân sự', noiDungChot: 'B' }
+  const c = { chuDe: 'Kinh phí', yKienChinh: 'C', noiDungChot: 'D' }
+  const ds = phanBienBan([a, { chuDe: null, yKienChinh: 'Chung' }, b, c])
+  assert.deepEqual(ds.map((n) => n.tieuDe), ['Phần 1 – Kinh phí', 'Nội dung chung', 'Phần 2 – Nhân sự'])
+  assert.deepEqual(ds[0].yKien, [a, c])
+  assert.deepEqual(ds[0].chot, [c])
+  assert.deepEqual(ds[2].yKien, [])
+  assert.deepEqual(ds[2].chot, [b])
+  assert.deepEqual(phanBienBan([]), [])
 })

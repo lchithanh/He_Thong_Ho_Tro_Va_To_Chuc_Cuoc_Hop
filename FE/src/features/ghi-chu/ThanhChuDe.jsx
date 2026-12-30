@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { buttons, field } from './styles.js'
 
-export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabled }) {
+export default function ThanhChuDe({ chuDe, cacChuDe, cacPhan = [], onChange, onDaChon, disabled }) {
   const [tuNhap, setTuNhap] = useState(false)
   const index = cacChuDe.indexOf(chuDe)
+  const phan = cacPhan.find((p) => p.chuDe === chuDe.trim())
   function chon(t) {
     setTuNhap(false)
     onChange(t)
@@ -21,13 +22,9 @@ export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabl
         ‹
       </button>
       <div className="min-w-0 flex-1">
-        <label className="block text-xs font-semibold text-teal-800 phong-toi:text-phong-xanh">
-          Chủ đề{' '}
-          {index >= 0 && (
-            <span>
-              · {index + 1}/{cacChuDe.length}
-            </span>
-          )}
+        <label className="block truncate text-xs font-semibold text-teal-800 phong-toi:text-phong-xanh">
+          {phan ? phan.tieuDe : chuDe.trim() ? 'Phần mới khi lưu ghi chú' : 'Nội dung chung'}
+          {phan && ` · ${phan.yKien.length} ý kiến · ${phan.chot.length} nội dung chốt`}
         </label>
         {tuNhap || (chuDe && index < 0) ? (
           <input
@@ -37,7 +34,7 @@ export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabl
             maxLength={255}
             disabled={disabled}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="Nhập chủ đề (tùy chọn)"
+            placeholder="Nhập tên phần trước khi lưu"
           />
         ) : (
           <select
@@ -47,10 +44,10 @@ export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabl
             disabled={disabled}
             onChange={(e) => chon(e.target.value)}
           >
-            <option value="">Chưa phân chủ đề</option>
+            <option value="">Nội dung chung</option>
             {cacChuDe.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {cacPhan.find((p) => p.chuDe === t)?.tieuDe ?? t}
               </option>
             ))}
           </select>
@@ -73,10 +70,13 @@ export default function ThanhChuDe({ chuDe, cacChuDe, onChange, onDaChon, disabl
           if (tuNhap || (chuDe && index < 0)) {
             setTuNhap(false)
             onChange('')
-          } else setTuNhap(true)
+          } else {
+            onChange('')
+            setTuNhap(true)
+          }
         }}
       >
-        {tuNhap || (chuDe && index < 0) ? 'Chọn danh sách' : '+ Chủ đề'}
+        {tuNhap || (chuDe && index < 0) ? 'Chọn danh sách' : '+ Thêm phần'}
       </button>
     </div>
   )

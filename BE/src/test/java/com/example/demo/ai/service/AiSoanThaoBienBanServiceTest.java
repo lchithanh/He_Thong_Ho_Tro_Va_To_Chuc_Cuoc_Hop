@@ -346,4 +346,16 @@ class AiSoanThaoBienBanServiceTest {
         verifyNoInteractions(client, config, transcripts);
     }
 
+
+    @Test
+    void giuSoPhanKhiQuayLaiChuDeVaKhiChiCoKetLuan() {
+        String text = AiSoanThaoBienBanService.tongHopHeThong(List.of(
+                new GhiChuCuocHopResponses.GhiChu(1, " Kinh phí ", "Lan", "A", "", 1),
+                new GhiChuCuocHopResponses.GhiChu(2, null, "Lê", "B", "", 1),
+                new GhiChuCuocHopResponses.GhiChu(3, "Nhân sự", "An", "", "C", 1),
+                new GhiChuCuocHopResponses.GhiChu(4, "Kinh phí", "Minh", "D", "E", 1)));
+        assertTrue(text.contains("Phần 1 – Kinh phí\nLan [GC-1]: A\nMinh [GC-4]: D"));
+        assertTrue(text.contains("Nội dung chung\nLê [GC-2]: B"));
+        assertTrue(text.contains("Phần 1 – Kinh phí\nMinh [GC-4]: E\nPhần 2 – Nhân sự\nAn [GC-3]: C"));
+    }
 }

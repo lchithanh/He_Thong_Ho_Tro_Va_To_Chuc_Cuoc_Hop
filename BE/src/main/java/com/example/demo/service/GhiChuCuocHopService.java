@@ -155,15 +155,14 @@ public class GhiChuCuocHopService {
         if (cacGhiChu.isEmpty()) {
             ghiChu.append("\nChưa có ghi chú đã lưu.");
         }
-        for (GhiChu muc : cacGhiChu) {
-            ghiChu.append("\n\n");
-            ghiChu.append("[GC-").append(muc.ghiChuId()).append("] ");
-            if (muc.chuDe() != null && !muc.chuDe().isBlank()) {
-                ghiChu.append(muc.chuDe());
+        for (PhanGhiChu phan : PhanGhiChu.phanChia(cacGhiChu)) {
+            ghiChu.append("\n\n").append(phan.tieuDe());
+            for (GhiChu muc : phan.cacMuc()) {
+                ghiChu.append("\n[GC-").append(muc.ghiChuId()).append("]");
+                themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
+                themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
+                themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
             }
-            themDong(ghiChu, "Người phát biểu", muc.nguoiPhatBieu());
-            themDong(ghiChu, "Ý kiến chính", muc.yKienChinh());
-            themDong(ghiChu, "Nội dung chủ trì chốt", muc.noiDungChot());
         }
         return ghiChu;
     }
