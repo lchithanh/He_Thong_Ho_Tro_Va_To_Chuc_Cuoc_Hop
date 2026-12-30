@@ -52,12 +52,14 @@ class ChiaSeHoSoServiceTest {
         CuocHop cuocHop = mock(CuocHop.class);
         when(hop.findById(12)).thenReturn(Optional.of(cuocHop));
         ThanhVienCuocHop nhan = tao(2, "DA_XAC_NHAN", "HOAT_DONG");
-        when(tv.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(12)).thenReturn(List.of(
+        NguoiDung nguoiNhan = nhan.getNguoiDung();
+        List<ThanhVienCuocHop> danhSach = List.of(
                 tao(1, "DA_XAC_NHAN", "HOAT_DONG"), nhan, tao(3, "DA_HUY", "HOAT_DONG"),
-                tao(4, "TU_CHOI", "HOAT_DONG"), tao(5, "CHO_PHAN_HOI", "KHOA")));
+                tao(4, "TU_CHOI", "HOAT_DONG"), tao(5, "CHO_PHAN_HOI", "KHOA"));
+        when(tv.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(12)).thenReturn(danhSach);
         assertEquals(1, chiaSe.gui(12, 1));
         verify(tin).gui(eq(cuocHop), eq(1), eq("HO_SO_SAU_HOP"), anyString(), anyString(),
-                eq(nhan.getNguoiDung()));
+                eq(nguoiNhan));
     }
 
     private ThanhVienCuocHop tao(int id, String moi, String taiKhoan) {

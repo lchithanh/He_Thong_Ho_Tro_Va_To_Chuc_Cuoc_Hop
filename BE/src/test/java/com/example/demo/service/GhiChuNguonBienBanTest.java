@@ -58,8 +58,13 @@ class GhiChuNguonBienBanTest {
         var ds = service.taoDuLieuBanNhap(1, 2, false);
         assertTrue(ds.noiDungGoc().contains("Chưa có ghi chú đã lưu"));
         assertTrue(ds.noiDungChinhThuc().contains("18/12/2026 10:00"));
-        assertTrue(ds.noiDungChinhThuc().contains("Đã có mặt: 1 (đã rời: 1)"));
-        assertTrue(ds.noiDungChinhThuc().contains("Thành viên A — Có mặt, đã rời cuộc họp"));
-        assertTrue(ds.noiDungChinhThuc().contains("Khách B (Đơn vị X) — Có mặt"));
+        String noiDung = ds.noiDungChinhThuc();
+        String diemDanh = service.layNoiDungDiemDanh(1, 2);
+        assertTrue(noiDung.stripTrailing().endsWith(diemDanh), noiDung);
+        assertTrue(diemDanh.contains("Danh sách người tham dự (02/02)"), diemDanh);
+        assertTrue(diemDanh.contains("1. Thành viên A (đã rời cuộc họp)"), diemDanh);
+        assertTrue(diemDanh.contains("2. Khách B – Đơn vị X (Khách mời)"), diemDanh);
+        assertTrue(diemDanh.contains("Danh sách người vắng mặt (00)"), diemDanh);
+        assertFalse(diemDanh.contains("Danh sách chưa điểm danh"), diemDanh);
     }
 }
