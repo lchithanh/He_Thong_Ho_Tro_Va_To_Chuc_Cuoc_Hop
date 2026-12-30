@@ -1,3 +1,4 @@
+import { xoaNhapVanBanKhiThoat } from './pages/van-ban/nhapVanBan.js'
 import TrangDangNhap from './pages/dang-nhap/TrangDangNhap.jsx'
 import { xoaNhapKhiThoat } from './features/ghi-chu/nhapSoTay.js'
 import { useEffect, useState } from 'react'
@@ -47,6 +48,7 @@ export default function App() {
 
         if ([401, 403].includes(loiKiemTra.status)) {
           xoaNhapKhiThoat()
+          xoaNhapVanBanKhiThoat()
           sessionStorage.removeItem(KHOA_PHIEN)
           setNguoiDung(null)
           setLoi('Phiên không còn hợp lệ. Vui lòng đăng nhập lại.')
@@ -107,6 +109,7 @@ export default function App() {
 
   function dangXuat() {
     xoaNhapKhiThoat()
+    xoaNhapVanBanKhiThoat()
     sessionStorage.removeItem(KHOA_PHIEN)
     setNguoiDung(null)
     setLoi('')

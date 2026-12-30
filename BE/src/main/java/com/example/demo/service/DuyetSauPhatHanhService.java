@@ -44,6 +44,18 @@ public class DuyetSauPhatHanhService {
     private final CapNhatHoSoRealtime realtime;
     private final TepDieuChinhVanBanService files;
 
+    static boolean dangCho(String json) {
+        return trangThaiCho(json) != null;
+    }
+
+    static String trangThaiCho(String json) {
+        if (json == null || json.isBlank()) return null;
+        Moc[] ds = JSON.readValue(json, Moc[].class);
+        if (ds.length == 0) return null;
+        String tt = ds[ds.length - 1].trangThai();
+        return QuyTrinhSauPhatHanh.daXong(tt) ? null : tt;
+    }
+
     private record HoSo(LichSuVanBanPhatHanh.HieuLuc hl, String json, Consumer<String> luu) {
         List<Moc> doc() {
             if (json == null || json.isBlank()) {

@@ -1,4 +1,4 @@
-import DieuHanhKhach from './DieuHanhKhach.jsx'
+import { moiPhanPhoi } from '../services/moiPhanPhoi.js'
 import { useEffect, useState } from 'react'
 import TepHoSo from './TepHoSo.jsx'
 import apiClient from '../api/apiClient.js'
@@ -123,7 +123,10 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl, quanLy }) {
       )}
       {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
       {quanLy && !thuHoi && ds?.tep.some((t) => t.phienBan === hl.phienBan) && (
-        <DieuHanhKhach hop={cuocHopId} token={token} loai={loai} ban={hl.phienBan} />
+        <button type="button" className="rounded-lg border px-3 py-2 font-semibold text-teal-800"
+          onClick={() => moiPhanPhoi(cuocHopId, loai)}>
+          Phân phối bản v{hl.phienBan}
+        </button>
       )}
       {ds?.tep.map((t) => (
         <div key={t.phienBan} className="space-y-1 border-t pt-2">

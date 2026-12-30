@@ -1,3 +1,4 @@
+import MoiPhanPhoi from '../pages/sau-hop/MoiPhanPhoi.jsx'
 import { useMoThongBao } from './useMoThongBao.js'
 import { NoiDungTongQuan } from './NoiDungTongQuan.jsx'
 import ChotLichNhanh from '../components/ChotLichNhanh.jsx'
@@ -142,6 +143,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
     const chiXemHoSo = tab === 'luu-tru'
     return (
       <KhungLoiGiaoDien resetKey={taoUrl(route)} onQuayLai={roiPhongHop}>
+        <MoiPhanPhoi token={token} />
         <PhongCuocHop
           key={id}
           cuocHopId={id}
@@ -346,6 +348,7 @@ export default function KhongGianLamViec({ nguoiDung, loi, onDangXuat }) {
           onSoanVanBan={(id, tab) => setHoSoDangXem({ id, tab, chiXem: false })}
         />
       )}
+      <MoiPhanPhoi token={token} />
     </BoCucChung>
   )
 }

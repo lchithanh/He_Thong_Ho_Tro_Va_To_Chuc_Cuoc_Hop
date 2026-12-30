@@ -9,7 +9,7 @@ test('Thư ký trình, chủ trì chỉ xem xét', () => {
 })
 test('Chủ trì giao, thư ký nhận và trình lại', () => {
   assert.equal(buocTiepTheo(null, true), 'GIAO')
-  assert.equal(buocTiepTheo('CHO_TIEP_NHAN', false), 'NHAN')
+  assert.equal(buocTiepTheo('CHO_TIEP_NHAN', false), 'SUA')
   assert.equal(buocTiepTheo('DANG_XU_LY', false), 'SUA')
   assert.equal(buocTiepTheo('CAN_SUA', false), 'SUA')
 })

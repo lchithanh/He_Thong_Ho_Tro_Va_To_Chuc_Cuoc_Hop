@@ -28,6 +28,7 @@ export default function TrangTongQuan(props) {
 
 // Sắp xếp các khối trên trang ở đây. Mỗi khối tự quản lý giao diện bên trong.
 export function NoiDungTongQuan({
+  token,
   danhSach,
   loi,
   coLichHop,
@@ -70,7 +71,7 @@ export function NoiDungTongQuan({
         }
       >
         <div className="min-w-0 space-y-4">
-          <ViecChoXuLy
+          <ViecChoXuLy token={token} onSoanVanBan={onSoanVanBan}
             duLieuViec={duLieuViec}
             cacMucXuLy={cacMucXuLy}
             onMoMuc={onMoMuc}

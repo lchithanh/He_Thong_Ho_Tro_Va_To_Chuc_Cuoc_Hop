@@ -3,8 +3,12 @@ import { useEffect, useState } from 'react'
 
 const CO_TRANG = 10
 
-export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo = -1 }) {
-  const [trangChon, setTrangChon] = useState(0)
+export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo = -1, trangBanDau = 0, onDoiTrang }) {
+  const [trangChon, setTrangChon] = useState(trangBanDau)
+  function doiTrang(so) {
+    setTrangChon(so)
+    onDoiTrang?.(so)
+  }
   useEffect(() => {
     if (Number.isInteger(chiMucCanMo) && chiMucCanMo >= 0)
       setTrangChon(Math.floor(chiMucCanMo / CO_TRANG))
@@ -32,7 +36,7 @@ export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo 
               type="button"
               kieu="phu"
               disabled={trang === 0}
-              onClick={() => setTrangChon(trang - 1)}
+              onClick={() => doiTrang(trang - 1)}
             >
               Trang trước
             </NutBam>
@@ -43,7 +47,7 @@ export default function PhanTrangCuocHop({ danhSach = [], children, chiMucCanMo 
               type="button"
               kieu="phu"
               disabled={trang + 1 >= soTrang}
-              onClick={() => setTrangChon(trang + 1)}
+              onClick={() => doiTrang(trang + 1)}
             >
               Trang sau
             </NutBam>

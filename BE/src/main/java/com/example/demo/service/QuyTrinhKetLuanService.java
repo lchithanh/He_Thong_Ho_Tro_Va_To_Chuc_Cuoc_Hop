@@ -310,7 +310,7 @@ public class QuyTrinhKetLuanService {
         thongBaoService.gui(cuocHop,
                         nguoiDangNhapId,
                         "KET_LUAN_DA_PHAT_HANH",
-                        "Kết luận cuộc họp đã được phát hành",
+                        "Kết luận đã phát hành · Hãy kiểm tra và phân phối",
                         ketLuan.getTieuDe(),
                         capNhatRealtime.nguoiQuanLyVanBan(cuocHop));
 

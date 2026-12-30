@@ -45,6 +45,7 @@ public class PhongKhachService {
         public String diemDanh, phatBieu;
         public Integer lich;
         public List<GopY> yKien = new ArrayList<>();
+        public Map<String, String> canhBao = new HashMap<>();
         public Map<String, Integer> pdf = new HashMap<>();
     }
 
@@ -59,7 +60,7 @@ public class PhongKhachService {
             String diemDanh,
             String phatBieu,
             List<GopY> yKien,
-            Map<String, Integer> pdf) {
+            Map<String, Integer> pdf, Map<String, String> canhBao) {
     }
 
     public record Dong(
@@ -102,8 +103,8 @@ public class PhongKhachService {
                 "Trạng thái đã thay đổi hoặc yêu cầu không còn hợp lệ. Vui lòng kiểm tra lại.");
     }
 
-    private boolean thamGia(KhachMoiCuocHop khachMoi) {
-        return "DONG_Y".equals(khachMoi.getTrangThaiMoi())
+    boolean thamGia(KhachMoiCuocHop khachMoi) {
+        return khachMoi.getKhachMoi() != null && "DONG_Y".equals(khachMoi.getTrangThaiMoi())
                 && "HOAT_DONG".equals(khachMoi.getKhachMoi().getTrangThai())
                 && !"DA_HUY".equals(khachMoi.getCuocHop().getTrangThai());
     }
@@ -171,8 +172,18 @@ public class PhongKhachService {
                 duLieu.diemDanh,
                 duLieu.phatBieu,
                 duLieu.yKien,
-                pdf);
+                pdf, duLieu.canhBao);
     }
+
+    static void canhBaoBanCu(KhachMoiCuocHop moi, String loai, int ban, String tin) {
+        if (moi.getTuongTacKhach() == null || !"DONG_Y".equals(moi.getTrangThaiMoi())) return;
+        DuLieu duLieu = JSON_CANH_BAO.readValue(moi.getTuongTacKhach(), DuLieu.class);
+        if (!Objects.equals(duLieu.pdf.get(loai), ban)) return;
+        duLieu.canhBao.put(loai, tin);
+        moi.setTuongTacKhach(JSON_CANH_BAO.writeValueAsString(duLieu));
+    }
+
+    private static final ObjectMapper JSON_CANH_BAO = new ObjectMapper();
 
     void capQuyenPdf(KhachMoiCuocHop khach, String loai, int ban, boolean thuHoi) {
         DuLieu duLieu = doc(khach);

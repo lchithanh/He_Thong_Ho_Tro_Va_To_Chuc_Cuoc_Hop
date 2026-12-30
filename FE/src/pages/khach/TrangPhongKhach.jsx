@@ -152,6 +152,9 @@ export default function PhongKhach({ ma, phien, moi, thoat }) {
             {loi}
           </p>
         )}
+        {p.choDiemDanh && <p className="text-sm text-slate-600">
+          Khách có thể gửi yêu cầu trước giờ họp. Chỉ tính có mặt khi thư ký xác nhận.
+        </p>}
         {live && p.choGopY && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-emerald-50 p-3">
             <strong role="status" className="text-sm text-emerald-950">
@@ -187,6 +190,9 @@ export default function PhongKhach({ ma, phien, moi, thoat }) {
         {xong && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-4">
             <h3 className="font-bold">Văn bản sau họp</h3>
+            {Object.entries(p.canhBao ?? {}).map(([ma, tin]) => (
+              <p key={ma} role="status" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-950">{tin}</p>
+            ))}
             <ZipVanBanKhach ma={ma} pdf={p.pdf} />
             {!Object.keys(p.pdf).length && (
               <p className="text-sm">Chưa có văn bản chính thức được chia sẻ với bạn.</p>

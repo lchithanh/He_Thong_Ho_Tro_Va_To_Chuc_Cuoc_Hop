@@ -23,7 +23,7 @@ function hienThiDauVet(ghiChu) {
   const m = /^BB=\d+:(\d+);KL=\d+:(\d+)$/.exec(ghiChu || '')
   return m ? 'Biên bản · Bản ' + m[1] + '; Kết luận · Bản ' + m[2] : ghiChu || 'Không có thông tin'
 }
-export default function DongHoSoCuocHop({ cuocHopId, token }) {
+export default function DongHoSoCuocHop({ cuocHopId, token, chuaPhanPhoi = false }) {
   const phien = useDongBoDuLieu()
   const [duLieu, setDuLieu] = useState(null)
   const [loi, setLoi] = useState('')
@@ -63,7 +63,7 @@ export default function DongHoSoCuocHop({ cuocHopId, token }) {
     if (
       !window.confirm(
         thaoTac === 'dong'
-          ? 'Xác nhận hoàn tất hồ sơ với hai phiên bản văn bản hiện hành?'
+          ? (chuaPhanPhoi ? 'Còn văn bản chưa phân phối. ' : '') + 'Bạn muốn đóng hồ sơ với hai phiên bản hiện hành?'
           : 'Mở lại hồ sơ để rà soát? Cuộc họp vẫn ở trạng thái đã kết thúc.',
       )
     )

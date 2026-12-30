@@ -1,3 +1,4 @@
+import { moiPhanPhoi } from '../../services/moiPhanPhoi.js'
 import { useEffect, useRef, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { guiXuLy, lichSuXuLy } from '../../api/sauPhatHanhApi.js'
@@ -58,6 +59,10 @@ export function useXuLyVanBan(url, token, hl, onDaXuLy) {
       phien.current++
       setDs([...ds, moc])
       if (hieuLuc) onDaXuLy?.(hieuLuc)
+      if (hanhDong === 'DUYET' && hieuLuc?.trangThai === 'HIEN_HANH') {
+        const dich = url.match(/cuoc-hop\/(\d+)\/van-ban\/(bien-ban|ket-luan)/)
+        if (dich) moiPhanPhoi(Number(dich[1]), dich[2], hieuLuc.tieuDe, true)
+      }
     } catch (e) {
       setLoi(e.message)
       if (e.status === 409 || e.response?.status === 409) setLan((n) => n + 1)

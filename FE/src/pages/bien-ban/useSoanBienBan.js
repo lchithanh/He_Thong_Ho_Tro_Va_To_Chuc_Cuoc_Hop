@@ -1,3 +1,4 @@
+import { xoaNhap } from '../van-ban/nhapVanBan.js'
 import { useNguonBienBan } from './useNguonBienBan.js'
 import { useGhiChuGoc } from './useGhiChuGoc.js'
 import { useDuThaoBienBan } from './useDuThaoBienBan.js'
@@ -167,6 +168,7 @@ export function useSoanBienBan({ sidebarBB, cuocHopId, tieuDeCuocHop, token, onP
         ? await capNhatBienBan(bienBanId, duLieu, token)
         : await taoBienBanCuocHop(cuocHopId, duLieu, token)
 
+      xoaNhap('bien-ban', cuocHopId)
       setBienBan(bienBanMoi)
       setBanNhapXemTruoc(null)
       setThongBaoGhiChu('')

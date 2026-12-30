@@ -6,6 +6,7 @@ import { BangDiemDanh } from './BangDiemDanh.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import {
+  xacNhanTuDiemDanh,
   diemDanhThanhVienCuocHop,
   ghiNhanRoiSom,
   ghiNhanQuayLai,
@@ -36,6 +37,7 @@ export default function DiemDanhThuKy({
   const phienDongBo = useDongBoDuLieu()
   const [nguon, setNguon] = useState(null)
   const [loiTai, setLoiTai] = useState('')
+  const [ketQuaDoiChieu, setKetQuaDoiChieu] = useState('')
   const [loiDiemDanh, setLoiDiemDanh] = useState('')
   const [dangLuuId, setDangLuuId] = useState(null)
   const [lanTai, setLanTai] = useState(0)
@@ -89,6 +91,27 @@ export default function DiemDanhThuKy({
     if (dungNguonPhong) onCapNhat?.()
     else setLanTai((n) => n + 1)
   }
+  const choXacNhan = ds.filter((tv) => tv.coTheDiemDanh && tv.thoiGianTuDiemDanh &&
+    !tv.thoiGianDoiChieuDiemDanh && !tv.thoiGianRoiCuocHop && tv.trangThaiThamDu === 'CO_MAT')
+
+  async function xacNhanTatCa() {
+    if (readOnly || dangLuuId !== null || dangLoiTai) return
+    const ids = choXacNhan.map((tv) => tv.nguoiDungId)
+    if (!ids.length || !window.confirm('Xác nhận có mặt cho ' + ids.length + ' người đã tự điểm danh?')) return
+    setDangLuuId('tat-ca')
+    setLoiDiemDanh('')
+    setKetQuaDoiChieu('')
+    try {
+      const so = await xacNhanTuDiemDanh(cuocHopId, ids, token)
+      setKetQuaDoiChieu('Đã xác nhận ' + so + '/' + ids.length + ' người. Các lượt đã thay đổi được bỏ qua.')
+    } catch (e) {
+      setLoiDiemDanh(e.message)
+    } finally {
+      setDangLuuId(null)
+      taiLai()
+    }
+  }
+
   async function xuLy(tv, hanhDong) {
     if (dangLuuId !== null || readOnly || !tv.coTheDiemDanh || dangLoiTai) return
     setDangLuuId(tv.nguoiDungId)
@@ -158,6 +181,13 @@ export default function DiemDanhThuKy({
               </div>
             ))}
           </div>
+          {ketQuaDoiChieu && <p role="status">{ketQuaDoiChieu}</p>}
+          {!readOnly && choXacNhan.length > 0 && (
+            <button type="button" className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white"
+              disabled={dangLuuId !== null || !!dangLoiTai} onClick={xacNhanTatCa}>
+              {dangLuuId === 'tat-ca' ? 'Đang xác nhận…' : 'Xác nhận tất cả người đã tự điểm danh'}
+            </button>
+          )}
           {thongKe.canDoiChieu > 0 && (
             <p
               role="status"

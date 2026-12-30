@@ -13,7 +13,7 @@ final class QuyTrinhSauPhatHanh {
         return TRANG_THAI_KET_THUC.contains(trangThai);
     }
 
-    /** Chủ trì có thể giao xử lý hoặc duyệt bản đã trình. Thư ký tiếp nhận và trình lại khi cần sửa. */
+    /** Chủ trì có thể giao xử lý hoặc duyệt bản đã trình. Thư ký có thể sửa và trình ngay khi được giao. */
     static String chuyen(String trangThai, boolean chuTri, String hanhDong) {
         if (trangThai == null || daXong(trangThai)) {
             if (chuTri && "GIAO".equals(hanhDong)) {
@@ -38,7 +38,7 @@ final class QuyTrinhSauPhatHanh {
             if ("CHO_TIEP_NHAN".equals(trangThai) && "NHAN".equals(hanhDong)) {
                 return "DANG_XU_LY";
             }
-            if (("DANG_XU_LY".equals(trangThai) || "CAN_SUA".equals(trangThai)) && "TRINH".equals(hanhDong)) {
+            if (("CHO_TIEP_NHAN".equals(trangThai) || "DANG_XU_LY".equals(trangThai) || "CAN_SUA".equals(trangThai)) && "TRINH".equals(hanhDong)) {
                 return "CHO_DUYET";
             }
         }

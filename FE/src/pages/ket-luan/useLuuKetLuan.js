@@ -1,3 +1,4 @@
+import { xoaNhap } from '../van-ban/nhapVanBan.js'
 import { baoKetQua } from '../../services/thongBaoThaoTac.js'
 import { useState } from 'react'
 import {
@@ -57,6 +58,7 @@ export function useLuuKetLuan({
       const ketLuanMoi = ketLuan?.ketLuanId
         ? await capNhatKetLuanNhap(cuocHopId, duLieu, token)
         : await taoKetLuanNhap(cuocHopId, duLieu, token)
+      xoaNhap('ket-luan', cuocHopId)
       nhanBanGoc(ketLuanMoi)
       setKetLuan(ketLuanMoi)
 

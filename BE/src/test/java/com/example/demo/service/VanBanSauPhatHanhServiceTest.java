@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.KhachMoiCuocHopRepository;
 import com.example.demo.dto.response.LuuTaiLieuCuocHopResponses;
 import com.example.demo.dto.request.VanBanSauPhatHanhRequests;
 import com.example.demo.dto.response.VanBanSauPhatHanhResponses;
@@ -43,7 +44,7 @@ class VanBanSauPhatHanhServiceTest {
                 mock(DoiChieuKetLuanService.class),
                 goiY,
                 phanCong,
-                tepService);
+                tepService, mock(KhachMoiCuocHopRepository.class));
         var hop = new CuocHop();
         hop.setCuocHopId(1);
         var chuTri = new NguoiDung();

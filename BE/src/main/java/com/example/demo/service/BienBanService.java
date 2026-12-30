@@ -324,7 +324,7 @@ public class BienBanService {
         thongBaoService.gui(cuocHop,
                         nguoiDungId,
                         "BIEN_BAN_DA_PHAT_HANH",
-                        "Biên bản cuộc họp đã được phát hành",
+                        "Biên bản đã phát hành · Hãy kiểm tra và phân phối",
                         bienBan.getTieuDe(),
                         capNhatRealtime.nguoiQuanLyVanBan(cuocHop));
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDungId);

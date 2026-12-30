@@ -14,6 +14,20 @@ export function useMoThongBao({
     // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
+    if (loai === 'DOI_CHIEU_DIEM_DANH') {
+      moPhongHop(cuocHopId + '/diem-danh')
+      return
+    }
+    if (['CAP_BIEN_BAN', 'CAP_KET_LUAN', 'BIEN_BAN_CHO_DUYET', 'KET_LUAN_CHO_DUYET',
+      'BIEN_BAN_DA_PHAT_HANH', 'KET_LUAN_DA_PHAT_HANH', 'BIEN_BAN_DIEU_CHINH', 'KET_LUAN_DIEU_CHINH'].includes(loai)) {
+      const tab = loai.includes('BIEN_BAN') ? 'bien-ban' : 'ket-luan'
+      chonMuc('ho-so-sau-hop', false, tab, { dich: cuocHopId, thongBao: muc.id })
+      return
+    }
+    if (loai === 'VAN_BAN_HET_HIEU_LUC') {
+      chonMuc('ho-so-sau-hop')
+      return
+    }
     if (loai === 'HO_SO_SAU_HOP') {
       moPhongHop(`${cuocHopId}/luu-tru`)
       return
@@ -24,24 +38,6 @@ export function useMoThongBao({
         tab: loai.startsWith('BIEN_BAN') ? 'bien-ban' : 'ket-luan',
         chiXem: true,
       })
-      window.scrollTo(0, 0)
-      return
-    }
-    // Người nhận văn bản có thể không được xem đề xuất gốc.
-    if (
-      [
-        'BIEN_BAN_DA_PHAT_HANH',
-        'KET_LUAN_DA_PHAT_HANH',
-        'BIEN_BAN_DIEU_CHINH',
-        'KET_LUAN_DIEU_CHINH',
-      ].includes(loai)
-    ) {
-      chonMuc(
-        'van-ban-da-phat-hanh',
-        false,
-        loai.startsWith('BIEN_BAN') ? 'bien-ban' : 'ket-luan',
-        { dich: cuocHopId, thongBao: muc.id },
-      )
       window.scrollTo(0, 0)
       return
     }
@@ -124,4 +120,3 @@ export function useMoThongBao({
   }
   return { moThongBao }
 }
-

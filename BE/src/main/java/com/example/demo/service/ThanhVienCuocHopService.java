@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.LinkedHashSet;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -118,7 +119,7 @@ public class ThanhVienCuocHopService {
                     "Chủ trì hoặc thư ký tổ chức đã được phân công, không cần mời với vai trò thành viên");
         }
         Map<String, List<NguoiDung>> nguoiNhanTheoLoai = new java.util.LinkedHashMap<>();
-        for (Integer nguoiDuocMoiId : new java.util.LinkedHashSet<>(nguoiDuocMoiIds)) {
+        for (Integer nguoiDuocMoiId : new LinkedHashSet<>(nguoiDuocMoiIds)) {
             ThanhVienCuocHop thanhVien = themThanhVienDuocMoi(
                     cuocHop,
                     nguoiDuocMoiId,
@@ -709,6 +710,10 @@ public class ThanhVienCuocHopService {
                 cuocHop.getThoiGianKetThucThucTe());
     }
 
+    boolean duocXemCaHai(CuocHop hop, Integer id) {
+        return phanCongXuLyKeHoachService.duocXemCaHai(hop, id);
+    }
+
     boolean quanLyHoSo(Integer id, Integer nguoi) {
         return cuocHopRepository.findById(id)
                 .map(hop -> phanCongXuLyKeHoachService.quanLyHoSo(hop, nguoi))
@@ -728,6 +733,10 @@ public class ThanhVienCuocHopService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public LocalDateTime thamGiaCuocHop(Integer cuocHopId, Integer nguoiDungId) {
         return diemDanhCuocHopService.thamGiaCuocHop(cuocHopId, nguoiDungId);
+    }
+
+    public int xacNhanTuDiemDanh(Integer hop, Integer thuKy, List<Integer> danhSach) {
+        return diemDanhCuocHopService.xacNhanTuDiemDanh(hop, thuKy, danhSach);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)

@@ -1,3 +1,4 @@
+import { moiPhanPhoi } from '../services/moiPhanPhoi.js'
 // Các request cho kết luận cuộc họp, tài liệu và đối chiếu sau họp.
 import apiClient from './apiClient.js'
 
@@ -106,7 +107,7 @@ export async function layKetLuanChoToiPhatHanh(token, signal) {
 }
 
 // Phát hành kết luận, có thể gửi kèm tệp.
-export async function phatHanhKetLuan(cuocHopId, token, tep = null) {
+async function guiPhatHanh(cuocHopId, token, tep = null) {
   if (tep) {
     const body = new FormData()
     body.append('tep', tep)
@@ -158,4 +159,10 @@ export async function doiChieuKetLuan(cuocHopId, token, noiDung, signal) {
     thongBaoLoi: (status) => `Lỗi kết luận (HTTP ${status}).`,
   })
   return data
+}
+
+export async function phatHanhKetLuan(cuocHopId, token, tep = null) {
+  const vanBan = await guiPhatHanh(cuocHopId, token, tep)
+  moiPhanPhoi(cuocHopId, 'ket-luan', vanBan?.tieuDeCuocHop)
+  return vanBan
 }

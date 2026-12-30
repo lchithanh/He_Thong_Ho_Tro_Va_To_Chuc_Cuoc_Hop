@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.KhachMoiCuocHopRepository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -83,9 +84,9 @@ class ThanhVienCuocHopServiceTest {
                     new DieuKienBatDauService(
                             thanhVienRepository,
                             phanCong,
-                            mock(com.example.demo.repository.KhachMoiCuocHopRepository.class),
+                            mock(KhachMoiCuocHopRepository.class),
                             mock(com.example.demo.repository.LichSuPheDuyetRepository.class)),
-                    nhatKyThamDu));
+                    nhatKyThamDu, mock(ThongBaoService.class)));
     private final CuocHop cuocHop = new CuocHop();
     private final ThanhVienCuocHop thanhVien = new ThanhVienCuocHop();
 

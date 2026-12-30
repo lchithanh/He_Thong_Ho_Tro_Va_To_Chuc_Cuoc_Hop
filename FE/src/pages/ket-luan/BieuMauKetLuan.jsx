@@ -1,3 +1,4 @@
+import NhapTuDong from '../van-ban/NhapTuDong.jsx'
 import TroLyVanBan from '../../components/TroLyVanBan.jsx'
 import SoanThaoVanBan from '../../components/SoanThaoVanBan.jsx'
 
@@ -30,6 +31,7 @@ export default function BieuMauKetLuan({
       onChange={(event) => capNhatBanXemTruoc(event.currentTarget)}
       className="space-y-4"
     >
+      <NhapTuDong loai="ket-luan" hop={cuocHopId} xemTruoc={capNhatBanXemTruoc} />
       {coSua.current &&
         (ketLuan?.tieuDe !== banGoc.current?.tieuDe ||
           ketLuan?.noiDung !== banGoc.current?.noiDung) && (

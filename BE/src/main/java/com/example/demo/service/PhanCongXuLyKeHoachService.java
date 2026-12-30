@@ -146,6 +146,17 @@ public class PhanCongXuLyKeHoachService {
         return ThaoTacCuocHop.laNguoiChuTri(hop, id) || laThuKyDuocBanGiaoHoSo(hop, id);
     }
 
+    public boolean duocXemCaHai(CuocHop hop, Integer id) {
+        if (quanLyHoSo(hop, id)) return true;
+        Integer ma = hop.getCuocHopId();
+        return bienBanCuocHopRepository.findByCuocHop_CuocHopId(ma)
+                .filter(b -> "DA_PHAT_HANH".equals(b.getTrangThai()))
+                .filter(b -> duocNhanVanBan(hop, id, b.getLichSuSauPhatHanh())).isPresent()
+                && ketLuanCuocHopRepository.findByCuocHop_CuocHopId(ma)
+                .filter(k -> "DA_PHAT_HANH".equals(k.getTrangThai()))
+                .filter(k -> duocNhanVanBan(hop, id, k.getLichSuSauPhatHanh())).isPresent();
+    }
+
     public boolean duocNhanVanBan(CuocHop hop, Integer id, String lichSu) {
         if (!ThaoTacCuocHop.daKetThuc(hop) || !LichSuVanBanPhatHanh.nguoiNhan(lichSu).contains(id)) {
             return false;

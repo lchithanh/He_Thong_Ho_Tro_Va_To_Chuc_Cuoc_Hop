@@ -1,244 +1,87 @@
-import CongCuHoSo from './CongCuHoSo.jsx'
-import { taoUrl } from '../../layouts/dieuHuongUrl.js'
+import { useEffect, useState } from 'react'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
-import KhoTaiLieuSauHop from './KhoTaiLieuSauHop.jsx'
-import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
-import { useEffect, useState } from 'react'
-import { layDanhSachDeXuat } from '../../api/deXuatApi.js'
-import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
-import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
 import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
 import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
+import CongCuHoSo from './CongCuHoSo.jsx'
+import ChiTietSauHop from './ChiTietSauHop.jsx'
+import { useDanhSachHoSo } from './useDanhSachHoSo.js'
+import { chuaPhanPhoi, moTa } from './tienDoHoSo.js'
+import { VAN_BAN } from './phanPhoi.js'
 
-function moTaVanBan(trangThai, loai, hop) {
-  if (!trangThai) return null
-  if (['DA_DUYET', 'DA_PHE_DUYET'].includes(trangThai)) {
-    const nguoi = loai === 'Biên bản' ? hop.thuKy || 'thư ký' : hop.chuTri || 'chủ trì'
-    return 'Chờ ' + nguoi + ' phát hành'
-  }
-  if (trangThai === 'CHO_DUYET' && hop.chuTri) return 'Chờ ' + hop.chuTri + ' duyệt'
-  return (
-    {
-      DA_THU_HOI: 'Đã thu hồi',
-      CHUA_SOAN: 'Chưa soạn',
-      NHAP: 'Đang soạn',
-      CHO_DUYET: 'Chờ chủ trì duyệt',
-      TRA_LAI: 'Cần chỉnh sửa',
-      BI_TRA_LAI: 'Cần chỉnh sửa',
-      DA_PHAT_HANH: 'Đã phát hành',
-    }[trangThai] ?? trangThai
-  )
+function khopLoc(hop, loc) {
+  if (loc === 'viec') return hop.viec.length > 0
+  if (loc === 'chua-cap') return hop.dieuHanh && hop.vanBan.some(chuaPhanPhoi)
+  if (loc === 'thuHoi') return hop.vanBan.some((v) => v.trangThai === 'DA_THU_HOI')
+  if (loc === 'du') return hop.coBienBan && hop.coKetLuan
+  if (loc === 'thieu') return !hop.coBienBan || !hop.coKetLuan
+  return true
 }
 
-export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao }) {
-  const phienDongBo = useDongBoDuLieu()
-  const [ketQua, setKetQua] = useState(null)
-  const [tuKhoa, setTuKhoa] = useState('')
-  const [boLoc, setBoLoc] = useState('')
-  const [khoangNgay, setKhoangNgay] = useState({})
-  const [mo, setMo] = useState(null)
+export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao, mucVanBanBanDau, onMoMuc }) {
+  const khoa = 'ho-so-sau-hop-' + nguoiDung?.nguoiDungId
+  const [loc, setLoc] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(khoa)) || {} } catch { return {} }
+  })
+  const { tuKhoa = '', boLoc = '', khoangNgay = {}, trang = 0 } = loc
+  const kq = useDanhSachHoSo(token)
   useEffect(() => {
-    if (dichThongBao?.cuocHopId != null) {
-      setMo(Number(dichThongBao.cuocHopId))
-      setTuKhoa('')
-      setBoLoc('')
-      setKhoangNgay({})
-    }
-  }, [dichThongBao?.cuocHopId, dichThongBao?.id])
-  const daLoc = ketQua?.danhSach.filter(
-    (hop) =>
-      khopTuKhoa([hop.tieuDe, hop.ma, hop.chuTri, hop.tenVanBan], tuKhoa) &&
-      khopKhoangNgay(hop.ketThuc, khoangNgay) &&
-      (!boLoc ||
-        (boLoc === 'thuHoi'
-          ? hop.thuHoi
-          : boLoc === 'du'
-            ? hop.coBienBan && hop.coKetLuan
-            : !(hop.coBienBan && hop.coKetLuan))),
-  )
-  const nguoiDungId = nguoiDung?.nguoiDungId
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    Promise.allSettled([
-      layDanhSachDeXuat(token, signal),
-      layBienBanDaPhatHanhCuaToi(token, signal),
-      layKetLuanDaPhatHanhCuaToi(token, signal),
-    ]).then(([hoSo, bienBan, ketLuan]) => {
-      if (signal.aborted) return
-      const danhSach = new Map()
-      for (const hop of hoSo.value ?? []) {
-        if (
-          hop.trangThai === 'DA_KET_THUC' &&
-          (hop.duocQuanLyHoSo ?? (hop.nguoiChuTriId === nguoiDungId || hop.duocToChuc))
-        ) {
-          danhSach.set(hop.cuocHopId, {
-            id: hop.cuocHopId,
-            dieuHanh: true,
-            thuKy: hop.tenThuKyCuocHop,
-            chuTri: hop.tenNguoiChuTri ?? hop.tenChuTri,
-            tieuDe: hop.tieuDe,
-            ma: hop.maCuocHop,
-            ketThuc: hop.thoiGianKetThucThucTe,
-            trangThaiBienBan: hop.trangThaiBienBan,
-            trangThaiKetLuan: hop.trangThaiKetLuan,
-          })
-        }
-      }
-      for (const [vanBan, truong] of [
-        [bienBan, 'coBienBan'],
-        [ketLuan, 'coKetLuan'],
-      ]) {
-        for (const muc of vanBan.value ?? []) {
-          if (!muc.cuocHopId) continue
-          const hop = danhSach.get(muc.cuocHopId) ?? {
-            id: muc.cuocHopId,
-            tieuDe: muc.tieuDeCuocHop,
-            ma: muc.cuocHop?.maCuocHop,
-            ketThuc: muc.cuocHop?.thoiGianKetThucThucTe,
-          }
-          const thuHoi = muc.hieuLuc?.trangThai === 'DA_THU_HOI'
-          hop[truong === 'coBienBan' ? 'trangThaiBienBan' : 'trangThaiKetLuan'] = thuHoi
-            ? 'DA_THU_HOI'
-            : 'DA_PHAT_HANH'
-          hop.chuTri ??= muc.cuocHop?.tenNguoiChuTri
-          hop.tenVanBan = [hop.tenVanBan, muc.hieuLuc?.tieuDe ?? muc.tieuDe]
-            .filter(Boolean)
-            .join(' ')
-          danhSach.set(hop.id, { ...hop, [truong]: !thuHoi, thuHoi: hop.thuHoi || thuHoi })
-        }
-      }
-      // Chỉ đánh dấu còn hiệu lực từ API văn bản đã phát hành, không suy từ trạng thái hồ sơ gốc.
-      setKetQua({
-        danhSach: [...danhSach.values()]
-          .sort((a, b) => Date.parse(b.ketThuc || 0) - Date.parse(a.ketThuc || 0) || b.id - a.id)
-          .sort(
-            (a, b) =>
-              Number(String(b.id) === String(dichThongBao?.cuocHopId)) -
-              Number(String(a.id) === String(dichThongBao?.cuocHopId)),
-          ),
-        loi: [hoSo, bienBan, ketLuan].filter((muc) => muc.status === 'rejected').length,
-      })
-    })
-    return () => controller.abort()
-  }, [token, nguoiDungId, phienDongBo, dichThongBao?.cuocHopId])
-
+    try { sessionStorage.setItem(khoa, JSON.stringify(loc)) } catch { /* Duyệt riêng tư */ }
+  }, [loc, khoa])
+  const doi = (muc) => setLoc({ ...loc, trang: 0, ...muc })
+  const mo = (id, tab) => onMoMuc('ho-so-sau-hop', false, tab, { dich: id })
+  const ve = () => onMoMuc('ho-so-sau-hop')
+  if (!kq) return <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu>
+  if (dichThongBao?.cuocHopId) {
+    const hop = kq.danhSach.find((h) => h.id === Number(dichThongBao.cuocHopId))
+    return (
+      <section className="space-y-4">
+        <button type="button" className="font-semibold text-teal-800" onClick={ve}>← Quay lại hồ sơ sau họp</button>
+        {hop ? <ChiTietSauHop key={hop.id + '-' + mucVanBanBanDau} hop={hop} token={token} dich={mucVanBanBanDau}
+          khoa={khoa + '-' + hop.id} onMoVanBan={onMoVanBan} />
+          : <p>{kq.loi ? 'Không tải được hồ sơ.' : 'Hồ sơ không còn khả dụng hoặc bạn chưa được cấp quyền.'}</p>}
+      </section>
+    )
+  }
+  const ds = kq.danhSach.filter((h) => khopLoc(h, boLoc) &&
+    khopTuKhoa([h.tieuDe, h.ma, h.chuTri].join(' '), tuKhoa) && khopKhoangNgay(h.ketThuc, khoangNgay))
   return (
     <section className={LOP_THE + ' space-y-4'}>
-      <div className="em-page-title">
-        <h1>Hồ sơ sau họp</h1>
-      </div>
-      {!ketQua && <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu>}
-      {ketQua?.loi > 0 && (
-        <p role="alert" className="text-sm">
-          Một phần danh sách chưa tải được.
-        </p>
-      )}
-      {ketQua?.danhSach.length === 0 && ketQua.loi === 0 && <p>Chưa có hồ sơ sau họp.</p>}
-      {ketQua?.danhSach.length > 0 && (
-        <LocHoSo
-          tuKhoa={tuKhoa}
-          onTuKhoa={setTuKhoa}
-          nhanTim="Tìm cuộc họp, mã, chủ trì hoặc văn bản"
-          boLoc={boLoc}
-          onBoLoc={setBoLoc}
-          cacMuc={[
-            ['', 'Tất cả'],
-            ['du', 'Hai văn bản còn hiệu lực'],
-            ['thieu', 'Chưa đủ văn bản'],
-            ['thuHoi', 'Có văn bản thu hồi'],
-          ]}
-          khoangNgay={khoangNgay}
-          onKhoangNgay={setKhoangNgay}
-          tenKhoangNgay="Ngày kết thúc cuộc họp"
-        />
-      )}
-      {ketQua?.danhSach.length > 0 && !daLoc.length && <p>Không tìm thấy hồ sơ phù hợp.</p>}
-      {daLoc?.length > 0 && (
-        <PhanTrangCuocHop danhSach={daLoc}>
-          {(trang) => (
-            <ul className="divide-y divide-slate-200 phong-toi:divide-phong-vien">
-              {trang.map((hop) => (
-                <li
-                  key={hop.id}
-                  className="em-record-row flex flex-wrap items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0">
-                    <h2 className="font-semibold">{hop.tieuDe || `Cuộc họp #${hop.id}`}</h2>
-                    <p className="text-sm text-slate-600 phong-toi:text-phong-chu-phu">
-                      {[hop.ma, hop.chuTri, hop.ketThuc && dinhDangNgayGio(hop.ketThuc)]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                    <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
-                      {[
-                        [
-                          'Biên bản',
-                          'bien-ban',
-                          hop.coBienBan ? 'DA_PHAT_HANH' : hop.trangThaiBienBan,
-                        ],
-                        [
-                          'Kết luận',
-                          'ket-luan',
-                          hop.coKetLuan ? 'DA_PHAT_HANH' : hop.trangThaiKetLuan,
-                        ],
-                      ]
-                        .filter(([, , trangThai]) => trangThai)
-                        .map(([ten, tab, trangThai]) => (
-                          <li key={tab}>
-                            {hop.dieuHanh && onMoVanBan ? (
-                              <button
-                                type="button"
-                                className="rounded py-1 text-left text-blue-900 hover:underline"
-                                onClick={() => onMoVanBan(hop.id, tab)}
-                              >
-                                <strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}
-                              </button>
-                            ) : (
-                              <span>
-                                <strong>{ten}</strong> · {moTaVanBan(trangThai, ten, hop)}
-                              </span>
-                            )}
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                  <button
-                    type="button"
-                    className="ml-auto rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-                    aria-expanded={mo === hop.id}
-                    onClick={() => setMo(mo === hop.id ? null : hop.id)}
-                  >
-                    {mo === hop.id ? 'Thu gọn' : 'Kiểm tra hồ sơ'}
-                  </button>
-                  <a
-                    href={taoUrl({
-                      loai: 'phong',
-                      id: hop.id,
-                      tab: 'luu-tru',
-                      tu: 'ho-so-sau-hop',
-                    })}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 phong-toi:text-phong-xanh"
-                  >
-                    Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
-                  </a>
-                  <CongCuHoSo hop={hop} token={token} thaoTacNhanh={mo !== hop.id} />
-                  {mo === hop.id && (
-                    <div className="w-full space-y-3">
-                      <DongHoSoCuocHop key={hop.id} cuocHopId={hop.id} token={token} />
-                      <KhoTaiLieuSauHop hop={hop.id} token={token} />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </PhanTrangCuocHop>
-      )}
+      <div className="em-page-title"><h1>Hồ sơ sau họp</h1></div>
+      {kq.loi && <p role="alert">Một phần dữ liệu chưa tải được. Hãy tải lại trước khi xử lý.</p>}
+      <LocHoSo tuKhoa={tuKhoa} onTuKhoa={(v) => doi({ tuKhoa: v })} nhanTim="Tìm cuộc họp, mã hoặc chủ trì"
+        boLoc={boLoc} onBoLoc={(v) => doi({ boLoc: v })}
+        cacMuc={[['', 'Tất cả'], ['viec', 'Cần tôi xử lý'], ['chua-cap', 'Chưa phân phối'],
+          ['du', 'Đủ hai văn bản'], ['thieu', 'Chưa đủ văn bản'], ['thuHoi', 'Có văn bản thu hồi']]}
+        khoangNgay={khoangNgay} onKhoangNgay={(v) => doi({ khoangNgay: v })} tenKhoangNgay="Ngày kết thúc" />
+      {!ds.length && <p>Không có hồ sơ phù hợp.</p>}
+      <PhanTrangCuocHop danhSach={ds} trangBanDau={trang} onDoiTrang={(v) => doi({ trang: v })}>
+        {(cacHop) => <ul className="divide-y divide-slate-200">
+          {cacHop.map((hop) => (
+            <li key={hop.id} className="flex flex-wrap items-center gap-3 py-4">
+              <div className="min-w-0 flex-1 basis-72">
+                <button type="button" className="text-left font-bold text-slate-900 hover:underline"
+                  onClick={() => mo(hop.id)}>{hop.tieuDe}</button>
+                <p className="mt-1 text-sm text-slate-600">{[hop.ma, hop.chuTri && 'Chủ trì ' + hop.chuTri,
+                  hop.ketThuc && dinhDangNgayGio(hop.ketThuc)].filter(Boolean).join(' · ')}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {hop.vanBan.map((vb) => (
+                    <button key={vb.loai} type="button" onClick={() => mo(hop.id, vb.loai)}
+                      className="rounded-md bg-slate-100 px-2 py-1 text-left text-sm text-slate-700 hover:bg-teal-50">
+                      <strong>{VAN_BAN[vb.loai]}</strong> · {moTa(vb)}
+                      {chuaPhanPhoi(vb) && <span className="text-amber-800"> · v{vb.ban} chưa phân phối</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button type="button" onClick={() => mo(hop.id)}
+                className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Mở hồ sơ</button>
+              <CongCuHoSo hop={hop} token={token} thaoTacNhanh />
+            </li>
+          ))}
+        </ul>}
+      </PhanTrangCuocHop>
     </section>
   )
 }

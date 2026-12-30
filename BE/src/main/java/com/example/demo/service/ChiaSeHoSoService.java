@@ -31,15 +31,18 @@ public class ChiaSeHoSoService {
 
     @Transactional
     public int gui(Integer id, Integer nguoiGui) {
-        kiemTraGuiThongBao(id, nguoiGui);
+        HoSo duLieu = kiemTraGuiThongBao(id, nguoiGui);
         CuocHop hop = cuocHop.findById(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         List<NguoiDung> ds = nguoiNhanNoiBo(id, nguoiGui);
+        ds.removeIf(nguoi -> !phongHop.duocXemCaHai(hop, nguoi.getNguoiDungId()));
         if (ds.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Không có thành viên đủ điều kiện nhận");
         }
-        thongBao.gui(hop, nguoiGui, "HO_SO_SAU_HOP", "Hồ sơ cuộc họp #" + id,
-                "Mở hồ sơ để xem biên bản và kết luận đã phát hành.", ds.toArray(new NguoiDung[0]));
+        thongBao.gui(hop, nguoiGui, "HO_SO_SAU_HOP", "Hồ sơ cuộc họp " + hop.getTieuDe(),
+                "Mở hồ sơ để xem Biên bản v" + duLieu.bienBan().hieuLuc().phienBan()
+                        + " và Kết luận v" + duLieu.ketLuan().hieuLuc().phienBan() + ".",
+                ds.toArray(new NguoiDung[0]));
         return ds.size();
     }
 

@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -18,7 +19,15 @@ class PhanPhoiHoSoServiceTest {
     private final NguoiNhan khach = new NguoiNhan("kh-1", "An", true, true, bienBan, Set.of());
     private final NguoiNhan thanhVien = new NguoiNhan("tv-1", "Bình", false, true,
             Set.of("bien-ban", "ket-luan"), bienBan);
-    private final TuyChon mau = new TuyChon(List.of(khach, thanhVien), 1, 2, "", "", "");
+    private final TuyChon mau = new TuyChon(List.of(khach, thanhVien), 1, 2, "", "", "", Set.of(), Map.of(), bienBan);
+
+    @Test
+    void guiLaiChiKhiConQuyenDungVanBan() {
+        var gui = new PhanPhoiHoSoRequest(Set.of("tv-1"), false, true, Set.of(), 1, 2, bienBan, false, true);
+        PhanPhoiHoSoService.kiemTra(gui, mau);
+        var sai = new PhanPhoiHoSoRequest(Set.of("tv-1"), false, true, Set.of(), 1, 2, ketLuan, false, true);
+        assertThrows(ResponseStatusException.class, () -> PhanPhoiHoSoService.kiemTra(sai, mau));
+    }
 
     @Test
     void capKhongCanEmailVaGuiKemDungPdf() {
@@ -49,8 +58,12 @@ class PhanPhoiHoSoServiceTest {
     void thuHoiRiengVaKhongKeThuaQuyenKhiThayBanMoi() {
         String lichSu = LichSuVanBanPhatHanh.ghiPhatHanhLanDau(null, "A", "B", null, 1, "Lan");
         assertTrue(LichSuVanBanPhatHanh.nguoiNhan(lichSu).isEmpty());
-        lichSu = LichSuVanBanPhatHanh.capNhatQuyen(lichSu, 1, Set.of(2, 3), false);
-        lichSu = LichSuVanBanPhatHanh.capNhatQuyen(lichSu, 1, Set.of(2), true);
+        lichSu = LichSuVanBanPhatHanh.capNhatQuyen(lichSu, 1, Set.of(2, 3), false, Set.of("tv-2", "tv-3"), "dot", "ngay");
+        lichSu = LichSuVanBanPhatHanh.capNhatQuyen(lichSu, 1, Set.of(2), true, Set.of("tv-2"), null, "ngay");
+        lichSu = LichSuVanBanPhatHanh.ghiEmail(lichSu, "dot", Map.of("tv-2", true, "tv-3", false));
+        var theoDoi = LichSuVanBanPhatHanh.theoDoi(lichSu);
+        assertFalse(theoDoi.daCap().containsKey("tv-2"));
+        assertEquals("LOI", theoDoi.daCap().get("tv-3").email());
         assertEquals(Set.of(3), LichSuVanBanPhatHanh.nguoiNhan(lichSu));
         var ban = LichSuVanBanPhatHanh.xem("A", "B", lichSu);
         assertNull(ban.lichSu().getFirst().nguoiNhan());

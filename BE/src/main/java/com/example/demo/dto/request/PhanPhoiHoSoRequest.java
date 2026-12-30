@@ -10,5 +10,10 @@ public record PhanPhoiHoSoRequest(
         int banBienBan,
         int banKetLuan,
         Set<String> vanBan,
-        boolean thuHoi) {
+        boolean thuHoi,
+        boolean guiLai) {
+    public PhanPhoiHoSoRequest(Set<String> nguoiNhan, boolean thongBao, boolean email, Set<String> tep,
+                             int bb, int kl, Set<String> vanBan, boolean thuHoi) {
+        this(nguoiNhan, thongBao, email, tep, bb, kl, vanBan, thuHoi, false);
+    }
 }

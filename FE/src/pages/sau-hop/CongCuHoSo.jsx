@@ -7,7 +7,7 @@ import { layKhachNgoaiCuocHop } from '../../api/khachNgoaiCuocHopApi.js'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { dongGoi, excelDiemDanh } from './xuatHoSo.js'
 
-const nut = 'rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50'
+const nut = 'block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100 disabled:opacity-50'
 
 export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel = false }) {
   const [dangTai, setDangTai] = useState('')
@@ -15,7 +15,7 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
   const yeuCau = useRef(null)
   useEffect(() => () => yeuCau.current?.abort(), [token, hop.id])
   const link = (typeof window === 'undefined' ? '' : window.location.origin + window.location.pathname) + taoUrl({
-    loai: 'phong', id: hop.id, tab: 'luu-tru', tu: 'ho-so-sau-hop',
+    loai: 'lam-viec', muc: 'ho-so-sau-hop', dich: hop.id,
   })
   const [phanPhoi, setPhanPhoi] = useState(false)
   const [hienLink, setHienLink] = useState(false)
@@ -73,41 +73,45 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
   const coVanBan = hop.coBienBan || hop.coKetLuan
   if (!hop.dieuHanh && (chiExcel || !coVanBan)) return null
 
+  if (chiExcel) return (
+    <div>
+      <button type="button" className="rounded-lg border px-3 py-2 text-sm" disabled={!!dangTai}
+        onClick={() => tai('xlsx')}>Excel điểm danh</button>
+      <p role="status">{tin}</p>
+    </div>
+  )
   return (
-    <section aria-label="Xuất hồ sơ" className="min-w-0 space-y-2 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        {hop.dieuHanh && !chiExcel && (
-          <button type="button" className={nut + ' border-teal-700 bg-teal-700 text-white'}
-            disabled={!!dangTai || !coVanBan} onClick={() => setPhanPhoi(true)}>
-            Phân phối hồ sơ
-          </button>
-        )}
-        {hop.dieuHanh && !chiExcel && (
-          <button type="button" className={nut} disabled={!!dangTai || !duVanBan}
-            onClick={() => tai('zip')}>Tải ZIP đầy đủ</button>
-        )}
-        {!chiExcel && coVanBan && (!hop.dieuHanh || !thaoTacNhanh || !duVanBan) && (
-          <button type="button" className={nut} disabled={!!dangTai} onClick={() => tai('van-ban')}>
-            {hop.dieuHanh ? 'ZIP văn bản' : 'Tải ZIP được cấp'}
-          </button>
-        )}
-        {hop.dieuHanh && !thaoTacNhanh && (
-          <button type="button" className={nut} disabled={!!dangTai}
-            onClick={() => tai('xlsx')}>Excel điểm danh</button>
-        )}
-        {hop.dieuHanh && !chiExcel && !thaoTacNhanh && (
-          <button type="button" className="px-2 py-2 font-semibold text-teal-700" onClick={saoChep}>
-            Sao chép liên kết
-          </button>
-        )}
-      </div>
+    <div className="relative text-sm">
+      <details onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+      }} onKeyDown={(e) => {
+        if (e.key === 'Escape') e.currentTarget.open = false
+      }}>
+        <summary aria-label={'Thao tác hồ sơ ' + hop.tieuDe}
+          className="cursor-pointer list-none rounded-lg border px-3 py-2 font-bold hover:bg-slate-100">
+          {thaoTacNhanh ? '⋯' : 'Thao tác hồ sơ ⋯'}
+        </summary>
+        <div className="absolute right-0 z-30 mt-1 w-72 max-w-[85vw] rounded-xl border bg-white p-2 text-slate-900 shadow-xl"
+          onClick={(e) => { if (e.target.tagName === 'BUTTON') e.currentTarget.parentElement.open = false }}>
+          {hop.dieuHanh && <>
+            <button type="button" className={nut + ' text-teal-800'} disabled={!coVanBan}
+              onClick={() => setPhanPhoi(true)}>Phân phối hồ sơ</button>
+            <button type="button" className={nut} disabled={!!dangTai || !duVanBan}
+              onClick={() => tai('zip')}>Tải hồ sơ quản lý (văn bản + điểm danh)</button>
+            {!duVanBan && <p className="px-3 pb-2 text-xs text-slate-500">Cần cả biên bản và kết luận còn hiệu lực.</p>}
+          </>}
+          {coVanBan && <button type="button" className={nut} disabled={!!dangTai}
+            onClick={() => tai('van-ban')}>Tải văn bản (ZIP)</button>}
+          {hop.dieuHanh && <>
+            <button type="button" className={nut} disabled={!!dangTai} onClick={() => tai('xlsx')}>Excel điểm danh</button>
+            <button type="button" className={nut} onClick={saoChep}>Sao chép liên kết</button>
+          </>}
+        </div>
+      </details>
       {phanPhoi && <PhanPhoiHoSo hop={hop} token={token} onDong={() => setPhanPhoi(false)} />}
-      {hop.dieuHanh && !chiExcel && !duVanBan && (
-        <p>ZIP đầy đủ cần cả biên bản và kết luận còn hiệu lực.</p>
-      )}
-      {hienLink && <input className="w-full rounded border bg-transparent p-2" aria-label="Liên kết hồ sơ"
+      {hienLink && <input className="max-w-full rounded border p-2" aria-label="Liên kết hồ sơ"
         readOnly value={link} onFocus={(e) => e.target.select()} />}
-      <p role="status" className="empty:hidden">{dangTai ? 'Đang tạo tệp…' : tin}</p>
-    </section>
+      <p role="status" className="max-w-56 empty:hidden">{dangTai ? 'Đang tạo tệp…' : tin}</p>
+    </div>
   )
 }

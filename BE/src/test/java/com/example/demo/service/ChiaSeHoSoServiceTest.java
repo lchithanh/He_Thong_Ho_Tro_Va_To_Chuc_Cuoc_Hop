@@ -79,6 +79,7 @@ class ChiaSeHoSoServiceTest {
         List<ThanhVienCuocHop> danhSach = List.of(nguoiGui, nguoiNhan, daHuy, tuChoi, biKhoa);
         when(thanhVienRepo.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(12)).thenReturn(danhSach);
 
+        when(phongHopService.duocXemCaHai(cuocHop, 2)).thenReturn(true);
         // 2. Gửi hồ sơ cuộc họp 12 bằng tài khoản 1.
         int soNguoiNhan = chiaSe.gui(12, 1);
 

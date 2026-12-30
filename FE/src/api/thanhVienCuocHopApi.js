@@ -134,6 +134,12 @@ export async function layChiTietLoiMoi(cuocHopId, token, signal) {
 }
 
 // Cập nhật trạng thái có mặt của thành viên.
+export async function xacNhanTuDiemDanh(id, danhSach, token) {
+  const { data } = await apiClient.put('/api/cuoc-hop/' + id + '/thanh-vien/xac-nhan-tu-diem-danh',
+    danhSach, { token, thongBaoLoi: 'Không thể xác nhận điểm danh. Hãy tải lại danh sách.' })
+  return data
+}
+
 export async function diemDanhThanhVienCuocHop(cuocHopId, nguoiDungId, coMat, token) {
   await apiClient.put(
     `/api/cuoc-hop/${cuocHopId}/thanh-vien/${nguoiDungId}/diem-danh`,

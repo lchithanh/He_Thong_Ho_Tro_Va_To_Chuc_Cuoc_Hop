@@ -28,3 +28,23 @@ export function loiChon(ds, vanBan, email, zip) {
   }
   return ''
 }
+
+export function phienBan(mau, ma) {
+  return ma === 'bien-ban' ? mau.banBienBan : mau.banKetLuan
+}
+
+export function conThieu(nguoi, vanBan) {
+  return vanBan.some((ma) => !nguoi.daCap.includes(ma))
+}
+
+// Chỉ gợi ý người nội bộ còn trong danh sách. Không tự chọn khách.
+export function goiY(mau, vanBan, giongLanTruoc = false) {
+  const ds = []
+  for (const nguoi of mau.danhSach) {
+    if (nguoi.khach || !conThieu(nguoi, vanBan)) continue
+    const daNhan = vanBan.every((ma) =>
+      mau.theoDoi[ma].lanTruoc.some((id) => 'tv-' + id === nguoi.ma))
+    if (giongLanTruoc ? daNhan : mau.daDu.includes(nguoi.ma)) ds.push(nguoi.ma)
+  }
+  return ds
+}

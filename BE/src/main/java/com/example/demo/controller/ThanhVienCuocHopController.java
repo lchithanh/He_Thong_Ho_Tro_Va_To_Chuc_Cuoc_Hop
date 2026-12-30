@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -59,7 +60,7 @@ public class ThanhVienCuocHopController {
     public record MoiDanhSachRequest(
             List<Integer> nguoiDuocMoiIds,
             @NotNull @Valid NoiDungThuMoi thuMoi,
-            java.util.Map<Integer, String> loaiThamDuTheoNguoi) {
+            Map<Integer, String> loaiThamDuTheoNguoi) {
     }
 
     @PostMapping("/{cuocHopId}/thanh-vien/moi-nhieu")
@@ -224,6 +225,13 @@ public class ThanhVienCuocHopController {
     }
 
     public record ThamGiaCuocHopResponse(LocalDateTime thoiGianDiemDanh) {
+    }
+
+    @PutMapping("/{cuocHopId}/thanh-vien/xac-nhan-tu-diem-danh")
+    public int xacNhanTuDiemDanh(@PathVariable Integer cuocHopId, @RequestBody List<Integer> danhSach,
+                                Authentication authentication) {
+        Integer thuKyId = nguoiDungHienTaiService.layNguoiDungId(authentication);
+        return thanhVienCuocHopService.xacNhanTuDiemDanh(cuocHopId, thuKyId, danhSach);
     }
 
     @PutMapping("/{cuocHopId}/thanh-vien/{nguoiDungId}/diem-danh")

@@ -88,7 +88,7 @@ export default function DieuHanhPhongHop({
             </p>
           ) : hop.trangThaiThamDu === 'VANG_MAT' ? (
             <p className="font-medium text-rose-800 phong-toi:text-phong-do">
-              Thư ký đã ghi nhận bạn vắng mặt.
+              {daTuDiemDanh ? 'Đang chờ thư ký đối chiếu. Bạn vẫn được ghi vắng mặt.' : 'Thư ký đã ghi nhận bạn vắng mặt.'}
             </p>
           ) : coMat ? (
             <p className="font-medium text-teal-800 phong-toi:text-phong-luc">Bạn đang có mặt</p>
@@ -98,7 +98,7 @@ export default function DieuHanhPhongHop({
             </p>
           ) : (
             <p className="font-medium text-slate-700 phong-toi:text-phong-chu-phu">
-              Bạn chưa điểm danh
+              Bạn chưa điểm danh. Tự điểm danh trong cuộc họp sẽ ghi nhận có mặt nếu chưa bị đánh vắng.
             </p>
           )}
           {choThamGia && hop.trangThaiMoi === 'CHO_PHAN_HOI' && (

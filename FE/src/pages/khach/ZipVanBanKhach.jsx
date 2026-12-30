@@ -45,7 +45,7 @@ export default function ZipVanBanKhach({ ma, pdf }) {
     <div>
       <button type="button" disabled={dangTai} onClick={tai}
         className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-        {dangTai ? 'Đang tạo ZIP…' : 'Tải ZIP được cấp'}
+        {dangTai ? 'Đang tạo ZIP…' : 'Tải văn bản (ZIP)'}
       </button>
       {loi && <p role="alert" className="mt-2 text-sm text-red-700">{loi}</p>}
     </div>

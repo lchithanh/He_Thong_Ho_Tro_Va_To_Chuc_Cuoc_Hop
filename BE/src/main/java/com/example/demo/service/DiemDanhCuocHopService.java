@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -32,6 +34,8 @@ public class DiemDanhCuocHopService {
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final DieuKienBatDauService dieuKienBatDau;
     private final NhatKyThamDuService nhatKyThamDu;
+
+    private final ThongBaoService thongBao;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public LocalDateTime thamGiaCuocHop(Integer cuocHopId, Integer nguoiDungId) {
@@ -74,6 +78,14 @@ public class DiemDanhCuocHopService {
                 thanhVien.setThoiGianDiemDanh(bayGio);
             }
         }
+        if ("VANG_MAT".equals(thanhVien.getTrangThaiThamDu())) {
+            var giao = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHopId);
+            NguoiDung thuKy = giao != null && giao.getThuKyBanGiao() != null
+                    ? giao.getThuKyBanGiao() : phanCongXuLyKeHoachService.layThuKyCuocHop(cuocHop);
+            if (thuKy != null) thongBao.gui(cuocHop, nguoiDungId, "DOI_CHIEU_DIEM_DANH",
+                    "Cần đối chiếu điểm danh", nguoiDung.getHoTen() + " đã tự điểm danh sau khi được đánh vắng tại "
+                            + cuocHop.getTieuDe(), thuKy);
+        }
         if (themMoi) {
             thanhVienCuocHopRepository.themMoi(thanhVien);
         }
@@ -87,6 +99,27 @@ public class DiemDanhCuocHopService {
                         null);
         capNhatRealtime.baoNguoiPhuTrach(cuocHop, nguoiDungId);
         return bayGio;
+    }
+
+    // Chỉ xác nhận những người thư ký đã thấy. Không ghi đè lượt đánh vắng hoặc rời sớm.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public int xacNhanTuDiemDanh(Integer hopId, Integer thuKyId, List<Integer> danhSach) {
+        nguoiDungHienTaiService.layTaiKhoanHoatDong(thuKyId);
+        CuocHop hop = khoaCuocHop(hopId);
+        kiemTraThuKy(hopId, thuKyId);
+        if (!ThaoTacCuocHop.dangDienRa(hop)) {
+            throw loi(HttpStatus.CONFLICT, "Cuộc họp không đang diễn ra");
+        }
+        int soLuong = 0;
+        for (Integer id : new LinkedHashSet<>(danhSach)) {
+            if (id == null) continue;
+            ThanhVienCuocHop tv = thanhVienCuocHopRepository.findByIdForUpdate(taoId(hopId, id)).orElse(null);
+            if (tv == null || tv.getThoiGianTuDiemDanh() == null || tv.getThoiGianDoiChieuDiemDanh() != null
+                    || tv.getThoiGianRoiCuocHop() != null || !"CO_MAT".equals(tv.getTrangThaiThamDu())) continue;
+            diemDanhThanhVien(hopId, id, thuKyId, true);
+            soLuong++;
+        }
+        return soLuong;
     }
 
     /** Đối chiếu thời gian và quyền của thư ký trước khi ghi trạng thái tham dự. */
@@ -244,7 +277,7 @@ public class DiemDanhCuocHopService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(
+    public List<NhatKyThamDuResponses.Moc> layNhatKyThamDu(
             Integer cuocHopId,
             Integer actorId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(actorId);

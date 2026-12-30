@@ -42,6 +42,7 @@ export default function VanBanCuaHoSo({
   const [vanBan, setVanBan] = useState(undefined)
   const [loi, setLoi] = useState('')
   const [dangXuLy, setDangXuLy] = useState(false)
+  const [traLai, setTraLai] = useState(false)
   const [loiXuLy, setLoiXuLy] = useState('')
   const [thongBao, setThongBao] = useState('')
   const laKetLuan = loai === 'ket-luan'
@@ -80,7 +81,7 @@ export default function VanBanCuaHoSo({
 
     const thaoTac = event.nativeEvent.submitter?.value
     if (thaoTac !== 'phe-duyet' && thaoTac !== 'tra-lai') return
-    const yKien = new FormData(event.currentTarget).get('yKien').trim()
+    const yKien = thaoTac === 'tra-lai' ? new FormData(event.currentTarget).get('yKien')?.trim() : ''
     setThongBao('')
     if (thaoTac === 'tra-lai' && !yKien) {
       setLoiXuLy('Nhập lý do trả lại để thư ký biết nội dung cần sửa.')
@@ -258,15 +259,15 @@ export default function VanBanCuaHoSo({
           <p className="text-xs text-slate-500">
             Kiểm tra nội dung trước khi duyệt. Trả lại nếu cần chỉnh sửa.
           </p>
-          <label className="block text-sm font-medium">
-            Ý kiến xử lý
+          {traLai && <label className="block text-sm font-medium">
+            Lý do trả lại
             <textarea
               name="yKien"
               rows={2}
               disabled={dangXuLy}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
             />
-          </label>
+          </label>}
           <div className="flex flex-wrap gap-2">
             <button
               type="submit"
@@ -276,14 +277,17 @@ export default function VanBanCuaHoSo({
             >
               {dangXuLy ? 'Đang xử lý…' : laKetLuan ? 'Duyệt kết luận' : 'Duyệt biên bản'}
             </button>
+            {!traLai ? <button type="button" disabled={dangXuLy} className="rounded-lg border px-4 py-2 text-sm font-semibold"
+              onClick={() => setTraLai(true)}>Trả lại</button> : <>
+            <button type="button" disabled={dangXuLy} onClick={() => setTraLai(false)}>Hủy</button>
             <button
               type="submit"
               value="tra-lai"
               disabled={dangXuLy}
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
-              Trả lại để chỉnh sửa
-            </button>
+              Xác nhận trả lại
+            </button></>}
           </div>
         </form>
       )}

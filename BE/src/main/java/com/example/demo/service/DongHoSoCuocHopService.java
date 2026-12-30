@@ -97,6 +97,10 @@ public class DongHoSoCuocHopService {
                 .isEmpty();
         boolean bcDaChot = bauChon.layVongCanXuLy(id).isEmpty()
                 && bauChon.layDeCuDangMo(id).isEmpty();
+        boolean dangCho = bienBan.findByCuocHop_CuocHopId(id)
+                .map(b -> DuyetSauPhatHanhService.dangCho(b.getXuLySauPhatHanh())).orElse(false)
+                || ketLuan.findByCuocHop_CuocHopId(id)
+                .map(k -> DuyetSauPhatHanhService.dangCho(k.getXuLySauPhatHanh())).orElse(false);
         List<DieuKien> dk = List
                 .of(
                         new DieuKien(
@@ -114,6 +118,8 @@ public class DongHoSoCuocHopService {
                                 "Kết luận đã phát hành và còn hiệu lực",
                                 kl.hieuLuc(),
                                 kl.hieuLuc() ? "Bản " + kl.phien() : kl.trangThai()),
+                        new DieuKien("DIEU_CHINH", "Không còn yêu cầu điều chỉnh đang chờ", !dangCho,
+                                dangCho ? "Cần hoàn tất yêu cầu điều chỉnh" : "Đã kiểm tra"),
                         new DieuKien(
                                 "BQ",
                                 "Không còn biểu quyết đang mở",
@@ -302,7 +308,7 @@ public class DongHoSoCuocHopService {
                     id, ma, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)) {
                 continue;
             }
-            ketQua.add(ma);
+            if (phanCong.duocXemCaHai(hop, ma)) ketQua.add(ma);
         }
         return Collections.unmodifiableList(ketQua);
     }

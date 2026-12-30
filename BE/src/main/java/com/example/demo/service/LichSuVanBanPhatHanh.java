@@ -3,6 +3,10 @@ package com.example.demo.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.HashMap;
+import com.example.demo.dto.response.PhanPhoiHoSoResponses.LanCap;
+import com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
@@ -34,15 +38,15 @@ public final class LichSuVanBanPhatHanh {
             String thoiDiem,
             Tep tep,
             PdfChinhThuc pdfChinhThuc,
-            Set<Integer> nguoiNhan) {
+            Set<Integer> nguoiNhan, Map<String, LanCap> phanPhoi) {
         public Lan(int phienBan, String thaoTac, String lyDo, String tieuDe, String noiDung,
                 Integer nguoiDungId, String hoTen, String thoiDiem, Tep tep, PdfChinhThuc pdf) {
-            this(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId, hoTen, thoiDiem, tep, pdf, null);
+            this(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId, hoTen, thoiDiem, tep, pdf, null, null);
         }
 
-        Lan voiNguoiNhan(Set<Integer> ds) {
+        Lan voiQuyen(Set<Integer> ds, Map<String, LanCap> cap) {
             return new Lan(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId,
-                    hoTen, thoiDiem, tep, pdfChinhThuc, ds);
+                    hoTen, thoiDiem, tep, pdfChinhThuc, ds, cap);
         }
 
         public Lan(
@@ -96,7 +100,8 @@ public final class LichSuVanBanPhatHanh {
         return Set.copyOf(moi.nguoiNhan());
     }
 
-    static String capNhatQuyen(String duLieu, int ban, Set<Integer> ids, boolean thuHoi) {
+    static String capNhatQuyen(String duLieu, int ban, Set<Integer> ids, boolean thuHoi,
+                               Set<String> maNhan, String dot, String ngayCap) {
         List<Lan> ds = new ArrayList<>(doc(duLieu));
         Lan moi = ds.getLast();
         if (moi.phienBan() != ban || "THU_HOI".equals(moi.thaoTac())) {
@@ -105,7 +110,52 @@ public final class LichSuVanBanPhatHanh {
         Set<Integer> nhan = new HashSet<>(nguoiNhan(duLieu));
         if (thuHoi) nhan.removeAll(ids);
         else nhan.addAll(ids);
-        ds.set(ds.size() - 1, moi.voiNguoiNhan(nhan));
+        Map<String, LanCap> cap = banSao(moi);
+        for (String ma : maNhan) {
+            if (thuHoi) {
+                cap.remove(ma);
+                continue;
+            }
+            LanCap cu = cap.get(ma);
+            String ngay = cu == null ? ngayCap : cu.ngayCap();
+            if (dot != null) cap.put(ma, new LanCap(ngay, "DANG_GUI", dot));
+            else cap.putIfAbsent(ma, new LanCap(ngay, "KHONG_GUI", null));
+        }
+        ds.set(ds.size() - 1, moi.voiQuyen(nhan, cap));
+        return JSON.writeValueAsString(ds);
+    }
+
+    private static Map<String, LanCap> banSao(Lan lan) {
+        return lan.phanPhoi() == null ? new HashMap<>() : new HashMap<>(lan.phanPhoi());
+    }
+
+    static TheoDoi theoDoi(String json) {
+        List<Lan> ds = doc(json);
+        if (ds.isEmpty()) return new TheoDoi(Map.of(), Set.of());
+        for (int i = ds.size() - 2; i >= 0; i--) {
+            Lan cu = ds.get(i);
+            if (cu.nguoiNhan() != null && !cu.nguoiNhan().isEmpty()) {
+                return new TheoDoi(banSao(ds.getLast()), cu.nguoiNhan());
+            }
+        }
+        return new TheoDoi(banSao(ds.getLast()), Set.of());
+    }
+
+    // Không ghi đè lần gửi mới hơn, không khôi phục quyền đã thu hồi.
+    static String ghiEmail(String json, String dot, Map<String, Boolean> ketQua) {
+        List<Lan> ds = new ArrayList<>(doc(json));
+        if (ds.isEmpty() || dot == null) return json;
+        Lan moi = ds.getLast();
+        Map<String, LanCap> cap = banSao(moi);
+        boolean doi = false;
+        for (var muc : ketQua.entrySet()) {
+            LanCap cu = cap.get(muc.getKey());
+            if (cu == null || !dot.equals(cu.dot())) continue;
+            cap.put(muc.getKey(), new LanCap(cu.ngayCap(), muc.getValue() ? "DA_GUI" : "LOI", null));
+            doi = true;
+        }
+        if (!doi) return json;
+        ds.set(ds.size() - 1, moi.voiQuyen(moi.nguoiNhan(), cap));
         return JSON.writeValueAsString(ds);
     }
 
@@ -116,7 +166,7 @@ public final class LichSuVanBanPhatHanh {
 
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {
         List<Lan> danhSach = new ArrayList<>();
-        for (Lan lan : doc(duLieu)) danhSach.add(lan.voiNguoiNhan(null));
+        for (Lan lan : doc(duLieu)) danhSach.add(lan.voiQuyen(null, null));
         if (danhSach.isEmpty()) {
             return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, danhSach);
         }
@@ -183,7 +233,7 @@ public final class LichSuVanBanPhatHanh {
                                 moc.hoTen(),
                                 moc.thoiDiem(),
                                 moc.tep(),
-                                pdf, moc.nguoiNhan()));
+                                pdf, moc.nguoiNhan(), moc.phanPhoi()));
         return JSON.writeValueAsString(danhSach);
     }
 

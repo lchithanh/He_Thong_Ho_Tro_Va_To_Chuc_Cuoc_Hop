@@ -104,7 +104,7 @@ export default function CuocHopDangDienRa({ token, onMoPhongHop, oTongQuan }) {
                       vaiTro,
                       hop.tenPhongHop,
                       hop.thoiGianRoiCuocHop && 'Đã rời họp',
-                      !hop.thoiGianRoiCuocHop && hop.thoiGianTuDiemDanh && 'Đã tự điểm danh',
+                      !hop.thoiGianRoiCuocHop && hop.thoiGianTuDiemDanh && (hop.trangThaiThamDu === 'VANG_MAT' ? 'Đang chờ thư ký đối chiếu' : 'Đã tự điểm danh'),
                     ]
                       .filter(Boolean)
                       .join(' · ')}

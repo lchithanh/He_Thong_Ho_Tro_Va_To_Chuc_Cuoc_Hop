@@ -1,9 +1,10 @@
+import ViecVanBan from './ViecVanBan.jsx'
 import { useState } from 'react'
 import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import Clock from 'lucide-react/dist/esm/icons/clock.mjs'
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right.mjs'
 
-export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc, onMoDoiLich }) {
+export default function ViecChoXuLy({ token, onSoanVanBan, duLieuViec = {}, cacMucXuLy = [], onMoMuc, onMoDoiLich }) {
   const [xemTatCa, setXemTatCa] = useState(false)
   const coDoiLich = cacMucXuLy.includes('phan-hoi-doi-lich')
   const doiLich = coDoiLich ? duLieuViec['doi-lich-can-xu-ly'] : null
@@ -78,13 +79,13 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
   }
   const hienThi = xemTatCa ? mucXuLy : dangCho
 
-  if (!mucXuLy.length) return null
+  if (!mucXuLy.length && !token) return null
 
   return (
     <section aria-label="Việc chờ bạn xử lý" className="em-dashboard-card">
       <div className="em-dashboard-card-head flex min-h-[54px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-[15px] py-[11px]">
         <h2 className="flex items-center gap-2">
-          <Clock size={16} aria-hidden="true" /> Việc chờ bạn xử lý
+          <Clock size={16} aria-hidden="true" /> Việc của tôi
         </h2>
         {dangCho.length < mucXuLy.length && (
           <button
@@ -97,6 +98,7 @@ export default function ViecChoXuLy({ duLieuViec = {}, cacMucXuLy = [], onMoMuc,
           </button>
         )}
       </div>
+      <ViecVanBan token={token} onMoMuc={onMoMuc} onSoanVanBan={onSoanVanBan} />
       {doiLich?.hoSo?.length > 0 && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-3">
           <h3 className="text-sm font-semibold text-amber-950">

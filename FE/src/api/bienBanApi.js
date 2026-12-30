@@ -1,3 +1,4 @@
+import { moiPhanPhoi } from '../services/moiPhanPhoi.js'
 // Các request liên quan đến biên bản, phê duyệt, phát hành và tệp biên bản.
 import apiClient from './apiClient.js'
 
@@ -83,7 +84,7 @@ export async function xuLyDuyetBienBan(bienBan, thaoTac, yKien, token) {
 }
 
 // Phát hành biên bản, có thể kèm tệp chính thức.
-export async function phatHanhBienBan(cuocHopId, token, tep = null) {
+async function guiPhatHanh(cuocHopId, token, tep = null) {
   if (tep) {
     const body = new FormData()
     body.append('tep', tep)
@@ -187,4 +188,10 @@ export async function doiChieuBienBan(bienBanId, token) {
       thongBaoLoi: (status) => `Lỗi biên bản (HTTP ${status}).`,
     })
   ).data
+}
+
+export async function phatHanhBienBan(cuocHopId, token, tep = null) {
+  const vanBan = await guiPhatHanh(cuocHopId, token, tep)
+  moiPhanPhoi(cuocHopId, 'bien-ban', vanBan?.tieuDeCuocHop)
+  return vanBan
 }

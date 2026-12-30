@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.Map;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,11 +42,14 @@ public class EmailHoSoService {
         return "";
     }
 
-    public KetQua guiTungNguoi(PhanPhoiHoSoService.DotGui dot) {
+    public KetQua guiTungNguoi(PhanPhoiHoSoService.DotGui dot, Map<String, Boolean> ketQua) {
         List<String> loi = new ArrayList<>();
         int daGui = 0;
         for (var thu : dot.thu()) {
-            if (gui(dot.id(), dot.tieuDe(), thu.email(), thu.url(), thu.khach(), dot.zip())) {
+            boolean ok = gui(dot.id(), dot.tieuDe() + " · " + dot.vanBan(),
+                    thu.email(), thu.url(), thu.khach(), dot.zip());
+            ketQua.put(thu.ma(), ok);
+            if (ok) {
                 daGui++;
             } else {
                 loi.add(thu.ten());

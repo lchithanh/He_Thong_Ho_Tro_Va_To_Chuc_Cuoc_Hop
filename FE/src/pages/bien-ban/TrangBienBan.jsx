@@ -1,3 +1,4 @@
+import NhapTuDong from '../van-ban/NhapTuDong.jsx'
 import { useRef } from 'react'
 import { useSoanBienBan } from './useSoanBienBan.js'
 import { TEN_TRANG_THAI } from './hienThiBienBan.js'
@@ -137,6 +138,7 @@ export default function BienBanThuKy({ cuocHopId, tieuDeCuocHop, token, tenChuTr
             onChange={(event) => soan.capNhatBanXemTruoc(event.currentTarget)}
             className="em-bb-form"
           >
+            <NhapTuDong loai="bien-ban" hop={cuocHopId} xemTruoc={soan.capNhatBanXemTruoc} />
             <div className="em-bb-viewbar">
               <div role="group" aria-label="Bố cục soạn biên bản">
                 {[

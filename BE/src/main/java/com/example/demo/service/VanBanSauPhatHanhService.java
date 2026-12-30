@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import com.example.demo.repository.KhachMoiCuocHopRepository;
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -38,6 +40,8 @@ public class VanBanSauPhatHanhService {
     private final GoiYKetQuaBienBanService goiYKetQua;
     private final PhanCongXuLyKeHoachService phanCong;
     private final TepDieuChinhVanBanService tepDieuChinh;
+
+    private final KhachMoiCuocHopRepository khachMoi;
 
     @Transactional(readOnly = true)
     public Quyen quyen(Integer cuocHopId, Integer nguoiId) {
@@ -177,12 +181,14 @@ public class VanBanSauPhatHanhService {
                     HttpStatus.BAD_REQUEST,
                     "Nhập tiêu đề và toàn bộ nội dung hiệu lực mới (tối đa 200.000 ký tự)");
         }
+        String lichSuCu;
         LichSuVanBanPhatHanh.HieuLuc kq;
         if ("bien-ban".equals(loai)) {
             BienBanCuocHop bienBan = bienBanRepository
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có biên bản"));
             kiemTraDaPhatHanh(bienBan.getTrangThai());
+            lichSuCu = bienBan.getLichSuSauPhatHanh();
             LichSuVanBanPhatHanh.HieuLuc cu = LichSuVanBanPhatHanh
                     .xem(bienBan.getTieuDe(), bienBan.getNoiDungChinhThuc(), bienBan.getLichSuSauPhatHanh());
             kiemTraPhienBan(cu, yeuCau);
@@ -219,6 +225,7 @@ public class VanBanSauPhatHanhService {
                     .findByCuocHop_CuocHopId(cuocHopId)
                     .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Chưa có kết luận"));
             kiemTraDaPhatHanh(ketLuan.getTrangThai());
+            lichSuCu = ketLuan.getLichSuSauPhatHanh();
             LichSuVanBanPhatHanh.HieuLuc cu = LichSuVanBanPhatHanh
                     .xem(ketLuan.getTieuDe(), ketLuan.getNoiDung(), ketLuan.getLichSuSauPhatHanh());
             kiemTraPhienBan(cu, yeuCau);
@@ -254,6 +261,18 @@ public class VanBanSauPhatHanhService {
         case "THU_HOI" -> "thu hồi";
         default -> "thay thế";
         };
+        int banCu = kq.phienBan() - 1;
+        String canhBao = ten + " v" + banCu + " của cuộc họp " + hop.getTieuDe()
+                + " đã được " + hanhDong + ". Vui lòng ngừng sử dụng bản cũ.";
+        List<Integer> ds = new ArrayList<>();
+        for (Integer id : LichSuVanBanPhatHanh.nguoiNhan(lichSuCu)) {
+            if (phanCong.duocNhanVanBan(hop, id, lichSuCu)) ds.add(id);
+        }
+        if (!ds.isEmpty()) thongBao.guiTheoId(hop, nguoiId, "VAN_BAN_HET_HIEU_LUC",
+                ten + " v" + banCu + " đã hết hiệu lực", canhBao, ds);
+        for (var moi : khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)) {
+            PhongKhachService.canhBaoBanCu(moi, loai, banCu, canhBao);
+        }
         thongBao.gui(hop,
                         nguoiId,
                         "bien-ban".equals(loai) ? "BIEN_BAN_DIEU_CHINH" : "KET_LUAN_DIEU_CHINH",
@@ -265,7 +284,7 @@ public class VanBanSauPhatHanhService {
                                         : " · Có tệp đính kèm tại lịch sử phiên bản.")
                                 + (thuHoi
                                         ? " · Không tiếp tục sử dụng văn bản đã thu hồi."
-                                        : " · Vui lòng sử dụng bản có hiệu lực mới nhất.")
+                                        : " · Thư ký vui lòng kiểm tra PDF và phân phối bản mới.")
                                 + " · Nếu hồ sơ đã đóng, chủ trì cần kiểm tra và xác nhận đóng lại.",
                         realtime.nguoiQuanLyVanBan(hop));
         realtime.baoCuocHop(hop, nguoiId);

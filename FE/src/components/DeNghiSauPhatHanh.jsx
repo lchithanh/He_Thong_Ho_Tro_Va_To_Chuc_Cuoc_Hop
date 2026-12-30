@@ -1,4 +1,3 @@
-import NutBam from './giao-dien/NutBam.jsx'
 import TepHoSo from './TepHoSo.jsx'
 import { useXuLyVanBan } from '../features/sau-phat-hanh/useXuLyVanBan.js'
 import { buocTiepTheo, nhan, ten } from '../features/sau-phat-hanh/quyTrinh.js'
@@ -50,11 +49,6 @@ export default function DeNghiSauPhatHanh({ url, token, hl, chuTri, onDaXuLy }) 
         <fieldset className="min-w-0 space-y-3" key={cu?.maMoc ?? 'moi'} disabled={dangGui}>
           {['TRINH', 'SUA', 'GIAO'].includes(buoc) && (
             <BieuMauDieuChinh {...{ hl, cu, buoc, gui }} />
-          )}
-          {buoc === 'NHAN' && (
-            <NutBam type="button" kieu="chinh" onClick={() => gui('NHAN', cu.thaoTac)}>
-              Tiếp nhận yêu cầu
-            </NutBam>
           )}
           {['XEM', 'HUY'].includes(buoc) && (
             <QuyetDinhChuTri {...{ cu, hl, gui }} huy={buoc === 'HUY'} />

@@ -6,6 +6,19 @@ import static com.example.demo.service.QuyTrinhSauPhatHanh.chuyen;
 
 class QuyTrinhSauPhatHanhTest {
     @Test
+    void chiChanDongHoSoKhiMocCuoiChuaXong() {
+        String cho = """
+                {"trangThai":"CHO_DUYET","phienBan":1}
+                """;
+        String xong = """
+                {"trangThai":"DA_DUYET","phienBan":1}
+                """;
+        assertTrue(DuyetSauPhatHanhService.dangCho("[" + cho + "]"));
+        assertFalse(DuyetSauPhatHanhService.dangCho("[" + cho + "," + xong + "]"));
+        assertFalse(DuyetSauPhatHanhService.dangCho(null));
+    }
+
+    @Test
     void thuKyTrinhChuTriDuyet() {
         assertEquals("CHO_DUYET", chuyen(null, false, "TRINH"));
         assertEquals("DA_DUYET", chuyen("CHO_DUYET", true, "DUYET"));
@@ -25,7 +38,7 @@ class QuyTrinhSauPhatHanhTest {
     @Test
     void khongDuocBoQuaBuoc() {
         assertThrows(IllegalStateException.class, () -> chuyen("CHO_DUYET", false, "DUYET"));
-        assertThrows(IllegalStateException.class, () -> chuyen("CHO_TIEP_NHAN", false, "TRINH"));
+        assertEquals("CHO_DUYET", chuyen("CHO_TIEP_NHAN", false, "TRINH"));
         assertThrows(IllegalStateException.class, () -> chuyen("DANG_XU_LY", true, "DUYET"));
         assertThrows(IllegalStateException.class, () -> chuyen("CHO_DUYET", true, "GIAO"));
         assertThrows(IllegalStateException.class, () -> chuyen(null, true, "TRINH"));
