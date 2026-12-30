@@ -31,21 +31,30 @@ CREATE TABLE IF NOT EXISTS phan_phoi_ho_so (
     CONSTRAINT ck_pp_ban CHECK (phien_ban > 0),
     CONSTRAINT ck_pp_trang_thai CHECK (trang_thai IN ('DA_CAP', 'DA_THU_HOI', 'HET_HIEU_LUC')),
     CONSTRAINT ck_pp_email CHECK (trang_thai_email IN ('KHONG_GUI', 'DANG_GUI', 'DA_GUI', 'LOI'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Đọc từng phiên bản trong lịch sử cũ. Không sửa/xóa JSON gốc.
+-- Chuẩn hóa collation của chuỗi dùng trong migration, kể cả khi bảng cũ
+-- hoặc bảng phân phối đã tạo trước đó dùng utf8mb4_0900_ai_ci.
 DROP TEMPORARY TABLE IF EXISTS tmp_pp_van_ban;
 CREATE TEMPORARY TABLE tmp_pp_van_ban AS
-SELECT goc.cuoc_hop_id, goc.loai_van_ban, goc.trang_thai, lan.phien_ban, lan.thao_tac,
+SELECT goc.cuoc_hop_id,
+       CONVERT(goc.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci AS loai_van_ban,
+       goc.trang_thai, lan.phien_ban,
+       CONVERT(lan.thao_tac USING utf8mb4) COLLATE utf8mb4_unicode_ci AS thao_tac,
        MAX(lan.phien_ban) OVER (PARTITION BY goc.cuoc_hop_id, goc.loai_van_ban) AS ban_moi_nhat,
        JSON_EXTRACT(goc.lich_su, CONCAT('$[', lan.stt - 1, ']')) AS du_lieu
 FROM (
-    SELECT cuoc_hop_id, 'bien-ban' AS loai_van_ban, trang_thai,
-           CASE WHEN JSON_VALID(lich_su_sau_phat_hanh) THEN lich_su_sau_phat_hanh ELSE '[]' END AS lich_su
+    SELECT cuoc_hop_id, 'bien-ban' AS loai_van_ban,
+           CONVERT(trang_thai USING utf8mb4) COLLATE utf8mb4_unicode_ci AS trang_thai,
+           CONVERT(IF(JSON_VALID(lich_su_sau_phat_hanh), lich_su_sau_phat_hanh, '[]')
+                   USING utf8mb4) COLLATE utf8mb4_unicode_ci AS lich_su
     FROM bien_ban_cuoc_hop
     UNION ALL
-    SELECT cuoc_hop_id, 'ket-luan', trang_thai,
-           CASE WHEN JSON_VALID(lich_su_sau_phat_hanh) THEN lich_su_sau_phat_hanh ELSE '[]' END
+    SELECT cuoc_hop_id, 'ket-luan',
+           CONVERT(trang_thai USING utf8mb4) COLLATE utf8mb4_unicode_ci,
+           CONVERT(IF(JSON_VALID(lich_su_sau_phat_hanh), lich_su_sau_phat_hanh, '[]')
+                   USING utf8mb4) COLLATE utf8mb4_unicode_ci
     FROM ket_luan_cuoc_hop
 ) goc
 CROSS JOIN JSON_TABLE(goc.lich_su, '$[*]' COLUMNS (
@@ -65,10 +74,13 @@ SELECT vb.cuoc_hop_id, nd.nguoi_dung_id, vb.loai_van_ban, vb.phien_ban,
           AND COALESCE(vb.thao_tac, '') <> 'THU_HOI', 'DA_CAP', 'HET_HIEU_LUC'),
        CAST(REPLACE(LEFT(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
            CONCAT('$.phanPhoi."tv-', nd.nguoi_dung_id, '".ngayCap'))), 'null'), 19), 'T', ' ') AS DATETIME),
-       CASE JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
-           CONCAT('$.phanPhoi."tv-', nd.nguoi_dung_id, '".email')))
-           WHEN 'DA_GUI' THEN 'DA_GUI' WHEN 'LOI' THEN 'LOI'
-           WHEN 'DANG_GUI' THEN 'LOI' ELSE 'KHONG_GUI' END
+       CASE
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
+           CONCAT('$.phanPhoi."tv-', nd.nguoi_dung_id, '".email'))) = 'DA_GUI' THEN 'DA_GUI'
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
+           CONCAT('$.phanPhoi."tv-', nd.nguoi_dung_id, '".email'))) IN ('LOI', 'DANG_GUI') THEN 'LOI'
+           ELSE 'KHONG_GUI'
+       END
 FROM tmp_pp_van_ban vb
 CROSS JOIN JSON_TABLE(
     CASE WHEN JSON_TYPE(JSON_EXTRACT(vb.du_lieu, '$.nguoiNhan')) = 'ARRAY'
@@ -78,7 +90,9 @@ CROSS JOIN JSON_TABLE(
 JOIN nguoi_dung nd ON nd.nguoi_dung_id = nhan.nguoi_dung_id
 WHERE NOT EXISTS (
     SELECT 1 FROM phan_phoi_ho_so pp
-    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id AND pp.loai_van_ban = vb.loai_van_ban
+    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id
+        AND CONVERT(pp.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            = CONVERT(vb.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
         AND pp.phien_ban = vb.phien_ban AND pp.nguoi_dung_id = nd.nguoi_dung_id
 );
 
@@ -91,10 +105,13 @@ SELECT km.cuoc_hop_id, km.khach_moi_cuoc_hop_id, vb.loai_van_ban, vb.phien_ban,
           AND COALESCE(vb.thao_tac, '') <> 'THU_HOI', 'DA_CAP', 'HET_HIEU_LUC'),
        CAST(REPLACE(LEFT(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
            CONCAT('$.phanPhoi."kh-', km.khach_moi_cuoc_hop_id, '".ngayCap'))), 'null'), 19), 'T', ' ') AS DATETIME),
-       CASE JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
-           CONCAT('$.phanPhoi."kh-', km.khach_moi_cuoc_hop_id, '".email')))
-           WHEN 'DA_GUI' THEN 'DA_GUI' WHEN 'LOI' THEN 'LOI'
-           WHEN 'DANG_GUI' THEN 'LOI' ELSE 'KHONG_GUI' END
+       CASE
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
+           CONCAT('$.phanPhoi."kh-', km.khach_moi_cuoc_hop_id, '".email'))) = 'DA_GUI' THEN 'DA_GUI'
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
+           CONCAT('$.phanPhoi."kh-', km.khach_moi_cuoc_hop_id, '".email'))) IN ('LOI', 'DANG_GUI') THEN 'LOI'
+           ELSE 'KHONG_GUI'
+       END
 FROM khach_moi_cuoc_hop km
 JOIN tmp_pp_van_ban vb ON vb.cuoc_hop_id = km.cuoc_hop_id
     AND vb.phien_ban = CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(
@@ -102,7 +119,9 @@ JOIN tmp_pp_van_ban vb ON vb.cuoc_hop_id = km.cuoc_hop_id
         CONCAT('$.pdf."', vb.loai_van_ban, '"'))), 'null') AS UNSIGNED)
 WHERE NOT EXISTS (
     SELECT 1 FROM phan_phoi_ho_so pp
-    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id AND pp.loai_van_ban = vb.loai_van_ban
+    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id
+        AND CONVERT(pp.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            = CONVERT(vb.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
         AND pp.phien_ban = vb.phien_ban AND pp.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
 );
 
@@ -114,20 +133,25 @@ SELECT vb.cuoc_hop_id, km.khach_moi_cuoc_hop_id, vb.loai_van_ban, vb.phien_ban,
        'HET_HIEU_LUC',
        CAST(REPLACE(LEFT(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu,
            CONCAT('$.phanPhoi."', nhan.ma, '".ngayCap'))), 'null'), 19), 'T', ' ') AS DATETIME),
-       CASE JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu, CONCAT('$.phanPhoi."', nhan.ma, '".email')))
-           WHEN 'DA_GUI' THEN 'DA_GUI' WHEN 'LOI' THEN 'LOI'
-           WHEN 'DANG_GUI' THEN 'LOI' ELSE 'KHONG_GUI' END
+       CASE
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu, CONCAT('$.phanPhoi."', nhan.ma, '".email'))) = 'DA_GUI' THEN 'DA_GUI'
+           WHEN JSON_UNQUOTE(JSON_EXTRACT(vb.du_lieu, CONCAT('$.phanPhoi."', nhan.ma, '".email'))) IN ('LOI', 'DANG_GUI') THEN 'LOI'
+           ELSE 'KHONG_GUI'
+       END
 FROM tmp_pp_van_ban vb
 CROSS JOIN JSON_TABLE(
     COALESCE(JSON_KEYS(JSON_EXTRACT(vb.du_lieu, '$.phanPhoi')), JSON_ARRAY()),
     '$[*]' COLUMNS (ma VARCHAR(40) PATH '$')
 ) nhan
 JOIN khach_moi_cuoc_hop km ON km.cuoc_hop_id = vb.cuoc_hop_id
-    AND nhan.ma = CONCAT('kh-', km.khach_moi_cuoc_hop_id)
+    AND CONVERT(nhan.ma USING utf8mb4) COLLATE utf8mb4_unicode_ci
+        = CONVERT(CONCAT('kh-', km.khach_moi_cuoc_hop_id) USING utf8mb4) COLLATE utf8mb4_unicode_ci
 WHERE vb.phien_ban < vb.ban_moi_nhat
 AND NOT EXISTS (
     SELECT 1 FROM phan_phoi_ho_so pp
-    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id AND pp.loai_van_ban = vb.loai_van_ban
+    WHERE pp.cuoc_hop_id = vb.cuoc_hop_id
+        AND CONVERT(pp.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            = CONVERT(vb.loai_van_ban USING utf8mb4) COLLATE utf8mb4_unicode_ci
         AND pp.phien_ban = vb.phien_ban AND pp.khach_moi_cuoc_hop_id = km.khach_moi_cuoc_hop_id
 );
 

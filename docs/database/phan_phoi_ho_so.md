@@ -11,6 +11,7 @@
 Script giữ nguyên JSON gốc, chuyển các quyền và thông tin email có thể xác định từ dữ liệu cũ.
 Lịch sử đã xóa trước đây không thể khôi phục; ngày cấp không có dữ liệu được để NULL.
 Chỉ chạy khi đã dừng các phiên bản Backend cũ. Nếu import lỗi, không chạy tiếp ứng dụng; kiểm tra lỗi và bản sao lưu trước.
+Nếu lần import trước báo lỗi 1267 (khác collation), dùng bản script mới và nhập lại toàn bộ file trong cùng một phiên kết nối. Không cần xóa bảng đã tạo hoặc đổi collation toàn database. Nếu phiên kết nối cũ còn giao dịch chưa hoàn tất, ROLLBACK giao dịch migration trước khi chạy lại. Các phép so sánh mã văn bản trong script mới sử dụng utf8mb4_unicode_ci; dữ liệu đã có không bị ghi đè.
 
 ## Cấu trúc và nghiệp vụ
 
