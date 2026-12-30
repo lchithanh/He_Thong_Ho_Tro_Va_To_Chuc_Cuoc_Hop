@@ -208,20 +208,10 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                         </button>
 
                         {vanBan.cuocHopId && vanBan.hieuLuc?.duocTaiZip && (
-                          <TaiZipPhanPhoi id={vanBan.cuocHopId} token={token} />
-                        )}
-                        {vanBan.cuocHopId && (
-                          <a
-                            href={taoUrl({
-                              loai: 'phong',
-                              id: vanBan.cuocHopId,
-                              tab: 'luu-tru',
-                              tu: 'van-ban-da-phat-hanh',
-                            })}
-                            className="ml-4 inline-block text-sm font-semibold text-blue-800 underline"
-                          >
-                            Tài liệu cuộc họp
-                          </a>
+                          <TaiZipPhanPhoi
+                            id={vanBan.cuocHopId}
+                            token={token}
+                          />
                         )}
                       </td>
                     </tr>
