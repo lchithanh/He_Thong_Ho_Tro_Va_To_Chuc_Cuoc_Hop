@@ -144,9 +144,7 @@ public class GhiChuCuocHopService {
         StringBuilder ghiChu = tongHopNoiDungGhiChu(cacGhiChu);
         StringBuilder noiDung = new StringBuilder("THÔNG TIN CUỘC HỌP");
         themThongTinCuocHop(cuocHop, noiDung);
-        themDiemDanhThanhVien(cuocHopId, noiDung);
-
-        themDiemDanhKhachMoi(cuocHopId, noiDung);
+        themDanhSachThamDu(cuocHopId, noiDung);
         return new DuLieuBanNhap(ghiChu.toString(), noiDung.toString());
     }
 
@@ -343,11 +341,7 @@ public class GhiChuCuocHopService {
 
         StringBuilder noiDung = new StringBuilder();
 
-        // Tổng hợp điểm danh thành viên nội bộ.
-        themDiemDanhThanhVien(cuocHopId, noiDung);
-
-        // Tổng hợp điểm danh khách mời.
-        themDiemDanhKhachMoi(cuocHopId, noiDung);
+        themDanhSachThamDu(cuocHopId, noiDung);
 
         return noiDung.toString().strip();
     }
