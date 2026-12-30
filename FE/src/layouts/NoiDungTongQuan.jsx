@@ -29,7 +29,7 @@ export function NoiDungTongQuan({
         href={taoUrl({ loai: 'phong', id: hopVuaKetThuc.cuocHopId, tab: 'luu-tru' })}
         className="mt-2 inline-block text-sm font-semibold text-blue-900 underline phong-toi:text-phong-xanh"
       >
-        Hồ sơ và tài liệu cuộc họp
+        Tài liệu cuộc họp
       </a>
       {hopVuaKetThuc.laThuKyToChuc && (
         <p className="mt-2 text-sm">

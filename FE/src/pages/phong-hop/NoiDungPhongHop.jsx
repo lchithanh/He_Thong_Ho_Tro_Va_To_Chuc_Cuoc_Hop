@@ -6,6 +6,7 @@ import GhiChuCuocHop from '../ghi-chu/TrangSoThuKy.jsx'
 import BauChonCuocHop from '../bau-chon/BauChonCuocHop.jsx'
 import NghiQuyetCuocHop from '../nghi-quyet/TrangNghiQuyet.jsx'
 import BieuQuyetThamDu from '../bieu-quyet/TrangThamGiaBieuQuyet.jsx'
+import KhoTaiLieuSauHop from '../sau-hop/KhoTaiLieuSauHop.jsx'
 import HoSoTaiLieuPhongHop from './HoSoTaiLieuPhongHop.jsx'
 
 export default function NoiDungPhongHop({
@@ -106,19 +107,20 @@ export default function NoiDungPhongHop({
         )}
         {cacMuc.some((m) => m.id === 'tai-lieu') && (
           <MucPhongDaMo id="tai-lieu" kichHoat={mucHienTai.id === 'tai-lieu'}>
-            <HoSoTaiLieuPhongHop
-              cuocHopId={cuocHopId}
-              token={token}
-              chiKeHoach={false}
-              duocXuatHoSo={laNguoiDieuHanh}
-              tieuDeCuocHop={hop.tieuDe}
-              hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
-              onQuanLyHoSo={
-                laNguoiDieuHanh && onMoHoSo
-                  ? () => onMoHoSo(cuocHopId, laThuKy, !dangHop)
-                  : undefined
-              }
-            />
+            {hop.trangThai === 'DA_KET_THUC' ? (
+              <KhoTaiLieuSauHop key={cuocHopId} hop={cuocHopId} token={token} tuPhongHop />
+            ) : (
+              <HoSoTaiLieuPhongHop
+                key={cuocHopId}
+                cuocHopId={cuocHopId}
+                token={token}
+                onQuanLyHoSo={
+                  laNguoiDieuHanh && onMoHoSo
+                    ? () => onMoHoSo(cuocHopId, laThuKy, !dangHop)
+                    : undefined
+                }
+              />
+            )}
           </MucPhongDaMo>
         )}
         {laThuKy && dangHop && !chiXemHoSo && (

@@ -1,5 +1,3 @@
-import CongCuHoSo from '../sau-hop/CongCuHoSo.jsx'
-import { vanBanHienHanh } from '../tham-du/khoTaiLieu.js'
 import { LOP_KHUNG, LOP_PHU } from './hienThiTep.js'
 import { DINH_DANG, LOP_CHON } from './hienThiTep.js'
 import { LOP_CHUA_CHON, LOP_O_NHAP } from './hienThiTep.js'
@@ -7,10 +5,8 @@ import { TOI_DA_BYTE, layDinhDang } from './hienThiTep.js'
 import { KhoTaiLieu } from './KhoTaiLieu.jsx'
 import { NhomNghiQuyet } from './NhomNghiQuyet.jsx'
 import { NhomVanBan } from './NhomVanBan.jsx'
-import { TongHopSauHop } from './TongHopSauHop.jsx'
 import NutBam from '../../components/giao-dien/NutBam.jsx'
 import TaiLenTaiLieu from './TaiLenTaiLieu.jsx'
-import DongHoSoCuocHop from '../../components/DongHoSoCuocHop.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CloudUpload from 'lucide-react/dist/esm/icons/cloud-upload.mjs'
 import ClipboardList from 'lucide-react/dist/esm/icons/clipboard-list.mjs'
@@ -36,16 +32,10 @@ export default function HoSoTaiLieuPhongHop({
   cuocHopId,
   token,
   onQuanLyHoSo,
-  hienTongHopSauHop = false,
-  duocXuatHoSo = false,
-  tieuDeCuocHop,
-  chiKeHoach = false,
 }) {
   const phienDongBo = useDongBoDuLieu()
-  const [nhomTaiLieu, setNhom] = useState('keHoach')
-  const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
+  const [nhom, setNhom] = useState('keHoach')
   const [hoSo, setHoSo] = useState(null)
-  const vanBan = hoSo ? vanBanHienHanh(hoSo).map(([ma]) => ma) : []
   const [loiTai, setLoiTai] = useState('')
   const [thongBaoChiaSe, setThongBaoChiaSe] = useState(null)
   const [dangTaiLen, setDangTaiLen] = useState(false)
@@ -118,50 +108,36 @@ export default function HoSoTaiLieuPhongHop({
 
   return (
     <div className="space-y-4">
-      {hoSo && hienTongHopSauHop && (
-        <CongCuHoSo
-          token={token}
-          hop={{
-            id: cuocHopId,
-            tieuDe: tieuDeCuocHop,
-            dieuHanh: hoSo.duocQuanLyHoSo ?? duocXuatHoSo,
-            coBienBan: vanBan.includes('bien-ban'),
-            coKetLuan: vanBan.includes('ket-luan'),
-          }}
-        />
-      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        {!chiKeHoach && (
-          <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
-            {CAC_NHOM.map(({ id, ten }) => {
-              const soTep = demSoTaiLieu(hoSo, id)
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-label={ten}
-                  aria-pressed={nhom === id}
-                  onClick={() => setNhom(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold ${nhom === id ? LOP_CHON : LOP_CHUA_CHON}`}
-                >
-                  {ten}
-                  {soTep != null && (
-                    <span
-                      aria-hidden="true"
-                      className={`min-w-5 rounded-full px-1.5 text-center text-xs leading-5 ${
-                        nhom === id
-                          ? 'bg-amber-300 text-slate-900'
-                          : 'bg-slate-200 text-slate-700 phong-toi:bg-phong-nen phong-toi:text-phong-chu-phu'
-                      }`}
-                    >
-                      {soTep}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </nav>
-        )}
+        <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
+          {CAC_NHOM.map(({ id, ten }) => {
+            const soTep = demSoTaiLieu(hoSo, id)
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={ten}
+                aria-pressed={nhom === id}
+                onClick={() => setNhom(id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold ${nhom === id ? LOP_CHON : LOP_CHUA_CHON}`}
+              >
+                {ten}
+                {soTep != null && (
+                  <span
+                    aria-hidden="true"
+                    className={`min-w-5 rounded-full px-1.5 text-center text-xs leading-5 ${
+                      nhom === id
+                        ? 'bg-amber-300 text-slate-900'
+                        : 'bg-slate-200 text-slate-700 phong-toi:bg-phong-nen phong-toi:text-phong-chu-phu'
+                    }`}
+                  >
+                    {soTep}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </nav>
         {onQuanLyHoSo && (
           <NutBam type="button" onClick={onQuanLyHoSo} kieu="phu">
             Quản lý hồ sơ
@@ -178,12 +154,6 @@ export default function HoSoTaiLieuPhongHop({
         <p role="status" className={LOP_PHU}>
           Đang tải hồ sơ cuộc họp…
         </p>
-      )}
-      {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
-        <>
-          <DongHoSoCuocHop key={cuocHopId} cuocHopId={cuocHopId} token={token} />
-          <TongHopSauHop key={'tong-' + cuocHopId} cuocHopId={cuocHopId} token={token} />
-        </>
       )}
       {hoSo && nhom === 'keHoach' && (
         <div className="space-y-4">

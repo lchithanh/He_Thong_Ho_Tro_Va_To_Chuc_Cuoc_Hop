@@ -178,7 +178,7 @@ export function CongCuSoThuKy({
                 onMoMuc('tai-lieu')
               }}
             >
-              <FileText size={17} /> Hồ sơ và tài liệu
+              <FileText size={17} /> Tài liệu cuộc họp
             </button>
           )}
           <p className="px-2 pt-3 text-xs leading-5 text-slate-500 phong-toi:text-phong-chu-phu">

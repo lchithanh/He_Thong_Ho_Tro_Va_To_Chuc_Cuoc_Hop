@@ -1,3 +1,6 @@
+import { taoUrl } from '../../layouts/dieuHuongUrl.js'
+import { TongHopSauHop } from '../phong-hop/TongHopSauHop.jsx'
+import { NhomNghiQuyet } from '../phong-hop/NhomNghiQuyet.jsx'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import { useEffect, useState } from 'react'
 import apiClient from '../../api/apiClient.js'
@@ -12,13 +15,15 @@ async function doc(url, token, signal) {
   return (await apiClient.get(url, { token, signal, thongBaoLoi: 'Không tải được dữ liệu.' })).data
 }
 
-export default function KhoTaiLieuSauHop({ hop, token }) {
+// Phòng đã kết thúc và tab Tài liệu họp dùng cùng danh sách, không có thao tác ghi.
+export default function KhoTaiLieuSauHop({ hop, token, tuPhongHop = false }) {
   const base = '/api/cuoc-hop/' + hop
   const phien = useDongBoDuLieu()
   const [kho, setKho] = useState(null)
   const [tim, setTim] = useState('')
   const [loai, setLoai] = useState('')
   const [lichSu, setLichSu] = useState(null)
+  const [xemLich, setXemLich] = useState(false)
   const [lan, setLan] = useState(0)
 
   useEffect(() => {
@@ -26,10 +31,11 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
     const { signal } = c
     async function tai() {
       const hs = await layHoSoPhongHop(hop, token, signal)
+      const vanBan = vanBanHienHanh(hs)
       const pdf = {}
       let thieu = false
       await Promise.all(
-        vanBanHienHanh(hs).map(async ([ma]) => {
+        vanBan.map(async ([ma]) => {
           try {
             pdf[ma] = await doc(base + '/van-ban/' + ma + '/tep-chinh-thuc', token, signal)
           } catch {
@@ -37,7 +43,14 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
           }
         }),
       )
-      if (!signal.aborted) setKho({ ds: danhSachTep(hs, base, pdf), thieu })
+      if (signal.aborted) return
+      setKho({
+        ds: danhSachTep(hs, base, pdf),
+        thieu,
+        chuongTrinh: hs.noiDungDuKien,
+        nghiQuyet: hs.nghiQuyet ?? [],
+        moHoSo: hs.duocQuanLyHoSo || vanBan.length > 0,
+      })
     }
     tai().catch(() => {
       if (!signal.aborted) setKho({ loi: true })
@@ -63,6 +76,35 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
   )
   return (
     <section className="min-w-0 basis-full space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm phong-toi:bg-phong-mat">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-slate-600 phong-toi:text-phong-chu-phu">
+          <strong>Chỉ đọc</strong> · Cuộc họp đã kết thúc. Bạn có thể xem và tải các tệp được phép.
+        </p>
+        {tuPhongHop && kho?.moHoSo && (
+          <a className="rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white"
+            href={taoUrl({ loai: 'lam-viec', muc: 'ho-so-sau-hop', dich: hop })}>
+            Mở hồ sơ sau họp
+          </a>
+        )}
+      </div>
+      {kho?.chuongTrinh && (
+        <details>
+          <summary className="cursor-pointer font-semibold">Chương trình họp</summary>
+          <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{kho.chuongTrinh}</p>
+        </details>
+      )}
+      {kho?.nghiQuyet?.length > 0 && (
+        <details>
+          <summary className="cursor-pointer font-semibold">Nghị quyết ({kho.nghiQuyet.length})</summary>
+          <NhomNghiQuyet danhSach={kho.nghiQuyet} token={token} cuocHopId={hop} />
+        </details>
+      )}
+      {kho?.ds && (
+        <details onToggle={(e) => setXemLich(e.currentTarget.open)}>
+          <summary className="cursor-pointer font-semibold">Lịch và điểm danh</summary>
+          {xemLich && <TongHopSauHop cuocHopId={hop} token={token} />}
+        </details>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <strong>Kho tài liệu</strong>
         <input
@@ -150,6 +192,9 @@ export default function KhoTaiLieuSauHop({ hop, token }) {
                 <strong>{t.ten}</strong>
                 <p className="text-xs text-slate-500">
                   {t.nhom}
+                  {t.nguoiTaiLen && ' · ' + t.nguoiTaiLen}
+                  {t.ngayTaiLen && ' · ' + dinhDangNgayGio(t.ngayTaiLen)}
+                  {t.ghiChu && ' · ' + t.ghiChu}
                   {!t.choXem && ' · Tải về để mở'}
                 </p>
               </div>

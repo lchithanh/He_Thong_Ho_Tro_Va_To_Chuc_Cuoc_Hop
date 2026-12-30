@@ -216,7 +216,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                             })}
                             className="ml-4 inline-block text-sm font-semibold text-blue-800 underline"
                           >
-                            Hồ sơ và tài liệu
+                            Tài liệu cuộc họp
                           </a>
                         )}
                       </td>

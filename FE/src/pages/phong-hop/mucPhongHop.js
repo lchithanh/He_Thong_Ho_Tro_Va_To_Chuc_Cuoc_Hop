@@ -12,7 +12,7 @@ const CAC_MUC = [
   { id: 'bieu-quyet', ten: 'Biểu quyết', tacVuChuTri: 'Quản lý biểu quyết', Icon: Vote },
   { id: 'bau-chon', ten: 'Bầu chọn', tacVuChuTri: 'Quản lý bầu chọn', Icon: Award },
   { id: 'nghi-quyet', ten: 'Nghị quyết', tacVuChuTri: 'Quản lý nghị quyết', Icon: FileSignature },
-  { id: 'tai-lieu', ten: 'Hồ sơ và tài liệu', Icon: FileSignature },
+  { id: 'tai-lieu', ten: 'Tài liệu cuộc họp', Icon: FileSignature },
 ]
 
 function duocMoMuc(id, { chiXemHoSo, laThuKy, laChuTri, dangHop, coMat }) {

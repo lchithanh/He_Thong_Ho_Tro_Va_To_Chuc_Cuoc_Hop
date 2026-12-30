@@ -74,8 +74,26 @@ try {
   )
   assert.match(trong, /Chưa có đề xuất cuộc họp/)
   assert.doesNotMatch(trong, /Xóa bộ lọc/)
+  const { default: Phong } = await vite.ssrLoadModule('/src/pages/phong-hop/NoiDungPhongHop.jsx')
+  const { default: Kho } = await vite.ssrLoadModule('/src/pages/sau-hop/KhoTaiLieuSauHop.jsx')
+  const muc = { id: 'tai-lieu', ten: 'Tài liệu cuộc họp' }
+  function taiLieuPhong(trangThai) {
+    return renderToStaticMarkup(React.createElement(Phong, {
+      hop: { trangThai }, cuocHopId: 17, cacMuc: [muc], mucHienTai: muc,
+      IconMuc: () => null, laNguoiDieuHanh: true, onMoHoSo: () => {},
+    }))
+  }
+
+  const daKetThuc = taiLieuPhong('DA_KET_THUC')
+  const khoSauHop = renderToStaticMarkup(React.createElement(Kho, { hop: 17 }))
+  assert.ok(daKetThuc.includes(khoSauHop))
+  assert.match(daKetThuc, /Chỉ đọc/)
+  assert.doesNotMatch(daKetThuc, /Quản lý hồ sơ|Tải lên và chia sẻ|Đóng hồ sơ|Phân phối/)
+  const dangHop = taiLieuPhong('DANG_DIEN_RA')
+  assert.match(dangHop, /Tài liệu trong cuộc họp/)
+  assert.doesNotMatch(dangHop, /Chỉ đọc/)
   console.log(
-    '6 kiểm tra render thành công gồm lịch, quyền, điều hướng, lời chào, tổng quan và hồ sơ trống.',
+    '8 kiểm tra render thành công, gồm tài liệu khi đang họp và sau khi kết thúc.',
   )
 } finally {
   await vite.close()
