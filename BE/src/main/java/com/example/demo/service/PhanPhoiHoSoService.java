@@ -1,16 +1,16 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.ThanhVienCuocHopRepository;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -18,18 +18,24 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.PhanPhoiHoSoRequest;
-import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
+import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.NguoiNhan;
+import com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.TuyChon;
-import com.example.demo.entity.CuocHop;
+import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
+import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
 import com.example.demo.entity.BienBanCuocHop;
+import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
-import com.example.demo.repository.BienBanCuocHopRepository;
-import com.example.demo.repository.KetLuanCuocHopRepository;
+import com.example.demo.entity.KhachMoi;
 import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.NguoiDung;
+import com.example.demo.entity.ThanhVienCuocHop;
+import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
+import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
+import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +55,15 @@ public class PhanPhoiHoSoService {
     private final KetLuanCuocHopRepository ketLuan;
     private final CapNhatHoSoRealtime realtime;
 
+    // Dùng chung thông tin của phiên bản hiện hành khi xét từng người nhận.
+    private record ThongTinPhanPhoi(
+            int phienBanBienBan,
+            int phienBanKetLuan,
+            Set<String> vanBanCoPdf,
+            Set<Integer> daNhanBienBan,
+            Set<Integer> daNhanKetLuan) {
+    }
+
     // Địa chỉ email chỉ dùng ở máy chủ. Trình duyệt chỉ nhận mã, tên và quyền nhận tệp.
     private record DiaChi(NguoiNhan muc, Integer idNoiBo, String email, KhachMoiCuocHop khach) {}
     private record Nguon(CuocHop hop, TuyChon tuyChon, Map<String, DiaChi> diaChi,
@@ -61,68 +76,125 @@ public class PhanPhoiHoSoService {
         return layNguon(id, nguoiGui).tuyChon();
     }
 
-    private Nguon layNguon(int id, int nguoiGui) {
-        var hoSo = chiaSe.kiemTraQuyen(id, nguoiGui);
-        CuocHop hop = cuocHop.findById(id).orElseThrow();
+    private Nguon layNguon(int cuocHopId, int nguoiGuiId) {
+        HoSo hoSo = chiaSe.kiemTraQuyen(cuocHopId, nguoiGuiId);
+        CuocHop hop = cuocHop.findById(cuocHopId).orElseThrow();
         int banBienBan = ChiaSeHoSoService.hienHanh(hoSo.bienBan()) ? hoSo.bienBan().hieuLuc().phienBan() : 0;
         int banKetLuan = ChiaSeHoSoService.hienHanh(hoSo.ketLuan()) ? hoSo.ketLuan().hieuLuc().phienBan() : 0;
-        if (banBienBan == 0 && banKetLuan == 0) throw loi("Chưa có văn bản còn hiệu lực.");
-        BienBanCuocHop bb = banBienBan == 0 ? null : bienBan.findByCuocHop_CuocHopId(id).orElseThrow();
-        KetLuanCuocHop kl = banKetLuan == 0 ? null : ketLuan.findByCuocHop_CuocHopId(id).orElseThrow();
-        Map<String, DiaChi> ds = new LinkedHashMap<>();
-        Set<String> pdf = new HashSet<>();
-        if (coPdf(id, nguoiGui, "bien-ban", banBienBan)) pdf.add("bien-ban");
-        if (coPdf(id, nguoiGui, "ket-luan", banKetLuan)) pdf.add("ket-luan");
+        if (banBienBan == 0 && banKetLuan == 0) {
+            throw loi("Chưa có văn bản còn hiệu lực.");
+        }
 
-        themNoiBo(id, nguoiGui, hop, pdf, ds,
-                bb == null ? Set.of() : LichSuVanBanPhatHanh.nguoiNhan(bb.getLichSuSauPhatHanh()),
-                kl == null ? Set.of() : LichSuVanBanPhatHanh.nguoiNhan(kl.getLichSuSauPhatHanh()));
-        themKhach(id, banBienBan, banKetLuan, pdf, ds);
+        BienBanCuocHop bienBanHop = banBienBan == 0 ? null : bienBan.findByCuocHop_CuocHopId(cuocHopId).orElseThrow();
+        KetLuanCuocHop ketLuanHop = banKetLuan == 0 ? null : ketLuan.findByCuocHop_CuocHopId(cuocHopId).orElseThrow();
+        String lichSuBienBan = bienBanHop == null ? null : bienBanHop.getLichSuSauPhatHanh();
+        String lichSuKetLuan = ketLuanHop == null ? null : ketLuanHop.getLichSuSauPhatHanh();
 
-        List<NguoiNhan> danhSach = new ArrayList<>();
-        for (DiaChi diaChi : ds.values()) danhSach.add(diaChi.muc());
+        Set<String> vanBanCoPdf = new HashSet<>();
+        if (coPdf(cuocHopId, nguoiGuiId, "bien-ban", banBienBan)) vanBanCoPdf.add("bien-ban");
+        if (coPdf(cuocHopId, nguoiGuiId, "ket-luan", banKetLuan)) vanBanCoPdf.add("ket-luan");
+
+        ThongTinPhanPhoi thongTin = new ThongTinPhanPhoi(
+                banBienBan, banKetLuan, vanBanCoPdf,
+                LichSuVanBanPhatHanh.nguoiNhan(lichSuBienBan),
+                LichSuVanBanPhatHanh.nguoiNhan(lichSuKetLuan));
+
+        Map<String, DiaChi> diaChiTheoMa = layDiaChiTheoMa(hop, nguoiGuiId, thongTin);
+        List<NguoiNhan> danhSachNguoiNhan = new ArrayList<>();
+        for (DiaChi diaChi : diaChiTheoMa.values()) {
+            danhSachNguoiNhan.add(diaChi.muc());
+        }
+
         String web = lienKet.diaChiWeb();
-        String link = web + "/#/lam-viec/ho-so-sau-hop?cuocHop=" + id;
+        String link = web + "/#/lam-viec/ho-so-sau-hop?cuocHop=" + cuocHopId;
+        Map<String, TheoDoi> theoDoi = Map.of(
+                "bien-ban", LichSuVanBanPhatHanh.theoDoi(lichSuBienBan),
+                "ket-luan", LichSuVanBanPhatHanh.theoDoi(lichSuKetLuan));
+        TuyChon tuyChon = new TuyChon(
+                danhSachNguoiNhan, banBienBan, banKetLuan, email.loiCauHinh(web),
+                link, web + "/khach", layMaThanhVienCoMat(cuocHopId), theoDoi, vanBanCoPdf);
+        return new Nguon(hop, tuyChon, diaChiTheoMa, bienBanHop, ketLuanHop);
+    }
+
+    private Map<String, DiaChi> layDiaChiTheoMa(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
+        List<DiaChi> danhSach = layThanhVienNoiBo(hop, nguoiGuiId, thongTin);
+        danhSach.addAll(layKhachMoiNgoai(hop, thongTin));
+
+        // Giữ thứ tự nội bộ trước, khách sau và chỉ giữ một địa chỉ cho mỗi mã.
+        Map<String, DiaChi> diaChiTheoMa = new LinkedHashMap<>();
+        for (DiaChi diaChi : danhSach) {
+            diaChiTheoMa.put(diaChi.muc().ma(), diaChi);
+        }
+        return diaChiTheoMa;
+    }
+
+    private List<DiaChi> layThanhVienNoiBo(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
+        List<DiaChi> ketQua = new ArrayList<>();
+        List<NguoiDung> thanhVienNoiBo = chiaSe.nguoiNhanNoiBo(hop.getCuocHopId(), nguoiGuiId);
+
+        for (NguoiDung nguoiDung : thanhVienNoiBo) {
+            Integer nguoiDungId = nguoiDung.getNguoiDungId();
+            if (phanCong.quanLyHoSo(hop, nguoiDungId)) continue;
+
+            Set<String> vanBanDaCap = new HashSet<>();
+            if (thongTin.daNhanBienBan().contains(nguoiDungId)) vanBanDaCap.add("bien-ban");
+            if (thongTin.daNhanKetLuan().contains(nguoiDungId)) vanBanDaCap.add("ket-luan");
+
+            String diaChiEmail = nguoiDung.getEmail();
+            NguoiNhan nguoiNhan = new NguoiNhan(
+                    "tv-" + nguoiDungId, nguoiDung.getHoTen(), false,
+                    coEmail(diaChiEmail), thongTin.vanBanCoPdf(), vanBanDaCap);
+            ketQua.add(new DiaChi(nguoiNhan, nguoiDungId, diaChiEmail, null));
+        }
+        return ketQua;
+    }
+
+    private List<DiaChi> layKhachMoiNgoai(CuocHop hop, ThongTinPhanPhoi thongTin) {
+        List<DiaChi> ketQua = new ArrayList<>();
+        // Khách ngoài chỉ nhận PDF chính thức.
+        if (thongTin.vanBanCoPdf().isEmpty()) return ketQua;
+
+        for (KhachMoiCuocHop loiMoi : khach(hop.getCuocHopId())) {
+            if (!khachDuDieuKien(loiMoi)) continue;
+
+            KhachMoi khachNgoai = loiMoi.getKhachMoi();
+            String diaChiEmail = khachNgoai.getEmail();
+            NguoiNhan nguoiNhan = new NguoiNhan(
+                    "kh-" + loiMoi.getKhachMoiCuocHopId(), khachNgoai.getHoTen(), true,
+                    coEmail(diaChiEmail), thongTin.vanBanCoPdf(), layVanBanKhachDaNhan(loiMoi, thongTin));
+            ketQua.add(new DiaChi(nguoiNhan, null, diaChiEmail, loiMoi));
+        }
+        return ketQua;
+    }
+
+    private boolean khachDuDieuKien(KhachMoiCuocHop loiMoi) {
+        KhachMoi khachNgoai = loiMoi.getKhachMoi();
+        return khachNgoai != null
+                && "DONG_Y".equals(loiMoi.getTrangThaiMoi())
+                && "HOAT_DONG".equals(khachNgoai.getTrangThai());
+    }
+
+    private Set<String> layVanBanKhachDaNhan(KhachMoiCuocHop loiMoi, ThongTinPhanPhoi thongTin) {
+        Set<String> vanBanDaCap = new HashSet<>();
+        if (thongTin.vanBanCoPdf().contains("bien-ban")
+                && phongKhach.duocNhanPdf(loiMoi, "bien-ban", thongTin.phienBanBienBan())) {
+            vanBanDaCap.add("bien-ban");
+        }
+        if (thongTin.vanBanCoPdf().contains("ket-luan")
+                && phongKhach.duocNhanPdf(loiMoi, "ket-luan", thongTin.phienBanKetLuan())) {
+            vanBanDaCap.add("ket-luan");
+        }
+        return vanBanDaCap;
+    }
+
+    private Set<String> layMaThanhVienCoMat(int cuocHopId) {
         Set<String> daDu = new HashSet<>();
-        for (var tv : thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id)) {
-            if ("CO_MAT".equals(tv.getTrangThaiThamDu())) daDu.add("tv-" + tv.getId().getNguoiDungId());
+        for (ThanhVienCuocHop nguoi : thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)) {
+            if ("CO_MAT".equals(nguoi.getTrangThaiThamDu())) {
+                daDu.add("tv-" + nguoi.getId().getNguoiDungId());
+            }
         }
-        var theoDoi = Map.of(
-                "bien-ban", LichSuVanBanPhatHanh.theoDoi(bb == null ? null : bb.getLichSuSauPhatHanh()),
-                "ket-luan", LichSuVanBanPhatHanh.theoDoi(kl == null ? null : kl.getLichSuSauPhatHanh()));
-        TuyChon tuyChon = new TuyChon(danhSach, banBienBan, banKetLuan, email.loiCauHinh(web),
-                link, web + "/khach", daDu, theoDoi, pdf);
-        return new Nguon(hop, tuyChon, ds, bb, kl);
-    }
-
-    private void themNoiBo(int id, int nguoiGui, CuocHop hop,
-            Set<String> pdf, Map<String, DiaChi> ds, Set<Integer> nhanBienBan, Set<Integer> nhanKetLuan) {
-        for (NguoiDung nguoiDung : chiaSe.nguoiNhanNoiBo(id, nguoiGui)) {
-            Integer ma = nguoiDung.getNguoiDungId();
-            if (phanCong.quanLyHoSo(hop, ma)) continue;
-            Set<String> daCap = new HashSet<>();
-            if (nhanBienBan.contains(ma)) daCap.add("bien-ban");
-            if (nhanKetLuan.contains(ma)) daCap.add("ket-luan");
-            NguoiNhan muc = new NguoiNhan("tv-" + ma, nguoiDung.getHoTen(), false,
-                    coEmail(nguoiDung.getEmail()), pdf, daCap);
-            ds.put(muc.ma(), new DiaChi(muc, ma, nguoiDung.getEmail(), null));
-        }
-    }
-
-    private void themKhach(int id, int banBienBan, int banKetLuan,
-            Set<String> pdf, Map<String, DiaChi> ds) {
-        for (KhachMoiCuocHop moi : khach(id)) {
-            var khachMoiNgoai = moi.getKhachMoi();
-            if (khachMoiNgoai == null || !"DONG_Y".equals(moi.getTrangThaiMoi())
-                    || !"HOAT_DONG".equals(khachMoiNgoai.getTrangThai())) continue;
-            Set<String> quyen = new HashSet<>();
-            if (pdf.contains("bien-ban") && phongKhach.duocNhanPdf(moi, "bien-ban", banBienBan)) quyen.add("bien-ban");
-            if (pdf.contains("ket-luan") && phongKhach.duocNhanPdf(moi, "ket-luan", banKetLuan)) quyen.add("ket-luan");
-            if (pdf.isEmpty()) continue;
-            NguoiNhan muc = new NguoiNhan("kh-" + moi.getKhachMoiCuocHopId(),
-                    khachMoiNgoai.getHoTen(), true, coEmail(khachMoiNgoai.getEmail()), pdf, quyen);
-            ds.put(muc.ma(), new DiaChi(muc, null, khachMoiNgoai.getEmail(), moi));
-        }
+        return daDu;
     }
 
     private boolean coPdf(int id, int nguoiGui, String loai, int ban) {
@@ -136,7 +208,7 @@ public class PhanPhoiHoSoService {
             throw ex;
         }
         if (kho.phienBan() != ban) return false;
-        for (var file : kho.tep()) {
+        for (Tep file : kho.tep()) {
             if (file.phienBan() == ban) return true;
         }
         return false;
