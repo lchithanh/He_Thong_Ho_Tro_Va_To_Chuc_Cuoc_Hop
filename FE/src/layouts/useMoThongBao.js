@@ -14,6 +14,10 @@ export function useMoThongBao({
     // Thông báo nhóm cũ chỉ còn giá trị lịch sử.
     if (muc.nhomId != null || muc.bauLaiYeuCauId != null || loai?.startsWith('NHOM_')) return
     if (cuocHopId == null) return
+    if (loai === 'HO_SO_SAU_HOP') {
+      moPhongHop(`${cuocHopId}/luu-tru`)
+      return
+    }
     if (['BIEN_BAN_DE_NGHI_DIEU_CHINH', 'KET_LUAN_DE_NGHI_DIEU_CHINH'].includes(loai)) {
       setHoSoDangXem({
         id: cuocHopId,
@@ -120,3 +124,4 @@ export function useMoThongBao({
   }
   return { moThongBao }
 }
+

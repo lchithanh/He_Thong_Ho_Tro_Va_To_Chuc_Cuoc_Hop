@@ -52,7 +52,7 @@ function cacBang(bc) {
   ]
 }
 
-export async function excel(bc, nhan) {
+export async function excelHaiTrang(dau, sau, diemDanh = false) {
   const { default: Workbook } = await import('jszip')
   const file = new Workbook()
   const rel = 'http://schemas.openxmlformats.org/package/2006/relationships'
@@ -73,7 +73,7 @@ export async function excel(bc, nhan) {
   file.file(
     'xl/workbook.xml',
     `<workbook xmlns="${bang}" xmlns:r="${ns}"><sheets>
-    <sheet name="Tổng hợp" sheetId="1" r:id="r1"/><sheet name="Chi tiết" sheetId="2" r:id="r2"/></sheets></workbook>`,
+    <sheet name="${diemDanh ? 'Tham gia' : 'Tổng hợp'}" sheetId="1" r:id="r1"/><sheet name="${diemDanh ? 'Vắng mặt' : 'Chi tiết'}" sheetId="2" r:id="r2"/></sheets></workbook>`,
   )
   file.file(
     'xl/_rels/workbook.xml.rels',
@@ -81,18 +81,22 @@ export async function excel(bc, nhan) {
     <Relationship Id="r1" Type="${ns}/worksheet" Target="worksheets/sheet1.xml"/>
     <Relationship Id="r2" Type="${ns}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
   )
+  file.file('xl/worksheets/sheet1.xml', trang(dau.dong, dau.rong))
+  file.file('xl/worksheets/sheet2.xml', trang(sau.dong, sau.rong))
+  return file.generateAsync({ type: 'blob', mimeType: mime + 'sheet', compression: 'DEFLATE' })
+}
+
+export async function excel(bc, nhan) {
   const tongHop = [[tieuDe], [nhan], [bc.ghiChu], [], ['Chỉ tiêu', 'Giá trị'], ...bc.so, []]
   for (const [ten, duLieu] of cacBang(bc)) {
     tongHop.push([ten, 'Số hồ sơ'])
     for (const dong of duLieu) tongHop.push(dong)
     tongHop.push([])
   }
-  file.file('xl/worksheets/sheet1.xml', trang(tongHop, [42, 22]))
-  file.file(
-    'xl/worksheets/sheet2.xml',
-    trang([bc.cot, ...bc.dong], [20, 42, 18, 28, 20, 18, 25, 12, 12, 15]),
+  return excelHaiTrang(
+    { dong: tongHop, rong: [42, 22] },
+    { dong: [bc.cot, ...bc.dong], rong: [20, 42, 18, 28, 20, 18, 25, 12, 12, 15] },
   )
-  return file.generateAsync({ type: 'blob', mimeType: mime + 'sheet', compression: 'DEFLATE' })
 }
 
 async function pdf(bc, nhan) {
@@ -155,3 +159,4 @@ export async function taiBaoCao(bc, nhan, kieu) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
+

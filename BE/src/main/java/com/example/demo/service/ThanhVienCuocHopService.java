@@ -708,7 +708,7 @@ public class ThanhVienCuocHopService {
                 cuocHop.getThoiGianKetThucThucTe());
     }
 
-    private static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {
+    static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {
         return thanhVien != null
                 && ("DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
                         || "CHO_PHAN_HOI".equals(thanhVien.getTrangThaiMoi()));
@@ -889,3 +889,4 @@ public class ThanhVienCuocHopService {
         return null;
     }
 }
+

@@ -1,3 +1,4 @@
+import CongCuHoSo from './CongCuHoSo.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
@@ -228,6 +229,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
                   {mo === hop.id && (
                     <div className="w-full space-y-3">
                       <DongHoSoCuocHop key={hop.id} cuocHopId={hop.id} token={token} />
+                      <CongCuHoSo hop={hop} token={token} />
                       <KhoTaiLieuSauHop hop={hop.id} token={token} />
                     </div>
                   )}
@@ -240,3 +242,4 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
     </section>
   )
 }
+

@@ -1,3 +1,4 @@
+import { tachDong } from '../../utils/dinhDangVanBan.js'
 // Xuất bản sao A4; không tạo chữ ký, con dấu hoặc PDF đã ký.
 export const KHO_A4 = { width: 11906, height: 16838 }
 export const LE_A4 = { top: 1134, bottom: 1134, left: 1701, right: 850 }
@@ -34,7 +35,19 @@ export async function taoBanSao(
         ? [p(loai, true, true, 28), ...(tieuDeHienThi ? [p(tieuDeHienThi, true, true)] : [])]
         : []),
       ...meta.map((text) => p(text)),
-      ...dong.map((text, i) => p(text, coTieuDe && i === 0, coTieuDe && i === 0)),
+      ...dong.map((dongGoc, i) => {
+        const { can, doan } = tachDong(dongGoc)
+        const dau = coTieuDe && i === 0
+        return new Paragraph({
+          alignment: can === 'justify' ? AlignmentType.JUSTIFIED : can || (dau ? 'center' : 'left'),
+          spacing: { after: 100, line: 300 },
+          children: doan.map(({ text, kieu }) => new TextRun({
+            text, font: 'Times New Roman', size: 26, bold: dau || kieu.includes('b'),
+            italics: kieu.includes('i'), strike: kieu.includes('s'),
+            underline: kieu.includes('u') ? {} : undefined,
+          })),
+        })
+      }),
       ...(!daCoChuKy
         ? [p('Chủ trì cuộc họp (vị trí ký)', true), ...(tenNguoiKy ? [p(tenNguoiKy)] : [])]
         : []),
@@ -97,12 +110,18 @@ export async function taoBanSao(
             ? [centered(loai, true), ...(tieuDeHienThi ? [centered(tieuDeHienThi, true)] : [])]
             : []),
           ...meta.map((text) => ({ text, margin: [0, 0, 0, 4] })),
-          ...dong.map((text, i) => ({
-            text,
-            bold: coTieuDe && i === 0,
-            alignment: coTieuDe && i === 0 ? 'center' : 'left',
-            margin: [0, 0, 0, 4],
-          })),
+          ...dong.map((dongGoc, i) => {
+            const { can, doan } = tachDong(dongGoc)
+            const dau = coTieuDe && i === 0
+            return {
+              text: doan.map(({ text, kieu }) => ({
+                text, bold: dau || kieu.includes('b'), italics: kieu.includes('i'),
+                decoration: [kieu.includes('u') && 'underline', kieu.includes('s') && 'lineThrough'].filter(Boolean),
+              })),
+              alignment: can || (dau ? 'center' : 'left'),
+              margin: [0, 0, 0, 4],
+            }
+          }),
           ...(!daCoChuKy
             ? [
                 {
@@ -121,3 +140,4 @@ export async function taoBanSao(
       .getBlob(resolve),
   )
 }
+

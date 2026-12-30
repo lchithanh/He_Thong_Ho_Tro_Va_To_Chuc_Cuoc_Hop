@@ -1,3 +1,5 @@
+import SoanThaoTrucQuan from './SoanThaoTrucQuan.jsx'
+import { tachDong } from '../utils/dinhDangVanBan.js'
 import { useId, useRef, useState } from 'react'
 
 const DINH_DANG_CHU = [
@@ -15,15 +17,14 @@ const LOP_CONG_CU =
   'min-h-9 rounded-md border border-transparent px-2.5 text-sm hover:border-slate-300 hover:bg-white phong-toi:hover:bg-phong-mat'
 
 function hienThiChu(dong) {
-  return dong.split(/(\*\*[^*]+\*\*|_[^_]+_|~~[^~]+~~)/g).map((muc, index) => {
-    if (muc.startsWith('**') && muc.endsWith('**') && muc.length > 4)
-      return <strong key={index}>{muc.slice(2, -2)}</strong>
-    if (muc.startsWith('_') && muc.endsWith('_') && muc.length > 2)
-      return <em key={index}>{muc.slice(1, -1)}</em>
-    if (muc.startsWith('~~') && muc.endsWith('~~') && muc.length > 4)
-      return <s key={index}>{muc.slice(2, -2)}</s>
-    return muc
-  })
+  return tachDong(dong).doan.map(({ text, kieu }, index) => (
+    <span key={index} style={{
+      fontWeight: kieu.includes('b') ? 'bold' : undefined,
+      fontStyle: kieu.includes('i') ? 'italic' : undefined,
+      textDecoration: [kieu.includes('u') && 'underline', kieu.includes('s') && 'line-through']
+        .filter(Boolean).join(' ') || undefined,
+    }}>{text}</span>
+  ))
 }
 
 export function NoiDungSoanThao({ noiDung, className = '' }) {
@@ -109,6 +110,7 @@ export function NoiDungSoanThao({ noiDung, className = '' }) {
         return (
           <Loai
             key={index}
+            style={{ textAlign: tachDong(dong[0]).can }}
             className={
               Loai === 'h6'
                 ? 'mt-2 font-bold'
@@ -126,6 +128,7 @@ export function NoiDungSoanThao({ noiDung, className = '' }) {
 }
 
 export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaProps }) {
+  const [mo, setMo] = useState(false)
   const id = useId()
   const oNhapNoiBo = useRef(null)
   const textarea = oNhap ?? oNhapNoiBo
@@ -170,6 +173,15 @@ export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaPro
       </label>
       <div className="overflow-hidden rounded-lg border border-slate-300 phong-toi:border-phong-vien">
         <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-1.5 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
+          {['noiDungChinhThuc', 'noiDung'].includes(textareaProps.name) && (
+            <button type="button" className="rounded bg-teal-700 px-3 py-2 text-sm font-semibold text-white"
+              onClick={() => setMo(true)}>Soạn thảo trực quan</button>
+          )}
+          {mo && <SoanThaoTrucQuan textarea={textarea} nhan={nhan} onDong={() => setMo(false)}
+            onApDung={(o) => {
+              if (xemTruoc !== null) setXemTruoc(o.value)
+              onDinhDang?.(o.form)
+            }} />}
           {[...DINH_DANG_CHU, ...DINH_DANG_DONG].map((muc) => (
             <button
               type="button"
@@ -211,3 +223,4 @@ export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaPro
     </div>
   )
 }
+
