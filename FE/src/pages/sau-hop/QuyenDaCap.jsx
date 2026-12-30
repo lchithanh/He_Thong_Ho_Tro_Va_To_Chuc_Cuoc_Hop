@@ -10,7 +10,8 @@ export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
   const hien = ds.filter((n) => n.ten.toLowerCase().includes(tim.trim().toLowerCase()))
 
   async function thuHoi() {
-    if (!window.confirm('Thu hồi ' + VAN_BAN[loai] + ' của ' + chon.length + ' người? Tệp đã tải hoặc đã gửi sẽ không bị xóa.')) return
+    if (!window.confirm('Thu hồi phân phối ' + VAN_BAN[loai] + ' của ' + chon.length + ' người?\n' +
+      'Thành viên vẫn xem được văn bản nhưng mất quyền ZIP. Khách ngoài mất quyền truy cập. Tệp đã tải vẫn còn.')) return
     await luu({ thuHoi: true, nguoiNhan: chon, vanBan: [loai] })
     setChon([])
   }
@@ -28,7 +29,7 @@ export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
         </label>
         <button type="button" disabled={!chon.length} onClick={thuHoi}
           className="rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-700 disabled:opacity-50">
-          Thu hồi ({chon.length})
+          Thu hồi phân phối ({chon.length})
         </button>
       </div>
       <ul className="divide-y">

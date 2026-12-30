@@ -277,14 +277,14 @@ public class KetLuanCuocHopService {
             Integer nguoiDangNhapId) {
 
         KetLuanCuocHop ketLuan = timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
-        return toResponse(ketLuan, quyenKetLuanService.quanLy(ketLuan, nguoiDangNhapId));
+        return toResponse(ketLuan, quyenKetLuanService.quanLy(ketLuan, nguoiDangNhapId), nguoiDangNhapId);
     }
 
     private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan) {
-        return toResponse(ketLuan, true);
+        return toResponse(ketLuan, true, null);
     }
 
-    private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan, boolean quanLy) {
+    private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan, boolean quanLy, Integer nguoiDungId) {
         CuocHop cuocHop = ketLuan.getCuocHop();
 
         LocalDateTime ketThuc = cuocHop.getThoiGianKetThucThucTe();
@@ -347,7 +347,8 @@ public class KetLuanCuocHopService {
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
                 ngayPhatHanh,
-                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoNguoiNhan(hieuLuc));
+                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoThanhVien(
+                        hieuLuc, ketLuan.getLichSuSauPhatHanh(), nguoiDungId));
     }
 
     private void kiemTraNoiDungKetLuan(LuuKetLuanCuocHopRequest request) {
@@ -367,8 +368,8 @@ public class KetLuanCuocHopService {
                 ketLuanCuocHopRepository.timKetLuanDaPhatHanhDuocXem(
                         nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)) {
             boolean quanLy = quyenKetLuanService.quanLy(ketLuanCuocHop, nguoiDungId);
-            if (!quanLy && !quyenKetLuanService.duocNhan(ketLuanCuocHop, nguoiDungId)) continue;
-            KetLuanCuocHopResponse ketLuanCuocHopResponse = toResponse(ketLuanCuocHop, quanLy);
+            if (!quanLy && !quyenKetLuanService.duocXemBanDaPhatHanh(ketLuanCuocHop, nguoiDungId)) continue;
+            KetLuanCuocHopResponse ketLuanCuocHopResponse = toResponse(ketLuanCuocHop, quanLy, nguoiDungId);
             ketQua.add(ketLuanCuocHopResponse);
         }
         return Collections.unmodifiableList(ketQua);

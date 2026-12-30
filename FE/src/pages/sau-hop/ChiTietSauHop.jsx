@@ -72,6 +72,11 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
         ))}
       </nav>
       {tab === 'Văn bản' && <>
+        {!hop.dieuHanh && (
+          <p className="text-sm text-slate-600">
+            Bạn được xem văn bản đã phát hành. Chỉ các bản được phân phối cho bạn mới có trong ZIP.
+          </p>
+        )}
         <ul className="divide-y rounded-xl border bg-white px-4">
           {ds.map((v) => (
             <li key={v.loai} className="flex flex-wrap items-center gap-3 py-4 text-sm">
@@ -79,6 +84,9 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
                 {VAN_BAN[v.loai]} {v.ban > 0 && 'v' + v.ban}
               </button>
               <span>{moTa(v)}</span>
+              {!hop.dieuHanh && v.duocTaiZip && (
+                <span className="rounded-md bg-teal-50 px-2 py-1 text-teal-800">Có trong ZIP</span>
+              )}
               {v.trangThai === 'DA_PHAT_HANH' && hop.dieuHanh && (
                 <button type="button" className="text-teal-800 underline" onClick={() => {
                   setLocBanDau(v.loai)
@@ -104,7 +112,7 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
         {xem && (ds.some((v) => v.loai === xem && v.trangThai !== 'CHUA_SOAN')
           ? <VanBanCuaHoSo key={xem} loai={xem} cuocHopId={hop.id} token={token} tenChuTri={hop.chuTri}
               tenThuKy={hop.thuKy} choPhepXuLy={!!hop.laChuTri} choPhepDieuChinh={hop.dieuHanh} />
-          : <p>Văn bản chưa có hoặc bạn chưa được cấp quyền xem.</p>)}
+          : <p>Văn bản chưa được phát hành, đã bị thu hồi hoặc bạn không có quyền xem.</p>)}
       </>}
       {tab === 'Phân phối' && hop.dieuHanh && (
         coBan ? <BangPhanPhoi hop={hop} token={token} locBanDau={locBanDau} />

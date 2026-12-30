@@ -64,8 +64,8 @@ public class TepPhatHanhService {
                     "Bạn không có quyền đọc văn bản");
         }
         Ban ban = banDaPhatHanh(hop, loai, nguoi);
-        if (!quanLy(ban, nguoiDungId) && !phanCong.duocNhanVanBan(hop, nguoiDungId, ban.lichSu())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chưa được cấp văn bản này");
+        if (!quanLy(ban, nguoiDungId) && !phanCong.duocXemVanBanNoiBo(hop, nguoiDungId, ban.lichSu())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem phiên bản này");
         }
         return ban;
     }

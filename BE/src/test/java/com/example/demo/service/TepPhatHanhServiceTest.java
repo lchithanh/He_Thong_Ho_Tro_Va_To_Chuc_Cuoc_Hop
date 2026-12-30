@@ -48,7 +48,7 @@ class TepPhatHanhServiceTest {
     }
 
     @Test
-    void coTenTrongCuocHopVanCanQuyenVaKhongDuocTaiBanCu() {
+    void thanhVienHopLeChiDocDuocBanHienHanh() {
         var bb = chuanBi();
         var moi = new LichSuVanBanPhatHanh.Lan(2, "THAY_THE", null, "A", "C", 1, "Lan", null);
         String ls = LichSuVanBanPhatHanh.ghi(null, "A", "B", null, 1, "Lan", moi);
@@ -56,12 +56,12 @@ class TepPhatHanhServiceTest {
         assertEquals(403, assertThrows(ResponseStatusException.class,
                 () -> service.danhSach(7, "bien-ban", 1)).getStatusCode().value());
 
-        when(giao.duocNhanVanBan(hop, 1, ls)).thenReturn(true);
+        when(giao.duocXemVanBanNoiBo(hop, 1, ls)).thenReturn(true);
         assertEquals(2, service.danhSach(7, "bien-ban", 1).phienBan());
         assertEquals(403, assertThrows(ResponseStatusException.class,
                 () -> service.tai(7, "bien-ban", 1, 1)).getStatusCode().value());
 
-        when(giao.duocNhanVanBan(hop, 1, ls)).thenReturn(false);
+        when(giao.duocXemVanBanNoiBo(hop, 1, ls)).thenReturn(false);
         assertEquals(403, assertThrows(ResponseStatusException.class,
                 () -> service.tai(7, "bien-ban", 1, 2)).getStatusCode().value());
         verifyNoInteractions(kho);

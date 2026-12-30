@@ -67,7 +67,11 @@ class PhanPhoiHoSoServiceTest {
         assertEquals(Set.of(3), LichSuVanBanPhatHanh.nguoiNhan(lichSu));
         var ban = LichSuVanBanPhatHanh.xem("A", "B", lichSu);
         assertNull(ban.lichSu().getFirst().nguoiNhan());
-        assertTrue(LichSuVanBanPhatHanh.banChoNguoiNhan(ban).lichSu().isEmpty());
+        var daThuHoiQuyen = LichSuVanBanPhatHanh.banChoThanhVien(ban, lichSu, 2);
+        assertTrue(daThuHoiQuyen.lichSu().isEmpty());
+        assertEquals("B", daThuHoiQuyen.noiDung());
+        assertFalse(daThuHoiQuyen.duocTaiZip());
+        assertTrue(LichSuVanBanPhatHanh.banChoThanhVien(ban, lichSu, 3).duocTaiZip());
         var moi = new LichSuVanBanPhatHanh.Lan(2, "THAY_THE", null, "A", "C", 1, "Lan", null);
         lichSu = LichSuVanBanPhatHanh.ghi(lichSu, "A", "B", null, 1, "Lan", moi);
         assertTrue(LichSuVanBanPhatHanh.nguoiNhan(lichSu).isEmpty());

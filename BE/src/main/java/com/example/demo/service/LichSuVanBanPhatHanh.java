@@ -3,14 +3,14 @@ package com.example.demo.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.LanCap;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi;
-import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
-
 import tools.jackson.databind.ObjectMapper;
 
 /** Lịch sử hậu phát hành riêng với lịch sử soạn/trình duyệt. Không ghi đè bản gốc. */
@@ -81,7 +81,11 @@ public final class LichSuVanBanPhatHanh {
             String noiDung,
             String trangThai,
             int phienBan,
-            List<Lan> lichSu) {
+            List<Lan> lichSu,
+            boolean duocTaiZip) {
+        public HieuLuc(String tieuDe, String noiDung, String trangThai, int phienBan, List<Lan> lichSu) {
+            this(tieuDe, noiDung, trangThai, phienBan, lichSu, false);
+        }
     }
 
     public static List<Lan> doc(String duLieu) {
@@ -89,6 +93,16 @@ public final class LichSuVanBanPhatHanh {
             return List.of();
         }
         return List.copyOf(Arrays.asList(JSON.readValue(duLieu, Lan[].class)));
+    }
+
+    // Bản phát hành đầu tiên ở hồ sơ cũ có thể chưa có lịch sử.
+    static boolean conHieuLuc(String lichSu) {
+        List<Lan> cacLan = doc(lichSu);
+        return cacLan.isEmpty() || !"THU_HOI".equals(cacLan.getLast().thaoTac());
+    }
+
+    static boolean duocTaiZip(String lichSu, Integer nguoiDungId) {
+        return nguoiDungId != null && nguoiNhan(lichSu).contains(nguoiDungId);
     }
 
     // Danh sách cấp quyền thuộc riêng từng phiên bản, không gửi ra trình duyệt cùng lịch sử.
@@ -159,9 +173,11 @@ public final class LichSuVanBanPhatHanh {
         return JSON.writeValueAsString(ds);
     }
 
-    static HieuLuc banChoNguoiNhan(HieuLuc hl) {
-        if (hl == null) return null;
-        return new HieuLuc(hl.tieuDe(), hl.noiDung(), hl.trangThai(), hl.phienBan(), List.of());
+    /** Thành viên chỉ thấy bản hiện hành và quyền ZIP của chính mình. */
+    static HieuLuc banChoThanhVien(HieuLuc ban, String lichSu, Integer nguoiDungId) {
+        if (ban == null || !"HIEN_HANH".equals(ban.trangThai())) return null;
+        return new HieuLuc(ban.tieuDe(), ban.noiDung(), ban.trangThai(), ban.phienBan(),
+                List.of(), duocTaiZip(lichSu, nguoiDungId));
     }
 
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {

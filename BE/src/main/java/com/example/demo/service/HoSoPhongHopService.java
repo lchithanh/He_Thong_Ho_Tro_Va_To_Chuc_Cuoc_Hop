@@ -147,7 +147,7 @@ public class HoSoPhongHopService {
             return null;
         }
         if (!dieuHanh && (!"DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())
-                || !thanhVienCuocHopService.duocNhanVanBan(
+                || !thanhVienCuocHopService.duocXemVanBanNoiBo(
                         bienBanCuocHop.getCuocHop(), nguoiDungId, bienBanCuocHop.getLichSuSauPhatHanh()))) {
             return new VanBan(null, null, bienBanCuocHop.getTrangThai(), false, List.of(), null);
         }
@@ -165,7 +165,8 @@ public class HoSoPhongHopService {
                 bienBanCuocHop.getTrangThai(),
                 true,
                 tep,
-                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoNguoiNhan(hl));
+                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoThanhVien(
+                        hl, bienBanCuocHop.getLichSuSauPhatHanh(), nguoiDungId));
     }
 
     private VanBan xemKetLuan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
@@ -175,7 +176,7 @@ public class HoSoPhongHopService {
             return null;
         }
         if (!dieuHanh && (!"DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())
-                || !thanhVienCuocHopService.duocNhanVanBan(
+                || !thanhVienCuocHopService.duocXemVanBanNoiBo(
                         ketLuanCuocHop.getCuocHop(), nguoiDungId, ketLuanCuocHop.getLichSuSauPhatHanh()))) {
             return new VanBan(null, null, ketLuanCuocHop.getTrangThai(), false, List.of(), null);
         }
@@ -196,7 +197,8 @@ public class HoSoPhongHopService {
                 ketLuanCuocHop.getTrangThai(),
                 true,
                 tep,
-                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoNguoiNhan(hl));
+                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoThanhVien(
+                        hl, ketLuanCuocHop.getLichSuSauPhatHanh(), nguoiDungId));
     }
 
     private void kiemTraDuocDoc(VanBan vanBan) {

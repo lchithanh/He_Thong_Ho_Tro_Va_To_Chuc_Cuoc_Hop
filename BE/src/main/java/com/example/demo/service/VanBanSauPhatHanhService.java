@@ -266,7 +266,7 @@ public class VanBanSauPhatHanhService {
                 + " đã được " + hanhDong + ". Vui lòng ngừng sử dụng bản cũ.";
         List<Integer> ds = new ArrayList<>();
         for (Integer id : LichSuVanBanPhatHanh.nguoiNhan(lichSuCu)) {
-            if (phanCong.duocNhanVanBan(hop, id, lichSuCu)) ds.add(id);
+            if (phanCong.duocXemVanBanNoiBo(hop, id, lichSuCu)) ds.add(id);
         }
         if (!ds.isEmpty()) thongBao.guiTheoId(hop, nguoiId, "VAN_BAN_HET_HIEU_LUC",
                 ten + " v" + banCu + " đã hết hiệu lực", canhBao, ds);

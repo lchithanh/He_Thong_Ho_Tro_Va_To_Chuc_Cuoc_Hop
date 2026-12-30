@@ -43,7 +43,9 @@ export function BangQuyen({ mau, locBanDau, mo, xuLy }) {
 
   async function thuHoi() {
     const danhSach = lenh.map((m) => tenBan(mau, m.vanBan[0]) + ' · ' + m.nguoiNhan.length + ' người')
-    const hoi = ['Thu hồi các quyền đã chọn?', ...danhSach, 'Tệp đã tải hoặc gửi qua email vẫn còn.']
+    const hoi = ['Thu hồi phân phối?', ...danhSach,
+      'Thành viên vẫn xem được văn bản nhưng mất quyền tải ZIP cho bản này.',
+      'Khách ngoài mất quyền truy cập. Tệp đã tải hoặc gửi qua email vẫn còn.']
     if (await xuLy(lenh, hoi.join('\n'))) setChon({})
   }
 
@@ -62,7 +64,7 @@ export function BangQuyen({ mau, locBanDau, mo, xuLy }) {
           <option value="khach">Khách ngoài</option>
         </select>
         <button type="button" className={nut + ' text-red-700'} disabled={!soQuyen} onClick={thuHoi}>
-          Thu hồi đã chọn ({soQuyen})
+          Thu hồi phân phối ({soQuyen})
         </button>
         <button type="button" className={nut + ' bg-teal-700 text-white'} onClick={() => mo({})}>
           Phân phối văn bản

@@ -54,11 +54,14 @@ export function ghepHoSo(deXuat, tienDo, bienBan, ketLuan) {
   for (const [loai, danhSach] of [['bien-ban', bienBan], ['ket-luan', ketLuan]]) {
     for (const muc of danhSach) {
       const id = muc.cuocHopId
-      if (!id || ds.get(id)?.dieuHanh) continue
+      if (!id || ds.get(id)?.dieuHanh || muc.hieuLuc?.trangThai !== 'HIEN_HANH') continue
       const hop = ds.get(id) ?? { id, tieuDe: muc.tieuDeCuocHop, vanBan: [], viec: [] }
       hop.chuTri ??= muc.cuocHop?.tenNguoiChuTri
       hop.ketThuc ??= muc.cuocHop?.thoiGianKetThucThucTe
-      hop.vanBan.push({ loai, ban: muc.hieuLuc?.phienBan, trangThai: 'DA_PHAT_HANH' })
+      hop.vanBan.push({
+        loai, ban: muc.hieuLuc.phienBan, trangThai: 'DA_PHAT_HANH',
+        duocTaiZip: muc.hieuLuc.duocTaiZip === true,
+      })
       ds.set(id, hop)
     }
   }

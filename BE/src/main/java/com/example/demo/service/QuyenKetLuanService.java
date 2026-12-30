@@ -43,15 +43,15 @@ public class QuyenKetLuanService {
         return phanCongXuLyKeHoachService.quanLyHoSo(ketLuan.getCuocHop(), id);
     }
 
-    boolean duocNhan(KetLuanCuocHop ketLuan, Integer id) {
+    boolean duocXemBanDaPhatHanh(KetLuanCuocHop ketLuan, Integer id) {
         return "DA_PHAT_HANH".equals(ketLuan.getTrangThai())
-                && phanCongXuLyKeHoachService.duocNhanVanBan(
+                && phanCongXuLyKeHoachService.duocXemVanBanNoiBo(
                         ketLuan.getCuocHop(), id, ketLuan.getLichSuSauPhatHanh());
     }
 
     void kiemTraQuyenXem(KetLuanCuocHop ketLuan, Integer nguoiDangNhapId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
-        if (!quanLy(ketLuan, nguoiDangNhapId) && !duocNhan(ketLuan, nguoiDangNhapId)) {
+        if (!quanLy(ketLuan, nguoiDangNhapId) && !duocXemBanDaPhatHanh(ketLuan, nguoiDangNhapId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem kết luận cuộc họp");

@@ -720,8 +720,8 @@ public class ThanhVienCuocHopService {
                 .orElse(false);
     }
 
-    boolean duocNhanVanBan(CuocHop hop, Integer nguoi, String lichSu) {
-        return phanCongXuLyKeHoachService.duocNhanVanBan(hop, nguoi, lichSu);
+    boolean duocXemVanBanNoiBo(CuocHop hop, Integer nguoi, String lichSu) {
+        return phanCongXuLyKeHoachService.duocXemVanBanNoiBo(hop, nguoi, lichSu);
     }
 
     static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {

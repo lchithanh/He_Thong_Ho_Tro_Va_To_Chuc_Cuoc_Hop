@@ -29,11 +29,19 @@ export function excelDiemDanh(hop, thanhVien, khach) {
   return excelHaiTrang(dau, sau, true)
 }
 
+// Dùng quyền mới nhất từ máy chủ ở cả đầu và cuối quá trình tạo tệp.
+function vanBanTrongZip(hoSo, kemDiemDanh) {
+  const ds = vanBanHienHanh(hoSo)
+  if (hoSo.duocQuanLyHoSo) return ds
+  if (kemDiemDanh) throw new Error('Chỉ người quản lý hồ sơ được xuất ZIP kèm điểm danh.')
+  return ds.filter(([, , vb]) => vb.hieuLuc.duocTaiZip === true)
+}
+
 export async function dongGoi(hop, bang, layHoSo, layTep) {
   const { default: Zip } = await import('jszip')
   const zip = new Zip()
-  const ds = vanBanHienHanh(await layHoSo())
-  if (!ds.length) throw new Error('Không còn văn bản được cấp.')
+  const ds = vanBanTrongZip(await layHoSo(), !!bang)
+  if (!ds.length) throw new Error('Không còn văn bản được phân phối để tải ZIP.')
   if (bang && ds.length !== 2) throw new Error('Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực và được phép xem.')
   if (bang) zip.file('DanhSachDiemDanh.xlsx', await bang.arrayBuffer())
   for (const [ma, ten, vb] of ds) {
@@ -53,7 +61,7 @@ export async function dongGoi(hop, bang, layHoSo, layTep) {
     zip.file(tenTep + (coTep ? '' : '-BanSao') + '-v' + v + '.pdf', await tep.arrayBuffer())
   }
   const blob = await zip.generateAsync({ type: 'blob' })
-  const moi = vanBanHienHanh(await layHoSo())
+  const moi = vanBanTrongZip(await layHoSo(), !!bang)
   if (ds.some(([ma, , vb]) => !moi.some(([k, , n]) =>
     ma === k && n.hieuLuc.phienBan === vb.hieuLuc.phienBan))) {
     throw new Error('Văn bản đã thay đổi hoặc bị thu hồi. Hãy tải lại hồ sơ.')

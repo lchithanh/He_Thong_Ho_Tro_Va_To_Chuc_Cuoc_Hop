@@ -23,7 +23,7 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
   async function saoChep() {
     try {
       await navigator.clipboard.writeText(link)
-      setTin('Đã sao chép liên kết nội bộ. Người nhận vẫn cần được cấp quyền.')
+      setTin('Đã sao chép liên kết. Thành viên có lời mời hợp lệ được xem văn bản đã phát hành.')
     } catch {
       setHienLink(true)
       setTin('Chọn đường dẫn và nhấn Ctrl + C để sao chép.')
@@ -71,7 +71,8 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
 
   const duVanBan = hop.coBienBan && hop.coKetLuan
   const coVanBan = hop.coBienBan || hop.coKetLuan
-  if (!hop.dieuHanh && (chiExcel || !coVanBan)) return null
+  const duocTaiZip = hop.dieuHanh ? coVanBan : hop.vanBan?.some((vb) => vb.duocTaiZip)
+  if (!hop.dieuHanh && (chiExcel || !duocTaiZip)) return null
 
   if (chiExcel) return (
     <div>
@@ -100,8 +101,8 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
               onClick={() => tai('zip')}>Tải hồ sơ quản lý (văn bản + điểm danh)</button>
             {!duVanBan && <p className="px-3 pb-2 text-xs text-slate-500">Cần cả biên bản và kết luận còn hiệu lực.</p>}
           </>}
-          {coVanBan && <button type="button" className={nut} disabled={!!dangTai}
-            onClick={() => tai('van-ban')}>Tải văn bản (ZIP)</button>}
+          {duocTaiZip && <button type="button" className={nut} disabled={!!dangTai}
+            onClick={() => tai('van-ban')}>{hop.dieuHanh ? 'Tải văn bản (ZIP)' : 'Tải văn bản được phân phối (ZIP)'}</button>}
           {hop.dieuHanh && <>
             <button type="button" className={nut} disabled={!!dangTai} onClick={() => tai('xlsx')}>Excel điểm danh</button>
             <button type="button" className={nut} onClick={saoChep}>Sao chép liên kết</button>

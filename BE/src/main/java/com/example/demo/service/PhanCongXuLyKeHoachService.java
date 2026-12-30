@@ -148,22 +148,29 @@ public class PhanCongXuLyKeHoachService {
 
     public boolean duocXemCaHai(CuocHop hop, Integer id) {
         if (quanLyHoSo(hop, id)) return true;
+        if (!laThanhVienNoiBo(hop, id)) return false;
+
         Integer ma = hop.getCuocHopId();
-        return bienBanCuocHopRepository.findByCuocHop_CuocHopId(ma)
-                .filter(b -> "DA_PHAT_HANH".equals(b.getTrangThai()))
-                .filter(b -> duocNhanVanBan(hop, id, b.getLichSuSauPhatHanh())).isPresent()
-                && ketLuanCuocHopRepository.findByCuocHop_CuocHopId(ma)
-                .filter(k -> "DA_PHAT_HANH".equals(k.getTrangThai()))
-                .filter(k -> duocNhanVanBan(hop, id, k.getLichSuSauPhatHanh())).isPresent();
+        BienBanCuocHop bienBan = bienBanCuocHopRepository.findByCuocHop_CuocHopId(ma).orElse(null);
+        if (bienBan == null || !"DA_PHAT_HANH".equals(bienBan.getTrangThai())) return false;
+        if (!LichSuVanBanPhatHanh.conHieuLuc(bienBan.getLichSuSauPhatHanh())) return false;
+
+        KetLuanCuocHop ketLuan = ketLuanCuocHopRepository.findByCuocHop_CuocHopId(ma).orElse(null);
+        if (ketLuan == null || !"DA_PHAT_HANH".equals(ketLuan.getTrangThai())) return false;
+        return LichSuVanBanPhatHanh.conHieuLuc(ketLuan.getLichSuSauPhatHanh());
     }
 
-    public boolean duocNhanVanBan(CuocHop hop, Integer id, String lichSu) {
-        if (!ThaoTacCuocHop.daKetThuc(hop) || !LichSuVanBanPhatHanh.nguoiNhan(lichSu).contains(id)) {
-            return false;
-        }
+    /** Chỉ gọi cho văn bản đã phát hành. Thành viên xem theo lời mời, không theo danh sách phân phối. */
+    public boolean duocXemVanBanNoiBo(CuocHop hop, Integer nguoiDungId, String lichSu) {
+        return laThanhVienNoiBo(hop, nguoiDungId) && LichSuVanBanPhatHanh.conHieuLuc(lichSu);
+    }
+
+    private boolean laThanhVienNoiBo(CuocHop hop, Integer nguoiDungId) {
+        if (nguoiDungId == null || !ThaoTacCuocHop.daKetThuc(hop)) return false;
+
         return thanhVienCuocHopRepository
                 .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiIn(
-                        hop.getCuocHopId(), id, Set.of("DA_XAC_NHAN", "CHO_PHAN_HOI"));
+                        hop.getCuocHopId(), nguoiDungId, Set.of("DA_XAC_NHAN", "CHO_PHAN_HOI"));
     }
 
     public boolean laThuKyToChuc(CuocHop cuocHop, Integer nguoiDungId) {

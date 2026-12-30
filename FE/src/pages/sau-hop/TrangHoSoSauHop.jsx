@@ -40,7 +40,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao,
         <button type="button" className="font-semibold text-teal-800" onClick={ve}>← Quay lại hồ sơ sau họp</button>
         {hop ? <ChiTietSauHop key={hop.id + '-' + mucVanBanBanDau} hop={hop} token={token} dich={mucVanBanBanDau}
           khoa={khoa + '-' + hop.id} onMoVanBan={onMoVanBan} />
-          : <p>{kq.loi ? 'Không tải được hồ sơ.' : 'Hồ sơ không còn khả dụng hoặc bạn chưa được cấp quyền.'}</p>}
+          : <p>{kq.loi ? 'Không tải được hồ sơ.' : 'Chưa có văn bản còn hiệu lực hoặc bạn không có quyền xem hồ sơ này.'}</p>}
       </section>
     )
   }

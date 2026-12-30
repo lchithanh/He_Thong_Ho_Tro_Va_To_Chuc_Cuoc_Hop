@@ -63,7 +63,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
     setTin('')
     try {
       const kq = await capNhatPhanPhoi(hop.id, token, mau, lenh)
-      const viec = lenh.thuHoi ? 'Đã thu hồi' : lenh.guiLai ? 'Đã xử lý gửi lại' : 'Đã cấp quyền'
+      const viec = lenh.thuHoi ? 'Đã thu hồi phân phối' : lenh.guiLai ? 'Đã xử lý gửi lại' : 'Đã cấp quyền'
       setTin(viec + ' cho ' + lenh.nguoiNhan.length + ' người. ' +
         (lenh.thuHoi ? '' : kq.soThongBao + ' thông báo · ' + kq.soEmail + ' email.'))
       if (kq.guiLoi.length) setLoi('Gửi email lỗi cho ' + kq.guiLoi.join(', '))
@@ -123,6 +123,9 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
                   Hãy tải lên PDF chính thức ở mục Văn bản để cấp cho khách hoặc gửi kèm ZIP.
                 </p>
               ))}
+              <p className="text-sm text-slate-600">
+                Thành viên đã có quyền xem. Phân phối cho phép họ tải ZIP và cho khách ngoài xem PDF được chọn.
+              </p>
               <ChonNguoiNhan mau={mau} vanBan={vanBan} chon={chon} doi={(ds) => { setChon(ds); setZip(false) }} />
               <div className="space-y-2">
                 <strong>3. Xác nhận</strong>

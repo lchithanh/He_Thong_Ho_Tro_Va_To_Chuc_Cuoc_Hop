@@ -22,8 +22,11 @@ test('Chỉ nhắc phân phối bản hiện hành, ưu tiên xử lý điều c
   assert.equal(viecCuaToi(hop)[0].nut, 'Xử lý')
 })
 
-test('Người nhận chỉ có văn bản được cấp và không có việc quản lý', () => {
-  const [hop] = ghepHoSo([], [], [{ cuocHopId: 8, hieuLuc: { phienBan: 1 } }], [])
+test('Thành viên xem bản hiện hành dù chưa phân phối, không có việc quản lý', () => {
+  const bb = { cuocHopId: 8, hieuLuc: { phienBan: 1, trangThai: 'HIEN_HANH' } }
+  const kl = { cuocHopId: 8, hieuLuc: { phienBan: 2, trangThai: 'DA_THU_HOI' } }
+  const [hop] = ghepHoSo([], [], [bb], [kl])
+  assert.equal(hop.vanBan[0].duocTaiZip, false)
   assert.equal(hop.coBienBan, true)
   assert.equal(hop.coKetLuan, false)
   assert.deepEqual(hop.viec, [])

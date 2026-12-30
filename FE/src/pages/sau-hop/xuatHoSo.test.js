@@ -10,7 +10,7 @@ const vb = {
   coTheXem: true, trangThai: 'DA_PHAT_HANH',
   hieuLuc: { phienBan: 2, trangThai: 'HIEN_HANH', noiDung: '**Điều 1**' },
 }
-const hs = { bienBan: vb, ketLuan: vb }
+const hs = { duocQuanLyHoSo: true, bienBan: vb, ketLuan: vb }
 const pdf = new Blob(['%PDF-1.7 test'])
 const tai = async (_, file) => file ? pdf : { phienBan: 2, tep: [{ phienBan: 2 }] }
 
@@ -67,11 +67,18 @@ test('Không làm mất dấu gạch dưới trong mã cuộc họp', () => {
 
 
 test('ZIP người nhận chỉ có văn bản được cấp, không kèm điểm danh', async () => {
-  const motBan = { bienBan: vb, ketLuan: { ...vb, coTheXem: false } }
+  const daCap = { ...vb, hieuLuc: { ...vb.hieuLuc, duocTaiZip: true } }
+  const motBan = { bienBan: daCap, ketLuan: vb }
   const file = await dongGoi(hop, null, async () => motBan, tai)
   const zip = await JSZip.loadAsync(await file.arrayBuffer())
   assert.deepEqual(Object.keys(zip.files), ['BienBan-v2.pdf'])
   await assert.rejects(dongGoi(hop, null, async () => ({}), tai), /Không còn/)
   let lan = 0
-  await assert.rejects(dongGoi(hop, null, async () => lan++ ? {} : motBan, tai), /thu hồi/)
+  await assert.rejects(dongGoi(hop, null, async () => lan++ ? { bienBan: vb } : motBan, tai), /thu hồi/)
+})
+
+test('Quyền xem nội bộ không tự cấp ZIP hay điểm danh', async () => {
+  const noiBo = { bienBan: vb, ketLuan: vb }
+  await assert.rejects(dongGoi(hop, null, async () => noiBo, tai), /Không còn/)
+  await assert.rejects(dongGoi(hop, pdf, async () => noiBo, tai), /quản lý/)
 })
