@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -105,15 +106,32 @@ public class PhanPhoiHoSoService {
             danhSachNguoiNhan.add(diaChi.muc());
         }
 
-        String web = lienKet.diaChiWeb();
-        String link = web + "/#/lam-viec/ho-so-sau-hop?cuocHop=" + cuocHopId;
+        String web = layUrlCongKhai();
+        String link = web.isEmpty() ? "" : web + "/#/lam-viec/ho-so-sau-hop?cuocHop=" + cuocHopId;
+        String congKhach = web.isEmpty() ? "" : web + "/khach";
         Map<String, TheoDoi> theoDoi = Map.of(
                 "bien-ban", LichSuVanBanPhatHanh.theoDoi(lichSuBienBan),
                 "ket-luan", LichSuVanBanPhatHanh.theoDoi(lichSuKetLuan));
         TuyChon tuyChon = new TuyChon(
-                danhSachNguoiNhan, banBienBan, banKetLuan, email.loiCauHinh(web),
-                link, web + "/khach", layMaThanhVienCoMat(cuocHopId), theoDoi, vanBanCoPdf);
+                danhSachNguoiNhan, banBienBan, banKetLuan, email.loiCauHinh(),
+                link, congKhach, layMaThanhVienCoMat(cuocHopId), theoDoi, vanBanCoPdf);
         return new Nguon(hop, tuyChon, danhSachDiaChi, bienBanHop, ketLuanHop);
+    }
+
+    // Thiếu URL công khai chỉ ảnh hưởng tùy chọn gửi liên kết, không ảnh hưởng cấp quyền.
+    private String layUrlCongKhai() {
+        try {
+            String web = lienKet.diaChiWeb();
+            if (web == null || web.isBlank()) return "";
+            URI uri = URI.create(web);
+            String host = uri.getHost();
+            if (host == null || !"https".equalsIgnoreCase(uri.getScheme())) return "";
+            if ("localhost".equalsIgnoreCase(host) || host.startsWith("127.") || "[::1]".equals(host)) return "";
+            return web;
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode().value() != 503) throw ex;
+            return "";
+        }
     }
 
     private List<DiaChi> layDanhSachDiaChi(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
@@ -263,8 +281,13 @@ public class PhanPhoiHoSoService {
             }
             if (lenh.thongBao() && !nguoiNhan.khach()) noiBo.add(diaChi.idNoiBo());
             if (lenh.email()) {
-                String url = nguoiNhan.khach() ? mau.congKhach() : mau.lienKet();
-                if (!nguoiNhan.khach() && lenh.vanBan().size() == 1) url += "&tab=" + lenh.vanBan().iterator().next();
+                String url = "";
+                if (lenh.kemLienKet()) {
+                    url = nguoiNhan.khach() ? mau.congKhach() : mau.lienKet();
+                    if (!nguoiNhan.khach() && lenh.vanBan().size() == 1) {
+                        url += "&tab=" + lenh.vanBan().iterator().next();
+                    }
+                }
                 thu.add(new Thu(maNguoiNhan, nguoiNhan.ten(), diaChi.email(), url, nguoiNhan.khach()));
             }
         }
@@ -329,6 +352,12 @@ public class PhanPhoiHoSoService {
         if (lenh.tep() == null || (!lenh.email() && !lenh.tep().isEmpty())) throw loi("ZIP chỉ gửi qua email.");
         if (!lenh.vanBan().containsAll(lenh.tep())) throw loi("ZIP chỉ gồm văn bản đang cấp.");
         if (lenh.email() && !mau.loiEmail().isEmpty()) throw loi(mau.loiEmail());
+        if (lenh.kemLienKet()) {
+            if (!lenh.email()) throw loi("Liên kết chỉ gửi qua email.");
+            if (mau.lienKet().isBlank() || mau.congKhach().isBlank()) {
+                throw loi("Cần URL HTTPS công khai để gửi liên kết qua email.");
+            }
+        }
         if (lenh.banBienBan() != mau.banBienBan() || lenh.banKetLuan() != mau.banKetLuan()) {
             throw loi("Phiên bản đã thay đổi. Hãy mở lại hộp thoại.");
         }

@@ -10,6 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.dto.request.PhanPhoiHoSoRequest;
 import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
@@ -45,6 +47,7 @@ class DanhSachNguoiNhanTest {
     @Mock private LienKetLoiMoiKhachService lienKet;
     @Mock private EmailHoSoService email;
     @Mock private CapNhatHoSoRealtime realtime;
+    @Mock private DiemDanhPhanPhoiService diemDanh;
     @InjectMocks private PhanPhoiHoSoService phanPhoi;
 
     private final CuocHop hop = new CuocHop();
@@ -110,6 +113,55 @@ class DanhSachNguoiNhanTest {
         phanPhoi.chuanBi(7, 1, lenh);
 
         verify(phongKhach).capQuyenPdf(khach, "bien-ban", 1, false);
+    }
+
+    @Test
+    void urlSaiVanXemDanhSachPhanPhoiDuoc() {
+        when(lienKet.diaChiWeb()).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
+        when(tep.danhSach(7, "bien-ban", 1)).thenReturn(new DanhSach(1, true, List.of(), true));
+        com.example.demo.dto.response.PhanPhoiHoSoResponses.TuyChon mau = phanPhoi.xem(7, 1);
+        assertEquals("", mau.lienKet());
+        assertEquals("", mau.congKhach());
+        assertEquals(1, mau.danhSach().size());
+    }
+
+    @Test
+    void guiZipChoKhachKhiChiChayLocalhost() {
+        when(cuocHop.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
+        when(lienKet.diaChiWeb()).thenReturn("http://localhost:5173");
+        when(email.loiCauHinh()).thenReturn("");
+        Tep pdf = new Tep(1, "bien-ban.pdf", "", "Lan", null);
+        when(tep.danhSach(7, "bien-ban", 1)).thenReturn(new DanhSach(1, false, List.of(pdf), true));
+        KhachMoiCuocHop khach = taoLoiMoi(2, "DONG_Y", "HOAT_DONG");
+        when(khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(7))
+                .thenReturn(List.of(khach));
+        when(tep.tai(7, "bien-ban", 1, 1)).thenReturn(new byte[]{1});
+        when(diemDanh.taoExcel(7, hop.getTieuDe())).thenReturn(new byte[]{2});
+
+        PhanPhoiHoSoRequest lenh = new PhanPhoiHoSoRequest(
+                Set.of("kh-2"), false, true, Set.of("bien-ban"), 1, 0, Set.of("bien-ban"), false);
+        PhanPhoiHoSoService.DotGui dot = phanPhoi.chuanBi(7, 1, lenh);
+        verify(phongKhach).capQuyenPdf(khach, "bien-ban", 1, false);
+        assertEquals(1, dot.thu().size());
+        assertEquals("", dot.thu().getFirst().url());
+        assertEquals('P', (char) dot.zip()[0]);
+    }
+
+    @Test
+    void chiGuiLinkCongKhaiKhiDuocChon() {
+        when(cuocHop.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
+        when(lienKet.diaChiWeb()).thenReturn("https://emeeting.example.com");
+        when(email.loiCauHinh()).thenReturn("");
+        Tep pdf = new Tep(1, "bien-ban.pdf", "", "Lan", null);
+        when(tep.danhSach(7, "bien-ban", 1)).thenReturn(new DanhSach(1, false, List.of(pdf), true));
+        KhachMoiCuocHop khach = taoLoiMoi(2, "DONG_Y", "HOAT_DONG");
+        when(khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(7))
+                .thenReturn(List.of(khach));
+
+        PhanPhoiHoSoRequest lenh = new PhanPhoiHoSoRequest(
+                Set.of("kh-2"), false, true, Set.of(), 1, 0, Set.of("bien-ban"), false, false, true);
+        PhanPhoiHoSoService.DotGui dot = phanPhoi.chuanBi(7, 1, lenh);
+        assertEquals("https://emeeting.example.com/khach", dot.thu().getFirst().url());
     }
 
     private KhachMoiCuocHop taoLoiMoi(int id, String trangThaiMoi, String trangThaiTaiKhoan) {

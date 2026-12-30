@@ -14,6 +14,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
   const [bao, setBao] = useState(true)
   const [email, setEmail] = useState(false)
   const [zip, setZip] = useState(false)
+  const [kemLienKet, setKemLienKet] = useState(false)
   const [tin, setTin] = useState('')
   const [loi, setLoi] = useState('')
   const [dangGui, setDangGui] = useState(false)
@@ -53,7 +54,9 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
   const noiBo = nhan.filter((n) => !n.khach).length
   const thongBao = bao && noiBo > 0
   const coPdf = vanBan.length > 0 && vanBan.every((ma) => tepChung(nhan).includes(ma))
-  const canhBao = loiChon(nhan, vanBan, email, zip)
+  const coLienKet = !!mau?.lienKet && !!mau?.congKhach
+  const guiLienKet = email && kemLienKet && coLienKet
+  const canhBao = loiChon(nhan, vanBan, email, zip) || (email && mau?.loiEmail)
   const nhanNut = thongBao || email ? 'Cấp quyền và thông báo' : 'Cấp quyền'
 
   async function luu(lenh) {
@@ -71,6 +74,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
       setVanBan([lenh.vanBan[0]])
       setEmail(false)
       setZip(false)
+      setKemLienKet(false)
       setChon([])
       setMau(await layNguoiNhan(hop.id, token))
     } catch (e) {
@@ -132,16 +136,19 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
                 <div className="flex flex-wrap gap-4">
                   <label><input type="checkbox" checked={thongBao} disabled={!noiBo} onChange={(e) => setBao(e.target.checked)} /> Thông báo nội bộ</label>
                   <label><input type="checkbox" checked={email} disabled={!!mau.loiEmail}
-                    onChange={(e) => { setEmail(e.target.checked); setZip(false) }} /> Email liên kết</label>
+                    onChange={(e) => { setEmail(e.target.checked); setZip(false); setKemLienKet(false) }} /> Gửi email</label>
+                  {email && <label><input type="checkbox" checked={guiLienKet} disabled={!coLienKet}
+                    onChange={(e) => setKemLienKet(e.target.checked)} /> Kèm liên kết truy cập</label>}
                   {email && <label><input type="checkbox" checked={zip} disabled={!coPdf} onChange={(e) => setZip(e.target.checked)} /> Kèm ZIP (văn bản + điểm danh)</label>}
                 </div>
                 {mau.loiEmail && <p className="text-xs text-slate-600">{mau.loiEmail}</p>}
+                {email && !coLienKet && <p className="text-xs text-slate-600">Chưa có URL công khai. Vẫn gửi được email và ZIP nếu có PDF chính thức.</p>}
                 {email && !coPdf && <p>Đính kèm ZIP cần PDF chính thức cho mọi văn bản đã chọn.</p>}
                 {zip && <p className="text-amber-800">Không thể thu hồi tệp đã gửi qua email.</p>}
                 <p className="rounded-lg bg-slate-50 p-3">{canhBao ||
                   'Cấp ' + vanBan.length + ' văn bản cho ' + chon.length + ' người' +
                   (thongBao ? ', gửi ' + noiBo * vanBan.length + ' thông báo' : '') +
-                  (email ? ', gửi ' + chon.length + ' email' + (zip ? ' kèm ZIP' : '') : '')}</p>
+                  (email ? ', gửi ' + chon.length + ' email' + (zip ? ' kèm ZIP' : '') + (guiLienKet ? ' kèm liên kết' : '') : '')}</p>
               </div>
             </>}
           </fieldset>}
@@ -150,7 +157,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
           <button type="button" disabled={dangGui} onClick={onDong}>Đóng</button>
           {mau && !xem && <button type="button" disabled={!!canhBao || dangGui}
             className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
-            onClick={() => luu({ nguoiNhan: chon, vanBan, thongBao, email, tep: zip ? vanBan : [] })}>
+            onClick={() => luu({ nguoiNhan: chon, vanBan, thongBao, email, kemLienKet: guiLienKet, tep: zip ? vanBan : [] })}>
             {dangGui ? 'Đang lưu…' : nhanNut + ' (' + chon.length + ')'}
           </button>}
         </footer>

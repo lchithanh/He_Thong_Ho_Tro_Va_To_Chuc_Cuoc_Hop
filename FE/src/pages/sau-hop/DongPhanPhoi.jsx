@@ -48,8 +48,10 @@ export default function DongPhanPhoi({ mau, nguoi: n, vanBan, chon, danhDau, mo,
 function ThaoTac({ mau, nguoi, xuLy }) {
   if (!nguoi.daCap.length) return '—'
   function guiLai(ma) {
-    const hoi = 'Gửi lại liên kết ' + tenBan(mau, ma) + ' qua email cho ' + nguoi.ten + '?'
-    xuLy([{ guiLai: true, email: true, nguoiNhan: [nguoi.ma], vanBan: [ma] }], hoi)
+    const kemLienKet = !!mau.lienKet && !!mau.congKhach
+    const hoi = 'Gửi lại email ' + tenBan(mau, ma) + ' cho ' + nguoi.ten +
+      (kemLienKet ? ' (kèm liên kết)?' : ' (chỉ thông báo)?')
+    xuLy([{ guiLai: true, email: true, kemLienKet, nguoiNhan: [nguoi.ma], vanBan: [ma] }], hoi)
   }
   return (
     <details>

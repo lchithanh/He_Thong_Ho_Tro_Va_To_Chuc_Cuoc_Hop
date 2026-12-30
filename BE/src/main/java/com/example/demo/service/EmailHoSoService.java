@@ -1,7 +1,6 @@
 package com.example.demo.service;
 
 import java.util.Map;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.KetQua;
@@ -28,13 +27,9 @@ public class EmailHoSoService {
         return cauHinh.getProperty("app.mail.from", cauHinh.getProperty("spring.mail.username", "")).strip();
     }
 
-    String loiCauHinh(String diaChi) {
+    String loiCauHinh() {
         if (!cauHinh.getProperty("app.email.enabled", Boolean.class, false)) {
             return "Chức năng gửi email đang tắt trên máy chủ.";
-        }
-        String host = URI.create(diaChi).getHost();
-        if ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)) {
-            return "Cần đặt APP_URL_CONG_KHAI thành địa chỉ HTTPS để gửi liên kết qua email.";
         }
         if (mail.getIfAvailable() == null || nguoiGui().isBlank()) {
             return "Máy chủ chưa cấu hình gửi email.";
@@ -45,7 +40,7 @@ public class EmailHoSoService {
     public KetQua guiTungNguoi(PhanPhoiHoSoService.DotGui dot, Map<String, Boolean> ketQua) {
         List<String> loi = new ArrayList<>();
         int daGui = 0;
-        for (var thu : dot.thu()) {
+        for (PhanPhoiHoSoService.Thu thu : dot.thu()) {
             boolean ok = gui(dot.id(), dot.tieuDe() + " · " + dot.vanBan(),
                     thu.email(), thu.url(), thu.khach(), dot.zip());
             ketQua.put(thu.ma(), ok);
@@ -68,13 +63,7 @@ public class EmailHoSoService {
             helper.setFrom(nguoiGui());
             helper.setTo(diaChi);
             helper.setSubject("[eMeeting] Hồ sơ cuộc họp #" + id);
-            String huongDan = khach
-                    ? "Vui lòng đăng nhập cổng khách, chọn cuộc họp và mở tài liệu đã được chia sẻ."
-                    : "Vui lòng đăng nhập eMeeting để xem hồ sơ cuộc họp.";
-            helper.setText("Kính gửi anh/chị,\n\n" + tieuDe + " (#" + id + ")\n"
-                    + huongDan + "\n" + link + "\n\n"
-                    + (zip == null ? "" : "Tệp ZIP gồm văn bản được gửi và danh sách điểm danh tại thời điểm gửi.\n")
-                    + "Trân trọng,\nBan tổ chức cuộc họp", false);
+            helper.setText(noiDungThu(id, tieuDe, link, khach, zip != null), false);
             if (zip != null) {
                 helper.addAttachment("HoSoCuocHop_" + id + ".zip", new ByteArrayResource(zip), "application/zip");
             }
@@ -83,5 +72,26 @@ public class EmailHoSoService {
         } catch (MailException | MessagingException | IllegalArgumentException ex) {
             return false;
         }
+    }
+
+    static String noiDungThu(int id, String tieuDe, String link, boolean khach, boolean kemZip) {
+        StringBuilder noiDung = new StringBuilder("Kính gửi anh/chị,\n\n");
+        noiDung.append("Bạn đã được cấp quyền xem hồ sơ cuộc họp: ")
+                .append(tieuDe).append(" (#").append(id).append(").\n");
+        if (link != null && !link.isBlank()) {
+            noiDung.append(khach
+                    ? "Vui lòng đăng nhập cổng khách để xem hồ sơ đã được chia sẻ.\n"
+                    : "Vui lòng đăng nhập eMeeting để xem hồ sơ cuộc họp.\n");
+            noiDung.append(link).append("\n");
+        }
+        if (kemZip) {
+            noiDung.append("Tệp ZIP đính kèm gồm văn bản đã cấp và danh sách điểm danh tại thời điểm gửi.\n");
+        } else if (link == null || link.isBlank()) {
+            noiDung.append(khach
+                    ? "Bạn có thể đăng nhập cổng khách để xem hồ sơ khi truy cập được hệ thống.\n"
+                    : "Bạn có thể đăng nhập eMeeting để xem hồ sơ.\n");
+        }
+        noiDung.append("\nTrân trọng,\nBan tổ chức cuộc họp");
+        return noiDung.toString();
     }
 }

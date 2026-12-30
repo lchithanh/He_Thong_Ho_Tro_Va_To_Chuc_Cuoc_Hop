@@ -38,6 +38,21 @@ class PhanPhoiHoSoServiceTest {
     }
 
     @Test
+    void chiBatBuocUrlKhiChonKemLienKet() {
+        PhanPhoiHoSoRequest lenh = new PhanPhoiHoSoRequest(
+                Set.of("kh-1"), false, true, bienBan, 1, 2, bienBan, false, false, true);
+        phaiTuChoi(lenh);
+
+        TuyChon mauCoUrl = new TuyChon(List.of(khach, thanhVien), 1, 2, "",
+                "https://emeeting.example.com/ho-so", "https://emeeting.example.com/khach",
+                Set.of(), Map.of(), bienBan);
+        PhanPhoiHoSoService.kiemTra(lenh, mauCoUrl);
+        PhanPhoiHoSoRequest khongEmail = new PhanPhoiHoSoRequest(
+                Set.of("kh-1"), false, false, Set.of(), 1, 2, bienBan, false, false, true);
+        assertThrows(ResponseStatusException.class, () -> PhanPhoiHoSoService.kiemTra(khongEmail, mauCoUrl));
+    }
+
+    @Test
     void tuChoiTepNgoaiQuyenVaNguoiLa() {
         phaiTuChoi(new PhanPhoiHoSoRequest(Set.of("tv-1"), false, true, ketLuan, 1, 2, bienBan, false));
         phaiTuChoi(new PhanPhoiHoSoRequest(Set.of("kh-1"), false, true, Set.of("diem-danh"), 1, 2, bienBan, false));

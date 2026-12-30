@@ -49,12 +49,14 @@ export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
                   </span>
                 </span>
               </label>
-              <button type="button" title={khoa || 'Chỉ gửi liên kết qua email'} disabled={!!khoa}
+              <button type="button" title={khoa || 'Gửi lại email thông báo'} disabled={!!khoa}
                 className="font-semibold text-teal-800 disabled:opacity-50"
                 onClick={() => {
                   const ten = VAN_BAN[loai] + ' v' + phienBan(mau, loai)
-                  if (window.confirm('Gửi lại liên kết ' + ten + ' qua email cho ' + n.ten + '?')) {
-                    luu({ guiLai: true, email: true, nguoiNhan: [n.ma], vanBan: [loai] })
+                  const kemLienKet = !!mau.lienKet && !!mau.congKhach
+                  if (window.confirm('Gửi lại email ' + ten + ' cho ' + n.ten +
+                    (kemLienKet ? ' (kèm liên kết)?' : ' (chỉ thông báo)?'))) {
+                    luu({ guiLai: true, email: true, kemLienKet, nguoiNhan: [n.ma], vanBan: [loai] })
                   }
                 }}>Gửi lại</button>
             </li>

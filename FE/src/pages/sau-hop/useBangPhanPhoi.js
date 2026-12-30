@@ -44,7 +44,7 @@ export function useBangPhanPhoi(id, token) {
         const ten = tenBan(mau, lenh.vanBan[0])
         if (lenh.thuHoi) xong.push('Đã thu hồi ' + ten + ' của ' + lenh.nguoiNhan.length + ' người.')
         else if (kq.guiLoi.length || !kq.soEmail) setLoi('Không gửi được email. Hãy kiểm tra địa chỉ và cấu hình thư.')
-        else xong.push('Đã gửi lại liên kết ' + ten + '.')
+        else xong.push('Đã gửi lại email ' + ten + '.')
       }
     } catch (e) {
       setLoi(e.message)

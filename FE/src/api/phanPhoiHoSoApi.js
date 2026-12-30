@@ -20,7 +20,7 @@ export async function layNguoiNhan(id, token, signal) {
 
 export async function capNhatPhanPhoi(id, token, mau, lenh) {
   const { data } = await apiClient.post(duongDan(id), {
-    thongBao: false, email: false, tep: [], thuHoi: false, guiLai: false,
+    thongBao: false, email: false, tep: [], thuHoi: false, guiLai: false, kemLienKet: false,
     banBienBan: mau.banBienBan, banKetLuan: mau.banKetLuan, ...lenh,
   }, { token, thongBaoLoi: 'Không thể cập nhật quyền hồ sơ.' })
   return data
