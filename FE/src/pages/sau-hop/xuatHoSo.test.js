@@ -66,15 +66,23 @@ test('Không làm mất dấu gạch dưới trong mã cuộc họp', () => {
 })
 
 
-test('ZIP người nhận chỉ có văn bản được cấp, không kèm điểm danh', async () => {
+test('ZIP người nhận chỉ kèm bản được cấp và điểm danh do máy chủ cho phép', async () => {
+  const bang = await excelDiemDanh(hop, [], [])
+  const layBang = async () => bang
   const daCap = { ...vb, hieuLuc: { ...vb.hieuLuc, duocTaiZip: true } }
   const motBan = { bienBan: daCap, ketLuan: vb }
-  const file = await dongGoi(hop, null, async () => motBan, tai)
+  const file = await dongGoi(hop, null, async () => motBan, tai, layBang)
   const zip = await JSZip.loadAsync(await file.arrayBuffer())
-  assert.deepEqual(Object.keys(zip.files), ['BienBan-v2.pdf'])
+  assert.deepEqual(Object.keys(zip.files), ['DanhSachDiemDanh.xlsx', 'BienBan-v2.pdf'])
+  assert.deepEqual(await zip.file('DanhSachDiemDanh.xlsx').async('uint8array'), new Uint8Array(await bang.arrayBuffer()))
+  const haiBan = { bienBan: daCap, ketLuan: daCap }
+  const du = await dongGoi(hop, null, async () => haiBan, tai, layBang)
+  const zipDu = await JSZip.loadAsync(await du.arrayBuffer())
+  assert.deepEqual(Object.keys(zipDu.files), ['DanhSachDiemDanh.xlsx', 'BienBan-v2.pdf', 'KetLuan-v2.pdf'])
+  await assert.rejects(dongGoi(hop, null, async () => haiBan, tai, async () => pdf), /điểm danh/)
   await assert.rejects(dongGoi(hop, null, async () => ({}), tai), /Không còn/)
   let lan = 0
-  await assert.rejects(dongGoi(hop, null, async () => lan++ ? { bienBan: vb } : motBan, tai), /thu hồi/)
+  await assert.rejects(dongGoi(hop, null, async () => lan++ ? { bienBan: vb } : motBan, tai, layBang), /thu hồi/)
 })
 
 test('Quyền xem nội bộ không tự cấp ZIP hay điểm danh', async () => {

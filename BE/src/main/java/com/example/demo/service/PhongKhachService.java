@@ -152,15 +152,23 @@ public class PhongKhachService {
                         khachMoi.getTrangThaiThamDu());
     }
 
+    Map<String, Integer> pdfDuocCap(KhachMoiCuocHop khach) {
+        if (!thamGia(khach)) return Map.of();
+        return pdfHienHanh(doc(khach), khach.getCuocHop());
+    }
+
+    private Map<String, Integer> pdfHienHanh(DuLieu duLieu, CuocHop hop) {
+        Map<String, Integer> pdf = new HashMap<>();
+        if (ThaoTacCuocHop.daKetThuc(hop)) layPdfConHieuLuc(duLieu, hop, pdf);
+        return pdf;
+    }
+
     /** Chỉ giới thiệu các bản PDF đã chia sẻ còn trùng phiên bản hiện hành. */
     public Phong xem(String ma) {
         KhachMoiCuocHop khachMoi = moi.timLoiMoi(ma);
         CuocHop cuocHop = khachMoi.getCuocHop();
         DuLieu duLieu = thamGia(khachMoi) ? doc(khachMoi) : new DuLieu();
-        Map<String, Integer> pdf = new HashMap<>();
-        if (ThaoTacCuocHop.daKetThuc(cuocHop)) {
-            layPdfConHieuLuc(duLieu, cuocHop, pdf);
-        }
+        Map<String, Integer> pdf = pdfHienHanh(duLieu, cuocHop);
         return new Phong(
                 giaiDoan(cuocHop),
                 cuocHop.getThoiGianBatDauThucTe(),

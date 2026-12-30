@@ -124,7 +124,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
                 </p>
               ))}
               <p className="text-sm text-slate-600">
-                Thành viên đã có quyền xem. Phân phối cho phép họ tải ZIP và cho khách ngoài xem PDF được chọn.
+                Thành viên và khách được chọn sẽ tải được ZIP gồm văn bản được cấp và bảng điểm danh (họ tên, thành phần, trạng thái).
               </p>
               <ChonNguoiNhan mau={mau} vanBan={vanBan} chon={chon} doi={(ds) => { setChon(ds); setZip(false) }} />
               <div className="space-y-2">
@@ -133,7 +133,7 @@ export default function PhanPhoiHoSo({ hop, token, onDong, loai, nguoi }) {
                   <label><input type="checkbox" checked={thongBao} disabled={!noiBo} onChange={(e) => setBao(e.target.checked)} /> Thông báo nội bộ</label>
                   <label><input type="checkbox" checked={email} disabled={!!mau.loiEmail}
                     onChange={(e) => { setEmail(e.target.checked); setZip(false) }} /> Email liên kết</label>
-                  {email && <label><input type="checkbox" checked={zip} disabled={!coPdf} onChange={(e) => setZip(e.target.checked)} /> Kèm ZIP</label>}
+                  {email && <label><input type="checkbox" checked={zip} disabled={!coPdf} onChange={(e) => setZip(e.target.checked)} /> Kèm ZIP (văn bản + điểm danh)</label>}
                 </div>
                 {mau.loiEmail && <p className="text-xs text-slate-600">{mau.loiEmail}</p>}
                 {email && !coPdf && <p>Đính kèm ZIP cần PDF chính thức cho mọi văn bản đã chọn.</p>}

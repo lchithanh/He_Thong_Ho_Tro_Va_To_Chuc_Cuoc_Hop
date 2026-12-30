@@ -74,7 +74,7 @@ export default function ChiTietSauHop({ hop, token, dich, khoa, onMoVanBan }) {
       {tab === 'Văn bản' && <>
         {!hop.dieuHanh && (
           <p className="text-sm text-slate-600">
-            Bạn được xem văn bản đã phát hành. Chỉ các bản được phân phối cho bạn mới có trong ZIP.
+            Khi được phân phối, bạn có thể tải ZIP gồm các văn bản được cấp và bảng điểm danh Excel.
           </p>
         )}
         <ul className="divide-y rounded-xl border bg-white px-4">

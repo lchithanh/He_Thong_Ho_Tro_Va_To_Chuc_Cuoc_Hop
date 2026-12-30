@@ -103,6 +103,7 @@ public class SecurityConfig {
                                         "/api/loi-moi-khach/giay-moi",
                                         "/api/loi-moi-khach/phong",
                                         "/api/loi-moi-khach/pdf/*/*",
+                                        "/api/loi-moi-khach/ho-so-zip",
                                         "/api/loi-moi-khach/tai-lieu/*")
                                 .permitAll()
                                 .requestMatchers(

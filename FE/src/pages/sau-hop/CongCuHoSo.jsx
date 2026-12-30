@@ -1,3 +1,4 @@
+import TaiZipPhanPhoi from './TaiZipPhanPhoi.jsx'
 import PhanPhoiHoSo from './PhanPhoiHoSo.jsx'
 import { useEffect, useRef, useState } from 'react'
 import apiClient from '../../api/apiClient.js'
@@ -71,8 +72,10 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
 
   const duVanBan = hop.coBienBan && hop.coKetLuan
   const coVanBan = hop.coBienBan || hop.coKetLuan
-  const duocTaiZip = hop.dieuHanh ? coVanBan : hop.vanBan?.some((vb) => vb.duocTaiZip)
-  if (!hop.dieuHanh && (chiExcel || !duocTaiZip)) return null
+  if (!hop.dieuHanh) {
+    if (chiExcel || !hop.vanBan?.some((vb) => vb.duocTaiZip)) return null
+    return <TaiZipPhanPhoi id={hop.id} token={token} />
+  }
 
   if (chiExcel) return (
     <div>
@@ -101,8 +104,8 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
               onClick={() => tai('zip')}>Tải hồ sơ quản lý (văn bản + điểm danh)</button>
             {!duVanBan && <p className="px-3 pb-2 text-xs text-slate-500">Cần cả biên bản và kết luận còn hiệu lực.</p>}
           </>}
-          {duocTaiZip && <button type="button" className={nut} disabled={!!dangTai}
-            onClick={() => tai('van-ban')}>{hop.dieuHanh ? 'Tải văn bản (ZIP)' : 'Tải văn bản được phân phối (ZIP)'}</button>}
+          {coVanBan && <button type="button" className={nut} disabled={!!dangTai}
+            onClick={() => tai('van-ban')}>Tải văn bản (ZIP)</button>}
           {hop.dieuHanh && <>
             <button type="button" className={nut} disabled={!!dangTai} onClick={() => tai('xlsx')}>Excel điểm danh</button>
             <button type="button" className={nut} onClick={saoChep}>Sao chép liên kết</button>

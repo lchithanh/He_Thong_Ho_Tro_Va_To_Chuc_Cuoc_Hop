@@ -118,8 +118,19 @@ try {
     const trang = renderToStaticMarkup(React.createElement(ChiTiet, { hop: hoSo }))
     assert.equal(trang.includes('>Phân phối</button>'), dieuHanh)
   }
+  const { default: ZipKhach } = await vite.ssrLoadModule('/src/pages/khach/ZipVanBanKhach.jsx')
+  for (const duocTaiZip of [true, false]) {
+    const vb = { loai: 'bien-ban', ban: 1, trangThai: 'DA_PHAT_HANH', duocTaiZip }
+    const hoSo = { id: 17, tieuDe: 'Giao ban', coBienBan: true, vanBan: [vb], viec: [] }
+    const noiBo = renderToStaticMarkup(React.createElement(ChiTiet, { hop: hoSo }))
+    const pdf = duocTaiZip ? { 'bien-ban': 1 } : {}
+    const khach = renderToStaticMarkup(React.createElement(ZipKhach, { ma: 'ma', pdf }))
+    assert.equal(noiBo.includes('Tải hồ sơ (ZIP)'), duocTaiZip)
+    assert.equal(khach.includes('Tải hồ sơ (ZIP)'), duocTaiZip)
+    assert.doesNotMatch(noiBo, /Excel điểm danh|Tải hồ sơ quản lý/)
+  }
   console.log(
-    '10 kiểm tra render thành công, gồm kho chỉ đọc, bảng phân phối và quyền hiển thị.',
+    '12 kiểm tra render thành công, gồm quyền tải ZIP của thành viên và khách ngoài.',
   )
 } finally {
   await vite.close()

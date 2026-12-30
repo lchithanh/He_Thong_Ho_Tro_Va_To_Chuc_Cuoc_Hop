@@ -37,13 +37,21 @@ function vanBanTrongZip(hoSo, kemDiemDanh) {
   return ds.filter(([, , vb]) => vb.hieuLuc.duocTaiZip === true)
 }
 
-export async function dongGoi(hop, bang, layHoSo, layTep) {
+export async function dongGoi(hop, bang, layHoSo, layTep, layDiemDanh) {
   const { default: Zip } = await import('jszip')
   const zip = new Zip()
-  const ds = vanBanTrongZip(await layHoSo(), !!bang)
+  const hoSo = await layHoSo()
+  const ds = vanBanTrongZip(hoSo, !!bang)
   if (!ds.length) throw new Error('Không còn văn bản được phân phối để tải ZIP.')
   if (bang && ds.length !== 2) throw new Error('Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực và được phép xem.')
-  if (bang) zip.file('DanhSachDiemDanh.xlsx', await bang.arrayBuffer())
+  if (bang) {
+    zip.file('DanhSachDiemDanh.xlsx', await bang.arrayBuffer())
+  } else if (!hoSo.duocQuanLyHoSo) {
+    // API này chỉ trả bảng điểm danh rút gọn sau khi kiểm tra quyền phân phối.
+    const diemDanh = await layDiemDanh()
+    if (await diemDanh.slice(0, 2).text() !== 'PK') throw new Error('Không tải được bảng điểm danh.')
+    zip.file('DanhSachDiemDanh.xlsx', await diemDanh.arrayBuffer())
+  }
   for (const [ma, ten, vb] of ds) {
     const v = vb.hieuLuc.phienBan
     const url = '/api/cuoc-hop/' + hop.id + '/van-ban/' + ma + '/tep-chinh-thuc'

@@ -1,3 +1,4 @@
+import TaiZipPhanPhoi from './TaiZipPhanPhoi.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
 import { TongHopSauHop } from '../phong-hop/TongHopSauHop.jsx'
 import { NhomNghiQuyet } from '../phong-hop/NhomNghiQuyet.jsx'
@@ -49,6 +50,7 @@ export default function KhoTaiLieuSauHop({ hop, token, tuPhongHop = false }) {
         thieu,
         chuongTrinh: hs.noiDungDuKien,
         nghiQuyet: hs.nghiQuyet ?? [],
+        duocTaiZip: vanBan.some(([, , vb]) => vb.hieuLuc.duocTaiZip),
         moHoSo: hs.duocQuanLyHoSo || vanBan.length > 0,
       })
     }
@@ -80,6 +82,7 @@ export default function KhoTaiLieuSauHop({ hop, token, tuPhongHop = false }) {
         <p className="text-slate-600 phong-toi:text-phong-chu-phu">
           <strong>Chỉ đọc</strong> · Cuộc họp đã kết thúc. Bạn có thể xem và tải các tệp được phép.
         </p>
+        {tuPhongHop && kho?.duocTaiZip && <TaiZipPhanPhoi id={hop} token={token} />}
         {tuPhongHop && kho?.moHoSo && (
           <a className="rounded-lg bg-teal-700 px-3 py-2 font-semibold text-white"
             href={taoUrl({ loai: 'lam-viec', muc: 'ho-so-sau-hop', dich: hop })}>

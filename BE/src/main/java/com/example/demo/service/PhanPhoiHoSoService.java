@@ -44,6 +44,7 @@ public class PhanPhoiHoSoService {
     private final ThongBaoService thongBao;
     private final ThanhVienCuocHopRepository thanhVien;
     private final EmailHoSoService email;
+    private final DiemDanhPhanPhoiService diemDanh;
     private final BienBanCuocHopRepository bienBan;
     private final KetLuanCuocHopRepository ketLuan;
     private final CapNhatHoSoRealtime realtime;
@@ -267,6 +268,7 @@ public class PhanPhoiHoSoService {
         if (lenh.tep().contains("ket-luan")) {
             ds.put("KetLuan-v" + lenh.banKetLuan() + ".pdf", tep.tai(id, "ket-luan", nguoiGui, lenh.banKetLuan()));
         }
+        ds.put("DanhSachDiemDanh.xlsx", diemDanh.taoExcel(id, hop.getTieuDe()));
         return TepPhanPhoi.nen(ds);
     }
 

@@ -73,7 +73,7 @@ public class EmailHoSoService {
                     : "Vui lòng đăng nhập eMeeting để xem hồ sơ cuộc họp.";
             helper.setText("Kính gửi anh/chị,\n\n" + tieuDe + " (#" + id + ")\n"
                     + huongDan + "\n" + link + "\n\n"
-                    + (zip == null ? "" : "Tệp ZIP đính kèm là bản tại thời điểm gửi.\n")
+                    + (zip == null ? "" : "Tệp ZIP gồm văn bản được gửi và danh sách điểm danh tại thời điểm gửi.\n")
                     + "Trân trọng,\nBan tổ chức cuộc họp", false);
             if (zip != null) {
                 helper.addAttachment("HoSoCuocHop_" + id + ".zip", new ByteArrayResource(zip), "application/zip");
