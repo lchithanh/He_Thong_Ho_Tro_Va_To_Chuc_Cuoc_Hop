@@ -11,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.example.demo.dto.request.PhanPhoiHoSoRequest;
 import com.example.demo.dto.response.HoSoPhongHopResponses.HoSo;
 import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.NguoiNhan;
@@ -27,6 +28,7 @@ import com.example.demo.repository.KhachMoiCuocHopRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -42,11 +44,13 @@ class DanhSachNguoiNhanTest {
     @Mock private TepPhatHanhService tep;
     @Mock private LienKetLoiMoiKhachService lienKet;
     @Mock private EmailHoSoService email;
+    @Mock private CapNhatHoSoRealtime realtime;
     @InjectMocks private PhanPhoiHoSoService phanPhoi;
+
+    private final CuocHop hop = new CuocHop();
 
     @BeforeEach
     void chuanBiBienBanDaCapChoThanhVien() {
-        CuocHop hop = new CuocHop();
         hop.setCuocHopId(7);
         when(cuocHop.findById(7)).thenReturn(Optional.of(hop));
 
@@ -90,6 +94,22 @@ class DanhSachNguoiNhanTest {
         NguoiNhan an = new NguoiNhan("tv-2", "An", false, false, bienBanPdf, bienBanPdf);
         NguoiNhan binh = new NguoiNhan("kh-2", "Bình", true, true, bienBanPdf, bienBanPdf);
         assertEquals(List.of(an, binh), phanPhoi.xem(7, 1).danhSach());
+    }
+
+    @Test
+    void chiCapMotLanChoKhachDuTrungDongVaTrungIdVoiThanhVien() {
+        when(cuocHop.findByIdForUpdate(7)).thenReturn(Optional.of(hop));
+        Tep pdf = new Tep(1, "bien-ban.pdf", "", "Lan", null);
+        when(tep.danhSach(7, "bien-ban", 1)).thenReturn(new DanhSach(1, false, List.of(pdf), true));
+        KhachMoiCuocHop khach = taoLoiMoi(2, "DONG_Y", "HOAT_DONG");
+        when(khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(7))
+                .thenReturn(List.of(khach, khach));
+
+        PhanPhoiHoSoRequest lenh = new PhanPhoiHoSoRequest(
+                Set.of("kh-2"), false, false, Set.of(), 1, 0, Set.of("bien-ban"), false);
+        phanPhoi.chuanBi(7, 1, lenh);
+
+        verify(phongKhach).capQuyenPdf(khach, "bien-ban", 1, false);
     }
 
     private KhachMoiCuocHop taoLoiMoi(int id, String trangThaiMoi, String trangThaiTaiKhoan) {

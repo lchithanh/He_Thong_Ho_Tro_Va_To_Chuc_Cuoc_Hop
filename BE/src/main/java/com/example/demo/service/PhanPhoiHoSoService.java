@@ -66,7 +66,7 @@ public class PhanPhoiHoSoService {
 
     // Địa chỉ email chỉ dùng ở máy chủ. Trình duyệt chỉ nhận mã, tên và quyền nhận tệp.
     private record DiaChi(NguoiNhan muc, Integer idNoiBo, String email, KhachMoiCuocHop khach) {}
-    private record Nguon(CuocHop hop, TuyChon tuyChon, Map<String, DiaChi> diaChi,
+    private record Nguon(CuocHop hop, TuyChon tuyChon, List<DiaChi> danhSachDiaChi,
                          BienBanCuocHop bienBan, KetLuanCuocHop ketLuan) {}
     public record Thu(String ma, String ten, String email, String url, boolean khach) {}
     public record DotGui(int id, String tieuDe, int soThongBao, List<Thu> thu, byte[] zip, String dot, String vanBan) {}
@@ -99,9 +99,9 @@ public class PhanPhoiHoSoService {
                 LichSuVanBanPhatHanh.nguoiNhan(lichSuBienBan),
                 LichSuVanBanPhatHanh.nguoiNhan(lichSuKetLuan));
 
-        Map<String, DiaChi> diaChiTheoMa = layDiaChiTheoMa(hop, nguoiGuiId, thongTin);
+        List<DiaChi> danhSachDiaChi = layDanhSachDiaChi(hop, nguoiGuiId, thongTin);
         List<NguoiNhan> danhSachNguoiNhan = new ArrayList<>();
-        for (DiaChi diaChi : diaChiTheoMa.values()) {
+        for (DiaChi diaChi : danhSachDiaChi) {
             danhSachNguoiNhan.add(diaChi.muc());
         }
 
@@ -113,19 +113,36 @@ public class PhanPhoiHoSoService {
         TuyChon tuyChon = new TuyChon(
                 danhSachNguoiNhan, banBienBan, banKetLuan, email.loiCauHinh(web),
                 link, web + "/khach", layMaThanhVienCoMat(cuocHopId), theoDoi, vanBanCoPdf);
-        return new Nguon(hop, tuyChon, diaChiTheoMa, bienBanHop, ketLuanHop);
+        return new Nguon(hop, tuyChon, danhSachDiaChi, bienBanHop, ketLuanHop);
     }
 
-    private Map<String, DiaChi> layDiaChiTheoMa(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
+    private List<DiaChi> layDanhSachDiaChi(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
         List<DiaChi> danhSach = layThanhVienNoiBo(hop, nguoiGuiId, thongTin);
         danhSach.addAll(layKhachMoiNgoai(hop, thongTin));
 
-        // Giữ thứ tự nội bộ trước, khách sau và chỉ giữ một địa chỉ cho mỗi mã.
-        Map<String, DiaChi> diaChiTheoMa = new LinkedHashMap<>();
+        List<DiaChi> ketQua = new ArrayList<>();
+        Set<String> maDaThem = new HashSet<>();
         for (DiaChi diaChi : danhSach) {
-            diaChiTheoMa.put(diaChi.muc().ma(), diaChi);
+            String ma = diaChi.muc().ma();
+            if (maDaThem.add(ma)) {
+                ketQua.add(diaChi);
+            } else {
+                // Nếu trùng mã, cập nhật địa chỉ tại vị trí cũ để giữ thứ tự hiển thị.
+                DiaChi diaChiCu = timNguoiNhan(ketQua, ma);
+                ketQua.set(ketQua.indexOf(diaChiCu), diaChi);
+            }
         }
-        return diaChiTheoMa;
+        return ketQua;
+    }
+
+    private DiaChi timNguoiNhan(List<DiaChi> danhSach, String maNguoiNhan) {
+        // So sánh cả tiền tố vì thành viên tv-2 và khách kh-2 có thể trùng ID.
+        for (DiaChi diaChi : danhSach) {
+            if (diaChi.muc().ma().equals(maNguoiNhan)) {
+                return diaChi;
+            }
+        }
+        return null;
     }
 
     private List<DiaChi> layThanhVienNoiBo(CuocHop hop, int nguoiGuiId, ThongTinPhanPhoi thongTin) {
@@ -232,11 +249,11 @@ public class PhanPhoiHoSoService {
         Set<Integer> thanhVienNhan = new HashSet<>();
         List<Integer> noiBo = new ArrayList<>();
         List<Thu> thu = new ArrayList<>();
-        for (String ma : lenh.nguoiNhan()) {
-            DiaChi diaChi = nguon.diaChi().get(ma);
+        for (String maNguoiNhan : lenh.nguoiNhan()) {
+            DiaChi diaChi = timNguoiNhan(nguon.danhSachDiaChi(), maNguoiNhan);
             if (diaChi == null) throw loi("Danh sách đã thay đổi. Hãy mở lại hộp thoại.");
-            NguoiNhan n = diaChi.muc();
-            if (n.khach()) {
+            NguoiNhan nguoiNhan = diaChi.muc();
+            if (nguoiNhan.khach()) {
                 for (String loai : lenh.vanBan()) {
                     int ban = "bien-ban".equals(loai) ? mau.banBienBan() : mau.banKetLuan();
                     phongKhach.capQuyenPdf(diaChi.khach(), loai, ban, lenh.thuHoi());
@@ -244,11 +261,11 @@ public class PhanPhoiHoSoService {
             } else {
                 thanhVienNhan.add(diaChi.idNoiBo());
             }
-            if (lenh.thongBao() && !n.khach()) noiBo.add(diaChi.idNoiBo());
+            if (lenh.thongBao() && !nguoiNhan.khach()) noiBo.add(diaChi.idNoiBo());
             if (lenh.email()) {
-                String url = n.khach() ? mau.congKhach() : mau.lienKet();
-                if (!n.khach() && lenh.vanBan().size() == 1) url += "&tab=" + lenh.vanBan().iterator().next();
-                thu.add(new Thu(ma, n.ten(), diaChi.email(), url, n.khach()));
+                String url = nguoiNhan.khach() ? mau.congKhach() : mau.lienKet();
+                if (!nguoiNhan.khach() && lenh.vanBan().size() == 1) url += "&tab=" + lenh.vanBan().iterator().next();
+                thu.add(new Thu(maNguoiNhan, nguoiNhan.ten(), diaChi.email(), url, nguoiNhan.khach()));
             }
         }
 
