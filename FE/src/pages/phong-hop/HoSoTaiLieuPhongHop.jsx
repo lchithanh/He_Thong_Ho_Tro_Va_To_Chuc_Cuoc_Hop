@@ -118,6 +118,18 @@ export default function HoSoTaiLieuPhongHop({
 
   return (
     <div className="space-y-4">
+      {hoSo && hienTongHopSauHop && (
+        <CongCuHoSo
+          token={token}
+          hop={{
+            id: cuocHopId,
+            tieuDe: tieuDeCuocHop,
+            dieuHanh: duocXuatHoSo,
+            coBienBan: vanBan.includes('bien-ban'),
+            coKetLuan: vanBan.includes('ket-luan'),
+          }}
+        />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         {!chiKeHoach && (
           <nav aria-label="Nhóm tài liệu phòng họp" className="flex flex-wrap gap-2">
@@ -166,19 +178,6 @@ export default function HoSoTaiLieuPhongHop({
         <p role="status" className={LOP_PHU}>
           Đang tải hồ sơ cuộc họp…
         </p>
-      )}
-      {hoSo && hienTongHopSauHop && duocXuatHoSo && (
-        <CongCuHoSo
-          token={token}
-          moRong={false}
-          hop={{
-            id: cuocHopId,
-            tieuDe: tieuDeCuocHop,
-            dieuHanh: duocXuatHoSo,
-            coBienBan: vanBan.includes('bien-ban'),
-            coKetLuan: vanBan.includes('ket-luan'),
-          }}
-        />
       )}
       {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
         <>

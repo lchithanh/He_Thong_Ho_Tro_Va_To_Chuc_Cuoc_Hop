@@ -31,6 +31,19 @@ public class ChiaSeHoSoService {
 
     @Transactional
     public int gui(Integer id, Integer nguoiGui) {
+        kiemTraQuyen(id, nguoiGui);
+        CuocHop hop = cuocHop.findById(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        List<NguoiDung> ds = nguoiNhanNoiBo(id, nguoiGui);
+        if (ds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không có thành viên đủ điều kiện nhận");
+        }
+        thongBao.gui(hop, nguoiGui, "HO_SO_SAU_HOP", "Hồ sơ cuộc họp #" + id,
+                "Mở hồ sơ để xem biên bản và kết luận đã phát hành.", ds.toArray(new NguoiDung[0]));
+        return ds.size();
+    }
+
+    HoSo kiemTraQuyen(Integer id, Integer nguoiGui) {
         CuocHopDangDienRaResponse phong = phongHop.layPhongHop(id, nguoiGui);
         if (!phong.laChuTri() && !phong.laThuKyToChuc()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
@@ -44,8 +57,10 @@ public class ChiaSeHoSoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực");
         }
-        CuocHop hop = cuocHop.findById(id).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        return duLieu;
+    }
+
+    List<NguoiDung> nguoiNhanNoiBo(Integer id, Integer nguoiGui) {
         // Không nhận URL, tài khoản hay nội dung tùy ý từ trình duyệt.
         List<NguoiDung> ds = new ArrayList<>();
         for (ThanhVienCuocHop tv : thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(id)) {
@@ -58,12 +73,7 @@ public class ChiaSeHoSoService {
                 ds.add(nguoi);
             }
         }
-        if (ds.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không có thành viên đủ điều kiện nhận");
-        }
-        thongBao.gui(hop, nguoiGui, "HO_SO_SAU_HOP", "Hồ sơ cuộc họp #" + id,
-                "Mở hồ sơ để xem biên bản và kết luận đã phát hành.", ds.toArray(new NguoiDung[0]));
-        return ds.size();
+        return ds;
     }
 
     private boolean hienHanh(VanBan vb) {

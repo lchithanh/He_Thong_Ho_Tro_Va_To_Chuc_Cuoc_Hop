@@ -1,3 +1,4 @@
+import CongCuHoSo from '../sau-hop/CongCuHoSo.jsx'
 import { TRANG_THAI, LOAI } from './hienThiDiemDanh.js'
 import { NUT, VIEN } from './hienThiDiemDanh.js'
 import { PHU, dinhDangGio } from './hienThiDiemDanh.js'
@@ -24,6 +25,8 @@ const TIM = (s) =>
 
 export default function DiemDanhThuKy({
   hienTieuDe = true,
+  duocXuatExcel = false,
+  tieuDeCuocHop,
   cuocHopId,
   token,
   readOnly = false,
@@ -118,6 +121,10 @@ export default function DiemDanhThuKy({
             lịch và giờ bắt đầu thực tế).
           </p>
         </div>
+        {duocXuatExcel && (
+          <CongCuHoSo chiExcel token={token}
+            hop={{ id: cuocHopId, tieuDe: tieuDeCuocHop, dieuHanh: duocXuatExcel }} />
+        )}
         <button type="button" onClick={taiLai} className={NUT + ' ' + VIEN}>
           Làm mới
         </button>

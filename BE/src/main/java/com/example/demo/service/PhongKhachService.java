@@ -174,11 +174,14 @@ public class PhongKhachService {
                 pdf);
     }
 
+    boolean duocNhanPdf(KhachMoiCuocHop khach, String loai, int phienBan) {
+        return thamGia(khach) && Objects.equals(doc(khach).pdf.get(loai), phienBan);
+    }
+
     public byte[] tai(String ma, String loai, int v) {
         KhachMoiCuocHop khachMoi = moi.timLoiMoi(ma);
-        if (!thamGia(khachMoi)
-                || !ThaoTacCuocHop.daKetThuc(khachMoi.getCuocHop())
-                || !Objects.equals(doc(khachMoi).pdf.get(loai), v)) {
+        if (!ThaoTacCuocHop.daKetThuc(khachMoi.getCuocHop())
+                || !duocNhanPdf(khachMoi, loai, v)) {
             throw cam();
         }
         return tep.taiChoKhach(khachMoi.getCuocHop(), loai, v);

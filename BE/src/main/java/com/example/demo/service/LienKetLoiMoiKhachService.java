@@ -150,6 +150,10 @@ public class LienKetLoiMoiKhachService {
     }
 
     private String layUrl() {
+        return diaChiWeb() + "/khach";
+    }
+
+    String diaChiWeb() {
         try {
             URI uri = URI.create(urlCongKhai.strip());
             String host = uri.getHost();
@@ -160,7 +164,7 @@ public class LienKetLoiMoiKhachService {
                     && uri.getFragment() == null
                     && ("https".equalsIgnoreCase(uri.getScheme())
                             || local && "http".equalsIgnoreCase(uri.getScheme()))) {
-                return uri.toASCIIString().replaceFirst("/+$", "") + "/khach";
+                return uri.toASCIIString().replaceFirst("/+$", "");
             }
         } catch (IllegalArgumentException ignored) {
             // Báo cùng một lỗi cấu hình cho mọi URL không hợp lệ.

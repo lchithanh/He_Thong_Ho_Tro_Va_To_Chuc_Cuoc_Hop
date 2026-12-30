@@ -159,6 +159,8 @@ export default function NoiDungPhongHop({
             <div className="space-y-4">
               <DiemDanhThuKy
                 hienTieuDe={false}
+                duocXuatExcel={laNguoiDieuHanh}
+                tieuDeCuocHop={hop.tieuDe}
                 cuocHopId={cuocHopId}
                 token={token}
                 readOnly={!laThuKy || !dangHop}

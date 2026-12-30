@@ -1,3 +1,4 @@
+import PhanPhoiHoSo from './PhanPhoiHoSo.jsx'
 import { useEffect, useRef, useState } from 'react'
 import apiClient from '../../api/apiClient.js'
 import { layHoSoPhongHop } from '../../api/hoSoPhongHopApi.js'
@@ -8,7 +9,7 @@ import { dongGoi, excelDiemDanh } from './xuatHoSo.js'
 
 const nut = 'rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50'
 
-export default function CongCuHoSo({ hop, token, moRong = true, chiExcel = false }) {
+export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel = false }) {
   const [dangTai, setDangTai] = useState('')
   const [tin, setTin] = useState('')
   const yeuCau = useRef(null)
@@ -16,23 +17,16 @@ export default function CongCuHoSo({ hop, token, moRong = true, chiExcel = false
   const link = (typeof window === 'undefined' ? '' : window.location.origin + window.location.pathname) + taoUrl({
     loai: 'phong', id: hop.id, tab: 'luu-tru', tu: 'ho-so-sau-hop',
   })
-  const mail = 'mailto:?subject=' + encodeURIComponent('Hồ sơ cuộc họp #' + hop.id) +
-    '&body=' + encodeURIComponent('Mời anh/chị đăng nhập eMeeting để xem hồ sơ cuộc họp.\n' + link)
+  const [phanPhoi, setPhanPhoi] = useState(false)
+  const [hienLink, setHienLink] = useState(false)
 
-  async function gui() {
-    if (!window.confirm('Gửi thông báo kèm liên kết hồ sơ cho các thành viên nội bộ có lời mời hợp lệ?')) return
-    setDangTai('gui')
-    setTin('')
+  async function saoChep() {
     try {
-      const { data } = await apiClient.post(
-        '/api/cuoc-hop/' + hop.id + '/ho-so-phong-hop/thong-bao', null,
-        { token, thongBaoLoi: 'Không gửi được thông báo hồ sơ.' },
-      )
-      setTin('Đã gửi thông báo trong eMeeting cho ' + data.soNguoiNhan + ' thành viên.')
-    } catch (loi) {
-      setTin(loi.message || 'Không gửi được thông báo.')
-    } finally {
-      setDangTai('')
+      await navigator.clipboard.writeText(link)
+      setTin('Đã sao chép liên kết nội bộ.')
+    } catch {
+      setHienLink(true)
+      setTin('Chọn đường dẫn và nhấn Ctrl + C để sao chép.')
     }
   }
 
@@ -71,59 +65,36 @@ export default function CongCuHoSo({ hop, token, moRong = true, chiExcel = false
   }
 
   const duVanBan = hop.coBienBan && hop.coKetLuan
-  const coTheXuat = hop.dieuHanh
-  if (!moRong && !coTheXuat) return null
+  if (!hop.dieuHanh && thaoTacNhanh) return null
 
   return (
-    <section aria-label="Xuất hồ sơ" className="w-full space-y-2 text-sm">
+    <section aria-label="Xuất hồ sơ" className="min-w-0 space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        {coTheXuat && (
+        {hop.dieuHanh && !thaoTacNhanh && (
           <button type="button" className={nut + ' border-emerald-700 bg-emerald-700 text-white'}
-            disabled={!!dangTai} onClick={() => tai('xlsx')}>
-            Xuất Excel điểm danh
-          </button>
+            disabled={!!dangTai} onClick={() => tai('xlsx')}>Xuất Excel điểm danh</button>
         )}
-        {coTheXuat && !chiExcel && (
-          <button type="button" className={nut + ' border-blue-700 bg-blue-700 text-white'}
-            disabled={!!dangTai || !duVanBan} onClick={() => tai('zip')}>
-            Tải hồ sơ ZIP
-          </button>
-        )}
-        {moRong && coTheXuat && !chiExcel && (
+        {!chiExcel && hop.dieuHanh && (
           <button type="button" className={nut} disabled={!!dangTai || !duVanBan}
-            onClick={gui}>Thông báo cho thành viên</button>
+            onClick={() => tai('zip')}>Tải hồ sơ ZIP</button>
         )}
-        {moRong && !chiExcel && (
-          <>
-            <button type="button" className={nut} onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link)
-                setTin('Đã sao chép liên kết.')
-              } catch {
-                setTin('Hãy chọn và sao chép đường dẫn bên dưới.')
-              }
-            }}>Sao chép liên kết</button>
-            <a className={nut} href={mail}>Soạn email</a>
-          </>
+        {!chiExcel && !thaoTacNhanh && (
+          <button type="button" className={nut} onClick={saoChep}>Sao chép liên kết</button>
+        )}
+        {!chiExcel && hop.dieuHanh && (
+          <button type="button" className={nut + ' border-teal-700 bg-teal-700 text-white'}
+            disabled={!!dangTai || !duVanBan} onClick={() => setPhanPhoi(true)}>
+            Phân phối hồ sơ
+          </button>
         )}
       </div>
-      {coTheXuat && !chiExcel && !duVanBan && (
-        <p>Để tải ZIP, cần có biên bản và kết luận đã phát hành, còn hiệu lực và bạn có quyền xem.</p>
+      {phanPhoi && <PhanPhoiHoSo hop={hop} token={token} onDong={() => setPhanPhoi(false)} />}
+      {hop.dieuHanh && !chiExcel && !duVanBan && (
+        <p>Cần đủ biên bản và kết luận còn hiệu lực để tải ZIP hoặc phân phối.</p>
       )}
-      {moRong && !chiExcel && (
-        <>
-          {coTheXuat && duVanBan && (
-            <p>ZIP gồm điểm danh và hai văn bản còn hiệu lực. Khi chưa có PDF chính thức, hệ thống xuất bản sao nội dung.</p>
-          )}
-          {!coTheXuat && <p>Chỉ chủ trì và thư ký tổ chức được xuất Excel và tải ZIP.</p>}
-          <p>Người nhận cần đăng nhập và có quyền xem hồ sơ.</p>
-          <input className="w-full rounded border bg-transparent p-2" aria-label="Liên kết hồ sơ"
-            readOnly value={link} onFocus={(e) => e.target.select()} />
-        </>
-      )}
-      <p role="status" className="empty:hidden">
-        {dangTai === 'gui' ? 'Đang gửi thông báo…' : dangTai ? 'Đang tạo tệp…' : tin}
-      </p>
+      {hienLink && <input className="w-full rounded border bg-transparent p-2" aria-label="Liên kết hồ sơ"
+        readOnly value={link} onFocus={(e) => e.target.select()} />}
+      <p role="status" className="empty:hidden">{dangTai ? 'Đang tạo tệp…' : tin}</p>
     </section>
   )
 }
