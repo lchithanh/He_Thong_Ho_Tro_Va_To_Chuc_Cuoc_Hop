@@ -1,7 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.repository.GhiChuCuocHopRepository;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -11,55 +9,64 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import com.example.demo.entity.*;
 import com.example.demo.repository.*;
+import com.example.demo.repository.GhiChuCuocHopRepository;
 
 class GhiChuNguonBienBanTest {
     @Test
     void khongCoGhiChuVanLayDuLieuDiemDanhVaThongTinHop() {
+        // 1. Chuẩn bị cuộc họp không có ghi chú, có một thành viên và một khách mời.
         var ghiChu = mock(GhiChuCuocHopRepository.class);
         when(ghiChu.danhSach(1)).thenReturn(List.of());
-        var hopRepo = mock(CuocHopRepository.class);
-        var bbRepo = mock(BienBanCuocHopRepository.class);
-        var tvRepo = mock(ThanhVienCuocHopRepository.class);
+        var cuocHopRepo = mock(CuocHopRepository.class);
+        var bienBanRepo = mock(BienBanCuocHopRepository.class);
+        var thanhVienRepo = mock(ThanhVienCuocHopRepository.class);
         var khachRepo = mock(KhachMoiCuocHopRepository.class);
         var service = new GhiChuCuocHopService(
                 ghiChu,
                 mock(KetQuaXuLyAIRepository.class),
-                hopRepo,
+                cuocHopRepo,
                 mock(QuyenBienBanService.class),
-                bbRepo,
-                tvRepo,
+                bienBanRepo,
+                thanhVienRepo,
                 mock(CapNhatHoSoRealtime.class),
                 khachRepo);
-        var hop = new CuocHop();
-        hop.setCuocHopId(1);
-        hop.setTieuDe("Họp kiểm thử");
-        hop.setTrangThai("DA_KET_THUC");
-        hop.setThoiGianBatDauThucTe(LocalDateTime.of(2026, 12, 18, 9, 0));
-        hop.setThoiGianKetThucThucTe(LocalDateTime.of(2026, 12, 18, 10, 0));
-        when(hopRepo.findById(1)).thenReturn(Optional.of(hop));
-        when(bbRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.empty());
-        var nd = new NguoiDung();
-        nd.setHoTen("Thành viên A");
-        var tv = new ThanhVienCuocHop();
-        tv.setNguoiDung(nd);
-        tv.setTrangThaiMoi("DA_XAC_NHAN");
-        tv.setTrangThaiThamDu("CO_MAT");
-        tv.setThoiGianRoiCuocHop(LocalDateTime.of(2026, 12, 18, 9, 30));
-        when(tvRepo.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(1)).thenReturn(List.of(tv));
-        var guest = new KhachMoi();
-        guest.setHoTen("Khách B");
-        guest.setDonViCongTac("Đơn vị X");
-        var km = new KhachMoiCuocHop();
-        km.setKhachMoi(guest);
-        km.setTrangThaiMoi("DONG_Y");
-        km.setTrangThaiThamDu("CO_MAT");
+
+        var cuocHop = new CuocHop();
+        cuocHop.setCuocHopId(1);
+        cuocHop.setTieuDe("Họp kiểm thử");
+        cuocHop.setTrangThai("DA_KET_THUC");
+        cuocHop.setThoiGianBatDauThucTe(LocalDateTime.of(2026, 12, 18, 9, 0));
+        cuocHop.setThoiGianKetThucThucTe(LocalDateTime.of(2026, 12, 18, 10, 0));
+        when(cuocHopRepo.findById(1)).thenReturn(Optional.of(cuocHop));
+        when(bienBanRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.empty());
+
+        var nguoiDung = new NguoiDung();
+        nguoiDung.setHoTen("Thành viên A");
+        var thanhVien = new ThanhVienCuocHop();
+        thanhVien.setNguoiDung(nguoiDung);
+        thanhVien.setTrangThaiMoi("DA_XAC_NHAN");
+        thanhVien.setTrangThaiThamDu("CO_MAT");
+        thanhVien.setThoiGianRoiCuocHop(LocalDateTime.of(2026, 12, 18, 9, 30));
+        when(thanhVienRepo.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(1)).thenReturn(List.of(thanhVien));
+
+        var khach = new KhachMoi();
+        khach.setHoTen("Khách B");
+        khach.setDonViCongTac("Đơn vị X");
+        var khachMoi = new KhachMoiCuocHop();
+        khachMoi.setKhachMoi(khach);
+        khachMoi.setTrangThaiMoi("DONG_Y");
+        khachMoi.setTrangThaiThamDu("CO_MAT");
         when(khachRepo.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(1))
-                .thenReturn(List.of(km));
-        var ds = service.taoDuLieuBanNhap(1, 2, false);
-        assertTrue(ds.noiDungGoc().contains("Chưa có ghi chú đã lưu"));
-        assertTrue(ds.noiDungChinhThuc().contains("18/12/2026 10:00"));
-        String noiDung = ds.noiDungChinhThuc();
+                .thenReturn(List.of(khachMoi));
+
+        // 2. Lấy bản nháp và dữ liệu điểm danh dùng cho AI.
+        var banNhap = service.taoDuLieuBanNhap(1, 2, false);
         String diemDanh = service.layNoiDungDiemDanh(1, 2);
+        String noiDung = banNhap.noiDungChinhThuc();
+
+        // 3. Hai nguồn phải khớp, kể cả khi thư ký chưa ghi chú.
+        assertTrue(banNhap.noiDungGoc().contains("Chưa có ghi chú đã lưu"));
+        assertTrue(noiDung.contains("18/12/2026 10:00"));
         assertTrue(noiDung.stripTrailing().endsWith(diemDanh), noiDung);
         assertTrue(diemDanh.contains("Danh sách người tham dự (02/02)"), diemDanh);
         assertTrue(diemDanh.contains("1. Thành viên A (đã rời cuộc họp)"), diemDanh);
