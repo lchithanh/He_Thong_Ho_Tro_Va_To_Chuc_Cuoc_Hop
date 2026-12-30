@@ -24,6 +24,8 @@ const TIEU_DE_NGUON = new Set([
   'GHI CHÚ CUỘC HỌP',
   'ĐIỂM DANH THÀNH VIÊN NỘI BỘ',
   'ĐIỂM DANH KHÁCH MỜI',
+  'I. THÀNH PHẦN THAM DỰ',
+
 ])
 export function chenMucNguonConThieu(vanBan, noiDungNguon) {
   const hienTai = String(vanBan ?? '')

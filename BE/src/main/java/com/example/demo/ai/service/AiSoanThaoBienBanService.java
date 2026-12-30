@@ -50,7 +50,7 @@ public class AiSoanThaoBienBanService {
     private static final String NHANH = "NHANH";
     private static final String CHUYEN_SAU = "CHUYEN_SAU";
     private static final String HE_THONG = "HE_THONG";
-    private static final int PHIEN_BAN_MAU = 2;
+    private static final int PHIEN_BAN_MAU = 3;
 
     public AiSoanThaoBienBanService(
             AiQuyenCuocHopService permissions,
@@ -108,6 +108,10 @@ public class AiSoanThaoBienBanService {
         }
         try {
             List<GhiChuCuocHopResponses.GhiChu> noteRows = notes.xem(hopId, userId);
+         // Lấy danh sách điểm danh thực tế từ hệ thống.
+            String noiDungDiemDanh =
+                    notes.layNoiDungDiemDanh(hopId, userId);
+            
             List<AiPhienAmRepository.PhienAm> transcriptRows;
             if (deep) {
                 transcriptRows = transcripts.danhSach(hopId, userId);
@@ -194,7 +198,11 @@ public class AiSoanThaoBienBanService {
             payload.put("ghiChu", noteData);
             payload.put("phienAm", transcriptData);
             payload.put("ketQuaBieuQuyetBauChonDaChot", finalizedResults);
-            String fingerprint = dauVanTay(json.writeValueAsString(onDinh(payload)));
+            payload.put("diemDanh", noiDungDiemDanh);
+
+            String fingerprint = dauVanTay(
+                    json.writeValueAsString(onDinh(payload)));
+
             payload.put("maSnapshot", fingerprint);
 
             // Chỉ gửi ghi chú và phần phiên âm nếu người dùng chọn dùng nguồn này.
@@ -280,13 +288,20 @@ public class AiSoanThaoBienBanService {
                     model = result.model();
                     canhBao = result.canhBao();
                 }
-                draft = ghepBienBan(meeting, discussion, finalizedResults);
-            }
+                draft = ghepBienBan(
+                        meeting,
+                        discussion,
+                        finalizedResults,
+                        noiDungDiemDanh
+                );            }
 
             // Dừng trước khi trả hoặc lưu dự thảo nếu nguồn đã thay đổi trong lúc xử lý.
             permissions.kiemTra(hopId, userId);
             if (!noteRows.equals(notes.xem(hopId, userId))
-                    || (deep && !transcriptRows.equals(transcripts.danhSach(hopId, userId)))
+                    || !Objects.equals(noiDungDiemDanh,
+                            notes.layNoiDungDiemDanh(hopId, userId))
+                    || (deep && !transcriptRows.equals(
+                            transcripts.danhSach(hopId, userId)))
                     || !meeting.equals(context.lay(hopId, userId))) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -460,7 +475,8 @@ public class AiSoanThaoBienBanService {
     public static String ghepBienBan(
             AiNguCanhCuocHop meeting,
             String discussion,
-            List<GoiY> results) {
+            List<GoiY> results ,
+    String noiDungDiemDanh) {
         StringBuilder out = new StringBuilder("BIÊN BẢN CUỘC HỌP\n")
                 .append(Objects.toString(meeting.tieuDe(), "[CẦN THƯ KÝ BỔ SUNG: Tiêu đề]"))
                 .append("\nBắt đầu: ")
@@ -468,14 +484,27 @@ public class AiSoanThaoBienBanService {
                 .append("\nKết thúc: ")
                 .append(Objects.toString(meeting.ketThucThucTe(), "[CẦN BỔ SUNG]"))
                 .append("\nĐịa điểm: [CẦN THƯ KÝ BỔ SUNG]\n")
-                .append("\nI. THÀNH PHẦN THAM DỰ\nNội bộ có mặt: ")
-                .append(meeting.coMatHienTai())
-                .append("/")
-                .append(meeting.tongMoiHienTai())
-                .append("\nKhách ngoài có mặt: ")
-                .append(meeting.khachNgoaiCoMat())
-                .append("/")
-                .append(meeting.khachNgoai());
+                .append("\nI. THÀNH PHẦN THAM DỰ\n");
+     // Ưu tiên danh sách điểm danh chi tiết.
+        if (noiDungDiemDanh != null
+                && !noiDungDiemDanh.isBlank()) {
+
+            out.append("\n")
+               .append(noiDungDiemDanh);
+
+        } else {
+
+            // Dùng số liệu tổng hợp khi chưa có danh sách.
+            out.append("\nNội bộ có mặt: ")
+               .append(meeting.coMatHienTai())
+               .append("/")
+               .append(meeting.tongMoiHienTai())
+
+               .append("\nKhách ngoài có mặt: ")
+               .append(meeting.khachNgoaiCoMat())
+               .append("/")
+               .append(meeting.khachNgoai());
+        }
         if (meeting.coMatKhiBatDau() != null && meeting.tongMoiKhiBatDau() != null) {
             out
                     .append("\nNội bộ có mặt khi bắt đầu: ")
@@ -502,6 +531,18 @@ public class AiSoanThaoBienBanService {
         return out
                 .append("\nIV. XÁC NHẬN\nChủ trì cuộc họp                 Thư ký cuộc họp")
                 .toString();
+    }
+    public static String ghepBienBan(
+            AiNguCanhCuocHop meeting,
+            String discussion,
+            List<GoiY> results) {
+
+        return ghepBienBan(
+                meeting,
+                discussion,
+                results,
+                null
+        );
     }
 
     public List<DuThao> lichSu(int hopId, int userId) {

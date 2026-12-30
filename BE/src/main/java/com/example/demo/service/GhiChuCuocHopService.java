@@ -188,72 +188,169 @@ public class GhiChuCuocHopService {
         }
     }
 
-    private void themDiemDanhThanhVien(Integer cuocHopId, StringBuilder noiDung) {
-        noiDung.append("\n\nĐIỂM DANH THÀNH VIÊN NỘI BỘ");
-        List<ThanhVienCuocHop> thanhVien = locThanhVien(cuocHopId);
-        long coMat = demThanhVienCoMat(thanhVien);
-        long daRoi = demThanhVienDaRoi(thanhVien);
-        long vang = demThanhVienVang(thanhVien);
-        noiDung
-                .append("\nTổng thành viên có lời mời còn hiệu lực: ")
-                .append(thanhVien.size())
-                .append("\nĐã có mặt: ")
-                .append(coMat)
-                .append(" (đã rời: ")
-                .append(daRoi)
-                .append(")")
-                .append("; vắng mặt: ")
-                .append(vang)
-                .append("; chưa điểm danh: ")
-                .append(thanhVien.size() - coMat - vang);
-        if (thanhVien.isEmpty()) {
-            noiDung.append("\nChưa có thành viên nội bộ để tổng hợp.");
-        }
-        for (ThanhVienCuocHop tv : thanhVien) {
-            String trangThai = switch (Objects.toString(tv.getTrangThaiThamDu(), "")) {
-            case "CO_MAT" ->
-                tv.getThoiGianRoiCuocHop() == null ? "Có mặt" : "Có mặt, đã rời cuộc họp";
-            case "VANG_MAT" -> "Vắng mặt";
-            default -> "Chưa điểm danh";
-            };
-            noiDung
-                    .append("\n- ")
-                    .append(tv.getNguoiDung().getHoTen())
-                    .append(" — ")
-                    .append(trangThai);
-        }
-    }
+    private void themDanhSachThamDu(
+            Integer cuocHopId,
+            StringBuilder noiDung) {
 
-    private void themDiemDanhKhachMoi(Integer cuocHopId, StringBuilder noiDung) {
-        noiDung.append("\n\nĐIỂM DANH KHÁCH MỜI");
-        List<KhachMoiCuocHop> khach = locKhachMoi(cuocHopId);
-        long khachCoMat = demKhachCoMat(khach);
-        long khachVang = demKhachVang(khach);
-        noiDung
-                .append("\nTổng khách có lời mời còn hiệu lực: ")
-                .append(khach.size())
-                .append("\nĐã có mặt: ")
-                .append(khachCoMat)
-                .append("; vắng mặt: ")
-                .append(khachVang)
-                .append("; chưa điểm danh: ")
-                .append(khach.size() - khachCoMat - khachVang);
-        for (KhachMoiCuocHop k : khach) {
-            String tt = switch (Objects.toString(k.getTrangThaiThamDu(), "")) {
-            case "CO_MAT" -> "Có mặt";
-            case "VANG_MAT" -> "Vắng mặt";
-            default -> "Chưa điểm danh";
-            };
-            if (k.getKhachMoi() == null) {
+        List<ThanhVienCuocHop> thanhVien =
+                locThanhVien(cuocHopId);
+
+        List<KhachMoiCuocHop> khachMoi =
+                locKhachMoi(cuocHopId);
+
+        List<String> coMat = new ArrayList<>();
+        List<String> vangMat = new ArrayList<>();
+        List<String> chuaDiemDanh = new ArrayList<>();
+
+        // 1. Tổng hợp thành viên nội bộ.
+        for (ThanhVienCuocHop tv : thanhVien) {
+
+            String hoTen = tv.getNguoiDung().getHoTen();
+
+            String trangThai = tv.getTrangThaiThamDu();
+
+            if ("CO_MAT".equals(trangThai)) {
+
+                if (tv.getThoiGianRoiCuocHop() != null) {
+
+                    hoTen += " (đã rời cuộc họp)";
+                }
+
+                coMat.add(hoTen);
+
+            } else if ("VANG_MAT".equals(trangThai)) {
+
+                vangMat.add(hoTen);
+
+            } else {
+
+                chuaDiemDanh.add(hoTen);
+            }
+        }
+
+        // 2. Tổng hợp khách mời bên ngoài.
+        for (KhachMoiCuocHop khach : khachMoi) {
+
+            if (khach.getKhachMoi() == null) {
                 continue;
             }
-            noiDung.append("\n- ").append(k.getKhachMoi().getHoTen());
-            if (k.getKhachMoi().getDonViCongTac() != null
-                    && !k.getKhachMoi().getDonViCongTac().isBlank()) {
-                noiDung.append(" (").append(k.getKhachMoi().getDonViCongTac()).append(")");
+
+            String hoTen = khach.getKhachMoi().getHoTen();
+
+            String donVi = khach
+                    .getKhachMoi()
+                    .getDonViCongTac();
+
+            if (donVi != null && !donVi.isBlank()) {
+
+                hoTen += " – " + donVi;
             }
-            noiDung.append(" — ").append(tt);
+
+            hoTen += " (Khách mời)";
+
+            String trangThai = khach.getTrangThaiThamDu();
+
+            if ("CO_MAT".equals(trangThai)) {
+
+                coMat.add(hoTen);
+
+            } else if ("VANG_MAT".equals(trangThai)) {
+
+                vangMat.add(hoTen);
+
+            } else {
+
+                chuaDiemDanh.add(hoTen);
+            }
         }
+
+        // 3. Tính tổng số người có trong danh sách.
+        int tongSo = coMat.size()
+                + vangMat.size()
+                + chuaDiemDanh.size();
+
+        // 4. Danh sách người tham dự.
+        noiDung.append(String.format(
+                "\n\n3. Danh sách người tham dự (%02d/%02d)\n",
+                coMat.size(),
+                tongSo
+        ));
+
+        themDanhSachHoTen(noiDung, coMat);
+
+        // 5. Danh sách người vắng mặt.
+        noiDung.append(String.format(
+                "\n4. Danh sách người vắng mặt (%02d)\n",
+                vangMat.size()
+        ));
+
+        themDanhSachHoTen(noiDung, vangMat);
+
+        // 6. Chỉ hiển thị nếu còn người chưa điểm danh.
+        if (!chuaDiemDanh.isEmpty()) {
+
+            noiDung.append(String.format(
+                    "\n5. Danh sách chưa điểm danh (%02d)\n",
+                    chuaDiemDanh.size()
+            ));
+
+            themDanhSachHoTen(noiDung, chuaDiemDanh);
+        }
+    }
+    
+    private void themDanhSachHoTen(
+	        StringBuilder noiDung,
+	        List<String> danhSach) {
+	
+	    if (danhSach.isEmpty()) {
+	
+	        noiDung.append("   Không có.\n");
+	
+	        return;
+	    }
+	
+	    int soThuTu = 1;
+	
+	    for (String hoTen : danhSach) {
+	
+	        noiDung.append("   ")
+	                .append(soThuTu)
+	                .append(". ")
+	                .append(hoTen)
+	                .append("\n");
+	
+	        soThuTu++;
+	    }
+	}
+
+	/**
+     * Tổng hợp danh sách điểm danh thành viên nội bộ
+     * và khách mời để sử dụng khi soạn biên bản AI.
+     */
+    @Transactional(readOnly = true)
+    public String layNoiDungDiemDanh(
+            Integer cuocHopId,
+            Integer nguoiDungId) {
+
+        CuocHop cuocHop = cuocHopRepository
+                .findById(cuocHopId)
+                .orElseThrow(this::khongTimThayCuocHop);
+
+        // Kiểm tra quyền soạn biên bản.
+        quyenBienBanService.kiemTraQuyenSoan(
+                cuocHop,
+                nguoiDungId
+        );
+
+        StringBuilder noiDung = new StringBuilder();
+
+        // Tổng hợp điểm danh thành viên nội bộ.
+        themDiemDanhThanhVien(cuocHopId, noiDung);
+
+        // Tổng hợp điểm danh khách mời.
+        themDiemDanhKhachMoi(cuocHopId, noiDung);
+
+        return noiDung.toString().strip();
     }
 
     private List<GhiChu> danhSach(Integer cuocHopId) {

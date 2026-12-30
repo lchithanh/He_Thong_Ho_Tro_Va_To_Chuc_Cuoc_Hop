@@ -61,7 +61,7 @@ export default function NoiDungChiTietLich({
               {canhBaoPhongLich(chiTiet.lich)}. Cần đổi phòng hoặc dời lịch trước khi tổ chức.
             </p>
           )}
-          <dl className="grid gap-3 sm:grid-cols-2">
+          <dl className="grid gap-3 sm:grid-cols-5">
             {[
               ['Phòng họp', chiTiet.phong?.tenPhongHop || 'Trực tuyến'],
               ['Vị trí', chiTiet.phong?.viTri],

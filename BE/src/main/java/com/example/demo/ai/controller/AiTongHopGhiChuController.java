@@ -499,11 +499,18 @@ public class AiTongHopGhiChuController {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Ghi chú đã thay đổi hoặc bản nháp chưa đủ nguồn. Hãy tạo dự thảo AI mới.");
-        return Map
-                .of(
-                        "noiDung",
-                        AiSoanThaoBienBanService
-                                .ghepBienBan(meeting, draft.noiDung(), meeting.ketQuaDaChot()));
+        String noiDungDiemDanh =
+                notes.layNoiDungDiemDanh(cuocHopId, user);
+
+        return Map.of(
+                "noiDung",
+                AiSoanThaoBienBanService.ghepBienBan(
+                        meeting,
+                        draft.noiDung(),
+                        meeting.ketQuaDaChot(),
+                        noiDungDiemDanh
+                )
+        );
     }
 
     static String taoNoiDungNhap(TongHop summary, List<GhiChuCuocHopResponses.GhiChu> selected) {
