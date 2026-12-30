@@ -20,4 +20,6 @@ test('Gửi ZIP không cần liên kết, chỉ gửi liên kết khi chọn', a
   assert.deepEqual(yeuCau[0].tep, ['bien-ban'])
   await capNhatPhanPhoi(7, 'jwt-test', mau, { ...lenh, kemLienKet: true })
   assert.equal(yeuCau[1].kemLienKet, true)
+  await capNhatPhanPhoi(7, 'jwt-test', mau, { ...lenh, kemLienKet: null })
+  assert.equal(yeuCau[2].kemLienKet, false)
 })
