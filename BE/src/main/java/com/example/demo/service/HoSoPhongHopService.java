@@ -44,6 +44,7 @@ public class HoSoPhongHopService {
     private static final String LOAI_TAI_LIEU_CHIA_SE = "TAI_LIEU_TRONG_CUOC_HOP";
     private static final Path THU_MUC_CHIA_SE = Path.of("uploads", "tai-lieu-trong-cuoc-hop");
 
+    private final QuyenPhanPhoiService quyenPhanPhoi;
     private final ThanhVienCuocHopService thanhVienCuocHopService;
     private final CuocHopRepository cuocHopRepository;
     private final NguoiDungHienTaiService nguoiDungHienTaiService;
@@ -165,8 +166,8 @@ public class HoSoPhongHopService {
                 bienBanCuocHop.getTrangThai(),
                 true,
                 tep,
-                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoThanhVien(
-                        hl, bienBanCuocHop.getLichSuSauPhatHanh(), nguoiDungId));
+                dieuHanh ? hl : quyenPhanPhoi.banChoThanhVien(
+                        cuocHopId, "bien-ban", hl, nguoiDungId));
     }
 
     private VanBan xemKetLuan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
@@ -197,8 +198,8 @@ public class HoSoPhongHopService {
                 ketLuanCuocHop.getTrangThai(),
                 true,
                 tep,
-                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoThanhVien(
-                        hl, ketLuanCuocHop.getLichSuSauPhatHanh(), nguoiDungId));
+                dieuHanh ? hl : quyenPhanPhoi.banChoThanhVien(
+                        cuocHopId, "ket-luan", hl, nguoiDungId));
     }
 
     private void kiemTraDuocDoc(VanBan vanBan) {

@@ -35,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class KetLuanCuocHopService {
 
+    private final QuyenPhanPhoiService quyenPhanPhoi;
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final com.example.demo.repository.PhienBanKetLuanRepository phienBanKetLuanRepository;
     private final QuyenKetLuanService quyenKetLuanService;
@@ -347,8 +348,8 @@ public class KetLuanCuocHopService {
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
                 ngayPhatHanh,
-                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoThanhVien(
-                        hieuLuc, ketLuan.getLichSuSauPhatHanh(), nguoiDungId));
+                quanLy ? hieuLuc : quyenPhanPhoi.banChoThanhVien(
+                        ketLuan.getCuocHop().getCuocHopId(), "ket-luan", hieuLuc, nguoiDungId));
     }
 
     private void kiemTraNoiDungKetLuan(LuuKetLuanCuocHopRequest request) {

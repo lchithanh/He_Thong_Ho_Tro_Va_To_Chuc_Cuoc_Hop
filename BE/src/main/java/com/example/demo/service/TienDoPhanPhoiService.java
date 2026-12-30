@@ -29,6 +29,7 @@ public class TienDoPhanPhoiService {
     private final PhanCongXuLyKeHoachService phanCong;
     private final PhongKhachService phongKhach;
     private final NguoiDungHienTaiService taiKhoan;
+    private final QuyenPhanPhoiService quyenPhanPhoi;
 
     @Transactional(readOnly = true)
     public List<TienDoHoSo> cuaToi(int id) {
@@ -52,16 +53,16 @@ public class TienDoPhanPhoiService {
                 if (!thuKy) noiBo.add(nguoi);
             }
             var khach = khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(ma);
-            var b = dem("bien-ban", bb == null ? "CHUA_SOAN" : bb.getTrangThai(),
+            var b = dem(ma, "bien-ban", bb == null ? "CHUA_SOAN" : bb.getTrangThai(),
                     bb == null ? null : bb.getLichSuSauPhatHanh(), bb == null ? null : bb.getXuLySauPhatHanh(), noiBo, khach);
-            var k = dem("ket-luan", kl == null ? "CHUA_SOAN" : kl.getTrangThai(),
+            var k = dem(ma, "ket-luan", kl == null ? "CHUA_SOAN" : kl.getTrangThai(),
                     kl == null ? null : kl.getLichSuSauPhatHanh(), kl == null ? null : kl.getXuLySauPhatHanh(), noiBo, khach);
             ds.add(new TienDoHoSo(ma, hop.getTieuDe(), ThaoTacCuocHop.laNguoiChuTri(hop, id), List.of(b, k)));
         }
         return ds;
     }
 
-    private TienDoVanBan dem(String loai, String tt, String json, String xuLy, List<Integer> noiBo,
+    private TienDoVanBan dem(int hopId, String loai, String tt, String json, String xuLy, List<Integer> noiBo,
                        List<KhachMoiCuocHop> khach) {
         if (!"DA_PHAT_HANH".equals(tt)) return new TienDoVanBan(loai, tt, 0, 0, 0, false, null);
         var ds = LichSuVanBanPhatHanh.doc(json);
@@ -70,7 +71,7 @@ public class TienDoPhanPhoiService {
         boolean pdf = moi != null && moi.pdfChinhThuc() != null;
         int tong = noiBo.size();
         int daCap = 0;
-        Set<Integer> ids = LichSuVanBanPhatHanh.nguoiNhan(json);
+        Set<Integer> ids = quyenPhanPhoi.nguoiNhanNoiBo(hopId, loai, ban);
         for (int id : noiBo) if (ids.contains(id)) daCap++;
         if (moi != null && "THU_HOI".equals(moi.thaoTac())) tt = "DA_THU_HOI";
         for (var moiKhach : khach) {

@@ -45,3 +45,18 @@ export function lenhThuHoi(mau, hien, chon) {
   }
   return lenh
 }
+
+// Gửi lại email cho đúng một người, không tự gửi kèm ZIP.
+export function lenhGuiLai(mau, nguoi, loai) {
+  return {
+    guiLai: true, email: true,
+    kemLienKet: !!mau.lienKet && !!mau.congKhach,
+    nguoiNhan: [nguoi.ma],
+    vanBan: [loai],
+  }
+}
+
+export function hoiGuiLai(mau, nguoi, loai, lenh) {
+  const kem = lenh.kemLienKet ? ' (kèm liên kết)?' : ' (chỉ thông báo)?'
+  return 'Gửi lại email ' + tenBan(mau, loai) + ' cho ' + nguoi.ten + kem
+}

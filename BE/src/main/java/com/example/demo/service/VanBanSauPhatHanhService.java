@@ -42,6 +42,7 @@ public class VanBanSauPhatHanhService {
     private final TepDieuChinhVanBanService tepDieuChinh;
 
     private final KhachMoiCuocHopRepository khachMoi;
+    private final QuyenPhanPhoiService quyenPhanPhoi;
 
     @Transactional(readOnly = true)
     public Quyen quyen(Integer cuocHopId, Integer nguoiId) {
@@ -265,14 +266,17 @@ public class VanBanSauPhatHanhService {
         String canhBao = ten + " v" + banCu + " của cuộc họp " + hop.getTieuDe()
                 + " đã được " + hanhDong + ". Vui lòng ngừng sử dụng bản cũ.";
         List<Integer> ds = new ArrayList<>();
-        for (Integer id : LichSuVanBanPhatHanh.nguoiNhan(lichSuCu)) {
+        for (Integer id : quyenPhanPhoi.nguoiNhanNoiBo(cuocHopId, loai, banCu)) {
             if (phanCong.duocXemVanBanNoiBo(hop, id, lichSuCu)) ds.add(id);
         }
         if (!ds.isEmpty()) thongBao.guiTheoId(hop, nguoiId, "VAN_BAN_HET_HIEU_LUC",
                 ten + " v" + banCu + " đã hết hiệu lực", canhBao, ds);
         for (var moi : khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(cuocHopId)) {
-            PhongKhachService.canhBaoBanCu(moi, loai, banCu, canhBao);
+            if (quyenPhanPhoi.duocNhanKhach(cuocHopId, moi.getKhachMoiCuocHopId(), loai, banCu)) {
+                PhongKhachService.canhBaoBanCu(moi, loai, canhBao);
+            }
         }
+        quyenPhanPhoi.hetHieuLuc(cuocHopId, loai, banCu);
         thongBao.gui(hop,
                         nguoiId,
                         "bien-ban".equals(loai) ? "BIEN_BAN_DIEU_CHINH" : "KET_LUAN_DIEU_CHINH",

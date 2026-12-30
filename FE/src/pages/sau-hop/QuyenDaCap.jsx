@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { VAN_BAN, phienBan, chonNhom } from './phanPhoi.js'
+import { VAN_BAN, chonNhom } from './phanPhoi.js'
 
-import { trangThaiEmail } from './quanLyPhanPhoi.js'
+import { trangThaiEmail, lenhGuiLai, hoiGuiLai } from './quanLyPhanPhoi.js'
 
 export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
   const [chon, setChon] = useState([])
@@ -52,12 +52,8 @@ export default function QuyenDaCap({ mau, loai, luu, dangGui }) {
               <button type="button" title={khoa || 'Gửi lại email thông báo'} disabled={!!khoa}
                 className="font-semibold text-teal-800 disabled:opacity-50"
                 onClick={() => {
-                  const ten = VAN_BAN[loai] + ' v' + phienBan(mau, loai)
-                  const kemLienKet = !!mau.lienKet && !!mau.congKhach
-                  if (window.confirm('Gửi lại email ' + ten + ' cho ' + n.ten +
-                    (kemLienKet ? ' (kèm liên kết)?' : ' (chỉ thông báo)?'))) {
-                    luu({ guiLai: true, email: true, kemLienKet, nguoiNhan: [n.ma], vanBan: [loai] })
-                  }
+                  const lenh = lenhGuiLai(mau, n, loai)
+                  if (window.confirm(hoiGuiLai(mau, n, loai, lenh))) luu(lenh)
                 }}>Gửi lại</button>
             </li>
           )

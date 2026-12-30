@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { lenhThuHoi, locNguoi } from './quanLyPhanPhoi.js'
+import { lenhGuiLai, hoiGuiLai, lenhThuHoi, locNguoi } from './quanLyPhanPhoi.js'
 
 const an = { ma: 'tv-1', ten: 'Nguyễn An', daCap: ['bien-ban', 'ket-luan'] }
 const binh = { ma: 'tv-2', ten: 'Bình', daCap: ['bien-ban'] }
@@ -38,4 +38,15 @@ test('Không mở rộng phạm vi thu hồi khi chọn khác cột trên hai h�
     { thuHoi: true, vanBan: ['bien-ban'], nguoiNhan: ['kh-3'] },
     { thuHoi: true, vanBan: ['ket-luan'], nguoiNhan: ['tv-1'] },
   ])
+})
+
+test('Gửi lại đúng văn bản và người nhận, liên kết không bắt buộc', () => {
+  const lenh = lenhGuiLai(mau, khach, 'bien-ban')
+  assert.deepEqual(lenh, {
+    guiLai: true, email: true, kemLienKet: false,
+    nguoiNhan: ['kh-3'], vanBan: ['bien-ban'],
+  })
+  assert.match(hoiGuiLai(mau, khach, 'bien-ban', lenh), /Biên bản v1/)
+  const congKhai = { ...mau, lienKet: 'https://example.org/ho-so', congKhach: 'https://example.org/khach' }
+  assert.equal(lenhGuiLai(congKhai, an, 'ket-luan').kemLienKet, true)
 })

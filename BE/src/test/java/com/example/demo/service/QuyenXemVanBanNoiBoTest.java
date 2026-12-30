@@ -2,6 +2,9 @@ package com.example.demo.service;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
+import com.example.demo.repository.PhanPhoiHoSoRepository;
+import com.example.demo.entity.PhanPhoiHoSo;
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +23,8 @@ class QuyenXemVanBanNoiBoTest {
     private ThanhVienCuocHopRepository thanhVien;
     @InjectMocks
     private PhanCongXuLyKeHoachService phanCong;
+    @Mock private PhanPhoiHoSoRepository phanPhoiRepository;
+    @InjectMocks private QuyenPhanPhoiService quyenPhanPhoi;
 
     private final CuocHop hop = new CuocHop();
 
@@ -38,7 +43,7 @@ class QuyenXemVanBanNoiBoTest {
     void chuaPhanPhoiVanDuocXemBanDaPhatHanh() {
         moiThanhVien();
         assertTrue(phanCong.duocXemVanBanNoiBo(hop, 2, null));
-        assertFalse(LichSuVanBanPhatHanh.duocTaiZip(null, 2));
+        assertFalse(quyenPhanPhoi.duocNhanNoiBo(7, 2, "bien-ban", 1));
         assertFalse(phanCong.duocXemVanBanNoiBo(hop, 9, null));
     }
 
@@ -46,15 +51,16 @@ class QuyenXemVanBanNoiBoTest {
     void thuHoiPhanPhoiChiGoQuyenZip() {
         moiThanhVien();
         String goc = LichSuVanBanPhatHanh.ghiPhatHanhLanDau(null, "Biên bản", "Nội dung", null, 1, "Thư ký");
-        String daCap = LichSuVanBanPhatHanh.capNhatQuyen(
-                goc, 1, Set.of(2), false, Set.of("tv-2"), null, "2026-12-30");
-        assertTrue(LichSuVanBanPhatHanh.duocTaiZip(daCap, 2));
+        PhanPhoiHoSo quyen = new PhanPhoiHoSo();
+        quyen.setTrangThai("DA_CAP");
+        when(phanPhoiRepository.findByCuocHopIdAndLoaiVanBanAndPhienBanAndNguoiDungId(7, "bien-ban", 1, 2))
+                .thenReturn(Optional.of(quyen));
+        assertTrue(quyenPhanPhoi.duocNhanNoiBo(7, 2, "bien-ban", 1));
 
-        String thuHoi = LichSuVanBanPhatHanh.capNhatQuyen(
-                daCap, 1, Set.of(2), true, Set.of("tv-2"), null, null);
-        assertTrue(phanCong.duocXemVanBanNoiBo(hop, 2, thuHoi));
-        assertFalse(LichSuVanBanPhatHanh.duocTaiZip(thuHoi, 2));
-        assertEquals("HIEN_HANH", LichSuVanBanPhatHanh.xem("Biên bản", "Nội dung", thuHoi).trangThai());
+        quyenPhanPhoi.capNhat(7, "bien-ban", 1, 2, null, true, null);
+        assertTrue(phanCong.duocXemVanBanNoiBo(hop, 2, goc));
+        assertFalse(quyenPhanPhoi.duocNhanNoiBo(7, 2, "bien-ban", 1));
+        assertEquals("HIEN_HANH", LichSuVanBanPhatHanh.xem("Biên bản", "Nội dung", goc).trangThai());
     }
 
     @Test
@@ -64,6 +70,7 @@ class QuyenXemVanBanNoiBoTest {
         var moc = new LichSuVanBanPhatHanh.Lan(2, "THU_HOI", "Sai nội dung", "A", null, 1, "An", null);
         String lichSu = LichSuVanBanPhatHanh.ghi(null, "A", "B", null, 1, "An", moc);
         assertFalse(phanCong.duocXemVanBanNoiBo(hop, 2, lichSu));
-        assertFalse(LichSuVanBanPhatHanh.duocTaiZip(lichSu, 2));
+        assertNull(quyenPhanPhoi.banChoThanhVien(7, "bien-ban",
+                LichSuVanBanPhatHanh.xem("A", "B", lichSu), 2));
     }
 }

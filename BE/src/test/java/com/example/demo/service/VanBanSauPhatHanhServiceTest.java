@@ -44,7 +44,7 @@ class VanBanSauPhatHanhServiceTest {
                 mock(DoiChieuKetLuanService.class),
                 goiY,
                 phanCong,
-                tepService, mock(KhachMoiCuocHopRepository.class));
+                tepService, mock(KhachMoiCuocHopRepository.class), mock(QuyenPhanPhoiService.class));
         var hop = new CuocHop();
         hop.setCuocHopId(1);
         var chuTri = new NguoiDung();

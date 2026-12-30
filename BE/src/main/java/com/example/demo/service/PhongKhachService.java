@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 import com.example.demo.entity.CuocHop;
+import com.example.demo.entity.PhanPhoiHoSo;
 import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.LichHop;
 import com.example.demo.repository.CuocHopRepository;
@@ -33,6 +34,7 @@ public class PhongKhachService {
     private final CapNhatHoSoRealtime realtime;
     private final TepPhatHanhService tep;
     private final ObjectMapper json;
+    private final QuyenPhanPhoiService quyenPhanPhoi;
     private final jakarta.persistence.EntityManager em;
 
     public record Lenh(String ma, String noiDung, String loai, Integer ban, String yeuCau) {
@@ -46,6 +48,7 @@ public class PhongKhachService {
         public Integer lich;
         public List<GopY> yKien = new ArrayList<>();
         public Map<String, String> canhBao = new HashMap<>();
+        // Dữ liệu cũ để tương thích JSON. Quyền hiện tại nằm trong bảng phân phối.
         public Map<String, Integer> pdf = new HashMap<>();
     }
 
@@ -154,12 +157,9 @@ public class PhongKhachService {
 
     Map<String, Integer> pdfDuocCap(KhachMoiCuocHop khach) {
         if (!thamGia(khach)) return Map.of();
-        return pdfHienHanh(doc(khach), khach.getCuocHop());
-    }
-
-    private Map<String, Integer> pdfHienHanh(DuLieu duLieu, CuocHop hop) {
         Map<String, Integer> pdf = new HashMap<>();
-        if (ThaoTacCuocHop.daKetThuc(hop)) layPdfConHieuLuc(duLieu, hop, pdf);
+        if (!ThaoTacCuocHop.daKetThuc(khach.getCuocHop())) return pdf;
+        layPdfConHieuLuc(khach, pdf);
         return pdf;
     }
 
@@ -168,7 +168,7 @@ public class PhongKhachService {
         KhachMoiCuocHop khachMoi = moi.timLoiMoi(ma);
         CuocHop cuocHop = khachMoi.getCuocHop();
         DuLieu duLieu = thamGia(khachMoi) ? doc(khachMoi) : new DuLieu();
-        Map<String, Integer> pdf = pdfHienHanh(duLieu, cuocHop);
+        Map<String, Integer> pdf = pdfDuocCap(khachMoi);
         return new Phong(
                 giaiDoan(cuocHop),
                 cuocHop.getThoiGianBatDauThucTe(),
@@ -183,25 +183,19 @@ public class PhongKhachService {
                 pdf, duLieu.canhBao);
     }
 
-    static void canhBaoBanCu(KhachMoiCuocHop moi, String loai, int ban, String tin) {
-        if (moi.getTuongTacKhach() == null || !"DONG_Y".equals(moi.getTrangThaiMoi())) return;
-        DuLieu duLieu = JSON_CANH_BAO.readValue(moi.getTuongTacKhach(), DuLieu.class);
-        if (!Objects.equals(duLieu.pdf.get(loai), ban)) return;
+    static void canhBaoBanCu(KhachMoiCuocHop moi, String loai, String tin) {
+        if (!"DONG_Y".equals(moi.getTrangThaiMoi())) return;
+        DuLieu duLieu = moi.getTuongTacKhach() == null ? new DuLieu()
+                : JSON_CANH_BAO.readValue(moi.getTuongTacKhach(), DuLieu.class);
         duLieu.canhBao.put(loai, tin);
         moi.setTuongTacKhach(JSON_CANH_BAO.writeValueAsString(duLieu));
     }
 
     private static final ObjectMapper JSON_CANH_BAO = new ObjectMapper();
 
-    void capQuyenPdf(KhachMoiCuocHop khach, String loai, int ban, boolean thuHoi) {
-        DuLieu duLieu = doc(khach);
-        if (thuHoi) duLieu.pdf.remove(loai, ban);
-        else duLieu.pdf.put(loai, ban);
-        khach.setTuongTacKhach(json.writeValueAsString(duLieu));
-    }
-
     boolean duocNhanPdf(KhachMoiCuocHop khach, String loai, int phienBan) {
-        return thamGia(khach) && Objects.equals(doc(khach).pdf.get(loai), phienBan);
+        return thamGia(khach) && quyenPhanPhoi.duocNhanKhach(khach.getCuocHop().getCuocHopId(),
+                khach.getKhachMoiCuocHopId(), loai, phienBan);
     }
 
     public byte[] tai(String ma, String loai, int v) {
@@ -310,7 +304,7 @@ public class PhongKhachService {
 
         // Màn hình chia sẻ văn bản chỉ cần phiên bản PDF mà khách đã được cấp.
         if (loai != null) {
-            return new Dong(id, hoTen, null, null, List.of(), duLieu.pdf.get(loai));
+            return new Dong(id, hoTen, null, null, List.of(), pdfDuocCap(khachMoi).get(loai));
         }
         String diemDanh = choDiemDanh(khachMoi) ? duLieu.diemDanh : null;
         String phatBieu = choNoi(khachMoi) ? duLieu.phatBieu : null;
@@ -334,11 +328,8 @@ public class PhongKhachService {
                     || !Objects.equals(tep.banPdfHienHanh(cuocHop, lenh.loai(), nguoiDungId), lenh.ban())) {
                 throw loi();
             }
-            if ("CHIA_SE".equals(lenh.ma())) {
-                duLieu.pdf.put(lenh.loai(), lenh.ban());
-            } else {
-                duLieu.pdf.remove(lenh.loai(), lenh.ban());
-            }
+            quyenPhanPhoi.capNhat(cuocHopId, lenh.loai(), lenh.ban(), null, id,
+                    "THU_HOI".equals(lenh.ma()), null);
         }
         case "CO_MAT", "TU_CHOI" -> {
             // Đối chiếu mốc yêu cầu để tránh duyệt nhầm một lần điểm danh mới.
@@ -371,18 +362,15 @@ public class PhongKhachService {
         luu(khachMoi, duLieu);
     }
 
-    private void layPdfConHieuLuc(DuLieu duLieu, CuocHop cuocHop, Map<String, Integer> pdf) {
-        for (Map.Entry<String, Integer> muc : duLieu.pdf.entrySet()) {
-            String loai = muc.getKey();
-            Integer v = muc.getValue();
+    private void layPdfConHieuLuc(KhachMoiCuocHop khach, Map<String, Integer> pdf) {
+        CuocHop hop = khach.getCuocHop();
+        for (PhanPhoiHoSo quyen : quyenPhanPhoi.quyenCuaKhach(hop.getCuocHopId(), khach.getKhachMoiCuocHopId())) {
+            String loai = quyen.getLoaiVanBan();
+            int ban = quyen.getPhienBan();
             try {
-                if (tep.banPdfHienHanh(cuocHop, loai, null) == v) {
-                    pdf.put(loai, v);
-                }
+                if (tep.banPdfHienHanh(hop, loai, null) == ban) pdf.put(loai, ban);
             } catch (ResponseStatusException ex) {
-                if (ex.getStatusCode().value() != 404) {
-                    throw ex;
-                }
+                if (ex.getStatusCode().value() != 404) throw ex;
             }
         }
     }

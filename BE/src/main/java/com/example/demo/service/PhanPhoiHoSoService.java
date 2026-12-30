@@ -25,16 +25,12 @@ import com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.TuyChon;
 import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
 import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
-import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.KetLuanCuocHop;
 import com.example.demo.entity.KhachMoi;
 import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.NguoiDung;
 import com.example.demo.entity.ThanhVienCuocHop;
-import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
-import com.example.demo.repository.KetLuanCuocHopRepository;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
@@ -52,9 +48,8 @@ public class PhanPhoiHoSoService {
     private final ThanhVienCuocHopRepository thanhVien;
     private final EmailHoSoService email;
     private final DiemDanhPhanPhoiService diemDanh;
-    private final BienBanCuocHopRepository bienBan;
-    private final KetLuanCuocHopRepository ketLuan;
     private final CapNhatHoSoRealtime realtime;
+    private final QuyenPhanPhoiService quyenPhanPhoi;
 
     // Dùng chung thông tin của phiên bản hiện hành khi xét từng người nhận.
     private record ThongTinPhanPhoi(
@@ -67,8 +62,7 @@ public class PhanPhoiHoSoService {
 
     // Địa chỉ email chỉ dùng ở máy chủ. Trình duyệt chỉ nhận mã, tên và quyền nhận tệp.
     private record DiaChi(NguoiNhan muc, Integer idNoiBo, String email, KhachMoiCuocHop khach) {}
-    private record Nguon(CuocHop hop, TuyChon tuyChon, List<DiaChi> danhSachDiaChi,
-                         BienBanCuocHop bienBan, KetLuanCuocHop ketLuan) {}
+    private record Nguon(CuocHop hop, TuyChon tuyChon, List<DiaChi> danhSachDiaChi) {}
     public record Thu(String ma, String ten, String email, String url, boolean khach) {}
     public record DotGui(int id, String tieuDe, int soThongBao, List<Thu> thu, byte[] zip, String dot, String vanBan) {}
 
@@ -86,19 +80,14 @@ public class PhanPhoiHoSoService {
             throw loi("Chưa có văn bản còn hiệu lực.");
         }
 
-        BienBanCuocHop bienBanHop = banBienBan == 0 ? null : bienBan.findByCuocHop_CuocHopId(cuocHopId).orElseThrow();
-        KetLuanCuocHop ketLuanHop = banKetLuan == 0 ? null : ketLuan.findByCuocHop_CuocHopId(cuocHopId).orElseThrow();
-        String lichSuBienBan = bienBanHop == null ? null : bienBanHop.getLichSuSauPhatHanh();
-        String lichSuKetLuan = ketLuanHop == null ? null : ketLuanHop.getLichSuSauPhatHanh();
-
         Set<String> vanBanCoPdf = new HashSet<>();
         if (coPdf(cuocHopId, nguoiGuiId, "bien-ban", banBienBan)) vanBanCoPdf.add("bien-ban");
         if (coPdf(cuocHopId, nguoiGuiId, "ket-luan", banKetLuan)) vanBanCoPdf.add("ket-luan");
 
         ThongTinPhanPhoi thongTin = new ThongTinPhanPhoi(
                 banBienBan, banKetLuan, vanBanCoPdf,
-                LichSuVanBanPhatHanh.nguoiNhan(lichSuBienBan),
-                LichSuVanBanPhatHanh.nguoiNhan(lichSuKetLuan));
+                quyenPhanPhoi.nguoiNhanNoiBo(cuocHopId, "bien-ban", banBienBan),
+                quyenPhanPhoi.nguoiNhanNoiBo(cuocHopId, "ket-luan", banKetLuan));
 
         List<DiaChi> danhSachDiaChi = layDanhSachDiaChi(hop, nguoiGuiId, thongTin);
         List<NguoiNhan> danhSachNguoiNhan = new ArrayList<>();
@@ -110,12 +99,12 @@ public class PhanPhoiHoSoService {
         String link = web.isEmpty() ? "" : web + "/#/lam-viec/ho-so-sau-hop?cuocHop=" + cuocHopId;
         String congKhach = web.isEmpty() ? "" : web + "/khach";
         Map<String, TheoDoi> theoDoi = Map.of(
-                "bien-ban", LichSuVanBanPhatHanh.theoDoi(lichSuBienBan),
-                "ket-luan", LichSuVanBanPhatHanh.theoDoi(lichSuKetLuan));
+                "bien-ban", quyenPhanPhoi.theoDoi(cuocHopId, "bien-ban", banBienBan),
+                "ket-luan", quyenPhanPhoi.theoDoi(cuocHopId, "ket-luan", banKetLuan));
         TuyChon tuyChon = new TuyChon(
                 danhSachNguoiNhan, banBienBan, banKetLuan, email.loiCauHinh(),
                 link, congKhach, layMaThanhVienCoMat(cuocHopId), theoDoi, vanBanCoPdf);
-        return new Nguon(hop, tuyChon, danhSachDiaChi, bienBanHop, ketLuanHop);
+        return new Nguon(hop, tuyChon, danhSachDiaChi);
     }
 
     // Thiếu URL công khai chỉ ảnh hưởng tùy chọn gửi liên kết, không ảnh hưởng cấp quyền.
@@ -264,20 +253,17 @@ public class PhanPhoiHoSoService {
         Nguon nguon = layNguon(id, nguoiGui);
         TuyChon mau = nguon.tuyChon();
         kiemTra(lenh, mau);
-        Set<Integer> thanhVienNhan = new HashSet<>();
+        String dot = lenh.email() ? UUID.randomUUID().toString() : null;
         List<Integer> noiBo = new ArrayList<>();
         List<Thu> thu = new ArrayList<>();
         for (String maNguoiNhan : lenh.nguoiNhan()) {
             DiaChi diaChi = timNguoiNhan(nguon.danhSachDiaChi(), maNguoiNhan);
             if (diaChi == null) throw loi("Danh sách đã thay đổi. Hãy mở lại hộp thoại.");
             NguoiNhan nguoiNhan = diaChi.muc();
-            if (nguoiNhan.khach()) {
-                for (String loai : lenh.vanBan()) {
-                    int ban = "bien-ban".equals(loai) ? mau.banBienBan() : mau.banKetLuan();
-                    phongKhach.capQuyenPdf(diaChi.khach(), loai, ban, lenh.thuHoi());
-                }
-            } else {
-                thanhVienNhan.add(diaChi.idNoiBo());
+            Integer khachId = diaChi.khach() == null ? null : diaChi.khach().getKhachMoiCuocHopId();
+            for (String loai : lenh.vanBan()) {
+                int ban = "bien-ban".equals(loai) ? mau.banBienBan() : mau.banKetLuan();
+                quyenPhanPhoi.capNhat(id, loai, ban, diaChi.idNoiBo(), khachId, lenh.thuHoi(), dot);
             }
             if (lenh.thongBao() && !nguoiNhan.khach()) noiBo.add(diaChi.idNoiBo());
             if (lenh.email()) {
@@ -292,8 +278,6 @@ public class PhanPhoiHoSoService {
             }
         }
 
-        String dot = lenh.email() ? UUID.randomUUID().toString() : null;
-        capNhatQuyen(nguon, lenh, thanhVienNhan, dot);
         realtime.baoCuocHop(nguon.hop(), nguoiGui);
         byte[] zip = taoZip(nguon.hop(), nguoiGui, lenh);
         List<String> ten = new ArrayList<>();
@@ -315,29 +299,7 @@ public class PhanPhoiHoSoService {
     public void ghiEmail(DotGui dot, Map<String, Boolean> ketQua) {
         if (ketQua.isEmpty()) return;
         cuocHop.findByIdForUpdate(dot.id()).orElseThrow();
-        bienBan.findByCuocHop_CuocHopId(dot.id()).ifPresent(b -> b.setLichSuSauPhatHanh(
-                LichSuVanBanPhatHanh.ghiEmail(b.getLichSuSauPhatHanh(), dot.dot(), ketQua)));
-        ketLuan.findByCuocHop_CuocHopId(dot.id()).ifPresent(k -> k.setLichSuSauPhatHanh(
-                LichSuVanBanPhatHanh.ghiEmail(k.getLichSuSauPhatHanh(), dot.dot(), ketQua)));
-    }
-
-    private void capNhatQuyen(Nguon nguon, PhanPhoiHoSoRequest lenh, Set<Integer> ids, String dot) {
-        String ngay = lenh.guiLai() ? null : LocalDateTime.now().toString();
-        // Hồ sơ cũ có thể chưa lưu mốc phát hành đầu tiên.
-        if (lenh.vanBan().contains("bien-ban")) {
-            BienBanCuocHop bb = nguon.bienBan();
-            String lichSu = LichSuVanBanPhatHanh.ghiPhatHanhLanDau(bb.getLichSuSauPhatHanh(),
-                    bb.getTieuDe(), bb.getNoiDungChinhThuc(), bb.getNgayPhatHanh(), null, null);
-            bb.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.capNhatQuyen(
-                    lichSu, lenh.banBienBan(), ids, lenh.thuHoi(), lenh.nguoiNhan(), dot, ngay));
-        }
-        if (lenh.vanBan().contains("ket-luan")) {
-            KetLuanCuocHop kl = nguon.ketLuan();
-            String lichSu = LichSuVanBanPhatHanh.ghiPhatHanhLanDau(kl.getLichSuSauPhatHanh(),
-                    kl.getTieuDe(), kl.getNoiDung(), kl.getNgayPhatHanh(), null, null);
-            kl.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.capNhatQuyen(
-                    lichSu, lenh.banKetLuan(), ids, lenh.thuHoi(), lenh.nguoiNhan(), dot, ngay));
-        }
+        quyenPhanPhoi.ghiEmail(dot.id(), dot.dot(), ketQua);
     }
 
     static void kiemTra(PhanPhoiHoSoRequest lenh, TuyChon mau) {

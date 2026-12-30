@@ -1,5 +1,5 @@
 import { VAN_BAN } from './phanPhoi.js'
-import { duocCap, tenBan, trangThaiEmail } from './quanLyPhanPhoi.js'
+import { duocCap, tenBan, trangThaiEmail, lenhGuiLai, hoiGuiLai } from './quanLyPhanPhoi.js'
 
 const cot = 'px-3 py-3 text-left align-top'
 
@@ -48,10 +48,8 @@ export default function DongPhanPhoi({ mau, nguoi: n, vanBan, chon, danhDau, mo,
 function ThaoTac({ mau, nguoi, xuLy }) {
   if (!nguoi.daCap.length) return '—'
   function guiLai(ma) {
-    const kemLienKet = !!mau.lienKet && !!mau.congKhach
-    const hoi = 'Gửi lại email ' + tenBan(mau, ma) + ' cho ' + nguoi.ten +
-      (kemLienKet ? ' (kèm liên kết)?' : ' (chỉ thông báo)?')
-    xuLy([{ guiLai: true, email: true, kemLienKet, nguoiNhan: [nguoi.ma], vanBan: [ma] }], hoi)
+    const lenh = lenhGuiLai(mau, nguoi, ma)
+    xuLy([lenh], hoiGuiLai(mau, nguoi, ma, lenh))
   }
   return (
     <details>

@@ -19,12 +19,10 @@ import com.example.demo.dto.response.HoSoPhongHopResponses.VanBan;
 import com.example.demo.dto.response.PhanPhoiHoSoResponses.NguoiNhan;
 import com.example.demo.dto.response.TepPhatHanhResponses.DanhSach;
 import com.example.demo.dto.response.TepPhatHanhResponses.Tep;
-import com.example.demo.entity.BienBanCuocHop;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KhachMoi;
 import com.example.demo.entity.KhachMoiCuocHop;
 import com.example.demo.entity.NguoiDung;
-import com.example.demo.repository.BienBanCuocHopRepository;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.KhachMoiCuocHopRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
@@ -38,7 +36,6 @@ import static org.mockito.Mockito.when;
 class DanhSachNguoiNhanTest {
     @Mock private ChiaSeHoSoService chiaSe;
     @Mock private CuocHopRepository cuocHop;
-    @Mock private BienBanCuocHopRepository bienBan;
     @Mock private ThanhVienCuocHopRepository thanhVien;
     @Mock private KhachMoiCuocHopRepository khachMoi;
     @Mock private PhanCongXuLyKeHoachService phanCong;
@@ -48,6 +45,7 @@ class DanhSachNguoiNhanTest {
     @Mock private EmailHoSoService email;
     @Mock private CapNhatHoSoRealtime realtime;
     @Mock private DiemDanhPhanPhoiService diemDanh;
+    @Mock private QuyenPhanPhoiService quyenPhanPhoi;
     @InjectMocks private PhanPhoiHoSoService phanPhoi;
 
     private final CuocHop hop = new CuocHop();
@@ -57,13 +55,14 @@ class DanhSachNguoiNhanTest {
         hop.setCuocHopId(7);
         when(cuocHop.findById(7)).thenReturn(Optional.of(hop));
 
-        BienBanCuocHop ban = new BienBanCuocHop();
+        when(quyenPhanPhoi.nguoiNhanNoiBo(7, "bien-ban", 1)).thenReturn(Set.of(2));
+        com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi theoDoi =
+                new com.example.demo.dto.response.PhanPhoiHoSoResponses.TheoDoi(java.util.Map.of(), Set.of());
+        when(quyenPhanPhoi.theoDoi(7, "bien-ban", 1)).thenReturn(theoDoi);
+        when(quyenPhanPhoi.theoDoi(7, "ket-luan", 0)).thenReturn(theoDoi);
         String goc = LichSuVanBanPhatHanh.ghiPhatHanhLanDau(null, "A", "B", null, 1, "Lan");
-        ban.setLichSuSauPhatHanh(LichSuVanBanPhatHanh.capNhatQuyen(
-                goc, 1, Set.of(2), false, Set.of("tv-2"), null, null));
-        when(bienBan.findByCuocHop_CuocHopId(7)).thenReturn(Optional.of(ban));
         VanBan vanBan = new VanBan("A", "B", "DA_PHAT_HANH", true, List.of(),
-                LichSuVanBanPhatHanh.xem("A", "B", ban.getLichSuSauPhatHanh()));
+                LichSuVanBanPhatHanh.xem("A", "B", goc));
         when(chiaSe.kiemTraQuyen(7, 1)).thenReturn(new HoSo("", List.of(), List.of(), List.of(), vanBan, null, false));
 
         NguoiDung nguoiNhan = new NguoiDung();
@@ -112,7 +111,7 @@ class DanhSachNguoiNhanTest {
                 Set.of("kh-2"), false, false, Set.of(), 1, 0, Set.of("bien-ban"), false);
         phanPhoi.chuanBi(7, 1, lenh);
 
-        verify(phongKhach).capQuyenPdf(khach, "bien-ban", 1, false);
+        verify(quyenPhanPhoi).capNhat(7, "bien-ban", 1, null, 2, false, null);
     }
 
     @Test
@@ -141,7 +140,7 @@ class DanhSachNguoiNhanTest {
         PhanPhoiHoSoRequest lenh = new PhanPhoiHoSoRequest(
                 Set.of("kh-2"), false, true, Set.of("bien-ban"), 1, 0, Set.of("bien-ban"), false);
         PhanPhoiHoSoService.DotGui dot = phanPhoi.chuanBi(7, 1, lenh);
-        verify(phongKhach).capQuyenPdf(khach, "bien-ban", 1, false);
+        verify(quyenPhanPhoi).capNhat(7, "bien-ban", 1, null, 2, false, dot.dot());
         assertEquals(1, dot.thu().size());
         assertEquals("", dot.thu().getFirst().url());
         assertEquals('P', (char) dot.zip()[0]);

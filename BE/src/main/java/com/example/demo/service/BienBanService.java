@@ -41,6 +41,7 @@ public class BienBanService {
 
     static final String LOAI_TAI_LIEU_BIEN_BAN = "BIEN_BAN_CUOC_HOP";
 
+    private final QuyenPhanPhoiService quyenPhanPhoi;
     private final CapNhatHoSoRealtime capNhatRealtime;
     private final BienBanCuocHopRepository bienBanRepository;
     private final TaiLieuCuocHopRepository taiLieuCuocHopRepository;
@@ -236,8 +237,8 @@ public class BienBanService {
         ThongTinCuocHop thongTin = layThongTinCuocHop(cuocHop);
         HieuLuc hieuLuc = layHieuLuc(bienBan);
         if (!quanLy) {
-            hieuLuc = LichSuVanBanPhatHanh.banChoThanhVien(
-                    hieuLuc, bienBan.getLichSuSauPhatHanh(), nguoiDungId);
+            hieuLuc = quyenPhanPhoi.banChoThanhVien(
+                    bienBan.getCuocHop().getCuocHopId(), "bien-ban", hieuLuc, nguoiDungId);
         }
         return new BienBanDaPhatHanhResponse(
                 bienBan.getBienBanId(),
@@ -515,8 +516,8 @@ public class BienBanService {
                 bienBan.getNgayPhatHanh(),
                 bienBan.getCuocHop().getTieuDe(),
                 bienBan.getNguoiSoan().getHoTen(),
-                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoThanhVien(
-                        hieuLuc, bienBan.getLichSuSauPhatHanh(), nguoiDungId));
+                quanLy ? hieuLuc : quyenPhanPhoi.banChoThanhVien(
+                        bienBan.getCuocHop().getCuocHopId(), "bien-ban", hieuLuc, nguoiDungId));
     }
 
     private static PhienBanBienBan taoBanChupPhienBan(
