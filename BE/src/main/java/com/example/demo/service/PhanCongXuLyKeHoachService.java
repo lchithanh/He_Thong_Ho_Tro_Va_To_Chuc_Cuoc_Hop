@@ -1,6 +1,9 @@
 package com.example.demo.service;
 
 import java.util.Objects;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
@@ -95,6 +98,16 @@ public class PhanCongXuLyKeHoachService {
                 .orElse(null);
     }
 
+    public Map<Integer, YeuCauPheDuyet> layLanTrinhTheoCuocHop(List<Integer> ids) {
+        Map<Integer, YeuCauPheDuyet> ketQua = new HashMap<>();
+        if (ids.isEmpty()) return ketQua;
+        for (YeuCauPheDuyet yc : yeuCauPheDuyetRepository.timLanTrinhMoiNhatTheoCuocHop(
+                ids, LoaiYeuCau.KE_HOACH_CUOC_HOP)) {
+            ketQua.put(yc.getCuocHop().getCuocHopId(), yc);
+        }
+        return ketQua;
+    }
+
     public YeuCauPheDuyet layLanDuyetCoLichDaXacNhan(Integer cuocHopId) {
         for (YeuCauPheDuyet yeuCauPheDuyet :
                 yeuCauPheDuyetRepository.timLanDuyetCoLichDaXacNhan(
@@ -178,18 +191,18 @@ public class PhanCongXuLyKeHoachService {
     }
 
     public boolean laThuKyDuocBanGiaoHoSo(CuocHop cuocHop, Integer nguoiDungId) {
-        if (!daDenGiaiDoanToChuc(cuocHop)) {
-            return false;
-        }
+        if (!daDenGiaiDoanToChuc(cuocHop)) return false;
+        return laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId, layLanTrinhMoiNhat(cuocHop.getCuocHopId()));
+    }
 
-        YeuCauPheDuyet yeuCau = layLanTrinhMoiNhat(cuocHop.getCuocHopId());
-        if (yeuCau == null || yeuCau.getTrangThai() != TrangThai.DA_DUYET) {
+    // Danh sách đã lấy lần trình mới nhất thì dùng lại, không truy vấn lần thứ hai.
+    boolean laThuKyDuocBanGiaoHoSo(CuocHop cuocHop, Integer nguoiDungId, YeuCauPheDuyet yeuCau) {
+        if (!daDenGiaiDoanToChuc(cuocHop) || yeuCau == null || yeuCau.getTrangThai() != TrangThai.DA_DUYET) {
             return false;
         }
-        boolean duocGiao = yeuCau.getThuKyBanGiao() != null
+        return yeuCau.getThuKyBanGiao() != null
                 ? laThuKyDaNhanBanGiao(yeuCau, nguoiDungId)
                 : laThuKyBanDau(cuocHop.getCuocHopId(), nguoiDungId);
-        return duocGiao;
     }
 
     public boolean laThuKyBanDau(Integer cuocHopId, Integer nguoiDungId) {

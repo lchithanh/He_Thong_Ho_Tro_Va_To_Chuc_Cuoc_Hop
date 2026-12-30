@@ -2,22 +2,13 @@ import { useEffect, useState } from 'react'
 import { ChoDuLieu } from '../../components/TrangThaiCho.jsx'
 import PhanTrangCuocHop from '../../components/PhanTrangCuocHop.jsx'
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
-import { LOP_THE, khopTuKhoa } from '../../components/giaoDienPhongHop.js'
-import { dinhDangNgayGio, khopKhoangNgay } from '../../utils/thoiGianCuocHop.js'
+import { LOP_THE } from '../../components/giaoDienPhongHop.js'
+import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import CongCuHoSo from './CongCuHoSo.jsx'
 import ChiTietSauHop from './ChiTietSauHop.jsx'
 import { useDanhSachHoSo } from './useDanhSachHoSo.js'
 import { chuaPhanPhoi, moTa } from './tienDoHoSo.js'
 import { VAN_BAN } from './phanPhoi.js'
-
-function khopLoc(hop, loc) {
-  if (loc === 'viec') return hop.viec.length > 0
-  if (loc === 'chua-cap') return hop.dieuHanh && hop.vanBan.some(chuaPhanPhoi)
-  if (loc === 'thuHoi') return hop.vanBan.some((v) => v.trangThai === 'DA_THU_HOI')
-  if (loc === 'du') return hop.coBienBan && hop.coKetLuan
-  if (loc === 'thieu') return !hop.coBienBan || !hop.coKetLuan
-  return true
-}
 
 export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao, mucVanBanBanDau, onMoMuc }) {
   const khoa = 'ho-so-sau-hop-' + nguoiDung?.nguoiDungId
@@ -25,38 +16,38 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao,
     try { return JSON.parse(sessionStorage.getItem(khoa)) || {} } catch { return {} }
   })
   const { tuKhoa = '', boLoc = '', khoangNgay = {}, trang = 0 } = loc
-  const kq = useDanhSachHoSo(token)
+  const id = dichThongBao?.cuocHopId ? Number(dichThongBao.cuocHopId) : null
+  const kq = useDanhSachHoSo(token, { trang, tuKhoa, boLoc, khoangNgay, id })
   useEffect(() => {
     try { sessionStorage.setItem(khoa, JSON.stringify(loc)) } catch { /* Duyệt riêng tư */ }
   }, [loc, khoa])
   const doi = (muc) => setLoc({ ...loc, trang: 0, ...muc })
   const mo = (id, tab) => onMoMuc('ho-so-sau-hop', false, tab, { dich: id })
   const ve = () => onMoMuc('ho-so-sau-hop')
-  if (!kq) return <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu>
-  if (dichThongBao?.cuocHopId) {
-    const hop = kq.danhSach.find((h) => h.id === Number(dichThongBao.cuocHopId))
+  if (id) {
+    const hop = kq?.danhSach[0]
     return (
       <section className="space-y-4">
         <button type="button" className="font-semibold text-teal-800" onClick={ve}>← Quay lại hồ sơ sau họp</button>
-        {hop ? <ChiTietSauHop key={hop.id + '-' + mucVanBanBanDau} hop={hop} token={token} dich={mucVanBanBanDau}
+        {!kq ? <ChoDuLieu>Đang tải hồ sơ…</ChoDuLieu> : hop ? <ChiTietSauHop key={hop.id + '-' + mucVanBanBanDau} hop={hop} token={token} dich={mucVanBanBanDau}
           khoa={khoa + '-' + hop.id} onMoVanBan={onMoVanBan} />
           : <p>{kq.loi ? 'Không tải được hồ sơ.' : 'Chưa có văn bản còn hiệu lực hoặc bạn không có quyền xem hồ sơ này.'}</p>}
       </section>
     )
   }
-  const ds = kq.danhSach.filter((h) => khopLoc(h, boLoc) &&
-    khopTuKhoa([h.tieuDe, h.ma, h.chuTri].join(' '), tuKhoa) && khopKhoangNgay(h.ketThuc, khoangNgay))
+  const ds = kq?.danhSach ?? []
   return (
     <section className={LOP_THE + ' space-y-4'}>
       <div className="em-page-title"><h1>Hồ sơ sau họp</h1></div>
-      {kq.loi && <p role="alert">Một phần dữ liệu chưa tải được. Hãy tải lại trước khi xử lý.</p>}
+      {kq?.loi && <p role="alert">Một phần dữ liệu chưa tải được. Hãy tải lại trước khi xử lý.</p>}
       <LocHoSo tuKhoa={tuKhoa} onTuKhoa={(v) => doi({ tuKhoa: v })} nhanTim="Tìm cuộc họp, mã hoặc chủ trì"
         boLoc={boLoc} onBoLoc={(v) => doi({ boLoc: v })}
         cacMuc={[['', 'Tất cả'], ['viec', 'Cần tôi xử lý'], ['chua-cap', 'Chưa phân phối'],
           ['du', 'Đủ hai văn bản'], ['thieu', 'Chưa đủ văn bản'], ['thuHoi', 'Có văn bản thu hồi']]}
         khoangNgay={khoangNgay} onKhoangNgay={(v) => doi({ khoangNgay: v })} tenKhoangNgay="Ngày kết thúc" />
-      {!ds.length && <p>Không có hồ sơ phù hợp.</p>}
-      <PhanTrangCuocHop danhSach={ds} trangBanDau={trang} onDoiTrang={(v) => doi({ trang: v })}>
+      {!kq ? <ChoDuLieu>Đang tải hồ sơ sau họp…</ChoDuLieu> : !kq.loi && !ds.length && <p>Không có hồ sơ phù hợp.</p>}
+      <PhanTrangCuocHop danhSach={ds} tongSo={kq?.tongSo ?? 0} trangMayChu={kq?.trang ?? trang}
+        coTrang={kq?.coTrang ?? 10} onDoiTrang={(v) => doi({ trang: v })}>
         {(cacHop) => <ul className="divide-y divide-slate-200">
           {cacHop.map((hop) => (
             <li key={hop.id} className="flex flex-wrap items-center gap-3 py-4">

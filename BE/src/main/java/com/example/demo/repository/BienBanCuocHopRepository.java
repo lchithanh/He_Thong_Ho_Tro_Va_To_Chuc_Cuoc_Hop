@@ -37,6 +37,8 @@ public interface BienBanCuocHopRepository
 
     boolean existsByCuocHop_CuocHopId(Integer cuocHopId);
 
+    List<BienBanCuocHop> findByCuocHop_CuocHopIdIn(List<Integer> cuocHopIds);
+
     Optional<BienBanCuocHop> findByCuocHop_CuocHopId(
             Integer cuocHopId);
 

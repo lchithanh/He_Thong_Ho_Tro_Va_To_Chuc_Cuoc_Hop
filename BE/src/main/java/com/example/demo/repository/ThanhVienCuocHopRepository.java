@@ -58,6 +58,9 @@ public interface ThanhVienCuocHopRepository
             Integer cuocHopId,
             String vaiTroTaiCuocHop);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "nguoiDung")
+    List<ThanhVienCuocHop> findByCuocHop_CuocHopIdIn(List<Integer> cuocHopIds);
+
     List<ThanhVienCuocHop> findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(
             Integer cuocHopId);
 

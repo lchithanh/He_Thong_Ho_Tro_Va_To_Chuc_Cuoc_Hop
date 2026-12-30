@@ -64,6 +64,17 @@ public interface YeuCauPheDuyetRepository
             LoaiYeuCau loaiYeuCau,
             TrangThai trangThai);
 
+    @Query("""
+            SELECT yc FROM YeuCauPheDuyet yc
+            WHERE yc.cuocHop.cuocHopId IN :ids AND yc.loaiYeuCau = :loai
+              AND yc.yeuCauPheDuyetId = (
+                  SELECT MAX(moi.yeuCauPheDuyetId) FROM YeuCauPheDuyet moi
+                  WHERE moi.cuocHop = yc.cuocHop AND moi.loaiYeuCau = :loai
+              )
+            """)
+    List<YeuCauPheDuyet> timLanTrinhMoiNhatTheoCuocHop(
+            @Param("ids") List<Integer> ids, @Param("loai") LoaiYeuCau loai);
+
     Optional<YeuCauPheDuyet> findFirstByCuocHop_CuocHopIdAndLoaiYeuCauOrderByYeuCauPheDuyetIdDesc(
             Integer cuocHopId,
             LoaiYeuCau loaiYeuCau);

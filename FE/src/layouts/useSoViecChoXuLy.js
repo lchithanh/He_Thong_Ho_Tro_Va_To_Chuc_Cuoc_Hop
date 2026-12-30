@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { canPhanHoiDoiLich, trangThaiHienThi } from '../utils/trangThaiLichMoi.js'
-import { layDanhSachDeXuat } from '../api/deXuatApi.js'
+import { layTomTatDeXuatMenu } from '../api/deXuatApi.js'
 import { layHoSoThuKyLanhDao } from '../api/phanCongThuKyApi.js'
 import { layKeHoachChoToiDuyet, layDeNghiMoLaiChoToi } from '../api/keHoachApi.js'
 import { layDeNghiHuyChoToi } from '../api/huyCuocHopApi.js'
@@ -15,7 +15,7 @@ import { canChinhSuaKeHoach, canChuanBiCuocHopDuocGiao } from '../pages/thu-ky/h
 const NGUON = [
   [
     'de-xuat',
-    layDanhSachDeXuat,
+    layTomTatDeXuatMenu,
     ['de-xuat', 'ho-so-chuyen-cap', 'cuoc-hop-duoc-giao', 'phan-hoi-ke-hoach'],
   ],
   ['ra-soat', layHoSoThuKyLanhDao, ['ho-so-ra-soat']],

@@ -1,4 +1,5 @@
-const CHU_KY_CAP_NHAT_MS = 10000
+// WebSocket cập nhật ngay; polling chỉ là phương án dự phòng.
+const CHU_KY_CAP_NHAT_MS = 30000
 const DO_TRE_GOM_CAP_NHAT_MS = 120
 const TEN_KENH = 'quan-ly-cuoc-hop-cap-nhat'
 

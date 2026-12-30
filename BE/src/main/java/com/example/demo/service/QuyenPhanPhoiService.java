@@ -29,6 +29,15 @@ public class QuyenPhanPhoiService {
         return DA_CAP.equals(quyen.getTrangThai());
     }
 
+    public Map<Integer, List<PhanPhoiHoSo>> theoCacCuocHop(List<Integer> ids) {
+        Map<Integer, List<PhanPhoiHoSo>> ketQua = new LinkedHashMap<>();
+        if (ids.isEmpty()) return ketQua;
+        for (PhanPhoiHoSo quyen : repository.findByCuocHopIdInAndTrangThai(ids, DA_CAP)) {
+            ketQua.computeIfAbsent(quyen.getCuocHopId(), id -> new java.util.ArrayList<>()).add(quyen);
+        }
+        return ketQua;
+    }
+
     public Set<Integer> nguoiNhanNoiBo(int hopId, String loai, int ban) {
         Set<Integer> ids = new HashSet<>();
         if (ban <= 0) return ids;

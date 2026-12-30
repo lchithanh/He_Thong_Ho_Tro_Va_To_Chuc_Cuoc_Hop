@@ -14,6 +14,9 @@ public interface KhachMoiCuocHopRepository
 
     Optional<KhachMoiCuocHop> findByMaTruyCapSha256(String maTruyCapSha256);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "khachMoi")
+    List<KhachMoiCuocHop> findByCuocHop_CuocHopIdIn(List<Integer> cuocHopIds);
+
     List<KhachMoiCuocHop> findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
             Integer cuocHopId);
 

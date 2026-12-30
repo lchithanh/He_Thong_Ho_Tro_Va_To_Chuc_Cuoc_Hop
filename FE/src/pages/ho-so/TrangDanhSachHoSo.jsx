@@ -3,6 +3,7 @@ import DanhSachPhanHoi from './DanhSachPhanHoi.jsx'
 import DanhSachChuyenCap from './DanhSachChuyenCap.jsx'
 import DanhSachBanGiao from './DanhSachBanGiao.jsx'
 import DanhSachHoSo from './DanhSachHoSo.jsx'
+import DeXuatPhanTrang from './DeXuatPhanTrang.jsx'
 import useBoLocHoSo from './useBoLocHoSo.js'
 
 import { LocHoSo } from '../../components/GiaoDienPhongHop.jsx'
@@ -21,7 +22,15 @@ export { default as LichCuaHoSo } from '../lich-hop/LichCuaHoSo.jsx'
 
 export { default as HoSoDaTrinh } from './HoSoDaTrinh.jsx'
 
-export default function DanhSachDeXuatThuKy({
+export default function DanhSachDeXuatThuKy(props) {
+  const { chiXemPhanHoi, chiXemBanGiao, chiXemRaSoat, chiXemChuyenCap } = props
+  if (chiXemPhanHoi || chiXemBanGiao || chiXemRaSoat || chiXemChuyenCap) {
+    return <DanhSachDeXuatThuKyCu {...props} />
+  }
+  return <DeXuatPhanTrang {...props} />
+}
+
+function DanhSachDeXuatThuKyCu({
   token,
   nguoiDung,
   onLapLich,

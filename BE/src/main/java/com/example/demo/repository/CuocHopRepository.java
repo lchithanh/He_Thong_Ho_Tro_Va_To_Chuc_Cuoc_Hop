@@ -125,11 +125,9 @@ public interface CuocHopRepository extends JpaRepository<CuocHop, Integer> {
     List<CuocHop> findDeXuatCuaNguoiDeXuatHoacThuKy(
             @Param("nguoiDungId") Integer nguoiDungId);
 
-    @Query("""
-            SELECT ch
-            FROM CuocHop ch
-            LEFT JOIN ch.nguoiChuTri nct
-            WHERE ch.nguoiDeXuat.nguoiDungId = :nguoiDungId
+    String PHAM_VI_DE_XUAT = """
+            (
+                ch.nguoiDeXuat.nguoiDungId = :nguoiDungId
                OR (
                     ch.trangThai <> 'NHAP'
                     AND (
@@ -166,12 +164,33 @@ public interface CuocHopRepository extends JpaRepository<CuocHop, Integer> {
                             )
                       )
                )
-            ORDER BY ch.cuocHopId DESC
-            """)
+            )
+            """;
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {
+            "deXuat", "nguoiDeXuat", "nguoiChuTri", "thuKyCuocHop", "phongBanChuTri"
+    })
+    @Query("""
+            SELECT ch FROM CuocHop ch LEFT JOIN ch.nguoiChuTri nct
+            WHERE
+            """ + PHAM_VI_DE_XUAT + " ORDER BY ch.cuocHopId DESC")
     List<CuocHop> findDeXuatCuaNguoiDeXuatHoacThuKy(
             @Param("nguoiDungId") Integer nguoiDungId,
             @Param("loai") LoaiYeuCau loai,
             @Param("daDuyet") TrangThai daDuyet);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"nguoiChuTri", "thuKyCuocHop"})
+    @Query("""
+            SELECT ch FROM CuocHop ch LEFT JOIN ch.nguoiChuTri nct
+            WHERE ch.trangThai = 'DA_KET_THUC'
+              AND (:hopDich IS NULL OR ch.cuocHopId = :hopDich)
+              AND
+            """ + PHAM_VI_DE_XUAT + " ORDER BY ch.cuocHopId DESC")
+    List<CuocHop> timHoSoSauHopLienQuan(
+            @Param("nguoiDungId") Integer nguoiDungId,
+            @Param("loai") LoaiYeuCau loai,
+            @Param("daDuyet") TrangThai daDuyet,
+            @Param("hopDich") Integer hopDich);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT ch FROM CuocHop ch WHERE ch.cuocHopId = :id")

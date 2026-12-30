@@ -20,5 +20,7 @@ public interface PhanPhoiHoSoRepository extends JpaRepository<PhanPhoiHoSo, Long
     List<PhanPhoiHoSo> findByCuocHopIdAndKhachMoiCuocHopIdAndTrangThai(
             int cuocHopId, int khachMoiCuocHopId, String trangThai);
 
+    List<PhanPhoiHoSo> findByCuocHopIdInAndTrangThai(List<Integer> cuocHopIds, String trangThai);
+
     List<PhanPhoiHoSo> findByCuocHopIdAndDotGuiEmail(int cuocHopId, String dotGuiEmail);
 }

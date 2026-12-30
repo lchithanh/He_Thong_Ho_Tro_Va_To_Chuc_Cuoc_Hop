@@ -74,16 +74,16 @@ function BoLoc({ boLoc }) {
   )
 }
 
-export default function DanhSachHoSo({ danhSach, loi, boLoc, onMoHoSo }) {
+export default function DanhSachHoSo({ danhSach, loi, boLoc, onMoHoSo, phanTrang, onDoiTrang }) {
   const { tuKhoa, phamVi, trangThai, setTrangThai, khoangNgay } = boLoc
-  const ketQua = locDanhSachHoSo(danhSach, boLoc)
+  const ketQua = phanTrang ? danhSach : locDanhSachHoSo(danhSach, boLoc)
   return (
     <div className="min-w-0 space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">Đề xuất cuộc họp</h1>
         {danhSach && (
           <span role="status" className="text-sm font-medium">
-            {ketQua.length} / {danhSach.length} hồ sơ
+            {phanTrang?.tongSo ?? ketQua.length} / {phanTrang?.tongToanBo ?? danhSach.length} hồ sơ
           </span>
         )}
       </header>
@@ -91,15 +91,18 @@ export default function DanhSachHoSo({ danhSach, loi, boLoc, onMoHoSo }) {
         cacMuc={MUC_HO_SO}
         danhSach={danhSach}
         dangChon={trangThai}
+        thongKe={phanTrang?.thongKe}
         onChon={setTrangThai}
       />
       <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 phong-toi:bg-phong-mat phong-toi:border-phong-vien">
-        {danhSach?.length > 0 && <BoLoc boLoc={boLoc} />}
+        {(phanTrang || danhSach?.length > 0) && <BoLoc boLoc={boLoc} />}
         <BangDeXuatDuocGiao
           key={JSON.stringify([tuKhoa.trim(), phamVi, trangThai, khoangNgay])}
           loi={loi}
           danhSach={danhSach}
           danhSachHienThi={ketQua}
+          phanTrang={phanTrang}
+          onDoiTrang={onDoiTrang}
           setCuocHopDangXem={onMoHoSo}
         />
       </section>

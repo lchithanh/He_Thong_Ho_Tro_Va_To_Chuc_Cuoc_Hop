@@ -1,22 +1,24 @@
-import { useEffect, useState } from 'react'
-import { layDanhSachDeXuat } from '../../api/deXuatApi.js'
-import { layBienBanDaPhatHanhCuaToi } from '../../api/bienBanApi.js'
-import { layKetLuanDaPhatHanhCuaToi } from '../../api/ketLuanCuocHopApi.js'
-import { layTienDoPhanPhoi } from '../../api/phanPhoiHoSoApi.js'
-import { useDongBoDuLieu } from '../../services/useDongBoDuLieu.js'
-import { ghepHoSo } from './tienDoHoSo.js'
+import { taoThamSoTrang, layTrangHoSo } from '../../api/danhSachHoSoApi.js'
+import { useTaiTrangHoSo } from '../../services/useTaiTrangHoSo.js'
+import { viecCuaToi } from './tienDoHoSo.js'
 
-export function useDanhSachHoSo(token) {
-  const [ketQua, setKetQua] = useState(null)
-  const phien = useDongBoDuLieu()
-  useEffect(() => {
-    const c = new AbortController()
-    const lay = [layDanhSachDeXuat, layTienDoPhanPhoi, layBienBanDaPhatHanhCuaToi, layKetLuanDaPhatHanhCuaToi]
-    Promise.allSettled(lay.map((ham) => ham(token, c.signal))).then((ds) => {
-      if (c.signal.aborted) return
-      setKetQua({ danhSach: ghepHoSo(...ds.map((m) => m.value ?? [])), loi: ds.some((m) => m.status === 'rejected') })
-    })
-    return () => c.abort()
-  }, [token, phien])
-  return ketQua
+function taoDong(hop) {
+  const co = (loai) => hop.vanBan.some((vb) => vb.loai === loai && vb.trangThai === 'DA_PHAT_HANH')
+  return {
+    ...hop,
+    viec: hop.dieuHanh ? viecCuaToi({ chuTri: hop.laChuTri, vanBan: hop.vanBan }) : [],
+    coBienBan: co('bien-ban'),
+    coKetLuan: co('ket-luan'),
+  }
+}
+
+export function useDanhSachHoSo(token, { trang, tuKhoa, boLoc, khoangNgay, id }) {
+  const goc = '/api/cuoc-hop/ho-so-sau-hop'
+  const thamSo = taoThamSoTrang({ trang, tuKhoa, loc: boLoc, khoangNgay })
+  const duongDan = id ? goc + '/' + id : goc + '?' + thamSo
+  const kq = useTaiTrangHoSo(token, duongDan, layTrangHoSo)
+  if (!kq) return null
+  if (!kq.data) return { loi: kq.loi, danhSach: [], tongSo: 0, trang: 0, coTrang: 10 }
+  if (id) return { danhSach: [taoDong(kq.data)], loi: '' }
+  return { ...kq.data, danhSach: kq.data.danhSach.map(taoDong), loi: '' }
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import com.example.demo.dto.ThongTinBoSungDeXuatDto;
 import com.example.demo.dto.request.TaoDeXuatCuocHopRequest;
 import com.example.demo.dto.response.DeXuatCuocHopResponse.PhanHoiKeHoach;
 import com.example.demo.dto.response.DeXuatCuocHopResponse;
+import com.example.demo.dto.response.DeXuatMenuResponse;
 import com.example.demo.dto.response.DeXuatCuocHopResponses.PhongBanChuTriLuaChon;
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.LichHop;
@@ -415,29 +417,58 @@ public class DeXuatCuocHopService {
         capNhatRealtime.baoBuocDeXuat(cuocHop, nguoiGui);
     }
 
-    /** Phân biệt danh sách quản trị với hồ sơ thuộc phạm vi người đề xuất hoặc thư ký. */
-    @Transactional(readOnly = true)
-    public List<DeXuatCuocHopResponse> layDanhSachDeXuat(
-            Integer nguoiDungId) {
+    /** Dùng chung phạm vi hồ sơ cho API cũ và API phân trang. */
+    List<CuocHop> layCuocHopDeXuat(Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
         if (phanQuyenCuocHopService.coVaiTro(nguoiDungId, "ADMIN")) {
             List<CuocHop> daSapXep = new ArrayList<>(cuocHopRepository.findAll());
             daSapXep.sort(Comparator.comparing(CuocHop::getCuocHopId).reversed());
-            List<DeXuatCuocHopResponse> ketQua = new ArrayList<>();
-            for (CuocHop cuocHop : daSapXep) {
-                DeXuatCuocHopResponse deXuatCuocHopResponse =
-                        chuyenDeXuatResponse(cuocHop, nguoiDungId);
-                ketQua.add(deXuatCuocHopResponse);
-            }
-            return Collections.unmodifiableList(ketQua);
+            return daSapXep;
         }
-        // Với tài khoản thường, giới hạn phạm vi ngay trong truy vấn thay vì tải toàn bộ hồ sơ.
+        return cuocHopRepository.findDeXuatCuaNguoiDeXuatHoacThuKy(
+                nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeXuatCuocHopResponse> layDanhSachDeXuat(Integer nguoiDungId) {
         List<DeXuatCuocHopResponse> ketQua = new ArrayList<>();
-        for (CuocHop cuocHopHienTai : cuocHopRepository
-                .findDeXuatCuaNguoiDeXuatHoacThuKy(nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)) {
-            ketQua.add(chuyenDeXuatResponse(cuocHopHienTai, nguoiDungId));
+        for (CuocHop hop : layCuocHopDeXuat(nguoiDungId)) {
+            ketQua.add(chuyenDeXuatResponse(hop, nguoiDungId));
         }
-        return Collections.unmodifiableList(ketQua);
+        return List.copyOf(ketQua);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeXuatMenuResponse> layTomTatMenu(Integer id) {
+        List<DeXuatMenuResponse> ds = new ArrayList<>();
+        List<CuocHop> cacHop = layCuocHopDeXuat(id);
+        List<Integer> ids = new ArrayList<>();
+        for (CuocHop hop : cacHop) ids.add(hop.getCuocHopId());
+        Map<Integer, YeuCauPheDuyet> lanTrinh = phanCongXuLyKeHoachService.layLanTrinhTheoCuocHop(ids);
+        for (CuocHop hop : cacHop) {
+            YeuCauPheDuyet moi = lanTrinh.get(hop.getCuocHopId());
+            YeuCauPheDuyet banGiao = phanCongXuLyKeHoachService.layBanGiaoHoSo(hop, moi);
+            Integer giaoId = phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, id)
+                    ? banGiao.getYeuCauPheDuyetId() : null;
+            boolean lap = (ThaoTacCuocHop.dangChoTiepNhan(hop) || ThaoTacCuocHop.dangLapKeHoach(hop))
+                    && phanQuyenCuocHopService.laThuKyDuocPhanCong(hop.getCuocHopId(), id);
+            boolean toChuc = phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(hop, id, moi)
+                    && !phanCongXuLyKeHoachService.daHoanTatHoSo(hop);
+            Integer chuyenCap = phanCongXuLyKeHoachService.layYeuCauChoChuyenCap(hop, moi, id);
+            Integer chuTri = hop.getNguoiChuTri() == null ? null : hop.getNguoiChuTri().getNguoiDungId();
+            ds.add(new DeXuatMenuResponse(hop.getCuocHopId(), chuTri,
+                    hop.getTrangThai(), hop.getBuocXuLyHienTai(), giaoId, lap, toChuc, chuyenCap,
+                    lap ? layPhanHoiKeHoach(hop, moi) : null));
+        }
+        return List.copyOf(ds);
+    }
+
+    // Chỉ đọc phản hồi đối với bước phải dùng thông tin này để xác định nhãn trạng thái.
+    String trangThaiPhanHoiKhiLoc(CuocHop hop) {
+        if (!"DANG_CHUAN_BI".equals(hop.getTrangThai()) || !"LAP_KE_HOACH".equals(hop.getBuocXuLyHienTai())) return null;
+        PhanHoiKeHoach phanHoi = layPhanHoiKeHoach(hop,
+                phanCongXuLyKeHoachService.layLanTrinhMoiNhat(hop.getCuocHopId()));
+        return phanHoi == null ? null : phanHoi.trangThai();
     }
 
     @Transactional(readOnly = true)
@@ -560,7 +591,7 @@ public class DeXuatCuocHopService {
         thanhVienCuocHopRepository.save(thuKyMoi);
     }
 
-    private DeXuatCuocHopResponse chuyenDeXuatResponse(CuocHop cuocHop, Integer nguoiDungId) {
+    DeXuatCuocHopResponse chuyenDeXuatResponse(CuocHop cuocHop, Integer nguoiDungId) {
         return chuyenDeXuatResponse(cuocHop, nguoiDungId, false);
     }
 
@@ -572,13 +603,13 @@ public class DeXuatCuocHopService {
         YeuCauPheDuyet banGiao = phanCongXuLyKeHoachService.layBanGiaoHoSo(cuocHop, lanMoiNhat);
         NguoiDung nguoiDangXuLy = layNguoiDangXuLy(cuocHop, lanMoiNhat);
         boolean nguoiNhan = phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId);
-        boolean duocLap = phanQuyenCuocHopService
-                .laThuKyDuocPhanCong(cuocHop.getCuocHopId(), nguoiDungId)
-                && (ThaoTacCuocHop.dangChoTiepNhan(cuocHop) || ThaoTacCuocHop.dangLapKeHoach(cuocHop));
+        boolean duocLap = (ThaoTacCuocHop.dangChoTiepNhan(cuocHop) || ThaoTacCuocHop.dangLapKeHoach(cuocHop))
+                && phanQuyenCuocHopService.laThuKyDuocPhanCong(cuocHop.getCuocHopId(), nguoiDungId);
         PhanCongXuLyKeHoachModel.TrangThaiVanBan trangThaiVanBan = phanCongXuLyKeHoachService.layTrangThaiVanBan(cuocHop);
         boolean hoanTat = trangThaiVanBan.daHoanTat();
-        boolean duocToChuc = !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId);
-        boolean xemTienDoVanBan = phanCongXuLyKeHoachService.quanLyHoSo(cuocHop, nguoiDungId);
+        boolean laThuKy = phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId, lanMoiNhat);
+        boolean duocToChuc = !hoanTat && laThuKy;
+        boolean xemTienDoVanBan = ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId) || laThuKy;
         Integer choChuyenCap = phanCongXuLyKeHoachService
                 .layYeuCauChoChuyenCap(cuocHop, lanMoiNhat, nguoiDungId);
         return new DeXuatCuocHopResponse(
@@ -614,7 +645,7 @@ public class DeXuatCuocHopService {
                 cuocHop.getBuocXuLyHienTai(),
                 cuocHop.getNgayTao(),
                 cuocHop.getCoKhachMoiBenNgoai(),
-                layPhanHoiKeHoach(cuocHop),
+                layPhanHoiKeHoach(cuocHop, lanMoiNhat),
                 cuocHop.getThuKyCuocHop() == null
                         ? null
                         : cuocHop.getThuKyCuocHop().getNguoiDungId(),
@@ -703,11 +734,10 @@ public class DeXuatCuocHopService {
         }
     }
 
-    private PhanHoiKeHoach layPhanHoiKeHoach(CuocHop cuocHop) {
+    private PhanHoiKeHoach layPhanHoiKeHoach(CuocHop cuocHop, YeuCauPheDuyet yeuCau) {
         if (!ThaoTacCuocHop.dangLapKeHoach(cuocHop) && !"TU_CHOI".equals(cuocHop.getTrangThai())) {
             return null;
         }
-        YeuCauPheDuyet yeuCau = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
         if (yeuCau == null
                 || (yeuCau.getTrangThai() != TrangThai.TRA_LAI
                         && yeuCau.getTrangThai() != TrangThai.TU_CHOI)) {

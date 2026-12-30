@@ -4,7 +4,7 @@ import { dinhDangNgayGio } from '../../utils/thoiGianCuocHop.js'
 import NhanTrangThai from './NhanTrangThaiDeXuat.jsx'
 import { layNhanTrangThaiHoSo, TEN_PHAM_VI } from '../thu-ky/hienThiDeXuat.js'
 
-export default function BangDeXuatDuocGiao({ danhSach, loi, danhSachHienThi, setCuocHopDangXem }) {
+export default function BangDeXuatDuocGiao({ danhSach, loi, danhSachHienThi, setCuocHopDangXem, phanTrang, onDoiTrang }) {
   if (loi)
     return (
       <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">
@@ -12,12 +12,13 @@ export default function BangDeXuatDuocGiao({ danhSach, loi, danhSachHienThi, set
       </p>
     )
   if (danhSach === null) return <p role="status">Đang tải danh sách…</p>
-  if (!danhSach.length) return <p>Chưa có đề xuất cuộc họp.</p>
+  if (!(phanTrang?.tongToanBo ?? danhSach.length)) return <p>Chưa có đề xuất cuộc họp.</p>
   if (!danhSachHienThi.length)
     return <p className="mt-4 text-sm">Không tìm thấy đề xuất phù hợp.</p>
 
   return (
-    <PhanTrangCuocHop danhSach={danhSachHienThi}>
+    <PhanTrangCuocHop danhSach={danhSachHienThi} tongSo={phanTrang?.tongSo}
+      trangMayChu={phanTrang?.trang} coTrang={phanTrang?.coTrang} onDoiTrang={onDoiTrang}>
       {(ds) => (
         <div
           className="mt-4 overflow-x-auto rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-emerald-700"

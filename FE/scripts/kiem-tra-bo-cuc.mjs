@@ -129,8 +129,15 @@ try {
     assert.equal(khach.includes('Tải hồ sơ (ZIP)'), duocTaiZip)
     assert.doesNotMatch(noiBo, /Excel điểm danh|Tải hồ sơ quản lý/)
   }
+  const { default: PhanTrang } = await vite.ssrLoadModule('/src/components/PhanTrangCuocHop.jsx')
+  const trangMayChu = renderToStaticMarkup(React.createElement(PhanTrang, {
+    danhSach: ['Hồ sơ 21', 'Hồ sơ 22'], tongSo: 22, trangMayChu: 2, coTrang: 10,
+  }, (ds) => React.createElement('div', null, ds.join(', '))))
+  assert.match(trangMayChu, /Hồ sơ 21, Hồ sơ 22/)
+  assert.match(trangMayChu, /21–22 \/ 22/)
+  assert.match(trangMayChu, /3\/3/)
   console.log(
-    '12 kiểm tra render thành công, gồm quyền tải ZIP của thành viên và khách ngoài.',
+    '13 kiểm tra render thành công, gồm phân trang máy chủ và quyền tải ZIP.',
   )
 } finally {
   await vite.close()

@@ -16,6 +16,8 @@ public interface KetLuanCuocHopRepository
 
     boolean existsByCuocHop_CuocHopId(Integer cuocHopId);
 
+    List<KetLuanCuocHop> findByCuocHop_CuocHopIdIn(List<Integer> cuocHopIds);
+
     Optional<KetLuanCuocHop> findByCuocHop_CuocHopId(Integer cuocHopId);
 
     List<KetLuanCuocHop> findByCuocHop_NguoiChuTri_NguoiDungIdAndCuocHop_TrangThaiAndTrangThai(

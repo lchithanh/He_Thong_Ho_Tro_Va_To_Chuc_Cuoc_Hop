@@ -10,6 +10,13 @@ export async function layDanhSachDeXuat(token, signal) {
   return data
 }
 
+export async function layTomTatDeXuatMenu(token, signal) {
+  const { data } = await apiClient.get('/api/cuoc-hop/de-xuat/menu', {
+    token, signal, hienThiTai: false, thongBaoLoi: 'Không tải được số việc đề xuất.',
+  })
+  return data
+}
+
 export async function layChiTietDeXuat(cuocHopId, token, signal) {
   const { data } = await apiClient.get(`/api/cuoc-hop/${cuocHopId}/de-xuat`, {
     token,
