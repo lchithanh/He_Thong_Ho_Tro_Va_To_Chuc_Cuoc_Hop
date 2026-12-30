@@ -198,6 +198,13 @@ public class KetLuanCuocHopService {
         return toResponse(quyTrinhKetLuanService.phatHanhKetLuan(cuocHopId, nguoiDangNhapId));
     }
 
+    boolean duocDocTepGoc(Integer cuocHopId, Integer id) {
+        KetLuanCuocHop kl = timKetLuanDuocXem(cuocHopId, id);
+        return quyenKetLuanService.quanLy(kl, id)
+                || LichSuVanBanPhatHanh.xem(kl.getTieuDe(), kl.getNoiDung(), kl.getLichSuSauPhatHanh())
+                        .phienBan() == 1;
+    }
+
     KetLuanCuocHop timKetLuanDuocXem(
             Integer cuocHopId,
             Integer nguoiDangNhapId) {
@@ -269,10 +276,15 @@ public class KetLuanCuocHopService {
             Integer cuocHopId,
             Integer nguoiDangNhapId) {
 
-        return toResponse(timKetLuanDuocXem(cuocHopId, nguoiDangNhapId));
+        KetLuanCuocHop ketLuan = timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
+        return toResponse(ketLuan, quyenKetLuanService.quanLy(ketLuan, nguoiDangNhapId));
     }
 
     private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan) {
+        return toResponse(ketLuan, true);
+    }
+
+    private KetLuanCuocHopResponse toResponse(KetLuanCuocHop ketLuan, boolean quanLy) {
         CuocHop cuocHop = ketLuan.getCuocHop();
 
         LocalDateTime ketThuc = cuocHop.getThoiGianKetThucThucTe();
@@ -335,7 +347,7 @@ public class KetLuanCuocHopService {
                 yeuCau == null ? null : yeuCau.getThoiGianTrinh(),
                 ketLuan.getNguoiPhatHanh() == null ? null : ketLuan.getNguoiPhatHanh().getHoTen(),
                 ngayPhatHanh,
-                hieuLuc);
+                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoNguoiNhan(hieuLuc));
     }
 
     private void kiemTraNoiDungKetLuan(LuuKetLuanCuocHopRequest request) {
@@ -354,7 +366,9 @@ public class KetLuanCuocHopService {
         for (KetLuanCuocHop ketLuanCuocHop :
                 ketLuanCuocHopRepository.timKetLuanDaPhatHanhDuocXem(
                         nguoiDungId, LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)) {
-            KetLuanCuocHopResponse ketLuanCuocHopResponse = this.toResponse(ketLuanCuocHop);
+            boolean quanLy = quyenKetLuanService.quanLy(ketLuanCuocHop, nguoiDungId);
+            if (!quanLy && !quyenKetLuanService.duocNhan(ketLuanCuocHop, nguoiDungId)) continue;
+            KetLuanCuocHopResponse ketLuanCuocHopResponse = toResponse(ketLuanCuocHop, quanLy);
             ketQua.add(ketLuanCuocHopResponse);
         }
         return Collections.unmodifiableList(ketQua);

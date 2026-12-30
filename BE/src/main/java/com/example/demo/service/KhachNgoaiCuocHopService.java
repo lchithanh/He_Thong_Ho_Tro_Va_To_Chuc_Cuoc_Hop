@@ -109,6 +109,7 @@ public class KhachNgoaiCuocHopService {
                                 HttpStatus.NOT_FOUND,
                                 "Không tìm thấy cuộc họp"));
         if (!phanCongXuLyKeHoachService.laThuKyThamGia(cuocHopId, nguoiDungId)
+                && !phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId)
                 && !ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,

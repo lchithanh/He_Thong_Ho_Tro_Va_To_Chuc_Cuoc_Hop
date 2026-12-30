@@ -73,7 +73,7 @@ public class TaiLieuBienBanService {
 
     @Transactional(readOnly = true)
     public List<TaiLieuBienBanResponse> layDanhSach(Integer cuocHopId, Integer nguoiDungId) {
-        bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
+        if (!bienBanService.duocDocTepGoc(cuocHopId, nguoiDungId)) return List.of();
         List<TaiLieuBienBanResponse> ketQua = new ArrayList<>();
         for (TaiLieuCuocHop taiLieuCuocHop : taiLieuRepository
                 .findByCuocHop_CuocHopIdAndLoaiTaiLieuOrderByTaiLieuIdAsc(cuocHopId, LOAI_TAI_LIEU_BIEN_BAN)) {
@@ -84,7 +84,9 @@ public class TaiLieuBienBanService {
 
     @Transactional(readOnly = true)
     public TepTaiLieu taiXuong(Integer cuocHopId, Integer taiLieuId, Integer nguoiDungId) {
-        bienBanService.layBienBanDuocXem(cuocHopId, nguoiDungId);
+        if (!bienBanService.duocDocTepGoc(cuocHopId, nguoiDungId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tệp thuộc phiên bản gốc");
+        }
         TaiLieuCuocHop taiLieu = timTepBienBan(taiLieuId, cuocHopId);
         return luuTaiLieuService.docTep(taiLieu, Path.of(thuMucTaiLieu));
     }

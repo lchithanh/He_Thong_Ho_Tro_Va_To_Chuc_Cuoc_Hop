@@ -267,7 +267,7 @@ public class VanBanSauPhatHanhService {
                                         ? " · Không tiếp tục sử dụng văn bản đã thu hồi."
                                         : " · Vui lòng sử dụng bản có hiệu lực mới nhất.")
                                 + " · Nếu hồ sơ đã đóng, chủ trì cần kiểm tra và xác nhận đóng lại.",
-                        realtime.nguoiDocVanBan(hop));
+                        realtime.nguoiQuanLyVanBan(hop));
         realtime.baoCuocHop(hop, nguoiId);
         return kq;
     }
@@ -285,6 +285,11 @@ public class VanBanSauPhatHanhService {
                         LoaiYeuCau.KE_HOACH_CUOC_HOP,
                         TrangThai.DA_DUYET)) {
             throw loi(HttpStatus.FORBIDDEN, "Bạn không có quyền đọc văn bản");
+        }
+        CuocHop hop = cuocHopRepository.findById(cuocHopId)
+                .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
+        if (!ThaoTacCuocHop.laNguoiChuTri(hop, nguoiId) && !phanCong.laThuKyDuocBanGiaoHoSo(hop, nguoiId)) {
+            throw loi(HttpStatus.FORBIDDEN, "Chỉ người quản lý hồ sơ được xem tệp điều chỉnh");
         }
         LichSuVanBanPhatHanh.HieuLuc hl;
         if ("bien-ban".equals(loai)) {

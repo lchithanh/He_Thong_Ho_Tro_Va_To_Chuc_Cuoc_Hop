@@ -60,7 +60,8 @@ public class HoSoPhongHopService {
     @Transactional(readOnly = true)
     public HoSo xem(Integer cuocHopId, Integer nguoiDungId) {
         CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
-        boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
+        boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc()
+                || thanhVienCuocHopService.quanLyHoSo(cuocHopId, nguoiDungId);
         List<TaiLieu> keHoach = layTaiLieuKeHoach(cuocHopId);
         List<TaiLieu> chiaSe = layTaiLieuChiaSe(cuocHopId);
         return new HoSo(
@@ -70,7 +71,7 @@ public class HoSoPhongHopService {
                 chiaSe,
                 xemBienBan(cuocHopId, nguoiDungId, dieuHanh),
                 xemKetLuan(cuocHopId, nguoiDungId, dieuHanh),
-                coTheTaiLen(phongHop));
+                coTheTaiLen(phongHop), dieuHanh);
     }
 
     @Transactional
@@ -114,7 +115,8 @@ public class HoSoPhongHopService {
             String nhom,
             Integer taiLieuId) {
         CuocHopDangDienRaResponse phongHop = thanhVienCuocHopService.layPhongHop(cuocHopId, nguoiDungId);
-        boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc();
+        boolean dieuHanh = phongHop.laChuTri() || phongHop.laThuKyToChuc()
+                || thanhVienCuocHopService.quanLyHoSo(cuocHopId, nguoiDungId);
         return switch (nhom) {
             case "ke-hoach" -> {
                 TaiLieuKeHoachResponses.TepTaiXuong tep =
@@ -144,7 +146,9 @@ public class HoSoPhongHopService {
         if (bienBanCuocHop == null) {
             return null;
         }
-        if (!dieuHanh && !"DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())) {
+        if (!dieuHanh && (!"DA_PHAT_HANH".equals(bienBanCuocHop.getTrangThai())
+                || !thanhVienCuocHopService.duocNhanVanBan(
+                        bienBanCuocHop.getCuocHop(), nguoiDungId, bienBanCuocHop.getLichSuSauPhatHanh()))) {
             return new VanBan(null, null, bienBanCuocHop.getTrangThai(), false, List.of(), null);
         }
         List<TaiLieu> tep = layTepBienBan(cuocHopId, nguoiDungId);
@@ -161,7 +165,7 @@ public class HoSoPhongHopService {
                 bienBanCuocHop.getTrangThai(),
                 true,
                 tep,
-                hl);
+                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoNguoiNhan(hl));
     }
 
     private VanBan xemKetLuan(Integer cuocHopId, Integer nguoiDungId, boolean dieuHanh) {
@@ -170,7 +174,9 @@ public class HoSoPhongHopService {
         if (ketLuanCuocHop == null) {
             return null;
         }
-        if (!dieuHanh && !"DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())) {
+        if (!dieuHanh && (!"DA_PHAT_HANH".equals(ketLuanCuocHop.getTrangThai())
+                || !thanhVienCuocHopService.duocNhanVanBan(
+                        ketLuanCuocHop.getCuocHop(), nguoiDungId, ketLuanCuocHop.getLichSuSauPhatHanh()))) {
             return new VanBan(null, null, ketLuanCuocHop.getTrangThai(), false, List.of(), null);
         }
         List<TaiLieu> tep = layTepKetLuan(cuocHopId, nguoiDungId);
@@ -190,7 +196,7 @@ public class HoSoPhongHopService {
                 ketLuanCuocHop.getTrangThai(),
                 true,
                 tep,
-                hl);
+                dieuHanh ? hl : LichSuVanBanPhatHanh.banChoNguoiNhan(hl));
     }
 
     private void kiemTraDuocDoc(VanBan vanBan) {

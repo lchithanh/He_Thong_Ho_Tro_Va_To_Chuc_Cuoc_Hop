@@ -126,7 +126,8 @@ public class BienBanService {
             Integer nguoiDungId) {
 
         BienBanCuocHop bienBan = layBienBanDuocXem(cuocHopId, nguoiDungId, true);
-        return bienBan == null ? null : chuyenResponse(bienBan);
+        return bienBan == null ? null : chuyenResponse(bienBan,
+                phanCongXuLyKeHoachService.quanLyHoSo(bienBan.getCuocHop(), nguoiDungId));
     }
 
     /** Đã duyệt là điều kiện cần. Người phát hành còn phải có quyền trên từng cuộc họp. */
@@ -171,7 +172,10 @@ public class BienBanService {
             Integer cuocHopId = bienBan.getCuocHop().getCuocHopId();
             List<TaiLieuBienBanResponse> taiLieu = taiLieuTheoCuocHop.getOrDefault(cuocHopId, List.of());
             Integer soPhienBan = soPhienBanTheoId.get(bienBan.getBienBanId());
-            ketQua.add(taoBanDaPhatHanh(bienBan, soPhienBan, taiLieu));
+            boolean quanLy = phanCongXuLyKeHoachService.quanLyHoSo(bienBan.getCuocHop(), nguoiDungId);
+            if (quanLy || duocNhan(bienBan, nguoiDungId)) {
+                ketQua.add(taoBanDaPhatHanh(bienBan, soPhienBan, taiLieu, quanLy));
+            }
         }
         return List.copyOf(ketQua);
     }
@@ -226,10 +230,11 @@ public class BienBanService {
     }
 
     private BienBanDaPhatHanhResponse taoBanDaPhatHanh(
-            BienBanCuocHop bienBan, Integer soPhienBan, List<TaiLieuBienBanResponse> taiLieu) {
+            BienBanCuocHop bienBan, Integer soPhienBan, List<TaiLieuBienBanResponse> taiLieu, boolean quanLy) {
         CuocHop cuocHop = bienBan.getCuocHop();
         ThongTinCuocHop thongTin = layThongTinCuocHop(cuocHop);
         HieuLuc hieuLuc = layHieuLuc(bienBan);
+        if (!quanLy) hieuLuc = LichSuVanBanPhatHanh.banChoNguoiNhan(hieuLuc);
         return new BienBanDaPhatHanhResponse(
                 bienBan.getBienBanId(),
                 cuocHop.getCuocHopId(),
@@ -241,12 +246,14 @@ public class BienBanService {
                 bienBan.getNgayPhatHanh(),
                 soPhienBan,
                 thongTin,
-                taiLieu,
+                quanLy || hieuLuc.phienBan() == 1 ? taiLieu : List.of(),
                 hieuLuc);
     }
 
-    BienBanCuocHop layBienBanDuocXem(Integer cuocHopId, Integer nguoiDungId) {
-        return layBienBanDuocXem(cuocHopId, nguoiDungId, false);
+    boolean duocDocTepGoc(Integer cuocHopId, Integer nguoiDungId) {
+        BienBanCuocHop bienBan = layBienBanDuocXem(cuocHopId, nguoiDungId, false);
+        return phanCongXuLyKeHoachService.quanLyHoSo(bienBan.getCuocHop(), nguoiDungId)
+                || layHieuLuc(bienBan).phienBan() == 1;
     }
 
     private BienBanCuocHop layBienBanDuocXem(
@@ -271,14 +278,7 @@ public class BienBanService {
             }
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cuộc họp chưa có biên bản");
         }
-        boolean duocDocBanPhatHanh = "DA_PHAT_HANH".equals(bienBan.getTrangThai())
-                && cuocHopRepository
-                        .coQuyenDocVanBanDaPhatHanh(cuocHopId,
-                                nguoiDungId,
-                                LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                                TrangThai.DA_DUYET);
-        if (!duocDocBanPhatHanh
-                && !phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId)) {
+        if (!duocNhan(bienBan, nguoiDungId)) {
             quyenBienBanService.kiemTraQuyenXem(cuocHop, nguoiDungId);
         }
         return bienBan;
@@ -326,7 +326,7 @@ public class BienBanService {
                         "BIEN_BAN_DA_PHAT_HANH",
                         "Biên bản cuộc họp đã được phát hành",
                         bienBan.getTieuDe(),
-                        capNhatRealtime.nguoiDocVanBan(cuocHop));
+                        capNhatRealtime.nguoiQuanLyVanBan(cuocHop));
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDungId);
         return chuyenResponse(bienBan);
     }
@@ -468,6 +468,16 @@ public class BienBanService {
     private BienBanResponse chuyenResponse(
             BienBanCuocHop bienBan) {
 
+        return chuyenResponse(bienBan, true);
+    }
+
+    private boolean duocNhan(BienBanCuocHop bienBan, Integer id) {
+        return "DA_PHAT_HANH".equals(bienBan.getTrangThai())
+                && phanCongXuLyKeHoachService.duocNhanVanBan(
+                        bienBan.getCuocHop(), id, bienBan.getLichSuSauPhatHanh());
+    }
+
+    private BienBanResponse chuyenResponse(BienBanCuocHop bienBan, boolean quanLy) {
         // Khi chờ duyệt, hiển thị chủ trì thay cho người duyệt ở lần trước.
         NguoiDung nguoiDuyet;
         if ("CHO_DUYET".equals(bienBan.getTrangThai())) {
@@ -491,17 +501,17 @@ public class BienBanService {
                         ? nguoiDuyet.getHoTen()
                         : null,
                 hieuLuc == null ? bienBan.getTieuDe() : hieuLuc.tieuDe(),
-                bienBan.getNoiDungGoc(),
+                quanLy ? bienBan.getNoiDungGoc() : null,
                 hieuLuc == null ? bienBan.getNoiDungChinhThuc() : hieuLuc.noiDung(),
                 bienBan.getTrangThai(),
-                bienBan.getYKienPhanHoi(),
+                quanLy ? bienBan.getYKienPhanHoi() : null,
                 bienBan.getNgaySoan(),
                 bienBan.getNgayTrinhDuyet(),
                 bienBan.getNgayDuyet(),
                 bienBan.getNgayPhatHanh(),
                 bienBan.getCuocHop().getTieuDe(),
                 bienBan.getNguoiSoan().getHoTen(),
-                hieuLuc);
+                quanLy ? hieuLuc : LichSuVanBanPhatHanh.banChoNguoiNhan(hieuLuc));
     }
 
     private static PhienBanBienBan taoBanChupPhienBan(

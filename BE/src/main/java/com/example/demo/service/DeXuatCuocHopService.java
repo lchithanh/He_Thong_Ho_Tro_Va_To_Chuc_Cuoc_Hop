@@ -578,7 +578,7 @@ public class DeXuatCuocHopService {
         PhanCongXuLyKeHoachModel.TrangThaiVanBan trangThaiVanBan = phanCongXuLyKeHoachService.layTrangThaiVanBan(cuocHop);
         boolean hoanTat = trangThaiVanBan.daHoanTat();
         boolean duocToChuc = !hoanTat && phanCongXuLyKeHoachService.laThuKyToChuc(cuocHop, nguoiDungId);
-        boolean xemTienDoVanBan = duocToChuc || ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId);
+        boolean xemTienDoVanBan = phanCongXuLyKeHoachService.quanLyHoSo(cuocHop, nguoiDungId);
         Integer choChuyenCap = phanCongXuLyKeHoachService
                 .layYeuCauChoChuyenCap(cuocHop, lanMoiNhat, nguoiDungId);
         return new DeXuatCuocHopResponse(
@@ -651,7 +651,8 @@ public class DeXuatCuocHopService {
                 laChiTiet ? cuocHop.getNguoiBatDauId() : null,
                 laChiTiet && ThaoTacCuocHop.coLichMoiThamDu(cuocHop, lanMoiNhat)
                         ? thongTinThuMoiDaDuyet.doc(lanMoiNhat)
-                        : null);
+                        : null,
+                xemTienDoVanBan);
     }
 
     private LocalDateTime mocKeHoach(Integer cuocHopId, String hanhDong) {

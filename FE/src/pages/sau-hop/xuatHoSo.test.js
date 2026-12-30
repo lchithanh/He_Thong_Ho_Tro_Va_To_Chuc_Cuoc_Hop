@@ -64,3 +64,14 @@ test('Không làm mất dấu gạch dưới trong mã cuộc họp', () => {
   const ds = tachDong('MA_HOP_2027 _ý kiến_').doan
   assert.deepEqual(ds, [{ text: 'MA_HOP_2027 ', kieu: '' }, { text: 'ý kiến', kieu: 'i' }])
 })
+
+
+test('ZIP người nhận chỉ có văn bản được cấp, không kèm điểm danh', async () => {
+  const motBan = { bienBan: vb, ketLuan: { ...vb, coTheXem: false } }
+  const file = await dongGoi(hop, null, async () => motBan, tai)
+  const zip = await JSZip.loadAsync(await file.arrayBuffer())
+  assert.deepEqual(Object.keys(zip.files), ['BienBan-v2.pdf'])
+  await assert.rejects(dongGoi(hop, null, async () => ({}), tai), /Không còn/)
+  let lan = 0
+  await assert.rejects(dongGoi(hop, null, async () => lan++ ? {} : motBan, tai), /thu hồi/)
+})

@@ -6,7 +6,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
-import com.example.demo.entity.YeuCauPheDuyet;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -45,21 +44,10 @@ public class QuyenBienBanService {
 
     public void kiemTraQuyenXem(CuocHop cuocHop, Integer nguoiDungId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDungId);
-        if (!laThuKyCuocHop(cuocHop, nguoiDungId)
-                && !ThaoTacCuocHop.laNguoiChuTri(cuocHop, nguoiDungId)) {
+        if (!phanCongXuLyKeHoachService.quanLyHoSo(cuocHop, nguoiDungId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem biên bản và lịch sử phiên bản");
         }
-    }
-
-    private boolean laThuKyCuocHop(CuocHop cuocHop, Integer nguoiDungId) {
-        YeuCauPheDuyet banGiao = phanCongXuLyKeHoachService.layLanTrinhMoiNhat(cuocHop.getCuocHopId());
-        return phanCongXuLyKeHoachService.laThuKyDaNhanBanGiao(banGiao, nguoiDungId)
-                || thanhVienCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(
-                                cuocHop.getCuocHopId(),
-                                nguoiDungId,
-                                "THU_KY");
     }
 }

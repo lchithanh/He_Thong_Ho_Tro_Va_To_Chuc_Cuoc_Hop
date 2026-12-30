@@ -4,7 +4,7 @@ import TepHoSo from './TepHoSo.jsx'
 import apiClient from '../api/apiClient.js'
 import { useDongBoDuLieu } from '../services/useDongBoDuLieu.js'
 
-export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
+export default function TepChinhThuc({ cuocHopId, loai, token, hl, quanLy }) {
   const url = `/api/cuoc-hop/${cuocHopId}/van-ban/${loai}/tep-chinh-thuc`
   const phien = useDongBoDuLieu()
   const [ds, setDs] = useState(null)
@@ -122,7 +122,7 @@ export default function TepChinhThuc({ cuocHopId, loai, token, hl }) {
         <p>Bản {hl.phienBan} chưa có PDF chính thức.</p>
       )}
       {ds && thuHoi && !ds.tep.length && <p>Chưa có PDF lưu trong lịch sử.</p>}
-      {!thuHoi && ds?.tep.some((t) => t.phienBan === hl.phienBan) && (
+      {quanLy && !thuHoi && ds?.tep.some((t) => t.phienBan === hl.phienBan) && (
         <DieuHanhKhach hop={cuocHopId} token={token} loai={loai} ban={hl.phienBan} />
       )}
       {ds?.tep.map((t) => (

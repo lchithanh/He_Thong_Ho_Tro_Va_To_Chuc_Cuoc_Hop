@@ -174,6 +174,13 @@ public class PhongKhachService {
                 pdf);
     }
 
+    void capQuyenPdf(KhachMoiCuocHop khach, String loai, int ban, boolean thuHoi) {
+        DuLieu duLieu = doc(khach);
+        if (thuHoi) duLieu.pdf.remove(loai, ban);
+        else duLieu.pdf.put(loai, ban);
+        khach.setTuongTacKhach(json.writeValueAsString(duLieu));
+    }
+
     boolean duocNhanPdf(KhachMoiCuocHop khach, String loai, int phienBan) {
         return thamGia(khach) && Objects.equals(doc(khach).pdf.get(loai), phienBan);
     }

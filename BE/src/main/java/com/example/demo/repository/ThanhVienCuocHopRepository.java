@@ -46,6 +46,9 @@ public interface ThanhVienCuocHopRepository
             Integer nguoiDungId,
             String vaiTroTaiCuocHop);
 
+    boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiIn(
+            Integer cuocHopId, Integer nguoiDungId, java.util.Collection<String> trangThai);
+
     boolean existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiNot(
             Integer cuocHopId,
             Integer nguoiDungId,

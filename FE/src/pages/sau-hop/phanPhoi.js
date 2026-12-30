@@ -1,8 +1,4 @@
-export const TEN_TEP = {
-  'bien-ban': 'Biên bản PDF',
-  'ket-luan': 'Kết luận PDF',
-  'diem-danh': 'Điểm danh Excel',
-}
+export const VAN_BAN = { 'bien-ban': 'Biên bản', 'ket-luan': 'Kết luận' }
 
 export function chonNhom(daChon, nhom, bat) {
   const ketQua = new Set(daChon)
@@ -15,15 +11,20 @@ export function chonNhom(daChon, nhom, bat) {
 
 export function tepChung(ds) {
   if (!ds.length) return []
-  return Object.keys(TEN_TEP).filter((ma) => ds.every((n) => n.tep.includes(ma)))
+  return Object.keys(VAN_BAN).filter((ma) => ds.every((n) => n.tep.includes(ma)))
 }
 
-export function loiChon(ds, thongBao, email, zip, tep) {
+export function loiChon(ds, vanBan, email, zip) {
+  if (!vanBan.length) return 'Chọn văn bản cần cấp.'
   if (!ds.length) return 'Chọn ít nhất một người nhận.'
-  if (!thongBao && !email) return 'Chọn cách gửi.'
-  if (ds.some((n) => n.khach) && !email) return 'Chọn email để gửi cho khách mời.'
-  if (email && ds.some((n) => !n.coEmail)) return 'Bỏ chọn người chưa có email hoặc chỉ gửi thông báo nội bộ.'
-  if (zip && !tep.length) return 'Chọn ít nhất một tệp hoặc chuyển sang chỉ gửi liên kết.'
-  if (zip && tep.some((ma) => !tepChung(ds).includes(ma))) return 'Kiểm tra lại quyền nhận tệp.'
+  for (const n of ds) {
+    if (n.khach && vanBan.some((ma) => !n.tep.includes(ma))) {
+      return 'Khách chỉ nhận được văn bản có PDF chính thức. Hãy kiểm tra lại lựa chọn.'
+    }
+    if (email && !n.coEmail) return n.ten + ' chưa có email. Bạn vẫn có thể cấp quyền mà không gửi thư.'
+  }
+  if (zip && (!email || vanBan.some((ma) => !tepChung(ds).includes(ma)))) {
+    return 'Cần PDF chính thức cho từng văn bản đính kèm.'
+  }
   return ''
 }

@@ -141,6 +141,20 @@ public class PhanCongXuLyKeHoachService {
         return layTrangThaiVanBan(cuocHop).daHoanTat();
     }
 
+    // Quyền quản lý hồ sơ còn hiệu lực sau khi kết thúc nhiệm vụ điều hành.
+    public boolean quanLyHoSo(CuocHop hop, Integer id) {
+        return ThaoTacCuocHop.laNguoiChuTri(hop, id) || laThuKyDuocBanGiaoHoSo(hop, id);
+    }
+
+    public boolean duocNhanVanBan(CuocHop hop, Integer id, String lichSu) {
+        if (!ThaoTacCuocHop.daKetThuc(hop) || !LichSuVanBanPhatHanh.nguoiNhan(lichSu).contains(id)) {
+            return false;
+        }
+        return thanhVienCuocHopRepository
+                .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndTrangThaiMoiIn(
+                        hop.getCuocHopId(), id, Set.of("DA_XAC_NHAN", "CHO_PHAN_HOI"));
+    }
+
     public boolean laThuKyToChuc(CuocHop cuocHop, Integer nguoiDungId) {
         return laThuKyDuocBanGiaoHoSo(cuocHop, nguoiDungId) && !daHoanTatHoSo(cuocHop);
     }

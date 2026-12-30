@@ -33,8 +33,9 @@ export async function dongGoi(hop, bang, layHoSo, layTep) {
   const { default: Zip } = await import('jszip')
   const zip = new Zip()
   const ds = vanBanHienHanh(await layHoSo())
-  if (ds.length !== 2) throw new Error('Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực và được phép xem.')
-  zip.file('DanhSachDiemDanh.xlsx', await bang.arrayBuffer())
+  if (!ds.length) throw new Error('Không còn văn bản được cấp.')
+  if (bang && ds.length !== 2) throw new Error('Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực và được phép xem.')
+  if (bang) zip.file('DanhSachDiemDanh.xlsx', await bang.arrayBuffer())
   for (const [ma, ten, vb] of ds) {
     const v = vb.hieuLuc.phienBan
     const url = '/api/cuoc-hop/' + hop.id + '/van-ban/' + ma + '/tep-chinh-thuc'

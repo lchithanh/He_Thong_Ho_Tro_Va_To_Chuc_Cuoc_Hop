@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -31,7 +33,18 @@ public final class LichSuVanBanPhatHanh {
             String hoTen,
             String thoiDiem,
             Tep tep,
-            PdfChinhThuc pdfChinhThuc) {
+            PdfChinhThuc pdfChinhThuc,
+            Set<Integer> nguoiNhan) {
+        public Lan(int phienBan, String thaoTac, String lyDo, String tieuDe, String noiDung,
+                Integer nguoiDungId, String hoTen, String thoiDiem, Tep tep, PdfChinhThuc pdf) {
+            this(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId, hoTen, thoiDiem, tep, pdf, null);
+        }
+
+        Lan voiNguoiNhan(Set<Integer> ds) {
+            return new Lan(phienBan, thaoTac, lyDo, tieuDe, noiDung, nguoiDungId,
+                    hoTen, thoiDiem, tep, pdfChinhThuc, ds);
+        }
+
         public Lan(
                 int phienBan,
                 String thaoTac,
@@ -74,8 +87,36 @@ public final class LichSuVanBanPhatHanh {
         return List.copyOf(Arrays.asList(JSON.readValue(duLieu, Lan[].class)));
     }
 
+    // Danh sách cấp quyền thuộc riêng từng phiên bản, không gửi ra trình duyệt cùng lịch sử.
+    static Set<Integer> nguoiNhan(String duLieu) {
+        List<Lan> ds = doc(duLieu);
+        if (ds.isEmpty()) return Set.of();
+        Lan moi = ds.getLast();
+        if ("THU_HOI".equals(moi.thaoTac()) || moi.nguoiNhan() == null) return Set.of();
+        return Set.copyOf(moi.nguoiNhan());
+    }
+
+    static String capNhatQuyen(String duLieu, int ban, Set<Integer> ids, boolean thuHoi) {
+        List<Lan> ds = new ArrayList<>(doc(duLieu));
+        Lan moi = ds.getLast();
+        if (moi.phienBan() != ban || "THU_HOI".equals(moi.thaoTac())) {
+            throw new IllegalStateException("Văn bản không còn hiệu lực");
+        }
+        Set<Integer> nhan = new HashSet<>(nguoiNhan(duLieu));
+        if (thuHoi) nhan.removeAll(ids);
+        else nhan.addAll(ids);
+        ds.set(ds.size() - 1, moi.voiNguoiNhan(nhan));
+        return JSON.writeValueAsString(ds);
+    }
+
+    static HieuLuc banChoNguoiNhan(HieuLuc hl) {
+        if (hl == null) return null;
+        return new HieuLuc(hl.tieuDe(), hl.noiDung(), hl.trangThai(), hl.phienBan(), List.of());
+    }
+
     public static HieuLuc xem(String tieuDe, String noiDung, String duLieu) {
-        List<Lan> danhSach = doc(duLieu);
+        List<Lan> danhSach = new ArrayList<>();
+        for (Lan lan : doc(duLieu)) danhSach.add(lan.voiNguoiNhan(null));
         if (danhSach.isEmpty()) {
             return new HieuLuc(tieuDe, noiDung, "HIEN_HANH", 1, danhSach);
         }
@@ -142,7 +183,7 @@ public final class LichSuVanBanPhatHanh {
                                 moc.hoTen(),
                                 moc.thoiDiem(),
                                 moc.tep(),
-                                pdf));
+                                pdf, moc.nguoiNhan()));
         return JSON.writeValueAsString(danhSach);
     }
 

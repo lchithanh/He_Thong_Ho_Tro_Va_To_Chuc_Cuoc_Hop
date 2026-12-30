@@ -1,3 +1,4 @@
+import ZipVanBanKhach from './ZipVanBanKhach.jsx'
 import DieuHuongKhach from './DieuHuongKhach.jsx'
 import { useState, useEffect } from 'react'
 import { phongKhach, dangCho, thoiLuong } from '../../api/phongKhach.js'
@@ -186,6 +187,7 @@ export default function PhongKhach({ ma, phien, moi, thoat }) {
         {xong && (
           <div className="space-y-2 rounded-xl bg-slate-50 p-4">
             <h3 className="font-bold">Văn bản sau họp</h3>
+            <ZipVanBanKhach ma={ma} pdf={p.pdf} />
             {!Object.keys(p.pdf).length && (
               <p className="text-sm">Chưa có văn bản chính thức được chia sẻ với bạn.</p>
             )}

@@ -60,7 +60,7 @@ class VanBanSauPhatHanhServiceTest {
         when(hopRepo.findById(1)).thenReturn(Optional.of(hop));
         when(bbRepo.findByCuocHop_CuocHopId(1)).thenReturn(Optional.of(bb));
         when(nguoiService.layTaiKhoanHoatDong(2)).thenReturn(chuTri);
-        when(realtime.nguoiDocVanBan(hop)).thenReturn(new NguoiDung[0]);
+        when(realtime.nguoiQuanLyVanBan(hop)).thenReturn(new NguoiDung[0]);
         when(goiY.tongHopKetQua(1)).thenReturn(List.of());
 
         var yeuCau = new VanBanSauPhatHanhRequests.YeuCau(

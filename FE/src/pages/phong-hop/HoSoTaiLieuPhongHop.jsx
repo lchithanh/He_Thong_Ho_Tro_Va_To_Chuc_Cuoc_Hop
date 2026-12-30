@@ -124,7 +124,7 @@ export default function HoSoTaiLieuPhongHop({
           hop={{
             id: cuocHopId,
             tieuDe: tieuDeCuocHop,
-            dieuHanh: duocXuatHoSo,
+            dieuHanh: hoSo.duocQuanLyHoSo ?? duocXuatHoSo,
             coBienBan: vanBan.includes('bien-ban'),
             coKetLuan: vanBan.includes('ket-luan'),
           }}

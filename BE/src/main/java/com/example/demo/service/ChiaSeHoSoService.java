@@ -31,7 +31,7 @@ public class ChiaSeHoSoService {
 
     @Transactional
     public int gui(Integer id, Integer nguoiGui) {
-        kiemTraQuyen(id, nguoiGui);
+        kiemTraGuiThongBao(id, nguoiGui);
         CuocHop hop = cuocHop.findById(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         List<NguoiDung> ds = nguoiNhanNoiBo(id, nguoiGui);
@@ -45,14 +45,18 @@ public class ChiaSeHoSoService {
 
     HoSo kiemTraQuyen(Integer id, Integer nguoiGui) {
         CuocHopDangDienRaResponse phong = phongHop.layPhongHop(id, nguoiGui);
-        if (!phong.laChuTri() && !phong.laThuKyToChuc()) {
+        if (!phong.laChuTri() && !phong.laThuKyToChuc() && !phongHop.quanLyHoSo(id, nguoiGui)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Chỉ chủ trì hoặc thư ký tổ chức được gửi thông báo hồ sơ");
         }
         if (!"DA_KET_THUC".equals(phong.trangThai())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp chưa kết thúc");
         }
-        HoSo duLieu = hoSo.xem(id, nguoiGui);
+        return hoSo.xem(id, nguoiGui);
+    }
+
+    private HoSo kiemTraGuiThongBao(Integer id, Integer nguoiGui) {
+        HoSo duLieu = kiemTraQuyen(id, nguoiGui);
         if (!hienHanh(duLieu.bienBan()) || !hienHanh(duLieu.ketLuan())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cần đủ biên bản và kết luận đã phát hành, còn hiệu lực");
@@ -76,7 +80,7 @@ public class ChiaSeHoSoService {
         return ds;
     }
 
-    private boolean hienHanh(VanBan vb) {
+    static boolean hienHanh(VanBan vb) {
         return vb != null && vb.coTheXem() && "DA_PHAT_HANH".equals(vb.trangThai())
                 && vb.hieuLuc() != null && "HIEN_HANH".equals(vb.hieuLuc().trangThai());
     }

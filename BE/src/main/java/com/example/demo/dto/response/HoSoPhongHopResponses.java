@@ -35,6 +35,11 @@ public final class HoSoPhongHopResponses {
             List<TaiLieu> chiaSe,
             VanBan bienBan,
             VanBan ketLuan,
-            boolean coTheTaiLen) {
+            boolean coTheTaiLen,
+            boolean duocQuanLyHoSo) {
+        public HoSo(String noiDungDuKien, List<TaiLieu> keHoach, List<NghiQuyetResponses.Muc> nghiQuyet,
+                List<TaiLieu> chiaSe, VanBan bienBan, VanBan ketLuan, boolean coTheTaiLen) {
+            this(noiDungDuKien, keHoach, nghiQuyet, chiaSe, bienBan, ketLuan, coTheTaiLen, false);
+        }
     }
 }

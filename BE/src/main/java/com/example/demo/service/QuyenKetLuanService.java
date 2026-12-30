@@ -7,8 +7,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.demo.entity.CuocHop;
 import com.example.demo.entity.KetLuanCuocHop;
-import com.example.demo.entity.YeuCauPheDuyet.LoaiYeuCau;
-import com.example.demo.entity.YeuCauPheDuyet.TrangThai;
 import com.example.demo.repository.CuocHopRepository;
 import com.example.demo.repository.ThanhVienCuocHopRepository;
 
@@ -41,25 +39,19 @@ public class QuyenKetLuanService {
     }
 
     /** Kiểm tra quyền xem theo cuộc họp và tình trạng xử lý kết luận. */
+    boolean quanLy(KetLuanCuocHop ketLuan, Integer id) {
+        return phanCongXuLyKeHoachService.quanLyHoSo(ketLuan.getCuocHop(), id);
+    }
+
+    boolean duocNhan(KetLuanCuocHop ketLuan, Integer id) {
+        return "DA_PHAT_HANH".equals(ketLuan.getTrangThai())
+                && phanCongXuLyKeHoachService.duocNhanVanBan(
+                        ketLuan.getCuocHop(), id, ketLuan.getLichSuSauPhatHanh());
+    }
+
     void kiemTraQuyenXem(KetLuanCuocHop ketLuan, Integer nguoiDangNhapId) {
         nguoiDungHienTaiService.layTaiKhoanHoatDong(nguoiDangNhapId);
-        Integer cuocHopId = ketLuan.getCuocHop().getCuocHopId();
-        boolean duocXem = ThaoTacCuocHop
-                .laNguoiChuTri(ketLuan.getCuocHop(),
-                        nguoiDangNhapId)
-                || phanCongXuLyKeHoachService.laThuKyToChuc(ketLuan.getCuocHop(), nguoiDangNhapId)
-                || thanhVienCuocHopRepository
-                        .existsByCuocHop_CuocHopIdAndNguoiDung_NguoiDungIdAndVaiTroTaiCuocHop(cuocHopId,
-                                nguoiDangNhapId,
-                                "THU_KY")
-                || ("DA_PHAT_HANH".equals(ketLuan.getTrangThai())
-                        && cuocHopRepository
-                                .coQuyenDocVanBanDaPhatHanh(cuocHopId,
-                                        nguoiDangNhapId,
-                                        LoaiYeuCau.KE_HOACH_CUOC_HOP,
-                                        TrangThai.DA_DUYET));
-
-        if (!duocXem) {
+        if (!quanLy(ketLuan, nguoiDangNhapId) && !duocNhan(ketLuan, nguoiDangNhapId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền xem kết luận cuộc họp");

@@ -113,6 +113,7 @@ export default function HieuLucVanBan({ vanBan, loai, cuocHopId, token, onDaXuLy
       )}
       {token && loai && cuocHopId && (
         <TepChinhThuc
+          quanLy={quyen?.dieuChinh || quyen?.deNghi}
           key={JSON.stringify([cuocHopId, loai, hl.phienBan, token])}
           token={token}
           cuocHopId={cuocHopId}

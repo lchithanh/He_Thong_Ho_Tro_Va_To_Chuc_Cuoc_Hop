@@ -91,6 +91,15 @@ public class CapNhatHoSoRealtime {
         baoCho(ids, false);
     }
 
+    NguoiDung[] nguoiQuanLyVanBan(CuocHop hop) {
+        NguoiDung thuKy = yeuCauRepository
+                .findFirstByCuocHop_CuocHopIdAndLoaiYeuCauAndTrangThaiOrderByYeuCauPheDuyetIdDesc(
+                        hop.getCuocHopId(), LoaiYeuCau.KE_HOACH_CUOC_HOP, TrangThai.DA_DUYET)
+                .map(YeuCauPheDuyet::getThuKyBanGiao)
+                .orElse(hop.getThuKyCuocHop());
+        return new NguoiDung[] {hop.getNguoiChuTri(), thuKy};
+    }
+
     NguoiDung[] nguoiDocVanBan(CuocHop cuocHop) {
         ArrayList<NguoiDung> nguoiNhan = new ArrayList<>(layNguoiNhanConHieuLuc(cuocHop));
         nguoiNhan.add(cuocHop.getThuKyCuocHop());

@@ -37,7 +37,7 @@ function NhomVanBan({ vanBan, token, ten, loai, cuocHopId }) {
         )}
         {vanBan && !vanBan.coTheXem && (
           <p className={LOP_PHU}>
-            Thành viên có thể xem nội dung và tệp sau khi văn bản được phát hành.
+            Bạn cần được chủ trì hoặc thư ký cấp quyền để xem văn bản này.
           </p>
         )}
       </section>

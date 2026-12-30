@@ -63,7 +63,15 @@ public class TepPhatHanhService {
                     HttpStatus.FORBIDDEN,
                     "Bạn không có quyền đọc văn bản");
         }
-        return banDaPhatHanh(hop, loai, nguoi);
+        Ban ban = banDaPhatHanh(hop, loai, nguoi);
+        if (!quanLy(ban, nguoiDungId) && !phanCong.duocNhanVanBan(hop, nguoiDungId, ban.lichSu())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chưa được cấp văn bản này");
+        }
+        return ban;
+    }
+
+    private boolean quanLy(Ban ban, int id) {
+        return ThaoTacCuocHop.laNguoiChuTri(ban.hop(), id) || phanCong.laThuKyDuocBanGiaoHoSo(ban.hop(), id);
     }
 
     private Ban banDaPhatHanh(CuocHop cuocHop, String loai, NguoiDung nguoi) {
@@ -87,7 +95,7 @@ public class TepPhatHanhService {
         }
         Ban ban = banDaPhatHanh(cuocHop, loai, null);
         int v = ban.hl().phienBan();
-        if (nguoiChiaSe != null && !duocGhi(ban, nguoiChiaSe)) {
+        if (nguoiChiaSe != null && !quanLy(ban, nguoiChiaSe)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền chia sẻ");
         }
         if (!"HIEN_HANH".equals(ban.hl().trangThai()) || !daCoPdf(ban, v)) {
@@ -121,8 +129,9 @@ public class TepPhatHanhService {
     @Transactional(readOnly = true)
     public DanhSach danhSach(int hopId, String loai, int nd) {
         Ban ban = doc(hopId, loai, nd, false);
-        List<Tep> ds = layDanhSachPdf(ban);
+        List<Tep> ds = new ArrayList<>(layDanhSachPdf(ban));
         int v = ban.hl().phienBan();
+        if (!quanLy(ban, nd)) ds.removeIf(tep -> tep.phienBan() != v);
         return new DanhSach(
                 v,
                 "HIEN_HANH".equals(ban.hl().trangThai())
@@ -135,6 +144,9 @@ public class TepPhatHanhService {
     @Transactional(readOnly = true)
     public byte[] tai(int hopId, String loai, int nd, int v) {
         Ban ban = doc(hopId, loai, nd, false);
+        if (v != ban.hl().phienBan() && !quanLy(ban, nd)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không có quyền tải phiên bản cũ");
+        }
         LichSuVanBanPhatHanh.PdfChinhThuc pdf = timPdfTheoPhienBan(ban, v);
         return kho.tai(hopId, loai, pdf.tep()).noiDung();
     }

@@ -23,7 +23,7 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
   async function saoChep() {
     try {
       await navigator.clipboard.writeText(link)
-      setTin('Đã sao chép liên kết nội bộ.')
+      setTin('Đã sao chép liên kết nội bộ. Người nhận vẫn cần được cấp quyền.')
     } catch {
       setHienLink(true)
       setTin('Chọn đường dẫn và nhấn Ctrl + C để sao chép.')
@@ -37,12 +37,16 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
     setDangTai(kieu)
     setTin('')
     try {
-      const [tv, khach] = await Promise.all([
-        layThanhVienCuocHop(hop.id, token, signal),
-        layKhachNgoaiCuocHop(hop.id, token, signal),
-      ])
-      const bang = await excelDiemDanh(hop, tv, khach)
-      const zip = kieu === 'zip'
+      let bang = null
+      if (kieu !== 'van-ban') {
+        if (!hop.dieuHanh) return
+        const [tv, khach] = await Promise.all([
+          layThanhVienCuocHop(hop.id, token, signal),
+          layKhachNgoaiCuocHop(hop.id, token, signal),
+        ])
+        bang = await excelDiemDanh(hop, tv, khach)
+      }
+      const zip = kieu !== 'xlsx'
       const file = zip ? await dongGoi(hop, bang,
         () => layHoSoPhongHop(hop.id, token, signal),
         async (url, pdf) => (await apiClient.get(url, {
@@ -53,7 +57,8 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
       if (signal.aborted) return
       const a = document.createElement('a')
       a.href = URL.createObjectURL(file)
-      a.download = (zip ? 'HoSoCuocHop_' : 'DanhSachDiemDanh_') + hop.id + '.' + kieu
+      const ten = { 'van-ban': 'VanBan_', zip: 'HoSoCuocHop_', xlsx: 'DanhSachDiemDanh_' }
+      a.download = ten[kieu] + hop.id + (zip ? '.zip' : '.xlsx')
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 30000)
       setTin('Đã tạo ' + a.download)
@@ -65,32 +70,40 @@ export default function CongCuHoSo({ hop, token, thaoTacNhanh = false, chiExcel 
   }
 
   const duVanBan = hop.coBienBan && hop.coKetLuan
-  if (!hop.dieuHanh && thaoTacNhanh) return null
+  const coVanBan = hop.coBienBan || hop.coKetLuan
+  if (!hop.dieuHanh && (chiExcel || !coVanBan)) return null
 
   return (
     <section aria-label="Xuất hồ sơ" className="min-w-0 space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        {hop.dieuHanh && !thaoTacNhanh && (
-          <button type="button" className={nut + ' border-emerald-700 bg-emerald-700 text-white'}
-            disabled={!!dangTai} onClick={() => tai('xlsx')}>Xuất Excel điểm danh</button>
-        )}
-        {!chiExcel && hop.dieuHanh && (
-          <button type="button" className={nut} disabled={!!dangTai || !duVanBan}
-            onClick={() => tai('zip')}>Tải hồ sơ ZIP</button>
-        )}
-        {!chiExcel && !thaoTacNhanh && (
-          <button type="button" className={nut} onClick={saoChep}>Sao chép liên kết</button>
-        )}
-        {!chiExcel && hop.dieuHanh && (
+        {hop.dieuHanh && !chiExcel && (
           <button type="button" className={nut + ' border-teal-700 bg-teal-700 text-white'}
-            disabled={!!dangTai || !duVanBan} onClick={() => setPhanPhoi(true)}>
+            disabled={!!dangTai || !coVanBan} onClick={() => setPhanPhoi(true)}>
             Phân phối hồ sơ
+          </button>
+        )}
+        {hop.dieuHanh && !chiExcel && (
+          <button type="button" className={nut} disabled={!!dangTai || !duVanBan}
+            onClick={() => tai('zip')}>Tải ZIP đầy đủ</button>
+        )}
+        {!chiExcel && coVanBan && (!hop.dieuHanh || !thaoTacNhanh || !duVanBan) && (
+          <button type="button" className={nut} disabled={!!dangTai} onClick={() => tai('van-ban')}>
+            {hop.dieuHanh ? 'ZIP văn bản' : 'Tải ZIP được cấp'}
+          </button>
+        )}
+        {hop.dieuHanh && !thaoTacNhanh && (
+          <button type="button" className={nut} disabled={!!dangTai}
+            onClick={() => tai('xlsx')}>Excel điểm danh</button>
+        )}
+        {hop.dieuHanh && !chiExcel && !thaoTacNhanh && (
+          <button type="button" className="px-2 py-2 font-semibold text-teal-700" onClick={saoChep}>
+            Sao chép liên kết
           </button>
         )}
       </div>
       {phanPhoi && <PhanPhoiHoSo hop={hop} token={token} onDong={() => setPhanPhoi(false)} />}
       {hop.dieuHanh && !chiExcel && !duVanBan && (
-        <p>Cần đủ biên bản và kết luận còn hiệu lực để tải ZIP hoặc phân phối.</p>
+        <p>ZIP đầy đủ cần cả biên bản và kết luận còn hiệu lực.</p>
       )}
       {hienLink && <input className="w-full rounded border bg-transparent p-2" aria-label="Liên kết hồ sơ"
         readOnly value={link} onFocus={(e) => e.target.select()} />}

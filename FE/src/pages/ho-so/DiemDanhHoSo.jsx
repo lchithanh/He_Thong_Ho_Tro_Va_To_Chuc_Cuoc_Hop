@@ -17,7 +17,7 @@ export default function DiemDanhHoSo({
         cuocHopId={cuocHopId}
         token={token}
         readOnly={daKetThuc || !laThuKy}
-        duocXuatExcel={laThuKy || laChuTri}
+        duocXuatExcel={chiTiet.duocQuanLyHoSo ?? (laThuKy || laChuTri)}
         tieuDeCuocHop={chiTiet.tieuDe}
       />
       {(coKhachNgoai || chiTiet.phamViCuocHop === 'BEN_NGOAI') && (laThuKy || laChuTri) && (

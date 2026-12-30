@@ -74,7 +74,7 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
       for (const hop of hoSo.value ?? []) {
         if (
           hop.trangThai === 'DA_KET_THUC' &&
-          (hop.nguoiChuTriId === nguoiDungId || hop.duocToChuc)
+          (hop.duocQuanLyHoSo ?? (hop.nguoiChuTriId === nguoiDungId || hop.duocToChuc))
         ) {
           danhSach.set(hop.cuocHopId, {
             id: hop.cuocHopId,

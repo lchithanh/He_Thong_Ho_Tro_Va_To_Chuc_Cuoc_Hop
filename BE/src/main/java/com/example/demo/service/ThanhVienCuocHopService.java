@@ -375,6 +375,7 @@ public class ThanhVienCuocHopService {
                 .findById(cuocHopId)
                 .orElseThrow(() -> loi(HttpStatus.NOT_FOUND, "Không tìm thấy cuộc họp"));
         if (!phanCongXuLyKeHoachService.laThuKyThamGia(cuocHopId, thuKyId)
+                && !phanCongXuLyKeHoachService.laThuKyDuocBanGiaoHoSo(cuocHop, thuKyId)
                 && !ThaoTacCuocHop.laNguoiChuTri(cuocHop, thuKyId)
                 && !ThaoTacCuocHop.laNguoiDeXuat(cuocHop, thuKyId)) {
             throw loi(
@@ -708,6 +709,16 @@ public class ThanhVienCuocHopService {
                 cuocHop.getThoiGianKetThucThucTe());
     }
 
+    boolean quanLyHoSo(Integer id, Integer nguoi) {
+        return cuocHopRepository.findById(id)
+                .map(hop -> phanCongXuLyKeHoachService.quanLyHoSo(hop, nguoi))
+                .orElse(false);
+    }
+
+    boolean duocNhanVanBan(CuocHop hop, Integer nguoi, String lichSu) {
+        return phanCongXuLyKeHoachService.duocNhanVanBan(hop, nguoi, lichSu);
+    }
+
     static boolean coLoiMoiHopLe(ThanhVienCuocHop thanhVien) {
         return thanhVien != null
                 && ("DA_XAC_NHAN".equals(thanhVien.getTrangThaiMoi())
@@ -889,4 +900,3 @@ public class ThanhVienCuocHopService {
         return null;
     }
 }
-

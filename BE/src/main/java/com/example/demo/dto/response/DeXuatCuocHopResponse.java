@@ -53,7 +53,8 @@ public record DeXuatCuocHopResponse(
         Integer coMatKhiBatDau,
         String lyDoBatDauThieu,
         Integer nguoiBatDauId,
-        ThongTinThuMoiDaDuyet.DuLieu thongTinThuMoi) {
+        ThongTinThuMoiDaDuyet.DuLieu thongTinThuMoi,
+        boolean duocQuanLyHoSo) {
     public record PhanHoiKeHoach(
             Integer yeuCauPheDuyetId,
             String trangThai,

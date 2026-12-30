@@ -104,7 +104,7 @@ public class TaiLieuKetLuanService {
             Integer cuocHopId,
             Integer nguoiDangNhapId) {
 
-        ketLuanCuocHopService.timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
+        if (!ketLuanCuocHopService.duocDocTepGoc(cuocHopId, nguoiDangNhapId)) return List.of();
 
         List<TaiLieuKetLuanResponse> ketQua = new ArrayList<>();
         for (TaiLieuCuocHop taiLieu : taiLieuCuocHopRepository
@@ -124,7 +124,9 @@ public class TaiLieuKetLuanService {
             Integer taiLieuId,
             Integer nguoiDangNhapId) {
 
-        ketLuanCuocHopService.timKetLuanDuocXem(cuocHopId, nguoiDangNhapId);
+        if (!ketLuanCuocHopService.duocDocTepGoc(cuocHopId, nguoiDangNhapId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tệp thuộc phiên bản gốc");
+        }
 
         if (taiLieuId == null || taiLieuId <= 0) {
             throw new ResponseStatusException(

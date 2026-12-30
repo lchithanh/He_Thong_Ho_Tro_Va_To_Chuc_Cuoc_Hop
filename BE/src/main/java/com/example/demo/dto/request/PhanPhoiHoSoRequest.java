@@ -8,5 +8,7 @@ public record PhanPhoiHoSoRequest(
         boolean email,
         Set<String> tep,
         int banBienBan,
-        int banKetLuan) {
+        int banKetLuan,
+        Set<String> vanBan,
+        boolean thuHoi) {
 }

@@ -312,7 +312,7 @@ public class QuyTrinhKetLuanService {
                         "KET_LUAN_DA_PHAT_HANH",
                         "Kết luận cuộc họp đã được phát hành",
                         ketLuan.getTieuDe(),
-                        capNhatRealtime.nguoiDocVanBan(cuocHop));
+                        capNhatRealtime.nguoiQuanLyVanBan(cuocHop));
 
         capNhatRealtime.baoCuocHop(cuocHop, nguoiDangNhapId);
         return ketLuan;
