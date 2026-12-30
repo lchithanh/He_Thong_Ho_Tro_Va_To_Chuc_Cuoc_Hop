@@ -226,10 +226,10 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao 
                   >
                     Mở hồ sơ<span className="sr-only"> {hop.tieuDe || `cuộc họp #${hop.id}`}</span>
                   </a>
+                  <CongCuHoSo hop={hop} token={token} moRong={mo === hop.id} />
                   {mo === hop.id && (
                     <div className="w-full space-y-3">
                       <DongHoSoCuocHop key={hop.id} cuocHopId={hop.id} token={token} />
-                      <CongCuHoSo hop={hop} token={token} />
                       <KhoTaiLieuSauHop hop={hop.id} token={token} />
                     </div>
                   )}

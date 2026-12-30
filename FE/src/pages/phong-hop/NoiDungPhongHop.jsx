@@ -110,6 +110,8 @@ export default function NoiDungPhongHop({
               cuocHopId={cuocHopId}
               token={token}
               chiKeHoach={false}
+              duocXuatHoSo={laNguoiDieuHanh}
+              tieuDeCuocHop={hop.tieuDe}
               hienTongHopSauHop={hop.trangThai === 'DA_KET_THUC'}
               onQuanLyHoSo={
                 laNguoiDieuHanh && onMoHoSo

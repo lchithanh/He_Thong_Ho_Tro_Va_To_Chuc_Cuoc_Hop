@@ -1,3 +1,5 @@
+import CongCuHoSo from '../sau-hop/CongCuHoSo.jsx'
+import { vanBanHienHanh } from '../tham-du/khoTaiLieu.js'
 import { LOP_KHUNG, LOP_PHU } from './hienThiTep.js'
 import { DINH_DANG, LOP_CHON } from './hienThiTep.js'
 import { LOP_CHUA_CHON, LOP_O_NHAP } from './hienThiTep.js'
@@ -35,12 +37,15 @@ export default function HoSoTaiLieuPhongHop({
   token,
   onQuanLyHoSo,
   hienTongHopSauHop = false,
+  duocXuatHoSo = false,
+  tieuDeCuocHop,
   chiKeHoach = false,
 }) {
   const phienDongBo = useDongBoDuLieu()
   const [nhomTaiLieu, setNhom] = useState('keHoach')
   const nhom = chiKeHoach ? 'keHoach' : nhomTaiLieu
   const [hoSo, setHoSo] = useState(null)
+  const vanBan = hoSo ? vanBanHienHanh(hoSo).map(([ma]) => ma) : []
   const [loiTai, setLoiTai] = useState('')
   const [thongBaoChiaSe, setThongBaoChiaSe] = useState(null)
   const [dangTaiLen, setDangTaiLen] = useState(false)
@@ -161,6 +166,19 @@ export default function HoSoTaiLieuPhongHop({
         <p role="status" className={LOP_PHU}>
           Đang tải hồ sơ cuộc họp…
         </p>
+      )}
+      {hoSo && hienTongHopSauHop && duocXuatHoSo && (
+        <CongCuHoSo
+          token={token}
+          moRong={false}
+          hop={{
+            id: cuocHopId,
+            tieuDe: tieuDeCuocHop,
+            dieuHanh: duocXuatHoSo,
+            coBienBan: vanBan.includes('bien-ban'),
+            coKetLuan: vanBan.includes('ket-luan'),
+          }}
+        />
       )}
       {hoSo && hienTongHopSauHop && nhom === 'keHoach' && (
         <>
