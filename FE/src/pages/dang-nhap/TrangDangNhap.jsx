@@ -1,7 +1,21 @@
 import CalendarDays from 'lucide-react/dist/esm/icons/calendar-days.mjs'
 import ShieldCheck from 'lucide-react/dist/esm/icons/shield-check.mjs'
 
+import useTrangThaiMayChu from './useTrangThaiMayChu.js'
+import TrangThaiMayChu from './TrangThaiMayChu.jsx'
+
 export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
+  const { trangThai, thuLai } = useTrangThaiMayChu()
+  const sanSang = trangThai === 'SAN_SANG'
+
+  function guiDangNhap(event) {
+    if (!sanSang || dangGui) {
+      event.preventDefault()
+      return
+    }
+    xuLyDangNhap(event)
+  }
+
   return (
     <main className="min-h-[var(--chieu-cao-khong-gian)] bg-[#eef3f8] p-4 sm:p-6 lg:grid lg:place-items-center">
       <div className="mx-auto grid min-h-[min(720px,calc(100vh-3rem))] w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.12)] lg:grid-cols-[1.08fr_0.92fr]">
@@ -72,7 +86,8 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
             >
               Đăng nhập dành cho khách mời
             </a>
-            <form onSubmit={xuLyDangNhap} className="space-y-5">
+            <TrangThaiMayChu trangThai={trangThai} thuLai={thuLai} />
+            <form onSubmit={guiDangNhap} className="space-y-5">
               <label className="block text-sm font-semibold text-slate-800">
                 Tên đăng nhập hoặc email
                 <input
@@ -98,7 +113,7 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
 
               <button
                 type="submit"
-                disabled={dangGui}
+                disabled={dangGui || !sanSang}
                 className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {dangGui ? 'Đang đăng nhập…' : 'Đăng nhập'}
@@ -110,3 +125,4 @@ export default function TrangDangNhap({ loi, dangGui, xuLyDangNhap }) {
     </main>
   )
 }
+

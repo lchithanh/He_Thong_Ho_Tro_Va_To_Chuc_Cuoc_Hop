@@ -98,6 +98,7 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         HttpMethod.GET,
                                         "/ws",
+                                        "/api/health",
                                         "/api/loi-moi-khach/danh-sach",
                                         "/api/loi-moi-khach/cap-nhat",
                                         "/api/loi-moi-khach",

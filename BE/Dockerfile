@@ -24,4 +24,4 @@ COPY --from=build /app/target/BE-*.jar app.jar
 
 EXPOSE 10000
 
-ENTRYPOINT ["java", "-Xms64m", "-Xmx256m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xms64m", "-Xmx256m", "-XX:+UseSerialGC", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
