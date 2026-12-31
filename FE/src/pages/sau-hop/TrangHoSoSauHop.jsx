@@ -68,8 +68,13 @@ export default function HoSoSauHop({ token, nguoiDung, onMoVanBan, dichThongBao,
               </div>
               <button type="button" onClick={() => mo(hop.id)}
                 className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white">Mở hồ sơ</button>
-              <CongCuHoSo hop={hop} token={token} thaoTacNhanh />
-            </li>
+{hop.dieuHanh && (
+  <CongCuHoSo
+    hop={hop}
+    token={token}
+    thaoTacNhanh
+  />
+)}            </li>
           ))}
         </ul>}
       </PhanTrangCuocHop>

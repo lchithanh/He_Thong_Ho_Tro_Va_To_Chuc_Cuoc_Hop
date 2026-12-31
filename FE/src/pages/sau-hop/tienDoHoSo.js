@@ -1,7 +1,9 @@
 import { VAN_BAN } from './phanPhoi.js'
 
 export function chuaPhanPhoi(vb) {
-  return vb.trangThai === 'DA_PHAT_HANH' && vb.daCap === 0
+  return vb.trangThai === 'DA_PHAT_HANH'
+    && vb.tong > 0
+    && vb.daCap === 0
 }
 
 export function moTa(vb) {

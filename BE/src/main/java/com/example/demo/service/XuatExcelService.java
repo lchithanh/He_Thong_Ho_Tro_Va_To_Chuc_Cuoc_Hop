@@ -23,9 +23,20 @@ final class XuatExcelService {
         List<TepPhanPhoi.Dong> vangMat = new ArrayList<>();
         List<TepPhanPhoi.Dong> chuaDiemDanh = new ArrayList<>();
         for (TepPhanPhoi.Dong nguoi : danhSach) {
-            if ("CO_MAT".equals(nguoi.trangThai())) coMat.add(nguoi);
-            else if ("VANG_MAT".equals(nguoi.trangThai())) vangMat.add(nguoi);
-            else chuaDiemDanh.add(nguoi);
+
+            String trangThai = nguoi.trangThai();
+
+            if ("CO_MAT".equals(trangThai)) {
+                coMat.add(nguoi);
+
+            } else if ("VANG_MAT".equals(trangThai)
+                    || "VANG_CO_BAO_TRUOC".equals(trangThai)) {
+
+                vangMat.add(nguoi);
+
+            } else {
+                chuaDiemDanh.add(nguoi);
+            }
         }
         try (Workbook excel = new XSSFWorkbook();
                 ByteArrayOutputStream tep = new ByteArrayOutputStream()) {
@@ -67,10 +78,34 @@ final class XuatExcelService {
         else themDong(sheet, dam, "STT", "Họ tên", "Thành phần", "Điểm danh");
 
         int stt = 1;
+
         for (TepPhanPhoi.Dong nguoi : ds) {
-            if (quanLy) themDong(sheet, null, String.valueOf(stt), nguoi.ten(), nguoi.loai(),
-                    nguoi.donVi(), nguoi.chucVu(), ten);
-            else themDong(sheet, null, String.valueOf(stt), nguoi.ten(), nguoi.loai(), ten);
+
+            String trangThai = ten;
+
+            if ("VANG_CO_BAO_TRUOC".equals(nguoi.trangThai())) {
+                trangThai = "Vắng có báo trước";
+            }
+
+            if (quanLy) {
+
+                themDong(sheet, null,
+                        String.valueOf(stt),
+                        nguoi.ten(),
+                        nguoi.loai(),
+                        nguoi.donVi(),
+                        nguoi.chucVu(),
+                        trangThai);
+
+            } else {
+
+                themDong(sheet, null,
+                        String.valueOf(stt),
+                        nguoi.ten(),
+                        nguoi.loai(),
+                        trangThai);
+            }
+
             stt++;
         }
     }

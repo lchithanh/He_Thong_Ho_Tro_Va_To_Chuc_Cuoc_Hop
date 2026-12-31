@@ -203,7 +203,10 @@ public class GhiChuCuocHopService {
         for (ThanhVienCuocHop tv : thanhVien) {
 
             String hoTen = tv.getNguoiDung().getHoTen();
-
+            if ("TU_CHOI".equals(tv.getTrangThaiMoi())) {
+                vangMat.add(hoTen + " (Vắng có báo trước)");
+                continue;
+            }
             String trangThai = tv.getTrangThaiThamDu();
 
             if ("CO_MAT".equals(trangThai)) {
@@ -245,6 +248,10 @@ public class GhiChuCuocHopService {
 
             hoTen += " (Khách mời)";
 
+            if ("TU_CHOI".equals(khach.getTrangThaiMoi())) {
+                vangMat.add(hoTen + " (Vắng có báo trước)");
+                continue;
+            }
             String trangThai = khach.getTrangThaiThamDu();
 
             if ("CO_MAT".equals(trangThai)) {
@@ -461,9 +468,9 @@ public class GhiChuCuocHopService {
         List<ThanhVienCuocHop> ketQua = new ArrayList<>();
         for (ThanhVienCuocHop thanhVien :
                 thanhVienRepository.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(cuocHopId)) {
-            if (List.of("TU_CHOI", "DA_HUY").contains(thanhVien.getTrangThaiMoi())) {
-                continue;
-            }
+        	if ("DA_HUY".equals(thanhVien.getTrangThaiMoi())) {
+        	    continue;
+        	}
             ketQua.add(thanhVien);
         }
         return Collections.unmodifiableList(ketQua);
@@ -508,10 +515,9 @@ public class GhiChuCuocHopService {
         for (KhachMoiCuocHop khach :
                 khachMoiRepository.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(
                         cuocHopId)) {
-            if ("TU_CHOI".equals(khach.getTrangThaiMoi())
-                    || "DA_HUY".equals(khach.getTrangThaiMoi())) {
-                continue;
-            }
+        	if ("DA_HUY".equals(khach.getTrangThaiMoi())) {
+        	    continue;
+        	}
             ketQua.add(khach);
         }
         return Collections.unmodifiableList(ketQua);

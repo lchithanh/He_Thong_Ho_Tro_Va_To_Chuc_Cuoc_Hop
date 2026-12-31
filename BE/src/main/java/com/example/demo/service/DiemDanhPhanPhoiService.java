@@ -69,19 +69,69 @@ public class DiemDanhPhanPhoiService {
     }
 
     private List<TepPhanPhoi.Dong> layDanhSach(int hopId) {
+
         List<TepPhanPhoi.Dong> ds = new ArrayList<>();
-        for (ThanhVienCuocHop tv : thanhVien.findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)) {
-            if (!ThanhVienCuocHopService.coLoiMoiHopLe(tv) || tv.getNguoiDung() == null) continue;
-            String donVi = tv.getNguoiDung().getPhongBan() == null ? "" : tv.getNguoiDung().getPhongBan().getTenPhongBan();
-            ds.add(new TepPhanPhoi.Dong(tv.getNguoiDung().getHoTen(), "Nội bộ",
-                    tv.getTrangThaiThamDu(), donVi, tv.getNguoiDung().getChucVu()));
+
+        // 1. Thành viên nội bộ
+        for (ThanhVienCuocHop tv : thanhVien
+                .findByCuocHop_CuocHopIdOrderById_NguoiDungIdAsc(hopId)) {
+
+            boolean tuChoi = "TU_CHOI".equals(tv.getTrangThaiMoi());
+
+            if (tv.getNguoiDung() == null) {
+                continue;
+            }
+
+            if (!ThanhVienCuocHopService.coLoiMoiHopLe(tv)
+                    && !tuChoi) {
+                continue;
+            }
+
+            String trangThai = tv.getTrangThaiThamDu();
+
+            if (tuChoi) {
+                trangThai = "VANG_CO_BAO_TRUOC";
+            }
+
+            String donVi = "";
+
+            if (tv.getNguoiDung().getPhongBan() != null) {
+                donVi = tv.getNguoiDung()
+                        .getPhongBan()
+                        .getTenPhongBan();
+            }
+
+            ds.add(new TepPhanPhoi.Dong(
+                    tv.getNguoiDung().getHoTen(),
+                    "Nội bộ",
+                    trangThai,
+                    donVi,
+                    tv.getNguoiDung().getChucVu()));
         }
-        for (KhachMoiCuocHop khach : khachMoi.findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hopId)) {
-            if (khach.getKhachMoi() == null) continue;
-            if ("TU_CHOI".equals(khach.getTrangThaiMoi()) || "DA_HUY".equals(khach.getTrangThaiMoi())) continue;
-            ds.add(new TepPhanPhoi.Dong(khach.getKhachMoi().getHoTen(), "Khách mời",
-                    khach.getTrangThaiThamDu(), khach.getKhachMoi().getDonViCongTac(), khach.getKhachMoi().getChucVu()));
+
+        // 2. Khách mời bên ngoài
+        for (KhachMoiCuocHop khach : khachMoi
+                .findByCuocHop_CuocHopIdOrderByNgayMoiDescKhachMoiCuocHopIdDesc(hopId)) {
+
+            if (khach.getKhachMoi() == null
+                    || "DA_HUY".equals(khach.getTrangThaiMoi())) {
+                continue;
+            }
+
+            String trangThai = khach.getTrangThaiThamDu();
+
+            if ("TU_CHOI".equals(khach.getTrangThaiMoi())) {
+                trangThai = "VANG_CO_BAO_TRUOC";
+            }
+
+            ds.add(new TepPhanPhoi.Dong(
+                    khach.getKhachMoi().getHoTen(),
+                    "Khách mời",
+                    trangThai,
+                    khach.getKhachMoi().getDonViCongTac(),
+                    khach.getKhachMoi().getChucVu()));
         }
+
         return ds;
     }
 

@@ -1,4 +1,3 @@
-import TaiZipPhanPhoi from '../sau-hop/TaiZipPhanPhoi.jsx'
 import { TEN_HINH_THUC } from '../../utils/nhanCuocHop.js'
 import DieuHuongVanBan from './DieuHuongVanBan.jsx'
 import { taoUrl } from '../../layouts/dieuHuongUrl.js'
@@ -208,12 +207,7 @@ export function DanhSachVanBanDaPhatHanh({ token, loai, cuocHopDich }) {
                           {dangXem ? 'Đóng chi tiết' : `Xem ${tenVietThuong}`}
                         </button>
 
-                        {vanBan.cuocHopId && vanBan.hieuLuc?.duocTaiZip && (
-                          <TaiZipPhanPhoi
-                            id={vanBan.cuocHopId}
-                            token={token}
-                          />
-                        )}
+                        
                       </td>
                     </tr>
                     {dangXem && (
