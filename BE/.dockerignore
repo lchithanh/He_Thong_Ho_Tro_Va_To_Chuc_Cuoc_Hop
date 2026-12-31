@@ -1,0 +1,12 @@
+target/
+uploads/
+.git/
+.settings/
+.classpath
+.project
+.env
+.env.*
+*.log
+*.sql
+*.jks
+*.p12
