@@ -63,4 +63,34 @@ class XuatVanBanServiceTest {
             assertEquals("Đơn vị A", excel.getSheetAt(0).getRow(3).getCell(3).getStringCellValue());
         }
     }
+
+    @Test
+    void haiMauHanhChinhCoBangKyVaLeDoan() throws Exception {
+        for (boolean ketLuan : List.of(false, true)) {
+            var tt = new XuatVanBanRequest.TheThuc("Cơ quan chủ quản", ketLuan ? "02/TB-HC" : "05/BB-HĐ",
+                    "Trần Thị Bình", "Hà Nội", "Chánh văn phòng", "- Phòng Hành chính;\n- Lưu: VT.");
+            var yeuCau = new XuatVanBanRequest(ketLuan ? "Kết luận cuộc họp" : "Biên bản cuộc họp",
+                    "Triển khai kế hoạch chuyển đổi số năm 2027", "I. NỘI DUNG\nThống nhất triển khai hệ thống quản lý cuộc họp điện tử trong quý I năm 2027.",
+                    "Bản nháp", "Phòng Hành chính", "Nguyễn Văn An", "ngày 05 tháng 01 năm 2027", null, tt);
+            byte[] docx = service.taoBanSao(yeuCau, "docx");
+            byte[] pdf = service.taoBanSao(yeuCau, "pdf");
+            try (var word = new XWPFDocument(new ByteArrayInputStream(docx))) {
+                assertEquals(2, word.getTables().size());
+                assertTrue(word.getTables().getFirst().getText().contains(tt.soKyHieu()));
+                var ky = word.getTables().getLast().getRow(0);
+                assertEquals(2, ky.getTableCells().size());
+                assertTrue(ky.getCell(0).getText().contains(ketLuan ? "Nơi nhận" : tt.thuKy()));
+                assertTrue(ky.getCell(1).getText().contains("Nguyễn Văn An"));
+                assertTrue(word.getParagraphs().stream().anyMatch(p -> p.getIndentationFirstLine() == 567));
+            }
+            var reader = new PdfReader(pdf);
+            try {
+                String trang = new PdfTextExtractor(reader).getTextFromPage(1);
+                assertTrue(trang.contains(ketLuan ? "THÔNG BÁO" : "BIÊN BẢN"));
+                assertTrue(trang.contains("Nguyễn Văn An"));
+            } finally {
+                reader.close();
+            }
+        }
+    }
 }

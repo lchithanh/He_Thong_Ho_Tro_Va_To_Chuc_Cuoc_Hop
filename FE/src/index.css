@@ -118,3 +118,34 @@ button:enabled {
     height: max(340px, calc(var(--chieu-cao-khong-gian) - 270px));
   }
 }
+
+/* Theo chiều rộng trang A4 thu nhỏ: trên/dưới 20, trái 30, phải 15 mm. */
+.giay-a4 .noi-dung-giay-a4 {
+  padding: 9.524cqi 7.143cqi 9.524cqi 14.286cqi;
+  line-height: 1.25;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+
+.em-than-van-ban p,
+.em-soan-a4 > div {
+  text-indent: 1cm;
+  text-align: justify;
+  margin-bottom: 5pt;
+}
+
+.em-than-van-ban p {
+  text-indent: 4.762cqi;
+}
+
+.em-than-van-ban p[style*="center"],
+.em-than-van-ban p[style*="right"],
+.em-soan-a4 > div[style*="center"],
+.em-soan-a4 > div[style*="right"] {
+  text-indent: 0;
+}
+
+.em-than-van-ban p:has(> span[style*="bold"]:only-child),
+.em-soan-a4 > div:has(> b:only-child) {
+  text-indent: 0;
+}

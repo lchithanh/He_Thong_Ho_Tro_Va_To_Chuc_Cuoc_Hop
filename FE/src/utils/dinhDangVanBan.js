@@ -1,6 +1,6 @@
 // Chỉ lưu văn bản và ký hiệu định dạng, không lưu HTML do người dùng cung cấp.
 export function tachDong(dong) {
-  const can = /^\[(center|right|justify)\] /.exec(dong)
+  const can = /^\[(left|center|right|justify)\] /.exec(dong)
   const noiDung = dong.slice(can?.[0].length ?? 0)
   const mau = /\[fmt:([bius]{1,4})\](.*?)\[\/fmt\]|\*\*([^*]+)\*\*|(?<![\p{L}\p{N}])_([^_]+)_(?![\p{L}\p{N}])|~~([^~]+)~~/gu
   const doan = []
@@ -20,7 +20,7 @@ export function taoTrang(o, vanBan) {
   for (const dong of vanBan.split(/\r?\n/)) {
     const div = document.createElement('div')
     const { can, doan } = tachDong(dong)
-    div.style.textAlign = can || 'left'
+    if (can) div.style.textAlign = can
     for (const { text, kieu } of doan) {
       let node = document.createTextNode(text)
       for (const tag of kieu) {
@@ -67,6 +67,6 @@ export function docTrang(o) {
   }
   for (const node of o.childNodes) doc(node)
   return dong.map(({ can, text }) =>
-    ['center', 'right', 'justify'].includes(can) ? '[' + can + '] ' + text : text,
+    ['left', 'center', 'right', 'justify'].includes(can) ? '[' + can + '] ' + text : text,
   ).join('\n')
 }

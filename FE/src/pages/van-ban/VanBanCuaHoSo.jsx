@@ -208,6 +208,7 @@ export default function VanBanCuaHoSo({
           tieuDe={vanBan.hieuLuc?.tieuDe ?? vanBan.tieuDe}
           trangThai={nhanHieuLuc(vanBan, TEN_TRANG_THAI[vanBan.trangThai] || vanBan.trangThai)}
           tenNguoiKy={tenChuTri}
+          tenThuKy={tenThuKy}
           ngayPhatHanh={vanBan.hieuLuc?.lichSu?.at(-1)?.thoiDiem ?? vanBan.ngayPhatHanh}
           noiDung={
             vanBan.hieuLuc

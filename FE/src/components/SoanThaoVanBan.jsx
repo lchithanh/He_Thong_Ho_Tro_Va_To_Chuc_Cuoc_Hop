@@ -175,9 +175,9 @@ export default function SoanThaoVanBan({ nhan, oNhap, onDinhDang, ...textareaPro
         <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-1.5 phong-toi:border-phong-vien phong-toi:bg-phong-mat-noi">
           {['noiDungChinhThuc', 'noiDung'].includes(textareaProps.name) && (
             <button type="button" className="rounded bg-teal-700 px-3 py-2 text-sm font-semibold text-white"
-              onClick={() => setMo(true)}>Soạn thảo trực quan</button>
+              onClick={() => setMo(true)}>Soạn thảo trực quan · A4</button>
           )}
-          {mo && <SoanThaoTrucQuan textarea={textarea} nhan={nhan} onDong={() => setMo(false)}
+          {mo && <SoanThaoTrucQuan bienBan={textareaProps.name === 'noiDungChinhThuc'} textarea={textarea} nhan={nhan} onDong={() => setMo(false)}
             onApDung={(o) => {
               if (xemTruoc !== null) setXemTruoc(o.value)
               onDinhDang?.(o.form)

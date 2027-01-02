@@ -8,7 +8,7 @@ export async function taoBanSao(mau, kieu, token) {
     if (giaTri != null && giaTri !== '') thongTin.push([String(nhan), String(giaTri)])
   }
   const ngay = mau.ngayPhatHanh ? new Date(mau.ngayPhatHanh) : null
-  const ngayPhatHanh = ngay && !Number.isNaN(ngay.getTime()) ? ngay.toLocaleDateString('vi-VN') : ''
+  const ngayPhatHanh = ngay && !Number.isNaN(ngay.getTime()) ? 'ngày ' + ngay.getDate() + ' tháng ' + (ngay.getMonth() + 1) + ' năm ' + ngay.getFullYear() : ''
   const { data } = await apiClient.post('/api/xuat-van-ban/' + kieu,
     { ...mau, thongTin, ngayPhatHanh }, {
       token, responseType: 'blob', dongBo: false,

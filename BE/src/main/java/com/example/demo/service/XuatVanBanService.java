@@ -13,65 +13,102 @@ import org.springframework.web.server.ResponseStatusException;
 /** Chuẩn bị nội dung chung cho Word và PDF. Không phát hành hoặc ký văn bản. */
 @Service
 public class XuatVanBanService {
-    private static final Pattern CAN_LE = Pattern.compile("^\\[(center|right|justify)\\] ");
+    private static final Pattern CAN_LE = Pattern.compile("^\\[(left|center|right|justify)\\] ");
     private static final Pattern DINH_DANG = Pattern.compile(
             "\\[fmt:([bius]{1,4})\\](.*?)\\[/fmt\\]|\\*\\*([^*]+)\\*\\*|(?<![\\p{L}\\p{N}])_([^_]+)_(?![\\p{L}\\p{N}])|~~([^~]+)~~");
 
     record Doan(String noiDung, String kieu) {}
-    record Dong(String canLe, List<Doan> doan) {}
+    record Dong(String canLe, List<Doan> doan, int coChu, boolean luiDau) {}
+    record HaiCot(List<Dong> trai, List<Dong> phai) {}
+    record BanIn(HaiCot dau, List<Dong> than, HaiCot ky, String trangThai) {}
 
     public byte[] taoBanSao(XuatVanBanRequest mau, String kieu) {
-        List<Dong> danhSach = chuanBiNoiDung(mau);
-        if ("docx".equals(kieu)) return XuatWordService.taoTep(danhSach);
-        if ("pdf".equals(kieu)) return XuatPdfService.taoTep(danhSach);
+        BanIn ban = chuanBiNoiDung(mau);
+        if ("docx".equals(kieu)) return XuatWordService.taoTep(ban);
+        if ("pdf".equals(kieu)) return XuatPdfService.taoTep(ban);
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Định dạng xuất không được hỗ trợ.");
     }
 
-    List<Dong> chuanBiNoiDung(XuatVanBanRequest mau) {
-        List<Dong> danhSach = new ArrayList<>();
-        String loai = text(mau.tenLoai()).toUpperCase(Locale.ROOT);
-        if (loai.isBlank()) loai = "VĂN BẢN CUỘC HỌP";
+    private BanIn chuanBiNoiDung(XuatVanBanRequest mau) {
+        boolean ketLuan = text(mau.tenLoai()).toLowerCase(Locale.ROOT).contains("kết luận");
+        var tt = mau.theThuc() != null ? mau.theThuc()
+                : new XuatVanBanRequest.TheThuc("", "", "", "", "", "");
+        String loai = ketLuan ? "THÔNG BÁO" : "BIÊN BẢN";
+        String ten = text(mau.tieuDe()).replaceFirst("(?iu)^Biên bản cuộc họp:\\s*", "");
         String noiDung = text(mau.noiDung()).strip();
-        String[] cacDong = noiDung.split("\\R", -1);
-        boolean coTieuDe = cacDong[0].strip().equalsIgnoreCase(loai);
-
-        danhSach.add(dong("BẢN SAO NỘI DUNG · " + text(mau.trangThai()), "center", ""));
-        if (!text(mau.tenCoQuan()).isBlank()) {
-            danhSach.add(dong(mau.tenCoQuan().toUpperCase(Locale.ROOT), "center", "b"));
+        // Bỏ đúng các nhãn do mẫu AI cũ thêm vào, giữ nguyên nội dung người dùng.
+        if (!ketLuan) {
+            noiDung = noiDung.replaceFirst("(?iu)^BIÊN BẢN CUỘC HỌP\\R", "")
+                    .replaceFirst("(?iu)(?:IV\\. XÁC NHẬN\\R)?Chủ trì cuộc họp\\h+Thư ký cuộc họp$", "").strip();
         }
-        danhSach.add(dong("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "center", "b"));
-        danhSach.add(dong("Độc lập - Tự do - Hạnh phúc", "center", "b"));
-        if (!text(mau.ngayPhatHanh()).isBlank()) {
-            danhSach.add(dong("Ngày phát hành: " + mau.ngayPhatHanh(), "center", ""));
-        }
-        if (!coTieuDe) {
-            danhSach.add(dong(loai, "center", "b"));
-            if (!text(mau.tieuDe()).isBlank() && !loai.equalsIgnoreCase(mau.tieuDe().strip())) {
-                danhSach.add(dong(mau.tieuDe(), "center", "b"));
-            }
-        }
+        var than = new ArrayList<Dong>();
+        than.add(giua(loai, "b", 14));
+        if (!ten.isBlank() && !ten.equalsIgnoreCase(loai)) than.add(giua(ten, "b", 14));
         if (mau.thongTin() != null) {
-            for (List<String> muc : mau.thongTin()) {
+            for (var muc : mau.thongTin()) {
                 if (muc != null && muc.size() == 2 && !text(muc.get(1)).isBlank()) {
-                    danhSach.add(dong(text(muc.get(0)) + ": " + muc.get(1), "left", ""));
+                    than.add(dong(text(muc.get(0)) + ": " + muc.get(1), "left", ""));
                 }
             }
         }
-        for (int i = 0; i < cacDong.length; i++) {
-            danhSach.add(tachDong(cacDong[i], coTieuDe && i == 0));
+        String[] dong = noiDung.split("\\R", -1);
+        for (int i = 0; i < dong.length; i++) {
+            String cau = dong[i];
+            if (i == 0 && (cau.equalsIgnoreCase(loai) || cau.equalsIgnoreCase(ten))) continue;
+            boolean muc = (cau.startsWith("**") && cau.endsWith("**")) || cau.matches("^[IVX]+\\. .+") || cau.startsWith("## ");
+            than.add(tachDong(cau.replaceFirst("^## ", ""), muc));
         }
-        if (!noiDung.matches("(?is).*Chủ trì cuộc họp\\s+Thư ký cuộc họp.*")) {
-            danhSach.add(dong("Chủ trì cuộc họp (vị trí ký)", "right", "b"));
-            if (!text(mau.tenNguoiKy()).isBlank()) {
-                danhSach.add(dong(mau.tenNguoiKy(), "right", ""));
+        return new BanIn(dauTrang(mau, tt, ketLuan), than, chuKy(mau, tt, ketLuan),
+                "BẢN SAO NỘI DUNG · " + text(mau.trangThai()));
+    }
+
+    private HaiCot dauTrang(XuatVanBanRequest mau, XuatVanBanRequest.TheThuc tt, boolean ketLuan) {
+        String so = macDinh(tt.soKyHieu(), ketLuan ? "…/TB-…" : "…/BB-…");
+        var trai = List.of(
+                giua(macDinh(tt.chuQuan(), "TÊN CƠ QUAN CHỦ QUẢN").toUpperCase(Locale.ROOT), "", 12),
+                giua(macDinh(mau.tenCoQuan(), "TÊN CƠ QUAN, ĐƠN VỊ").toUpperCase(Locale.ROOT), "b", 12),
+                giua("Số: " + so, "", 13));
+        var phai = new ArrayList<Dong>();
+        phai.add(giua("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "b", 12));
+        phai.add(giua("Độc lập - Tự do - Hạnh phúc", "bu", 13));
+        if (ketLuan) {
+            String ngay = macDinh(mau.ngayPhatHanh(), "ngày … tháng … năm …");
+            phai.add(giua(macDinh(tt.diaDanh(), "…") + ", " + ngay, "i", 13));
+        }
+        return new HaiCot(trai, phai);
+    }
+
+    private HaiCot chuKy(XuatVanBanRequest mau, XuatVanBanRequest.TheThuc tt, boolean ketLuan) {
+        var trai = new ArrayList<Dong>();
+        if (ketLuan) {
+            trai.add(dong("Nơi nhận:", "left", "bi"));
+            for (String noi : macDinh(tt.noiNhan(), "- Như trên;\n- Lưu: VT, …").split("\\R")) {
+                trai.add(dong(noi, "left", ""));
             }
+        } else {
+            trai.addAll(oKy("THƯ KÝ", tt.thuKy()));
         }
-        return danhSach;
+        String chucDanh = ketLuan ? macDinh(tt.chucDanh(), "CHỨC DANH NGƯỜI KÝ") : "CHỦ TRÌ";
+        return new HaiCot(trai, oKy(chucDanh, mau.tenNguoiKy()));
+    }
+
+    private List<Dong> oKy(String chucDanh, String ten) {
+        return List.of(giua(chucDanh.toUpperCase(Locale.ROOT), "b", 13),
+                giua("(Ký, ghi rõ họ tên)", "i", 12), giua(" ", "", 13), giua(" ", "", 13),
+                giua(macDinh(ten, "…"), "b", 13));
+    }
+
+    private String macDinh(String giaTri, String thayThe) {
+        return text(giaTri).isBlank() ? thayThe : giaTri.strip();
+    }
+
+    private Dong giua(String chu, String kieu, int coChu) {
+        return new Dong("center", List.of(new Doan(chu, kieu)), coChu, false);
     }
 
     Dong tachDong(String noiDung, boolean tieuDe) {
         Matcher can = CAN_LE.matcher(noiDung);
-        String canLe = tieuDe ? "center" : "left";
+        String canLe = tieuDe ? "left" : "justify";
         if (can.find()) {
             canLe = can.group(1);
             noiDung = noiDung.substring(can.end());
@@ -102,11 +139,11 @@ public class XuatVanBanService {
         if (viTri < noiDung.length() || ds.isEmpty()) {
             ds.add(new Doan(noiDung.substring(viTri), tieuDe ? "b" : ""));
         }
-        return new Dong(canLe, ds);
+        return new Dong(canLe, ds, 13, !tieuDe && canLe.equals("justify"));
     }
 
     private Dong dong(String chu, String canLe, String kieu) {
-        return new Dong(canLe, List.of(new Doan(chu, kieu)));
+        return new Dong(canLe, List.of(new Doan(chu, kieu)), 13, false);
     }
 
     private String text(String chu) {

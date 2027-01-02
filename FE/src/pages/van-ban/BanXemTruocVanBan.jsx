@@ -1,3 +1,4 @@
+import { DauVanBan, CuoiVanBan, TuyChinhBanSao } from './TheThuc.jsx'
 import { NoiDungSoanThao } from '../../components/SoanThaoVanBan.jsx'
 import { useState } from 'react'
 
@@ -10,10 +11,21 @@ export default function BanXemTruocVanBan({
   thongTin = [],
   tenCoQuan = import.meta.env.VITE_TEN_CO_QUAN,
   tenNguoiKy,
+  tenThuKy,
   ngayPhatHanh,
   cheDoDoc = false,
   vanBanDaPhatHanh = false,
 }) {
+  const ketLuan = /kết luận/i.test(tenLoai)
+  const [tuyChinh, setTuyChinh] = useState({})
+  const mau = {
+    chuQuan: import.meta.env.VITE_CO_QUAN_CHU_QUAN,
+    coQuan: tenCoQuan,
+    diaDanh: import.meta.env.VITE_DIA_DANH_VAN_BAN,
+    thuKy: tenThuKy,
+    nguoiKy: ketLuan ? '' : tenNguoiKy,
+    ...tuyChinh,
+  }
   const [dangXuat, setDangXuat] = useState(false)
   const [loiXuat, setLoiXuat] = useState(false)
   async function xuat(kieu) {
@@ -23,7 +35,24 @@ export default function BanXemTruocVanBan({
     try {
       const { taoBanSao } = await import('../thu-ky/xuatVanBan.js')
       const blob = await taoBanSao(
-        { tenLoai, tieuDe, noiDung, trangThai, tenCoQuan, tenNguoiKy, ngayPhatHanh, thongTin },
+        {
+          tenLoai,
+          tieuDe,
+          noiDung,
+          trangThai,
+          tenCoQuan: mau.coQuan,
+          tenNguoiKy: mau.nguoiKy,
+          ngayPhatHanh,
+          thongTin,
+          theThuc: {
+            chuQuan: mau.chuQuan,
+            thuKy: mau.thuKy,
+            soKyHieu: mau.soKyHieu,
+            diaDanh: mau.diaDanh,
+            chucDanh: mau.chucDanh,
+            noiNhan: mau.noiNhan,
+          },
+        },
         kieu,
         token,
       )
@@ -40,16 +69,25 @@ export default function BanXemTruocVanBan({
   }
   const [hienViTriDau, setHienViTriDau] = useState(false)
   const [xemA4, setXemA4] = useState(true)
-  const coTieuDeTrongNoiDung =
-    vanBanDaPhatHanh && /^\s*BIÊN BẢN CUỘC HỌP\s*(?:\r?\n|$)/i.test(noiDung || '')
-  const coChuKyTrongNoiDung =
-    vanBanDaPhatHanh && /Chủ trì cuộc họp\s+Thư ký cuộc họp/i.test(noiDung || '')
+  const coTieuDeTrongNoiDung = vanBanDaPhatHanh && /^\s*BIÊN BẢN CUỘC HỌP\s*(?:\r?\n|$)/i.test(noiDung || '')
+  const loai = ketLuan ? 'THÔNG BÁO' : 'BIÊN BẢN'
+  const trichYeu = tieuDe?.trim().replace(/^Biên bản cuộc họp:\s*/i, '')
+  // Mẫu cũ có thể chứa cả tiêu đề và nhãn chữ ký trong phần thân.
+  let than = noiDung?.trim() || ''
+  if (!ketLuan) {
+    than = than
+      .replace(/^BIÊN BẢN CUỘC HỌP\r?\n/i, '')
+      .replace(/(?:IV\. XÁC NHẬN\r?\n)?Chủ trì cuộc họp[ \t]+Thư ký cuộc họp$/i, '')
+      .trim()
+  }
+  const [dau, ...conLai] = than.split(/\r?\n/)
+  if ([loai, trichYeu?.toUpperCase()].includes(dau.toUpperCase())) than = conLai.join('\n')
+  than = than.replace(/^([IVX]+\. .+)$/gm, '## $1')
   const tieuDeVanBan = tieuDe?.trim() || 'Chưa có tiêu đề'
   const ngay = ngayPhatHanh ? new Date(ngayPhatHanh) : null
-  const diaDanh = import.meta.env.VITE_DIA_DANH_VAN_BAN?.trim()
   const ngayHienThi =
     ngay && !Number.isNaN(ngay.getTime())
-      ? `Ngày ${ngay.getDate()} tháng ${ngay.getMonth() + 1} năm ${ngay.getFullYear()}`
+      ? `ngày ${ngay.getDate()} tháng ${ngay.getMonth() + 1} năm ${ngay.getFullYear()}`
       : null
 
   return (
@@ -120,6 +158,9 @@ export default function BanXemTruocVanBan({
         )}
         {loiXuat && <p role="alert">Không thể xuất văn bản. Hãy thử lại.</p>}
       </header>
+      {xemA4 && trangThai !== 'Đã thu hồi' && (
+        <TuyChinhBanSao mau={mau} ketLuan={ketLuan} onChange={setTuyChinh} />
+      )}
       {trangThai === 'Đã thu hồi' ? (
         <p role="status" className="bg-rose-50 p-5 text-sm font-semibold text-rose-800">
           Văn bản đã thu hồi, không còn hiệu lực. Xem bản gốc trong lịch sử phát hành.
@@ -160,34 +201,10 @@ export default function BanXemTruocVanBan({
           )}
           <div className="giay-a4 [color-scheme:light] bg-white shadow-sm ring-1 ring-slate-200">
             <article className="noi-dung-giay-a4 leading-relaxed">
-              <header className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 text-center font-bold leading-snug">
-                <div className="relative min-w-0">
-                  {tenCoQuan && <p className="break-words uppercase">{tenCoQuan}</p>}
-                  {hienViTriDau && (
-                    <span className="relative -left-2 mt-1 inline-flex rounded-full border border-dashed border-red-700 px-2 py-1 text-[0.72em] font-normal text-red-800">
-                      Vị trí dấu treo
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
-                  <p className="mt-1 inline-block border-b border-current pb-1">
-                    Độc lập - Tự do - Hạnh phúc
-                  </p>
-                  {ngayHienThi && (
-                    <p className="mt-3 font-normal italic">
-                      {[diaDanh, ngayHienThi].filter(Boolean).join(', ')}
-                    </p>
-                  )}
-                </div>
-              </header>
-              <header className="mb-5 mt-7 text-center">
-                {!coTieuDeTrongNoiDung && (
-                  <>
-                    <p className="font-bold uppercase">{tenLoai}</p>
-                    <h5 className="mt-1 break-words font-bold">{tieuDeVanBan}</h5>
-                  </>
-                )}
+              <DauVanBan mau={mau} ketLuan={ketLuan} ngay={ngayHienThi} dau={hienViTriDau} />
+              <header className="mb-5 mt-7 text-center text-[1.077em] font-bold">
+                <p>{loai}</p>
+                {trichYeu?.toUpperCase() !== loai && <h5>{trichYeu}</h5>}
                 {(trangThai === 'Đã thu hồi' || trangThai?.startsWith('Hiện hành · Bản')) && (
                   <p className="mt-2 text-sm font-semibold">{trangThai}</p>
                 )}
@@ -202,21 +219,8 @@ export default function BanXemTruocVanBan({
                   ))}
                 </dl>
               )}
-              <NoiDungSoanThao noiDung={noiDung || 'Chưa có nội dung văn bản.'} />
-              {!coChuKyTrongNoiDung && (
-                <footer className="ml-auto mt-8 w-full max-w-52 text-center">
-                  <p className="font-bold">Chủ trì cuộc họp</p>
-                  <div className="relative mx-auto mt-2 flex h-12 w-28 items-end justify-center border-b border-slate-300 text-[0.72em] italic text-slate-600">
-                    Vị trí ký
-                    {hienViTriDau && (
-                      <span className="absolute -left-[12%] bottom-1 flex aspect-square w-[45%] items-center justify-center rounded-full border border-dashed border-red-700 bg-red-50/90 px-1 text-center leading-tight not-italic text-red-800">
-                        Vị trí dấu
-                      </span>
-                    )}
-                  </div>
-                  {tenNguoiKy && <p className="mt-2 break-words font-bold">{tenNguoiKy}</p>}
-                </footer>
-              )}
+              <NoiDungSoanThao className="em-than-van-ban" noiDung={than || 'Chưa có nội dung văn bản.'} />
+              <CuoiVanBan mau={mau} ketLuan={ketLuan} dau={hienViTriDau} />
             </article>
           </div>
         </div>
