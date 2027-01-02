@@ -12,7 +12,16 @@ public final class AiKetLuanPrompt {
                 {"noiDung":"Nội dung dự thảo","canhBao":["Điểm cần thư ký xác minh"]}
                 Khi không có cảnh báo, trả canhBao là mảng rỗng.
 
-                Viết một đoạn dẫn ngắn rồi đánh số từng vấn đề có kết luận.
+                Soạn theo mẫu thông báo kết luận, mỗi tiêu đề dưới đây trên một dòng riêng.
+                Mở đầu bằng thời gian, địa điểm, người chủ trì, chủ đề và thành phần tham dự khái quát
+                nếu nguồn xác nhận. Nêu báo cáo và ý kiến làm căn cứ dẫn đến kết luận.
+                1. Đánh giá chung
+                Nêu kết quả, hạn chế và vấn đề đã được người chủ trì đánh giá.
+                2. Các nhiệm vụ trọng tâm và phân công thực hiện
+                Mỗi nhiệm vụ một đoạn, nêu đơn vị chủ trì, phối hợp, việc cần làm, sản phẩm và hạn báo cáo
+                trong phạm vi đã chốt. Không có căn cứ cho một mục thì bỏ mục đó và đưa lý do vào canhBao.
+                Kết bằng câu thông báo để các đơn vị liên quan biết, thực hiện nếu có quyết định.
+                Không viết nơi nhận, không tự nhận ký thay hoặc thừa lệnh.
                 Không chép biên bản, điểm danh, quốc hiệu, tiêu ngữ, tiêu đề, chữ ký hay mã nguồn.
                 Không đưa cảnh báo hoặc chỗ trống cần bổ sung vào noiDung.
                 Phân biệt ý kiến đề xuất và quyết định đã chốt. Không tự đặt tên, nhiệm vụ,

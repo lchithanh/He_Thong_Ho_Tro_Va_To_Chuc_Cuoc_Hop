@@ -185,6 +185,40 @@ class AiSoanThaoBienBanServiceTest {
     }
 
     @Test
+    void ghepDungMucVaChiChenKetQuaMotLan() {
+        var vote = result(false);
+        var nguon = new GhiChuCuocHopService.DuLieuBienBan(
+                "Phòng A", "An – Giám đốc", "Bình", "3. Thành viên có mặt (02)");
+        String draft = AiSoanThaoBienBanService.ghepBienBan(endedMeeting(List.of(vote)), """
+                [CHUONG_TRINH]
+                Sơ kết quý I.
+                [BAO_CAO]
+                Đã hoàn thành.
+                [THAO_LUAN]
+                Đề nghị kiểm tra.
+                [KET_LUAN]
+                Giao tổ một kiểm tra.
+                """, List.of(vote), nguon);
+        int viTri = -1;
+        for (String muc : List.of("Địa điểm: Phòng A", "Chủ trì: An – Giám đốc", "Thư ký: Bình",
+                nguon.diemDanh(), "Sơ kết quý I.", "Đã hoàn thành.", "Đề nghị kiểm tra.",
+                vote.noiDung(), "Giao tổ một kiểm tra.", "IV. KẾT THÚC")) {
+            assertTrue(draft.indexOf(muc) > viTri, muc);
+            viTri = draft.indexOf(muc);
+        }
+        assertTrue(draft.indexOf(vote.noiDung()) == draft.lastIndexOf(vote.noiDung()));
+        assertFalse(draft.contains("[CHUONG_TRINH]"));
+    }
+
+    @Test
+    void giuNoiDungNhapCuVaDanhDauBaoCaoThieu() {
+        var muc = NoiDungThaoLuan.tach("Ý kiến A.\nKết luận cần xác nhận:\nGiao tổ một.");
+        assertTrue(muc.thaoLuan().equals("Ý kiến A."));
+        assertTrue(muc.ketLuan().contains("Giao tổ một."));
+        assertTrue(muc.baoCao().contains("CẦN THƯ KÝ BỔ SUNG"));
+    }
+
+    @Test
     void assemblesExactOfficialResultsAndFlagsAbnormalSources() {
         var normal = result(false);
         String draft = AiSoanThaoBienBanService
