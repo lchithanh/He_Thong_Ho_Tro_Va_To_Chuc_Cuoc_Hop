@@ -499,8 +499,8 @@ public class AiTongHopGhiChuController {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Ghi chú đã thay đổi hoặc bản nháp chưa đủ nguồn. Hãy tạo dự thảo AI mới.");
-        var duLieu =
-                notes.layDuLieuBienBan(cuocHopId, user);
+        String noiDungDiemDanh =
+                notes.layNoiDungDiemDanh(cuocHopId, user);
 
         return Map.of(
                 "noiDung",
@@ -508,7 +508,7 @@ public class AiTongHopGhiChuController {
                         meeting,
                         draft.noiDung(),
                         meeting.ketQuaDaChot(),
-                        duLieu
+                        noiDungDiemDanh
                 )
         );
     }

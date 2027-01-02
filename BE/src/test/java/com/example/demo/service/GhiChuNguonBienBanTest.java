@@ -61,20 +61,16 @@ class GhiChuNguonBienBanTest {
 
         // 2. Lấy bản nháp và dữ liệu điểm danh dùng cho AI.
         var banNhap = service.taoDuLieuBanNhap(1, 2, false);
-        nguoiDung.setChucVu("Giám đốc");
-        cuocHop.setNguoiChuTri(nguoiDung);
-        var nguon = service.layDuLieuBienBan(1, 2);
-        assertTrue(nguon.chuTri().equals("Thành viên A – Giám đốc"));
-        String diemDanh = nguon.diemDanh();
+        String diemDanh = service.layNoiDungDiemDanh(1, 2);
         String noiDung = banNhap.noiDungChinhThuc();
 
         // 3. Hai nguồn phải khớp, kể cả khi thư ký chưa ghi chú.
         assertTrue(banNhap.noiDungGoc().contains("Chưa có ghi chú đã lưu"));
         assertTrue(noiDung.contains("18/12/2026 10:00"));
         assertTrue(noiDung.stripTrailing().endsWith(diemDanh), noiDung);
-        assertTrue(diemDanh.contains("Tổng số tham dự: 02/02"), diemDanh);
+        assertTrue(diemDanh.contains("Danh sách người tham dự (02/02)"), diemDanh);
         assertTrue(diemDanh.contains("1. Thành viên A (đã rời cuộc họp)"), diemDanh);
-        assertTrue(diemDanh.contains("1. Khách B – Đơn vị X (Khách mời)"), diemDanh);
+        assertTrue(diemDanh.contains("2. Khách B – Đơn vị X (Khách mời)"), diemDanh);
         assertTrue(diemDanh.contains("Danh sách người vắng mặt (00)"), diemDanh);
         assertFalse(diemDanh.contains("Danh sách chưa điểm danh"), diemDanh);
     }

@@ -3,9 +3,6 @@ package com.example.demo.service;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import com.example.demo.entity.LichHop;
-import com.example.demo.entity.NguoiDung;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -231,7 +228,7 @@ public class GhiChuCuocHopService {
             }
         }
 
-        List<String> khachCoMat = new ArrayList<>();
+        // 2. Tổng hợp khách mời bên ngoài.
         for (KhachMoiCuocHop khach : khachMoi) {
 
             if (khach.getKhachMoi() == null) {
@@ -259,7 +256,7 @@ public class GhiChuCuocHopService {
 
             if ("CO_MAT".equals(trangThai)) {
 
-                khachCoMat.add(hoTen);
+                coMat.add(hoTen);
 
             } else if ("VANG_MAT".equals(trangThai)) {
 
@@ -271,21 +268,33 @@ public class GhiChuCuocHopService {
             }
         }
 
-        int thamDu = coMat.size() + khachCoMat.size();
-        int tongSo = thamDu + vangMat.size() + chuaDiemDanh.size();
-        noiDung.append(String.format("\n\n3. Thành viên có mặt (%02d)\n", coMat.size()));
+        // 3. Tính tổng số người có trong danh sách.
+        int tongSo = coMat.size()
+                + vangMat.size()
+                + chuaDiemDanh.size();
+
+        // 4. Danh sách người tham dự.
+        noiDung.append(String.format(
+                "\n\n3. Danh sách người tham dự (%02d/%02d)\n",
+                coMat.size(),
+                tongSo
+        ));
+
         themDanhSachHoTen(noiDung, coMat);
-        noiDung.append(String.format("\n4. Khách mời có mặt (%02d)\n", khachCoMat.size()));
-        themDanhSachHoTen(noiDung, khachCoMat);
-        noiDung.append(String.format("\nTổng số tham dự: %02d/%02d\n", thamDu, tongSo));
-        noiDung.append(String.format("\n5. Danh sách người vắng mặt (%02d)\n", vangMat.size()));
+
+        // 5. Danh sách người vắng mặt.
+        noiDung.append(String.format(
+                "\n4. Danh sách người vắng mặt (%02d)\n",
+                vangMat.size()
+        ));
+
         themDanhSachHoTen(noiDung, vangMat);
 
         // 6. Chỉ hiển thị nếu còn người chưa điểm danh.
         if (!chuaDiemDanh.isEmpty()) {
 
             noiDung.append(String.format(
-                    "\n6. Danh sách chưa điểm danh (%02d)\n",
+                    "\n5. Danh sách chưa điểm danh (%02d)\n",
                     chuaDiemDanh.size()
             ));
 
@@ -323,7 +332,7 @@ public class GhiChuCuocHopService {
      * và khách mời để sử dụng khi soạn biên bản AI.
      */
     @Transactional(readOnly = true)
-    public DuLieuBienBan layDuLieuBienBan(
+    public String layNoiDungDiemDanh(
             Integer cuocHopId,
             Integer nguoiDungId) {
 
@@ -341,24 +350,7 @@ public class GhiChuCuocHopService {
 
         themDanhSachThamDu(cuocHopId, noiDung);
 
-        var phong = cuocHop.getDanhSachLichHop().stream()
-                .filter(lich -> "DA_XAC_NHAN".equals(lich.getTrangThai()))
-                .max(Comparator.comparing(LichHop::getLichHopId))
-                .map(LichHop::getPhongHop).orElse(null);
-        String diaDiem = phong == null ? null : kemChiTiet(phong.getTenPhongHop(), phong.getViTri());
-        return new DuLieuBienBan(diaDiem, nguoiDamNhiem(cuocHop.getNguoiChuTri()),
-                nguoiDamNhiem(cuocHop.getThuKyCuocHop()), noiDung.toString().strip());
-    }
-
-    public record DuLieuBienBan(String diaDiem, String chuTri, String thuKy, String diemDanh) {}
-
-    private static String nguoiDamNhiem(NguoiDung nguoi) {
-        return nguoi == null ? null : kemChiTiet(nguoi.getHoTen(), nguoi.getChucVu());
-    }
-
-    private static String kemChiTiet(String ten, String chiTiet) {
-        if (ten == null || ten.isBlank()) return null;
-        return chiTiet == null || chiTiet.isBlank() ? ten : ten + " – " + chiTiet;
+        return noiDung.toString().strip();
     }
 
     private List<GhiChu> danhSach(Integer cuocHopId) {
