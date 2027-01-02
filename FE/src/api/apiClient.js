@@ -3,7 +3,10 @@ import { thongBaoDaThayDoiDuLieu } from '../services/dongBoDuLieu.js'
 
 const apiClient = axios.create({
   adapter: ['xhr', 'http'],
-  headers: { Accept: '*/*' },
+  headers: {
+    Accept: '*/*',
+    'ngrok-skip-browser-warning': 'true',
+  },
   withXSRFToken: false,
 })
 
