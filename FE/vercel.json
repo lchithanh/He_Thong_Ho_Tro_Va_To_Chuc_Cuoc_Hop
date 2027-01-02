@@ -3,6 +3,14 @@
     {
       "source": "/api/:path*",
       "destination": "https://chewy-liquid-shelter.ngrok-free.dev/api/:path*"
+    },
+    {
+      "source": "/khach",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/loi-moi-khach",
+      "destination": "/index.html"
     }
   ]
 }
